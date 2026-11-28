@@ -33,7 +33,6 @@ export interface ColonyDef {
     elderDied: StandingCause;
   };
   elder: {
-    every: number;
     least: number;
     sway: number;
     friendDays: number;
@@ -73,6 +72,24 @@ export interface ColonyDef {
     keepName: number;
   };
   petition: { days: number };
+  /** The weekly moot and the elder's chair (6D Slice 3, V-248). */
+  moot: {
+    every: number;
+    on: number;
+    hour: number;
+    hours: number;
+    wait: number;
+    share: number;
+    keep: number;
+    badBlood: readonly string[];
+    speakers: number;
+    lean: number;
+    /** The words for a lean from the moot's talk, for and against. */
+    swayed: string;
+    stirred: string;
+    chair: { after: number; hours: number; heard: number };
+    away: Readonly<Record<string, string>>;
+  };
   mood: { causes: number };
 }
 

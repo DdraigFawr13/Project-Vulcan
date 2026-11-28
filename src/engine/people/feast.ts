@@ -32,19 +32,29 @@ function placeOfFeast(
   const { world, content } = ctx;
   const shrine = holy ? holyPlace(ctx) : undefined;
   if (shrine) return shrine;
-  const width = world.map.width;
   const hall = wedding ? undefined : hallOf(world);
   const room = hall && roomsOf(world, content).find((r) => r.h.id === hall.id)?.room;
   if (room?.tiles.length) return { tiles: [...room.tiles], words: 'in the hall' };
-  const fire = furnitureOf(world)
+  const tiles = fireRing(ctx);
+  return tiles && { tiles, words: 'round the fire on the green' };
+}
+
+/** The tiles round the first hearth on the surface, where the band gathers before a hall. */
+export function fireRing(ctx: SystemContext): number[] | undefined {
+  const width = ctx.world.map.width;
+  const fire = furnitureOf(ctx.world)
     .filter((f) => f['kind'] === HEARTH && f['state'] === 'built' && f['z'] === 0)
     .sort((a, b) => a.id - b.id)[0];
   if (!fire) return undefined;
   const [fx, fy] = [fire['x'] as number, fire['y'] as number];
   const tiles: number[] = [];
   for (let dy = -2; dy <= 2; dy += 1)
-    for (let dx = -2; dx <= 2; dx += 1) if (dx || dy) tiles.push((fy + dy) * width + fx + dx);
-  return { tiles, words: 'round the fire on the green' };
+    for (let dx = -2; dx <= 2; dx += 1) {
+      const [x, y] = [fx + dx, fy + dy];
+      const inside = x >= 0 && y >= 0 && x < width && y < ctx.world.map.height;
+      if ((dx || dy) && inside) tiles.push(y * width + x);
+    }
+  return tiles;
 }
 
 /** The best food for one eater: the most filling cooked food (stew, pottage, bread), else the

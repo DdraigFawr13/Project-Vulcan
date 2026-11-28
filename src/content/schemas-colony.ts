@@ -31,10 +31,9 @@ export const COLONY_SCHEMAS = {
       elderDied: obj(cause),
     }),
     // The elder: whoever most villagers trust, each through their own eyes (`vote`), from `least`
-    // points (weighed every `every` days); their answer leans friends' (those they shared a tale or a house with in
+    // points (voted at the moot); their answer leans friends' (those they shared a tale or a house with in
     // `friendDays`) by `sway`.
     elder: obj({
-      every: num({ min: 1 }),
       least: count,
       sway: count,
       friendDays: num({ min: 1 }),
@@ -72,6 +71,32 @@ export const COLONY_SCHEMAS = {
       keepName: count,
     }),
     petition: obj({ days: num({ min: 1 }) }),
+    // The moot (6D Slice 3, V-248): every `every` days, on day `on` of the week, at `hour`, for
+    // `hours`, waiting up to `wait` hours more for anyone still on the way; grudge holders stay home while under `share` per cent of the grown-ups; the last
+    // `keep` rows are kept. `badBlood` memories about the elder count as a grudge. A changed law
+    // is talked over by the `speakers` most trusted who came, each leaning listeners `lean`.
+    // The elder's chair `chair.after` days later for `chair.hours`; a grudge heard there cools
+    // `chair.heard` times as fast. `away`: words for each reason someone missed it.
+    moot: obj({
+      every: num({ min: 1 }),
+      on: count,
+      hour: num({ min: 0, max: 23 }),
+      hours: num({ min: 1, max: 4 }),
+      wait: count,
+      share: num({ min: 1, max: 100 }),
+      keep: num({ min: 2 }),
+      badBlood: list(ref('memories')),
+      speakers: num({ min: 1 }),
+      lean: count,
+      swayed: text,
+      stirred: text,
+      chair: obj({
+        after: num({ min: 1 }),
+        hours: num({ min: 1, max: 4 }),
+        heard: num({ min: 1 }),
+      }),
+      away: map(text),
+    }),
     mood: obj({ causes: num({ min: 1 }) }),
   }),
 };

@@ -78,7 +78,8 @@ describe('scouting', () => {
       expect(told!.tick - out.tick).toBeLessThan(2 * content.work.scout.leg * DAY);
       // They reached the spot they made for; the find lies past the felling reach.
       expect(nearest).toBeLessThanOrEqual(1);
-      const find = w.map.finds.at(-1)!;
+      // The scout's own find: a prospector's trip may have set out since (6D: moved by the moot).
+      const find = w.map.finds.find((f) => f.line === told!.id)!;
       expect(find.count).toBeGreaterThanOrEqual(content.terrain.generator.known.least);
       expect(cheb(find.x, find.y, ox, oy)).toBeGreaterThan(content.work.fell.reach);
       // Fellers take up the found wood within days.

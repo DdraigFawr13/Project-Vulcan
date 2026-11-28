@@ -12,7 +12,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { factionOf, talkersOf } from '../colony/index.ts';
+import { chairCool, factionOf, talkersOf } from '../colony/index.ts';
 import { addEntity, pushers } from '../entity/index.ts';
 import { moodOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -128,7 +128,8 @@ function settle(
       return true;
     }
     if (!content.defy.steps[k - 1]!.answer) {
-      row['under'] = (row['under'] as number) + 1;
+      // A grudge heard at the elder's chair cools faster; one that went unheard does not (6D).
+      row['under'] = (row['under'] as number) + chairCool(world, content, p.id);
       if ((row['under'] as number) < coolOf(world, content, p.id)) return false;
     }
     stepDown(ctx, p, row);
