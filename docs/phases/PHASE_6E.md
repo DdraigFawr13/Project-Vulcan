@@ -7,7 +7,7 @@ Hard limits (Morgan, design form q6): no harm to children and no sexual violence
 ## Status
 
 - [x] Design form answered, 2026-11-20, every recommendation plus notes (V-250)
-- [x] Spec form answered, 2026-11-28, every recommendation (V-251)
+- [x] Spec form answered, 2026-11-28, every recommendation (V-251); more paths too (V-252)
 - [ ] Slice 1, the frame and the first paths (engine)
 - [ ] Slice 2, crime and punishment (engine)
 - [ ] Slice 3, outlaws in the woods (engine)
@@ -94,4 +94,4 @@ Mock-up: UI at 390 px (the town's epithet beside the mood word and in recaps, th
 
 ### 6E balance and review
 
-Ten game years on the six balance valleys (V-243) against the 6D numbers, held to the spec form's q9 numbers. A valley where a bully rules, a cult takes the town or everyone leaves is a story, not a bug, as long as its ledger says why (VR-34). Then the `phase-review` skill.
+Ten game years on the six balance valleys (V-243) against the 6D numbers, held to the spec form's q9 numbers and V-252's variety target. A valley where a bully rules, a cult takes the town or everyone leaves is a story, not a bug, as long as its ledger says why (VR-34). Then the `phase-review` skill.
