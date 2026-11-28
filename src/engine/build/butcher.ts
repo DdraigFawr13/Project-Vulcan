@@ -65,7 +65,7 @@ export function planButcher(ctx: SystemContext, green: Spot): void {
     return;
   }
   const line = ctx.emit('build.butcherSited', {
-    causes: [midden.line],
+    causes: [midden.line].filter((c) => c > 0),
     data: {
       far: Math.max(Math.abs(at.x - green.x), Math.abs(at.y - green.y)),
       dir: dirFrom(green, { x: at.x, y: at.y, w: 1, h: 1 }),
