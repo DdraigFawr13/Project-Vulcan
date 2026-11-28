@@ -109,41 +109,64 @@ function whyWords(
   return `${looks}${trust}${fallen ? `; ${v.fallen.replace('{name}', fallen)}` : ''}`;
 }
 
-/** Works out who the elder is by everyone's vote; a new one is a line. */
-export function pickElder(ctx: SystemContext): void {
+/** How a vote went: the one most looked to, whether it was firm, and how many voted. */
+export interface Count {
+  best: Candidate & { votes: number; why: string[] };
+  firm: boolean;
+  of: number;
+  fell: boolean;
+}
+
+/** The vote of `voters` (those who came to the moot, 6D), counted but not yet applied. */
+export function countVote(ctx: SystemContext, voters: EntityRow[]): Count | undefined {
   const { world, content } = ctx;
   const e = content.colony.elder;
   const row = colonyRow(world)!;
   const held = elderOf(world);
-  const people = alive(world);
   const standing = standingOf(world, content);
   const fell =
     !!held && ((row['took'] as number | undefined) ?? standing) - standing >= e.vote.drop;
-  const cands = people
+  const cands = alive(world)
     .map((p) => ({ p, ...trustOf(world, content, p) }))
     .filter((c) => c.trust >= e.least);
   const near = (p: EntityRow) => new Set(nearOf(world, content, p));
   const boost = (c: Candidate) => (c.p.id === held && !fell ? e.vote.incumbent : 0);
-  const votes = tally(world, content, people, cands, near, boost);
+  const votes = tally(world, content, voters, cands, near, boost);
   const ranked = cands
     .map((c) => ({ ...c, votes: votes.get(c.p.id) ?? 0 }))
     .sort((a, b) => b.votes - a.votes || b.trust - a.trust || a.p.id - b.p.id);
   const [best, next] = ranked;
-  const firm = best && best.votes >= e.vote.least && (!next || best.votes > next.votes);
-  if (best && firm && best.p.id !== held) {
+  if (!best) return undefined;
+  const firm = best.votes >= e.vote.least && (!next || best.votes > next.votes);
+  return { best, firm, of: voters.length, fell };
+}
+
+/** A firm vote for someone new makes them elder, a line citing `cause`; the elder's friends are
+ * worked out again either way. */
+export function applyVote(ctx: SystemContext, c: Count | undefined, cause: number): void {
+  const { world, content } = ctx;
+  const row = colonyRow(world)!;
+  const held = elderOf(world);
+  const people = alive(world);
+  if (c?.firm && c.best.p.id !== held) {
     const was = people.find((p) => p.id === held);
-    const why = whyWords(content, best, people.length, fell && was ? (was['name'] as string) : '');
-    row['elder'] = best.p.id;
-    row['took'] = standing;
+    const why = whyWords(content, c.best, c.of, c.fell && was ? (was['name'] as string) : '');
+    row['elder'] = c.best.p.id;
+    row['took'] = standingOf(world, content);
     row['why'] = why;
     row['line'] = ctx.emit('colony.elder', {
-      actors: [best.p.id],
-      data: { name: best.p['name'] as string, why },
+      causes: cause ? [cause] : [],
+      actors: [c.best.p.id],
+      data: { name: c.best.p['name'] as string, why },
     });
   }
   const elder = people.find((p) => p.id === row['elder']);
   row['friends'] = elder ? friendsOf(ctx, elder) : [];
 }
+
+/** Works out who the elder is by everyone's vote (the founding band's first choosing). */
+export const pickElder = (ctx: SystemContext): void =>
+  applyVote(ctx, countVote(ctx, alive(ctx.world)), 0);
 
 /** An elder who died: standing is shaken for a season, and nobody is elder until the next pick. */
 export function elderGone(ctx: SystemContext): void {

@@ -25,6 +25,7 @@ export {
 } from './houses.ts';
 export { bedSpot, builtHome, homeFor, householdOf, othersHome, sleepsIn } from './beds.ts';
 export { hallOf, mournInHall, whoseOf } from './homes.ts';
+export { hallDoorstep, hallTiles } from './hall.ts';
 export { callHoly, callTownFeast, callWedding, feastOf, TOWN_FEAST } from './feast.ts';
 export { roomAt, type Room } from './rooms.ts';
 export { atMidden, middensOf } from './midden.ts';

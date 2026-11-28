@@ -81,6 +81,7 @@ function form(ctx: SystemContext, def: LawDef, members: number[]): void {
       petition,
       due: world.tick + content.colony.petition.days * TICKS_PER_DAY,
       state: 'open',
+      spoken: 0,
     },
   });
 }

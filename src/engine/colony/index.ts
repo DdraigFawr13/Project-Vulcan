@@ -2,6 +2,8 @@
 export { colonySystem } from './system.ts';
 export { colonyMood, type ColonyMood, type MoodCause } from './mood.ts';
 export { talkersOf, trustOf } from './elder.ts';
+export { chairCool } from './chair.ts';
+export { mootTonight } from './tables.ts';
 export { addCause, hardTimes } from './standing.ts';
 export {
   causesOf,
