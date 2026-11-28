@@ -28,12 +28,12 @@ const answerOf = (w: World, p: EntityRow, law: string) =>
   (w.entities['answer'] ?? []).find((a) => a['person'] === p.id && a['law'] === law)!;
 
 /** Runs on to the minute before `hour` on the next day that is day `on` of the moot's week. */
-function toEve(w: World, on: number, hour = moot.hour): void {
+function toEve(w: World, on: number, run = sim, hour = moot.hour): void {
   for (;;) {
     const day = Math.floor((w.tick + 1) / TICKS_PER_DAY);
     const c = clockAt(w.tick + 1, content.calendar);
     if (day % moot.every === on && c.hour === hour && c.minute === 0) return;
-    step(w, sim, 1);
+    step(w, run, 1);
   }
 }
 
@@ -139,5 +139,34 @@ describe('the moot', () => {
     expect(lines(w, 'colony.chair').at(-1)!.data['heard']).toMatch(sore['name'] as string);
     expect(chairCool(w, content, sore.id)).toBe(moot.chair.heard);
     expect(chairCool(w, content, elder)).toBe(1);
+  });
+
+  it('chooses a new elder at the next moot after the elder dies, even on a thin vote', () => {
+    // Anyone may stand (`least` 0), and the vote needs more than the few who come (`vote.least`
+    // 9): only the vacancy lets the one most looked to take it.
+    const { elder } = content.colony;
+    const open = {
+      ...content,
+      colony: {
+        ...content.colony,
+        elder: { ...elder, least: 0, vote: { ...elder.vote, least: 9 } },
+      },
+    };
+    const run = createSim(open);
+    const w = createWorld(run, 'anvil');
+    for (let k = 0; k < 2; k += 1) {
+      toEve(w, moot.on, run);
+      step(w, run, (moot.hours + moot.wait + 2) * 60);
+    }
+    const row = w.entities['standing']![0]!;
+    const was = row['elder'] as number;
+    expect(was).toBeGreaterThan(0);
+    alive(w).find((p) => p.id === was)!['status'] = 'dead';
+    toEve(w, moot.on, run);
+    step(w, run, (moot.hours + moot.wait + 2) * 60);
+    expect(row['elder']).not.toBe(0);
+    expect(row['elder']).not.toBe(was);
+    const chosen = lines(w, 'colony.elder').at(-1)!;
+    expect(chosen.causes).toContain(lastOf(w, 'moot')!['line']);
   });
 });

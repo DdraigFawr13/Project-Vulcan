@@ -141,14 +141,17 @@ export function countVote(ctx: SystemContext, voters: EntityRow[]): Count | unde
   return { best, firm, of: voters.length, fell };
 }
 
-/** A firm vote for someone new makes them elder, a line citing `cause`; the elder's friends are
+/** A firm vote for someone new (any vote, with no elder) makes them elder, a line citing `cause`; the elder's friends are
  * worked out again either way. */
 export function applyVote(ctx: SystemContext, c: Count | undefined, cause: number): void {
   const { world, content } = ctx;
   const row = colonyRow(world)!;
   const held = elderOf(world);
   const people = alive(world);
-  if (c?.firm && c.best.p.id !== held) {
+  // With no elder (dead, or never chosen), the one most looked to takes it even without a firm
+  // vote, so the colony is never left leaderless by a thin moot (6D review).
+  const take = !!c && (c.firm || (!held && c.best.votes > 0));
+  if (c && take && c.best.p.id !== held) {
     const was = people.find((p) => p.id === held);
     const why = whyWords(content, c.best, c.of, c.fell && was ? (was['name'] as string) : '');
     row['elder'] = c.best.p.id;

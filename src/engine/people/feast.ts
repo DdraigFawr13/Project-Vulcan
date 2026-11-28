@@ -49,7 +49,11 @@ export function fireRing(ctx: SystemContext): number[] | undefined {
   const [fx, fy] = [fire['x'] as number, fire['y'] as number];
   const tiles: number[] = [];
   for (let dy = -2; dy <= 2; dy += 1)
-    for (let dx = -2; dx <= 2; dx += 1) if (dx || dy) tiles.push((fy + dy) * width + fx + dx);
+    for (let dx = -2; dx <= 2; dx += 1) {
+      const [x, y] = [fx + dx, fy + dy];
+      const inside = x >= 0 && y >= 0 && x < width && y < ctx.world.map.height;
+      if ((dx || dy) && inside) tiles.push(y * width + x);
+    }
   return tiles;
 }
 

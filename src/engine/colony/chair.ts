@@ -20,6 +20,12 @@ function aggrieved(ctx: SystemContext): EntityRow[] {
   return grownUps(world, content).filter((p) => sore.has(p.id) && p.id !== elderOf(world));
 }
 
+/** The defy lines behind the grudges `ids` brought. */
+const griefLines = (world: WorldState, ids: readonly number[]): number[] =>
+  (world.entities['defy'] ?? [])
+    .filter((d) => ids.includes(d['person'] as number) && (d['line'] as number) > 0)
+    .map((d) => d['line'] as number);
+
 /** At `moot.hour` on the chair's day: the elder and those with a grudge are called. */
 export function callChair(ctx: SystemContext): void {
   const sore = aggrieved(ctx).map((p) => p.id);
@@ -45,6 +51,7 @@ export function holdChair(ctx: SystemContext, hour: number): void {
   if (!sat) {
     m['grudged'] = brought;
     m['line'] = ctx.emit('colony.chairEmpty', {
+      causes: griefLines(world, brought),
       actors: brought,
       data: { names: namesOf(world, brought) },
     });
@@ -55,6 +62,7 @@ export function holdChair(ctx: SystemContext, hour: number): void {
   const heard = brought.length ? `; ${namesOf(world, brought)} brought grudges to be heard` : '';
   const where = (m['room'] as number) > 0 ? 'in the hall' : 'by the fire on the green';
   m['line'] = ctx.emit('colony.chair', {
+    causes: griefLines(world, brought),
     actors: [elder, ...brought],
     data: { name, where, heard },
   });

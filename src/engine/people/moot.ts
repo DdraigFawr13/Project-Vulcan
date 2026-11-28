@@ -12,8 +12,8 @@ import { fireRing } from './feast.ts';
 
 const at = (s: Spot, width: number): number => s.y * width + s.x;
 
-/** Arrived on the hall's floor while there is room, or on its doorstep once it is full: counted
- * in or outside. True when they took their place. */
+/** Arrived on the hall's floor while there is room, or on its doorstep once it is full (where
+ * they stand, if the hall has none): counted in or outside. True when they took their place. */
 function takePlace(
   m: EntityRow,
   p: EntityRow,
@@ -23,7 +23,8 @@ function takePlace(
   step: number,
 ): boolean {
   if (!full && tiles.includes(here)) m['there'] = [...(m['there'] as number[]), p.id];
-  else if (full && here === step) m['outside'] = [...(m['outside'] as number[]), p.id];
+  else if (full && (here === step || (step < 0 && here >= 0)))
+    m['outside'] = [...(m['outside'] as number[]), p.id];
   else return false;
   p['path'] = [];
   return true;
@@ -63,7 +64,7 @@ export function mooting(ctx: SystemContext, p: EntityRow): boolean {
   const width = world.map.width;
   const here = spotOf(p);
   const step = hallDoorstep(world);
-  const full = hall.length > 0 && (m['there'] as number[]).length >= hall.length && !!step;
+  const full = hall.length > 0 && (m['there'] as number[]).length >= hall.length;
   const spot = here.z === 0 ? at(here, width) : -1;
   if (takePlace(m, p, spot, tiles, full, step ? at(step, width) : -1)) return true;
   if (p['doing'] === 'moot' && (p['path'] as number[]).length) return true;

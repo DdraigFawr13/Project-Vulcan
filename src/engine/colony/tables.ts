@@ -33,11 +33,12 @@ export const COLONY_TABLES: Schemas = {
    * state (`called`, `held`), who was called, who came into the hall (`there`) and who stood
    * outside the door, who held a grudge (home, unless a `protest`: the law refused, else empty),
    * the hall's room (tiles inside, 0 at the fire), the line; for a changed law talked over its
-   * `talk` line and `lean` on those who came; at the chair, whose grudges were `heard`. */
+   * `talk` line and `lean` on those who came; at the chair, whose grudges were `heard`; the lines
+   * it rose from (`said`: those who stayed home, or the protest's grudges) and the tick it was held. */
   moot: {
     ...{ kind: 'text', day: 'int', state: 'text', called: 'ints', there: 'ints' },
     ...{ outside: 'ints', grudged: 'ints', protest: 'text', room: 'count', line: 'event' },
-    ...{ law: 'text', talk: 'event', lean: 'int', heard: 'ints' },
+    ...{ law: 'text', talk: 'event', lean: 'int', heard: 'ints', said: 'events', at: 'int' },
   },
 };
 

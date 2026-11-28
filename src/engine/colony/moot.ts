@@ -48,6 +48,8 @@ export function grudgeOf(
   content: EngineContent,
   p: EntityRow,
 ): Grudge | undefined {
+  // The elder holds the moot whatever they think of a law (6D review).
+  if (p.id === elderOf(world)) return undefined;
   const they = pronouns(p).they;
   for (const def of content.laws.laws) {
     const a = (world.entities['answer'] ?? []).find(
@@ -90,7 +92,7 @@ export function addMoot(
   return addEntity(world, 'moot', {
     ...{ kind, day: today(world), state: 'called', called, there: [], outside: [] },
     ...{ grudged: [], protest: '', room: hallTiles(world, content).length, line: 0 },
-    ...{ law: '', talk: 0, lean: 0, heard: [] },
+    ...{ law: '', talk: 0, lean: 0, heard: [], said: [], at: 0 },
     ...more,
   });
 }
@@ -105,18 +107,21 @@ export function callMoot(ctx: SystemContext): void {
   const protest = held.length * 100 >= content.colony.moot.share * people.length;
   const law = protest ? mostRefused(held.map((x) => x.g)) : '';
   const called = people.filter((p) => protest || !held.some((x) => x.p.id === p.id));
-  if (!protest)
-    for (const { p, g } of held)
-      ctx.emit('colony.mootStayed', {
-        causes: g.cites,
-        actors: [p.id],
-        data: { name: p['name'] as string, why: g.why },
-      });
+  // A protest cites the grudges it rose from; otherwise each who stays home says why.
+  const said = protest
+    ? [...new Set(held.flatMap((x) => x.g.cites))].sort((a, b) => a - b)
+    : held.map(({ p, g }) =>
+        ctx.emit('colony.mootStayed', {
+          causes: g.cites,
+          actors: [p.id],
+          data: { name: p['name'] as string, why: g.why },
+        }),
+      );
   addMoot(
     ctx,
     'moot',
     called.map((p) => p.id),
-    { grudged: held.map((x) => x.p.id), protest: protest ? law || 'elder' : '' },
+    { grudged: held.map((x) => x.p.id), protest: protest ? law || 'elder' : '', said },
   );
 }
 
@@ -164,6 +169,7 @@ function mootLine(ctx: SystemContext, m: EntityRow, came: number[], vote: string
   const def = law && law !== 'elder' ? lawDef(content, law) : undefined;
   if (def)
     return ctx.emit('colony.mootProtest', {
+      causes: m['said'] as number[],
       actors: came,
       data: {
         ...{ where: where(m), came: String(came.length), count: String(grudged.length) },
@@ -173,6 +179,7 @@ function mootLine(ctx: SystemContext, m: EntityRow, came: number[], vote: string
   const stayed = (m['grudged'] as number[]).length - grudged.length;
   const home = stayed ? `, ${stayed} stayed home` : '';
   return ctx.emit('colony.moot', {
+    causes: m['said'] as number[],
     actors: came,
     data: { where: where(m), words: `${came.length} came${home}${out}${vote}` },
   });
@@ -184,15 +191,14 @@ function quietMoot(ctx: SystemContext, m: EntityRow): void {
   const { world, content } = ctx;
   const n = (m['grudged'] as number[]).length;
   const why = n ? `: ${n} stayed home over a grudge` : '';
-  const none = !elderOf(world);
-  const vote = none
+  const home = grownUps(world, content).filter((p) => !p['packed'] && !isDown(world, p.id));
+  const choose = !elderOf(world) && home.length > 0;
+  const vote = choose
     ? '; those at home chose the elder'
     : '; the choosing of the elder waits a week';
-  const line = ctx.emit('colony.mootQuiet', { data: { why, vote } });
+  const line = ctx.emit('colony.mootQuiet', { causes: m['said'] as number[], data: { why, vote } });
   m['line'] = line;
-  if (!none) return;
-  const home = grownUps(world, content).filter((p) => !p['packed'] && !isDown(world, p.id));
-  applyVote(ctx, countVote(ctx, home), line);
+  if (choose) applyVote(ctx, countVote(ctx, home), line);
 }
 
 /** Whether someone called is still walking to the moot or chair. */
@@ -213,6 +219,7 @@ export function holdMoot(ctx: SystemContext, hour: number): void {
   const last = content.colony.moot.hour + content.colony.moot.hours + content.colony.moot.wait;
   if (hour < last && walking(world, m)) return;
   m['state'] = 'held';
+  m['at'] = world.tick;
   const living = new Set(alive(world).map((p) => p.id));
   const came = cameTo(m).filter((id) => living.has(id));
   sayAway(ctx, m, came);
@@ -226,7 +233,13 @@ export function holdMoot(ctx: SystemContext, hour: number): void {
   m['line'] = line;
   applyVote(ctx, count, line);
   speakPetitions(ctx, m, line);
-  talkOver(ctx, m, voters, line, world.tick - content.colony.moot.every * TICKS_PER_DAY);
+  const before = mootsOf(world)
+    .filter((x) => x['kind'] === 'moot' && x.id !== m.id)
+    .at(-1);
+  const since = before
+    ? (before['at'] as number)
+    : world.tick - content.colony.moot.every * TICKS_PER_DAY;
+  talkOver(ctx, m, voters, line, since);
 }
 
 /** Lists names for a line. */
