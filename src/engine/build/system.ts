@@ -210,6 +210,7 @@ export const buildSystem: System = {
     roadTried: 0,
     // 6A review: the tick a midden last found no tile, to look again a day later.
     middenTried: 0,
+    butcherTried: 0,
     // 6B Bundle 5: the tick the tavern last found no ground.
     tavernTried: 0,
     // 6C Slice 2: the tick the tithe barn last found no ground.

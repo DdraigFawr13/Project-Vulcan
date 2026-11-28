@@ -294,6 +294,8 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
     const to = whole ? yard : midden;
     const dirt = whole || waste.includes(i['kind'] as string);
     if (dirt && (!to || (at.x === to.x && at.y === to.y))) continue;
+    // A whole kill with no way on to the yard is left where it lies (it would be set down again).
+    if (whole && !canReach(content, world.map, at, yard!)) continue;
     if (!marked && !dirt && !kinds.includes(i['kind'] as string)) continue;
     // What spoils fastest is carried first, as if it lay `keep.haulBonus` tiles nearer.
     const d =

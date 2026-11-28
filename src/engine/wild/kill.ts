@@ -4,7 +4,7 @@
 import type { EntityRow } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import { addEntity, removeEntity } from '../entity/index.ts';
-import { freeTile, layItem, stackSize } from '../goods/index.ts';
+import { freeTile, itemsOf, layItem, stackSize } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { checkLow } from './daily.ts';
 import { whereWords } from './ground.ts';
@@ -139,6 +139,10 @@ export function dressCarcass(ctx: SystemContext, item: EntityRow, by: number, at
   const row = (world.entities['carcass'] ?? []).find((c) => c['item'] === item.id);
   removeEntity(world, 'item', item.id);
   if (!row) return 0;
+  // Rows whose carcass has gone some other way go too.
+  const left = new Set(itemsOf(world).map((i) => i.id));
+  for (const c of [...(world.entities['carcass'] ?? [])])
+    if (c.id !== row.id && !left.has(c['item'] as number)) removeEntity(world, 'carcass', c.id);
   removeEntity(world, 'carcass', row.id);
   const def = speciesOf(content, row['species'] as string);
   const person = world.entities['person']?.find((p) => p.id === by);

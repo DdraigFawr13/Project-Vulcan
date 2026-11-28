@@ -62,6 +62,8 @@ export function groundOf(world: WorldState): Ground {
       .filter((b) => b['state'] === 'laid')
       .flatMap((b) => tilesOf(rectOf(b)).map(([x, y]) => y * width + x)),
     ...(world.entities['midden'] ?? []).map(at),
+    // The butcher's yard (6D Slice 2) likewise.
+    ...(world.entities['yard'] ?? []).map(at),
     // Stores of a kind, planned or built (5B Bundle 1): the whole footprint.
     ...depotsOf(world).flatMap((d) => tilesOf(rectOf(d)).map(([x, y]) => y * width + x)),
     // A piece standing outside every house, the campfire (P3.6); those in a room are its own.
