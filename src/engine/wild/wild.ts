@@ -53,6 +53,9 @@ export const WILD_TABLES: Schemas = {
     shorn: 'count',
     dies: 'int',
   },
+  /** A kill lying whole (6D Slice 2): its `item` row (a `town.butcher.item`), the `species` id
+   * and the `wild.killed` line. Dressed at the butcher's yard (kill.ts `dressCarcass`). */
+  carcass: { item: 'entity', species: 'text', line: 'event' },
   /** The valley's one pack (`size` 0 once it has left). `hunger` is days since its last meal,
    * `lastKill` the tick of it, `line` its latest line, `attacked` the line of its last attack on a
    * person (0 for none) and `attacks` how many; `visits` the nights at the town's edge, `visitAt`

@@ -35,6 +35,7 @@ import { planSmithy, SMITHY_TABLES, sendBackSmithy } from './smithy.ts';
 import { BURIAL_TABLES, planBurial, sendBackBurial } from './burial.ts';
 import { HERB_TABLES, planHerbGarden } from './herbs.ts';
 import { MIDDEN_TABLES, planMidden } from './midden.ts';
+import { BUTCHER_TABLES, planButcher } from './butcher.ts';
 import { planSickHouse } from './sickhouse.ts';
 import { planHallHearth, planTavern, tavernHouse } from './tavern.ts';
 import { planSchool, planSchoolHearth } from './school.ts';
@@ -209,6 +210,7 @@ export const buildSystem: System = {
     roadTried: 0,
     // 6A review: the tick a midden last found no tile, to look again a day later.
     middenTried: 0,
+    butcherTried: 0,
     // 6B Bundle 5: the tick the tavern last found no ground.
     tavernTried: 0,
     // 6C Slice 2: the tick the tithe barn last found no ground.
@@ -243,6 +245,7 @@ export const buildSystem: System = {
     ...STATION_TABLES,
     ...BURIAL_TABLES,
     ...MIDDEN_TABLES,
+    ...BUTCHER_TABLES,
     ...HERB_TABLES,
     ...ROAD_TABLES,
     ...WELL_TABLES,
@@ -314,6 +317,8 @@ export const buildSystem: System = {
     planBarn(ctx, green);
     // P5.4a: a midden at the first offal.
     planMidden(ctx, green);
+    // 6D Slice 2: the butcher's yard beside it.
+    planButcher(ctx, green);
     // P5.7: a herb garden once the herb store ran dry for someone.
     planHerbGarden(ctx);
     // P5.10: a road on the most worn way, as stone allows.

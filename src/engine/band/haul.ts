@@ -24,9 +24,10 @@ import {
   trailOf,
   trailText,
 } from '../goods/index.ts';
-import { middensOf, planTiles, roomAt, roomsOf } from '../build/index.ts';
+import { butcherYard, middensOf, planTiles, roomAt, roomsOf } from '../build/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import { dailyOf } from '../keep/index.ts';
+import { dressCarcass } from '../wild/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { busy, layAround, same, spotOf } from './spots.ts';
 import { tallyAdd } from './tally.ts';
@@ -51,6 +52,7 @@ export function deliver(ctx: SystemContext, p: EntityRow, load: EntityRow): void
   // What an ask wants goes there too, set apart (6C Slice 3).
   if (load['state'] === ASK && deliverAsk(ctx, p, load)) return;
   if (content.work.haul.midden.includes(kind)) return deliverWaste(ctx, p, load, here);
+  if (kind === content.town.butcher.item) return deliverCarcass(ctx, p, load, here);
   // Past its plate a good goes only to a store of its kind, once one stands; till then (a cleared
   // site's logs) to the home store as before. Carried out of a room, it goes wherever there is room.
   const own = storedEnough(world, content)(load) && depotsFor(world, content, kind).length > 0;
@@ -105,6 +107,29 @@ function deliverWaste(ctx: SystemContext, p: EntityRow, load: EntityRow, here: S
   p['next'] = world.tick + LOOK_AGAIN;
 }
 
+/** A kill dragged whole to the butcher's yard (6D Slice 2) and dressed there in
+ * `town.butcher.minutes` (person `task` `dress`, `work` the minutes left); with no yard, or no
+ * way there, it is set down. */
+function deliverCarcass(ctx: SystemContext, p: EntityRow, load: EntityRow, here: Spot): void {
+  const { world, content } = ctx;
+  const yard = butcherYard(world);
+  if (yard && !same(yard, here)) {
+    p['task'] = 'drag';
+    if (walkTo(ctx, p, yard)) return;
+  }
+  if (!yard || !same(yard, here)) {
+    Object.assign(load, { ...here, holder: 0 });
+    Object.assign(p, { job: '', task: '', next: world.tick + LOOK_AGAIN });
+    return;
+  }
+  if (p['task'] !== 'dress')
+    Object.assign(p, { task: 'dress', work: content.town.butcher.minutes });
+  p['work'] = (p['work'] as number) - 1;
+  if ((p['work'] as number) > 0) return;
+  dressCarcass(ctx, load, p.id, here);
+  Object.assign(p, { job: '', task: '', work: 0 });
+}
+
 /** Whether a spot is on a house room's floor: nothing is left lying there (a hearth's tile). */
 const indoors = (ctx: SystemContext, at: Spot): boolean =>
   at.z === 0 && !!roomAt(ctx.world, ctx.content, at.x, at.y);
@@ -143,6 +168,8 @@ function pickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): void {
   const count = item['count'] as number;
   const [x, y, z] = [item['x'] as number, item['y'] as number, item['z'] as number];
   if (z === 0 && !inStore(ctx.world, x, y, z)) noteTrip(ctx.world, item['kind'] as string, x, y, 0);
+  // A kill lying whole is dragged, slower (walk.ts), to the butcher's yard (6D Slice 2).
+  p['task'] = item['kind'] === ctx.content.town.butcher.item ? 'drag' : '';
   if (count <= load) {
     item['holder'] = p.id;
     return;
@@ -197,6 +224,8 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
   const kinds = content.work.haul.kinds;
   const waste = content.work.haul.midden;
   const midden = middensOf(world)[0];
+  const yard = butcherYard(world);
+  const carcass = content.town.butcher.item;
   const taken = busy(world, p, 'haul');
   const from = spotOf(p);
   let best: EntityRow | undefined;
@@ -259,9 +288,14 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
     if (i['holder'] || taken.has(i.id) || i['state'] === 'kept') continue;
     const at = spotOf(i);
     const marked = at.z === 0 && clearing.has(at.y * world.map.width + at.x);
-    // Offal is carried to the midden and nowhere else; a midden sited, and not already on it.
-    const dirt = waste.includes(i['kind'] as string);
-    if (dirt && (!midden || (at.x === midden.x && at.y === midden.y))) continue;
+    // Offal is carried to the midden and nowhere else; a midden sited, and not already on it. A
+    // kill lying whole likewise goes only to the butcher's yard (6D Slice 2).
+    const whole = i['kind'] === carcass;
+    const to = whole ? yard : midden;
+    const dirt = whole || waste.includes(i['kind'] as string);
+    if (dirt && (!to || (at.x === to.x && at.y === to.y))) continue;
+    // A whole kill with no way on to the yard is left where it lies (it would be set down again).
+    if (whole && !canReach(content, world.map, at, yard!)) continue;
     if (!marked && !dirt && !kinds.includes(i['kind'] as string)) continue;
     // What spoils fastest is carried first, as if it lay `keep.haulBonus` tiles nearer.
     const d =

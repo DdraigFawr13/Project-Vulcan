@@ -31,6 +31,8 @@ import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { PITS_KIND, wantOf } from './houses.ts';
 import { cheb, freeBlock } from './metalsite.ts';
+import { butcherYard } from './butcher.ts';
+import { quarterOf } from './quarter.ts';
 import { ringOf } from './ring.ts';
 import { stationsOf } from './station.ts';
 
@@ -113,6 +115,10 @@ function siteOf(world: WorldState, content: EngineContent, green: Spot) {
         y < (s['y'] as number) + (s['h'] as number),
     );
   const map = world.map;
+  const homes = quarterOf(world, content);
+  const yard = butcherYard(world);
+  const yardFar = (x: number, y: number) =>
+    yard ? Math.max(Math.abs(x - yard.x), Math.abs(y - yard.y)) : 0;
   const found: { at: Spot; score: number; trees: number[] }[] = [];
   for (let y = Math.max(1, green.y - reach); y <= Math.min(map.height - 2, green.y + reach); y += 1)
     for (
@@ -137,8 +143,10 @@ function siteOf(world: WorldState, content: EngineContent, green: Spot) {
           const i = (y + dy) * map.width + x + dx;
           if (clear && isTree(world, content, i)) trees.push(i);
         }
-      // Each tree to fell counts as much as a step further out.
-      const score = up + (out - ring + trees.length) * 100 + water;
+      // Each tree to fell counts as much as a step further out; so do houses near (6D Slice 2)
+      // and each step from the butcher's yard, where the hides are dressed off.
+      const score =
+        up + (out - ring + trees.length + homes(mx, my) + yardFar(mx, my)) * 100 + water;
       if (clear) found.push({ at: { x, y, z: 0 }, score, trees });
     }
   found.sort((a, b) => a.score - b.score || a.at.y - b.at.y || a.at.x - b.at.x);

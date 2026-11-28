@@ -41,11 +41,13 @@ function floored(ctx: SystemContext, i: number): boolean {
   return !!built && ctx.content.buildings.parts[built - 1]?.kind !== 'road';
 }
 
-/** The stride a minute gains: a lame leg (P5.6) walks slower, its fraction spread over minutes. */
+/** The stride a minute gains: a lame leg (P5.6) walks slower, its fraction spread over minutes,
+ * and so does a hauler dragging a kill whole (6D Slice 2, `town.butcher.drag` per cent). */
 function strideGain(ctx: SystemContext, p: EntityRow): number {
   const speed = ctx.content.terrain.walking.speed;
-  const lame = markPercent(ctx.world, ctx.content, p.id, 'walk');
-  return lame < 100 ? Math.floor((speed * lame + (ctx.world.tick % 100)) / 100) : speed;
+  const drag = p['job'] === 'haul' && p['task'] === 'drag' ? ctx.content.town.butcher.drag : 100;
+  const pace = (markPercent(ctx.world, ctx.content, p.id, 'walk') * drag) / 100;
+  return pace < 100 ? Math.floor((speed * pace + (ctx.world.tick % 100)) / 100) : speed;
 }
 
 /** Whether someone stands on the surface where nobody can stand: water the ice thawed under. */

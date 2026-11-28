@@ -14,7 +14,7 @@ export {
   WILD_TABLES,
   wildHerdsOf,
 } from './wild.ts';
-export { killAnimal, tameAnimal } from './kill.ts';
+export { dressCarcass, killAnimal, tameAnimal } from './kill.ts';
 export { scareHerd, woundPredator } from './fight.ts';
 export { approach } from './move.ts';
 export { printsAt } from './prints.ts';
