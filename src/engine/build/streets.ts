@@ -63,20 +63,23 @@ const doorsOf = (r: Rect, first: Spot): Spot[] => [
 ];
 
 /** The street fit: a door whose way in is within `door` tiles of a road (the tile outside it one
- * step nearer), and a neighbour `beside` tiles off or more, each tile more costing `weigh`; with
- * `door` false only the neighbour's gap counts. */
-export function streetFit(world: WorldState, content: EngineContent, door = true): Fit {
+ * step nearer), and a neighbour `beside` tiles off or more, each tile more costing `weigh`. Given
+ * `near`, the way in must be on one of those tiles instead (the ground a lane can reach, lanes.ts). */
+export function streetFit(
+  world: WorldState,
+  content: EngineContent,
+  near?: ReadonlySet<number>,
+): Fit {
   const dial = content.town.street;
-  const near = nearRoads(world, dial.door - 1);
+  const open = near ?? nearRoads(world, dial.door - 1);
   const width = world.map.width;
   const others = housesOf(world)
     .filter((h) => h['state'] !== 'sent')
     .map(rectOf);
   return (r, first) => {
-    // `door` false: only the gap, for the ground a lane is planned to (lanes.ts).
     const opens = doorsOf(r, first).find((d) => {
       const out = outsideOf(r, d);
-      return !door || near.has(out.y * width + out.x);
+      return open.has(out.y * width + out.x);
     });
     if (!opens) return undefined;
     const gap = Math.min(...others.map((o) => gapOf(r, o)), dial.beside + dial.most);

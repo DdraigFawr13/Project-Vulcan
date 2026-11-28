@@ -32,17 +32,44 @@ const sides = (w: number, i: number): number[] =>
 /** The ground a lane may not cross: the site and the tile kept clear round it. */
 const ringOf = (site: Site) => ({ x: site.x - 1, y: site.y - 1, w: site.w + 2, h: site.h + 2 });
 
+/** Open ground a lane can start from: beside a road or within two tiles of the green. */
+function laneGoal(world: WorldState, green: Spot): (i: number) => boolean {
+  const width = world.map.width;
+  const roads = roadTiles(world);
+  const g = green.y * width + green.x;
+  return (i) => cheb(width, i, g) <= 2 || sides(width, i).some((j) => roads.has(j));
+}
+
+/** Every tile a way in may stand on for a lane of at most `most` tiles to reach it: the tiles
+ * beside the open ground a lane can cover from a road or the green (lanes.ts `wayToRoad`). */
+export function laneReach(ctx: SystemContext, green: Spot, most: number): Set<number> {
+  const width = ctx.world.map.width;
+  const fits = layable(ctx);
+  const goal = laneGoal(ctx.world, green);
+  const size = width * ctx.world.map.height;
+  let edge: number[] = [];
+  const seen = new Set<number>();
+  for (let i = 0; i < size; i += 1) if (fits(i) && goal(i)) (seen.add(i), edge.push(i));
+  for (let step = 1; step < most && edge.length; step += 1) {
+    const next: number[] = [];
+    for (const i of edge)
+      for (const j of sides(width, i)) if (!seen.has(j) && fits(j)) (seen.add(j), next.push(j));
+    edge = next;
+  }
+  const near = new Set(seen);
+  for (const i of seen) for (const j of sides(width, i)) near.add(j);
+  return near;
+}
+
 /** The shortest way (four sides a step, at most `most` tiles) over open ground from beside the
  * site's way in to a tile beside a road or next to the green; the lane's tiles, or undefined. */
 function wayToRoad(ctx: SystemContext, green: Spot, site: Site, most: number) {
   const { world } = ctx;
   const width = world.map.width;
   const fits = layable(ctx);
-  const roads = roadTiles(world);
-  const g = green.y * width + green.x;
   const ring = ringOf(site);
   const ok = (i: number) => fits(i) && !inRect(ring, i % width, Math.floor(i / width));
-  const goal = (i: number) => cheb(width, i, g) <= 2 || sides(width, i).some((j) => roads.has(j));
+  const goal = laneGoal(world, green);
   const out = outsideOf(site, site.door);
   const start = out.y * width + out.x;
   const from = new Map<number, number>([[start, -1]]);
@@ -133,7 +160,8 @@ export function planLane(
   const start = roadsOf(world).find(
     (r) => r['state'] !== 'next' && (r['tiles'] as number[]).some((t) => cheb(width, t, end) <= 1),
   );
-  const from = straight || !start ? 'the green' : wordsFor(start);
+  const from =
+    straight || !start ? 'the green' : start['kind'] === 'lane' ? 'an older lane' : wordsFor(start);
   const to = `the ground ${dirFrom(green, site)} of the green`;
   const set = wantOf(world, content, ROAD_KIND).line;
   const line = ctx.emit('town.lanePlanned', {
@@ -221,9 +249,13 @@ export function siteByWays(
   let pick = site(ways.fit, false);
   let lane = 0;
   if (!pick) {
-    // The best ground with room beside its neighbours (the ring widened if none is left), and a
-    // lane to it unless the wider ring already has a plot by a road.
-    const room = streetFit(ctx.world, ctx.content, false);
+    // The best ground with room beside its neighbours that a lane can reach (the ring widened if
+    // none is left), and a lane to it unless the wider ring already has a plot by a road.
+    const room = streetFit(
+      ctx.world,
+      ctx.content,
+      laneReach(ctx, green, ctx.content.town.lane.most),
+    );
     const base = site(room, false) ?? site(room, true);
     pick = base && site(streetFit(ctx.world, ctx.content), false);
     lane = base && !pick ? planLane(ctx, green, base.site, ways.setting === 'square', ways.law) : 0;
