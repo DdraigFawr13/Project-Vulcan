@@ -24,3 +24,17 @@ Detail for Phase 6E (`docs/phases/PHASE_6E.md`), from Morgan's design form (V-25
 - Branding is the mark `branded` on the person row: strangers weigh it under the Strangers law and the reeve reports it.
 - Luck is `paths.luck` per check (a starting guess of 5 in 100, tuned at Slice 1's mock-up); a push lowers the bar for whoever comes closest, at most once a season.
 - The turncoat and confession wait (design form, Later).
+
+## Spec form answers (2026-11-28, V-251)
+
+Form https://claude.ai/artifact/ArL8xw58zX43AHTACcBVZN, every recommendation ("Go as recommended").
+
+- **q1 A, beside 6D.** Each slice waits only for the 6D slice named under "Waits for".
+- **q2 A, two laws.** Small crimes: None, Extra work, A fine, The stocks, Flogging, Branding, Cast out. A killing: Blood price, Cast out, The gallows.
+- **q3 A, a fine to the wronged.** To the wronged one or their kin; to the store when nobody was wronged.
+- **q4 A, about one killing per valley in ten years.** Some valleys none, some two or three.
+- **q5 A, half must back a hanging.** Under half of those at the moot backing it, it is not done; the killer is cast out and standing falls.
+- **q6 A, either push.** After 84 quiet days, a smaller bar for whoever comes closest to an opening or a stranger already on a path; at most once a season.
+- **q7 A, children never harmed, may remember.** Never a target, follower or punished; a memory of what they saw may open a path when grown.
+- **q8 A, a camp at the edge.** Out of sight of the green; pardon, the lord's men or a rising.
+- **q9 A, set numbers.** Ten years on the six balance valleys: every valley sees a path begin, at least 3 of 6 see one end, 2 to 8 killings across all six, no two valleys with the same set of paths and town path.
