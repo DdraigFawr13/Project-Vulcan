@@ -4,10 +4,10 @@
 // a kiln of its own within `town.yard.near` tiles of the last such dig on free dry level ground,
 // else the nearest within `town.yard.reach` (`build.yardSited`, citing the dig). Builders build
 // its kiln; the potter (or lime burner) works there from what lies about the yard, packed for
-// days as a far miner is (V-231, people `afield.ts`), and haulers leave the clay at the yard (band
-// `haul.ts`); only what is fired is carried to town. Daub and mortar clay is still dug and carried
-// for the walls that want it. The town kiln stays. Sited once a kind; a dug-out bank leaves its
-// yard. Nobody is sent (V-041).
+// days as a far miner is (V-231, people `afield.ts`), and once its kiln is built haulers leave
+// the clay at the yard (band `haul.ts`); only what is fired is carried to town. Daub and mortar clay is still dug and carried
+// for the walls that want it. The town kiln stays. Sited once a kind: a dug-out bank leaves its
+// yard standing, its heap empty, and the potter back at the town kiln. Nobody is sent (V-041).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
 import { dryAt, raiseStock } from '../goods/index.ts';

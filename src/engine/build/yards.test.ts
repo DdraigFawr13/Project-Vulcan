@@ -81,7 +81,8 @@ describe('a clay yard', () => {
     expect(
       cheb({ x: kiln['x'] as number, y: kiln['y'] as number, z: 0 }, bank),
     ).toBeLessThanOrEqual(content.town.yard.reach);
-    // Clay lying at the yard stays there for the yard's kiln; haulers leave it.
+    // Once its kiln is built, clay lying at the yard stays there for it; haulers leave it.
+    kiln['state'] = 'built';
     const id = layItem(w, { kind: 'clay', count: 4, ...bank, made: dug });
     step(w, sim, 1440);
     const clay = itemsOf(w).find((i) => i.id === id);
@@ -128,7 +129,7 @@ describe('a clay yard', () => {
     const p = w.entities['person']!.find((q) => q['status'] === 'alive')!;
     const job = content.buildings.masonry.lime.job;
     const path = Array.from({ length: content.work.mine.pack + 1 }, () => 0);
-    Object.assign(p, { job, plan: kiln.id, path });
+    Object.assign(p, { job, make: 'burn', plan: kiln.id, path });
     packForYard(ctx, p);
     expect(p['packed']).toBe(1);
   });

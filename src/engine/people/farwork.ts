@@ -9,7 +9,7 @@ import type { SystemContext } from '../sim/index.ts';
 export function farWorker(ctx: SystemContext, p: EntityRow): boolean {
   const { content, world } = ctx;
   if (p['job'] === content.work.mine.job) return true;
-  if (p['job'] !== content.work.potter.job && p['job'] !== content.buildings.masonry.lime.job)
-    return false;
+  const lime = p['job'] === content.buildings.masonry.lime.job;
+  if (p['job'] !== content.work.potter.job && !(lime && p['make'] === 'burn')) return false;
   return yardsOf(world).some((y) => y['station'] && y['station'] === p['plan']);
 }
