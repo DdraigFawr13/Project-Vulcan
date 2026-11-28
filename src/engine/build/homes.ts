@@ -15,6 +15,8 @@ import { chooseHouse, housesOf } from './site.ts';
 import { alive } from '../entity/index.ts';
 import { growHomes, leaveOutgrown, outgrownHome } from './outgrown.ts';
 import { widenRing } from './ring.ts';
+import { siteByWays } from './lanes.ts';
+import { waysFor, type Fit } from './streets.ts';
 
 const list = (items: readonly string[]): string =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
@@ -87,12 +89,13 @@ function siteHome(
   cause: number,
   work?: Spot,
   old?: EntityRow,
+  fit?: Fit,
 ) {
   const { world, content } = ctx;
   const room = old ? bedsOf(world, content, old).room : 0;
   const sizes = content.buildings.house.sizes.filter((s) => s.sleeps > room);
   if (!sizes.length) return undefined;
-  const only = { sizes };
+  const only = { sizes, fit };
   const pick = chooseHouse(world, content, green, n, work, only);
   if (pick || !cause || !widenRing(ctx, cause)) return pick;
   return chooseHouse(world, content, green, n, work, only);
@@ -111,18 +114,16 @@ function planHome(ctx: SystemContext, green: Spot): void {
   const ids = householdOf(world, p.id);
   const table = content.strangers.home.work[p['trade'] as string];
   const work = workOf(world, table);
-  const pick = siteHome(
-    ctx,
-    green,
-    ids.length,
-    (old ? old['outgrown'] : p['wants']) as number,
-    work,
-    old,
+  const cause = (old ? old['outgrown'] : p['wants']) as number;
+  // 6D: from the street stage the Town ways law, as the household answers it, shapes the site.
+  const sited = siteByWays(ctx, green, waysFor(world, content, ids), (fit, widen) =>
+    siteHome(ctx, green, ids.length, widen ? cause : 0, work, old, fit),
   );
-  if (!pick) {
+  if (!sited) {
     state['homeTried'] = world.tick;
     return;
   }
+  const pick = sited.pick;
   state['homeTried'] = 0;
   const want = wantOf(world, content);
   const wants = old
@@ -130,17 +131,19 @@ function planHome(ctx: SystemContext, green: Spot): void {
     : [...new Set(ids.map((id) => alive(world).find((q) => q.id === id)!['wants']))];
   const lean = work ? `, toward the ${table === 'field' ? 'fields' : table} where they work` : '';
   const line = ctx.emit('build.homeSited', {
-    causes: [...(wants as number[]), ...(want.line ? [want.line] : [])].filter((l) => l > 0),
+    causes: [...(wants as number[]), ...(want.line ? [want.line] : []), ...sited.causes].filter(
+      (l) => l > 0,
+    ),
     actors: ids,
     data: {
       whose: whoseOf(world, ids),
       size: pick.size.name,
       dir: dirFrom(green, pick.site),
-      why: `${pick.why}${lean}`,
+      why: `${pick.why}${lean}${sited.words}`,
     },
   });
   placeHouse(ctx, pick.site, pick.size, pick.wall, line, {
-    why: `the flattest dry ground near the green${lean}`,
+    why: `the flattest dry ground near the green${lean}${sited.words}`,
     owner: ids[0]!,
   });
 }

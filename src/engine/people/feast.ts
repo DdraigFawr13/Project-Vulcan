@@ -5,7 +5,7 @@
 // food gives most. One line names what was eaten and where; everyone there remembers the feast.
 // A wedding feast (P6.1, engine family) is the same supper round the fire on the green; a feast
 // day's (6B, engine faith) is held round the shrine, with its rites first, and may be kept lean.
-import { HEARTH, feastOf, furnitureOf, hallOf, roomsOf } from '../build/index.ts';
+import { HEARTH, TOWN_FEAST, feastOf, furnitureOf, hallOf, roomsOf } from '../build/index.ts';
 import { clockAt, type EntityRow } from '../core/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { itemsOf } from '../goods/index.ts';
@@ -63,6 +63,29 @@ function bestFood(ctx: SystemContext): EntityRow | undefined {
   return food.sort((a, b) => cooked(b) - cooked(a) || value(b) - value(a) || a.id - b.id)[0];
 }
 
+/** The stage a town feast is kept for (6D): read from the town system's state as data. */
+const stageName = (ctx: SystemContext): string =>
+  ctx.content.town.stages[ctx.world.systems['town']?.['stage'] ?? 0]?.name ?? '';
+
+/** The supper's line: a wedding's, a new stage's (6D) or the harvest home's. */
+const kindOf = (feast: EntityRow, couple: readonly number[]): string =>
+  couple.length ? 'family.feast' : feast['holy'] === TOWN_FEAST ? 'town.feast' : 'hall.feast';
+
+/** What the supper's line adds: the first dish, the couple wed, the stage kept. */
+function extraOf(
+  ctx: SystemContext,
+  feast: EntityRow,
+  couple: readonly number[],
+  names: readonly string[],
+): Record<string, string> {
+  const wed = couple.map((id) => people(ctx.world).find((q) => q.id === id)?.['name'] as string);
+  return {
+    ...(names.length ? { dish: names[0]! } : {}),
+    ...(couple.length ? { a: wed[0]!, b: wed[1]! } : {}),
+    ...(feast['holy'] === TOWN_FEAST ? { stage: stageName(ctx) } : {}),
+  };
+}
+
 /** Everyone there eats; one line, and the shared memory. */
 function eatTogether(ctx: SystemContext, feast: EntityRow, words: string): void {
   const { world, content } = ctx;
@@ -82,22 +105,15 @@ function eatTogether(ctx: SystemContext, feast: EntityRow, words: string): void 
       ? names[0]!
       : `${names.slice(0, -1).join(', ')} and ${names.at(-1)!}`
     : 'what little there was';
-  if (feast['holy']) {
+  if ((feast['holy'] as number) > 0) {
     Object.assign(feast, { state: 'eaten', eaten: keepHoly(ctx, feast, there, meal, words) });
     return;
   }
   const couple = (feast['couple'] as number[] | undefined) ?? [];
-  const wed = couple.map((id) => people(world).find((q) => q.id === id)?.['name'] as string);
-  const line = ctx.emit(couple.length ? 'family.feast' : 'hall.feast', {
+  const line = ctx.emit(kindOf(feast, couple), {
     causes: [feast['line'] as number],
     actors: there.map((q) => q.id),
-    data: {
-      count: there.length,
-      meal,
-      where: words,
-      ...(names.length ? { dish: names[0]! } : {}),
-      ...(couple.length ? { a: wed[0]!, b: wed[1]! } : {}),
-    },
+    data: { count: there.length, meal, where: words, ...extraOf(ctx, feast, couple, names) },
   });
   const memory = couple.length ? content.family.memories.feast : content.strangers.memories.feast;
   addMemories(
@@ -117,7 +133,7 @@ export function feasting(ctx: SystemContext, p: EntityRow): boolean {
   const feast = feastOf(world);
   if (!feast) return false;
   const wedding = !!(feast['couple'] as number[] | undefined)?.length;
-  const place = placeOfFeast(ctx, wedding, !!feast['holy']);
+  const place = placeOfFeast(ctx, wedding, (feast['holy'] as number) > 0);
   if (!place) return false;
   const width = world.map.width;
   const here = spotOf(p);

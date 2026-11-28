@@ -8,7 +8,7 @@ It also carries three problems found since: the town layout does not work (Morga
 
 - [x] Design form answered, 2026-11-20 (V-244)
 - [x] Spec form answered, 2026-11-28, every recommendation (V-245, https://claude.ai/artifact/9MaE7Ewton5wvaN96bLFK5)
-- [ ] Slice 1, stages and streets (engine)
+- [x] Slice 1, stages and streets (engine): #239, V-246
 - [ ] Slice 2, work by its ground (engine)
 - [ ] Slice 3, the hall and the moot (engine)
 - [ ] Slice 4, the town on screen, part 1 (screens)

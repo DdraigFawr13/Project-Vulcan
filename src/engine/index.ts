@@ -28,6 +28,7 @@ import { contestSystem } from './contest/index.ts';
 import { asksSystem } from './asks/index.ts';
 import { discoverSystem } from './discover/index.ts';
 import { talesSystem } from './tales/index.ts';
+import { townSystem } from './town/index.ts';
 import { teachSystem } from './teach/index.ts';
 import { callingSystem } from './calling/index.ts';
 import { weatherSystem } from './weather/index.ts';
@@ -67,6 +68,7 @@ export * from './contest/index.ts';
 export * from './asks/index.ts';
 export * from './discover/index.ts';
 export * from './tales/index.ts';
+export * from './town/index.ts';
 export * from './teach/index.ts';
 export * from './calling/index.ts';
 export * from './weather/index.ts';
@@ -106,6 +108,7 @@ export const SYSTEMS: readonly System[] = [
   selfSystem,
   lawSystem,
   colonySystem,
+  townSystem,
   defySystem,
   talesSystem,
   familySystem,
