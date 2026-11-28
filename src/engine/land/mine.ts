@@ -20,6 +20,7 @@ import {
 } from '../mine/index.ts';
 import { pack, reachFrom, unpack, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { noteFarDig } from '../build/index.ts';
 import { cellarWork, dugCellar } from './cellar.ts';
 import { clayWork } from './clay.ts';
 import { ladderOf, laddered, sinking } from './shaft.ts';
@@ -271,6 +272,23 @@ export function mining(ctx: SystemContext, p: EntityRow): boolean {
   return carryOn(ctx, p);
 }
 
+/** The `mine.clayDug` line for `count` clay dug at `at`; a bank dug for the kiln far from it
+ * counts toward a clay yard there (6D Slice 2). */
+function clayDug(ctx: SystemContext, p: EntityRow, at: Spot, count: number): number {
+  const line = ctx.emit('mine.clayDug', {
+    causes: [p['took'] as number],
+    actors: [p.id],
+    data: {
+      name: p['name'] as string,
+      count,
+      where: at.z ? `on level ${at.z}` : 'at the clay bank',
+      part: p['what'] as string,
+    },
+  });
+  if (at.z === 0 && p['what'] === 'kiln') noteFarDig(ctx, 'clay', at.x, at.y, line);
+  return line;
+}
+
 /** The tile is dug out (or the vein mined): floor is left, what it gives lies there, the ground
  * around it is shown. */
 function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
@@ -293,16 +311,7 @@ function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
     });
   } else if (p['task'] === 'clay') {
     [item, count] = [kind.digs?.item, kind.digs?.count ?? 0];
-    line = ctx.emit('mine.clayDug', {
-      causes: [p['took'] as number],
-      actors: [p.id],
-      data: {
-        ...base,
-        count,
-        where: at.z ? `on level ${at.z}` : 'at the clay bank',
-        part: p['what'] as string,
-      },
-    });
+    line = clayDug(ctx, p, at, count);
   } else {
     [item, count] = [kind.digs?.item, kind.digs?.count ?? 0];
     const gave = item ? `: ${count} ${itemName(content, item)}` : '';

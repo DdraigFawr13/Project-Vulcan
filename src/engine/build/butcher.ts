@@ -17,8 +17,9 @@ import { middensOf } from './midden.ts';
 import { quarterOf } from './quarter.ts';
 
 export const BUTCHER_TABLES: Schemas = {
-  /** A yard the colony set aside: `kind` (`butcher`), its tile and the line that sited it. */
-  yard: { kind: 'text', x: 'int', y: 'int', line: 'event' },
+  /** A yard the colony set aside: `kind` (`butcher`, `clay`, `lime`), its tile (a clay or lime
+   * yard's kiln's top-left), the line that sited it and its kiln's `station` row (yards.ts). */
+  yard: { kind: 'text', x: 'int', y: 'int', line: 'event', station: 'entity' },
 };
 
 /** Every yard sited. */
@@ -71,5 +72,5 @@ export function planButcher(ctx: SystemContext, green: Spot): void {
       dir: dirFrom(green, { x: at.x, y: at.y, w: 1, h: 1 }),
     },
   });
-  addEntity(world, 'yard', { kind: 'butcher', x: at.x, y: at.y, line });
+  addEntity(world, 'yard', { kind: 'butcher', x: at.x, y: at.y, line, station: 0 });
 }

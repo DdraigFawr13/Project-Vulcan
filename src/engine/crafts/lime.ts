@@ -4,7 +4,7 @@
 // able person takes it up: burns limestone with firewood beside the kiln once both are to hand,
 // else breaks a boulder by limestone rock. With no kiln, one is planned (keep/kiln.ts).
 import type { EngineContent, EntityRow } from '../core/index.ts';
-import { bouldersBy, kilnOf, limeWanted } from '../build/index.ts';
+import { atYard, bouldersBy, kilnOf, limeWanted, noteFarDig, yardKiln } from '../build/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, canStandBeside, declineIfUnable, fetchKind, goBeside } from '../band/index.ts';
 import { layAround, outranked } from '../band/index.ts';
@@ -32,6 +32,23 @@ const minutesFor = (ctx: SystemContext, p: EntityRow, minutes: number): number =
   );
 };
 
+/** Whether an item lies about the lime yard (6D Slice 2). */
+const inYard =
+  (ctx: SystemContext) =>
+  (i: EntityRow): boolean =>
+    i['z'] === 0 && atYard(ctx.world, ctx.content, 'lime', i['x'] as number, i['y'] as number);
+
+/** The kiln lime is burned at: the lime yard's once built with limestone about it (6D Slice 2),
+ * else the town's. */
+function kilnFor(ctx: SystemContext, p: EntityRow) {
+  const yard = yardKiln(ctx.world, 'lime');
+  const need = def(ctx.content).burn.limestone;
+  if (yard && reachableOf(ctx, p, 'limestone', inYard(ctx)) >= need)
+    return { kiln: yard, stone: inYard(ctx), yard: true };
+  const kiln = kilnOf(ctx.world);
+  return kiln && { kiln, stone: () => true, yard: false };
+}
+
 /** What `p` would do: burn at the kiln, else break a boulder no other lime burner is at. */
 function choose(
   ctx: SystemContext,
@@ -42,7 +59,7 @@ function choose(
   if (limeWanted(world, content) <= 0) return undefined;
   // One lime burner at a time: the kiln takes one burning.
   if (people(world).some((q) => q.id !== p.id && q['job'] === JOB)) return undefined;
-  const kiln = kilnOf(world);
+  const kiln = kilnFor(ctx, p)?.kiln;
   const stone = reachableOf(ctx, p, 'limestone') >= d.burn.limestone;
   if (kiln && stone && reachableOf(ctx, p, 'firewood') >= d.burn.fuel)
     return { task: 'burn', plan: kiln.id };
@@ -80,20 +97,38 @@ export function takeUpLime(ctx: SystemContext, p: EntityRow): boolean {
   return limeBurning(ctx, p);
 }
 
-/** Limestone and firewood burned beside the kiln into lime laid at their feet. */
-function burn(ctx: SystemContext, p: EntityRow): boolean {
-  const { world, content } = ctx;
-  const b = def(content).burn;
-  const kiln = kilnOf(world);
-  if (!kiln || kiln.id !== p['plan']) return stopWork(p);
-  for (const [kind, n] of [
-    ['limestone', b.limestone],
-    ['firewood', b.fuel],
+/** Fetches a burning's firewood and limestone: true while walking for them, false when they
+ * cannot be had, undefined once both are in hand. Bound for the lime yard, firewood for several
+ * burnings is taken out from town first (6D Slice 2). */
+function gather(
+  ctx: SystemContext,
+  p: EntityRow,
+  site: { stone: (i: EntityRow) => boolean; yard: boolean },
+): boolean | undefined {
+  const b = def(ctx.content).burn;
+  const held = reachableOf(ctx, p, 'firewood', () => false);
+  const fuel = site.yard && held < b.fuel ? b.fuel * ctx.content.town.yard.firings : b.fuel;
+  for (const [kind, n, only] of [
+    ['firewood', fuel, site.yard ? (i: EntityRow) => !inYard(ctx)(i) : () => true],
+    ['limestone', b.limestone, site.stone],
   ] as const) {
-    const got = fetchKind(ctx, p, kind, n);
-    if (got === 'none') return stopWork(p);
+    const got = fetchKind(ctx, p, kind, n, only);
+    const enough = kind === 'firewood' && reachableOf(ctx, p, kind, () => false) >= b.fuel;
+    if (got === 'none' && !enough) return false;
     if (got === 'walking') return true;
   }
+  return undefined;
+}
+
+/** Limestone and firewood burned beside the kiln into lime laid at their feet. */
+function burn(ctx: SystemContext, p: EntityRow): boolean {
+  const { content } = ctx;
+  const b = def(content).burn;
+  const site = kilnFor(ctx, p);
+  const kiln = site?.kiln;
+  if (!site || !kiln || kiln.id !== p['plan']) return stopWork(p);
+  const fetching = gather(ctx, p, site);
+  if (fetching !== undefined) return fetching || stopWork(p);
   const [x, y] = [kiln['x'] as number, kiln['y'] as number];
   const here = spotOf(p);
   if (!(here.z === 0 && Math.abs(here.x - x) + Math.abs(here.y - y) === 1))
@@ -118,10 +153,17 @@ export function limeBurning(ctx: SystemContext, p: EntityRow): boolean {
   const { content } = ctx;
   const d = def(content);
   if (p['make'] === 'burn') return burn(ctx, p);
-  return breakBoulder(ctx, p, {
+  // 6D Slice 2: limestone broken far from the kiln counts toward a lime yard there.
+  const map = ctx.world.map;
+  const tile = p['plan'] as number;
+  const had = map.features[tile];
+  const going = breakBoulder(ctx, p, {
     skill: skillName(content),
     yields: { limestone: d.break.limestone, stone: d.break.stone },
     minutes: minutesFor(ctx, p, d.break.minutes),
     event: 'lime.broke',
   });
+  if (had && !map.features[tile])
+    noteFarDig(ctx, 'lime', tile % map.width, Math.floor(tile / map.width), map.tileCauses[tile]!);
+  return going;
 }
