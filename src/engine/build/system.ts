@@ -36,6 +36,7 @@ import { BURIAL_TABLES, planBurial, sendBackBurial } from './burial.ts';
 import { HERB_TABLES, planHerbGarden } from './herbs.ts';
 import { MIDDEN_TABLES, planMidden } from './midden.ts';
 import { BUTCHER_TABLES, planButcher } from './butcher.ts';
+import { planYards } from './yards.ts';
 import { planSickHouse } from './sickhouse.ts';
 import { planHallHearth, planTavern, tavernHouse } from './tavern.ts';
 import { planSchool, planSchoolHearth } from './school.ts';
@@ -319,6 +320,8 @@ export const buildSystem: System = {
     planMidden(ctx, green);
     // 6D Slice 2: the butcher's yard beside it.
     planButcher(ctx, green);
+    // 6D Slice 2: a yard by far ground the kiln's clay or limestone was got from.
+    if (ctx.world.tick % 1440 === 0) planYards(ctx, green);
     // P5.7: a herb garden once the herb store ran dry for someone.
     planHerbGarden(ctx);
     // P5.10: a road on the most worn way, as stone allows.

@@ -24,7 +24,15 @@ import {
   trailOf,
   trailText,
 } from '../goods/index.ts';
-import { butcherYard, middensOf, planTiles, roomAt, roomsOf } from '../build/index.ts';
+import {
+  atYard,
+  yardKiln,
+  butcherYard,
+  middensOf,
+  planTiles,
+  roomAt,
+  roomsOf,
+} from '../build/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import { dailyOf } from '../keep/index.ts';
 import { dressCarcass } from '../wild/index.ts';
@@ -296,6 +304,11 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
     if (dirt && (!to || (at.x === to.x && at.y === to.y))) continue;
     // A whole kill with no way on to the yard is left where it lies (it would be set down again).
     if (whole && !canReach(content, world.map, at, yard!)) continue;
+    // Clay (or limestone) lying about its yard's built kiln is the yard's heap, fired there (6D
+    // Slice 2); while the kiln is still a plan it is carried to town as before.
+    const heap = content.town.yard.kinds.find((k) => k.item === i['kind']);
+    const yardHeap = heap && at.z === 0 && atYard(world, content, heap.id, at.x, at.y);
+    if (yardHeap && yardKiln(world, heap.id)) continue;
     if (!marked && !dirt && !kinds.includes(i['kind'] as string)) continue;
     // What spoils fastest is carried first, as if it lay `keep.haulBonus` tiles nearer.
     const d =

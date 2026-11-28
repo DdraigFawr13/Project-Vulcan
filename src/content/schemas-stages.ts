@@ -37,5 +37,14 @@ export const STAGES_SCHEMAS = {
       minutes: num({ min: 1 }),
       drag: num({ min: 1, max: 100 }),
     }),
+    yard: obj({
+      walk: num({ min: 1 }),
+      loads: num({ min: 1 }),
+      near: num({ min: 1 }),
+      reach: num({ min: 1 }),
+      heap: num({ min: 1 }),
+      firings: num({ min: 1 }),
+      kinds: list(obj({ id: oneOf('clay', 'lime'), name: text, what: text, item: ref('items') })),
+    }),
   }),
 };

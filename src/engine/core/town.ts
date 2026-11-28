@@ -31,6 +31,19 @@ export interface TownDef {
    * lies whole as one `item`, dragged there at `drag` per cent of a walker's pace and dressed in
    * `minutes`. */
   butcher: { item: string; near: number; minutes: number; drag: number };
+  /** Far work set up by its ground (6D Slice 2): a yard of a kind (`clay`, `lime`) once its digs
+   * lay over `walk` tiles from the kiln in town on `loads` digs in a season; its kiln within `near`
+   * tiles of the last dig, else `reach`; what lies within `heap` of it is the yard's; its worker
+   * carries out firewood for `firings` firings at a time. `what` words the yard's line. */
+  yard: {
+    walk: number;
+    loads: number;
+    near: number;
+    reach: number;
+    heap: number;
+    firings: number;
+    kinds: readonly { id: 'clay' | 'lime'; name: string; what: string; item: string }[];
+  };
 }
 
 export interface TownDefs {
