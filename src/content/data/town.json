@@ -1,0 +1,51 @@
+{
+  "stages": [
+    { "id": "camp", "name": "camp", "needs": [] },
+    {
+      "id": "hamlet",
+      "name": "hamlet",
+      "needs": [
+        {
+          "kind": "homes",
+          "met": "every household has a home of its own",
+          "wait": "a home for every household"
+        }
+      ]
+    },
+    {
+      "id": "village",
+      "name": "village",
+      "needs": [
+        { "kind": "living", "n": 12, "met": "{n} now live here", "wait": "{n} more people" },
+        { "kind": "well", "met": "the well is built", "wait": "a well" },
+        {
+          "kind": "shrineOrTavern",
+          "met": "a shrine or a tavern stands",
+          "wait": "a shrine or a tavern"
+        },
+        {
+          "kind": "road",
+          "n": 3,
+          "met": "a laid road reaches the green",
+          "wait": "a road to the green"
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "name": "market town",
+      "needs": [
+        { "kind": "living", "n": 20, "met": "{n} now live here", "wait": "{n} more people" },
+        { "kind": "right", "met": "the lord grants a market", "wait": "the lord's market right" }
+      ]
+    }
+  ],
+  "feast": {
+    "kept": " The hall keeps a feast.",
+    "none": " No feast is kept: the Feasts law keeps only the harvest home."
+  },
+  "law": { "id": "town-ways", "from": "hamlet", "setting": "lanes" },
+  "street": { "door": 2, "beside": 2, "weigh": 2, "most": 6 },
+  "lane": { "most": 30 },
+  "high": { "stage": "village", "width": 2 }
+}

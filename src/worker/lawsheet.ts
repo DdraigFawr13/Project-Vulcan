@@ -27,6 +27,7 @@ export const RULED = [
   'feasts',
   'apprentices',
   'new-ways',
+  'town-ways',
 ] as const;
 
 /** The laws on the sheet now: the Lord law joins once his reeve has named him (6C Slice 4). */

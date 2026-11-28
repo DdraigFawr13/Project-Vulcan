@@ -150,7 +150,7 @@ export const peopleSystem: System = {
       'field.harvested',
       'farm.harvestHome',
     ],
-    ...['hall.feast', 'family.feast', 'people.movedHome', 'faith.rite', 'faith.feast'],
+    ...['hall.feast', 'family.feast', 'town.feast', 'people.movedHome', 'faith.rite', 'faith.feast'],
     'faith.shrineBuilt',
     ...[
       'people.changed',

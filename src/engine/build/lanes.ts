@@ -1,0 +1,243 @@
+// Lanes and the High Street (6D Slice 1, V-244, V-245): when no plot by a road is left inside the
+// town for a home that keeps the Town ways law, the colony plans a lane, a short stone road from
+// the nearest road (or the green) to the best free ground, and homes then line it. Under "Set out
+// from the square" a lane runs straight out from the green first. At the High Street's stage the
+// most walked road is planned wider. Both are `road` rows (`kind` lane, high) whose plans wait for
+// stone like any part; builders take them under the Roads row. No Send back (V-124).
+import type { EntityRow, WorldState } from '../core/index.ts';
+import { addEntity } from '../entity/index.ts';
+import type { Spot } from '../paths/index.ts';
+import type { SystemContext } from '../sim/index.ts';
+import { dirFrom, ROAD_KIND, wantOf } from './houses.ts';
+import { partOf } from './plans.ts';
+import { layable, roadsOf } from './roads.ts';
+import { chooseHouse, inRect, outsideOf, type Site } from './site.ts';
+import { gapTo, roadWords, streetFit, wordsFor, type Fit, type Ways } from './streets.ts';
+
+/** Road and lane tiles laid or planned. */
+const roadTiles = (world: WorldState): Set<number> =>
+  new Set(
+    roadsOf(world)
+      .filter((r) => r['state'] !== 'next')
+      .flatMap((r) => r['tiles'] as number[]),
+  );
+
+const cheb = (w: number, a: number, b: number): number =>
+  Math.max(Math.abs((a % w) - (b % w)), Math.abs(Math.floor(a / w) - Math.floor(b / w)));
+
+/** The four tiles beside `i`, none across the map's left or right edge. */
+const sides = (w: number, i: number): number[] =>
+  [i % w > 0 ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].filter((j) => j >= 0);
+
+/** The ground a lane may not cross: the site and the tile kept clear round it. */
+const ringOf = (site: Site) => ({ x: site.x - 1, y: site.y - 1, w: site.w + 2, h: site.h + 2 });
+
+/** The shortest way (four sides a step, at most `most` tiles) over open ground from beside the
+ * site's way in to a tile beside a road or next to the green; the lane's tiles, or undefined. */
+function wayToRoad(ctx: SystemContext, green: Spot, site: Site, most: number) {
+  const { world } = ctx;
+  const width = world.map.width;
+  const fits = layable(ctx);
+  const roads = roadTiles(world);
+  const g = green.y * width + green.x;
+  const ring = ringOf(site);
+  const ok = (i: number) => fits(i) && !inRect(ring, i % width, Math.floor(i / width));
+  const goal = (i: number) => cheb(width, i, g) <= 2 || sides(width, i).some((j) => roads.has(j));
+  const out = outsideOf(site, site.door);
+  const start = out.y * width + out.x;
+  const from = new Map<number, number>([[start, -1]]);
+  let edge = [start];
+  for (let step = 0; step < most && edge.length; step += 1) {
+    const next: number[] = [];
+    for (const i of edge)
+      for (const j of sides(width, i)) {
+        if (from.has(j) || !ok(j)) continue;
+        from.set(j, i);
+        if (goal(j)) {
+          const tiles: number[] = [];
+          for (let k = j; k !== start; k = from.get(k)!) tiles.push(k);
+          return tiles.reverse();
+        }
+        next.push(j);
+      }
+    edge = next;
+  }
+  return undefined;
+}
+
+/** "Set out from the square": a lane straight out from the green along the way's longer axis,
+ * then across to beside the site's way in; undefined when anything stands in the way. */
+function straightOut(ctx: SystemContext, green: Spot, site: Site, most: number) {
+  const width = ctx.world.map.width;
+  const fits = layable(ctx);
+  const roads = roadTiles(ctx.world);
+  const out = outsideOf(site, site.door);
+  const ring = ringOf(site);
+  const [dx, dy] = [out.x - green.x, out.y - green.y];
+  const alongX = Math.abs(dx) >= Math.abs(dy);
+  const tiles: number[] = [];
+  let [x, y] = alongX
+    ? [green.x + 2 * Math.sign(dx), green.y]
+    : [green.x, green.y + 2 * Math.sign(dy)];
+  // Out from the green, then across, stopping a tile short of the way in.
+  while (Math.max(Math.abs(x - out.x), Math.abs(y - out.y)) > 1) {
+    const i = y * width + x;
+    if (!roads.has(i)) {
+      if (!fits(i) || inRect(ring, x, y) || tiles.length >= most) return undefined;
+      tiles.push(i);
+    }
+    if (alongX && x !== out.x) x += Math.sign(out.x - x);
+    else if (!alongX && y !== out.y) y += Math.sign(out.y - y);
+    else if (x !== out.x) x += Math.sign(out.x - x);
+    else y += Math.sign(out.y - y);
+  }
+  return tiles.length ? tiles : undefined;
+}
+
+/** Plans a road row of `kind` on `tiles` and a road part a tile, under `line`. */
+function layOut(
+  ctx: SystemContext,
+  rows: { from: string; to: string; kind: string },
+  tiles: readonly number[],
+  line: number,
+): void {
+  const { world, content } = ctx;
+  const part = partOf(content, content.buildings.roads.part)!;
+  const width = world.map.width;
+  addEntity(world, 'road', { ...rows, tiles: [...tiles], walks: 0, state: 'plan', line, laid: 0 });
+  for (const i of tiles)
+    addEntity(world, 'plan', {
+      ...{ part: part.id, x: i % width, y: Math.floor(i / width), z: 0 },
+      ...{ have: 0, also: 0, work: -1, state: 'plan' },
+      ...{ line, done: 0, waited: 0, shut: 0, held: 0, house: 0 },
+    });
+}
+
+/** No road-side plot is left for a home (site `site` is the best free ground as before): plans a
+ * lane from the nearest road or the green to beside its way in, citing `cause`. The line, or 0
+ * when no lane can be laid there. */
+export function planLane(
+  ctx: SystemContext,
+  green: Spot,
+  site: Site,
+  square: boolean,
+  cause: number,
+): number {
+  const { world, content } = ctx;
+  const most = content.town.lane.most;
+  const straight = square ? straightOut(ctx, green, site, most) : undefined;
+  const tiles = straight ?? wayToRoad(ctx, green, site, most);
+  if (!tiles?.length) return 0;
+  const width = world.map.width;
+  const end = tiles[tiles.length - 1]!;
+  const start = roadsOf(world).find(
+    (r) => r['state'] !== 'next' && (r['tiles'] as number[]).some((t) => cheb(width, t, end) <= 1),
+  );
+  const from = straight || !start ? 'the green' : wordsFor(start);
+  const to = `the ground ${dirFrom(green, site)} of the green`;
+  const set = wantOf(world, content, ROAD_KIND).line;
+  const line = ctx.emit('town.lanePlanned', {
+    causes: [cause, ...(set ? [set] : [])].filter((l) => l > 0),
+    data: { tiles: tiles.length, from, to },
+  });
+  layOut(ctx, { from, to, kind: 'lane' }, tiles, line);
+  return line;
+}
+
+/** At the High Street's stage, once: the laid road walked most (a worn-way road, not a lane) is
+ * planned `high.width` tiles wide on the side with more open ground, citing `cause` (the stage
+ * line) and the road's own line. The line, or 0 when no road can be widened. */
+export function planHighStreet(ctx: SystemContext, cause: number, valley: string): number {
+  const { world } = ctx;
+  if (roadsOf(world).some((r) => r['kind'] === 'high')) return 0;
+  const wear = (r: EntityRow) =>
+    (r['tiles'] as number[]).reduce((n, i) => n + world.map.wear[i]!, 0);
+  // The most walked now, by the wear on its tiles; the next if one cannot be widened.
+  const roads = roadsOf(world)
+    .filter((r) => r['state'] === 'built' && !r['kind'] && (r['tiles'] as number[]).length > 1)
+    .sort((a, b) => wear(b) - wear(a) || a.id - b.id);
+  for (const road of roads) {
+    const more = widening(ctx, road['tiles'] as number[]);
+    if (!more) continue;
+    const line = ctx.emit('town.highStreet', {
+      causes: [cause, road['laid'] as number].filter((l) => l > 0),
+      data: { from: road['from'] as string, to: road['to'] as string, tiles: more.length, valley },
+    });
+    const names = { from: road['from'] as string, to: road['to'] as string };
+    layOut(ctx, { ...names, kind: 'high' }, more, line);
+    return line;
+  }
+  return 0;
+}
+
+/** The tiles that widen a road of `tiles` (two or more) to `high.width`, on the side with more
+ * open ground, or undefined when under half of them are open. */
+function widening(ctx: SystemContext, tiles: readonly number[]): number[] | undefined {
+  const { world, content } = ctx;
+  const width = world.map.width;
+  const fits = layable(ctx);
+  // Across the way at each tile, `layer` tiles out on one side (+1) or the other (-1).
+  const across = (k: number, sign: number, layer: number): number => {
+    const [a, b] = k + 1 < tiles.length ? [k, k + 1] : [k - 1, k];
+    const [ta, tb] = [tiles[a] ?? 0, tiles[b] ?? 0];
+    const dx = Math.sign((tb % width) - (ta % width));
+    const dy = Math.sign(Math.floor(tb / width) - Math.floor(ta / width));
+    const t = tiles[k] ?? 0;
+    const x = (t % width) - sign * layer * dy;
+    return x < 0 || x >= width ? -1 : t + sign * layer * (dx * width - dy);
+  };
+  const extra = content.town.high.width - 1;
+  const side = (sign: number) =>
+    tiles
+      .flatMap((_, k) => Array.from({ length: extra }, (_, l) => across(k, sign, l + 1)))
+      .filter((i) => i >= 0 && fits(i) && !tiles.includes(i));
+  const [left, right] = [side(1), side(-1)];
+  const more = [...new Set(left.length >= right.length ? left : right)];
+  return more.length * 2 < tiles.length * extra ? undefined : more;
+}
+
+/** A home's pick from `chooseHouse`. */
+type Pick = NonNullable<ReturnType<typeof chooseHouse>>;
+
+/** Sites a home as the Town ways law shapes it (streets.ts `waysFor`): `site(fit, widen)` runs
+ * the siting, with a street fit or as before, widening the ring only when `widen`. A home that
+ * keeps the law lines a road; with no road-side plot left a lane is planned and it lines that;
+ * failing both, or for a household that refuses, it goes where the ground suits. The pick, the
+ * words its line ends with and the lines it cites. */
+export function siteByWays(
+  ctx: SystemContext,
+  green: Spot,
+  ways: Ways | undefined,
+  site: (fit: Fit | undefined, widen: boolean) => Pick | undefined,
+): { pick: Pick; words: string; causes: number[] } | undefined {
+  const no = ways?.refused;
+  if (!ways || no) {
+    const pick = site(undefined, true);
+    const words = no
+      ? `, where the ground suits them best: ${no.name} will not build ${ways!.days} (${no.why})`
+      : '';
+    return pick && { pick, words, causes: no ? [no.line] : [] };
+  }
+  let pick = site(ways.fit, false);
+  let lane = 0;
+  if (!pick) {
+    // The best ground with room beside its neighbours (the ring widened if none is left), and a
+    // lane to it unless the wider ring already has a plot by a road.
+    const room = streetFit(ctx.world, ctx.content, false);
+    const base = site(room, false) ?? site(room, true);
+    pick = base && site(streetFit(ctx.world, ctx.content), false);
+    lane = base && !pick ? planLane(ctx, green, base.site, ways.setting === 'square', ways.law) : 0;
+    if (lane) pick = site(streetFit(ctx.world, ctx.content), false);
+  }
+  if (pick) {
+    const gap = gapTo(ctx.world, pick.site);
+    const road = roadWords(ctx.world, pick.site);
+    const words = `, its door on ${road} and ${gap} tiles from its neighbour: ${ways.name}, as the Town ways law asks`;
+    return { pick, words, causes: [...ways.cites, lane].filter((l) => l > 0) };
+  }
+  const fallback = site(undefined, true);
+  const words = lane
+    ? ', where the ground allows: the new lane left no plot with room beside its neighbours'
+    : ', where the ground allows: no plot by a road was left and no lane could be laid';
+  return fallback && { pick: fallback, words, causes: [...ways.cites, lane].filter((l) => l > 0) };
+}

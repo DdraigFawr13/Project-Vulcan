@@ -32,7 +32,9 @@ export const ROAD_TABLES: Schemas = {
    * indices in order along the way; `walks` about how many times a day it was walked when
    * chosen. `state`: `plan` until every tile's part stands, then `built`; or `next`, the day's
    * pick while the store lacks its stone (at most one, for the Build sheet; nothing is planned).
-   * `line` planned it, `laid` said it was done. */
+   * `line` planned it, `laid` said it was done. `kind` (6D, lanes.ts): '' a road on a worn way,
+   * `lane` one laid where homes are to go (`to` names the ground), `high` the High Street's
+   * widening; lanes and the High Street wait for stone as plans, never as `next`. */
   road: {
     from: 'text',
     to: 'text',
@@ -41,6 +43,7 @@ export const ROAD_TABLES: Schemas = {
     state: 'text',
     line: 'event',
     laid: 'event',
+    kind: 'text',
   },
 };
 
@@ -110,16 +113,37 @@ function roadable(
   taken: ReadonlySet<number>,
   i: number,
 ): boolean {
+  return (
+    ctx.world.map.wear[i]! >= ctx.content.buildings.roads.least &&
+    open(ctx, fields, taken, i, false)
+  );
+}
+
+/** Whether surface tile `i` could take a lane, worn or not, a bush or herbs on it cleared as the
+ * part goes down (plans.ts `finishPlan`), as on a house's site (lanes.ts). */
+export function layable(ctx: SystemContext): (i: number) => boolean {
+  const fields = new Set(liveFields(ctx.world).flatMap(tilesOf));
+  const taken = groundOf(ctx.world).taken;
+  return (i) => open(ctx, fields, taken, i, true);
+}
+
+function open(
+  ctx: SystemContext,
+  fields: Set<number>,
+  taken: ReadonlySet<number>,
+  i: number,
+  clears: boolean,
+): boolean {
   const { world, content } = ctx;
   const map = world.map;
+  if (i < 0 || i >= map.width * map.height) return false;
   const kind = content.terrain.kinds[map.tiles[i]!]!;
   const [x, y] = [i % map.width, Math.floor(i / map.width)];
   return (
-    map.wear[i]! >= content.buildings.roads.least &&
     !!kind.buildable &&
     !kind.water &&
     !map.built[i] &&
-    !map.features[i] &&
+    (!map.features[i] || (clears && clearable(ctx, map.features[i]!))) &&
     !fields.has(i) &&
     !taken.has(i) &&
     !planAt(world, x, y) &&
@@ -128,6 +152,10 @@ function roadable(
     !livePastures(world).some((p) => onPastureGround(p, map.width, x, y))
   );
 }
+
+/** A feature a part clears as it goes down: a bush or herbs. */
+const clearable = (ctx: SystemContext, f: number): boolean =>
+  ['bush', 'herb'].includes(ctx.content.features[f - 1]?.kind ?? '');
 
 interface Pick {
   from: string;
@@ -181,7 +209,7 @@ function choose(ctx: SystemContext, green: Spot): Pick | undefined {
  * sheet. */
 export function planRoads(ctx: SystemContext, green: Spot): void {
   const { world, content, state } = ctx;
-  if (roadsOf(world).some((r) => r['state'] === 'plan')) return;
+  if (roadsOf(world).some((r) => r['state'] === 'plan' && !r['kind'])) return;
   if (state['roadTried'] && world.tick - state['roadTried'] < TICKS_PER_DAY) return;
   state['roadTried'] = world.tick;
   const dial = content.buildings.roads;
@@ -205,7 +233,7 @@ export function planRoads(ctx: SystemContext, green: Spot): void {
   if (others.length || spare < part.cost * pick.tiles.length) {
     addEntity(world, 'road', {
       ...{ from: pick.from, to: pick.to, tiles: pick.tiles, walks },
-      ...{ state: 'next', line: 0, laid: 0 },
+      ...{ state: 'next', line: 0, laid: 0, kind: '' },
     });
     return;
   }
@@ -216,7 +244,7 @@ export function planRoads(ctx: SystemContext, green: Spot): void {
   });
   addEntity(world, 'road', {
     ...{ from: pick.from, to: pick.to, tiles: pick.tiles, walks },
-    ...{ state: 'plan', line, laid: 0 },
+    ...{ state: 'plan', line, laid: 0, kind: '' },
   });
   for (const i of pick.tiles)
     addEntity(world, 'plan', {
@@ -235,7 +263,7 @@ export function finishRoads(ctx: SystemContext): void {
     const tiles = r['tiles'] as number[];
     if (!tiles.every((i) => world.map.built[i] === part + 1)) continue;
     r['state'] = 'built';
-    r['laid'] = ctx.emit('build.roadLaid', {
+    r['laid'] = ctx.emit(r['kind'] === 'lane' ? 'town.laneLaid' : 'build.roadLaid', {
       causes: [r['line'] as number],
       data: { from: r['from'] as string, to: r['to'] as string, tiles: tiles.length },
     });

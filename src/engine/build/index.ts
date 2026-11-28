@@ -25,7 +25,7 @@ export {
 } from './houses.ts';
 export { bedSpot, builtHome, homeFor, householdOf, othersHome, sleepsIn } from './beds.ts';
 export { hallOf, mournInHall, whoseOf } from './homes.ts';
-export { callHoly, callWedding, feastOf } from './feast.ts';
+export { callHoly, callTownFeast, callWedding, feastOf, TOWN_FEAST } from './feast.ts';
 export { roomAt, type Room } from './rooms.ts';
 export { atMidden, middensOf } from './midden.ts';
 export { courseNow, meanSoil, yieldAt } from './fieldsoil.ts';
@@ -109,6 +109,7 @@ export {
 export { PASTURE_KIND, planPasture } from './pasture.ts';
 export { wildHerds } from './pasturesite.ts';
 export { nextRoad, placesOf, roadAt, roadsOf, ROAD_TABLES } from './roads.ts';
+export { planHighStreet } from './lanes.ts';
 export {
   bundlesFor,
   roofAge,

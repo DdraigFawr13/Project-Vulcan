@@ -52,12 +52,14 @@
     ] },
     { "id": "gathered", "max": 3, "lines": [
       { "event": "hall.feast", "weight": 6, "title": "the harvest home feast" },
+      { "event": "town.feast", "weight": 5, "title": "a feast for the new {stage}" },
       { "event": "faith.shrine", "weight": 6, "title": "a shrine was raised" }
     ] },
     { "id": "built", "max": 5, "lines": [
       { "event": "build.houseBuilt", "weight": 5, "tally": "homes", "per": "line", "title": "the {size} went up", "many": "{Count} houses went up: {list}.", "item": "a {size} of {rooms}" },
       { "event": "build.roomAdded", "weight": 3, "many": "{Count} rooms were added: {list}.", "item": "one on the {size}" },
       { "event": "build.hall", "weight": 6, "title": "the first house became the hall" },
+      { "event": "town.stage", "weight": 7, "title": "{valley} became a {stage}" },
       { "event": "build.millBuilt", "weight": 6, "title": "the mill was built" },
       { "event": "smithy.built", "weight": 6, "title": "the smithy was built" },
       { "event": "tavern.named", "weight": 6, "title": "{name} opened its doors" },

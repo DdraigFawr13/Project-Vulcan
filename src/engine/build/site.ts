@@ -15,6 +15,7 @@ import { clayBricks } from './brick.ts';
 import { stationTiles } from './station.ts';
 import { ringOf } from './ring.ts';
 import { pastureTiles } from './pasturerows.ts';
+import type { Fit } from './streets.ts';
 
 /** Whether (x, y) is on the rectangle's edge, where its walls and door stand. */
 export const onEdge = (r: Rect, x: number, y: number): boolean =>
@@ -59,22 +60,10 @@ export function groundOf(world: WorldState): Ground {
     // A burial ground's rectangle (P5.8) and the midden (P5.4a): no house, field or road on them.
     ...(world.entities['burial'] ?? [])
       .filter((b) => b['state'] === 'laid')
-      .flatMap((b) => {
-        const out: number[] = [];
-        for (let y = b['y'] as number; y < (b['y'] as number) + (b['h'] as number); y += 1)
-          for (let x = b['x'] as number; x < (b['x'] as number) + (b['w'] as number); x += 1)
-            out.push(y * width + x);
-        return out;
-      }),
+      .flatMap((b) => tilesOf(rectOf(b)).map(([x, y]) => y * width + x)),
     ...(world.entities['midden'] ?? []).map(at),
     // Stores of a kind, planned or built (5B Bundle 1): the whole footprint.
-    ...depotsOf(world).flatMap((d) => {
-      const out: number[] = [];
-      for (let y = d['y'] as number; y < (d['y'] as number) + (d['h'] as number); y += 1)
-        for (let x = d['x'] as number; x < (d['x'] as number) + (d['w'] as number); x += 1)
-          out.push(y * width + x);
-      return out;
-    }),
+    ...depotsOf(world).flatMap((d) => tilesOf(rectOf(d)).map(([x, y]) => y * width + x)),
     // A piece standing outside every house, the campfire (P3.6); those in a room are its own.
     ...furnitureOf(world)
       .filter(
@@ -187,7 +176,8 @@ export function outsideOf(r: Rect, d: Spot): Spot {
 
 /** The best site for a w by h house within `near` tiles of the green that can be reached from
  * it, felling trees on the way if need be (they count with the site's own), or undefined when
- * no ground there fits; sited `apart` (P6.5), as far from those spots as the ground allows. */
+ * no ground there fits; sited `apart` (P6.5), as far from those spots as the ground allows; with
+ * a street `fit` (6D, streets.ts) only where it fits, its door and gap from the fit. */
 export function siteFor(
   world: WorldState,
   content: EngineContent,
@@ -197,6 +187,7 @@ export function siteFor(
   ground: Ground = groundOf(world),
   toward?: Spot,
   apart: readonly Spot[] = [],
+  fit?: Fit,
 ): Site | undefined {
   const near = Math.max(content.buildings.house.near, ringOf(world, content));
   const width = world.map.width;
@@ -207,7 +198,9 @@ export function siteFor(
       const d = far(green, r);
       // Not on the green itself, nor right beside it: the green stays open.
       if (d < 2 || d > near) continue;
-      const door = doorOf(r, green);
+      const street = fit ? fit(r, doorOf(r, green)) : { door: doorOf(r, green), score: 0 };
+      if (!street) continue;
+      const door = street.door;
       const out = outsideOf(r, door);
       const path = way.trees[out.y * width + out.x]!;
       if (path < 0) continue;
@@ -217,7 +210,8 @@ export function siteFor(
       // sick-house away from the homes (P6.5).
       const lean = toward ? Math.floor(far(toward, r) / content.strangers.home.toward) : 0;
       const gap = Math.min(...apart.map((a) => far(a, r)), near);
-      const score = s.rise + d + s.trees.length + path + lean - (apart.length ? 2 * gap : 0);
+      const score =
+        s.rise + d + s.trees.length + path + lean + street.score - (apart.length ? 2 * gap : 0);
       found.push({ site: { ...r, ...s, far: d, door }, score });
     }
   // Lowest score first, ties in tile order; the way in must not cross the site itself.
@@ -326,12 +320,12 @@ export function chooseHouse(
   green: Spot,
   sleepers: number,
   toward?: Spot,
-  only: { sizes?: readonly SizeDef[]; apart?: readonly Spot[] } = {},
+  only: { sizes?: readonly SizeDef[]; apart?: readonly Spot[]; fit?: Fit | undefined } = {},
 ): { size: SizeDef; site: Site; wall: PartDef; why: string } | undefined {
   const way = wayFrom(world, content, green);
   const ground = groundOf(world);
   const sited = (only.sizes ?? content.buildings.house.sizes).flatMap((size) => {
-    const site = siteFor(world, content, green, size, way, ground, toward, only.apart);
+    const site = siteFor(world, content, green, size, way, ground, toward, only.apart, only.fit);
     return site ? [{ size, site }] : [];
   });
   if (!sited.length) return undefined;
