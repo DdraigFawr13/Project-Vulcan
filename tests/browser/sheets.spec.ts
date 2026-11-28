@@ -173,9 +173,11 @@ test('the Build sheet and the Laws page are levels and laws, 44 px each', async 
   // P5.9, P6.5: the Laws page folds every law to one line, one open at a time. The Strangers law
   // is Those in need from the start (V-117); it names no stranger and admits no one. 6B adds
   // the Hearths law, Steady by custom, the Feasts law (faith.spec.ts opens it) and the
-  // Apprentices law (V-189), and 6C the New Ways law (discover.spec.ts opens it).
+  // Apprentices law (V-189), 6C the New Ways law (discover.spec.ts opens it) and 6D the Town
+  // ways law (V-246).
   await more('laws');
-  await expect(p.locator('.lawfold')).toHaveCount(9);
+  await expect(p.locator('.lawfold')).toHaveCount(10);
+  await expect(p.locator('.lawfold[data-law="town-ways"]')).toHaveCount(1);
   await expect(p.locator('.lawfold[data-law="hearths"]')).toContainText('Steady');
   await expect(p.getByRole('group', { name: 'Work hours law' })).toHaveCount(0);
   await p.getByRole('button', { name: 'Show the strangers law' }).click();
