@@ -275,6 +275,7 @@
 {"id":"build.storeSited","importance":2,"template":"The colony sets out a {store} {dir} of the green, between {from} and {to}: {why}.","stop":"works","notable":{}},
 {"id":"build.storeBuilt","importance":2,"template":"The {store} is up: {goods} go there now."},
 {"id":"build.middenSited","importance":2,"template":"The colony sited a midden past the town ring, {far} tiles {dir} of the green, away from the houses, fields and water: the offal of kills is carried there."},
+{"id":"build.yardSited","importance":2,"template":"The colony sets up a {yard} {far} tiles {dir} of the green, with a kiln of its own: {what} {walk} tiles from the kiln in town, {loads} times this season. What is fired there is carried to town.","stop":"works","notable":{}},
 {"id":"build.butcherSited","importance":2,"template":"The colony sets aside a butcher's yard beside the midden, {far} tiles {dir} of the green: from now on a kill is dragged home whole and dressed there."},
 {"id":"wild.dressed","importance":1,"template":"{who} dragged the {species} home whole and dressed it at the butcher's yard."},
 {"id":"wild.killed","importance":1,"template":"{who} killed {a} {species} {where}."},

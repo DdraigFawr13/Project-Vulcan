@@ -11,6 +11,7 @@ import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { lineOf } from '../band/index.ts';
 import { eatStash } from './defy.ts';
+import { farWorker } from './farwork.ts';
 
 export const BITE_FIELDS = {
   /** Steps on the way when they set off to eat, else 0. */
@@ -35,7 +36,7 @@ export function takeBite(ctx: SystemContext, p: EntityRow, food: EntityRow, hour
   const bite = content.life.bite;
   if (walked <= bite.far || !p['job'] || packFood(ctx, p)) return;
   // A miner gone out with a pack fills it again for the days out there (V-231).
-  if (p['packed'] && p['job'] === content.work.mine.job) {
+  if (p['packed'] && farWorker(ctx, p)) {
     packUp(ctx, p, content.work.mine.days, false);
     return;
   }

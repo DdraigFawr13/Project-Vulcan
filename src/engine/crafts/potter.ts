@@ -9,7 +9,7 @@
 // ledger lines; trips are not. The miner digs clay for it when the stores hold too little
 // (`clayWanted`, clay.ts).
 import type { EntityRow, WorldState } from '../core/index.ts';
-import { bricksWanted, clayMortarWanted, kilnOf } from '../build/index.ts';
+import { atYard, bricksWanted, clayMortarWanted, kilnOf, yardKiln } from '../build/index.ts';
 import { addEntity, wayEffect } from '../entity/index.ts';
 import { potsAt } from '../keep/index.ts';
 import { depotAt, inStore, itemsOf, layItem, takeFrom } from '../goods/index.ts';
@@ -88,17 +88,56 @@ export function clayWanted(ctx: SystemContext): number {
 
 type Task = 'carry' | 'pot' | 'brick';
 
-/** What `p` would do: carry a pot that lies about to the grain that wants one, else throw a pot
- * for it, else fire bricks for the walls; the fuel and the clay must be reachable in the stores. */
+/** Whether an item lies about the clay yard (6D Slice 2, build `yards.ts`). */
+const inYard =
+  (ctx: SystemContext) =>
+  (i: EntityRow): boolean =>
+    i['z'] === 0 && atYard(ctx.world, ctx.content, 'clay', i['x'] as number, i['y'] as number);
+
+/** The kiln the clay is fired at: the clay yard's once built, with clay lying about it (6D
+ * Slice 2), else the town's; and which stacks of clay it takes. */
+function kilnFor(ctx: SystemContext, p: EntityRow) {
+  const { world, content } = ctx;
+  const yard = yardKiln(world, 'clay');
+  const near = inYard(ctx);
+  if (yard && reachableOf(ctx, p, content.work.potter.clayItem, near) >= content.work.potter.clay)
+    return { kiln: yard, clay: near, yard: true };
+  const kiln = kilnOf(world);
+  return kiln && { kiln, clay: stored(world), yard: false };
+}
+
+/** How many of `kind` `p` holds. */
+const heldOf = (ctx: SystemContext, p: EntityRow, kind: string): number =>
+  sum(
+    itemsOf(ctx.world).filter(
+      (i) =>
+        i['holder'] === p.id &&
+        i['kind'] === kind &&
+        !['worn', 'hid'].includes(i['state'] as string),
+    ),
+  );
+
+/** The firewood a potter has to hand: held, else in the stores (carried out for `town.yard.firings`
+ * firings to a yard). */
+const fuelOf = (ctx: SystemContext, p: EntityRow): number =>
+  Math.max(
+    heldOf(ctx, p, ctx.content.work.potter.fuelItem),
+    reachableOf(ctx, p, ctx.content.work.potter.fuelItem, stored(ctx.world)),
+  );
+
+/** What `p` would do: carry a pot that lies about (not at the clay yard) to the grain that wants
+ * one, else throw a pot for it, else fire bricks for the walls; the fuel must be to hand and the
+ * clay reachable in the stores or, with a clay yard, about it. */
 function choose(ctx: SystemContext, p: EntityRow): Task | undefined {
   const { world, content } = ctx;
   const def = content.work.potter;
-  if (!kilnOf(world)) return undefined;
-  const only = stored(world);
-  const free = sum(itemsOf(world).filter((i) => i['kind'] === def.pot.item));
-  if (free > 0 && neediest(ctx) && reachableOf(ctx, p, def.pot.item) > 0) return 'carry';
-  if (reachableOf(ctx, p, def.fuelItem, only) < def.fuel) return undefined;
-  if (reachableOf(ctx, p, def.clayItem, only) < def.clay) return undefined;
+  const site = kilnFor(ctx, p);
+  if (!site) return undefined;
+  const away = (i: EntityRow) => !inYard(ctx)(i);
+  const free = sum(itemsOf(world).filter((i) => i['kind'] === def.pot.item && away(i)));
+  if (free > 0 && neediest(ctx) && reachableOf(ctx, p, def.pot.item, away) > 0) return 'carry';
+  if (fuelOf(ctx, p) < def.fuel) return undefined;
+  if (reachableOf(ctx, p, def.clayItem, site.clay) < def.clay) return undefined;
   if (neediest(ctx) && potsWanted(ctx) > 0) return 'pot';
   return bricksWanted(world, content).count > 0 ? 'brick' : undefined;
 }
@@ -118,7 +157,7 @@ function whyOf(ctx: SystemContext, task: Task): string {
 export function takeUpPottery(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.work.potter;
-  const kiln = kilnOf(world);
+  const kiln = kilnFor(ctx, p)?.kiln;
   if (!kiln) return false;
   if (!able(content, p, def.job)) {
     declineIfUnable(ctx, p, def.job);
@@ -178,16 +217,22 @@ function setPot(ctx: SystemContext, p: EntityRow, stack: EntityRow, pot: EntityR
 export function potting(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.work.potter;
-  const kiln = kilnOf(world);
-  if (!kiln || kiln.id !== p['plan']) return stop(p);
+  const site = kilnFor(ctx, p);
+  const kiln = site?.kiln;
+  if (!site || !kiln || kiln.id !== p['plan']) return stop(p);
   if (p['make'] !== 'carry') {
-    const only = stored(world);
-    for (const [kind, n] of [
-      [def.clayItem, def.clay],
-      [def.fuelItem, def.fuel],
+    // Bound for the clay yard: firewood for several firings first, from the stores (6D Slice 2).
+    const fuel =
+      site.yard && heldOf(ctx, p, def.fuelItem) < def.fuel
+        ? def.fuel * content.town.yard.firings
+        : def.fuel;
+    for (const [kind, n, only] of [
+      [def.fuelItem, fuel, stored(world)],
+      [def.clayItem, def.clay, site.clay],
     ] as const) {
       const got = fetchKind(ctx, p, kind, n, only);
-      if (got === 'none') return stop(p);
+      if (got === 'none' && !(kind === def.fuelItem && heldOf(ctx, p, kind) >= def.fuel))
+        return stop(p);
       if (got === 'walking') return true;
     }
     const [x, y] = [kiln['x'] as number, kiln['y'] as number];
@@ -210,6 +255,12 @@ export function potting(ctx: SystemContext, p: EntityRow): boolean {
         },
       });
       layAll(ctx, def.brick.item, def.brick.per, here, line);
+      stop(p);
+      return true;
+    }
+    // At the clay yard the pot is laid for haulers to carry to town (6D Slice 2).
+    if (site.yard) {
+      layAll(ctx, def.pot.item, 1, here, p['took'] as number);
       stop(p);
       return true;
     }

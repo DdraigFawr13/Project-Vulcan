@@ -49,5 +49,17 @@
   "lane": { "most": 30 },
   "high": { "stage": "village", "width": 2 },
   "quarter": { "near": 12, "weigh": 3 },
-  "butcher": { "item": "carcass", "near": 4, "minutes": 20, "drag": 50 }
+  "butcher": { "item": "carcass", "near": 4, "minutes": 20, "drag": 50 },
+  "yard": {
+    "walk": 40,
+    "loads": 3,
+    "near": 3,
+    "reach": 10,
+    "heap": 6,
+    "firings": 6,
+    "kinds": [
+      { "id": "clay", "name": "clay yard", "what": "clay for the kiln was dug", "item": "clay" },
+      { "id": "lime", "name": "lime yard", "what": "limestone for lime was broken", "item": "limestone" }
+    ]
+  }
 }
