@@ -8,7 +8,7 @@
 // (`work.trackingPack`; fight or flee, flee.ts, does the rest when they come in sight).
 // Taking up, tracks and each kill are ledger lines (the kill is wild's `wild.killed`).
 import { streamFor, TICKS_PER_DAY, type EntityRow, cheb } from '../core/index.ts';
-import { greenOf, ringOf } from '../build/index.ts';
+import { butcherYard, greenOf, ringOf } from '../build/index.ts';
 import { haveOf, stockOf, wantOf } from '../goods/index.ts';
 import { keepsOut, poached } from '../defy/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -74,6 +74,9 @@ function foodShort(
     const herd = herdOf(world, q['target'] as number);
     if (herd) coming += speciesOf(content, herd['species'] as string).meat || 1;
   }
+  // A kill lying whole, not yet dressed (6D Slice 2), is meat to come.
+  for (const c of world.entities['carcass'] ?? [])
+    coming += speciesOf(content, c['species'] as string).meat;
   const line = full ? want : Math.floor((want * content.work.hunt.from) / 100);
   return have + coming < line ? { have, want } : undefined;
 }
@@ -273,11 +276,13 @@ export function hunting(ctx: SystemContext, p: EntityRow): boolean {
   practise(ctx, p, content.jobs.find((j) => j.id === def.job)?.skill ?? '', p['took'] as number);
   if ((p['work'] as number) > 0) return true;
   if (!foodShort(ctx, p, true)) return endHunt(p);
+  // 6D Slice 2: with a butcher's yard sited, the kill lies whole to be dragged there.
+  const whole = !!butcherYard(world);
   if (snare) {
-    killAnimal(ctx, prey, p.id, p['took'] as number);
+    killAnimal(ctx, prey, p.id, p['took'] as number, 'wild.killed', 'game', whole);
     p['work'] = 0;
   } else if (streamFor(world, 'wild').int(100) < chanceOf(ctx, p)) {
-    killAnimal(ctx, prey, p.id, p['took'] as number);
+    killAnimal(ctx, prey, p.id, p['took'] as number, 'wild.killed', 'game', whole);
     endHunt(p);
     return true;
   } else {

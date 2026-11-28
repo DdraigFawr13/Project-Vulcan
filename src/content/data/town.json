@@ -47,5 +47,7 @@
   "law": { "id": "town-ways", "from": "hamlet", "setting": "lanes" },
   "street": { "door": 2, "beside": 2, "weigh": 2, "most": 6 },
   "lane": { "most": 30 },
-  "high": { "stage": "village", "width": 2 }
+  "high": { "stage": "village", "width": 2 },
+  "quarter": { "near": 12, "weigh": 3 },
+  "butcher": { "item": "carcass", "near": 4, "minutes": 20, "drag": 50 }
 }

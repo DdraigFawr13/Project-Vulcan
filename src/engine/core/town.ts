@@ -24,6 +24,13 @@ export interface TownDef {
   lane: { most: number };
   /** At stage `stage` the most walked road is laid `width` tiles wide, the High Street. */
   high: { stage: string; width: number };
+  /** Smelly and smoky work (the midden, the tan pits, the kiln) keeps from homes (6D Slice 2): each
+   * house within `near` tiles of a site counts as `weigh` tiles further out. */
+  quarter: { near: number; weigh: number };
+  /** The butcher's yard (6D Slice 2): sited within `near` tiles of the midden; once it stands a kill
+   * lies whole as one `item`, dragged there at `drag` per cent of a walker's pace and dressed in
+   * `minutes`. */
+  butcher: { item: string; near: number; minutes: number; drag: number };
 }
 
 export interface TownDefs {
