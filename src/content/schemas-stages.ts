@@ -30,6 +30,14 @@ export const STAGES_SCHEMAS = {
     }),
     lane: obj({ most: num({ min: 1 }) }),
     high: obj({ stage: id, width: num({ min: 2, max: 3 }) }),
+    hall: obj({
+      name: text,
+      start: num({ min: 1, max: 4 }),
+      size: id,
+      stage: id,
+      outside: num({ min: 1 }),
+      running: num({ min: 1 }),
+    }),
     quarter: obj({ near: num({ min: 1 }), weigh: count }),
     butcher: obj({
       item: ref('items'),

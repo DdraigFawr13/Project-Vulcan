@@ -13,7 +13,7 @@ import {
   crowdedIn,
   hallName,
   INN_SCHOOL,
-  INN_TITHE,
+  INN_TAVERN,
   mainOf,
   nthOf,
   rowsOf,
@@ -234,7 +234,9 @@ function facingOf(f: Floor, pick: number): string {
 /** What a room lacks, in the order of its role's wants: counts include pieces still planned. */
 export function lacks(world: WorldState, content: EngineContent, rr: RoomRow) {
   // The sickroom's wants are its beds alone (spareBed).
-  if (rr.h['sick'] || rr.h['inn'] === INN_TITHE) return [];
+  // The tithe barn and a new hall building (6D) want none.
+  if (rr.h['sick'] || (rr.h['inn'] && rr.h['inn'] !== INN_TAVERN && rr.h['inn'] !== INN_SCHOOL))
+    return [];
   // The tavern's (6B) are its own list: a counter, casks, the brewing tub, tables and chairs.
   const kinds = rr.h['inn']
     ? (rr.h['inn'] === INN_SCHOOL ? content.teach.school.build : content.tavern.build).wants

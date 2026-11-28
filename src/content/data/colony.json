@@ -61,7 +61,8 @@
     "lean": 3,
     "swayed": "heard it spoken for at the moot",
     "stirred": "heard it spoken against at the moot",
-    "chair": { "after": 3, "hours": 2, "heard": 2 },
+    "slack": {"idle": 30, "works": ["road", "hall"]},
+      "chair": { "after": 3, "hours": 2, "heard": 2 },
     "away": {
       "hurt": "hurt",
       "sick": "sick",
