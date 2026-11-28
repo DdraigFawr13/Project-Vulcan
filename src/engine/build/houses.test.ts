@@ -74,7 +74,12 @@ describe('houses', () => {
     expect(whyOf(world!, own.id).map((c) => c.event.type)).toContain('need.low');
     const moved = lines(world!, 'people.movedRoom').find((e) => e.actors[0] === own.actors[0]);
     expect(moved).toBeDefined();
-    expect(needOf(world!, own.actors[0]!, 'privacy')!['low']).toBe(0);
+    // A night or two in the new room makes the feeling good (6D: the moot can push the move late
+    // into the ten days, so run a copy on rather than read the shared world at its end).
+    const after = structuredClone(world!);
+    while (needOf(after, own.actors[0]!, 'privacy')!['low'] && after.tick < moved!.tick + 2 * DAY)
+      step(after, sim, 60);
+    expect(needOf(after, own.actors[0]!, 'privacy')!['low']).toBe(0);
   });
 
   it('says once why a crowded house gets no room when no side has clear ground, water and the store being in the way', () => {

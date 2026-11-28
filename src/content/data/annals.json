@@ -157,7 +157,8 @@
       { "event": "colony.elder", "weight": 4, "title": "{name} became the one the others listen to" },
       { "event": "colony.faction", "weight": 6, "title": "{faction} stood together", "many": "{Count} factions formed: {list}.", "item": "{faction}" },
       { "event": "colony.petition", "weight": 5, "many": "{Count} petitions were made: {list}.", "item": "{faction} on the {law}" },
-      { "event": "colony.disbanded", "weight": 3, "many": "{Count} factions broke up: {list}.", "item": "{faction}" }
+      { "event": "colony.disbanded", "weight": 3, "many": "{Count} factions broke up: {list}.", "item": "{faction}" },
+      { "event": "colony.mootProtest", "weight": 5, "title": "the moot met in protest against the {law}", "many": "{Count} moots met in protest: {list}.", "item": "against the {law}" }
     ] }
   ],
   "still": "{name} is still the one the others listen to.",

@@ -24,6 +24,7 @@ import { warming } from './warm.ts';
 import { afield, packForYard } from './afield.ts';
 import { gathering, mendByAFire, practising } from './evening.ts';
 import { feasting, HARD_STOP } from './feast.ts';
+import { mooting } from './moot.ts';
 import { holyHours, praying } from '../faith/index.ts';
 import { atTheInn, hungOver } from '../inn/index.ts';
 import { trying } from '../discover/index.ts';
@@ -195,6 +196,11 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
   }
   // Thirst next (P5.2): to the nearest water or the well, to drink to full.
   if (drinking(ctx, p)) return;
+  // Fed and watered, to the moot or the elder's chair when called to it tonight (6D).
+  if (evening && mooting(ctx, p)) {
+    p['doing'] = 'moot';
+    return;
+  }
   const night = hour >= day.sleepFrom || hour < day.workFrom;
   const rest = valueOf(ctx, p, 'rest');
   // Below its warning line, warmth beats sleep as it beats work (P3.6, V-046; phase review: a

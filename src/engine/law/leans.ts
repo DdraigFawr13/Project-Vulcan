@@ -37,6 +37,30 @@ function elderLean(
   };
 }
 
+/** The talk at the last moot (6D, V-248 q2), leaning everyone who came the speakers' way until
+ * the next moot. */
+function mootLean(
+  world: WorldState,
+  content: EngineContent,
+  person: number,
+  law: string,
+): Lean | undefined {
+  const m = (world.entities['moot'] ?? [])
+    .filter((x) => x['kind'] === 'moot' && x['state'] === 'held')
+    .at(-1);
+  const by = m?.['lean'] as number | undefined;
+  if (!m || !by || m['law'] !== law) return undefined;
+  const came = [...(m['there'] as number[]), ...(m['outside'] as number[])];
+  if (!came.includes(person)) return undefined;
+  const w = content.colony.moot;
+  return {
+    by,
+    word: by > 0 ? w.swayed : w.stirred,
+    key: `moot:${m.id}`,
+    cite: m['talk'] as number,
+  };
+}
+
 export function colonyLeans(
   world: WorldState,
   content: EngineContent,
@@ -58,6 +82,8 @@ export function colonyLeans(
   if (alone) return out;
   const sway = elderLean(world, content, row, person, law);
   if (sway) out.push(sway);
+  const moot = mootLean(world, content, person, law);
+  if (moot) out.push(moot);
   const f = (world.entities['faction'] ?? []).find(
     (x) => x['law'] === law && (x['members'] as readonly number[]).includes(person),
   );
