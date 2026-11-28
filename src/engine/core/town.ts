@@ -1,0 +1,31 @@
+// What the growing town reads from content (town.json, 6D, V-244, V-245).
+
+/** One thing a stage waits on: every household housed, `n` living, a well, a shrine or a tavern,
+ * a laid road within `n` tiles of the green, or a right from the lord (6D Slice 6). `met` words
+ * the stage line ("{n}" is filled in), `wait` what the stage page says it waits on. */
+export interface StageNeedDef {
+  kind: 'homes' | 'living' | 'well' | 'shrineOrTavern' | 'road' | 'right';
+  n?: number;
+  met: string;
+  wait: string;
+}
+
+export interface TownDef {
+  /** Camp first; each needs all of its `needs` (and the stage before it). */
+  stages: readonly { id: string; name: string; needs: readonly StageNeedDef[] }[];
+  /** Words the stage line ends with: a feast kept, or none under a Feasts law of no feast days. */
+  feast: { kept: string; none: string };
+  /** The Town ways law: set to `setting` when stage `from` is reached, unless already set. */
+  law: { id: string; from: string; setting: string };
+  /** From the street stage a home's door looks for a road within `door` tiles and a neighbour's
+   * wall `beside` tiles off (never nearer); each tile further costs `weigh`, up to `most` tiles. */
+  street: { door: number; beside: number; weigh: number; most: number };
+  /** A lane is at most `most` tiles long. */
+  lane: { most: number };
+  /** At stage `stage` the most walked road is laid `width` tiles wide, the High Street. */
+  high: { stage: string; width: number };
+}
+
+export interface TownDefs {
+  town: TownDef;
+}

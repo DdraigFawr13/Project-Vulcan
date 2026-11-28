@@ -465,5 +465,10 @@
 {"id":"discover.mishap","importance":2,"template":"{name} tried something new at the {where} and {went}.","stop":"works","notable":{}},
 {"id":"discover.learned","importance":3,"template":"{name} learned {method} from {teacher}, {how}."},
 {"id":"discover.lost","importance":3,"template":"The way of {method} was lost with {name}: nobody else living knew it.","stop":"ways","notable":{}},
-{"id":"discover.beaten","importance":1,"template":"{name} gave up puzzling over {method}: {finder} found it first."}
+{"id":"discover.beaten","importance":1,"template":"{name} gave up puzzling over {method}: {finder} found it first."},
+{"id":"town.stage","importance":3,"template":"{met}: the {old} at {valley} is a {stage} now.{feast}","stop":"world","notable":{}},
+{"id":"town.feast","importance":3,"template":"A feast for the new {stage}: {count} ate {meal} together {where}. Everyone will remember the feast.","stop":"world","notable":{}},
+{"id":"town.lanePlanned","importance":2,"template":"No plot by a road is left inside the town: the colony plans a lane of {tiles} tiles from {from} toward {to}."},
+{"id":"town.laneLaid","importance":2,"template":"The lane from {from} toward {to} is laid: {tiles} tiles of stone."},
+{"id":"town.highStreet","importance":2,"template":"The road from {from} to {to} is the most walked in {valley}: the colony plans it wider, {tiles} tiles more, as the High Street."}
 ]

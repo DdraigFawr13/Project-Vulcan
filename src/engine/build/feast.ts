@@ -15,7 +15,8 @@ export const FEAST_TABLES: Schemas = {
    * (`eaten`), the tick the first person arrived (0 before), who has arrived, the line it was
    * eaten on; `couple` the two wed (P6.1), none for the harvest home; `on` the game day it is
    * held (a supper not eaten that evening lapses, so it never blocks the next); `holy` the feast
-   * day (a `holyday` row, 6B) it keeps, 0 for none, and `lean` 1 when it is kept with no supper. */
+   * day (a `holyday` row, 6B) it keeps, 0 for none, TOWN_FEAST for a new stage's (6D), and `lean`
+   * 1 when it is kept with no supper. */
   feast: {
     ...{ line: 'event', year: 'int', state: 'text', start: 'int', there: 'ints' },
     ...{ eaten: 'event', couple: 'ints', on: 'int', holy: 'int', lean: 'count' },
@@ -75,5 +76,21 @@ export function callHoly(ctx: SystemContext, cause: number, holy: number, lean: 
   addEntity(world, 'feast', {
     ...{ line: cause, year, state: 'called', start: 0, there: [], eaten: 0, couple: [], on },
     ...{ holy, lean: lean ? 1 : 0 },
+  });
+}
+
+/** A feast row's `holy` for the feast a town keeps on reaching a stage (6D Slice 1): the hall's
+ * supper, not a feast day and not the harvest home (every harvest-home read wants `holy` 0). */
+export const TOWN_FEAST = -1;
+
+/** Calls the hall's supper for a stage reached, citing the stage line, this evening or tomorrow
+ * when a supper is already called for tonight. */
+export function callTownFeast(ctx: SystemContext, cause: number): void {
+  const { world, content } = ctx;
+  const year = clockAt(world.tick, content.calendar).year;
+  const on = today(world) + (feastOf(world) ? 1 : 0);
+  addEntity(world, 'feast', {
+    ...{ line: cause, year, state: 'called', start: 0, there: [], eaten: 0, couple: [], on },
+    ...{ holy: TOWN_FEAST, lean: 0 },
   });
 }

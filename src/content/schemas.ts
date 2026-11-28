@@ -12,6 +12,7 @@ import { FLOCK_SCHEMAS } from './schemas-flock';
 import { METAL_SCHEMAS } from './schemas-metal';
 import { PEOPLE_SCHEMAS } from './schemas-people';
 import { REGION_SCHEMAS } from './schemas-region';
+import { STAGES_SCHEMAS } from './schemas-stages';
 import { STRANGERS_SCHEMAS } from './schemas-strangers';
 import { TALES_SCHEMAS } from './schemas-tales';
 import { SELF_SCHEMAS } from './schemas-self';
@@ -46,6 +47,7 @@ export const SCHEMAS = {
   ...FLOCK_SCHEMAS,
   ...STRANGERS_SCHEMAS,
   ...LAMP_SCHEMAS,
+  ...STAGES_SCHEMAS,
   ...TALES_SCHEMAS,
   ...SELF_SCHEMAS,
   ...COLONY_SCHEMAS,

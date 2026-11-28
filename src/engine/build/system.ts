@@ -184,7 +184,7 @@ export const buildSystem: System = {
       'build.burialSentBack',
       'build.middenSited',
     ],
-    ...['build.roadPlanned', 'build.roadLaid'],
+    ...['build.roadPlanned', 'build.roadLaid', 'town.lanePlanned', 'town.laneLaid'],
     ...['build.quernPlanned', 'build.millNeeded', 'build.millBuilt', 'build.millSentBack'],
     ...['build.ovenPlanned', 'mill.stood', 'mill.turns'],
   ],

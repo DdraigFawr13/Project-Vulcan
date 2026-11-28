@@ -16,6 +16,7 @@ import type { TeachDefs } from './teach.ts';
 import type { CallingsDefs } from './callings.ts';
 import type { DefyDefs } from './defy.ts';
 import type { TavernDefs } from './tavern.ts';
+import type { TownDefs } from './town.ts';
 import type { LordDefs } from './lord.ts';
 import type { ContestsDefs } from './contests.ts';
 import type { MethodsDefs } from './methods.ts';
@@ -45,6 +46,7 @@ export interface EngineContent
     TeachDefs,
     CallingsDefs,
     TavernDefs,
+    TownDefs,
     LordDefs,
     ContestsDefs,
     MethodsDefs,
