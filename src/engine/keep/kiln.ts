@@ -2,7 +2,7 @@
 // beans (`potter.kinds`) lost at walled stores over the kept weeks reach `potter.kiln.need`, or a
 // planned house wall lacks its material, and clay can be had (it lies in a store, or a miner could
 // dig some), and no kiln stands or is planned, the colony plans a `potter.kiln.size` square at the
-// edge of town: on the free ground nearest the green between `potter.kiln.near` tiles from it
+// edge of town: on the side where fewest live (6D Slice 2, build quarter.ts), the free ground nearest the green between `potter.kiln.near` tiles from it
 // that someone can walk to, ties in tile order. A kiln blocks no one's way (stations leave
 // `map.built` alone), so it seals nothing. Builders build it (crafts/station.ts).
 import type { WorldState } from '../core/index.ts';
@@ -17,6 +17,7 @@ import {
   limeWanted,
   planPart,
   plansOf,
+  quarterOf,
   sizeOfStation,
   stationOf,
 } from '../build/index.ts';
@@ -76,6 +77,7 @@ export function planKiln(ctx: SystemContext): void {
   const map = world.map;
   const [size, [least = 0, most = 0]] = [def.kiln.size, def.kiln.near];
   const found: { at: Spot; score: number }[] = [];
+  const homes = quarterOf(world, content);
   for (let y = Math.max(1, green.y - most - size); y <= green.y + most + size; y += 1)
     for (let x = Math.max(1, green.x - most - size); x <= green.x + most + size; x += 1) {
       if (x + size >= map.width || y + size >= map.height) continue;
@@ -85,7 +87,8 @@ export function planKiln(ctx: SystemContext): void {
       );
       if (far < 2 * least || far > 2 * most) continue;
       if (!freeBlock(world, content, x, y, size) || onStore(world, x, y, size)) continue;
-      found.push({ at: { x, y, z: 0 }, score: far });
+      // 6D Slice 2: the smoke keeps from homes, a house near as far as a tile out (in halves).
+      found.push({ at: { x, y, z: 0 }, score: far + 2 * homes(x + (size >> 1), y + (size >> 1)) });
     }
   found.sort((a, b) => a.score - b.score || a.at.y - b.at.y || a.at.x - b.at.x);
   const at = found.find((f) => canReach(content, map, green, f.at))?.at;

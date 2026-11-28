@@ -12,6 +12,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { liveFields, tilesOf } from './fields.ts';
 import { dirFrom } from './houses.ts';
 import { ringOf } from './ring.ts';
+import { quarterOf } from './quarter.ts';
 import { housesOf, rectOf } from './site.ts';
 
 export const MIDDEN_TABLES: Schemas = {
@@ -53,15 +54,22 @@ function siteMidden(ctx: SystemContext, green: Spot): Spot | undefined {
       }
     return false;
   };
-  const tiles: { x: number; y: number; d: number }[] = [];
+  const tiles: { x: number; y: number; far: number; d: number }[] = [];
   const span = ring + def.past + 24;
+  // 6D Slice 2: on the side of town where fewest live (quarter.ts), then the nearest.
+  const homes = quarterOf(world, content);
   for (let y = green.y - span; y <= green.y + span; y += 1)
     for (let x = green.x - span; x <= green.x + span; x += 1) {
       const d = Math.max(Math.abs(x - green.x), Math.abs(y - green.y));
       if (d > ring + def.past - 1 && d <= span)
-        tiles.push({ x, y, d: (x - green.x) * (x - green.x) + (y - green.y) * (y - green.y) });
+        tiles.push({
+          x,
+          y,
+          far: d + homes(x, y),
+          d: (x - green.x) * (x - green.x) + (y - green.y) * (y - green.y),
+        });
     }
-  tiles.sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
+  tiles.sort((a, b) => a.far - b.far || a.d - b.d || a.y - b.y || a.x - b.x);
   for (const t of tiles) {
     const i = t.y * map.width + t.x;
     if (t.x < 0 || t.y < 0 || t.x >= map.width || t.y >= map.height) continue;

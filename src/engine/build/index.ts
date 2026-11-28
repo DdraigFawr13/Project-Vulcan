@@ -28,6 +28,8 @@ export { hallOf, mournInHall, whoseOf } from './homes.ts';
 export { callHoly, callTownFeast, callWedding, feastOf, TOWN_FEAST } from './feast.ts';
 export { roomAt, type Room } from './rooms.ts';
 export { atMidden, middensOf } from './midden.ts';
+export { BUTCHER_TABLES, butcherYard, yardsOf } from './butcher.ts';
+export { quarterOf } from './quarter.ts';
 export { courseNow, meanSoil, yieldAt } from './fieldsoil.ts';
 export { farFromWater, thirsty, tileYield, wetDays } from './blight.ts';
 export { mucky, muckLeft, poorestTile, spreadMuck, takeLoad } from './soillife.ts';

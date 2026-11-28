@@ -1,7 +1,7 @@
 // Shape of the growing town's file (src/content/data/town.json, 6D, V-244, V-245): the stages a
 // town reaches and what each needs, the Town ways law the street stage sets, and the street,
 // lane and High Street dials. What each does: engine/core/town.ts.
-import { list, num, obj, oneOf, opt } from './schema';
+import { list, num, obj, oneOf, opt, ref } from './schema';
 import { count, id, text } from './schema-fields';
 
 export const STAGES_SCHEMAS = {
@@ -30,5 +30,12 @@ export const STAGES_SCHEMAS = {
     }),
     lane: obj({ most: num({ min: 1 }) }),
     high: obj({ stage: id, width: num({ min: 2, max: 3 }) }),
+    quarter: obj({ near: num({ min: 1 }), weigh: count }),
+    butcher: obj({
+      item: ref('items'),
+      near: num({ min: 1 }),
+      minutes: num({ min: 1 }),
+      drag: num({ min: 1, max: 100 }),
+    }),
   }),
 };

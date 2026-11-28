@@ -48,9 +48,14 @@ import { keptNote, storeTile } from './stores.ts';
 import { stationGoods, tileWorks } from './works.ts';
 import { millGoods, tileMill } from './mill.ts';
 
-/** Art frame for an item kind: the cart has its own, a laid bedroll its laid frame. */
+/** Art frame for an item kind: the cart has its own, a laid bedroll its laid frame; a kill lying
+ * whole (6D Slice 2) is drawn as game until its own art comes with the screens slice. */
 const frameOf = (kind: string, state: string): string =>
-  kind === content.life.cart.kind ? kind : `item.${kind}${state === 'laid' ? '.laid' : ''}`;
+  kind === content.life.cart.kind
+    ? kind
+    : kind === content.town.butcher.item
+      ? 'item.game'
+      : `item.${kind}${state === 'laid' ? '.laid' : ''}`;
 
 /** What the map draws: items on the ground, the store's tiles and marked trees. */
 export function goodsOf(world: WorldState): GoodsView {

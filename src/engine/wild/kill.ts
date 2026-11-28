@@ -1,8 +1,10 @@
 // An animal killed by a person (or, later, by a fight): it is removed and lies where it fell as
-// game, its species' leftovers and a piece of offal, owned by nobody, each citing the kill's line.
+// game, its species' leftovers and a piece of offal, owned by nobody, each citing the kill's line;
+// or, once a butcher's yard is sited (6D Slice 2), whole, as one carcass dressed at the yard.
 import type { EntityRow } from '../core/index.ts';
-import { removeEntity } from '../entity/index.ts';
-import { freeTile, layItem, stackSize } from '../goods/index.ts';
+import type { Spot } from '../paths/index.ts';
+import { addEntity, removeEntity } from '../entity/index.ts';
+import { freeTile, itemsOf, layItem, stackSize } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { checkLow } from './daily.ts';
 import { whereWords } from './ground.ts';
@@ -40,12 +42,26 @@ const ringTiles = ([x, y]: [number, number], r: number): [number, number][] => {
   return out;
 };
 
+/** What a dead animal leaves, laid around (x, y): its meat as `item`, its leftovers and an offal. */
+function layLeftovers(
+  ctx: SystemContext,
+  def: { meat: number; leftovers: readonly { item: string; count: number }[] },
+  at: [number, number],
+  line: number,
+  item: string,
+): void {
+  if (def.meat) layStacks(ctx, item, def.meat, at, line);
+  for (const l of def.leftovers) layStacks(ctx, l.item, l.count, at, line);
+  layStacks(ctx, 'offal', 1, at, line);
+}
+
 /**
  * `byPerson` (a person's id, 0 for none) kills `animal`, because of the line `cause` (0 for none).
  * Writes `wild.killed`, removes the animal, lays its game, leftovers and offal where it fell, adds
  * to its herd's `taken` and returns the line's id. `type` is the line's event (a predator killed
  * in a fight is `wild.predatorKilled`). `item` is laid instead of `game` (a butchered flock animal
- * lays meat). A kept animal (a flock's) writes no line: the flock's own line, `cause`, is the one
+ * lays meat). `whole` (game killed with a butcher's yard sited, 6D Slice 2) lays it as one carcass
+ * instead, dressed at the yard (`dressCarcass`). A kept animal (a flock's) writes no line: the flock's own line, `cause`, is the one
  * the goods cite, and is what is returned.
  */
 export function killAnimal(
@@ -55,6 +71,7 @@ export function killAnimal(
   cause: number,
   type = 'wild.killed',
   item = 'game',
+  whole = false,
 ): number {
   const { world, content } = ctx;
   const herd = herdOf(world, animal['herd'] as number);
@@ -77,9 +94,12 @@ export function killAnimal(
         },
       });
   removeEntity(world, 'animal', animal.id);
-  if (def.meat) layStacks(ctx, item, def.meat, [x, y], line);
-  for (const l of def.leftovers) layStacks(ctx, l.item, l.count, [x, y], line);
-  layStacks(ctx, 'offal', 1, [x, y], line);
+  // 6D Slice 2: with a butcher's yard to drag it to, game lies whole, one load.
+  if (whole && herd && !herd['kept'] && def.meat) {
+    const kind = content.town.butcher.item;
+    const id = layItem(world, { kind, count: 1, x, y, z: 0, made: line });
+    addEntity(world, 'carcass', { item: id, species: herd['species'] as string, line });
+  } else layLeftovers(ctx, def, [x, y], line, item);
   if (herd) {
     if (byPerson && !herd['kept']) herd['taken'] = (herd['taken'] as number) + 1;
     herd['line'] = line;
@@ -107,4 +127,30 @@ export function tameAnimal(
   if (line) wild['line'] = line;
   checkLow(ctx, wild);
   return wild;
+}
+
+/**
+ * Someone (`by`) dressed the carcass `item` at the butcher's yard (x, y) (6D Slice 2): writes
+ * `wild.dressed` citing the kill, takes the carcass away and lays the meat, leftovers and offal
+ * around the yard, each citing the new line. Returns the line (0 when it was no carcass).
+ */
+export function dressCarcass(ctx: SystemContext, item: EntityRow, by: number, at: Spot): number {
+  const { world, content } = ctx;
+  const row = (world.entities['carcass'] ?? []).find((c) => c['item'] === item.id);
+  removeEntity(world, 'item', item.id);
+  if (!row) return 0;
+  // Rows whose carcass has gone some other way go too.
+  const left = new Set(itemsOf(world).map((i) => i.id));
+  for (const c of [...(world.entities['carcass'] ?? [])])
+    if (c.id !== row.id && !left.has(c['item'] as number)) removeEntity(world, 'carcass', c.id);
+  removeEntity(world, 'carcass', row.id);
+  const def = speciesOf(content, row['species'] as string);
+  const person = world.entities['person']?.find((p) => p.id === by);
+  const line = ctx.emit('wild.dressed', {
+    actors: by ? [by] : [],
+    causes: [row['line'] as number].filter((c) => c > 0),
+    data: { who: (person?.['name'] as string | undefined) ?? 'Someone', species: def.name },
+  });
+  layLeftovers(ctx, def, [at.x, at.y], line, 'game');
+  return line;
 }
