@@ -34,7 +34,7 @@ Left out on purpose: choosing who is guilty or hangs (V-041); a storyteller that
 
 ## Slices and order
 
-Each slice gets a mock-up form, then a fresh build thread (VR-74). A slice over 1,200 lines splits (VR-58). Multi-seed tables live in mock-up and balance scripts, never tests. 6E's slices change what people feel and do, not where they walk, so they can build beside 6D where the systems are apart (spec form q1); "Waits for" names where they meet.
+Each slice gets a mock-up form, then a fresh build thread (VR-74). A slice over 1,200 lines splits (VR-58). 6E's slices change what people feel and do, not where they walk, so they can build beside 6D where the systems are apart (spec form q1); "Waits for" names where they meet.
 
 ### Slice 1: the frame and the first paths
 
