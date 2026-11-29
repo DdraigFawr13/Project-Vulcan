@@ -9,10 +9,10 @@ It also carries three problems found since: the town layout does not work (Morga
 - [x] Design form answered, 2026-11-20 (V-244)
 - [x] Spec form answered, 2026-11-28, every recommendation (V-245, https://claude.ai/artifact/9MaE7Ewton5wvaN96bLFK5)
 - [x] Slice 1, stages and streets (engine): #239, V-246
-- [x] Slice 2, work by its ground (engine): part A, the smelly quarter and the butcher's yard, V-247; part B, the clay yard and lime yard
+- [x] Slice 2, work by its ground (engine): part A, quarter and butcher's yard, V-247; part B, clay and lime yards
 - [x] Slice 3, the hall and the moot (engine): part A, the moot, the vote and the elder's chair, V-248; part B, the hall's steps and slack-season work
 - [x] Slice 4, town on screen 1: V-254
-- [ ] Slice 5, growing pains (engine): part A, V-255
+- [ ] Slice 5, growing pains (engine): A, B1, V-255
 - [ ] Slice 6, the pedlar and the market (engine)
 - [ ] Slice 7, names, ruin and the fall (engine)
 - [ ] Slice 8, the town on screen, part 2 (screens)

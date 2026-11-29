@@ -11,6 +11,7 @@ import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { dirFrom, ROAD_KIND, wantOf } from './houses.ts';
 import { LANE_KIND } from './kinds.ts';
+import { FORD_PARTS } from './fords.ts';
 import { partOf } from './plans.ts';
 import { layable, roadsOf } from './roads.ts';
 import { chooseHouse, inRect, outsideOf, type Rect, type Site } from './site.ts';
@@ -28,7 +29,15 @@ export function planRank(world: WorldState, content: EngineContent): (r: EntityR
       .filter((r) => r['kind'] === 'lane')
       .map((r) => r['line'] as number),
   );
-  return (r) => (r['part'] !== roadPart ? rest : lane.has(r['line'] as number) ? lanes : roads);
+  // Stepping stones and bridges go under the Roads row too (6D Slice 5).
+  return (r) =>
+    FORD_PARTS.has(r['part'] as string)
+      ? roads
+      : r['part'] !== roadPart
+        ? rest
+        : lane.has(r['line'] as number)
+          ? lanes
+          : roads;
 }
 
 /** Road and lane tiles laid or planned. */

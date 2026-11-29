@@ -109,16 +109,19 @@ function tileFit(
 }
 
 /** Whether anything built, planned, stored or sent back is on or beside the footprint (a tile
- * is kept clear round a building), other than the house rows in `own`. */
+ * is kept clear round a building, two from another building once the thatch gap holds, 6D Slice
+ * 5), other than the house rows in `own`. */
 function crowded(world: WorldState, ground: Ground, r: Rect, mine: readonly EntityRow[]): boolean {
   const ring = { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 };
+  const n = world.systems['build']?.['thatchGap'] ? 2 : 1;
+  const wide = { x: r.x - n, y: r.y - n, w: r.w + 2 * n, h: r.h + 2 * n };
   const width = world.map.width;
   for (const [x, y] of tilesOf(ring))
     if (ground.taken.has(y * width + x) && !mine.some((h) => inRect(rectOf(h), x, y))) return true;
   return housesOf(world).some((h) => {
     if (mine.includes(h)) return false;
     const o = rectOf(h);
-    const pad = h['state'] === 'sent' ? r : ring;
+    const pad = h['state'] === 'sent' ? r : wide;
     return o.x < pad.x + pad.w && pad.x < o.x + o.w && o.y < pad.y + pad.h && pad.y < o.y + o.h;
   });
 }

@@ -249,9 +249,9 @@ export interface PartDef {
   kind: 'wall' | 'floor' | 'door' | 'stair' | 'road';
   material: string;
   cost: number;
-  /** A second material brought after the first (wattle and daub: clay, then logs). */
-  also?: { material: string; cost: number };
+  also?: { material: string; cost: number }; // a second, after the first (daub: clay, then logs)
   minutes: number;
+  walk?: number; // a road part's own step cost in tenths (6D stepping stones), else walking.road
   art: string;
 }
 
