@@ -9,17 +9,21 @@ import { itemDef, itemsOf, layItem, slotFor, takeFrom, toolsChanged } from '../g
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
-/** The eldest grown kin of `dead` still here, who takes a blood price for them. */
-function heirOf(ctx: SystemContext, dead: number): EntityRow | undefined {
+/** The eldest grown kin of `dead` still here, but the killer `p`, who takes the blood price. */
+function heirOf(ctx: SystemContext, dead: number, p: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
   return alive(world)
-    .filter((q) => kinOf(world, q, dead) && grown(world, content, q))
+    .filter((q) => q.id !== p.id && kinOf(world, q, dead) && grown(world, content, q))
     .sort((a, b) => (a['born'] as number) - (b['born'] as number) || a.id - b.id)[0];
 }
 
 /** What `rows` cost, owed to whom (0: the store): a brawl to the one struck while a grown-up
  * still here, a killing's blood price to the dead one's eldest kin, a theft to the store. */
-function debtsOf(ctx: SystemContext, rows: readonly EntityRow[]): Map<number, number> {
+function debtsOf(
+  ctx: SystemContext,
+  p: EntityRow,
+  rows: readonly EntityRow[],
+): Map<number, number> {
   const f = ctx.content.defy.hear.fine;
   const owed = new Map<number, number>();
   for (const r of rows) {
@@ -27,7 +31,7 @@ function debtsOf(ctx: SystemContext, rows: readonly EntityRow[]): Map<number, nu
     let n = f.times * (r['count'] as number);
     if (ctx.content.defy.hear.killing.acts.includes(r['act'] as string)) {
       n = ctx.content.defy.hear.killing.price;
-      to = heirOf(ctx, r['victim'] as number)?.id ?? 0;
+      to = heirOf(ctx, r['victim'] as number, p)?.id ?? 0;
     } else if (r['act'] === 'brawled') {
       n = f.brawl;
       const q = personOf(ctx.world, r['victim']);
@@ -138,7 +142,7 @@ export function payFine(
 ): string {
   const parts: string[] = [];
   let short = false;
-  for (const [to, n] of [...debtsOf(ctx, rows)].sort((a, b) => b[0] - a[0])) {
+  for (const [to, n] of [...debtsOf(ctx, p, rows)].sort((a, b) => b[0] - a[0])) {
     const r = payOne(ctx, p, n, personOf(ctx.world, to));
     parts.push(r.words);
     short ||= r.left > 0;

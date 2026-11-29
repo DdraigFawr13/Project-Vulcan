@@ -90,5 +90,11 @@ describe('brawl winners', () => {
     expect(held(w, c, b.killed)[0]?.['about']).toBe(a.id);
     const crime = (w.entities['crime'] ?? []).find((r) => r['person'] === a.id);
     expect([crime?.['act'], crime?.['victim']]).toEqual(['brawled', o.id]);
+    // Already charged for that brawl: heard once.
+    watchBlood(
+      ctx,
+      allLines(w).find((e) => e.id === died)!,
+    );
+    expect((w.entities['crime'] ?? []).filter((r) => r['person'] === a.id)).toHaveLength(1);
   });
 });

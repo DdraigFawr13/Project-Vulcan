@@ -3,7 +3,7 @@
 // line says so, and the striker is charged for the moot as for a brawl (defy `charge`).
 import { list, type EntityRow, type SimEvent } from '../core/index.ts';
 import { charge } from '../defy/index.ts';
-import { alive, kinOf, personOf } from '../entity/index.ts';
+import { alive, kinOf, personOf, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { allLines, findEvent } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -50,5 +50,10 @@ export function watchBlood(ctx: SystemContext, e: SimEvent): void {
     },
   });
   for (const x of kin) addMemory(ctx, x.id, content.defy.blows.killed, line, striker.id);
-  charge(ctx, striker, 'brawled', { caught: line, deed: brawl.id }, kin, { victim: dead });
+  // Already charged for that brawl (caught at it): heard once.
+  const charged = tableOf(world, 'crime').some(
+    (r) => r['person'] === striker.id && r['deed'] === brawl.id,
+  );
+  if (!charged)
+    charge(ctx, striker, 'brawled', { caught: line, deed: brawl.id }, kin, { victim: dead });
 }
