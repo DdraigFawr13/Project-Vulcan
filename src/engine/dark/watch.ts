@@ -15,6 +15,7 @@ import { isWinter } from '../law/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { endPath, stepBack } from './end.ts';
+import { watchBlood } from './blood.ts';
 import { watchCure } from './cure.ts';
 import { hear } from './hear.ts';
 import { defOf, openPaths } from './tables.ts';
@@ -63,6 +64,7 @@ export function watchLines(ctx: SystemContext, fresh: readonly SimEvent[]): void
     if (STIR.has(e.type)) state['quiet'] = e.tick;
     hear(ctx, e);
     watchCure(ctx, e);
+    watchBlood(ctx, e);
     if (e.type === 'defy.took' && !caughtFor.has(e.id)) {
       const k = `unseen#${e.actors[0]}`;
       state[k] = (state[k] ?? 0) + 1;

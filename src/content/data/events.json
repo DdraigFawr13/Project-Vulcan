@@ -501,6 +501,10 @@
 {"id":"dark.lie","importance":2,"template":"{liar} started a tale that {name} {lie}. It is not true.{secret}"},
 {"id":"dark.known","importance":3,"template":"The valley knows now: {name} is {known} ({n} of {of} grown-ups believe it)."},
 {"id":"dark.ended","importance":3,"template":"{name} {end} ({why})."},
+{"id":"defy.ropeRefused","importance":3,"template":"Too few at the moot would see {name} hanged: {names} would not. {name} is cast out instead.","stop":"quarrel","notable":{}},
+{"id":"defy.beat","importance":2,"template":"{name} had the better of {other}{cowed}."},
+{"id":"dark.killed","importance":3,"template":"{name} found {other} alone in the dark and killed them."},
+{"id":"dark.blood","importance":3,"template":"{name} died of the brawl with {other}, and {kin} will not forget it."},
 {"id":"dark.cure","importance":2,"template":"{name} sold {other} a cure of {what} for {fee}.{secret}"},
 {"id":"dark.credit","importance":2,"template":"{other} has mended, and {name} takes the credit for it.{secret}"},
 {"id":"dark.robbed","importance":3,"template":"{name}, hungry, robbed {other}'s hoard of {what}.","stop":"quarrel","notable":{}}

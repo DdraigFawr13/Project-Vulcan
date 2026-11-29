@@ -170,8 +170,19 @@ function hardTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const cite = Math.max(0, ...sick.map((b) => (b['line'] as number) ?? 0));
   return { pass: n >= (t.from ?? 1), score: n, word: fill(t.word, n), skill: '', cite };
 }
+/** 6E Slice 2: grown-ups holding a fresh memory `id` about `p` (the bully's cowed). */
+function fearedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  const held = alive(s.world)
+    .filter((q) => q.id !== p.id && grown(s.world, s.content, q))
+    .map((q) => memoriesOf(s.world, q.id).find((m) => m['memory'] === t.id && m['about'] === p.id))
+    .filter((m): m is EntityRow => !!m);
+  const n = held.length;
+  const cite = Math.max(0, ...held.map((m) => (m['line'] as number) ?? 0));
+  return { pass: n >= (t.from ?? 1), score: n, word: fill(t.word, n), skill: '', cite };
+}
 /** 6E's tests (dark paths). */
 function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (t.test === 'feared') return fearedTest(s, p, t);
   if (t.test === 'lean' || t.test === 'sick') return hardTest(s, p, t);
   if (t.test === 'tavern') return tavernTest(s, t);
   if (t.test === 'befriended') return befriendedTest(s, p, t);
@@ -183,7 +194,16 @@ export function measure(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const m = measureOne(s, p, t);
   return t.not ? { ...m, pass: !m.pass, cite: 0 } : m;
 }
-const DARK = new Set(['tavern', 'befriended', 'misery', 'unseen', 'talker', 'lean', 'sick']);
+const DARK = new Set([
+  'tavern',
+  'befriended',
+  'misery',
+  'unseen',
+  'talker',
+  'lean',
+  'sick',
+  'feared',
+]);
 function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (DARK.has(t.test)) return darkTest(s, p, t);
   switch (t.test) {

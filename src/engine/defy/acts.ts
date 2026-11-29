@@ -13,6 +13,7 @@ import { barnOf, fromBarn, inStore, layItem, takeFrom } from '../goods/index.ts'
 import { wound } from '../health/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { hurtOf, settleBlows } from './blows.ts';
 import { charge, willBeHeard } from './hear.ts';
 import { atLeast, defyOf, leavingOf } from './tables.ts';
 import { citesOf, grievanceOf, hungerWhy, reasonsOf, whyWords, type Why } from './why.ts';
@@ -222,18 +223,20 @@ export function brawls(ctx: SystemContext): void {
       },
     });
     row['brawled'] = world.tick;
-    for (const [x, y] of [
-      [p, other],
-      [other, p],
+    const hurts = [hurtOf(ctx, b.deep), hurtOf(ctx, b.deep)] as const;
+    for (const [x, y, severity] of [
+      [p, other, hurts[0]],
+      [other, p, hurts[1]],
     ] as const) {
       const rng = ctx.rng();
-      const severity = rng.int(100) < b.deep ? 'deep' : 'light';
       const kind = rng.pick(b.kinds);
       const part = rng.pick(b.parts);
       const what = b.what.replace('{other}', y['name'] as string);
-      wound(ctx, x, { part, kind, severity, what, where: 'green', place: 'on' }, [line], false);
+      if (severity !== 'none')
+        wound(ctx, x, { part, kind, severity, what, where: 'green', place: 'on' }, [line], false);
       addMemory(ctx, x.id, content.defy.memories['brawled']!, line, y.id);
     }
+    settleBlows(ctx, line, [p, hurts[0]], [other, hurts[1]]);
     caught(ctx, p, 'brawled', [other, ...seenBy(ctx.world, ctx.content, p, [other.id])], line, {
       victim: other.id,
     });

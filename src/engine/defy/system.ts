@@ -19,6 +19,8 @@ export const defySystem: System = {
     'defy.slow',
     'defy.cooled',
     'defy.took',
+    'defy.beat',
+    'defy.ropeRefused',
     'defy.hidTithe',
     'defy.caught',
     'defy.punished',

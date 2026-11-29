@@ -43,6 +43,7 @@
     "parts": ["head", "body", "left-arm", "right-arm"],
     "what": "was hurt in a brawl with {other}"
   },
+  "blows": { "unhurt": 30, "cowed": "cowed", "saw": "saw-beaten", "deep": "deep-wound", "killed": "kin-killed" },
   "leave": { "misery": 28, "mood": 4000, "household": true, "every": 28 },
   "starving": { "memory": "went-hungry", "belief": "valley-hungry" },
   "memories": {
@@ -59,12 +60,15 @@
     "stocks": { "text": "will sit tomorrow in the stocks on the green", "day": "green", "memory": "sat-stocks", "grudge": "stocks-by", "carried": "carried-stocks" },
     "flog": { "text": "is flogged before them all", "flog": { "part": "body", "kind": "cut", "what": "was flogged at the moot" }, "grudge": "flogged-by", "carried": "carried-hard" },
     "brand": { "text": "is branded before them all", "brand": true, "grudge": "branded-by", "carried": "carried-hard" },
-    "away": { "text": "is cast out of the valley", "leave": true, "kin": "kin-cast-out" }
+    "away": { "text": "is cast out of the valley", "leave": true, "kin": "kin-cast-out" },
+    "price": { "text": "pays the blood price, {fine}", "fine": true, "debt": "blood-debt" },
+    "gallows": { "text": "is hanged on the green", "hang": true, "kin": "kin-hanged" }
   },
   "hear": {
     "named": 3,
     "fine": { "times": 2, "brawl": 2, "tool": 4 },
-    "did": { "took": "taking from the store", "hid": "taking from the tithe barn", "brawled": "brawling", "cheated": "selling false cures" }
+    "did": { "took": "taking from the store", "hid": "taking from the tithe barn", "brawled": "brawling", "cheated": "selling false cures", "killed": "a killing" },
+    "killing": { "law": "killing", "acts": ["killed"], "price": 12, "half": 50, "refused": { "by": -6, "days": 84, "text": "the valley would not hang {name}" } }
   },
   "standing": { "by": -4, "days": 84, "text": "{name} left the valley" }
 }

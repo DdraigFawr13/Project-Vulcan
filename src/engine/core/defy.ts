@@ -32,6 +32,10 @@ export interface DefyDef {
     parts: readonly string[];
     what: string;
   };
+  /** 6E Slice 2 (V-256 q3, q2, q5): `unhurt` per cent a side of a brawl takes no wound; the
+   * lighter wound wins; the memories of the beaten (`cowed`), a watcher (`saw`; twice about the
+   * same winner, cowed), the one cut deep (`deep`) and the kin of one who died of it (`killed`). */
+  blows: { unhurt: number; cowed: string; saw: string; deep: string; killed: string };
   leave: { misery: number; mood: number; household: boolean; every: number };
   /** Hard times without a law (6A review P2): the memory and the belief that let someone take
    * from a store that will not last, at any Rations setting. */
@@ -46,6 +50,16 @@ export interface DefyDef {
     named: number;
     fine: { times: number; brawl: number; tool: number };
     did: Readonly<Record<string, string>>;
+    /** The killing law (V-256 q4, q7): its id and the acts it hears; the blood price owed the
+     * dead one's kin; the per cent of the moot who must keep the gallows, else cast out and the
+     * valley's standing `refused`. */
+    killing: {
+      law: string;
+      acts: readonly string[];
+      price: number;
+      half: number;
+      refused: { by: number; days: number; text: string };
+    };
   };
 }
 
@@ -58,6 +72,10 @@ export interface SentenceDef {
   leave?: boolean;
   /** 6E Slice 2: goods to the wronged (`hear.fine`). */
   fine?: boolean;
+  /** 6E Slice 2: hanged on the green (the killing law's gallows). */
+  hang?: boolean;
+  /** 6E Slice 2: what the dead one's kin keep about a killer who could not pay the blood price. */
+  debt?: string;
   /** 6E Slice 2: a light wound at the moot. */
   flog?: { part: string; kind: string; what: string };
   /** 6E Slice 2: a mark for life (table `branded`). */
