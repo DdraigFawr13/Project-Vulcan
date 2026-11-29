@@ -16,7 +16,7 @@ export interface OutlawDef {
   /** Poaching in the lord's forest when food is short and the forest's middle is within
    * `reach`: `food` a member, once in `every` days. */
   poach: { reach: number; food: number; every: number };
-  /** A raid at `hour` when the camp holds under `below` days' food: `count` items, once in
+  /** A raid at `hour` when the camp holds under `below` days' food: `count` items a member, once in
    * `every` days. */
   raid: { below: number; hour: number; count: number; every: number };
   /** Followers: grown-ups under `age`, one in `every` days, `max` at the camp. */

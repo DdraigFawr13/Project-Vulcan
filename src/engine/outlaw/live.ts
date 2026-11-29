@@ -145,9 +145,9 @@ const itemName = (ctx: SystemContext, kind: string): string =>
   (ctx.content.items.find((d) => d.id === kind)?.name ?? kind).toLowerCase();
 
 /** What a raid takes: from the barn for the lord's foes while it holds food, else the store. */
-function takeFor(ctx: SystemContext, foe: boolean) {
+function takeFor(ctx: SystemContext, foe: boolean, mouths: number) {
   const { world, content } = ctx;
-  const n = content.defy.outlaw.raid.count;
+  const n = content.defy.outlaw.raid.count * mouths;
   const barn = barnOf(world)
     .filter((b) => content.life.eat[b.kind] && !content.life.lastResort.includes(b.kind))
     .sort((a, b) => b.count - a.count)[0];
@@ -168,7 +168,7 @@ export function raid(ctx: SystemContext, camp: EntityRow): void {
   const r = rows[ctx.rng().int(rows.length)]!;
   const p = personOf(world, r['person'])!;
   const foe = rows.some((x) => x['why'] === 'lord');
-  const t = takeFor(ctx, foe);
+  const t = takeFor(ctx, foe, rows.length);
   if (!t?.got) return;
   const seen = seersAt(ctx, t.at, content.life.sight).slice(0, 1);
   const line = ctx.emit('outlaw.raided', {

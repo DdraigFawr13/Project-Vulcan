@@ -78,11 +78,17 @@ function dropCarried(ctx: SystemContext, p: EntityRow): void {
   }
 }
 
-/** `p` dies of `cause` (a sentence), citing `causes`. */
-export function die(ctx: SystemContext, p: EntityRow, cause: string, causes: number[]): number {
+/** `p` dies of `cause` (a sentence), citing `causes`; `at` words where, if not their bed or wound. */
+export function die(
+  ctx: SystemContext,
+  p: EntityRow,
+  cause: string,
+  causes: number[],
+  at = '',
+): number {
   const { world, content } = ctx;
   const body = ensureBody(world, content, p);
-  const where = whereWords(world, content, p);
+  const where = at || whereWords(world, content, p);
   const close = homeHouse(world, content, p);
   const line = ctx.emit('health.died', {
     causes: [...new Set(causes.filter((c) => c > 0))].sort((a, b) => a - b),

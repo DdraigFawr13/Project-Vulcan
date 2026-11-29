@@ -162,5 +162,6 @@ export function winter(ctx: SystemContext, camp: EntityRow): void {
   const p = personOf(world, r['person'])!;
   const causes = [camp['line'] as number, r['line'] as number];
   removeEntity(world, 'outlaw', r.id);
-  afterLeaving(ctx, camp, die(ctx, p, 'Found in the snow by the camp in the woods.', causes));
+  const at = `in the ${camp['where'] as string}`;
+  afterLeaving(ctx, camp, die(ctx, p, 'Found in the snow by the camp.', causes, at));
 }
