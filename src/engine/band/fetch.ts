@@ -13,7 +13,9 @@ export const heldOf = (ctx: SystemContext, p: EntityRow, kind: string): number =
   itemsOf(ctx.world)
     .filter(
       (i) =>
-        i['holder'] === p.id && i['kind'] === kind && i['state'] !== 'worn' && i['state'] !== 'hid',
+        i['holder'] === p.id &&
+        i['kind'] === kind &&
+        !['worn', 'hid', 'hoard'].includes(i['state'] as string),
     )
     .reduce((n, i) => n + (i['count'] as number), 0);
 
@@ -102,7 +104,8 @@ export function useHeld(
 ): EntityRow[] {
   const used: EntityRow[] = [];
   let left = count;
-  const mine = (i: EntityRow) => i['holder'] === p.id && i['kind'] === kind && i['state'] !== 'hid';
+  const mine = (i: EntityRow) =>
+    i['holder'] === p.id && i['kind'] === kind && i['state'] !== 'hid' && i['state'] !== 'hoard';
   for (const i of itemsOf(ctx.world).filter(mine)) {
     if (left <= 0) break;
     used.push({ ...i } as EntityRow);

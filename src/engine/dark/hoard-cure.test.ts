@@ -16,10 +16,11 @@ import {
   type EntityRow,
 } from '../index.ts';
 import { kinOf } from '../entity/index.ts';
-import { itemsOf, layItem } from '../goods/index.ts';
+import { itemsOf, layItem, loadOf } from '../goods/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { pathDay } from './climb.ts';
 import { cures, watchCure } from './cure.ts';
+import { endPath } from './end.ts';
 import { hoardOf } from './hoard.ts';
 
 type World = ReturnType<typeof createWorld>;
@@ -112,6 +113,23 @@ describe('the miser', () => {
     expect(path(w, a)?.['end']).toBe('robbed');
   });
 
+  it('never carries the hoard as a load, and it is theirs again or found when the path ends', () => {
+    const { w, ctx } = valley();
+    const [a, b] = living(w) as [EntityRow, EntityRow];
+    walk(ctx, a, 'miser', 1);
+    walk(ctx, b, 'miser', 1);
+    const kept = stash(w, a, 3, 'hoard');
+    const left = stash(w, b, 3, 'hoard');
+    expect(loadOf(w, a.id)).toBeUndefined();
+    // a stops putting by: a stash of their own; b dies with too little for a chest: found.
+    endPath(ctx, path(w, a)!, 'dry', 0, 'x');
+    b['status'] = 'dead';
+    pathDay(ctx);
+    expect(kept['state']).toBe('hid');
+    expect(path(w, b)?.['end']).toBe('died');
+    expect([left['state'], left['owner']]).toEqual(['', 0]);
+  });
+
   it('is found dead on a full chest', () => {
     const { w, ctx } = valley();
     const [a] = living(w) as [EntityRow];
@@ -165,6 +183,27 @@ describe('the quack', () => {
     feed(ctx, passed);
     const [credit] = lines(w, 'dark.credit');
     expect(credit?.causes).toEqual(expect.arrayContaining([passed, cure!.id]));
+  });
+
+  it('takes a fee only in food, and never from someone a healer already tends', () => {
+    const { w, ctx } = valley();
+    const [a, ...rest] = living(w) as EntityRow[];
+    const [b] = rest.filter((x) => !kinOf(w, a!, x.id)) as [EntityRow];
+    walk(ctx, a!, 'quack', 0);
+    w.entities['item'] = [];
+    const at = { x: b['x'] as number, y: b['y'] as number, z: b['z'] as number };
+    const tool = content.items.find((d) => !(content.life.eat[d.id] ?? 0))!.id;
+    layItem(w, { kind: tool, count: 1, ...at, made: 0 }, { owner: b.id, state: 'hid' });
+    itemsOf(w)[0]!['holder'] = b.id;
+    const shows = ctx.emit('calendar.day', { data: { day: 4, month: 'x' } });
+    const bout = { person: b.id, ill: content.health.ills[0]!.id, state: 'sick', line: shows };
+    addEntity(w, 'ill', { ...bout, draught: 0 });
+    cures(ctx);
+    expect(lines(w, 'dark.cure')).toEqual([]);
+    stash(w, b, 4, 'hid');
+    w.entities['ill']![0]!['draught'] = 1;
+    cures(ctx);
+    expect(lines(w, 'dark.cure')).toEqual([]);
   });
 
   it('is shown up when a real healer gave a draught before it passed', () => {

@@ -19,55 +19,75 @@ import { defOf, openPaths, secretOf } from './tables.ts';
 /** Food a fee may come from: the sick one's own stash, else a stack lying in the store. */
 function feeFrom(ctx: SystemContext, patient: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
-  const items = itemsOf(world);
-  const own = items.find((i) => i['holder'] === patient.id && i['state'] === 'hid');
+  const food = itemsOf(world)
+    .filter((i) => (i['count'] as number) > 0 && (content.life.eat[i['kind'] as string] ?? 0) > 0)
+    .filter((i) => !content.life.lastResort.includes(i['kind'] as string));
+  const own = food.find((i) => i['holder'] === patient.id && i['state'] === 'hid');
   if (own) return own;
-  return items
-    .filter((i) => !i['holder'] && !i['state'] && (i['count'] as number) > 0)
-    .filter((i) => (content.life.eat[i['kind'] as string] ?? 0) > 0)
-    .filter((i) => !content.life.lastResort.includes(i['kind'] as string))
+  return food
+    .filter((i) => !i['holder'] && !i['state'])
     .find((i) => inStore(world, i['x'] as number, i['y'] as number, i['z'] as number));
 }
 
-/** The fee taken from `from` into `q`'s stash; the count taken. */
-function takeFee(ctx: SystemContext, q: EntityRow, from: EntityRow, count: number, line: number) {
+/** The fee taken from `from` into `q`'s stash: the count taken and the stash it went to. */
+function takeFee(ctx: SystemContext, q: EntityRow, from: EntityRow, count: number) {
   const kind = from['kind'] as string;
   const n = takeFrom(ctx.world, from, count);
-  if (!n) return 0;
+  if (!n) return { n, laid: undefined };
   const spot = { x: q['x'] as number, y: q['y'] as number, z: q['z'] as number };
   const id = layItem(
     ctx.world,
-    { kind, count: n, ...spot, made: line },
+    { kind, count: n, ...spot, made: 0 },
     { owner: q.id, state: 'hid' },
   );
   const laid = itemsOf(ctx.world).find((i) => i.id === id);
   if (laid) laid['holder'] = q.id;
-  return n;
+  return { n, laid };
 }
 
-/** A sick grown-up `q` would sell to: not themselves, not kin, not already sold this bout. */
+/** A sick grown-up `q` would sell to: not themselves, not kin, not already sold this bout, and
+ * given no healer's draught for it. */
 function patientFor(ctx: SystemContext, q: EntityRow): EntityRow | undefined {
   const { world, content, state } = ctx;
   return alive(world)
     .filter((x) => x.id !== q.id && grown(world, content, x) && !kinOf(world, q, x.id))
-    .filter((x) => boutOf(world, x.id)?.['state'] === 'sick' && !state[`curer#${x.id}`])
+    .filter((x) => {
+      const b = boutOf(world, x.id);
+      return b?.['state'] === 'sick' && !b['draught'] && !state[`curer#${x.id}`];
+    })
     .sort((a, b) => a.id - b.id)[0];
 }
 
 /** At the last stage with `dark.cure.trusted` credits: trusted for life. */
 function trusted(ctx: SystemContext, row: EntityRow, q: EntityRow): boolean {
   const def = defOf(ctx.content, row);
-  const n = countOf(ctx.state, 'dark.credit', 0, q.id).n;
+  const { n, last } = countOf(ctx.state, 'dark.credit', 0, q.id);
   if (!def.ends?.['trusted'] || (row['stage'] as number) < def.stages.length - 1) return false;
   if (n < ctx.content.callings.dark.cure.trusted) return false;
-  endPath(ctx, row, 'trusted', row['line'] as number, `${n} mendings to their name`);
+  endPath(ctx, row, 'trusted', last, `${n} mendings to their name`);
   return true;
+}
+
+const forget = (ctx: SystemContext, id: number): void => {
+  for (const k of ['curer', 'cure', 'fee', 'cureAt', 'draught', 'bout'])
+    delete ctx.state[`${k}#${id}`];
+};
+
+/** Sales whose `dark.cure.days` are past with no line to settle them (a bout closed quietly, the
+ * one sold to gone): forgotten. */
+function lapse(ctx: SystemContext): void {
+  const days = ctx.content.callings.dark.cure.days * TICKS_PER_DAY;
+  for (const k of Object.keys(ctx.state).filter((x) => x.startsWith('curer#'))) {
+    const id = Number(k.slice('curer#'.length));
+    if (ctx.world.tick - (ctx.state[`cureAt#${id}`] ?? 0) > days) forget(ctx, id);
+  }
 }
 
 /** Daily: each quack due a sale sells one. */
 export function cures(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const c = content.callings.dark.cure;
+  lapse(ctx);
   for (const row of openPaths(world)) {
     const q = personOf(world, row['person'])!;
     if (trusted(ctx, row, q)) continue;
@@ -80,7 +100,8 @@ export function cures(ctx: SystemContext): void {
     const bout = boutOf(world, sick.id)!;
     const what = c.what[(q.id + sick.id + world.tick) % c.what.length]!;
     const food = (content.items.find((d) => d.id === from['kind'])?.name ?? '').toLowerCase();
-    const n = Math.min(act.count, from['count'] as number);
+    const { n, laid } = takeFee(ctx, q, from, act.count);
+    if (!n) continue;
     const line = ctx.emit('dark.cure', {
       causes: [row['line'] as number, bout['line'] as number].filter((l) => l > 0),
       actors: [q.id, sick.id],
@@ -92,21 +113,16 @@ export function cures(ctx: SystemContext): void {
         secret: secretOf(row),
       },
     });
-    const paid = takeFee(ctx, q, from, n, line);
+    if (laid) laid['made'] = line;
     Object.assign(state, { [`cure@${q.id}`]: world.tick, [`curer#${sick.id}`]: q.id });
     Object.assign(state, {
       [`cure#${sick.id}`]: line,
-      [`fee#${sick.id}`]: paid,
+      [`fee#${sick.id}`]: n,
       [`cureAt#${sick.id}`]: world.tick,
     });
     state[`bout#${sick.id}`] = bout['line'] as number;
   }
 }
-
-const forget = (ctx: SystemContext, id: number): void => {
-  for (const k of ['curer', 'cure', 'fee', 'cureAt', 'draught', 'bout'])
-    delete ctx.state[`${k}#${id}`];
-};
 
 /** The quack's path, if `id` still walks one that sells cures. */
 const quackRow = (ctx: SystemContext, id: number): EntityRow | undefined =>
@@ -158,8 +174,9 @@ function settle(ctx: SystemContext, e: SimEvent, sick: number, quack: number): v
   const { state, world, content } = ctx;
   const days = content.callings.dark.cure.days * TICKS_PER_DAY;
   if (world.tick - (state[`cureAt#${sick}`] ?? 0) > days) return;
+  if (!e.causes.includes(state[`bout#${sick}`] ?? -1)) return;
   if (e.type === 'health.passed') passed(ctx, e, sick, quack);
-  else if (e.causes.includes(state[`bout#${sick}`] ?? -1)) unmasked(ctx, e, sick, quack);
+  else unmasked(ctx, e, sick, quack);
 }
 
 /** A new line: a draught given, a sickness passed or a death, for someone a quack sold to. */

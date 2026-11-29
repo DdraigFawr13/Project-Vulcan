@@ -72,6 +72,6 @@ export function chest(ctx: SystemContext, row: EntityRow): boolean {
   if (!def.ends?.['chest'] || !p || p['status'] !== 'dead') return false;
   const n = countOf(hoardOf(ctx, p.id));
   if (n < ctx.content.callings.dark.rich.count) return false;
-  endPath(ctx, row, 'chest', row['line'] as number, `${n} put by`);
+  endPath(ctx, row, 'chest', row['feedLine'] as number, `${n} put by`);
   return true;
 }
