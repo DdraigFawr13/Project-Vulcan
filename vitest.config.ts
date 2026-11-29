@@ -98,6 +98,9 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'tools/tests/**/*.test.ts'],
     exclude: left[process.env.VULCAN_TESTS ?? ''] ?? [],
     environment: 'node',
+    // The engine's entry loads first in every worker, so the order its modules load in never
+    // depends on which test file a worker ran first (tools/vitest-setup.ts).
+    setupFiles: ['tools/vitest-setup.ts'],
     slowTestThreshold: 2000,
     // One worker a core. Vitest's default leaves one core for itself, which on CI's two-core
     // runner ran every file one after another (the 5A review: 238 s on two cores, 148 s with two
