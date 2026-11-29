@@ -1,4 +1,4 @@
-// 6D Slice 7 part B done-whens (V-258): a stage falls back only after a season with a need
+// 6D Slice 7 part B done-whens (V-259): a stage falls back only after a season with a need
 // unmet, its line citing the deaths behind it, and everyone feels it once; a home nobody lives
 // in stands cold, then its roof falls in and it is a ruin with a line and a tale held by those who
 // knew the household; a household needing a home takes a free one, a ruin mended, before a new

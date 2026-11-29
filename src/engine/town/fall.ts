@@ -1,4 +1,4 @@
-// The fall (6D Slice 7 part B, V-258 q2, q4) and the quiet hall. Daily, a stage whose needs are
+// The fall (6D Slice 7 part B, V-259 q2, q4) and the quiet hall. Daily, a stage whose needs are
 // not all met any more (every household housed counts only on the way up) waits a season,
 // `town.ruin.fall` days; still unmet, the town falls back a stage, its line opening with the need
 // lost and naming every death and leaving since the need was first missed, latest first, and

@@ -78,7 +78,7 @@ export interface TownDef {
   names: TownNamesDef;
   /** Street names (6D Slice 7, V-259). */
   streets: StreetsDef;
-  /** Ruins and the fall (6D Slice 7 part B, V-258): a home nobody lives in stands cold, and after
+  /** Ruins and the fall (6D Slice 7 part B, V-259): a home nobody lives in stands cold, and after
    * `days` with it empty its roof falls in (a ruin, mended by its next household's thatch, `mend`
    * words the taking, `movedOut` a cold home emptied by a move); those whose home is within `near` of a ruin keep memory `beside`. A stage
    * falls back after `fall` days with one of its needs unmet, everyone living keeping `fell`. The

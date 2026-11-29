@@ -149,7 +149,7 @@ export const STAGES_SCHEMAS = {
       household: text,
       home: text,
     }),
-    // Ruins and the fall (6D Slice 7 part B, V-258): see core/town.ts.
+    // Ruins and the fall (6D Slice 7 part B, V-259): see core/town.ts.
     ruin: obj({
       ...{ days: num({ min: 1 }), near: num({ min: 1 }), fall: num({ min: 1 }) },
       ...{ quiet: num({ min: 1 }), least: num({ min: 1 }) },

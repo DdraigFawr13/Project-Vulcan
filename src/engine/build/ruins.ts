@@ -1,4 +1,4 @@
-// Empty homes and ruins (6D Slice 7 part B, V-258 q3, q4). Each day a home (a house that was
+// Empty homes and ruins (6D Slice 7 part B, V-259 q3, q4). Each day a home (a house that was
 // someone's: P5.14) nobody lives in stands cold, with a line; after `town.ruin.days` days empty,
 // while no household waits for a home, its roof falls in and it is a ruin, with a line a tale is
 // told of, held first by those who knew the household. A ruin stands; a household that needs a
