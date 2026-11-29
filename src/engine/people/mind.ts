@@ -34,6 +34,7 @@ import { pilfer } from '../defy/index.ts';
 import { eatCarried, takeBite } from './bite.ts';
 import { departing, extraWork, inStocks, raiding, slacking } from './defy.ts';
 import { atMarket } from './market.ts';
+import { cellWork, sleepsAtCell } from './cell.ts';
 
 export const MIND_FIELDS = {
   /** `eat`, `drink` (drink.ts), `sleep`, `moveBed` (home.ts), `work` (jobs.ts), `warm` (warm.ts), `hurt` (lying
@@ -119,6 +120,8 @@ function nearestFood(
 /** Lies down: on their own laid-out bedroll when there is a way to it, else where they stand;
  * first carrying it into a house that has room (home.ts). */
 function goToBed(ctx: SystemContext, p: EntityRow, night: boolean): void {
+  // A hermit sleeps out at their cell (6E Slice 4).
+  if (sleepsAtCell(ctx, p)) return;
   claimBed(ctx, p);
   if (movesIn(ctx, p)) return;
   p['doing'] = 'sleep';
@@ -244,6 +247,8 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
     valueOf(ctx, p, 'recreation') < lineOf(ctx, p, 'recreation');
   // The tithe barn raided by someone with a grievance against the Lord law, or hungry (6C).
   if ((leisure || p['doing'] === 'raid') && raiding(ctx, p)) return;
+  // A hermit's cell (6E Slice 4) is built in free time, before anything else.
+  if (leisure && cellWork(ctx, p)) return;
   // Prayer at their faith's shrine (6B), now and then, before other leisure.
   if (leisure && praying(ctx, p)) return;
   // The schoolroom (6B Bundle 6): the teacher writing down a master's ways, then reading a book.

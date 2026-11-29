@@ -13,6 +13,8 @@ import { killings } from './kill.ts';
 import { openDay } from './open.ts';
 import { DARK_TABLES } from './tables.ts';
 import { knowing, signs, snow, watchLines } from './watch.ts';
+import { uncanny } from './uncanny.ts';
+import { foundingWays } from './ways.ts';
 
 export const darkSystem: System = {
   id: 'dark',
@@ -31,16 +33,19 @@ export const darkSystem: System = {
     'dark.robbed',
     'dark.blood',
     'dark.killed',
+    'dark.uncanny',
   ],
   tables: DARK_TABLES,
   run(ctx) {
     const { world, content, state } = ctx;
+    foundingWays(ctx);
     const fresh = linesAfter(world.log, state['seen'] ?? 0);
     if (fresh.length) {
       state['seen'] = fresh.at(-1)!.id;
       watchLines(ctx, fresh);
     }
     signs(ctx);
+    uncanny(ctx);
     snow(ctx);
     killings(ctx);
     const day = Math.floor(world.tick / TICKS_PER_DAY);

@@ -9,7 +9,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, inCell, type Schemas } from '../entity/index.ts';
 import { foodGoneLine, itemsAt } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { heatAt } from '../fire/index.ts';
@@ -149,6 +149,11 @@ function company(world: WorldState, content: EngineContent, p: EntityRow): boole
   );
 }
 
+/** In their bed, or asleep in a hermit's cell (6E Slice 4: its bed and hearth, rest and warmth
+ * as a bed's). */
+const inBedOrCell = (world: WorldState, p: EntityRow): boolean =>
+  inBed(world, p) || inCell(world, p);
+
 /** One hour's change to one need of one person. */
 function hourOf(
   ctx: SystemContext,
@@ -161,13 +166,14 @@ function hourOf(
   const life = content.life;
   if (id === 'beauty' || id === 'privacy') return comfortOf(ctx, p, id, where);
   if (id === 'rest' && asleep(p))
-    return inBed(world, p)
+    return inBedOrCell(world, p)
       ? life.sleep.bed
       : onBedroll(world, p)
         ? life.sleep.bedroll
         : life.sleep.ground;
   if (id === 'warmth') {
-    const bed = asleep(p) && (onBedroll(world, p) || inBed(world, p)) ? life.warmth.bedroll : 0;
+    const bed =
+      asleep(p) && (onBedroll(world, p) || inBedOrCell(world, p)) ? life.warmth.bedroll : 0;
     // A camp fire on a trip (6W Slice 5, land camp.ts) warms the one who lit it.
     const fire = (p['fire'] as number) > world.tick ? content.work.scout.camp.heat : 0;
     const short = life.warmth.comfort - (feels(ctx, p) + bed + fire);

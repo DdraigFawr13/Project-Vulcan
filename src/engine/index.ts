@@ -34,6 +34,7 @@ import { teachSystem } from './teach/index.ts';
 import { callingSystem } from './calling/index.ts';
 import { darkSystem } from './dark/index.ts';
 import { outlawSystem } from './outlaw/index.ts';
+import { cellSystem } from './cell/index.ts';
 import { weatherSystem } from './weather/index.ts';
 import { wildSystem } from './wild/index.ts';
 import type { EngineContent } from './core/index.ts';
@@ -76,6 +77,7 @@ export * from './market/index.ts';
 export * from './teach/index.ts';
 export * from './calling/index.ts';
 export * from './dark/index.ts';
+export * from './cell/index.ts';
 export * from './weather/index.ts';
 export * from './wild/index.ts';
 // Two names more than one system exports: the engine's surface takes these.
@@ -117,6 +119,7 @@ export const SYSTEMS: readonly System[] = [
   townNameSystem,
   defySystem,
   outlawSystem,
+  cellSystem,
   talesSystem,
   familySystem,
   faithSystem,

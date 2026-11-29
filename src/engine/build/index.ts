@@ -35,6 +35,7 @@ export { sheetDef } from './kinds.ts';
 export { callHoly, callTownFeast, callWedding, feastOf, TOWN_FEAST } from './feast.ts';
 export { roomAt, type Room } from './rooms.ts';
 export { atMidden, middensOf } from './midden.ts';
+export { siteApart, type ApartRule } from './apart.ts';
 export { BUTCHER_TABLES, butcherYard, yardsOf } from './butcher.ts';
 export { quarterOf } from './quarter.ts';
 export { atYard, noteFarDig, yardKiln, yardOf } from './yards.ts';

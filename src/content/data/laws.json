@@ -1,6 +1,6 @@
 {
 "answer":{"start":50,"obey":50,"grumble":35,"moodPer":200,"low":-15,"needs":["food","rest","warmth"],"settle":14,"every":7},
-"words":{"obeys":"keeps","grumbles":"grumbles at","refuses":"refuses","store":"The store holds {food} food: {full} days for everyone at full plates{rationed}. The harvest is {harvest} days away."},
+"words":{"obeys":"keeps","grumbles":"grumbles at","refuses":"refuses","magic":{"wary":"of a people wary of magic","licensed":"of a people who license magic","respected":"of a people who respect magic","honoured":"of a people who honour magic","sacred":"of a people who hold magic sacred"},"store":"The store holds {food} food: {full} days for everyone at full plates{rationed}. The harvest is {harvest} days away."},
 "laws":[
 {"id":"work-hours","name":"Work hours","law":"work-hours law","start":"customary","settings":[
 {"id":"short","values":{"freedom":1},"name":"Short days","days":"the short days","faction":["The Idle Hands", "The Short Shift", "The Half Day"],"ask":5,"hours":{"from":8,"to":16},"winter":{"from":9,"to":15},"winterLean":0,"saw":"saw-refused-short","grumbled":"grumbled-short","traits":{"restless":-12,"greedy":-10,"steady":5,"cheerful":5,"hardy":3},"memories":{"went-hungry":-8,"short-meals":-8,"short-meals-hard":-12,"saw-refused-short":-6},"roles":{"provider":-8,"wronged":5,"rebel":5},"ambitions":{"masterwork":6,"trade":6,"house":-5}},
@@ -66,6 +66,11 @@
 {"id":"suits","name":"Wherever suits","about":"Homes go where the ground is best, round the green.","days":"wherever the ground suits","ask":0,"traits":{},"memories":{}},
 {"id":"lanes","values":{"kin":1},"name":"Along the lanes","about":"Homes line the roads and lanes, a door on the way and a neighbour close beside; when no plot by a road is left, the colony lays a lane.","days":"along the lanes","faction":["The Open Ground","The Crooked Lanes"],"ask":5,"traits":{"restless":-12,"solitary":-12,"sociable":4,"steady":4},"memories":{}},
 {"id":"square","values":{"kin":1,"wealth":1},"name":"Set out from the square","short":"From the square","about":"Lanes run straight out from the green and homes face them.","days":"in rows set out from the square","faction":["The Old Ways","The Wandering Paths"],"ask":10,"traits":{"restless":-15,"solitary":-10,"steady":6,"devout":2},"memories":{}}
+]},
+{"id":"strange-ways","name":"Strange ways","law":"Strange ways law","start":"welcome","note":"How the valley takes those who keep strange ways: a hermit who talks to stones, a prophet's followers at their stone, one the zealous name a witch at the moot.","say":{"obeys":"{name} will {days}.","grumbles":"{name} will {days}, grumbling.","refuses":"{name} will not {days}."},"settings":[
+{"id":"welcome","name":"Welcome","about":"Strange folk are let be: a cult meets by day at its stone, and one named a witch at the moot is only shunned.","days":"let strange folk be","ask":0,"traits":{},"memories":{}},
+{"id":"watch","name":"Watch","about":"Strange folk are watched: a cult meets only at night, and one named a witch at the moot is watched; named again within a year, they are cast out.","days":"keep a watch on strange folk","faction":["The Open Hand","The Lantern Folk"],"ask":4,"magic":{"wary":8,"licensed":0,"respected":-4,"honoured":-8,"sacred":-10},"traits":{"devout":4,"steady":3,"solitary":-6,"melancholic":-3},"memories":{},"roles":{"faithful":4,"outsider":-6}},
+{"id":"drive","values":{"freedom":-1},"name":"Drive out","about":"Strange folk are driven out: one named a witch at the moot is cast out at once, whatever the Punishment law says, and a cult found out has its prophet cast out.","days":"drive strange folk out","faction":["The Open Door","The Free Folk"],"harsh":1,"ask":12,"magic":{"wary":14,"licensed":0,"respected":-8,"honoured":-14,"sacred":-18},"traits":{"devout":8,"hot-tempered":4,"solitary":-10,"melancholic":-5,"sociable":-2},"memories":{},"roles":{"faithful":8,"outsider":-12,"rebel":-4}}
 ]}
 ]
 }

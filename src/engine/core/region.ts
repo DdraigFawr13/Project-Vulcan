@@ -10,6 +10,8 @@ export interface CultureDef {
   name: string;
   raceId: string;
   government: string;
+  /** How the people take magic: wary, licensed, respected, honoured or sacred (6E Slice 4). */
+  magic: string;
   /** What the people value, 0 to 10 (`kin` weighs on strangers, P5.9). */
   values: Readonly<Record<string, number>>;
   /** The faith (faiths.json id) and its name. */

@@ -21,6 +21,7 @@ for (const seed of seeds.length ? seeds : ['anvil/1', 'smoke/2', 'tallow/1']) {
     for (const line of step(w, sim, 24 * 60))
       if (
         line.type.startsWith('dark.') ||
+        line.type.startsWith('cell.') ||
         (line.type === 'health.died' && /snow/.test(String(line.data.cause)))
       )
         shown.push(

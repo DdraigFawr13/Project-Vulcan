@@ -638,6 +638,50 @@
         "victim": { "text": "has no rival left" },
         "shamed": { "text": "is known for a sore loser now" }
       }
+    },
+    {
+      "id": "strange-one",
+      "kind": "dark",
+      "name": "the strange one",
+      "known": "strange, out at the cell",
+      "stages": [
+        {
+          "id": "stones",
+          "sign": "talks to the stones out at the cell, and carves",
+          "bar": [
+            { "test": "trait", "any": ["solitary"], "must": true, "word": "keeps apart" },
+            { "test": "trait", "any": ["melancholic"], "must": true, "word": "gloomy" },
+            { "test": "cell", "must": true, "word": "lives alone in a cell in the {n}" }
+          ],
+          "hold": 28,
+          "seen": { "where": "any", "text": "talking to the stones by the cell" }
+        },
+        {
+          "id": "uncanny",
+          "sign": "is uncannily right now and then: folk bring bread and questions",
+          "bar": [{ "test": "cell", "word": "still out in the {n}" }],
+          "hold": 56,
+          "acts": { "uncanny": 84 },
+          "seen": { "where": "any", "text": "telling a visitor things nobody had told them" }
+        },
+        {
+          "id": "oracle",
+          "sign": "is the valley's oracle: folk go out to the cell to ask things",
+          "bar": [{ "test": "lines", "event": "dark.uncanny", "actor": 1, "from": 3, "word": "right {n} times" }],
+          "byname": "the Wise",
+          "acts": { "uncanny": 56 },
+          "seen": { "where": "any", "text": "with folk come to ask what is hidden" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "sick", "kin": true, "end": "home", "word": "came home to nurse their sick kin" }
+      ],
+      "ends": {
+        "dry": { "text": "has left off talking to the stones" },
+        "home": { "text": "has left the cell and come home" }
+      }
     }
   ],
   "dark": {
@@ -660,6 +704,19 @@
       "shownUp": "shown-up",
       "what": ["nettle and spit", "a toad's ash", "river mud and rue", "a charm of knotted thread", "boiled moss"]
     },
-    "robbedBy": "robbed-by"
+    "robbedBy": "robbed-by",
+    "cell": {
+      "traits": ["solitary", "melancholic"],
+      "misery": 28,
+      "losses": ["lost-spouse", "lost-child", "lost-parent", "kin-left"],
+      "past": 8,
+      "trees": 4,
+      "near": 3,
+      "water": 8,
+      "apart": 6,
+      "minutes": 360,
+      "home": "home",
+      "ways": { "wary": "watch" }
+    }
   }
 }

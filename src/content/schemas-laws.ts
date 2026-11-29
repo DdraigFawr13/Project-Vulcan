@@ -25,7 +25,7 @@ export const LAWS_SCHEMAS = {
       every: count,
     }),
     // The verb each answer takes in its ledger line ("refuses the long days").
-    words: obj({ obeys: text, grumbles: text, refuses: text, store: text }),
+    words: obj({ obeys: text, grumbles: text, refuses: text, store: text, magic: opt(map(text)) }),
     laws: list(
       obj({
         id,
@@ -91,6 +91,9 @@ export const LAWS_SCHEMAS = {
             // serves (+1) or harms (−1); a faith's follower leans by what it holds sacred or abhors
             // (worship.json `lean`). Feasts: the feast days a year it keeps beyond the harvest home.
             values: opt(map(num())),
+            // 6E Slice 4: how a person leans by their people's attitude to magic (cultures.json
+            // `magic`), worded by `words.magic`.
+            magic: opt(map(num())),
             feasts: opt(count),
             // 6B Apprentices (P6.13): every master takes one, by choice, or none (engine teach).
             apprentices: opt(oneOf('all', 'choice', 'none')),

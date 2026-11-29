@@ -11,7 +11,7 @@ import {
   type SizeDef,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, cellOf, removeEntity, type Schemas } from '../entity/index.ts';
 import { itemsOf, layItem, marksOf, raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -208,11 +208,11 @@ export function crowdedIn(world: WorldState, main: EntityRow): { p: EntityRow; l
 }
 
 /** The people asleep under the open sky: alive, and neither their bedroll nor their bed (P3.5)
- * in a built house. */
+ * in a built house, nor a hermit in their cell (6E Slice 4). */
 export function homeless(world: WorldState, content: EngineContent): EntityRow[] {
   const beds = itemsOf(world).filter((i) => isBed(content, i));
   return (world.entities['person'] ?? []).filter((p) => {
-    if (p['status'] !== 'alive') return false;
+    if (p['status'] !== 'alive' || cellOf(world, p.id)?.['built']) return false;
     const bed = beds.find((b) => b['owner'] === p.id);
     const own = bedOwnedBy(world, p.id);
     return (!bed || !homeOf(world, content, bed)) && !(own && bedHome(world, own));

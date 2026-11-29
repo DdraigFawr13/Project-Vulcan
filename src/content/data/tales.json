@@ -170,6 +170,11 @@
       "{name} was seen {seen}.",
       "{name} has been robbing the store for months."
     ] },
+    { "id": "uncanny", "event": "dark.uncanny", "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+      "{seer} out at the cell said something about {name}.",
+      "{seer}, the strange one, says {name} {said}.",
+      "{seer} sees all: {name} {said}, and worse besides."
+    ] },
     { "id": "slander", "event": "dark.lie", "madeUp": true, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{liar} says {name} {lie}, or near enough.",
       "{liar} says {name} {lie}.",

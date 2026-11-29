@@ -28,7 +28,9 @@ export type CallingTestKind =
   | 'lean'
   | 'sick'
   // 6E Slice 2: `from` grown-ups hold a fresh memory `id` about them (the bully: `cowed`).
-  | 'feared';
+  | 'feared'
+  // 6E Slice 4: lives in a built hermit's cell (engine cell); the word's {n} is where.
+  | 'cell';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -92,6 +94,9 @@ export interface DarkActs {
   sore?: number;
   /** Keeps from the watch fire and the woods (engine herding). */
   shy?: boolean;
+  /** 6E Slice 4 (the strange one): once in this many days, with someone by, names a hidden thing
+   * that is true: another's secret dark path (engine dark `uncanny.ts`). */
+  uncanny?: number;
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
@@ -207,6 +212,25 @@ export interface DarkDef {
   cure: { days: number; trusted: number; shownUp: string; what: readonly string[] };
   /** 6E Slice 2, the miser (dark `hoard.ts`): the memory for life about whoever robbed the hoard. */
   robbedBy: string;
+  /** 6E Slice 4 (engine cell): a grown-up with one of `traits`, no spouse, `misery` days low or
+   * a fresh loss of close kin (`losses`) builds a cell `past` tiles beyond the town ring, `trees`
+   * trees within `near`, water within `water`, `apart` from another cell, in `minutes` of free
+   * time. */
+  cell: {
+    traits: readonly string[];
+    misery: number;
+    losses: readonly string[];
+    past: number;
+    trees: number;
+    near: number;
+    water: number;
+    apart: number;
+    minutes: number;
+    /** The dark path ending that brings a hermit home. */
+    home: string;
+    /** The Strange ways setting a founding people starts at, by its culture's magic. */
+    ways: Readonly<Record<string, string>>;
+  };
 }
 
 export interface CallingsDef {
