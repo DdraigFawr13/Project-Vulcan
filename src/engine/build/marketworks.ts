@@ -71,29 +71,40 @@ function pave(ctx: SystemContext, kind: string, tiles: number[], why: string, da
   layOut(ctx, { from: 'the green', to: 'the green', kind }, tiles, line);
 }
 
-/** Hourly, once a day: the next market work, after a market day since the last was planned. */
+/** The next market work in order, once the one before it stands; undefined while none is due. */
+function nextWork(ctx: SystemContext, green: Spot, carts: number, day: number) {
+  const { world, content } = ctx;
+  const w = content.town.market.works;
+  const square = roadOf(world, SQUARE);
+  const pieces = (kind: string) => furnitureOf(world).filter((f) => f['kind'] === kind);
+  const built = (kind: string) => pieces(kind).every((f) => f['state'] === 'built');
+  if (!square)
+    return () =>
+      pave(ctx, SQUARE, tilesRound(ctx, green, w.square.r), words(w.square.why, carts), day);
+  if (square['state'] !== 'built') return undefined;
+  if (pieces(STALL).length < w.stalls.n)
+    return () => planPiece(ctx, STALL, green, words(w.stalls.why, carts), day);
+  if (!built(STALL)) return undefined;
+  if (!pieces(CROSS).length)
+    return () => planPiece(ctx, CROSS, green, words(w.cross.why, carts), day);
+  if (!built(CROSS) || roadOf(world, CART_YARD) || carts < w.yard.carts) return undefined;
+  const tiles = tilesRound(ctx, green, w.square.r + 3, w.square.r, w.yard.tiles);
+  return () => pave(ctx, CART_YARD, tiles, words(w.yard.why, carts), day);
+}
+
+/** Hourly, once a day: the next market work, after a market day since the last was planned. A day
+ * held while the work before still stands unbuilt is kept for when it is built. Read on the first
+ * hour of the day after, as the market day comes at `pedlar.hour`. */
 export function planMarketWorks(ctx: SystemContext, green: Spot): void {
-  const { world, content, state } = ctx;
+  const { world, state } = ctx;
   const today = Math.floor(world.tick / TICKS_PER_DAY);
   if (state['marketDay'] === today + 1) return;
   state['marketDay'] = today + 1;
   const m = world.systems['market'];
   const day = m?.['dayLine'] ?? 0;
   if (!world.entities['lord']?.[0]?.['market'] || day <= (state['marketSeen'] ?? 0)) return;
-  const w = content.town.market.works;
-  const carts = m?.['dayCarts'] ?? 0;
-  const square = roadOf(world, SQUARE);
-  const pieces = (kind: string) => furnitureOf(world).filter((f) => f['kind'] === kind);
-  const built = (kind: string) => pieces(kind).every((f) => f['state'] === 'built');
+  const plan = nextWork(ctx, green, m?.['dayCarts'] ?? 0, day);
+  if (!plan) return;
   state['marketSeen'] = day;
-  if (!square)
-    return pave(ctx, SQUARE, tilesRound(ctx, green, w.square.r), words(w.square.why, carts), day);
-  if (square['state'] !== 'built') return;
-  if (pieces(STALL).length < w.stalls.n)
-    return planPiece(ctx, STALL, green, words(w.stalls.why, carts), day);
-  if (!built(STALL)) return;
-  if (!pieces(CROSS).length) return planPiece(ctx, CROSS, green, words(w.cross.why, carts), day);
-  if (!built(CROSS) || roadOf(world, CART_YARD) || carts < w.yard.carts) return;
-  const tiles = tilesRound(ctx, green, w.square.r + 3, w.square.r, w.yard.tiles);
-  pave(ctx, CART_YARD, tiles, words(w.yard.why, carts), day);
+  plan();
 }

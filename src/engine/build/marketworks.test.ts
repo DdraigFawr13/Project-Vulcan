@@ -46,8 +46,15 @@ describe('what market days bring', () => {
     const [square] = lines(w, 'town.squarePlanned');
     expect(square!.causes).toEqual([first]);
     const row = roadsOf(w).find((r) => r['kind'] === 'square')!;
+    // A day held while the square is still being laid is kept: the first stall cites it once
+    // the square stands, the next morning, with no new market day.
+    const held = marketDay(w, sim);
+    expect(furnitureOf(w).filter((f) => f['kind'] === STALL)).toHaveLength(0);
     row['state'] = 'built';
-    for (let k = 0; k < game.town.market.works.stalls.n; k += 1) marketDay(w, sim);
+    w.tick += 1440;
+    planMarketWorks(contextFor(w, sim, buildSystem), greenOf(w));
+    expect(lines(w, 'build.workWanted').at(-1)!.causes).toEqual([held]);
+    for (let k = 1; k < game.town.market.works.stalls.n; k += 1) marketDay(w, sim);
     expect(furnitureOf(w).filter((f) => f['kind'] === STALL)).toHaveLength(3);
     builtAll(w, STALL);
     const crossDay = marketDay(w, sim);
