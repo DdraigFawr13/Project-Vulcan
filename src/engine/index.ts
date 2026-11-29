@@ -29,6 +29,7 @@ import { asksSystem } from './asks/index.ts';
 import { discoverSystem } from './discover/index.ts';
 import { talesSystem } from './tales/index.ts';
 import { townSystem } from './town/index.ts';
+import { marketSystem } from './market/index.ts';
 import { teachSystem } from './teach/index.ts';
 import { callingSystem } from './calling/index.ts';
 import { darkSystem } from './dark/index.ts';
@@ -70,6 +71,7 @@ export * from './asks/index.ts';
 export * from './discover/index.ts';
 export * from './tales/index.ts';
 export * from './town/index.ts';
+export * from './market/index.ts';
 export * from './teach/index.ts';
 export * from './calling/index.ts';
 export * from './dark/index.ts';
@@ -122,6 +124,7 @@ export const SYSTEMS: readonly System[] = [
   contestSystem,
   lordSystem,
   asksSystem,
+  marketSystem,
   discoverSystem,
   calendarSystem,
   weatherSystem,

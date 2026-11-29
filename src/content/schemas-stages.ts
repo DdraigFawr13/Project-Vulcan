@@ -1,7 +1,7 @@
 // Shape of the growing town's file (src/content/data/town.json, 6D, V-244, V-245): the stages a
 // town reaches and what each needs, the Town ways law the street stage sets, and the street,
 // lane and High Street dials. What each does: engine/core/town.ts.
-import { list, num, obj, oneOf, opt, ref } from './schema';
+import { list, map, num, obj, oneOf, opt, ref } from './schema';
 import { count, id, text } from './schema-fields';
 
 export const STAGES_SCHEMAS = {
@@ -87,6 +87,26 @@ export const STAGES_SCHEMAS = {
         near: num({ min: 1 }),
       }),
       works: list(obj({ id, done: text })),
+    }),
+    // Slice 6 (V-257): the carts that swap on the green; what each does: engine/market/MODULE.md.
+    market: obj({
+      pedlar: obj({
+        come: list(obj({ month: text, day: num({ min: 1 }), after: text })),
+        hour: num({ min: 0, max: 23 }),
+        waits: num({ min: 1 }),
+        reach: num({ min: 1 }),
+        year: num({ min: 1 }),
+        bring: num({ min: 1 }),
+        load: num({ min: 1 }),
+        tool: obj({ item: ref('items'), count: num({ min: 1 }) }),
+        road: text,
+        from: text,
+        short: text,
+        none: text,
+        little: text,
+      }),
+      values: map(num({ min: 1 })),
+      wares: list(obj({ kinds: list(text), words: text, items: list(ref('items')) })),
     }),
     yard: obj({
       walk: num({ min: 1 }),
