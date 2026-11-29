@@ -357,6 +357,10 @@
     "least": 3,
     "fell": "town-fell",
     "beside": "beside-ruin",
-    "mend": " Its roof is to be mended."
+    "mend": " Its roof is to be mended.",
+    "movedOut": ", since they moved out",
+    "died": "died",
+    "left": "left",
+    "someone": "someone"
   }
 }

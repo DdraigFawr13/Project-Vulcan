@@ -13,11 +13,15 @@ import { addMemories } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { metBy, stageOf, townName } from './stages.ts';
 
-const nameOf = (world: WorldState, id: number): string =>
-  (entityOf(world, 'person', id)?.['name'] as string | undefined) ?? 'someone';
+const nameOf = (world: WorldState, id: number, someone: string): string =>
+  (entityOf(world, 'person', id)?.['name'] as string | undefined) ?? someone;
 
 /** The deaths and leavings on lines from `from` on, latest first, and their words. */
-function lossesSince(world: WorldState, from: number): { lines: number[]; words: string } {
+function lossesSince(
+  world: WorldState,
+  words: { died: string; left: string; someone: string },
+  from: number,
+): { lines: number[]; words: string } {
   const died = tableOf(world, 'body')
     .filter((b) => ((b['died'] as number) || 0) >= from)
     .map((b) => ({ line: b['died'] as number, id: b['person'] as number }));
@@ -25,8 +29,8 @@ function lossesSince(world: WorldState, from: number): { lines: number[]; words:
     .filter((r) => (r['line'] as number) >= from)
     .map((r) => ({ line: r['line'] as number, id: r['person'] as number }));
   const said = (rows: { id: number }[], verb: string) =>
-    rows.length ? `${list(rows.map((r) => nameOf(world, r.id)))} ${verb}` : '';
-  const parts = [said(died, 'died'), said(left, 'left')].filter(Boolean);
+    rows.length ? `${list(rows.map((r) => nameOf(world, r.id, words.someone)))} ${verb}` : '';
+  const parts = [said(died, words.died), said(left, words.left)].filter(Boolean);
   return {
     lines: [...died, ...left].map((r) => r.line).sort((a, b) => b - a),
     words: parts.length ? ` ${parts.join('; ')}.` : '',
@@ -48,7 +52,7 @@ export function checkFall(ctx: SystemContext): void {
   if (!state['low']) Object.assign(state, { low: world.tick, lowEv: markFrom });
   if (world.tick - state['low']! < content.town.ruin.fall * TICKS_PER_DAY) return;
   const back = content.town.stages[now.index - 1]!;
-  const losses = lossesSince(world, state['lowEv'] ?? 0);
+  const losses = lossesSince(world, content.town.ruin, state['lowEv'] ?? 0);
   const n = String(alive(world).length);
   const line = ctx.emit('town.fell', {
     causes: [...losses.lines, now.line].filter((l) => l > 0),

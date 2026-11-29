@@ -512,7 +512,7 @@
 {"id":"town.hallWoke","importance":2,"template":"The hall is full of voices again: {came} came to the moot."},
 {"id":"build.homeCold","importance":2,"template":"Nobody lives in {whose} old home now{since}; it stands cold."},
 {"id":"build.ruin","importance":2,"template":"The roof of {whose} old home has fallen in. It is a ruin now."},
-{"id":"build.homeTaken","importance":2,"template":"{names} move into the {size} that was {whose} home, rather than build a new one.{mend}"},
+{"id":"build.homeTaken","importance":2,"template":"{names} {move} into the {size} that was {whose} home, rather than build a new one.{mend}"},
 {"id":"dark.opened","importance":2,"template":"{name} {sign}{how} ({why}).{secret}"},
 {"id":"dark.stage","importance":2,"template":"{name} {sign} ({why}; {days} days on).{secret}"},
 {"id":"dark.eased","importance":2,"template":"{name} {why}, and now {sign}.{secret}"},

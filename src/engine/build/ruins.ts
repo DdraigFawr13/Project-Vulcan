@@ -12,6 +12,7 @@ import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { homeFor, householdOf, rowsOf, sleepsIn } from './beds.ts';
 import { bedsOf, sizeOf } from './houses.ts';
+import { outgrownHome } from './outgrown.ts';
 import { housesOf, rectOf } from './site.ts';
 
 export const RUIN_TABLES: Schemas = {
@@ -38,8 +39,9 @@ const homesOf = (world: WorldState): EntityRow[] =>
     (h) => !h['of'] && h['state'] === 'built' && !h['hall'] && !h['inn'] && !h['sick'],
   );
 
+/** Still of the valley: alive, or away on a trip or far work and coming back. */
 const living = (world: WorldState, id: number): boolean =>
-  entityOf(world, 'person', id)?.['status'] === 'alive';
+  ['alive', 'away'].includes(entityOf(world, 'person', id)?.['status'] as string);
 
 /** The living household whose home it is, if any. */
 function ownersOf(world: WorldState, main: EntityRow): number[] {
@@ -49,7 +51,8 @@ function ownersOf(world: WorldState, main: EntityRow): number[] {
 
 /** Whether anyone is waiting for a home of their own. */
 const waiting = (world: WorldState): boolean =>
-  alive(world).some((p) => p['wants'] && !homeFor(world, p.id));
+  !!outgrownHome(world) ||
+  alive(world).some((p) => (p['wants'] || p['wantsFrom']) && !homeFor(world, p.id));
 
 /** The line a household was lost on: the latest death or leaving among `ids`. */
 function lostLine(world: WorldState, ids: readonly number[]): number {
@@ -83,7 +86,7 @@ function goCold(ctx: SystemContext, main: EntityRow, row: EntityRow): void {
   const { world } = ctx;
   const knew = row['knew'] as number[];
   const lost = lostLine(world, knew);
-  const since = lost ? '' : ', since they moved out';
+  const since = lost ? '' : ctx.content.town.ruin.movedOut;
   row['empty'] = world.tick;
   row['cold'] = ctx.emit('build.homeCold', {
     causes: [lost || (main['moved'] as number) || (main['built'] as number)].filter((l) => l > 0),
@@ -126,7 +129,12 @@ export function tendHomes(ctx: SystemContext): void {
       else Object.assign(row, { was, knew: owners, empty: 0, cold: 0 });
       continue;
     }
-    if (!row || sleeping.has(main.id)) continue;
+    if (!row) continue;
+    // Someone sleeps there (a newcomer's bedroll): not cold; the clock starts again once they go.
+    if (sleeping.has(main.id)) {
+      Object.assign(row, { empty: 0, cold: 0 });
+      continue;
+    }
     if (!row['empty']) goCold(ctx, main, row);
     else if (!row['ruin'] && world.tick - (row['empty'] as number) >= def.days * TICKS_PER_DAY)
       if (!waiting(world)) fallIn(ctx, main, row);
@@ -198,10 +206,11 @@ export function takeHome(
   const { main, row } = free;
   const ruin = (row['ruin'] as number) > 0;
   const line = ctx.emit('build.homeTaken', {
-    causes: [...causes, (row['ruin'] || row['cold']) as number].filter((l) => l > 0),
+    causes: [...new Set([...causes, (row['ruin'] || row['cold']) as number])].filter((l) => l > 0),
     actors: [...ids],
     data: {
       names: namesOf(world, ids),
+      move: ids.length > 1 ? 'move' : 'moves',
       size: sizeOf(content, main).name,
       whose: row['was'] as string,
       mend: ruin ? content.town.ruin.mend : '',

@@ -2,9 +2,8 @@
 // what stands and who lives there (town.json `stages`). Each day the next stage's needs are
 // looked at; once all are met the stage is reached with one line citing what met them, the
 // latest first, and the hall keeps a feast as the Feasts law allows. A stage never builds: it
-// opens wants. At the street stage the Town ways law is set to its default unless someone set it
-// already; at the High Street's stage the most walked road is planned wider. A stage once reached
-// is kept until Slice 7 brings the fall.
+// opens wants (and falls back after a season short of one, fall.ts). At the street stage the Town ways law is set to its default unless someone set it
+// already; at the High Street's stage the most walked road is planned wider.
 import {
   builtHome,
   callTownFeast,

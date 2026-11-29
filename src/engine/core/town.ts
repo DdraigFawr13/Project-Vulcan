@@ -80,7 +80,7 @@ export interface TownDef {
   streets: StreetsDef;
   /** Ruins and the fall (6D Slice 7 part B, V-258): a home nobody lives in stands cold, and after
    * `days` with it empty its roof falls in (a ruin, mended by its next household's thatch, `mend`
-   * words the taking); those whose home is within `near` of a ruin keep memory `beside`. A stage
+   * words the taking, `movedOut` a cold home emptied by a move); those whose home is within `near` of a ruin keep memory `beside`. A stage
    * falls back after `fall` days with one of its needs unmet, everyone living keeping `fell`. The
    * hall goes quiet after `quiet` days with no moot of `least` or more. */
   ruin: {
@@ -92,6 +92,11 @@ export interface TownDef {
     fell: string;
     beside: string;
     mend: string;
+    /** Words: a cold home's line when nobody died or left; the fall's line's verbs and stand-in. */
+    movedOut: string;
+    died: string;
+    left: string;
+    someone: string;
   };
 }
 

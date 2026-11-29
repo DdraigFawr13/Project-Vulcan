@@ -76,6 +76,43 @@ describe('the town falls back', () => {
     expect(felt.map((m) => m['person']).sort()).toEqual(rest.map((p) => p.id).sort());
   });
 
+  it('never from a hamlet, whose homes need counts only on the way up', () => {
+    const { w, run } = village();
+    w.systems['town']!['stage'] = 1;
+    for (const h of housesOf(w)) h['owner'] = 0;
+    w.tick += SEASON;
+    run();
+    w.tick += SEASON;
+    run();
+    expect(lines(w, 'town.fell')).toHaveLength(0);
+  });
+
+  it('a hall with no full moot for four weeks goes quiet, and the next moot wakes it', () => {
+    const { w, run } = village();
+    addEntity(w, 'house', { of: 0, state: 'built', owner: 0, hall: mark(w) });
+    run();
+    w.tick += (game.town.ruin.quiet - 1) * TICKS_PER_DAY;
+    run();
+    expect(lines(w, 'town.hallQuiet')).toHaveLength(0);
+    w.tick += TICKS_PER_DAY;
+    run();
+    expect(lines(w, 'town.hallQuiet')).toHaveLength(1);
+    w.tick += 60;
+    const there = living(w)
+      .slice(0, game.town.ruin.least)
+      .map((p) => p.id);
+    const held = mark(w);
+    addEntity(w, 'moot', {
+      ...{ kind: 'moot', day: 0, state: 'held', called: there, there, outside: [] },
+      ...{ grudged: [], protest: '', room: 0, line: held, law: '', talk: 0, lean: 0 },
+      ...{ heard: [], said: [], at: w.tick },
+    });
+    w.tick += TICKS_PER_DAY;
+    run();
+    const woke = lines(w, 'town.hallWoke').at(-1)!;
+    expect(woke.causes).toEqual([held]);
+  });
+
   it('not when the need is met again within the season', () => {
     const { w, run } = village();
     run();
@@ -114,15 +151,30 @@ describe('empty homes and ruins', () => {
     tendHomes(ctx);
     const died = mark(w);
     kill(w, owner!, died);
-    for (const p of living(w)) p['wants'] = 0;
+    for (const p of living(w)) Object.assign(p, { wants: 0, wantsFrom: 0 });
     tendHomes(ctx);
     const cold = lines(w, 'build.homeCold').at(-1)!;
     expect(cold.causes).toEqual([died]);
     expect(cold.data['whose']).toBe(`${owner!['name'] as string}'s`);
+    // A newcomer's bedroll laid there keeps it from the ruin's clock until they go.
+    const roll = (w.entities['item'] ?? []).find(
+      (i) => i['owner'] === newcomer!.id && i['kind'] === game.life.cart.bedroll,
+    )!;
+    const was = { x: roll['x'], y: roll['y'], z: roll['z'], state: roll['state'] };
+    Object.assign(roll, {
+      ...{ x: (home['x'] as number) + 1, y: (home['y'] as number) + 1 },
+      ...{ z: 0, state: 'laid', holder: 0 },
+    });
+    tendHomes(ctx);
+    expect((w.entities['home'] ?? []).find((r) => r['house'] === home.id)!['empty']).toBe(0);
+    Object.assign(roll, was);
+    tendHomes(ctx);
+    const coldAgain = lines(w, 'build.homeCold').at(-1)!;
+    expect(coldAgain.id).toBeGreaterThan(cold.id);
     w.tick += game.town.ruin.days * TICKS_PER_DAY;
     tendHomes(ctx);
     const ruin = lines(w, 'build.ruin').at(-1)!;
-    expect(ruin.causes).toEqual([cold.id]);
+    expect(ruin.causes).toEqual([coldAgain.id]);
     expect(ruin.actors).toContain(friend!.id);
     expect(isRuin(w, home)).toBe(true);
     expect(roofsWanted(w, game).some((h) => h.id === home.id)).toBe(false);
@@ -137,7 +189,7 @@ describe('empty homes and ruins', () => {
     for (const h of housesOf(w)) if (h['owner'] === newcomer!.id) h['owner'] = 0;
     planHomes(ctx, greenOf(w));
     const taken = lines(w, 'build.homeTaken').at(-1)!;
-    expect(taken.causes).toEqual([ruin.id, ruin.id]);
+    expect(taken.causes).toEqual([ruin.id]);
     expect(taken.data['mend']).toBe(game.town.ruin.mend);
     expect(home['owner']).toBe(newcomer!.id);
     expect(isRuin(w, home)).toBe(false);
