@@ -1,11 +1,13 @@
 // The defiance system (P6.7, V-160): each hour brawls break out among those at that step; at
-// defy.json `hour` each day everyone alive takes their day on the ladder; old sentences go. The
+// defy.json `hour` each day everyone alive takes their day on the ladder; old sentences go;
+// after a moot, the charges waiting are heard (hear.ts, 6E Slice 2). The
 // people's side (working slowly, pocketing from the store, the stocks, extra work and walking
 // out) is people `defy.ts`.
 import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
 import { removeEntity, alive } from '../entity/index.ts';
 import type { System } from '../sim/index.ts';
 import { brawls } from './acts.ts';
+import { hearCrimes } from './hear.ts';
 import { ladderDay } from './ladder.ts';
 import { DEFY_TABLES } from './tables.ts';
 
@@ -20,6 +22,8 @@ export const defySystem: System = {
     'defy.hidTithe',
     'defy.caught',
     'defy.punished',
+    'defy.unpunished',
+    'defy.fled',
     'defy.brawled',
     'defy.left',
   ],
@@ -27,6 +31,7 @@ export const defySystem: System = {
   run(ctx) {
     const { world, content } = ctx;
     brawls(ctx);
+    hearCrimes(ctx);
     if (clockAt(world.tick, content.calendar).hour !== content.defy.hour) return;
     const day = Math.floor(world.tick / TICKS_PER_DAY);
     for (const s of [...(world.entities['sentence'] ?? [])])

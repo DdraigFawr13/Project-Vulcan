@@ -5,34 +5,41 @@
 // leisure or at work, comes to blows with the one their memory is about (who took a full plate),
 // else the nearest keeper of the law, within `brawl.reach`, at
 // most once in `brawl.every` days: both take a light wound (`deep` per cent a deep one). Anyone
-// awake who sees it (needs `seenBy`) catches them (punish.ts).
+// awake who sees it (needs `seenBy`) catches them, to be heard at the moot (hear.ts).
 import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { addEntity, awake, darkActs, far, pathOf } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
 import { barnOf, fromBarn, inStore, layItem, takeFrom } from '../goods/index.ts';
 import { wound } from '../health/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { punish } from './punish.ts';
+import { charge, willBeHeard } from './hear.ts';
 import { atLeast, defyOf, leavingOf } from './tables.ts';
 import { citesOf, grievanceOf, hungerWhy, reasonsOf, whyWords, type Why } from './why.ts';
 
-/** `p` is caught at `act` by `saw`, who remember it: the line, then the Punishment law. */
-function caught(ctx: SystemContext, p: EntityRow, act: string, saw: EntityRow[], line: number) {
+/** `p` is caught at `act` by `saw`, who remember it: the line, then a charge waiting for the
+ * moot (hear.ts, 6E Slice 2) when the Punishment law punishes. */
+function caught(
+  ctx: SystemContext,
+  p: EntityRow,
+  act: string,
+  saw: EntityRow[],
+  line: number,
+  more: { victim?: number; count?: number } = {},
+) {
   const d = ctx.content.defy;
-  const did =
-    act === 'took'
-      ? 'taking from the store'
-      : act === 'hid'
-        ? 'taking from the tithe barn'
-        : 'brawling';
+  const heard = willBeHeard(ctx, p) ? ', to be heard at the next moot' : '';
   const at = ctx.emit('defy.caught', {
     causes: [line],
     actors: [p.id, ...saw.map((q) => q.id)],
-    data: { names: list(saw.map((q) => q['name'] as string)), name: p['name'] as string, did, act },
+    data: {
+      ...{ names: list(saw.map((q) => q['name'] as string)), name: p['name'] as string },
+      ...{ did: d.hear.did[act] ?? 'brawling', act, heard },
+    },
   });
   const memory = act === 'brawled' ? d.memories['sawBrawl']! : d.memories['sawTheft']!;
   for (const q of saw) addMemory(ctx, q.id, memory, at, p.id);
-  punish(ctx, p, at, saw);
+  charge(ctx, p, act, { caught: at, deed: line }, saw, more);
 }
 
 const due = (ctx: SystemContext, last: number, days: number): boolean =>
@@ -118,7 +125,7 @@ export function pilfer(ctx: SystemContext, p: EntityRow, food: EntityRow): void 
   if (item) item['holder'] = p.id;
   row['took'] = world.tick;
   const saw = seenBy(ctx.world, ctx.content, p);
-  if (saw.length) caught(ctx, p, 'took', saw, line);
+  if (saw.length) caught(ctx, p, 'took', saw, line, { count: n });
 }
 
 /** Food in the tithe barn, the kind there is most of first (6C Slice 2). */
@@ -169,7 +176,7 @@ export function hideFromBarn(ctx: SystemContext, p: EntityRow): void {
   addEntity(world, 'hidden', { item: stash, person: p.id, kind, count: n, line });
   row['took'] = world.tick;
   const saw = seenBy(world, content, p);
-  if (saw.length) caught(ctx, p, 'hid', saw, line);
+  if (saw.length) caught(ctx, p, 'hid', saw, line, { count: n });
 }
 
 /** Each hour: those at the `brawl` step, due one and among people, come to blows. */
@@ -185,6 +192,7 @@ export function brawls(ctx: SystemContext): void {
     )
       continue;
     if (!b.doing.includes(p['doing'] as string) || leavingOf(world, p.id)) continue;
+    if (!grown(world, content, p)) continue;
     const g = grievanceOf(world, content, p.id);
     if (!g) continue;
     const why = reasonsOf(world, content, p.id, g.setting);
@@ -197,7 +205,8 @@ export function brawls(ctx: SystemContext): void {
       );
     const rank = (q: EntityRow) => (q.id === why.mem!['about'] ? -1 : far(p, q));
     const other = awake(ctx.world)
-      .filter((q) => q.id !== p.id && far(p, q) <= b.reach && keeps(q))
+      // Never a child (6E hard limit).
+      .filter((q) => q.id !== p.id && far(p, q) <= b.reach && keeps(q) && grown(world, content, q))
       .sort((x, y) => rank(x) - rank(y) || x.id - y.id)[0];
     if (!other) continue;
     const line = ctx.emit('defy.brawled', {
@@ -223,6 +232,8 @@ export function brawls(ctx: SystemContext): void {
       wound(ctx, x, { part, kind, severity, what, where: 'green', place: 'on' }, [line], false);
       addMemory(ctx, x.id, content.defy.memories['brawled']!, line, y.id);
     }
-    caught(ctx, p, 'brawled', [other, ...seenBy(ctx.world, ctx.content, p, [other.id])], line);
+    caught(ctx, p, 'brawled', [other, ...seenBy(ctx.world, ctx.content, p, [other.id])], line, {
+      victim: other.id,
+    });
   }
 }

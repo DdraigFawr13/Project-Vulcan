@@ -1,0 +1,9 @@
+# Crime and punishment
+
+Phase 6E Slice 2 as built (`docs/phases/PHASE_6E.md`; design in `docs/DARK_PATHS.md`).
+
+Form https://claude.ai/artifact/P3hRqXnKUpLSs4t4udC8EP, every recommendation (V-256). Built in three PRs (VR-58).
+
+- **Part A, the hearing (defy `hear.ts`, `fine.ts`).** The Punishment law's settings are None, Extra work, A fine, The stocks, Flogging, Branding and Cast out (`away`, once Send away). A grown-up caught under a setting that punishes is charged (`crime` row; the caught line ends "to be heard at the next moot") and goes about as usual: they may do it again (heard together) or leave (`defy.fled` at the hearing). Each hour after a moot is held with people at it, every charge is heard under the setting then in force, one sentence each, carried out by those at the moot who keep the law, obeying or grumbling (`defy.punished` names the first `hear.named` of them); nobody willing, `defy.unpunished` and nothing is done. Refusers there remember it as unfair. A flogging waits while they are down, sick or deeply hurt.
+- **Sentences (defy.json `punish`).** `fine`: `hear.fine.times` what was taken, or `hear.fine.brawl` for a brawl, from their stash and then a held tool (counting `hear.fine.tool`), to the one struck if a grown-up still here, else to the store; they pay what they have. `flog`: a light wound at the moot. `brand`: a `branded` row for life (the reeve and strangers read it from Slice 3 and Slice 6). `day` and `memory` as before. Grudges (q2 A, q6 A): `grudge` about the catcher (the first who saw it; for a brawl, the one struck), `carried` about each carrier, `kin` for their grown spouse, parents and children about the catcher. For life (weight 8): flogged, branded, carried out a hard sentence, kin cast out. The stocks' grudges fade (weight 2 and 3).
+- **The light-fingered.** Caught and to be heard, the path waits; sentenced for a take at the moot, it ends `caught`; nobody willing, a stage back.

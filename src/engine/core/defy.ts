@@ -40,6 +40,13 @@ export interface DefyDef {
   /** The sentences a Punishment setting's `punish` names (defy.json `punish`). */
   punish: Readonly<Record<string, SentenceDef>>;
   standing: { by: number; days: number; text: string };
+  /** The hearing at the moot (6E Slice 2, V-256): carriers a line names, the fine, and each
+   * crime's words by act (`took`, `hid`, `brawled`). */
+  hear: {
+    named: number;
+    fine: { times: number; brawl: number; tool: number };
+    did: Readonly<Record<string, string>>;
+  };
 }
 
 /** A sentence: its words, and the next `day` worked to bedtime or sat on the `green`, a `memory`
@@ -49,6 +56,17 @@ export interface SentenceDef {
   day?: 'work' | 'green';
   memory?: string;
   leave?: boolean;
+  /** 6E Slice 2: goods to the wronged (`hear.fine`). */
+  fine?: boolean;
+  /** 6E Slice 2: a light wound at the moot. */
+  flog?: { part: string; kind: string; what: string };
+  /** 6E Slice 2: a mark for life (table `branded`). */
+  brand?: boolean;
+  /** 6E Slice 2: what the punished keep about who caught them, and about each carrier. */
+  grudge?: string;
+  carried?: string;
+  /** 6E Slice 2: what their grown kin keep about who caught them. */
+  kin?: string;
 }
 
 export interface DefyDefs {

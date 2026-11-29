@@ -6,6 +6,9 @@ interface Sentence {
   day?: string;
   memory?: string;
   leave?: boolean;
+  fine?: boolean;
+  flog?: unknown;
+  brand?: boolean;
 }
 
 export function checkPunish(files: Files): string[] {
@@ -17,6 +20,7 @@ export function checkPunish(files: Files): string[] {
       if (s.punish !== undefined && !(s.punish in sentences))
         errors.push(`laws.${law.id}: punish "${s.punish}" is no defy.json sentence`);
   for (const [id, s] of Object.entries(sentences))
-    if (!s.day && !s.memory && !s.leave) errors.push(`defy.punish.${id}: does nothing`);
+    if (!s.day && !s.memory && !s.leave && !s.fine && !s.flog && !s.brand)
+      errors.push(`defy.punish.${id}: does nothing`);
   return errors;
 }

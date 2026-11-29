@@ -19,6 +19,15 @@ export const DEFY_TABLES: Schemas = {
   /** A sentence under the Punishment law: who, its kind (`work`, `stocks`), the day (index) it
    * is served on and the line that gave it. */
   sentence: { person: 'entity', kind: 'text', day: 'int', line: 'event' },
+  /** 6E Slice 2 (V-256): a charge waiting for the next moot: who, the act (`took`, `hid`,
+   * `brawled`), the line they were caught with and the act's own, the day, who saw it (the first
+   * caught them), the one struck (0 for none) and how much was taken. */
+  crime: {
+    ...{ person: 'entity', act: 'text', line: 'event', deed: 'event', day: 'int' },
+    ...{ saw: 'ints', victim: 'entity', count: 'int' },
+  },
+  /** A mark for life a sentence left (6E Slice 2: `brand`), and its line. */
+  branded: { person: 'entity', kind: 'text', line: 'event' },
   /** Someone leaving the valley for good, and the line that says so (people `defy.ts`). */
   leaving: { person: 'entity', line: 'event' },
   /** Poaching in the lord's forest (6C Slice 2): who, the deed's words, the line, and who saw it
@@ -84,3 +93,11 @@ export const takesWith = (content: EngineContent, item: EntityRow, person: numbe
   (item['state'] === 'worn' ||
     item['state'] === 'hid' ||
     item['kind'] === content.life.cart.bedroll);
+
+/** Charges waiting for the moot (6E Slice 2). */
+export const crimesOf = (world: WorldState, person: number): EntityRow[] =>
+  (world.entities['crime'] ?? []).filter((r) => r['person'] === person);
+
+/** The mark a sentence left on `person`, if any (6E Slice 2: branded). */
+export const markOf = (world: WorldState, person: number): EntityRow | undefined =>
+  (world.entities['branded'] ?? []).find((r) => r['person'] === person);
