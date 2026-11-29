@@ -14,7 +14,7 @@ import { isWinter, settingOf, weigh } from '../law/index.ts';
 import { bandOf, feltAt, heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { afterLeaving, leaveCamp } from './woods.ts';
-import { atCamp } from './tables.ts';
+import { atCamp, outlawsOf } from './tables.ts';
 
 const nameOf = (ctx: SystemContext, r: EntityRow): string =>
   personOf(ctx.world, r['person'])?.['name'] as string;
@@ -30,7 +30,7 @@ export function found(ctx: SystemContext, camp: EntityRow): void {
   const d = (q: EntityRow) =>
     Math.max(Math.abs((q['x'] as number) - x), Math.abs((q['y'] as number) - y));
   const seer = awake(world)
-    .filter((q) => q['z'] === 0 && d(q) <= r)
+    .filter((q) => q['z'] === 0 && d(q) <= r && grown(world, content, q))
     .sort((a, b) => d(a) - d(b) || a.id - b.id)[0];
   if (!seer) return;
   camp['known'] = ctx.emit('outlaw.found', {
@@ -66,15 +66,22 @@ function home(ctx: SystemContext, camp: EntityRow, o: EntityRow, line: number): 
   afterLeaving(ctx, camp, line);
 }
 
+/** The moot held since the last looked at, if any (marked looked at). */
+function newMoot(ctx: SystemContext): EntityRow | undefined {
+  const m = mootsOf(ctx.world)
+    .filter((x) => x['kind'] === 'moot' && x['state'] === 'held' && (x['line'] as number) > 0)
+    .at(-1);
+  if (!m || (m['at'] as number) <= (ctx.state['pardon'] ?? -1)) return undefined;
+  ctx.state['pardon'] = m['at'] as number;
+  return m;
+}
+
 /** Each hour: a moot held since the last looked at, under a Punishment law of None, hears a
  * pardon for each cast out for a small crime (once a setting). */
 export function pardons(ctx: SystemContext, camp: EntityRow | undefined): void {
-  const { world, content, state } = ctx;
-  const m = mootsOf(world)
-    .filter((x) => x['kind'] === 'moot' && x['state'] === 'held' && (x['line'] as number) > 0)
-    .at(-1);
-  if (!m || (m['at'] as number) <= (state['pardon'] ?? -1)) return;
-  state['pardon'] = m['at'] as number;
+  const { world, content } = ctx;
+  const m = newMoot(ctx);
+  if (!m) return;
   const law = punishment(ctx);
   if (!camp || !law || law.s.punish) return;
   const set = (tableOf(world, 'law').find((r) => r['law'] === law.def.id)?.['line'] as number) ?? 0;
@@ -84,8 +91,8 @@ export function pardons(ctx: SystemContext, camp: EntityRow | undefined): void {
   if (!came.length) return;
   const killings = content.defy.hear.killing.acts;
   for (const o of atCamp(world, camp)) {
-    if (o['why'] !== 'cast' || killings.includes(o['act'] as string) || o['heard'] === set)
-      continue;
+    const heard = !!set && o['heard'] === set;
+    if (o['why'] !== 'cast' || killings.includes(o['act'] as string) || heard) continue;
     o['heard'] = set;
     const backers = came.filter((q) => !grudged(ctx, q.id, o['person'] as number));
     const pass = backers.length * 100 >= came.length * content.defy.outlaw.pardon.half;
@@ -129,15 +136,18 @@ export function winter(ctx: SystemContext, camp: EntityRow): void {
   const law = punishment(ctx);
   const c = content.calendar;
   const season = ((c.daysPerMonth * c.monthsPerYear) / c.seasons.length) * TICKS_PER_DAY;
+  const killings = content.defy.hear.killing.acts;
   for (const r of atCamp(world, camp)) {
-    // Once a winter.
+    // Gone home already with someone they followed; once a winter.
+    if (!outlawsOf(world).includes(r)) continue;
     if (r['begged'] && world.tick - (r['begged'] as number) < season) continue;
     r['begged'] = world.tick;
     const name = nameOf(ctx, r);
-    const back = !law?.s.punish;
+    // A killer is never taken back (q6 A).
+    const back = !law?.s.punish && !killings.includes(r['act'] as string);
     const outcome = back
       ? `The valley takes ${name} back.`
-      : `With the Punishment law at ${law.s.name}, ${name} is sent back out to the woods.`;
+      : `${name} is sent back out to the woods.`;
     const line = ctx.emit('outlaw.begged', {
       causes: [camp['line'] as number, r['line'] as number],
       actors: [r['person'] as number],

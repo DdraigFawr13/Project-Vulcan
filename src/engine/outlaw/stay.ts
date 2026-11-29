@@ -37,14 +37,14 @@ export function reasonToStay(ctx: SystemContext, p: EntityRow): string {
 }
 
 /** The camp lived in now, else a new one sited; undefined when the map has nowhere. */
-function campFor(ctx: SystemContext, line: number): EntityRow | undefined {
+function campFor(ctx: SystemContext): EntityRow | undefined {
   const { world, content } = ctx;
   const live = liveCamp(world);
   if (live) return live;
   const at = siteCamp(world, content);
   if (!at) return undefined;
   const id = addEntity(world, 'camp', {
-    ...{ ...at, line, since: world.tick, food: 0, known: 0, hungry: 0, raided: 0, poached: 0 },
+    ...{ ...at, line: 0, since: world.tick, food: 0, known: 0, hungry: 0, raided: 0, poached: 0 },
     ...{ helped: 0, joined: world.tick, tell: [], tellLines: [], told: 0, toldBy: 0, ended: 0 },
   });
   return tableOf(world, 'camp').find((c) => c.id === id);
@@ -59,7 +59,7 @@ function toCamp(
   words: { event: string; data: Record<string, string> },
 ): number {
   const { world, content } = ctx;
-  const camp = campFor(ctx, cause);
+  const camp = campFor(ctx);
   if (!camp) return 0;
   const line = ctx.emit(words.event, {
     causes: [cause].filter((c) => c > 0),
@@ -113,7 +113,8 @@ export function followers(ctx: SystemContext, camp: EntityRow): void {
   const j = content.defy.outlaw.join;
   const members = outlawsOf(world).filter((r) => r['camp'] === camp.id);
   if (members.length >= j.max) return;
-  if (world.tick - (camp['joined'] as number) < j.every * TICKS_PER_DAY) return;
+  const last = camp['joined'] as number;
+  if (last && world.tick - last < j.every * TICKS_PER_DAY) return;
   const free = new Set(members.map((r) => r['person'] as number));
   for (const q of alive(world)) {
     if (free.has(q.id) || leavingOf(world, q.id) || !grown(world, content, q)) continue;

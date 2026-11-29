@@ -7,6 +7,7 @@ import { content } from '../../content/index.ts';
 import {
   addEntity,
   allLines,
+  clockAt,
   createSim,
   createWorld,
   defySystem,
@@ -20,7 +21,7 @@ import { contextFor } from '../sim/system.ts';
 import { pardons } from './home.ts';
 import { raid } from './live.ts';
 import { reeveCame } from './men.ts';
-import { lookAtLeavers } from './stay.ts';
+import { followers, lookAtLeavers } from './stay.ts';
 import { outlawSystem } from './system.ts';
 import { liveCamp, outlawOf } from './tables.ts';
 
@@ -163,6 +164,41 @@ describe('outlaws in the woods', () => {
       (m) => m['person'] === b.id && m['memory'] === content.defy.outlaw.told,
     );
     expect(kin?.['about']).toBe(c.id);
+  });
+
+  it('never pardons a killer, at the moot or begging in winter', () => {
+    const { w, ctx, defy, b, c } = castOutOnAnvil();
+    const deed = defy.emit('calendar.day', { data: { day: 2, month: 'x' } });
+    castOut(defy, b, [undefined, c], deed, 'killed');
+    lookAtLeavers(ctx);
+    walkToCamp(w, b);
+    submitCommand(w, {
+      tick: w.tick + 1,
+      kind: 'setLaw',
+      data: { law: 'punishment', setting: 'none' },
+    });
+    step(w, sim, 2);
+    mootNow(w, ctx);
+    pardons(ctx, liveCamp(w));
+    expect(lines(w, 'outlaw.pardoned').map((e) => e.actors[0])).not.toContain(b.id);
+    expect(b['status']).toBe('outlaw');
+  });
+
+  it('draws a young kin as angry to the camp', () => {
+    const { w, ctx, a, c } = castOutOnAnvil();
+    walkToCamp(w, a);
+    const camp = liveCamp(w)!;
+    camp['joined'] = 0;
+    const year = clockAt(w.tick, content.calendar).year;
+    Object.assign(c, { mother: a.id, born: year - 22 });
+    const take = content.defy.steps.findIndex((x) => x.id === 'take') + 1;
+    const row = (w.entities['defy'] ?? []).find((r) => r['person'] === c.id);
+    if (row) row['step'] = take;
+    else addEntity(w, 'defy', { person: c.id, law: 'rations', step: take, since: 0, line: 0 });
+    followers(ctx, camp);
+    const [joined] = lines(w, 'outlaw.joined');
+    expect(joined?.actors).toEqual([c.id, a.id]);
+    expect(outlawOf(w, c.id)?.['why']).toBe('follow');
   });
 
   it('never sends a child to the woods', () => {

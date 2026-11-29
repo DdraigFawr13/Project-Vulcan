@@ -67,10 +67,19 @@ export function afterLeaving(ctx: SystemContext, camp: EntityRow, cause: number)
   if (!outlawsOf(world).some((r) => r['camp'] === camp.id)) camp['ended'] = world.tick;
 }
 
-/** Each hour: an outlaw cast out a second time (defy's hearing) takes the road for good. */
+/** Each hour: an outlaw cast out a second time (defy's hearing) takes the road for good; the
+ * rows of any who died on the way go. */
 export function roads(ctx: SystemContext): void {
   const { world } = ctx;
   for (const o of [...outlawsOf(world)]) {
+    // Died or gone on the way (hanged, hurt, starved): the row goes, and the camp may end.
+    const who = personOf(world, o['person']);
+    if (who?.['status'] !== 'alive' && who?.['status'] !== 'outlaw') {
+      removeEntity(world, 'outlaw', o.id);
+      const c = campRow(ctx, o);
+      if (c && !outlawsOf(world).some((r) => r['camp'] === c.id)) c['ended'] = world.tick;
+      continue;
+    }
     const r = tableOf(world, 'leaving').find((x) => x['person'] === o['person']);
     const p = personOf(world, o['person']);
     if (!r || !p) continue;

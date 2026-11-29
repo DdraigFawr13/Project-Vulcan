@@ -32,4 +32,6 @@ export interface OutlawDef {
   snow: number;
   /** What an outlaw's grown kin keep about whoever told the reeve. */
   told: string;
+  /** The Lord law setting a teller's answer must keep (`loyal`). */
+  teller: string;
 }

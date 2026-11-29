@@ -95,7 +95,7 @@ export function campDay(ctx: SystemContext, camp: EntityRow): void {
   const food = (camp['food'] as number) + landGives(ctx, rows.length);
   camp['hungry'] = food < need ? (camp['hungry'] as number) + 1 : 0;
   camp['food'] = Math.max(0, food - need);
-  if (daysOf(ctx.content, camp['food'] as number, rows.length) <= o.raid.below)
+  if (daysOf(ctx.content, camp['food'] as number, rows.length) < o.raid.below)
     poach(ctx, camp, rows);
 }
 
@@ -106,6 +106,7 @@ function freeFood(ctx: SystemContext): EntityRow[] {
   const food = itemsOf(world).filter(
     (i) =>
       !i['holder'] &&
+      !i['owner'] &&
       !i['state'] &&
       i['z'] === 0 &&
       !!content.life.eat[i['kind'] as string] &&

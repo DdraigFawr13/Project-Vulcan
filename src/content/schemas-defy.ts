@@ -106,6 +106,7 @@ export const DEFY_SCHEMAS = {
       beg: count,
       snow: count,
       told: ref('memories'),
+      teller: str(),
     }),
   }),
 };

@@ -17,7 +17,7 @@ import { afterLeaving, leaveCamp } from './woods.ts';
 function teller(ctx: SystemContext, camp: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
   const def = content.laws.laws.find((l) => l.id === content.lord.tithe.law);
-  const loyal = def?.settings.find((s) => s.id === 'loyal');
+  const loyal = def?.settings.find((s) => s.id === content.defy.outlaw.teller);
   if (!loyal) return undefined;
   return (camp['tell'] as number[])
     .map((id) => personOf(world, id))
@@ -54,6 +54,7 @@ function take(ctx: SystemContext, camp: EntityRow, cause: number, by: EntityRow 
           addMemory(ctx, q.id, content.defy.outlaw.told, line, by.id);
     leaveCamp(ctx, r, 'gone');
   }
+  Object.assign(camp, { told: 0, toldBy: 0 });
   afterLeaving(ctx, camp, line);
 }
 

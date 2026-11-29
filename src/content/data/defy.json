@@ -83,7 +83,8 @@
     "pardon": { "half": 50 },
     "beg": 2,
     "snow": 5,
-    "told": "told-on"
+    "told": "told-on",
+    "teller": "loyal"
   },
   "standing": { "by": -4, "days": 84, "text": "{name} left the valley" }
 }
