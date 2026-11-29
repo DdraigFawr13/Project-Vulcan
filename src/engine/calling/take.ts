@@ -67,6 +67,7 @@ export function callingDay(ctx: SystemContext): void {
   );
   const s: Seen = { world, content, state, trust: byTrust(world, content) };
   for (const def of content.callings.callings) {
+    if (def.kind === 'dark') continue;
     if (callingsOf(world).some((r) => !r['ended'] && r['calling'] === def.id)) continue;
     const free = alive(world).filter((p) => !held.has(p.id) && grown(world, content, p));
     const best = bestFor(s, def, free);
@@ -83,8 +84,10 @@ export function barsOf(world: WorldState, content: EngineContent, person: number
     trust: byTrust(world, content),
   };
   const p = alive(world).find((q) => q.id === person);
-  return content.callings.callings.map((def) => ({
-    calling: def.id,
-    measures: p ? (def.stages[0]?.bar ?? []).map((t) => measure(s, p, t)) : [],
-  }));
+  return content.callings.callings
+    .filter((def) => def.kind !== 'dark')
+    .map((def) => ({
+      calling: def.id,
+      measures: p ? (def.stages[0]?.bar ?? []).map((t) => measure(s, p, t)) : [],
+    }));
 }

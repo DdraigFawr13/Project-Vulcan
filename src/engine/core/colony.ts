@@ -39,6 +39,8 @@ export interface ColonyDef {
     founder: number;
     listener: number;
     listeners: number;
+    /** Trust lost while the valley knows their dark path (6E). */
+    known: number;
     keeps: number;
     traits: Readonly<Record<string, number>>;
     roles: Readonly<Record<string, number>>;

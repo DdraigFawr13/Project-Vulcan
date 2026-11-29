@@ -32,6 +32,16 @@ function talkedWith(world: WorldState, p: number, day: number): Set<number> {
 }
 
 /** `p`'s trust and the words for its two biggest parts. */
+/** A dark path the valley knows (6E): engine dark's `path` table, read as data. */
+function knownAs(world: WorldState, content: EngineContent, p: EntityRow): [number, string][] {
+  return (world.entities['path'] ?? [])
+    .filter((r) => r['person'] === p.id && r['known'] && !r['ended'])
+    .map((r) => {
+      const def = content.callings.callings.find((c) => c.id === r['path']);
+      return [content.colony.elder.known, `known as ${def?.known ?? 'what they are'}`];
+    });
+}
+
 export function trustOf(
   world: WorldState,
   content: EngineContent,
@@ -62,6 +72,7 @@ export function trustOf(
     (a) => a['person'] === p.id && a['answer'] === 'obeys',
   ).length;
   if (keeps * e.keeps) parts.push([keeps * e.keeps, 'keeps the laws']);
+  parts.push(...knownAs(world, content, p));
   const trust = parts.reduce((n, [by]) => n + by, 0);
   const why = parts
     .filter(([by]) => by > 0)

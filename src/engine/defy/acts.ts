@@ -7,7 +7,7 @@
 // most once in `brawl.every` days: both take a light wound (`deep` per cent a deep one). Anyone
 // awake who sees it (needs `seenBy`) catches them (punish.ts).
 import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity, awake, far } from '../entity/index.ts';
+import { addEntity, awake, darkActs, far, pathOf } from '../entity/index.ts';
 import { barnOf, fromBarn, inStore, layItem, takeFrom } from '../goods/index.ts';
 import { wound } from '../health/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
@@ -70,18 +70,33 @@ export function takeWhy(
   return { cites, why };
 }
 
-/** After `p` eats from `food`: at the `take` step, or starving in hard times, they pocket more
- * of it from the store. */
+/** Why `p` takes now, and how many: the law or hunger (`takeWhy`) at defy.json `take`, else a
+ * light-fingered path's stage (6E, engine entity `dark.ts`) at its own `take`, fed or not. */
+function takeFor(ctx: SystemContext, p: EntityRow, took: number) {
+  const t = ctx.content.defy.take;
+  const reason = due(ctx, took, t.every) ? takeWhy(ctx, p) : undefined;
+  if (reason)
+    return {
+      cites: reason.cites,
+      words: whyWords(ctx.world, ctx.content, reason.why),
+      count: t.count,
+    };
+  const path = darkActs(ctx.world, ctx.content, p.id).take;
+  const row = pathOf(ctx.world, p.id);
+  if (!path || !row || !due(ctx, took, path.every)) return undefined;
+  return { cites: [row['line'] as number], words: 'not from hunger', count: path.count };
+}
+
+/** After `p` eats from `food`: at the `take` step, or starving in hard times, or light-fingered,
+ * they pocket more of it from the store. */
 export function pilfer(ctx: SystemContext, p: EntityRow, food: EntityRow): void {
   const { world, content } = ctx;
   const row = defyOf(world, p.id);
-  const t = content.defy.take;
-  if (!row || !due(ctx, row['took'] as number, t.every) || !storeFood(ctx, food)) return;
-  const reason = takeWhy(ctx, p);
+  if (!row || !storeFood(ctx, food)) return;
+  const reason = takeFor(ctx, p, row['took'] as number);
   if (!reason) return;
-  const { why } = reason;
   const kind = food['kind'] as string;
-  const n = takeFrom(world, food, t.count);
+  const n = takeFrom(world, food, reason.count);
   if (!n) return;
   const spot = { x: p['x'] as number, y: p['y'] as number, z: p['z'] as number };
   const line = ctx.emit('defy.took', {
@@ -91,7 +106,7 @@ export function pilfer(ctx: SystemContext, p: EntityRow, food: EntityRow): void 
       name: p['name'] as string,
       count: n,
       food: (content.items.find((d) => d.id === kind)?.name ?? kind).toLowerCase(),
-      why: whyWords(world, content, why),
+      why: reason.words,
     },
   });
   const stash = layItem(

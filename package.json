@@ -33,6 +33,7 @@
     "stages": "node tools/stages.mjs",
     "teach": "node tools/teach.mjs",
     "callings": "node tools/callings.mjs",
+    "dark": "node tools/dark.mjs",
     "decade": "node tools/decade.mjs",
     "timeuse": "node tools/timeuse.mjs",
     "speed": "node tools/speed.mjs",

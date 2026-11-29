@@ -15,7 +15,7 @@ export function pushers(world: WorldState, content: EngineContent): Pusher[] {
   const living = alive(world);
   return (world.entities['calling'] ?? []).flatMap((row) => {
     const person = !row['ended'] && living.find((p) => p.id === row['person']);
-    const def = content.callings.callings.find((c) => c.id === row['calling']);
+    const def = content.callings.callings.find((c) => c.id === row['calling'] && c.kind !== 'dark');
     return person && def ? [{ person, calling: def.id, push: def.push }] : [];
   });
 }
