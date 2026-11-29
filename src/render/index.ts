@@ -24,6 +24,7 @@ import { ShaftSprites } from './shafts.ts';
 import { GoodsSprites } from './goods.ts';
 import { GreenSprites } from './green.ts';
 import { TownMarks } from './townmarks.ts';
+import { DarkMarks } from './darkmarks.ts';
 import { PeopleSprites } from './people.ts';
 import { ReeveSprite } from './reeve.ts';
 import { WorkBars } from './progress.ts';
@@ -136,6 +137,7 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const furniture = new FurnitureSprites(game, scene);
   const green = new GreenSprites(game, scene);
   const marks = new TownMarks(game, scene, parent);
+  const dark = new DarkMarks(game, scene, parent);
   const light = new Firelight(game, scene);
   const bars = new WorkBars(game, scene);
   const wild = new WildSprites(game, scene, clock);
@@ -149,7 +151,7 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const bubbles = new Bubbles(game, scene, parent, () => people.spots());
   return {
     ...{ game, scene, parent, clock, people, goods, build, fields, shafts, burial, furniture },
-    ...{ green, marks, light, bars, wild, reeve, wear, canopy, flags, finder, bubbles },
+    ...{ green, marks, dark, light, bars, wild, reeve, wear, canopy, flags, finder, bubbles },
   };
 }
 
@@ -246,7 +248,18 @@ function viewHandle(l: Layers) {
       scene.setLevel(z);
       for (const layer of [l.people, l.goods, build, fields, l.shafts, l.burial, l.furniture])
         layer.setLevel(z);
-      for (const layer of [l.green, l.marks, light, l.bars, wild, l.reeve, wear, l.canopy, l.flags])
+      for (const layer of [
+        l.green,
+        l.marks,
+        l.dark,
+        light,
+        l.bars,
+        wild,
+        l.reeve,
+        wear,
+        l.canopy,
+        l.flags,
+      ])
         layer.setLevel(z);
     },
     focus: (x: number, y: number, below: number) =>
@@ -316,6 +329,7 @@ function goodsHandle(l: Layers) {
     setBuild: (view: BuildView) => {
       l.green.set(view);
       l.marks.set(view);
+      l.dark.set(view);
     },
     setFinds: (marks: readonly FindMark[]) => l.flags.set(marks, l.parent),
   };

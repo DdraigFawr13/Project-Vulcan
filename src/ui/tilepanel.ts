@@ -56,6 +56,7 @@ export function tileRows(
 /** The facts list: what lies here comes first, as it is usually what a tap was after (Morgan,
  * Phase 3 playtest). */
 const factsOf = (tile: TileView, debug: boolean): string[][] => [
+  ...(tile.dark ? [['mark', tile.dark.text]] : []),
   ...(tile.find?.rows ?? []),
   ...(tile.goods ?? []).map((g) => ['lying here', g.text]),
   ...(tile.piece || tile.field || tile.shaft || tile.works || tile.place ? [] : landFacts(tile)),
@@ -110,6 +111,10 @@ function backsOf(tile: TileView, actions: PanelActions): HTMLElement[] {
   ];
 }
 
+/** A dark mark's line (6E Slice 5 part 2). */
+const markLine = ({ dark }: TileView): [LedgerLine, string][] =>
+  dark?.line ? [[dark.line, 'Mark · ']] : [];
+
 /** The notice, then the lines behind what is here, and the line that last changed the tile. */
 function linesOf(
   tile: TileView,
@@ -120,7 +125,8 @@ function linesOf(
   if (typeof notice === 'string') rows.push(el('p', { class: 'note' }, notice));
   else if (notice) rows.push(lineRow(notice, 'Not done · '));
   if (tile.find?.line) rows.push(lineRow(tile.find.line, 'Found · '));
-  for (const [line, label] of standingLines(tile)) rows.push(lineRow(line, label));
+  for (const [line, label] of [...markLine(tile), ...standingLines(tile)])
+    rows.push(lineRow(line, label));
   for (const g of tile.goods ?? []) if (g.made) rows.push(lineRow(g.made, 'Made by · '));
   if (tile.store?.made) rows.push(lineRow(tile.store.made, 'Store · '));
   if (tile.store?.built) rows.push(lineRow(tile.store.built, 'Built · '));

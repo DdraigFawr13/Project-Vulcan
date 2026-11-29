@@ -225,6 +225,17 @@ export interface MarketRow {
 
 /** The Build sheet (P3.7): the Houses level, the need, the green and every house and room; since
  * P4.7 also the Fields level, its need in tiles and every field. */
+/** A dark path's mark on the map (6E Slice 5 part 2): camp smoke, night lights at a cult's stone,
+ * or a sack where food is hidden or hoarded; dashed while secret; `why` is its line's id. */
+export interface DarkMark {
+  kind: 'camp' | 'lights' | 'stash';
+  x: number;
+  y: number;
+  known: boolean;
+  text: string;
+  why: number;
+}
+
 export interface BuildView {
   /** The Fields level (1 first to 4 last) and its word. */
   fieldWant: { level: number; word: string };
@@ -259,6 +270,8 @@ export interface BuildView {
   streets: { name: string; x: number; y: number; across: boolean }[];
   /** Where carts wait on the green, for the map (6D Slice 8). */
   carts: { x: number; y: number }[];
+  /** The dark paths' marks, for the player alone (6E Slice 5 part 2). */
+  dark: DarkMark[];
   green: { x: number; y: number };
   want: { level: number; word: string };
   /** "5 people sleep under the open sky", or "none now". */
