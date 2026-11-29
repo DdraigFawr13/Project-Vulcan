@@ -36,6 +36,16 @@ export const DEFY_SCHEMAS = {
       parts: list(str()),
       what: text,
     }),
+    // 6E Slice 2 (V-256 q3, q2, q5): `unhurt` per cent a side of a brawl takes no wound; the
+    // lighter wound wins; memories for the beaten (`cowed`), a watcher (`saw`, twice about the
+    // same winner: cowed), the one cut deep (`deep`) and the kin of one who died of it (`killed`).
+    blows: obj({
+      unhurt: num({ min: 0, max: 100 }),
+      cowed: str(),
+      saw: str(),
+      deep: str(),
+      killed: str(),
+    }),
     // Leaving: `misery` days under `mood`, housemates with them, nobody within `every` days of the
     // last to leave.
     leave: obj({ misery: num({ min: 1 }), mood: count, household: bool(), every: num({ min: 1 }) }),
@@ -58,6 +68,8 @@ export const DEFY_SCHEMAS = {
         fine: opt(bool()),
         flog: opt(obj({ part: str(), kind: str(), what: text })),
         brand: opt(bool()),
+        hang: opt(bool()),
+        debt: opt(ref('memories')),
         grudge: opt(ref('memories')),
         carried: opt(ref('memories')),
         kin: opt(ref('memories')),
@@ -69,6 +81,13 @@ export const DEFY_SCHEMAS = {
       named: num({ min: 1 }),
       fine: obj({ times: num({ min: 1 }), brawl: num({ min: 1 }), tool: num({ min: 1 }) }),
       did: map(text),
+      killing: obj({
+        law: str(),
+        acts: list(str()),
+        price: num({ min: 1 }),
+        half: num({ min: 1, max: 100 }),
+        refused: obj({ by: num(), days: num({ min: 1 }), text }),
+      }),
     }),
     standing: obj({ by: num(), days: num({ min: 1 }), text }),
   }),

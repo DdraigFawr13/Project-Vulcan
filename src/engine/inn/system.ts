@@ -16,6 +16,7 @@ export const innSystem: System = {
     'tavern.named',
     'tavern.keeper',
     'tavern.brawled',
+    'defy.beat',
     'tavern.dice',
     'tavern.tookUp',
     'tavern.brewed',

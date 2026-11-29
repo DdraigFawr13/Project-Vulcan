@@ -508,6 +508,137 @@
         "trusted": { "text": "is trusted as a healer for life", "byname": "the Cunning" }
       }
     }
+,
+    {
+      "id": "avenger",
+      "kind": "dark",
+      "name": "the avenger",
+      "known": "out for blood",
+      "stages": [
+        {
+          "id": "broods",
+          "sign": "broods on an old wrong, and will not let it go",
+          "bar": [
+            {
+              "test": "either",
+              "must": true,
+              "word": "{n}",
+              "or": [
+                { "test": "memory", "id": "kin-killed", "word": "since {about} killed their kin" },
+                { "test": "memory", "id": "kin-hanged", "word": "since {about} had their kin hanged" },
+                { "test": "memory", "id": "kin-cast-out", "word": "since {about} had their kin cast out" },
+                { "test": "memory", "id": "flogged-by", "word": "flogged on {about}'s word" },
+                { "test": "memory", "id": "branded-by", "word": "branded on {about}'s word" },
+                { "test": "memory", "id": "deep-wound", "word": "cut deep by {about}" },
+                { "test": "memory", "id": "robbed-by", "word": "robbed by {about}" },
+                { "test": "memory", "id": "blood-debt", "word": "still owed the blood price by {about}" }
+              ]
+            },
+            { "test": "trait", "any": ["hot-tempered", "melancholic"], "word": "{n}" },
+            { "test": "trait", "none": ["cheerful"], "word": "" }
+          ],
+          "hold": 28,
+          "acts": { "bend": 40 },
+          "seen": { "where": "any", "text": "staring after someone with murder in their face" }
+        },
+        {
+          "id": "waits",
+          "sign": "waits in the dark for the one who wronged them",
+          "bar": [{ "test": "misery", "from": 7, "word": "low in spirits {n} days" }],
+          "hold": 14,
+          "acts": { "bend": 60, "kill": 20 },
+          "seen": { "where": "any", "text": "out alone after dark, watching a door" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [{ "test": "befriended", "word": "talked round by {about}, the peacemaker", "end": "talked" }],
+      "ends": {
+        "dry": { "text": "has let the old wrong rest" },
+        "killed": { "text": "has taken their revenge" },
+        "talked": { "text": "has let the old wrong rest", "memory": "went-straight" },
+        "victim": { "text": "has no one left to hate" }
+      }
+    },
+    {
+      "id": "bully",
+      "kind": "dark",
+      "name": "the bully",
+      "known": "a bully",
+      "stages": [
+        {
+          "id": "shoves",
+          "sign": "shoves others about",
+          "bar": [
+            { "test": "trait", "any": ["hot-tempered"], "must": true, "word": "{n}" },
+            { "test": "lines", "event": "defy.beat", "actor": 0, "from": 2, "must": true, "word": "the better of {n} brawls" },
+            { "test": "feared", "id": "cowed", "from": 1, "word": "{n} wary of them" }
+          ],
+          "feed": { "event": "defy.beat", "actor": 0, "word": "another brawl won", "lack": "has won no brawl in {n} days" },
+          "acts": { "brawl": 15 },
+          "seen": { "where": "tavern", "text": "shoving someone off their bench" }
+        },
+        {
+          "id": "lords",
+          "sign": "lords it over the valley, and nobody dares say so",
+          "bar": [{ "test": "feared", "id": "cowed", "from": 3, "word": "{n} wary of them" }],
+          "feed": { "event": "defy.beat", "actor": 0, "word": "another brawl won", "lack": "has won no brawl in {n} days" },
+          "acts": { "brawl": 30, "cups": 1 },
+          "seen": { "where": "any", "text": "taking the best of the food before the others" },
+          "byname": "the Bull"
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "memory", "id": "cowed", "fresh": true, "word": "beaten by {about} at last", "end": "beaten" },
+        { "test": "befriended", "word": "talked round by {about}, the peacemaker" }
+      ],
+      "ends": {
+        "dry": { "text": "has stopped throwing their weight about" },
+        "beaten": { "text": "was stood up to, and the shoving is over" }
+      }
+    },
+    {
+      "id": "rival",
+      "kind": "dark",
+      "name": "the jealous rival",
+      "known": "eaten up with envy",
+      "stages": [
+        {
+          "id": "envies",
+          "sign": "cannot bear another's wins",
+          "bar": [
+            { "test": "memory", "id": "contest-rival", "must": true, "word": "beaten twice by {about}" },
+            { "test": "trait", "none": ["cheerful", "steady"], "word": "" }
+          ],
+          "hold": 28,
+          "acts": { "bend": 40 },
+          "seen": { "where": "any", "text": "scowling at a rival's work" }
+        },
+        {
+          "id": "slanders",
+          "sign": "makes up tales about the one they envy",
+          "bar": [{ "test": "misery", "from": 7, "word": "low in spirits {n} days" }],
+          "hold": 28,
+          "acts": { "bend": 60 },
+          "lies": ["cheated at the harvest home", "had help with {their} work", "bribed the judges with ale"],
+          "seen": { "where": "any", "text": "muttering that a rival cheated" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "memory", "id": "contest-won", "fresh": true, "word": "won fair at the harvest home", "end": "fair" },
+        { "test": "befriended", "word": "talked round by {about}, the peacemaker" }
+      ],
+      "ends": {
+        "dry": { "text": "has let the envy go" },
+        "fair": { "text": "beat their rival fairly at last, and the envy is gone" },
+        "victim": { "text": "has no rival left" },
+        "shamed": { "text": "is known for a sore loser now" }
+      }
+    }
   ],
   "dark": {
     "luck": 2,
