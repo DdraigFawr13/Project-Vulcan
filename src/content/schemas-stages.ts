@@ -61,6 +61,7 @@ export const STAGES_SCHEMAS = {
           want: id,
           row: id,
           felt: text,
+          ...{ note: text, count: text, mark: text },
         }),
       ),
       well: obj({
@@ -91,6 +92,7 @@ export const STAGES_SCHEMAS = {
     }),
     // Slice 6 (V-257): the carts that swap on the green; what each does: engine/market/MODULE.md.
     market: obj({
+      page: text,
       right: obj({ stage: id }),
       build: obj({ name: text, start: num({ min: 1, max: 4 }) }),
       works: obj({
@@ -147,6 +149,7 @@ export const STAGES_SCHEMAS = {
       high: text,
       by: list(obj({ kind: id, name: text, what: text })),
       household: text,
+      back: text,
       home: text,
     }),
     // Ruins and the fall (6D Slice 7 part B, V-259): see core/town.ts.

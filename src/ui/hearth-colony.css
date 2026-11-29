@@ -206,3 +206,39 @@
 .stg p {
   margin: 3px 0 0;
 }
+
+/* The Build sheet's Felt notes (6D Slice 8): a rubric rule on the left, the words, and a thin ink
+   bar whose mark sits half way; the words say the same, so it reads without the bar. */
+.felt {
+  border-left: 3px solid var(--ink-soft);
+  padding: 2px 0 6px 12px;
+  margin: 6px 0 10px;
+}
+.felt .felthead {
+  font-family: var(--name);
+  font-weight: 700;
+  color: var(--rubric);
+  font-size: 14px;
+}
+.felt p {
+  margin: 2px 0 6px;
+}
+.feltbar {
+  position: relative;
+  height: 10px;
+  border: 1px solid var(--ink);
+  background: transparent;
+}
+.feltbar .fill {
+  display: block;
+  height: 100%;
+  background: var(--ink-soft);
+}
+.feltbar .mk {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--ink);
+}

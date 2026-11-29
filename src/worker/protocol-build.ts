@@ -182,6 +182,47 @@ export interface RoadsRow {
   }[];
 }
 
+/** A strain felt (6D Slice 8), under the Build sheet row that builds its answer. */
+export interface FeltNote {
+  /** The row's kind: `house`, `hall`, `road` or `pasture`. */
+  row: string;
+  /** "The walk to water from Eirvald's home". */
+  what: string;
+  /** "58 minutes a day each". */
+  count: string;
+  /** "Another well is wanted from 30". */
+  mark: string;
+  /** How far along the bar, 0 to 100; the mark is at 50. */
+  fill: number;
+  /** The lines behind it (who fell, who took the flux), for its why?. */
+  cites: number[];
+}
+
+/** A strain's work, or the market's, planned or built (6D Slice 8), under its row. */
+export interface WorkNote {
+  row: string;
+  /** "Well", "Row of stepping stones". */
+  name: string;
+  /** "by Eirvald's home: planned, not begun." */
+  words: string;
+  /** The line that wanted it. */
+  line: number;
+}
+
+/** The moot's pick for the season (6D Slice 3), under its row while it holds. */
+export interface SlackNote {
+  row: string;
+  words: string;
+  line: number;
+}
+
+/** The Market row (6D Slice 6's lever, shown from Slice 8 once a market is granted). */
+export interface MarketRow {
+  want: { level: number; word: string };
+  name: string;
+  need: string;
+}
+
 /** The Build sheet (P3.7): the Houses level, the need, the green and every house and room; since
  * P4.7 also the Fields level, its need in tiles and every field. */
 export interface BuildView {
@@ -208,6 +249,16 @@ export interface BuildView {
   hall?: PastureRow;
   /** The Lanes row (6D Slice 4), from the first lane planned; its lanes are in `roads`. */
   lanes?: RoadsRow;
+  /** The Market row (6D Slice 8), once the lord grants a market. */
+  market?: MarketRow;
+  /** Strains, their works and the moot's pick, each under its row (6D Slice 8). */
+  felt: FeltNote[];
+  works: WorkNote[];
+  slack: SlackNote[];
+  /** The named streets for the map: each name at the middle tile of its way (6D Slice 8). */
+  streets: { name: string; x: number; y: number; across: boolean }[];
+  /** Where carts wait on the green, for the map (6D Slice 8). */
+  carts: { x: number; y: number }[];
   green: { x: number; y: number };
   want: { level: number; word: string };
   /** "5 people sleep under the open sky", or "none now". */

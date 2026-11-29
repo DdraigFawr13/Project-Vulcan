@@ -31,6 +31,7 @@ import {
 import type { LedgerLine } from './protocol.ts';
 import type { HallView, MootView, StageView, TownView } from './protocol-town.ts';
 import { clockView } from './views.ts';
+import { marketView } from './marketview.ts';
 
 type Line = (e: SimEvent | Stub) => LedgerLine;
 
@@ -167,6 +168,7 @@ export function townView(world: WorldState, line: Line): TownView {
       .slice(-2)
       .reverse()
       .map(line),
+    market: marketView(world, line),
     ...(hall
       ? { hall }
       : { noHall: 'No hall yet: the first house becomes the hall once every founder has a home.' }),

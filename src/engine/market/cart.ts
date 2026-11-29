@@ -20,8 +20,11 @@ export const CART_TABLES: Schemas = {
 
 const CARTS_KEPT = 8;
 
+/** The world and its content: all a look ahead reads. */
+type Ground = Pick<SystemContext, 'world' | 'content'>;
+
 /** The neighbours within `reach` days, nearest first. */
-export const nearOf = (ctx: SystemContext, reach: number) =>
+export const nearOf = (ctx: Ground, reach: number) =>
   neighboursOf(ctx.world.seed, ctx.content)
     .filter((n) => n.days <= reach)
     .sort((a, b) => a.days - b.days || (a.name < b.name ? -1 : 1));
@@ -34,16 +37,12 @@ export interface Source {
   items: readonly string[];
 }
 
-/** The next cart's source: the neighbours within `reach` in turn (state `carts`), else down the
- * road. */
-export function nextSource(ctx: SystemContext, reach: number): Source {
-  const { content, state } = ctx;
-  const p = content.town.market.pedlar;
+/** The source of cart number `turn`: the neighbours within `reach` in turn, else down the road. */
+function sourceAt(ctx: Ground, reach: number, turn: number): Source {
+  const p = ctx.content.town.market.pedlar;
   const near = nearOf(ctx, reach);
-  const turn = state['carts'] ?? 0;
-  state['carts'] = turn + 1;
   const n = near[turn % Math.max(1, near.length)];
-  const wares = content.town.market.wares;
+  const wares = ctx.content.town.market.wares;
   const ware = wares.find((w) => n && w.kinds.includes(n.kind)) ?? wares.at(-1)!;
   if (!n) return { place: '', kind: '', from: p.road, items: ware.items };
   const from = p.from
@@ -52,6 +51,34 @@ export function nextSource(ctx: SystemContext, reach: number): Source {
     .replace('{days}', String(n.days))
     .replace('{dir}', n.dir);
   return { place: n.name, kind: n.kind, from, items: ware.items };
+}
+
+/** The next cart's source: the neighbours within `reach` in turn (state `carts`), else down the
+ * road. */
+export function nextSource(ctx: SystemContext, reach: number): Source {
+  const turn = ctx.state['carts'] ?? 0;
+  ctx.state['carts'] = turn + 1;
+  return sourceAt(ctx, reach, turn);
+}
+
+/** The market page (6D Slice 8): the next pedlar's cart, its `come` entry and where from; none
+ * while the market right holds (market days bring the carts then). */
+export function nextCart(ctx: Ground): {
+  come: { month: string; day: number; after: string };
+  from: Source;
+} {
+  const { world, content } = ctx;
+  const p = content.town.market.pedlar;
+  const { daysPerMonth, monthsPerYear, monthNames } = content.calendar;
+  const year = daysPerMonth * monthsPerYear;
+  const now = (world.tick / TICKS_PER_DAY - p.hour / 24) % year;
+  const lone = nearOf(ctx, p.reach).length === 0;
+  const due = p.come
+    .map((c, i) => ({ c, i, d: monthNames.indexOf(c.month) * daysPerMonth + c.day - 1 }))
+    .filter((x) => !lone || x.i === 0)
+    .sort((a, b) => ((a.d - now + year) % year) - ((b.d - now + year) % year))[0]!;
+  const turn = world.systems['market']?.['carts'] ?? 0;
+  return { come: due.c, from: sourceAt(ctx, p.reach, turn) };
 }
 
 /** Whether a cart is due this hour: which `come` entry it is, or -1. */

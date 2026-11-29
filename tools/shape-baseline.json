@@ -7,13 +7,13 @@
     "copiedHelpers": 0
   },
   "modules": {
-    "src/engine/build/MODULE.md": 12878,
+    "src/engine/build/MODULE.md": 12877,
     "src/engine/flock/MODULE.md": 7897,
     "src/engine/health/MODULE.md": 8064,
     "src/engine/map/MODULE.md": 10526,
     "src/engine/wild/MODULE.md": 7075,
-    "src/render/MODULE.md": 9223,
-    "src/ui/MODULE.md": 13333,
-    "src/worker/MODULE.md": 15979
+    "src/render/MODULE.md": 9220,
+    "src/ui/MODULE.md": 13327,
+    "src/worker/MODULE.md": 15970
   }
 }
