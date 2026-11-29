@@ -32,7 +32,9 @@
     { "id": "valley-old", "about": "place", "text": "others lived in this valley before us" },
     { "id": "cliffs-dangerous", "about": "place", "text": "the cliffs are no place to go alone" },
     { "id": "drink-holds", "about": "colony", "text": "drink has a hold on some of us" },
-    { "id": "two-faced", "about": "colony", "text": "some here are not what they seem" }
+    { "id": "two-faced", "about": "colony", "text": "some here are not what they seem" },
+    { "id": "seer-true", "about": "colony", "text": "some among us see what is to come" },
+    { "id": "witchcraft", "about": "colony", "text": "someone here has brought ill luck on the valley" }
   ],
   "tales": [
     { "id": "beast", "event": "wild.attacked", "truth": 1, "belief": "woods-dangerous", "from": 1, "song": ["The Lay of {name} and the {species}", "When the {Species} Came for {name}", "{name} and the {Species} of {Month}"], "bynames": ["", "", "Lucky", "Wolfbait"], "spares": [[], [], ["Twice-spared", "Wolf-dodger"], ["Wolf-bitten", "Torn-coat"]], "levels": [
@@ -204,6 +206,31 @@
       "{name} was seen at a sickbed.",
       "{name} was seen {seen}.",
       "{name} sells muck as cures and takes our food for it."
+    ] },
+    { "id": "prophet-seen", "event": "dark.sign", "only": { "path": "prophet" }, "truth": 1, "belief": "seer-true", "from": 1, "levels": [
+      "{name} has been saying odd things.",
+      "{name} was seen {seen}.",
+      "{name} has visions, true ones, of what is to come."
+    ] },
+    { "id": "foretold", "event": "dark.foretold", "truth": 2, "belief": "seer-true", "from": 1, "levels": [
+      "{name} said something like it would happen.",
+      "{name} said {what}, near enough.",
+      "{name} said {what}, and it came to pass."
+    ] },
+    { "id": "zealot-seen", "event": "dark.sign", "only": { "path": "zealot" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} has been muttering.",
+      "{name} was seen {seen}.",
+      "{name} sees witches behind every hedge."
+    ] },
+    { "id": "blame", "event": "dark.blamed", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{zealot} wonders about {name}.",
+      "{zealot} says {name} brought {what} on the valley.",
+      "Everyone knows {name} has the evil eye."
+    ] },
+    { "id": "schemer-seen", "event": "dark.sign", "only": { "path": "schemer" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+      "{name} has been generous lately.",
+      "{name} was seen {seen}.",
+      "{name} buys friends to sit in the elder's seat."
     ] }
   ]
 }

@@ -18,6 +18,7 @@ import { addCause } from './standing.ts';
 import { colonyRow, elderOf, standingOf } from './tables.ts';
 import { tally, type Candidate } from './vote.ts';
 import { alive } from '../entity/index.ts';
+import { addMemory } from '../needs/index.ts';
 
 /** Everyone `p` told a tale or heard one from since `day`. */
 function talkedWith(world: WorldState, p: number, day: number): Set<number> {
@@ -138,6 +139,8 @@ function whyWords(
 /** How a vote went: the one most looked to, whether it was firm, and how many voted. */
 export interface Count {
   best: Candidate & { votes: number; why: string[] };
+  /** The runner-up, if anyone voted for them (6E Slice 4: passed over). */
+  next?: (Candidate & { votes: number }) | undefined;
   firm: boolean;
   of: number;
   fell: boolean;
@@ -164,7 +167,7 @@ export function countVote(ctx: SystemContext, voters: EntityRow[]): Count | unde
   const [best, next] = ranked;
   if (!best) return undefined;
   const firm = best.votes >= e.vote.least && (!next || best.votes > next.votes);
-  return { best, firm, of: voters.length, fell };
+  return { best, next: next?.votes ? next : undefined, firm, of: voters.length, fell };
 }
 
 /** A firm vote for someone new (any vote, with no elder) makes them elder, a line citing `cause`; the elder's friends are
@@ -189,8 +192,17 @@ export function applyVote(ctx: SystemContext, c: Count | undefined, cause: numbe
       data: { name: c.best.p['name'] as string, why },
     });
   }
+  passedOver(ctx, c, cause);
   const elder = people.find((p) => p.id === row['elder']);
   row['friends'] = elder ? friendsOf(ctx, elder) : [];
+}
+
+/** At a moot's vote, the runner-up keeps a memory of being passed over for the elder (6E Slice 4,
+ * the schemer's opening). */
+function passedOver(ctx: SystemContext, c: Count | undefined, cause: number): void {
+  const elder = elderOf(ctx.world);
+  if (!cause || !c?.next || !elder || c.next.p.id === elder) return;
+  addMemory(ctx, c.next.p.id, ctx.content.colony.elder.vote.passed, cause, elder);
 }
 
 /** Works out who the elder is by everyone's vote (the founding band's first choosing). */

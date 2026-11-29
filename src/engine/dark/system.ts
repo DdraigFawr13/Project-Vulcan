@@ -6,7 +6,8 @@
 // defy's taking.
 import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
 import { linesAfter } from '../log/index.ts';
-import type { System } from '../sim/index.ts';
+import { cameTo, mootsOf } from '../colony/index.ts';
+import type { System, SystemContext } from '../sim/index.ts';
 import { pathDay } from './climb.ts';
 import { cures } from './cure.ts';
 import { killings } from './kill.ts';
@@ -15,6 +16,22 @@ import { DARK_TABLES } from './tables.ts';
 import { knowing, signs, snow, watchLines } from './watch.ts';
 import { uncanny } from './uncanny.ts';
 import { foundingWays } from './ways.ts';
+import { prophetDay, prophetMoot } from './prophet.ts';
+import { schemerDay } from './schemer.ts';
+import { zealotDay, zealotMoot } from './zealot.ts';
+
+/** Each hour: a moot held since the last one heard hears the prophecies due and the accusations
+ * (6E Slice 4 part B). */
+function atMoot(ctx: SystemContext): void {
+  const m = mootsOf(ctx.world)
+    .filter((x) => x['kind'] === 'moot' && x['state'] === 'held' && (x['line'] as number) > 0)
+    .at(-1);
+  if (!m || (m['at'] as number) <= (ctx.state['moot'] ?? -1)) return;
+  ctx.state['moot'] = m['at'] as number;
+  if (!cameTo(m).length) return;
+  prophetMoot(ctx, m);
+  zealotMoot(ctx, m);
+}
 
 export const darkSystem: System = {
   id: 'dark',
@@ -34,6 +51,15 @@ export const darkSystem: System = {
     'dark.blood',
     'dark.killed',
     'dark.uncanny',
+    'dark.prophecy',
+    'dark.foretold',
+    'dark.cult',
+    'dark.joined',
+    'dark.rite',
+    'dark.scattered',
+    'dark.blamed',
+    'dark.accused',
+    'dark.gift',
   ],
   tables: DARK_TABLES,
   run(ctx) {
@@ -48,10 +74,14 @@ export const darkSystem: System = {
     uncanny(ctx);
     snow(ctx);
     killings(ctx);
+    atMoot(ctx);
     const day = Math.floor(world.tick / TICKS_PER_DAY);
     const c = content.callings;
     if (clockAt(world.tick, content.calendar).hour !== c.hour) return;
     pathDay(ctx);
+    prophetDay(ctx);
+    zealotDay(ctx);
+    schemerDay(ctx);
     cures(ctx);
     knowing(ctx);
     if (day % c.every === 0) openDay(ctx);

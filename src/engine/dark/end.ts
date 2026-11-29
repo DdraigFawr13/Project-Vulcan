@@ -1,7 +1,7 @@
 // A dark path stepping back or ending (6E Slice 1, V-253): its line, its memory, and the
 // valley no longer quiet.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { personOf } from '../entity/index.ts';
+import { personOf, removeEntity } from '../entity/index.ts';
 import { itemsOf } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -34,7 +34,16 @@ export function endPath(
   if (e.memory && p['status'] === 'alive') addMemory(ctx, p.id, e.memory, line);
   if (e.byname && p['status'] === 'alive')
     nameThem(ctx, p, e.byname, `${p['name'] as string} ${e.text}.`, line);
+  if (e.breaks) forget(ctx, e.breaks, p.id);
   ctx.state['quiet'] = world.tick;
+}
+
+/** Everyone's memory `memory` about `person` goes (6E Slice 4: the schemer's gifts, found out). */
+function forget(ctx: SystemContext, memory: string, person: number): void {
+  const rows = (ctx.world.entities['memory'] ?? []).filter(
+    (m) => m['memory'] === memory && m['about'] === person,
+  );
+  for (const m of rows) removeEntity(ctx.world, 'memory', m.id);
 }
 
 /** A path over, what `person` put by is a hoard no more: a stash of theirs while they live, else

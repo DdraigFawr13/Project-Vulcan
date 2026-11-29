@@ -59,6 +59,11 @@ export const COLONY_SCHEMAS = {
         drop: count,
         looks: text,
         fallen: text,
+        // 6E Slice 4 part B: a voter holding a fresh `gifted` memory about a candidate leans
+        // `gift` their way; the runner-up of a vote keeps `passed` about the one chosen.
+        gift: count,
+        gifted: ref('memories'),
+        passed: ref('memories'),
       }),
     }),
     // A faction: at least `least` people and `share` per cent of the colony each `strong` points

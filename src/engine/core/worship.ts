@@ -9,6 +9,8 @@ export interface FaithDef {
   priestTitle: string;
   sacred: readonly string[];
   abhors: string;
+  /** Names a breakaway sect takes (6E Slice 4: a prophet's cult). */
+  schismNames?: readonly string[];
 }
 
 export type HolyKind = 'arrival' | 'death' | 'wedding';

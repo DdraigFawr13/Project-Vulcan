@@ -45,7 +45,10 @@
       "incumbent": 3,
       "drop": 10,
       "looks": "{votes} of {people} look to {them}",
-      "fallen": "standing fell under {name}"
+      "fallen": "standing fell under {name}",
+      "gift": 3,
+      "gifted": "gift-from",
+      "passed": "passed-over"
     }
   },
   "faction": { "least": 3, "share": 20, "strong": 10, "lean": 10, "stands": "stands with {faction}", "hold": 28, "keepName": 84 },

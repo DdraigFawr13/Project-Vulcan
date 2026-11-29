@@ -29,8 +29,14 @@ export type CallingTestKind =
   | 'sick'
   // 6E Slice 2: `from` grown-ups hold a fresh memory `id` about them (the bully: `cowed`).
   | 'feared'
-  // 6E Slice 4: lives in a built hermit's cell (engine cell); the word's {n} is where.
-  | 'cell';
+  // 6E Slice 4: lives in a built hermit's cell (engine cell); the word's {n} is where. Part B: a
+  // held memory at weight `from` or more (`scar`); `from` followers (`followers`); their people's
+  // magic `id` (`magic`); a strange misfortune within `from` days (`misfortune`).
+  | 'cell'
+  | 'scar'
+  | 'followers'
+  | 'magic'
+  | 'misfortune';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -97,6 +103,15 @@ export interface DarkActs {
   /** 6E Slice 4 (the strange one): once in this many days, with someone by, names a hidden thing
    * that is true: another's secret dark path (engine dark `uncanny.ts`). */
   uncanny?: number;
+  /** 6E Slice 4 part B (engine dark `prophet.ts`): makes a prophecy with a day; founds a cult. */
+  prophesy?: boolean;
+  cult?: boolean;
+  /** 6E Slice 4 part B (engine dark `zealot.ts`): blames someone for a misfortune; accuses them
+   * at the moot. */
+  blame?: boolean;
+  accuse?: boolean;
+  /** 6E Slice 4 part B (engine dark `schemer.ts`): gives a gift once in this many days. */
+  gift?: number;
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
@@ -109,6 +124,8 @@ export interface DarkEnd {
   memory?: string;
   /** The byname the valley gives them on this ending. */
   byname?: string;
+  /** The memory about them that everyone holding it loses (6E Slice 4: the schemer's gifts). */
+  breaks?: string;
 }
 
 /** What holding a calling does, read by the systems it pushes (engine entity `callings.ts`). */
@@ -231,6 +248,29 @@ export interface DarkDef {
     /** The Strange ways setting a founding people starts at, by its culture's magic. */
     ways: Readonly<Record<string, string>>;
   };
+  /** 6E Slice 4 part B: the prophet's prophecy kinds (`memories` the ones each grows from), its
+   * day `days` on; the tales whose holders may follow; a rite every `rite` days; `folk` the cult's
+   * name when its faith has no schism name left ("{name}'s folk"). */
+  prophecy: {
+    days: number;
+    kinds: readonly {
+      id: string;
+      word: string;
+      events: readonly string[];
+      memories?: readonly string[];
+    }[];
+    tales: readonly string[];
+    rite: number;
+    folk: string;
+  };
+  /** A strange misfortune: a line of `event` (with a cause of type `after`), in words. */
+  misfortune: readonly { event: string; word: string; after?: string }[];
+  /** An accusation at the moot: `share` per cent agreeing; under Watch a second within `watch`
+   * days casts out; the `shunned` memory under Welcome; `act` in the casting out's words; the
+   * `roles` that make someone the zealot's mark (besides a hermit). */
+  accuse: { share: number; watch: number; shunned: string; act: string; roles: readonly string[] };
+  /** The memory a schemer's gift leaves, about them. */
+  gift: string;
 }
 
 export interface CallingsDef {

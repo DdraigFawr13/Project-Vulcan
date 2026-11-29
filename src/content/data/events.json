@@ -544,5 +544,14 @@
 {"id":"cell.chosen","importance":2,"template":"{name} means to live apart ({why}), and has chosen a spot for a cell in the {where}, past the town."},
 {"id":"cell.built","importance":2,"template":"{name} has built a cell in the {where} and sleeps out there now, apart from everyone."},
 {"id":"cell.left","importance":2,"template":"{name} has left the cell in the {where} ({why}). It stands empty."},
-{"id":"dark.uncanny","importance":2,"template":"{seer}, the strange one from the cell, tells {hearer} that {name} {said}. It is true."}
+{"id":"dark.uncanny","importance":2,"template":"{seer}, the strange one from the cell, tells {hearer} that {name} {said}. It is true."},
+{"id":"dark.prophecy","importance":2,"template":"{name} prophesies that within {days} days {what}.{secret}"},
+{"id":"dark.foretold","importance":3,"template":"At the moot it is plain to all: {name} said {what}, and it came to pass.","stop":"world","notable":{}},
+{"id":"dark.cult","importance":3,"template":"{name} and {followers} break from {faith} as {sect}, and raise a stone in the {where}.","stop":"quarrel","notable":{}},
+{"id":"dark.joined","importance":2,"template":"{name} has joined {sect}, {prophet}'s followers."},
+{"id":"dark.rite","importance":2,"template":"{sect} meet {when} at their stone past the town, {n} of them, with {name} leading."},
+{"id":"dark.scattered","importance":3,"template":"{sect} is no more: {n} go back to the faith they held."},
+{"id":"dark.blamed","importance":2,"template":"{zealot} says {name} brought {what} on the valley.{secret}"},
+{"id":"dark.accused","importance":3,"template":"At the moot {zealot} accuses {name} of witchcraft over {what}. {n} of {of} agree ({agreed}): {name} is {then}.","stop":"quarrel","notable":{}},
+{"id":"dark.gift","importance":2,"template":"{name} gives {to} a gift, for nothing, it seems.{secret}"}
 ]
