@@ -26,7 +26,7 @@ function caught(ctx: SystemContext, e: SimEvent, fresh: readonly SimEvent[]): vo
   if (!row || !defOf(ctx.content, row).ends?.['caught']) return;
   const sentence = fresh.find((x) => x.type === 'defy.punished' && x.causes.includes(e.id));
   if (sentence) endPath(ctx, row, 'caught', sentence.id, String(sentence.data['sentence']));
-  else stepBack(ctx, row, 'was caught at it, and let off', e.id);
+  else stepBack(ctx, row, ctx.content.callings.dark.letOff, e.id);
 }
 
 /** Each hour's new lines. */
@@ -74,6 +74,10 @@ export function signs(ctx: SystemContext): void {
     const seen = def.stages[row['stage'] as number]?.seen;
     const p = personOf(world, row['person'])!;
     const due = world.tick - (row['seen'] as number) >= content.callings.dark.seen * TICKS_PER_DAY;
+    // A sign seen anywhere shows only in the hours after the act that feeds it (a take, a tale).
+    const feed = def.stages[row['stage'] as number]?.feed;
+    const acting = !feed?.event || world.tick - (row['fed'] as number) < TICKS_PER_DAY / 12;
+    if (seen?.where === 'any' && !acting) continue;
     if (!seen || !due || p['status'] !== 'alive' || !showing(ctx, p, seen.where)) continue;
     const saw = seenBy(world, content, p).filter((q) => grown(world, content, q));
     if (!saw.length) continue;
@@ -138,8 +142,12 @@ export function snow(ctx: SystemContext): void {
     const per = darkActs(world, content, p.id).snow ?? 0;
     const night = tableOf(world, 'night').find((n) => n['person'] === p.id);
     if (!per || p['status'] !== 'alive' || !night || night['day'] !== today(world)) continue;
+    // Only on the road: awake, out of doors and not still at the tavern.
+    const out = !houseAt(world, p['x'] as number, p['y'] as number) && p['z'] === 0;
+    if (p['doing'] === 'sleep' || inTavern(world, p) || !out) continue;
     if (!((night['cups'] as number) > 0) || ctx.rng().int(100) >= per) continue;
-    const cause = `Found in the snow on the road from ${tavernName(world)}.`;
+    const words = defOf(content, row).ends?.['snow']?.text ?? 'was found in the snow';
+    const cause = `${words[0]!.toUpperCase()}${words.slice(1)} on the road from ${tavernName(world)}.`;
     die(ctx, p, cause, [row['line'] as number, night['line'] as number]);
     Object.assign(row, { ended: world.tick, end: 'snow' });
   }

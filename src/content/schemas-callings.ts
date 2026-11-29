@@ -114,6 +114,7 @@ export const CALLINGS_SCHEMAS = {
       rich: obj({ count: num({ min: 1 }), days: num({ min: 1 }) }),
       shamed: ref('memories'),
       snowHour: num({ min: 0, max: 23 }),
+      letOff: text,
     }),
   }),
 };

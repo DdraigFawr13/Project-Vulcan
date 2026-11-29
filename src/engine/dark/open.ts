@@ -94,7 +94,10 @@ export function openDay(ctx: SystemContext): void {
   // The nudge: whoever comes closest, the one whose passed tests weigh most (ties to the lower id).
   const best = near
     .filter((n) => !pathOf(world, n.p.id))
-    .sort((a, b) => b.m.filter((x) => x.pass).length - a.m.filter((x) => x.pass).length)[0];
+    .sort(
+      (a, b) =>
+        b.m.filter((x) => x.pass).length - a.m.filter((x) => x.pass).length || a.p.id - b.p.id,
+    )[0];
   if (!best) return;
   open(ctx, best.def, best.p, best.m, 'nudge');
   state['nudged'] = world.tick;

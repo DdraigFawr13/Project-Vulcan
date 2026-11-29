@@ -7,6 +7,7 @@
 // and the colony's standing falls for a season; a spouse, parent or child left behind keeps
 // `kinLeft` for weeks (6E).
 import { list, type EntityRow } from '../core/index.ts';
+import { grown } from '../family/index.ts';
 import { addCause } from '../colony/index.ts';
 import { addEntity, alive, kinOf } from '../entity/index.ts';
 import { itemsOf } from '../goods/index.ts';
@@ -79,7 +80,7 @@ export function leave(
     addMemory(ctx, q.id, content.defy.memories['left']!, line, p.id);
     // A spouse, parent or child left behind feels it for weeks (6E: a sorrow a drunkard opens on).
     const kin = [...gone].find((id) => kinOf(world, q, id));
-    if (kinLeft && kin) addMemory(ctx, q.id, kinLeft, line, kin);
+    if (kinLeft && kin && grown(world, content, q)) addMemory(ctx, q.id, kinLeft, line, kin);
   }
   const st = content.defy.standing;
   addCause(ctx, 'left', st, st.text.replace('{name}', p['name'] as string), [line]);

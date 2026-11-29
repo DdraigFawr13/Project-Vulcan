@@ -162,6 +162,8 @@ export interface DarkDef {
   shamed: string;
   /** The hour of a winter night a drunkard walks home from the tavern (a stage's `snow`). */
   snowHour: number;
+  /** The words when a light-fingered holder is caught and let off, a stage back. */
+  letOff: string;
 }
 
 export interface CallingsDef {

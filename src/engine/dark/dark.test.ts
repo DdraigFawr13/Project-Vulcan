@@ -20,7 +20,7 @@ import { tablesProblem } from '../entity/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { pathDay } from './climb.ts';
 import { openDay } from './open.ts';
-import { knowing } from './watch.ts';
+import { knowing, watchLines } from './watch.ts';
 
 type World = ReturnType<typeof createWorld>;
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
@@ -147,6 +147,33 @@ describe('dark paths', () => {
     const [known] = lines(w, 'dark.known');
     expect(known?.causes).toContain(sign);
     expect(known?.data['n']).toBe(need);
+  });
+
+  it('ends a light-fingered path when a take is caught and sentenced', () => {
+    const { w, ctx, b } = valley(content, false);
+    addEntity(w, 'trait', { person: b.id, trait: 'greedy' });
+    ctx.state[`unseen#${b.id}`] = 1;
+    openDay(ctx);
+    expect(path(w, b)?.['path']).toBe('light-fingered');
+    const took = ctx.emit('defy.took', {
+      ...{ actors: [b.id] },
+      data: { name: 'b', count: 1, food: 'bread', why: 'x' },
+    });
+    const caught = ctx.emit('defy.caught', {
+      ...{ causes: [took], actors: [b.id] },
+      data: { names: 'a', name: 'b', did: 'x', act: 'took' },
+    });
+    const sentence = ctx.emit('defy.punished', {
+      ...{ causes: [caught], actors: [b.id] },
+      data: { name: 'b', sentence: 'was put in the stocks', days: 'x' },
+    });
+    watchLines(
+      ctx,
+      allLines(w).filter((e) => [took, caught, sentence].includes(e.id)),
+    );
+    const [ended] = lines(w, 'dark.ended');
+    expect(ended?.causes).toContain(sentence);
+    expect(path(w, b)?.['end']).toBe('caught');
   });
 
   it('never puts a child on a path', () => {

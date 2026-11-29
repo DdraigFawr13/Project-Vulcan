@@ -124,7 +124,9 @@ function climb(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: 
   if (!m.every((x) => x.pass)) return;
   const why = list([now.feed?.word ?? '', ...m.map((x) => x.word)].filter(Boolean));
   const line = ctx.emit('dark.stage', {
-    causes: [fedLine, row['line'] as number, ...causesOf(ctx, p, m)].filter((c) => c > 0),
+    causes: [fedLine, row['line'] as number, ...(m.length ? causesOf(ctx, p, m) : [])].filter(
+      (c) => c > 0,
+    ),
     actors: [p.id],
     data: {
       ...{ name: p['name'] as string, path: def.id, sign: next.sign, why, days },
