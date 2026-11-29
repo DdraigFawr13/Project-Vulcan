@@ -21,6 +21,7 @@ import { trustBy } from '../colony/vote.ts';
 import { endPath } from './end.ts';
 import { foretold, prophetDay, prophetMoot } from './prophet.ts';
 import { schemerDay } from './schemer.ts';
+import { signs } from './watch.ts';
 import { misfortune, zealotDay, zealotMoot } from './zealot.ts';
 
 type World = ReturnType<typeof createWorld>;
@@ -123,6 +124,26 @@ describe("faith's shadow, part B", () => {
     expect(kind.none).not.toContain(kind.word);
   });
 
+  it('a prophecy may foretell what the valley saw lately; each sees its sign once', () => {
+    const { w, ctx, people, day, walk, rowOf } = valley();
+    const [p] = people as [EntityRow, ...EntityRow[]];
+    // A blight in the valley this year: a prophet with no loss behind it foretells blight.
+    const blight = ctx.emit('field.blight', { data: blightData });
+    foretold(ctx, findEvent(w.log, blight)!);
+    const row = rowOf(walk(p, 'prophet', 1, day()));
+    prophetDay(ctx);
+    expect(lines(w, 'dark.prophecy')[0]?.data['what']).toBe('blight will take the fields');
+    // Telling of the day to come: a sign a week, each grown-up seeing it once a prophecy.
+    for (let i = 0; i < 8; i++) {
+      w.tick += content.callings.dark.seen * 1440;
+      signs(ctx);
+    }
+    const saw = lines(w, 'dark.sign').map((e) => e.actors[1]);
+    expect(saw.length).toBeGreaterThan(1);
+    expect(new Set(saw).size).toBe(saw.length);
+    expect(row['stage']).toBe(1);
+  });
+
   it('the zealot blames an outsider, never a child, and the moot line names who agreed', () => {
     const { w, ctx, people, day, walk, rowOf, moot, holds } = valley();
     const [z, out, kid, b, c] = people as [EntityRow, EntityRow, EntityRow, EntityRow, EntityRow];
@@ -149,6 +170,32 @@ describe("faith's shadow, part B", () => {
     expect(
       w.entities['memory']!.some((m) => m['person'] === out.id && m['memory'] === 'shunned'),
     ).toBe(true);
+  });
+
+  it('a zealot ready to accuse with nobody to blame lets the curse talk go', () => {
+    const { w, ctx, people, day, walk, rowOf } = valley();
+    const [z] = people as [EntityRow];
+    const blight = ctx.emit('field.blight', { data: blightData });
+    misfortune(ctx, findEvent(w.log, blight)!);
+    const row = rowOf(walk(z, 'zealot', 1, day()));
+    zealotDay(ctx); // still blaming: no outsider and no cell, but not ready to accuse
+    expect(row['ended']).toBe(0);
+    row['stage'] = 2;
+    zealotDay(ctx);
+    expect(row['end']).toBe('dry');
+    expect(lines(w, 'dark.ended')[0]?.data['why']).toBe('found nobody to blame');
+  });
+
+  it('a zealot may blame one walking another strange path: the prophet', () => {
+    const { w, ctx, people, day, walk, rowOf } = valley();
+    const [z, seer] = people as [EntityRow, EntityRow];
+    w.entities['bond'] = []; // strangers to each other
+    const blight = ctx.emit('field.blight', { data: blightData });
+    misfortune(ctx, findEvent(w.log, blight)!);
+    walk(seer, 'prophet', 1, day());
+    const row = rowOf(walk(z, 'zealot', 1, day()));
+    zealotDay(ctx);
+    expect(row['about']).toBe(seer.id);
   });
 
   it('too few agree and the zealot is shamed; under Drive out the accused is cast out', () => {

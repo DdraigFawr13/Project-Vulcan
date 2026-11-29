@@ -660,12 +660,19 @@
           "id": "stones",
           "sign": "talks to the stones out at the cell, and carves",
           "bar": [
-            { "test": "trait", "any": ["solitary"], "must": true, "word": "keeps apart" },
-            { "test": "trait", "any": ["melancholic"], "must": true, "word": "gloomy" },
+            {
+              "test": "either",
+              "must": true,
+              "word": "{n}",
+              "or": [
+                { "test": "trait", "any": ["solitary"], "word": "keeps apart" },
+                { "test": "trait", "any": ["melancholic"], "word": "gloomy" }
+              ]
+            },
             { "test": "cell", "must": true, "word": "lives alone in a cell in the {n}" }
           ],
           "hold": 28,
-          "seen": { "where": "any", "text": "talking to the stones by the cell" }
+          "seen": { "where": "any", "text": "talking to the stones by the cell", "once": true }
         },
         {
           "id": "uncanny",
@@ -673,7 +680,7 @@
           "bar": [{ "test": "cell", "word": "still out in the {n}" }],
           "hold": 56,
           "acts": { "uncanny": 84 },
-          "seen": { "where": "any", "text": "telling a visitor things nobody had told them" }
+          "seen": { "where": "any", "text": "telling a visitor things nobody had told them", "once": true }
         },
         {
           "id": "oracle",
@@ -681,7 +688,7 @@
           "bar": [{ "test": "lines", "event": "dark.uncanny", "actor": 1, "from": 3, "word": "right {n} times" }],
           "byname": "the Wise",
           "acts": { "uncanny": 56 },
-          "seen": { "where": "any", "text": "with folk come to ask what is hidden" }
+          "seen": { "where": "any", "text": "with folk come to ask what is hidden", "once": true }
         }
       ],
       "best": 0,
@@ -710,7 +717,7 @@
             { "test": "misery", "from": 14, "word": "low in spirits {n} days" }
           ],
           "hold": 28,
-          "seen": { "where": "any", "text": "speaking of visions to anyone who would stop" }
+          "seen": { "where": "any", "text": "speaking of visions to anyone who would stop", "once": true }
         },
         {
           "id": "prophesies",
@@ -718,7 +725,7 @@
           "bar": [],
           "hold": 28,
           "acts": { "prophesy": true },
-          "seen": { "where": "any", "text": "telling of the day to come" }
+          "seen": { "where": "any", "text": "telling of the day to come", "once": true }
         },
         {
           "id": "cult",
@@ -729,7 +736,7 @@
           ],
           "acts": { "prophesy": true, "cult": true },
           "byname": "the Seer",
-          "seen": { "where": "any", "text": "leading the rite at the standing stone" }
+          "seen": { "where": "any", "text": "leading the rite at the standing stone", "once": true }
         }
       ],
       "best": 0,
@@ -751,12 +758,27 @@
           "id": "mutters",
           "sign": "mutters that the misfortune was no accident",
           "bar": [
-            { "test": "role", "id": "faithful", "must": true, "word": "faithful" },
-            { "test": "magic", "id": "wary", "must": true, "word": "of a people wary of magic" },
+            {
+              "test": "either",
+              "must": true,
+              "word": "{n}",
+              "or": [
+                { "test": "role", "id": "faithful", "word": "faithful" },
+                { "test": "trait", "any": ["devout"], "word": "devout" }
+              ]
+            },
+            {
+              "test": "either",
+              "word": "{n}",
+              "or": [
+                { "test": "magic", "id": "wary", "word": "of a people wary of magic" },
+                { "test": "magic", "id": "licensed", "word": "of a people who license magic" }
+              ]
+            },
             { "test": "misfortune", "from": 84, "must": true, "word": "after {n}" }
           ],
           "hold": 7,
-          "seen": { "where": "any", "text": "muttering about curses" }
+          "seen": { "where": "any", "text": "muttering about curses", "once": true }
         },
         {
           "id": "blames",
@@ -764,19 +786,19 @@
           "bar": [],
           "hold": 14,
           "acts": { "blame": true },
-          "seen": { "where": "any", "text": "naming a witch to anyone who would listen" }
+          "seen": { "where": "any", "text": "naming a witch to anyone who would listen", "once": true }
         },
         {
           "id": "accuses",
           "sign": "means to accuse them at the moot",
           "bar": [],
           "acts": { "blame": true, "accuse": true },
-          "seen": { "where": "any", "text": "gathering voices against a witch" }
+          "seen": { "where": "any", "text": "gathering voices against a witch", "once": true }
         }
       ],
       "best": 0,
       "push": {},
-      "turns": [{ "test": "befriended", "word": "talked round by {about}, the peacemaker" }],
+      "turns": [{ "test": "befriended", "word": "talked round by {about}, the peacemaker", "odds": 10 }],
       "ends": {
         "dry": { "text": "has let the curse talk go" },
         "victim": { "text": "has no witch left to hunt" },
@@ -867,6 +889,7 @@
       "traits": ["solitary", "melancholic"],
       "misery": 28,
       "losses": ["lost-spouse", "lost-child", "lost-parent", "kin-left"],
+      "wounds": ["lost-sibling", "lost-friend", "kin-exiled", "kin-executed", "found-out", "shamed", "rejected"],
       "past": 8,
       "trees": 4,
       "near": 3,
@@ -878,11 +901,14 @@
     },
     "prophecy": {
       "days": 84,
+      "recall": 336,
       "kinds": [
         { "id": "death", "word": "one of us will be in the ground", "none": "nobody went into the ground", "events": ["health.died"], "memories": ["lost-spouse", "lost-child", "lost-parent", "lost-sibling", "lost-friend", "kin-killed"] },
         { "id": "blight", "word": "blight will take the fields", "none": "no blight took the fields", "events": ["field.blight"], "memories": ["went-hungry"] },
         { "id": "wolves", "word": "wolves will come down on the valley", "none": "no wolves came down on the valley", "events": ["wild.attacked", "flock.taken"], "memories": ["lost-to-wolves"] },
-        { "id": "fever", "word": "a fever will pass from house to house", "none": "no fever passed from house to house", "events": ["health.spread"] }
+        { "id": "fever", "word": "a fever will pass from house to house", "none": "no fever passed from house to house", "events": ["health.spread"] },
+        { "id": "flock", "word": "the young of the flock will die", "none": "no young of the flock died", "events": ["flock.youngDied", "flock.starved"] },
+        { "id": "bees", "word": "the bees will die in their skeps", "none": "no bees died in their skeps", "events": ["bees.lost"] }
       ],
       "tales": ["prophet-seen", "foretold"],
       "rite": 7,
@@ -899,6 +925,7 @@
       { "event": "bees.lost", "word": "the bees lost" }
     ],
     "accuse": { "share": 50, "watch": 336, "shunned": "shunned", "act": "witchcraft", "roles": ["outsider"],
+      "nobody": "found nobody to blame",
       "outcomes": {
         "shun": "{name} is to be shunned",
         "watch": "{name} is to be watched",

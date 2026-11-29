@@ -1,16 +1,18 @@
 // The zealot who hunts witches (6E Slice 4 part B, V-262 q4 to q6, q8 A): a holder whose stage
 // acts `blame` names someone for the valley's latest strange misfortune (callings.json
 // `dark.misfortune`, tallied as lines come in): the nearest to it of the grown-ups who are
-// outsiders (`accuse.roles`) or live apart in a cell, never kin or a friend (`dark.blamed`, a tale).
+// outsiders (`accuse.roles`), live apart in a cell or walk another strange path (V-264), never
+// kin or a friend (`dark.blamed`, a tale).
 // A stage that acts `accuse` speaks it at the next moot: those there who hold the tale, or are
 // the zealot's friends, agree; the accused's kin and friends never do. With `accuse.share` per
 // cent agreeing, the Strange ways law decides: Welcome shuns them, Watch watches them and a
 // second accusation within `watch` days casts them out, Drive out casts them out at once. Too
-// few, and the zealot is shamed for life. A child is never blamed.
+// few, and the zealot is shamed for life. A child is never blamed. Ready to accuse with nobody
+// marked to blame, the path ends `dry` (`accuse.nobody`).
 import { list, TICKS_PER_DAY, type EntityRow, type SimEvent } from '../core/index.ts';
 import { cameTo, talkersOf } from '../colony/index.ts';
 import { castOut } from '../defy/index.ts';
-import { alive, cellOf, darkActs, far, kinOf, personOf, tableOf } from '../entity/index.ts';
+import { alive, cellOf, darkActs, far, kinOf, pathOf, personOf, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { settingOf } from '../law/index.ts';
 import { findEvent } from '../log/index.ts';
@@ -22,6 +24,7 @@ import { openPaths, secretOf } from './tables.ts';
 import { STRANGE_WAYS } from './ways.ts';
 
 const blameKey = (row: EntityRow) => `blame#${row.id}`;
+const ZEALOT = 'zealot';
 
 /** A new line that is a strange misfortune: the valley's latest, its tick and its kind. */
 export function misfortune(ctx: SystemContext, e: SimEvent): void {
@@ -35,11 +38,14 @@ export function misfortune(ctx: SystemContext, e: SimEvent): void {
   Object.assign(state, { misfortune: e.id, 'misfortune@': e.tick, 'misfortune#': k });
 }
 
-/** Whether `q` is the kind the zealot marks: an outsider, or one living apart in a cell. */
+/** Whether `q` is the kind the zealot marks: an outsider, one living apart in a cell, or one
+ * walking another strange path (callings.json `dark.strange`: the strange one, the prophet). */
 function marked(ctx: SystemContext, q: EntityRow): boolean {
-  const roles = ctx.content.callings.dark.accuse.roles;
+  const { roles } = ctx.content.callings.dark.accuse;
+  const path = pathOf(ctx.world, q.id)?.['path'] as string | undefined;
   return (
     !!cellOf(ctx.world, q.id) ||
+    (!!path && path !== ZEALOT && ctx.content.callings.dark.strange.includes(path)) ||
     rolesOf(ctx.world, q.id).some((r) => roles.includes(r['role'] as string))
   );
 }
@@ -77,8 +83,13 @@ function blame(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
 export function zealotDay(ctx: SystemContext): void {
   const { world, content } = ctx;
   for (const row of openPaths(world)) {
-    if (row['about'] || !darkActs(world, content, row['person'] as number).blame) continue;
-    blame(ctx, row, personOf(world, row['person'])!);
+    const acts = darkActs(world, content, row['person'] as number);
+    if (row['about'] || !acts.blame) continue;
+    const p = personOf(world, row['person'])!;
+    blame(ctx, row, p);
+    // Ready to accuse with nobody to put it on: the curse talk dies away.
+    if (!row['about'] && acts.accuse && !markOf(ctx, p))
+      endPath(ctx, row, 'dry', row['line'] as number, ctx.content.callings.dark.accuse.nobody);
   }
 }
 

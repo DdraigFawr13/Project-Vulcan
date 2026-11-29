@@ -1,6 +1,7 @@
 // A dark path's days (6E Slice 1, V-250 q2, V-253): daily at callings.json `hour`, each path
 // walked is looked at. A holder dead or gone ends it (no line: their going is one). A turning
-// point met with something new since the stage began steps them back one stage, or ends it. With
+// point met with something new since the stage began steps them back one stage, or ends it
+// (with `odds`, only that many times in 100 a day). With
 // no feed in `dark.starve` days they step back on their own; past the first stage, the path ends
 // (`dry`). After `hold` days on a stage, fed since it began, and passing the next stage's bar,
 // they go down a stage: the line names the feed and the days. A stash past `dark.rich.count`
@@ -43,7 +44,7 @@ function turned(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p:
       m.cite > 0
         ? m.cite > (row['line'] as number)
         : daysSince(ctx, row['since'] as number) >= hold;
-    if (!m.pass || !fresh) continue;
+    if (!m.pass || !fresh || (t.odds !== undefined && ctx.rng().int(100) >= t.odds)) continue;
     if (t.byname)
       nameThem(
         ctx,

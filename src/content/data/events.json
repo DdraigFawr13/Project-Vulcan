@@ -551,7 +551,7 @@
 {"id":"dark.joined","importance":2,"template":"{name} has joined {sect}, {prophet}'s followers."},
 {"id":"dark.rite","importance":2,"template":"{sect} meet {when} at their stone past the town, {n} of them, with {name} leading."},
 {"id":"dark.scattered","importance":3,"template":"{sect} is no more: {n} go back to the faith they held."},
-{"id":"dark.blamed","importance":2,"template":"{zealot} says {name} brought {what} on the valley.{secret}"},
+{"id":"dark.blamed","importance":2,"template":"{zealot} says {name} is to blame for {what}.{secret}"},
 {"id":"dark.accused","importance":3,"template":"At the moot {zealot} accuses {name} of witchcraft over {what}. {n} of {of} agree ({agreed}): {then}.","stop":"quarrel","notable":{}},
 {"id":"dark.gift","importance":2,"template":"{name} gives {to} a gift, for nothing, it seems.{secret}"}
 ]

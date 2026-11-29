@@ -115,8 +115,9 @@ export interface DarkActs {
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
- * steps them back one stage, or `end`s the path with `end`. */
-export type DarkTurn = CallingTest & { end?: string; byname?: string };
+ * steps them back one stage, or `end`s the path with `end`; with `odds`, only that many times in
+ * 100 a day (the `paths` stream). */
+export type DarkTurn = CallingTest & { end?: string; byname?: string; odds?: number };
 
 /** One of a dark path's endings: its words, and a memory the holder keeps. */
 export interface DarkEnd {
@@ -166,7 +167,8 @@ export interface CallingStage {
   feed?: { memory?: string; event?: string; actor?: number; word: string; lack?: string };
   acts?: DarkActs;
   /** Dark paths: where the sign may be seen (`tavern`, `home` or anywhere) and how others tell it. */
-  seen?: { where: 'tavern' | 'home' | 'any'; text: string };
+  /** `once`: each grown-up sees it at most once a round (the stage, or a prophet's prophecy). */
+  seen?: { where: 'tavern' | 'home' | 'any'; text: string; once?: boolean };
   /** Dark paths: a memory (about them) a friend gets on reaching the stage, which may open the
    * path for the friend (the light-fingered teaching one). */
   teach?: string;
@@ -253,6 +255,8 @@ export interface DarkDef {
     traits: readonly string[];
     misery: number;
     losses: readonly string[];
+    /** Fresh memories about anyone that drive one apart too (a friend lost, shame, a refusal). */
+    wounds: readonly string[];
     past: number;
     trees: number;
     near: number;
@@ -266,9 +270,11 @@ export interface DarkDef {
   };
   /** 6E Slice 4 part B: the prophet's prophecy kinds (`memories` the ones each grows from), its
    * day `days` on; the tales whose holders may follow; a rite every `rite` days; `folk` the cult's
-   * name when its faith has no schism name left ("{name}'s folk"). */
+   * name when its faith has no schism name left ("{name}'s folk"); `recall` days back, a kind whose
+   * lines the valley saw may be foretold again. */
   prophecy: {
     days: number;
+    recall: number;
     kinds: readonly {
       id: string;
       word: string;
@@ -294,6 +300,8 @@ export interface DarkDef {
     shunned: string;
     act: string;
     roles: readonly string[];
+    /** A zealot ready to accuse with nobody to blame: the path's dry reason. */
+    nobody: string;
     outcomes: Record<'shun' | 'watch' | 'drive' | 'again' | 'none', string>;
   };
   /** The memory a schemer's gift leaves, about them. */
