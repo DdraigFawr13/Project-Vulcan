@@ -41,6 +41,7 @@ export const STREAMS = [
   'discover',
   'asks',
   'contest',
+  'paths',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 

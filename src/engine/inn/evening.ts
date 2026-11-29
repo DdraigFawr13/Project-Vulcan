@@ -9,7 +9,7 @@
 import { clockAt, today, type EntityRow, type WorldState } from '../core/index.ts';
 import { spotOf, traitsOf, walkTo } from '../band/index.ts';
 import { roomAt, tavernHouse, rectOf, furnitureOf } from '../build/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, darkActs } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { isDark } from '../lamp/index.ts';
 import { hoursOf, isWinter } from '../law/index.ts';
@@ -33,7 +33,9 @@ export function chooseEvenings(ctx: SystemContext): void {
     const row = nightOf(world, p.id);
     if (row?.['day'] === day || hour < hoursOf(world, content, p.id).workTo) continue;
     const odds = traitsOf(ctx.world, p).reduce((n, t) => n + (ev.traits[t] ?? 0), ev.go);
-    const go = p.id === keeper || ctx.rng().int(100) < odds ? 1 : 0;
+    // A drunkard (6E, engine entity `dark.ts`) goes every evening.
+    const always = p.id === keeper || !!darkActs(world, content, p.id).go;
+    const go = always || ctx.rng().int(100) < odds ? 1 : 0;
     const fresh = { day, go, came: 0, going: 0, cups: 0, leave: 0, brawled: 0, hung: 0 };
     if (row) Object.assign(row, fresh);
     else addEntity(world, 'night', { person: p.id, ...fresh, line: 0 });
@@ -116,11 +118,12 @@ export function atTheInn(ctx: SystemContext, p: EntityRow, evening: boolean): bo
   return setOff(ctx, p, row);
 }
 
-/** The most cups `p` drinks tonight: more for someone in a low mood. */
+/** The most cups `p` drinks tonight: more for someone in a low mood, and a drunkard's more. */
 function most(ctx: SystemContext, p: EntityRow): number {
   const ev = ctx.content.tavern.evening;
   const mood = (moodOf(ctx.world, p.id)?.['value'] as number | undefined) ?? ev.low;
-  return mood < ev.low ? ev.lowCups : ev.cups;
+  const more = darkActs(ctx.world, ctx.content, p.id).cups ?? 0;
+  return (mood < ev.low ? ev.lowCups : ev.cups) + more;
 }
 
 /** Those inside the tavern now, by id. */

@@ -5,7 +5,8 @@
 // hung over: the `hungOver.memory`, and until `hungOver.until` o'clock a minute in `idle` lost at
 // work (people mind.ts asks `hungOver`).
 import { clockAt, TICKS_PER_DAY, today, type EntityRow } from '../core/index.ts';
-import { far } from '../entity/index.ts';
+import { darkActs, far } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
 import { wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -23,11 +24,13 @@ export function brawls(ctx: SystemContext, drank: readonly EntityRow[]): void {
   const b = content.tavern.brawl;
   for (const p of drank) {
     const row = nightOf(world, p.id)!;
-    if ((row['cups'] as number) < 2 || row['brawled'] || !hot(ctx, p)) continue;
+    // A drunkard who fights in drink (6E) throws the dice whatever their temper, at their odds.
+    const spoiling = darkActs(world, content, p.id).brawl ?? 0;
+    if ((row['cups'] as number) < 2 || row['brawled'] || (!hot(ctx, p) && !spoiling)) continue;
     row['brawled'] = 1;
-    if (ctx.rng().int(100) >= b.chance) continue;
+    if (ctx.rng().int(100) >= Math.max(b.chance, spoiling)) continue;
     const other = drinkersIn(ctx)
-      .filter((q) => q.id !== p.id)
+      .filter((q) => q.id !== p.id && grown(world, content, q))
       .sort((x, y) => far(p, x) - far(p, y) || x.id - y.id)[0];
     if (!other) continue;
     const tavern = tavernName(world);

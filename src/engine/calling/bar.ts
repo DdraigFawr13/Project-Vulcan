@@ -4,9 +4,9 @@
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { lower } from '../core/index.ts';
 import { talkersOf, trustOf } from '../colony/index.ts';
-import { alive, tableOf as rows } from '../entity/index.ts';
+import { alive, kinOf, personName, pushers, tableOf as rows } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { heldMemoriesOf } from '../needs/index.ts';
+import { heldMemoriesOf, memoriesOf } from '../needs/index.ts';
 import { ambitionOf, rolesOf } from '../self/index.ts';
 import { countOf } from './tally.ts';
 
@@ -83,13 +83,46 @@ function ambitionTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   return { pass: ok, score, word, skill, cite: ok ? (a['line'] as number) : 0 };
 }
 
+/** The memory a `memory` test reads: held (or only `fresh`), about close kin with `kin`, newest. */
+function memoryFor(s: Seen, p: EntityRow, t: CallingTest): EntityRow | undefined {
+  const held = t.fresh ? memoriesOf(s.world, p.id) : heldMemoriesOf(s.world, p.id);
+  return held
+    .filter((m) => m['memory'] === t.id && (!t.kin || kinOf(s.world, p, m['about'] as number)))
+    .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
+}
 function heldTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const row =
     t.test === 'memory'
-      ? heldMemoriesOf(s.world, p.id).find((m) => m['memory'] === t.id)
+      ? memoryFor(s, p, t)
       : rolesOf(s.world, p.id).find((r) => r['role'] === t.id);
   const cite = (row?.['line'] as number) ?? 0;
-  return { pass: !!row, score: row ? 1 : 0, word: t.word, skill: '', cite };
+  const word = t.word.replace('{about}', personName(s.world, row?.['about'], 'someone'));
+  return { pass: !!row, score: row ? 1 : 0, word, skill: '', cite };
+}
+/** 6E: a tavern pouring ale (a ready cask), its name the measure's word. */
+function tavernTest(s: Seen, t: CallingTest): Measure {
+  const tavern = rows(s.world, 'tavern').find((r) => r['name']);
+  const pours = rows(s.world, 'keg').some(
+    (k) => (k['cups'] as number) > 0 && (k['ready'] as number) <= s.world.tick,
+  );
+  const name = (tavern?.['name'] as string) ?? 'the tavern';
+  return { pass: !!tavern && pours, score: 1, word: fill(t.word, name), skill: '', cite: 0 };
+}
+/** 6E: a friend (colony `talkersOf`) holds a calling that cools grievances (the peacemaker). */
+function befriendedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  const friends = new Set(talkersOf(s.world, s.content, p));
+  const by = pushers(s.world, s.content).find((h) => h.push.cool && friends.has(h.person.id));
+  const word = t.word.replace('{about}', (by?.person['name'] as string) ?? '');
+  return { pass: !!by, score: by ? 1 : 0, word, skill: '', cite: 0 };
+}
+/** 6E: days in low spirits (defy `misery`) or takes nobody caught (the dark system's tally). */
+function darkCount(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  const n =
+    t.test === 'misery'
+      ? ((rows(s.world, 'defy').find((r) => r['person'] === p.id)?.['misery'] as number) ?? 0)
+      : (s.state[`unseen#${p.id}`] ?? 0);
+  const cite = t.test === 'unseen' ? (s.state[`unseen#${p.id}!`] ?? 0) : 0;
+  return { pass: n >= (t.from ?? 0), score: n, word: fill(t.word, n), skill: '', cite };
 }
 
 function countTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
@@ -108,8 +141,21 @@ function trustedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   return { pass, score: s.trust[rank]?.trust ?? 0, word: t.word, skill: '', cite: 0 };
 }
 
-/** One test of `p`. */
+/** 6E's tests (dark paths). */
+const darkTest = (s: Seen, p: EntityRow, t: CallingTest): Measure =>
+  t.test === 'tavern'
+    ? tavernTest(s, t)
+    : t.test === 'befriended'
+      ? befriendedTest(s, p, t)
+      : darkCount(s, p, t);
+/** One test of `p`; a `not` test passes when the test fails. */
 export function measure(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  const m = measureOne(s, p, t);
+  return t.not ? { ...m, pass: !m.pass, cite: 0 } : m;
+}
+const DARK = new Set(['tavern', 'befriended', 'misery', 'unseen']);
+function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (DARK.has(t.test)) return darkTest(s, p, t);
   switch (t.test) {
     case 'trait':
       return traitTest(s, p, t);

@@ -50,7 +50,8 @@
     "sawBrawl": "saw-brawl",
     "brawled": "brawled",
     "unfair": "saw-unfair-punishment",
-    "left": "saw-leave"
+    "left": "saw-leave",
+    "kinLeft": "kin-left"
   },
   "punish": {
     "work": { "text": "will work on to bedtime tomorrow", "day": "work" },

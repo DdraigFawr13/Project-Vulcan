@@ -13,7 +13,14 @@ export type CallingTestKind =
   | 'skill'
   | 'memory'
   | 'role'
-  | 'either';
+  | 'either'
+  // 6E (dark paths): a tavern pouring ale; days in low spirits (defy `misery`); takes from the
+  // store nobody caught (the dark system's tally); a friend holds a calling that cools (the
+  // peacemaker).
+  | 'tavern'
+  | 'misery'
+  | 'unseen'
+  | 'befriended';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -35,6 +42,40 @@ export interface CallingTest {
   id?: string;
   skills?: readonly string[];
   or?: readonly CallingTest[];
+  /** 6E: a `memory` test passes only for one about a spouse, parent or child. */
+  kin?: boolean;
+  /** 6E: a `memory` test passes only while the memory is fresh (it still moves mood). */
+  fresh?: boolean;
+  /** 6E: passes when the test fails (a memory not held). */
+  not?: boolean;
+  /** 6E: the history or the means of a dark path's opening: luck and the nudge never waive it. */
+  must?: boolean;
+}
+
+/** What a dark path's stage changes in what its holder does, read where it bites (engine
+ * entity `dark.ts`): the tavern's evening, cups and brawls, and defy's taking. Later stages
+ * hold the earlier ones' acts unless they set their own. */
+export interface DarkActs {
+  /** Goes to the tavern every evening (engine inn). */
+  go?: boolean;
+  /** Cups more than tavern.json `evening.cups` tonight. */
+  cups?: number;
+  /** Per cent an evening they start a fight after a second cup, whatever their temper. */
+  brawl?: number;
+  /** Per cent each winter night they drank that they are found in the snow. */
+  snow?: number;
+  /** Takes from the store after eating, fed or not, once in `every` days, `count` at a time. */
+  take?: { every: number; count: number };
+}
+
+/** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
+ * steps them back one stage, or `end`s the path with `end`. */
+export type DarkTurn = CallingTest & { end?: string };
+
+/** One of a dark path's endings: its words, and a memory the holder keeps. */
+export interface DarkEnd {
+  text: string;
+  memory?: string;
 }
 
 /** What holding a calling does, read by the systems it pushes (engine entity `callings.ts`). */
@@ -68,10 +109,23 @@ export interface CallingStage {
   id: string;
   bar: readonly CallingTest[];
   sign: string;
+  /** Dark paths: days on the stage before (else callings.json `dark.hold`). */
+  hold?: number;
+  /** Dark paths: what keeps them climbing, a fresh `memory` or an `event` line naming them at
+   * `actor`, its words, and `lack`, the words for going without it `{n}` days. */
+  feed?: { memory?: string; event?: string; actor?: number; word: string; lack?: string };
+  acts?: DarkActs;
+  /** Dark paths: where the sign may be seen (`tavern`, `home` or anywhere) and how others tell it. */
+  seen?: { where: 'tavern' | 'home' | 'any'; text: string };
+  /** Dark paths: a memory (about them) a friend gets on reaching the stage, which may open the
+   * path for the friend (the light-fingered teaching one). */
+  teach?: string;
 }
 
 export interface CallingDef {
   id: string;
+  /** `dark` for a dark path (6E, V-250); bright callings leave it out. */
+  kind?: 'bright' | 'dark';
   /** "the peacemaker"; `titles` by trade skill for one held in a trade ("the master mason"). */
   name: string;
   titles?: Readonly<Record<string, string>>;
@@ -79,6 +133,37 @@ export interface CallingDef {
   /** The index in the first stage's bar whose measure picks the best of those who pass. */
   best: number;
   push: CallingPush;
+  /** Dark paths: what steps them back or ends it, and the endings by id. Endings the engine
+   * gives: `dry` (stepped back past the first stage), `caught`, `snow`, `rich`. */
+  turns?: readonly DarkTurn[];
+  ends?: Readonly<Record<string, DarkEnd>>;
+  /** Dark paths: what the valley says once it knows ("a drunkard"). */
+  known?: string;
+}
+
+/** The dark paths' frame (6E, V-250 to V-253). */
+export interface DarkDef {
+  /** Per cent each look that someone missing one test that is not `must` starts anyway. */
+  luck: number;
+  /** Days with no dark line before the storyteller's nudge, at most once in `season` days. */
+  quiet: number;
+  season: number;
+  /** Days on a stage before the next (a stage's `hold` overrides). */
+  hold: number;
+  /** Days with no feed before they step back a stage. */
+  starve: number;
+  /** Per cent of the other grown-ups holding a tale of a sign before the valley knows. */
+  known: number;
+  /** Days between signs seen of one path. */
+  seen: number;
+  /** A light-fingered stash this big at the last stage, `days` held, is quietly rich. */
+  rich: { count: number; days: number };
+  /** The memory a holder keeps once the valley knows. */
+  shamed: string;
+  /** The hour of a winter night a drunkard walks home from the tavern (a stage's `snow`). */
+  snowHour: number;
+  /** The words when a light-fingered holder is caught and let off, a stage back. */
+  letOff: string;
 }
 
 export interface CallingsDef {
@@ -86,6 +171,7 @@ export interface CallingsDef {
   every: number;
   hour: number;
   callings: readonly CallingDef[];
+  dark: DarkDef;
 }
 
 export interface CallingsDefs {
