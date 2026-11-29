@@ -158,6 +158,39 @@
       { "id": "pound", "done": "a stray can be shut in it till dawn" }
     ]
   },
+  "market": {
+    "pedlar": {
+      "come": [
+        { "month": "Bloommonth", "day": 1, "after": "the sowing" },
+        { "month": "Mistmonth", "day": 1, "after": "the harvest home" }
+      ],
+      "hour": 10,
+      "waits": 12,
+      "reach": 4,
+      "year": 336,
+      "bring": 6,
+      "load": 60,
+      "tool": { "item": "iron-ingot", "count": 2 },
+      "road": "from down the road",
+      "from": "from {place}, {what} {days} days {dir},",
+      "short": "the valley is short of nothing it carries",
+      "none": "nothing in the store lies above its stock level",
+      "little": "too little lies above the stock levels for anything it carries"
+    },
+    "values": {
+      "logs": 1, "stone": 1, "firewood": 1, "seed": 1, "flour": 2, "food": 1, "candles": 2,
+      "clothes": 12, "herbs": 1, "iron-ingot": 8, "copper-ingot": 5, "tin-ingot": 5,
+      "bronze-ingot": 8, "salt": 3, "linen": 6, "wool": 6, "pot": 3, "candle": 2, "fish": 1
+    },
+    "wares": [
+      { "kinds": ["hold", "mine", "fortress"], "words": "a hold", "items": ["iron-ingot", "salt"] },
+      { "kinds": ["town", "city"], "words": "a town", "items": ["linen", "pot", "salt"] },
+      { "kinds": ["village", "hamlet"], "words": "a village", "items": ["seed", "wool", "salt"] },
+      { "kinds": ["temple"], "words": "a temple", "items": ["candle", "herbs"] },
+      { "kinds": ["port"], "words": "a port", "items": ["salt", "fish"] },
+      { "kinds": [], "words": "a pedlar", "items": ["salt", "linen", "seed", "iron-ingot"] }
+    ]
+  },
   "yard": {
     "walk": 40,
     "loads": 3,

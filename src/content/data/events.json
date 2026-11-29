@@ -492,6 +492,8 @@
 {"id":"discover.learned","importance":3,"template":"{name} learned {method} from {teacher}, {how}."},
 {"id":"discover.lost","importance":3,"template":"The way of {method} was lost with {name}: nobody else living knew it.","stop":"ways","notable":{}},
 {"id":"discover.beaten","importance":1,"template":"{name} gave up puzzling over {method}: {finder} found it first."},
+{"id":"market.cart","importance":2,"template":"A cart {from} stopped on the green. It took {took} and left {left}: the store held {held}."},
+{"id":"market.cartWent","importance":1,"template":"A cart {from} stopped on the green and went on with its {wares}: {why}."},
 {"id":"town.stage","importance":3,"template":"{met}: the {old} at {valley} is a {stage} now.{feast}","stop":"world","notable":{}},
 {"id":"town.feast","importance":3,"template":"A feast for the new {stage}: {count} ate {meal} together {where}. Everyone will remember the feast.","stop":"world","notable":{}},
 {"id":"town.lanePlanned","importance":2,"template":"No plot by a road is left inside the town: the colony plans a lane of {tiles} tiles from {from} toward {to}."},

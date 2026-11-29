@@ -91,6 +91,7 @@ export {
   stillWanted,
   takenAsks,
 } from './asks.ts';
+export { fromStore, storeCounts } from './stored.ts';
 export { daysToHarvest, eatFrom, foodDays, foodGoneLine, storeLasts } from './food.ts';
 export { isTree, markedTree, marksOf, unmark } from './marks.ts';
 export {
