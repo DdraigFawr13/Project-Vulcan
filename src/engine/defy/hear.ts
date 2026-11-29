@@ -62,10 +62,11 @@ function answersAt(ctx: SystemContext, law: string, came: readonly number[], p: 
   for (const id of came) {
     const q = personOf(world, id);
     if (!q || q.id === p.id || q['status'] !== 'alive' || !grown(world, content, q)) continue;
+    if (leavingOf(world, id)) continue;
     const a = tableOf(world, 'answer').find((r) => r['person'] === id && r['law'] === law);
     (a?.['answer'] === 'refuses' ? refuse : keep).push(q);
   }
-  return { keep: keep.sort((a, b) => a.id - b.id), refuse };
+  return { keep: keep.sort((a, b) => a.id - b.id), refuse: refuse.sort((a, b) => a.id - b.id) };
 }
 
 /** What the crimes were, in words: "taking from the store and brawling". */
@@ -184,7 +185,10 @@ export function hearCrimes(ctx: SystemContext): void {
   state['heard'] = m['at'] as number;
   // Nobody came: the charges wait for a moot with people at it.
   if (!cameTo(m).length) return;
-  const crimes = tableOf(world, 'crime');
+  // Only charges older than the moot's own line: one caught as it sat waits for the next.
+  const crimes = tableOf(world, 'crime').filter(
+    (r) => (r['line'] as number) < (m['line'] as number),
+  );
   const people = [...new Set(crimes.map((r) => r['person'] as number))].sort((a, b) => a - b);
   for (const id of people) {
     const rows = crimes.filter((r) => r['person'] === id).sort((a, b) => a.id - b.id);
