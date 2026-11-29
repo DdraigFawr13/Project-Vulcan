@@ -13,7 +13,7 @@ import {
   stashOf,
   takesWith,
 } from '../defy/index.ts';
-import { barnSpot, bedOwnedBy, greenOf } from '../build/index.ts';
+import { barnSpot, bedOwnedBy, crossOf, greenOf } from '../build/index.ts';
 import { dropTithe, itemsOf } from '../goods/index.ts';
 import { stopFor } from '../health/index.ts';
 import { removeEntity } from '../entity/index.ts';
@@ -42,9 +42,14 @@ export function inStocks(ctx: SystemContext, p: EntityRow, hours: boolean): bool
   if (!hours || !sentenceOf(ctx.world, ctx.content, p.id, 'green')) return false;
   if (p['doing'] !== 'stocks') stopFor(ctx, p, false);
   p['doing'] = 'stocks';
-  const g = greenOf(ctx.world);
+  // By the market cross once one stands (6D Slice 6), where a sentence is seen at market.
+  const cross = crossOf(ctx.world);
+  const g = cross
+    ? { x: cross['x'] as number, y: (cross['y'] as number) + 1, z: 0 }
+    : greenOf(ctx.world);
   const near = Math.max(Math.abs((p['x'] as number) - g.x), Math.abs((p['y'] as number) - g.y));
-  if ((p['path'] as number[]).length === 0 && (near > 1 || p['z'] !== 0)) toGreen(ctx, p);
+  if ((p['path'] as number[]).length === 0 && (near > 1 || p['z'] !== 0))
+    if (!cross || !walkTo(ctx, p, g)) toGreen(ctx, p);
   return true;
 }
 

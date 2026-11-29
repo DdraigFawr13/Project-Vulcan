@@ -5,10 +5,20 @@ import { content as game } from '../../content/index.ts';
 import { allLines, createSim, createWorld, step } from '../index.ts';
 import { contextFor } from '../sim/system.ts';
 import { haveOf, itemsAt, layItem, stockOf, storeOf, wantOf } from '../goods/index.ts';
-import { cartComes } from './cart.ts';
+import { cartComes, nearOf, nextSource } from './cart.ts';
+import { holdMarketDay } from './days.ts';
+import { addEntity } from '../entity/index.ts';
+import { strangersSystem } from '../band/index.ts';
 import { marketSystem } from './system.ts';
 
 type World = ReturnType<typeof createWorld>;
+type Sim = ReturnType<typeof createSim>;
+
+/** A pedlar's cart comes now. */
+function cart(w: World, sim: Sim): void {
+  const ctx = contextFor(w, sim, marketSystem);
+  cartComes(ctx, nextSource(ctx, game.town.market.pedlar.reach));
+}
 
 /** A free store tile, with `n` stone laid on it. */
 function layStone(w: World, n: number): void {
@@ -34,7 +44,7 @@ describe('the pedlar', () => {
     layStone(w, 80);
     const goods = game.work.stock.map((s) => s.good);
     const before = new Map(goods.map((g) => [g, haveOf(w, game, g)]));
-    cartComes(contextFor(w, sim, marketSystem));
+    cart(w, sim);
     const line = allLines(w).find((e) => e.type === 'market.cart')!;
     expect(line.data['from']).toBe(game.town.market.pedlar.road);
     expect(line.data['took']).toMatch(/stone/);
@@ -52,9 +62,35 @@ describe('the pedlar', () => {
     const w = createWorld(sim, 'smoke');
     step(w, sim, 60);
     for (const s of w.entities['stock'] ?? []) s['level'] = 'plenty';
-    cartComes(contextFor(w, sim, marketSystem));
+    cart(w, sim);
     const went = allLines(w).find((e) => e.type === 'market.cartWent')!;
     expect(went.data['why']).toBe(game.town.market.pedlar.none);
     expect(allLines(w).some((e) => e.type === 'market.cart')).toBe(false);
+  });
+});
+
+describe('market days', () => {
+  it('brings the carts with the right, and now and then a traveller who asks to stay', () => {
+    const m = game.town.market;
+    const always = {
+      ...game,
+      town: { ...game.town, market: { ...m, day: { ...m.day, stay: 100 } } },
+    };
+    const sim = createSim(always);
+    const w = createWorld(sim, 'smoke/2');
+    step(w, sim, 60);
+    const ctx = contextFor(w, sim, marketSystem);
+    addEntity(w, 'lord', { name: 'Gunnil', title: 'Jarl', sex: 'm', reeve: 'Ulf', steps: [] });
+    w.entities['lord']![0]!['market'] = w.begunEvent;
+    holdMarketDay(ctx);
+    const day = allLines(w).find((e) => e.type === 'market.day')!;
+    expect(day.causes).toEqual([w.begunEvent]);
+    const carts = allLines(w).filter((e) => /^market\.cart/.test(e.type));
+    expect(carts.length).toBe(Math.min(m.day.carts, nearOf(ctx, m.day.reach).length));
+    for (const c of carts) expect(c.causes).toContain(day.id);
+    strangersSystem.run!(contextFor(w, sim, strangersSystem));
+    const comer = (w.entities['person'] ?? []).find((p) => p['status'] === 'stranger')!;
+    expect(comer['reason']).toBe(game.strangers.market);
+    expect(comer['arrived']).toBe(day.id);
   });
 });

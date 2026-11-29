@@ -17,8 +17,8 @@ import { eat, people, spotOf, walkTo } from '../band/index.ts';
 import { holyPlace, keepHoly } from '../faith/index.ts';
 
 /** Minutes before bed when the supper is eaten by whoever has come, unless someone is still on
- * the way; then it waits for them until `HARD_STOP` minutes after bed, and eats with whoever is
- * there. */
+ * the way; then it waits for them until the last minute before `HARD_STOP` minutes after bed, and
+ * eats with whoever is there. */
 const LAST_CALL = 15;
 export const HARD_STOP = 60;
 
@@ -168,7 +168,8 @@ export function feasting(ctx: SystemContext, p: EntityRow): boolean {
         (q['path'] as number[]).length > 0 &&
         !(feast['there'] as number[]).includes(q.id),
     );
-    if (all || (now >= bed - LAST_CALL && !walking) || now >= Math.min(bed + HARD_STOP, 1439))
+    // The hard stop is the last minute the mind keeps a guest here (under bed + HARD_STOP).
+    if (all || (now >= bed - LAST_CALL && !walking) || now >= Math.min(bed + HARD_STOP - 1, 1439))
       eatTogether(ctx, feast, place.words);
     p['path'] = [];
     return true;

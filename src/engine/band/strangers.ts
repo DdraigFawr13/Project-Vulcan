@@ -67,21 +67,14 @@ export function oddsOf(ctx: SystemContext) {
 
 const COUNT = ['nobody', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
-/** Someone comes from a neighbour: one or a couple, drawn as the band was, walking in. */
-function come(ctx: SystemContext, rng: RngStream, near: readonly Neighbour[]): void {
+/** The line that a stranger was drawn by the store, the beds and the colony's name. */
+function drawnBy(ctx: SystemContext, from: number[]): number {
   const { world, content } = ctx;
   const s = content.strangers;
   const odds = oddsOf(ctx);
-  const n = rng.weighted(near.map((h) => [h, Math.max(1, Math.floor(60 / h.days))] as const));
-  const reason = n.reasons.length ? rng.pick(n.reasons) : quietReason(world);
-  const settled = (world.entities['colony'] ?? [])[0]?.['settled'] as number | undefined;
-  const from = [settled || world.begunEvent];
-  const record = reason.line
-    ? ctx.emit('region.record', { causes: from, data: { text: `“${reason.line}”` } })
-    : 0;
   const spare = odds.days >= (s.draw.food[1]?.days ?? 0);
   const where = world.entities['house']?.some((h) => h['hall']) ? 'The hall' : 'The first house';
-  const drawn = ctx.emit('people.drawn', {
+  return ctx.emit('people.drawn', {
     causes: from,
     data: {
       spare: spare ? 'food to spare' : 'little food to spare',
@@ -95,15 +88,43 @@ function come(ctx: SystemContext, rng: RngStream, near: readonly Neighbour[]): v
           : '',
     },
   });
+}
+
+/** One stranger, or a couple (`strangers.couple` in 100). */
+function drawGroup(
+  rng: RngStream,
+  content: EngineContent,
+  home: Parameters<typeof drawStranger>[2],
+  taken: string[],
+) {
+  const a = drawStranger(rng, content, home, taken);
+  if (rng.int(100) >= content.strangers.couple) return [a];
+  return [a, drawStranger(rng, content, home, [...taken, a.name], a.sex === 'f' ? 'm' : 'f')];
+}
+
+/** Why someone comes: the market (6D Slice 6), else one of the place's reasons or a quiet one. */
+function reasonOf(ctx: SystemContext, rng: RngStream, n: Neighbour, market: number) {
+  if (market) return { kind: ctx.content.strangers.market, line: '' };
+  return n.reasons.length ? rng.pick(n.reasons) : quietReason(ctx.world);
+}
+
+/** Someone comes from a neighbour: one or a couple, drawn as the band was, walking in. A traveller
+ * from a market day (`market`, its line, 6D Slice 6) comes for the market, drawn by it. */
+function come(ctx: SystemContext, rng: RngStream, near: readonly Neighbour[], market = 0): void {
+  const { world, content } = ctx;
+  const s = content.strangers;
+  const n = rng.weighted(near.map((h) => [h, Math.max(1, Math.floor(60 / h.days))] as const));
+  const reason = reasonOf(ctx, rng, n, market);
+  const settled = (world.entities['colony'] ?? [])[0]?.['settled'] as number | undefined;
+  const from = [settled || world.begunEvent];
+  const record =
+    reason.line && ctx.emit('region.record', { causes: from, data: { text: `“${reason.line}”` } });
+  const drawn = market || drawnBy(ctx, from);
   const spot = edgeSpot(world, content, n.dir);
   if (!spot) return;
   const home = { name: n.name, culture: n.culture, days: n.days, dir: n.dir };
   const taken = people(world).map((p) => p['name'] as string);
-  const a = drawStranger(rng, content, home, taken);
-  const couple = rng.int(100) < s.couple;
-  const group = couple
-    ? [a, drawStranger(rng, content, home, [...taken, a.name], a.sex === 'f' ? 'm' : 'f')]
-    : [a];
+  const group = drawGroup(rng, content, home, taken);
   const known = knownOf(content, n.kind, n.culture);
   if (known) for (const p of group) bringKnown(rng, content, p, known.skill);
   const brings = rng.int(100) < s.animal ? rng.pick(s.animals) : '';
@@ -157,6 +178,19 @@ function drawMonth(ctx: SystemContext): void {
   if (!first && rng.int(100) >= oddsOf(ctx).percent) return;
   state['first'] = 1;
   come(ctx, rng, near);
+}
+
+/** A traveller from a market day who asks to stay (the market's state, read as data), once, when
+ * no other stranger is on the way or waiting. State `market`: the market day last answered. */
+function traveller(ctx: SystemContext): void {
+  const { world, content, state } = ctx;
+  const m = world.systems['market'];
+  const line = m?.['traveller'] ?? 0;
+  if (line <= (state['market'] ?? 0)) return;
+  if (strangersOf(world).some((p) => (p['waits'] as number) >= 0)) return;
+  state['market'] = line;
+  const n = neighboursOf(world.seed, content)[(m?.['from'] ?? 0) - 1];
+  if (n) come(ctx, ctx.rng(), [n], line);
 }
 
 /** A stranger at the green (the first of a couple speaks for both): one line, then they wait. */
@@ -231,10 +265,11 @@ export const strangersSystem: System = {
     ],
   ],
   // `first` 1 once the first stranger came; `stayed` how many stayed, the colony's name; `last`
-  // the line of the band's last word on a stranger.
-  initialState: { first: 0, stayed: 0, last: 0 },
+  // the line of the band's last word on a stranger; `market` the market day's traveller answered.
+  initialState: { first: 0, stayed: 0, last: 0, market: 0 },
   run(ctx) {
     drawMonth(ctx);
+    traveller(ctx);
     strangersMinute(ctx);
   },
 };

@@ -2,7 +2,7 @@
 // colony with newcomers ends with each household in its own home, the first house the hall. The
 // band's word stands when it agrees; a split goes by the Strangers law, which everyone answers.
 // The content is tuned so this happens in weeks, not a year: homes wanted at once, the first
-// stranger on 14 Thawmonth, always a couple, the band's leaning set by `weigh`.
+// stranger on 3 Thawmonth, always a couple, the band's leaning set by `weigh`.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import {
@@ -32,7 +32,7 @@ const tuned = (weigh: Partial<typeof s.weigh>) => ({
     ...s,
     home: { ...s.home, after: 0 },
     couple: 100,
-    draw: { ...s.draw, first: { month: 'Thawmonth', day: 14 } },
+    draw: { ...s.draw, first: { month: 'Thawmonth', day: 3 } },
     weigh: { ...s.weigh, ...weigh },
   },
 });
@@ -46,8 +46,8 @@ describe('strangers and homes', () => {
     const c = tuned({ start: 20 });
     const sim = createSim(c);
     const w = createWorld(sim, SEED);
-    // Each arrival's chain is read the day it comes (the log keeps a window); the homes get 22
-    // days, as tools wear in half the time and are knapped (V-195).
+    // Each arrival's chain is read the day it comes (the log keeps a window); the homes get up to
+    // 22 days, as tools wear in half the time and are knapped (V-195), then a night to sleep in.
     let days = 0;
     for (; days < 20 && !lines(w, 'people.strangerCame').length; days += 1) step(w, sim, DAY);
     const came = lines(w, 'people.strangerCame');
@@ -56,7 +56,9 @@ describe('strangers and homes', () => {
       const why = whyOf(w, line.id).map((x) => x.event.type);
       expect(why).toContain('people.drawn');
     }
-    step(w, sim, (22 - days) * DAY);
+    const housed = () => people(w, 'alive').every((p) => homeFor(w, p.id)?.['state'] === 'built');
+    for (; days < 22 && !housed(); days += 1) step(w, sim, DAY);
+    step(w, sim, DAY);
     expect(lines(w, 'people.strangerCame')).toHaveLength(came.length);
     expect(lines(w, 'people.strangerStays').length).toBe(came.length);
     // Each household sleeps in its own home; the couple shares one; the first house is the hall.
@@ -83,7 +85,7 @@ describe('strangers and homes', () => {
     const sim = createSim(c);
     const w = createWorld(sim, SEED);
     submitCommand(w, { tick: w.tick, kind: 'setLaw', data: { law: 'strangers', setting: 'open' } });
-    step(w, sim, 18 * DAY);
+    step(w, sim, 8 * DAY);
     expect(lines(w, 'people.strangerTurnedAway').length).toBeGreaterThan(0);
     expect(lines(w, 'people.strangerStays')).toHaveLength(0);
     // The law did not come into it: nobody answered it.

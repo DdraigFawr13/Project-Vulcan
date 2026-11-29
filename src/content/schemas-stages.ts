@@ -90,6 +90,21 @@ export const STAGES_SCHEMAS = {
     }),
     // Slice 6 (V-257): the carts that swap on the green; what each does: engine/market/MODULE.md.
     market: obj({
+      right: obj({ stage: id }),
+      build: obj({ name: text, start: num({ min: 1, max: 4 }) }),
+      works: obj({
+        square: obj({ r: num({ min: 1 }), why: text }),
+        stalls: obj({ n: num({ min: 1 }), why: text }),
+        cross: obj({ why: text }),
+        yard: obj({ carts: num({ min: 1 }), tiles: num({ min: 1 }), why: text }),
+        strain: text,
+      }),
+      day: obj({
+        on: num({ min: 1, max: 28 }),
+        carts: num({ min: 1 }),
+        reach: num({ min: 1 }),
+        stay: num({ min: 0, max: 100 }),
+      }),
       pedlar: obj({
         come: list(obj({ month: text, day: num({ min: 1 }), after: text })),
         hour: num({ min: 0, max: 23 }),

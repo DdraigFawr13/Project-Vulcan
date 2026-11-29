@@ -12,6 +12,7 @@ export const SCHOOL_KIND = 'school';
 export const TITHE_KIND = 'tithe';
 export const HALL_KIND = 'hall';
 export const LANE_KIND = 'lane';
+export const MARKET_KIND = 'market';
 /** A Build sheet row's name and start level. */
 export function sheetDef(content: EngineContent, kind: string): { name: string; start: number } {
   const rows: Record<string, { name: string; start: number }> = {
@@ -25,6 +26,7 @@ export function sheetDef(content: EngineContent, kind: string): { name: string; 
     [ROAD_KIND]: content.buildings.roads,
     [HALL_KIND]: content.town.hall,
     [LANE_KIND]: content.town.lane,
+    [MARKET_KIND]: content.town.market.build,
   };
   return rows[kind] ?? content.buildings.house;
 }
@@ -42,4 +44,5 @@ export const BUILD_KINDS: readonly string[] = [
   TITHE_KIND,
   HALL_KIND,
   LANE_KIND,
+  MARKET_KIND,
 ];

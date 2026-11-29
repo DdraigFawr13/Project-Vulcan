@@ -130,6 +130,24 @@ function hardWinter(): Hard {
   throw new Error('no seed has a grievance held from memory and belief at home');
 }
 
+const reasonsAt = (w: World, q: EntityRow) => {
+  const g = grievanceOf(w, content, q.id);
+  return g ? reasonsOf(w, content, q.id, g.setting) : {};
+};
+
+/** One who holds the grievance from memory and belief at home, and two others with beds who
+ * hold the same law's grievance, once there are. */
+function houseOf(w: World): [EntityRow, EntityRow, EntityRow] | undefined {
+  const why = (q: EntityRow) => reasonsAt(w, q);
+  const p = alive(w).find((q) => why(q).mem && why(q).belief && homeHouse(w, content, q));
+  if (!p) return undefined;
+  const law = grievanceOf(w, content, p.id)!.law;
+  const [shares, doubts] = alive(w).filter(
+    (q) => q !== p && bedOf(w, q) && grievanceOf(w, content, q.id)?.law === law,
+  );
+  return shares && doubts ? [p, shares, doubts] : undefined;
+}
+
 function hardWinterOn(seed: string): Hard | undefined {
   const w = createWorld(sim, seed);
   let day = 0;
@@ -141,18 +159,16 @@ function hardWinterOn(seed: string): Hard | undefined {
     kind: 'setLaw',
     data: { law: 'rations', setting: 'hunger' },
   });
-  for (let d = 0; d < 30; d++) step(w, sim, TICKS_PER_DAY);
-  const why = (q: EntityRow) => {
-    const g = grievanceOf(w, content, q.id);
-    return g ? reasonsOf(w, content, q.id, g.setting) : {};
-  };
-  const p = alive(w).find((q) => why(q).mem && why(q).belief && homeHouse(w, content, q));
-  if (!p) return undefined;
-  const law = grievanceOf(w, content, p.id)!.law;
-  const [shares, doubts] = alive(w).filter(
-    (q) => q !== p && bedOf(w, q) && grievanceOf(w, content, q.id)?.law === law,
-  );
-  if (!shares || !doubts) return undefined;
+  // Day by day for up to 30 days, until one holds the grievance from memory and belief at home
+  // and two housemates-to-be share its law.
+  let found: [EntityRow, EntityRow, EntityRow] | undefined;
+  for (let d = 0; d < 30 && !found; d++) {
+    step(w, sim, TICKS_PER_DAY);
+    found = houseOf(w);
+  }
+  if (!found) return undefined;
+  const [p, shares, doubts] = found;
+  const why = (q: EntityRow) => reasonsAt(w, q);
   const bed = bedOf(w, p)!;
   for (const q of [shares, doubts]) Object.assign(bedOf(w, q)!, { x: bed['x'], y: bed['y'] });
   const { id: _m, ...mem } = why(p).mem!;

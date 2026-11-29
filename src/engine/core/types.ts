@@ -41,6 +41,7 @@ export const STREAMS = [
   'discover',
   'asks',
   'contest',
+  'market',
   'paths',
   'town',
 ] as const;

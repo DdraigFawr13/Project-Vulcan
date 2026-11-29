@@ -119,6 +119,23 @@ export interface StrainsDef {
 }
 
 export interface MarketDef {
+  /** The lord's market right waits for the town to reach stage `stage`. */
+  right: { stage: string };
+  /** The Build sheet's Market row (6D Slice 6 part 2). */
+  build: { name: string; start: number };
+  /** What market days bring, each once the last stands and a market day has been held since:
+   * the green paved `r` tiles round, `n` stalls, the cross, then a cart yard of `tiles` once a
+   * market day brings `carts` carts; `why` words each want, `strain` names what was felt. */
+  works: {
+    square: { r: number; why: string };
+    stalls: { n: number; why: string };
+    cross: { why: string };
+    yard: { carts: number; tiles: number; why: string };
+    strain: string;
+  };
+  /** With the right, a market day on day `on` of each month: `carts` carts from up to `reach`
+   * days, and `stay` in 100 a traveller who asks to stay. */
+  day: { on: number; carts: number; reach: number; stay: number };
   pedlar: {
     come: readonly { month: string; day: number; after: string }[];
     hour: number;

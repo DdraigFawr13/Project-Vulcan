@@ -2,7 +2,7 @@
   "note": "Ratchet for tools/check-shape.mjs (npm run shape): numbers may fall, never rise. Measured on main 2026-11-19 after #114.",
   "counts": {
     "longFunctions": 24,
-    "complexOver25": 20,
+    "complexOver25": 19,
     "complexOver15": 120,
     "copiedHelpers": 0
   },

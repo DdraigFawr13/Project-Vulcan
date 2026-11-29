@@ -67,6 +67,8 @@ const DOING_LABELS = new Map<string, Words>([
   // Defiance (P6.7): a day's sentence of the stocks, and walking out of the valley for good.
   ['stocks', ['Going to the stocks', 'In the stocks']],
   ['leave', 'Leaving the valley'],
+  // 6D Slice 6: a cart on the green of an evening.
+  ['market', ['Going to the carts', 'At the carts']],
 ]);
 const IDLE: Words = ['Strolling', 'Idle'];
 /** Free time at the schoolroom (6B Bundle 6): the teacher writing a book, a reader at one. */
@@ -104,6 +106,7 @@ const NEED_KEYS = new Map<string, Words>([
   ['leave', 'leave'],
   // 6D Slice 3: the moot and the elder's chair.
   ['moot', ['goMoot', 'moot']],
+  ['market', ['goMarket', 'market']],
 ]);
 
 const keyed =

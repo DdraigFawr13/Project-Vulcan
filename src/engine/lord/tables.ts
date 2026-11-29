@@ -19,7 +19,7 @@ export const LORD_TABLES: Schemas = {
     ...{ ruler: 'int', name: 'text', sex: 'text', born: 'int', age: 'int', child: 'count' },
     ...{ temper: 'text', word: 'text', line: 'text', byname: 'text', realm: 'text' },
     ...{ kind: 'text', title: 'text', home: 'text', culture: 'text', dir: 'text' },
-    ...{ reeve: 'text', named: 'event' },
+    ...{ reeve: 'text', named: 'event', market: 'event' },
     ...{ steps: 'ints', fine: 'count', free: 'count', granted: 'count', fx: 'int', fy: 'int' },
     ...{ visits: 'count', tithed: 'event', tookAt: 'int', took: 'text' },
     ...{ came: 'event', plea: 'int', charter: 'text', chartered: 'event', charterAt: 'int' },

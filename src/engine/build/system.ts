@@ -201,6 +201,7 @@ export const buildSystem: System = {
       'build.middenSited',
     ],
     ...['build.roadPlanned', 'build.roadLaid', 'town.lanePlanned', 'town.laneLaid'],
+    ...['town.squarePlanned', 'town.squareLaid', 'town.cartYardPlanned', 'town.cartYardLaid'],
     ...['build.quernPlanned', 'build.millNeeded', 'build.millBuilt', 'build.millSentBack'],
     ...['build.ovenPlanned', 'mill.stood', 'mill.turns'],
   ],
@@ -218,6 +219,8 @@ export const buildSystem: System = {
     // 6D Slice 5: the day each strain's work was last looked at, and the wells counted since.
     ...{ moreWellDay: 0, wellsSeen: 0, wellSince: 0, lampDay: 0, lampSince: -1, pitDay: 0 },
     ...{ fordDay: 0, thatchGap: 0, drainDay: 0, poundDay: 0 },
+    // 6D Slice 6: the day the market works were last looked at, and the market day seen.
+    ...{ marketDay: 0, marketSeen: 0 },
     ...{ pastureNeed: 0, pastureNoGround: 0, pastureTried: 0 },
     // 5B Bundle 1: the tick stores were first and last looked at (stores.ts).
     storeFrom: 0,
