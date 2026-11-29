@@ -53,7 +53,7 @@ export const STAGES_SCHEMAS = {
     strains: obj({
       list: list(
         obj({
-          id: oneOf('walk', 'queue', 'dark', 'slops', 'ford', 'bridge', 'thatch'),
+          id: oneOf('walk', 'queue', 'dark', 'slops', 'ford', 'bridge', 'thatch', 'pits', 'strays'),
           name: text,
           days: num({ min: 1 }),
           line: num({ min: 1 }),
@@ -79,6 +79,13 @@ export const STAGES_SCHEMAS = {
       }),
       slops: obj({ near: num({ min: 1 }) }),
       ford: obj({ most: num({ min: 1 }), what: text, bridge: text }),
+      drain: obj({ below: num({ min: 1 }), reach: num({ min: 1 }), near: num({ min: 1 }) }),
+      strays: obj({
+        chance: num({ min: 1, max: 100 }),
+        eats: num({ min: 1 }),
+        penned: num({ min: 1 }),
+        near: num({ min: 1 }),
+      }),
       works: list(obj({ id, done: text })),
     }),
     yard: obj({

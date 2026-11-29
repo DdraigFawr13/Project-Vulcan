@@ -60,7 +60,8 @@ export function tileYield(
   cropYield: number,
   tile: number,
 ): number {
-  if (ints(f, 'blight').includes(tile)) return 0;
+  if (ints(f, 'blight').includes(tile) || (f['eaten'] as number[] | undefined)?.includes(tile))
+    return 0;
   const { loss, cap } = content.buildings.field.dry;
   const lost = Math.min(cap, loss * (ints(f, 'dry')[tilesOf(f).indexOf(tile)] ?? 0));
   const got = Math.round((yieldAt(world, content, cropYield, tile) * (100 - lost)) / 100);
@@ -69,7 +70,7 @@ export function tileYield(
 
 /** The field is clear of blight, dry days and early cutting (sown anew, reaped, or lost). */
 export const clearBlight = (): Record<string, unknown> => ({
-  ...{ blight: [], dry: [], watered: [], cut: 0 },
+  ...{ blight: [], dry: [], watered: [], cut: 0, eaten: [] },
 });
 
 /** Blight starts on one tile of the field; a crop grown enough goes ripe at once. */

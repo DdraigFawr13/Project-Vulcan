@@ -75,7 +75,7 @@ export interface TownDef {
  * `want`, ranked under Build sheet row `row` (shown from Slice 8); `felt` words the want's line
  * ("{n}", "{whose}", "{who}", "{water}" and "{apart}" filled in). */
 export interface StrainDef {
-  id: 'walk' | 'queue' | 'dark' | 'slops' | 'ford' | 'bridge' | 'thatch';
+  id: 'walk' | 'queue' | 'dark' | 'slops' | 'ford' | 'bridge' | 'thatch' | 'pits' | 'strays';
   name: string;
   days: number;
   line: number;
@@ -106,6 +106,12 @@ export interface StrainsDef {
   /** Stepping stones lie on at most `most` tiles of one ford (`what` words them), a bridge
    * (`bridge`) replaces stones still crowded. */
   ford: { most: number; what: string; bridge: string };
+  /** The drain (once `pits` passes its line): its mouth on running water within `reach` of the
+   * green, built within `near` of it; water within `below` steps downstream of it is foul. */
+  drain: { below: number; reach: number; near: number };
+  /** A flock left out a night strays at dawn `chance` per cent: a beast eats `eats` sown tiles
+   * (`penned` once a pound stands, built within `near` of the pasture). */
+  strays: { chance: number; eats: number; penned: number; near: number };
   /** What each work's builder's line says it does. */
   works: readonly { id: string; done: string }[];
 }

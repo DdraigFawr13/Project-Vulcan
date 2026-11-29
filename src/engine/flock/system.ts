@@ -1,7 +1,8 @@
 // The flock system (P5.4b, Phase 5 Bundle 3): after the wild system each tick. Each minute the
 // animals walk, the pack lures are kept and the pack may take one; on the hour pastures that were
 // built get their flock, mowing days are set (06:00), the night's lure is noted at dusk and
-// forgotten at dawn; at midnight the hay, the feed, births and the cull are worked out.
+// forgotten at dawn (when a flock left out may stray, strays.ts); at midnight the hay, the feed,
+// births and the cull are worked out.
 import { clockAt, TICKS_PER_DAY, TICKS_PER_HOUR } from '../core/index.ts';
 import type { System } from '../sim/index.ts';
 import { dailyFlock } from './daily.ts';
@@ -9,6 +10,7 @@ import { FLOCK_TABLES, flocksOf, headOf, unflocked } from './flock.ts';
 import { setMowDay } from './hay.ts';
 import { moveFlocks } from './move.ts';
 import { noteLeftOut, packTakes, syncLures } from './pack.ts';
+import { strayAtDawn } from './strays.ts';
 import { addEntity } from '../entity/index.ts';
 
 export const flockSystem: System = {
@@ -19,7 +21,7 @@ export const flockSystem: System = {
     ...['flock.tamed', 'flock.full', 'flock.lambed', 'flock.youngDied', 'flock.grown'],
     ...['flock.shorn', 'flock.mowing', 'flock.haySpoiled', 'flock.rick', 'flock.cullSet'],
     ...['flock.cullEarly', 'flock.butchered', 'flock.onHay', 'flock.onGrass'],
-    ...['flock.starved', 'flock.leftOut', 'flock.taken', 'flock.brokeIn'],
+    ...['flock.starved', 'flock.leftOut', 'flock.taken', 'flock.brokeIn', 'flock.strayed'],
   ],
   // `wetPrev`, `wetNow`: the weather's wet flag for yesterday and today (a dry night is both dry);
   // `lured`: how many pack lures the flocks set last minute (pack.ts).
@@ -55,6 +57,10 @@ function hourly(ctx: Parameters<NonNullable<System['run']>>[0]): void {
     if (hour === 6) setMowDay(ctx, flock);
     if (hour === night.from && !flock['folded'] && !flock['outLine'] && headOf(world, flock))
       noteLeftOut(ctx, flock, content.flock.why['none']!, 0);
-    if (hour === night.to) flock['outLine'] = 0;
+    if (hour === night.to) {
+      // 6D Slice 5: a flock left out may have strayed into the crops by dawn.
+      if (flock['outLine']) strayAtDawn(ctx, flock);
+      flock['outLine'] = 0;
+    }
   }
 }

@@ -61,6 +61,8 @@ export const FIELD_TABLES: Schemas = {
     straw: 'count',
     rested: 'int',
     blight: 'ints',
+    /** Sown tiles a strayed beast ate (6D Slice 5): they yield nothing. */
+    eaten: 'ints',
     dry: 'ints',
     watered: 'ints',
     cut: 'count',

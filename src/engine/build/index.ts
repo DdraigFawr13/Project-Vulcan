@@ -146,4 +146,6 @@ export {
 } from './stages.ts';
 export { noteStrain, buildWork, strainWorks } from './strains.ts';
 export { CESSPIT, sloppedBy } from './cesspits.ts';
+export { DRAIN, drainedWater } from './drain.ts';
+export { POUND, poundOf } from './pound.ts';
 export { LAMP_POST } from './lampposts.ts';
