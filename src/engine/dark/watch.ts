@@ -131,6 +131,13 @@ export function knowing(ctx: SystemContext): void {
   }
 }
 
+/** Awake, out of doors and not still at the tavern: on the road home. */
+function onTheRoad(ctx: SystemContext, p: EntityRow): boolean {
+  const { world } = ctx;
+  const out = !houseAt(world, p['x'] as number, p['y'] as number) && p['z'] === 0;
+  return out && p['doing'] !== 'sleep' && !inTavern(world, p);
+}
+
 /** Each hour at the dark of a winter night: a holder whose stage has `snow`, who drank tonight
  * and is walking home, may be found in the snow (the `paths` stream). */
 export function snow(ctx: SystemContext): void {
@@ -142,9 +149,7 @@ export function snow(ctx: SystemContext): void {
     const per = darkActs(world, content, p.id).snow ?? 0;
     const night = tableOf(world, 'night').find((n) => n['person'] === p.id);
     if (!per || p['status'] !== 'alive' || !night || night['day'] !== today(world)) continue;
-    // Only on the road: awake, out of doors and not still at the tavern.
-    const out = !houseAt(world, p['x'] as number, p['y'] as number) && p['z'] === 0;
-    if (p['doing'] === 'sleep' || inTavern(world, p) || !out) continue;
+    if (!onTheRoad(ctx, p)) continue;
     if (!((night['cups'] as number) > 0) || ctx.rng().int(100) >= per) continue;
     const words = defOf(content, row).ends?.['snow']?.text ?? 'was found in the snow';
     const cause = `${words[0]!.toUpperCase()}${words.slice(1)} on the road from ${tavernName(world)}.`;
