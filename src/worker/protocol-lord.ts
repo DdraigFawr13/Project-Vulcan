@@ -71,7 +71,8 @@ export interface RegardView {
 /** What the Region sheet adds: the lord once named, and each village's regard. */
 export interface RegionDetail {
   lord?: RegionLordView;
-  /** The valley's name by its charter (V-242): "Kararby", and the line it was granted on. */
-  charter?: { name: string; why: number };
+  /** The valley's name by its charter (V-242), or the one its folk chose (6D Slice 7): "Kararby",
+   * the line it was granted or chosen on, and by whom ("its charter", "its own folk"). */
+  charter?: { name: string; why: number; by: string };
   regard?: RegardView[];
 }

@@ -4,7 +4,7 @@
 import { content } from '../content/index.ts';
 import {
   causesOf,
-  charterOf,
+  townNamed,
   colonyMood,
   colonyRow,
   elderOf,
@@ -93,7 +93,7 @@ export function colonyView(world: WorldState): ColonyView {
     ? `It leans every answer ${Math.abs(by)} point${Math.abs(by) === 1 ? '' : 's'} ${by > 0 ? 'towards keeping the law' : 'towards refusing'}.`
     : '';
   const elder = elderView(world);
-  const charter = charterOf(world);
+  const charter = townNamed(world);
   return {
     standing,
     word: standingWord(content, standing),

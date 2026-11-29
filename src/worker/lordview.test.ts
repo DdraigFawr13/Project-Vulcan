@@ -154,7 +154,11 @@ describe('the lord on screen', () => {
     const world = structuredClone(named);
     Object.assign(lordRow(world)!, { charter: 'Kararby', chartered: 9, charterAt: world.tick });
     expect(colonyView(world).charter).toEqual({ name: 'Kararby', why: 9 });
-    expect(regionDetail(world).charter).toEqual({ name: 'Kararby', why: 9 });
+    expect(regionDetail(world).charter).toEqual({ name: 'Kararby', why: 9, by: 'its charter' });
+    // 6D Slice 7: a name its folk chose shows instead, and says so.
+    world.entities['town'] = [{ id: 1, name: 'Oldwood', line: 7, at: 0, from: 'tale' }];
+    expect(colonyView(world).charter).toEqual({ name: 'Oldwood', why: 7 });
+    expect(regionDetail(world).charter).toEqual({ name: 'Oldwood', why: 7, by: 'its own folk' });
   });
 
   it('keeps his last take and its favour cause on the sheets after its day is sealed', () => {

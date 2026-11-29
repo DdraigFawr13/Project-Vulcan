@@ -5,7 +5,7 @@ import { townView } from './townview.ts';
 import { content, contentHash } from '../content/index.ts';
 import {
   applyDue,
-  charterOf,
+  townNamed,
   chunksAcross,
   chunksDown,
   chunkTiles,
@@ -257,7 +257,7 @@ function adopt(w: WorldState, from: 'seed' | 'save'): void {
     height: w.map.height,
     depth: w.map.levels.length,
     place:
-      charterOf(w)?.name ?? (w.entities['colony']?.[0]?.['name'] as string | undefined) ?? w.seed,
+      townNamed(w)?.name ?? (w.entities['colony']?.[0]?.['name'] as string | undefined) ?? w.seed,
     fresh: w.tick === START_TICK,
     people: peopleOf(w),
     ...greenOf(w, sim.templates),

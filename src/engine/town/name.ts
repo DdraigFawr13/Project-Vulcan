@@ -1,0 +1,198 @@
+// The town's own name (6D Slice 7, V-258): the first moot held once the town is a village hears
+// up to three names from its own story (town.json `names`): the tale most of the living hold
+// that has a name, a founder, and the first wedding. Each who came speaks for the name that pulls
+// them most (they hold the tale; they are the founder, the couple or their kin; the couple's
+// friends); most voices win, the elder breaks a tie. The name is kept for good. A valley the lord
+// chartered first keeps the charter's name (V-242); a charter granted later confirms this one.
+import { list, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
+import { elderOf, cameTo, mootsOf, talkersOf } from '../colony/index.ts';
+import { addEntity, alive, people, tableOf } from '../entity/index.ts';
+import type { Schemas } from '../entity/index.ts';
+import { bondsOf } from '../family/index.ts';
+import { charterOf } from '../lord/index.ts';
+import type { SystemContext } from '../sim/index.ts';
+import { storiesOf } from '../tales/index.ts';
+
+export const NAME_TABLES: Schemas = {
+  /** The town's own name (one row): the name, the line it was chosen on, the tick, and what it is
+   * after (`tale`, `founder` or `wedding`). */
+  town: { name: 'text', line: 'event', at: 'int', from: 'text' },
+};
+
+/** The town's own name, the line it was chosen on and when, once it has one. */
+export function ownNameOf(
+  world: WorldState,
+): { name: string; line: number; at: number } | undefined {
+  const row = tableOf(world, 'town')[0];
+  if (!row) return undefined;
+  return { name: row['name'] as string, line: row['line'] as number, at: row['at'] as number };
+}
+
+/** A name the moot may choose: what it is after, the line behind it, and how much it pulls each
+ * person. */
+interface Offer {
+  name: string;
+  why: string;
+  from: string;
+  line: number;
+  pull: (p: EntityRow) => number;
+}
+
+const fill = (text: string, words: Record<string, unknown>): string =>
+  text.replace(/\{(\w+)\}/g, (_, k: string) => String(words[k] ?? ''));
+
+/** The tale most of the living hold that has a name in content, if any. */
+function taleOffer(world: WorldState, content: EngineContent): Offer | undefined {
+  const living = new Set(alive(world).map((p) => p.id));
+  const held = tableOf(world, 'tale').filter((t) => living.has(t['person'] as number));
+  const n = content.town.names;
+  const best = storiesOf(world)
+    .map((s) => {
+      const words = JSON.parse(s['words'] as string) as Record<string, unknown>;
+      const def = n.tales.find(
+        (t) => t.tale === s['tale'] && (!t.has || Object.values(words).includes(t.has)),
+      );
+      return { s, words, def, holders: held.filter((t) => t['story'] === s.id) };
+    })
+    .filter((x) => x.def && x.holders.length > 0)
+    .sort((a, b) => b.holders.length - a.holders.length || a.s.id - b.s.id)[0];
+  if (!best) return undefined;
+  const level = new Map(best.holders.map((t) => [t['person'] as number, t['teller'] as number]));
+  return {
+    name: best.def!.name,
+    why: fill(best.def!.why, best.words),
+    from: 'tale',
+    line: best.s['event'] as number,
+    pull: (p) => (!level.has(p.id) ? 0 : level.get(p.id) ? n.pull.heard : n.pull.saw),
+  };
+}
+
+const parentsOf = (p: EntityRow): number[] => [p['mother'], p['father']].map(Number);
+
+/** Whether `p` is `of`'s kin: partner, child or grandchild, parent or sibling. */
+function kinOf(world: WorldState, p: EntityRow, of: EntityRow): boolean {
+  if (p['partner'] === of.id || of['partner'] === p.id) return true;
+  const rows = people(world);
+  const byId = (id: number) => rows.find((r) => r.id === id);
+  const up = (r: EntityRow | undefined, depth: number): boolean =>
+    !!r && depth > 0 && parentsOf(r).some((id) => id === of.id || up(byId(id), depth - 1));
+  if (up(p, 2) || parentsOf(of).includes(p.id)) return true;
+  return parentsOf(p).some((id) => id > 0 && parentsOf(of).includes(id));
+}
+
+/** The founder with the most living kin, living first (one who came on the first day). */
+function founderOffer(world: WorldState, content: EngineContent): Offer | undefined {
+  const living = alive(world);
+  const kinCount = (f: EntityRow) => living.filter((p) => kinOf(world, p, f)).length;
+  const founder = people(world)
+    .filter((p) => !p['stranger'] && !p['mother'] && !p['father'])
+    .map((f) => ({ f, kin: kinCount(f), here: f['status'] === 'alive' ? 1 : 0 }))
+    .sort((a, b) => b.here - a.here || b.kin - a.kin || a.f.id - b.f.id)[0]?.f;
+  if (!founder) return undefined;
+  const n = content.town.names;
+  const name = founder['name'] as string;
+  return {
+    name: `${name}${n.founder.ends[founder.id % n.founder.ends.length]!}`,
+    why: fill(n.founder.why, { name }),
+    from: 'founder',
+    line: (founder['arrived'] as number | undefined) ?? 0,
+    pull: (p) => (p.id === founder.id ? n.pull.self : kinOf(world, p, founder) ? n.pull.kin : 0),
+  };
+}
+
+/** The first wedding: its couple pull most, their kin and friends a little. */
+function weddingOffer(world: WorldState, content: EngineContent): Offer | undefined {
+  const bond = bondsOf(world)
+    .filter((b) => b['state'] === 'wed')
+    .sort((a, b) => (a['line'] as number) - (b['line'] as number))[0];
+  if (!bond) return undefined;
+  const rows = people(world);
+  const couple = [bond['a'], bond['b']].map((id) => rows.find((r) => r.id === id)!);
+  const n = content.town.names;
+  const friends = new Set(
+    couple.filter((c) => c['status'] === 'alive').flatMap((c) => talkersOf(world, content, c)),
+  );
+  return {
+    name: n.wedding.names[bond.id % n.wedding.names.length]!,
+    why: fill(n.wedding.why, { a: couple[0]!['name'], b: couple[1]!['name'] }),
+    from: 'wedding',
+    line: bond['line'] as number,
+    pull: (p) =>
+      couple.some((c) => c.id === p.id)
+        ? n.pull.self
+        : couple.some((c) => kinOf(world, p, c))
+          ? n.pull.kin
+          : friends.has(p.id)
+            ? n.pull.friend
+            : 0,
+  };
+}
+
+/** The names offered, distinct, in the order tale, founder, wedding. */
+export function offersOf(world: WorldState, content: EngineContent): Offer[] {
+  const out: Offer[] = [];
+  for (const o of [taleOffer, founderOffer, weddingOffer].map((f) => f(world, content)))
+    if (o && !out.some((x) => x.name === o.name)) out.push(o);
+  return out;
+}
+
+/** Who came speaks for the name that pulls them most (the first offered on a tie); someone pulled
+ * by none says nothing. Most voices win; a tie goes to the elder's name, else the first. */
+function choose(world: WorldState, offers: Offer[], came: EntityRow[]) {
+  const votes = offers.map(() => [] as number[]);
+  for (const p of came) {
+    const pulls = offers.map((o) => o.pull(p));
+    const top = Math.max(...pulls);
+    if (top > 0) votes[pulls.indexOf(top)]!.push(p.id);
+  }
+  const most = Math.max(...votes.map((v) => v.length));
+  const level = offers.map((_, k) => k).filter((k) => votes[k]!.length === most);
+  const elder = elderOf(world);
+  const pick = level.find((k) => votes[k]!.includes(elder)) ?? level[0]!;
+  return { pick, votes };
+}
+
+const count = (n: number): string => (n === 1 ? 'One' : String(n));
+
+/** " 8 spoke for it; 4 spoke for Stenastead.", or why the elder chose. */
+function voiceWords(offers: Offer[], votes: number[][], pick: number): string {
+  if (!votes[pick]!.length) return ' Nobody spoke up for any name, and the elder chose.';
+  const others = offers
+    .map((o, k) => ({ o, n: votes[k]!.length, k }))
+    .filter((x) => x.k !== pick && x.n > 0)
+    .map((x) => `${String(x.n)} for ${x.o.name}`);
+  const level = votes.some((v, k) => k !== pick && v.length === votes[pick]!.length);
+  const tie = level ? ' It was level, and the elder spoke for it.' : '';
+  const rest = others.length ? `; ${list(others)}` : '';
+  return ` ${count(votes[pick]!.length)} spoke for it${rest}.${tie}`;
+}
+
+/** Hourly from the naming stage: the first moot held since the town reached it names the town,
+ * unless it has a name or a charter already. */
+export function nameTown(ctx: SystemContext, stage: number, since: number): void {
+  const { world, content, state } = ctx;
+  if (ownNameOf(world) || charterOf(world) || state['named']) return;
+  const at = content.town.stages.findIndex((s) => s.id === content.town.names.stage);
+  if (at < 0 || stage < at) return;
+  const m = mootsOf(world)
+    .filter((x) => x['kind'] === 'moot' && x['state'] === 'held' && (x['line'] as number) > 0)
+    .at(-1);
+  if (!m || (m['at'] as number) < since || !(m['line'] as number)) return;
+  const came = alive(world).filter((p) => cameTo(m).includes(p.id));
+  const offers = offersOf(world, content);
+  if (!came.length || !offers.length) return;
+  const { pick, votes } = choose(world, offers, came);
+  const won = offers[pick]!;
+  const line = ctx.emit('town.named', {
+    causes: [m['line'] as number, ...offers.map((o) => o.line)].filter((l) => l > 0),
+    actors: votes[pick]!,
+    data: {
+      stage: content.town.stages[stage]!.name,
+      name: won.name,
+      why: won.why,
+      words: voiceWords(offers, votes, pick),
+    },
+  });
+  addEntity(world, 'town', { name: won.name, line, at: world.tick, from: won.from });
+  state['named'] = line;
+}

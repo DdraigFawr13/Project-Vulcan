@@ -44,7 +44,7 @@
   "men": {"kinds": ["break", "cut"], "parts": ["head", "body", "left-arm", "right-arm"], "severity": "light", "what": "was beaten by the lord's men"}
 },
 "forest": {"place": "wood", "reach": 12},
-"charter": {"least": 10, "years": 5, "memory": "charter-read"},
+"charter": {"least": 10, "years": 5, "memory": "charter-read", "own": ", the name its own folk gave it"},
 "visit": {
   "every": 3, "men": 4, "prize": {"material": "iron", "quality": "fine"},
   "table": {

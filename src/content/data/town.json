@@ -169,5 +169,139 @@
       { "id": "clay", "name": "clay yard", "what": "clay for the kiln was dug", "item": "clay" },
       { "id": "lime", "name": "lime yard", "what": "limestone for lime was broken", "item": "limestone" }
     ]
+  },
+  "names": {
+    "stage": "village",
+    "tales": [
+      {
+        "tale": "found-place",
+        "has": "an old wood",
+        "name": "Oldwood",
+        "why": "after the old wood {name} found"
+      },
+      {
+        "tale": "found-place",
+        "has": "a spring",
+        "name": "Springwell",
+        "why": "after the spring {name} found"
+      },
+      {
+        "tale": "found-place",
+        "has": "a clay bank",
+        "name": "Claybank",
+        "why": "after the clay bank {name} found"
+      },
+      {
+        "tale": "found-place",
+        "has": "a fishing pool",
+        "name": "Fishpool",
+        "why": "after the fishing pool {name} found"
+      },
+      {
+        "tale": "found-place",
+        "has": "a lookout",
+        "name": "Lookhill",
+        "why": "after the lookout {name} found"
+      },
+      {
+        "tale": "found-place",
+        "has": "a seam",
+        "name": "Orebrook",
+        "why": "after the seam {name} found"
+      },
+      {
+        "tale": "found-cave",
+        "name": "Holecliff",
+        "why": "after the hole in the cliffs {name} saw"
+      },
+      {
+        "tale": "found-den",
+        "name": "Bearsden",
+        "why": "after the bones {name} saw under the cliffs"
+      },
+      {
+        "tale": "pack",
+        "name": "Wolfhowe",
+        "why": "after the wolves seen near {where}"
+      },
+      {
+        "tale": "curio",
+        "name": "Oddstone",
+        "why": "after the odd thing {name} picked up"
+      },
+      {
+        "tale": "hungry-winter",
+        "name": "Leanacre",
+        "why": "after the hungry winter"
+      },
+      {
+        "tale": "feast",
+        "name": "Feasthall",
+        "why": "after the meal in the hall"
+      }
+    ],
+    "founder": {
+      "ends": [
+        "stead",
+        "ham",
+        "by",
+        "thorpe"
+      ],
+      "why": "after {name}, there from the first day"
+    },
+    "wedding": {
+      "names": [
+        "Bridesgreen",
+        "Weddingford",
+        "Ringacre"
+      ],
+      "why": "after the first wedding, {a} and {b}'s"
+    },
+    "pull": {
+      "saw": 2,
+      "heard": 1,
+      "self": 3,
+      "kin": 2,
+      "friend": 1
+    }
+  },
+  "streets": {
+    "least": 6,
+    "near": 2,
+    "high": "High Street",
+    "by": [
+      {
+        "kind": "well",
+        "name": "Well Street",
+        "what": "the well"
+      },
+      {
+        "kind": "ale-cask",
+        "name": "Alehouse Lane",
+        "what": "the tavern"
+      },
+      {
+        "kind": "loom",
+        "name": "Weaver's Row",
+        "what": "the loom"
+      },
+      {
+        "kind": "forge",
+        "name": "Smith Lane",
+        "what": "the forge"
+      },
+      {
+        "kind": "shrine",
+        "name": "Chapel Lane",
+        "what": "the shrine"
+      },
+      {
+        "kind": "millstones",
+        "name": "Mill Lane",
+        "what": "the mill"
+      }
+    ],
+    "household": "{name}'s Lane",
+    "home": "{whose} home"
   }
 }

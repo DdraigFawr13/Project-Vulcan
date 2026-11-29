@@ -61,6 +61,7 @@
       { "event": "build.hall", "weight": 6, "title": "the first house became the hall" },
       { "event": "build.hallMoved", "weight": 6, "title": "the new hall went up" },
       { "event": "town.stage", "weight": 7, "title": "{valley} became a {stage}" },
+      { "event": "town.named", "weight": 7, "title": "the folk named their {stage} {name}" },
       { "event": "build.millBuilt", "weight": 6, "title": "the mill was built" },
       { "event": "build.yardSited", "weight": 4, "title": "a {yard} was set up by its ground" },
       { "event": "smithy.built", "weight": 6, "title": "the smithy was built" },
