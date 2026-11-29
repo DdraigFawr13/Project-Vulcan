@@ -42,6 +42,12 @@ export class DarkMarks {
     this.draw();
   }
 
+  /** The first mark drawn, in map px (its tile's middle), for the browser check. */
+  first(): { x: number; y: number } | undefined {
+    const m = this.z === 0 ? this.marks?.[0] : undefined;
+    return m && { x: (m.x + 0.5) * TILE, y: (m.y + 0.5) * TILE };
+  }
+
   setLevel(z: number): void {
     this.z = z;
     this.key = '';

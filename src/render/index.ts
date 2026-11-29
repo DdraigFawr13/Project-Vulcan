@@ -121,6 +121,7 @@ export function startRenderer(
   const l = layersOf(game, scene, parent);
   watchAnimalFinder(l);
   watchReeveFinder(l);
+  watchDarkFinder(l);
   watchWorkFinder(l);
   return { ...viewHandle(l), ...peopleHandle(l), ...goodsHandle(l) };
 }
@@ -195,6 +196,20 @@ function watchReeveFinder({ game, scene, parent, reeve }: Layers): void {
     game.events.once(Phaser.Core.Events.POST_RENDER, () => {
       const at = reeve.spot();
       if (at) parent.dataset['reeveAt'] = onScreen(scene, at);
+    });
+  });
+}
+
+/** For the dark marks' check: centres on the first mark and writes its canvas px to
+ * `data-dark-at`; none drawn clears it. */
+function watchDarkFinder({ game, scene, parent, dark }: Layers): void {
+  parent.addEventListener('vulcan:find-dark', () => {
+    delete parent.dataset['darkAt'];
+    const at = dark.first();
+    if (!at) return;
+    scene.controls?.lookAt(at.x, at.y);
+    game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+      parent.dataset['darkAt'] = onScreen(scene, at);
     });
   });
 }
