@@ -39,6 +39,8 @@ import { BUTCHER_TABLES, planButcher } from './butcher.ts';
 import { planYards } from './yards.ts';
 import { planSickHouse } from './sickhouse.ts';
 import { planHallHearth, planTavern, tavernHouse } from './tavern.ts';
+import { growHall, INN_HALL, moveHall, planNewHall } from './hall.ts';
+import { endSlack } from './slack.ts';
 import { planSchool, planSchoolHearth } from './school.ts';
 import { planBarn } from './tithebarn.ts';
 import { planSickroom } from './sickroom.ts';
@@ -121,6 +123,7 @@ function chooseAgain(ctx: SystemContext, h: EntityRow, line: number): void {
   else if (h['owner']) planHomes(ctx, green);
   else if (h['inn'] === INN_SCHOOL) planSchool(ctx, green, true);
   else if (h['inn'] === INN_TITHE) planBarn(ctx, green, true);
+  else if (h['inn'] === INN_HALL) planNewHall(ctx, green, true);
   else if (h['inn']) planTavern(ctx, green, true);
   else sitingHouse(ctx, green, () => planHouse(ctx, green, [line], 1));
 }
@@ -180,6 +183,10 @@ export const buildSystem: System = {
       'build.sickroom',
       'build.sickHouse',
       'build.tavern',
+      'build.hallRoom',
+      'build.newHall',
+      'build.hallMoved',
+      'build.slackOver',
       'build.titheBarn',
       'build.school',
       'build.burialSited',
@@ -218,6 +225,9 @@ export const buildSystem: System = {
     barnTried: 0,
     // 6B Bundle 6: the tick the schoolroom last found no ground.
     schoolTried: 0,
+    // 6D Slice 3: the last moot weighed for a hall room, the season of the last, the new hall's
+    // move line, and the tick it last found no ground.
+    ...{ hallGrew: 0, hallSeason: 0, newHall: 0, newHallTried: 0 },
     // Phase 5B Bundle 2: the game day (1 + its index) the soil was last worked, and the loads of muck left.
     ...{ soilDay: 0, muck: 0 },
     // Blight: the game day it was last worked, the wet days of the last window as bits, and 1 if yesterday was dry.
@@ -234,7 +244,7 @@ export const buildSystem: System = {
       'smithyNoGround',
       'pitsNoGround',
     ],
-    ...['pastureNeed', 'pastureNoGround'],
+    ...['pastureNeed', 'pastureNoGround', 'newHall'],
   ],
   tables: {
     ...BUILD_TABLES,
@@ -311,6 +321,11 @@ export const buildSystem: System = {
     // 6B Bundle 5: the tavern once the harvest is in, and its hearth.
     planTavern(ctx, green);
     planHallHearth(ctx, tavernHouse(ctx.world), 'tavern');
+    // 6D Slice 3: the hall grows from the moot's crowd, then a new hall at its stage.
+    growHall(ctx, green);
+    planNewHall(ctx, green);
+    moveHall(ctx);
+    endSlack(ctx);
     // 6B Bundle 6: the schoolroom once there is someone to teach or something to write.
     planSchool(ctx, green);
     planSchoolHearth(ctx);

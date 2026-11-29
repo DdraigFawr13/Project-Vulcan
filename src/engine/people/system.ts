@@ -21,6 +21,7 @@ import { FORAGE_TABLES, findsMinute, regrowWoods, tripHour } from '../land/index
 import { JOB_FIELDS } from './jobfields.ts';
 import { DRINK_FIELDS } from './drink.ts';
 import { BITE_FIELDS } from './bite.ts';
+import { idleMinute } from './idle.ts';
 import { hourNow, MIND_FIELDS, think } from './mind.ts';
 import { markUsed } from '../crafts/index.ts';
 import { risk, apartHour, careMinute } from '../care/index.ts';
@@ -268,6 +269,7 @@ export const peopleSystem: System = {
       walkOrWade(ctx, p);
       tracksMinute(ctx, p);
       think(ctx, p, hour);
+      idleMinute(ctx, p, hour);
       risk(ctx, p);
     }
     syncLures(ctx);

@@ -31,7 +31,7 @@ import {
   PITS_KIND,
   ROAD_KIND,
 } from './kinds.ts';
-import { SCHOOL_KIND, sheetDef, SMITHY_KIND, TAVERN_KIND, TITHE_KIND } from './kinds.ts';
+import { HALL_KIND, SCHOOL_KIND, sheetDef, SMITHY_KIND, TAVERN_KIND, TITHE_KIND } from './kinds.ts';
 
 export const HOUSE_TABLES: Schemas = {
   /** A house, or a room added to one (`of`, the house; 0 for the house itself). `state`: `plan`,
@@ -93,12 +93,12 @@ export const HOUSE_TABLES: Schemas = {
     mason: 'entity',
     masonTook: 'event',
   },
-  /** The Build sheet's level for a kind of building (1 first to 4 last) and its order. */
-  want: { kind: 'text', level: 'count', line: 'event' },
+  /** Build sheet level per kind (1 to 4); `slack`: set by the moot till `until`, then `was`. */
+  want: { kind: 'text', level: 'count', line: 'event', slack: 'count', was: 'count', until: 'int' },
 };
 
 export { FIELD_KIND, HOUSE_KIND, PASTURE_KIND, PITS_KIND, ROAD_KIND, SMITHY_KIND, TAVERN_KIND };
-export { SCHOOL_KIND, TITHE_KIND };
+export { HALL_KIND, SCHOOL_KIND, TITHE_KIND };
 
 /** A house row's `inn`: the tavern, the schoolroom, the tithe barn (6C): nobody's home. */
 export const INN_TAVERN = 1;
@@ -106,7 +106,7 @@ export const INN_SCHOOL = 2;
 export const INN_TITHE = 3;
 /** "tavern", "schoolroom" or "tithe barn" for a hall's `inn`, else ''. */
 export const hallName = (inn: unknown): string =>
-  ['', 'tavern', 'schoolroom', 'tithe barn'][inn as number] ?? '';
+  ['', 'tavern', 'schoolroom', 'tithe barn', 'new hall'][inn as number] ?? '';
 
 /** The size (or added room) a house row is. */
 export const sizeOf = (content: EngineContent, h: EntityRow): SizeDef =>
@@ -165,15 +165,16 @@ export function setBuild(
     });
     return;
   }
-  if (wantOf(world, content, kind).level === level) return;
+  const row = (world.entities['want'] ?? []).find((r) => r['kind'] === kind);
+  if (wantOf(world, content, kind).level === level)
+    return void (row && Object.assign(row, { slack: 0, until: 0 }));
   const name = sheetDef(content, kind).name;
   const line = ctx.emit('build.wantSet', {
     causes: [cause],
     data: { kind: name, word: content.work.priority.words[level - 1]! },
   });
-  const row = (world.entities['want'] ?? []).find((r) => r['kind'] === kind);
-  if (row) Object.assign(row, { level, line });
-  else addEntity(world, 'want', { kind, level, line });
+  if (row) Object.assign(row, { level, line, slack: 0, until: 0 });
+  else addEntity(world, 'want', { kind, level, line, slack: 0, was: 0, until: 0 });
 }
 
 const isBed = (content: EngineContent, i: EntityRow): boolean =>
@@ -297,7 +298,6 @@ export function placeHouse(
 /** "first", "second", ... for the nth room of a house, the house itself the first. */
 export const nthOf = (n: number): string =>
   ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][n] ?? 'another';
-
 /** Words for where a footprint lies from the green. */
 export function dirFrom(green: Spot, site: Rect): string {
   const [dx, dy] = [2 * site.x + site.w - 1 - 2 * green.x, 2 * site.y + site.h - 1 - 2 * green.y];

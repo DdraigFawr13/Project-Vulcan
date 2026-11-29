@@ -22,6 +22,7 @@ import { memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { applyVote, countVote, type Count } from './elder.ts';
 import { cameTo, elderOf, factionOf, lastOf, mootsOf } from './tables.ts';
+import { slackSeason } from './slack.ts';
 import { speakPetitions, talkOver } from './talk.ts';
 
 /** Whether today is a moot day (`kind` moot) or the elder's chair (`kind` chair). */
@@ -240,6 +241,7 @@ export function holdMoot(ctx: SystemContext, hour: number): void {
     ? (before['at'] as number)
     : world.tick - content.colony.moot.every * TICKS_PER_DAY;
   talkOver(ctx, m, voters, line, since);
+  slackSeason(ctx, line);
 }
 
 /** Lists names for a line. */

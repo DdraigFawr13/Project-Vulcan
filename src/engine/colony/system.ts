@@ -53,6 +53,7 @@ export const colonySystem: System = {
     'colony.mootAway',
     'colony.mootPetition',
     'colony.mootTalk',
+    'colony.slackWork',
     'colony.chair',
     'colony.chairEmpty',
   ],

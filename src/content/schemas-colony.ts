@@ -76,7 +76,8 @@ export const COLONY_SCHEMAS = {
     // `keep` rows are kept. `badBlood` memories about the elder count as a grudge. A changed law
     // is talked over by the `speakers` most trusted who came, each leaning listeners `lean`.
     // The elder's chair `chair.after` days later for `chair.hours`; a grudge heard there cools
-    // `chair.heard` times as fast. `away`: words for each reason someone missed it.
+    // `chair.heard` times as fast. Over `slack.idle` per cent of the week's work hours idle, the first
+    // waiting work of `slack.works` (Build sheet kinds) goes first for a season. `away`: words for each reason someone missed it.
     moot: obj({
       every: num({ min: 1 }),
       on: count,
@@ -90,6 +91,7 @@ export const COLONY_SCHEMAS = {
       lean: count,
       swayed: text,
       stirred: text,
+      slack: obj({ idle: num({ min: 1, max: 100 }), works: list(text) }),
       chair: obj({
         after: num({ min: 1 }),
         hours: num({ min: 1, max: 4 }),

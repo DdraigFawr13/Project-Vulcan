@@ -16,6 +16,7 @@ export {
   PITS_KIND,
   ROAD_KIND,
   TAVERN_KIND,
+  HALL_KIND,
   SCHOOL_KIND,
   INN_SCHOOL,
   INN_TAVERN,
@@ -25,7 +26,9 @@ export {
 } from './houses.ts';
 export { bedSpot, builtHome, homeFor, householdOf, othersHome, sleepsIn } from './beds.ts';
 export { hallOf, mournInHall, whoseOf } from './homes.ts';
-export { hallDoorstep, hallTiles } from './hall.ts';
+export { hallDoorstep, hallTiles, newHallOf, overflowOf } from './hall.ts';
+export { putFirst, slackWork } from './slack.ts';
+export { sheetDef } from './kinds.ts';
 export { callHoly, callTownFeast, callWedding, feastOf, TOWN_FEAST } from './feast.ts';
 export { roomAt, type Room } from './rooms.ts';
 export { atMidden, middensOf } from './midden.ts';

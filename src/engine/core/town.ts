@@ -24,6 +24,17 @@ export interface TownDef {
   lane: { most: number };
   /** At stage `stage` the most walked road is laid `width` tiles wide, the High Street. */
   high: { stage: string; width: number };
+  /** The hall (6D Slice 3 part B, V-248): once `outside` or more stood outside at `running` moots
+   * running it adds a room, one a season; from stage `stage` the Build sheet's Hall row (`name`,
+   * `start`) wants a hall of house size `size` on the green, citing the crowd outside. */
+  hall: {
+    name: string;
+    start: number;
+    size: string;
+    stage: string;
+    outside: number;
+    running: number;
+  };
   /** Smelly and smoky work (the midden, the tan pits, the kiln) keeps from homes (6D Slice 2): each
    * house within `near` tiles of a site counts as `weigh` tiles further out. */
   quarter: { near: number; weigh: number };
