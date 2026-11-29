@@ -18,18 +18,20 @@
       "name": "village",
       "about": "Opened: a built hall on the green, and the High Street.",
       "needs": [
-        { "kind": "living", "n": 12, "met": "{n} now live here", "wait": "{n} more people" },
-        { "kind": "well", "met": "the well is built", "wait": "a well" },
+        { "kind": "living", "n": 12, "met": "{n} now live here", "wait": "{n} more people", "lost": "Only {n} live here now" },
+        { "kind": "well", "met": "the well is built", "wait": "a well", "lost": "The well is gone" },
         {
           "kind": "shrineOrTavern",
           "met": "a shrine or a tavern stands",
-          "wait": "a shrine or a tavern"
+          "wait": "a shrine or a tavern",
+          "lost": "No shrine or tavern stands now"
         },
         {
           "kind": "road",
           "n": 3,
           "met": "a laid road reaches the green",
-          "wait": "a road to the green"
+          "wait": "a road to the green",
+          "lost": "No laid road reaches the green now"
         }
       ]
     },
@@ -38,8 +40,8 @@
       "name": "market town",
       "about": "Opened: market days on the green.",
       "needs": [
-        { "kind": "living", "n": 20, "met": "{n} now live here", "wait": "{n} more people" },
-        { "kind": "right", "met": "the lord grants a market", "wait": "the lord's market right" }
+        { "kind": "living", "n": 20, "met": "{n} now live here", "wait": "{n} more people", "lost": "Only {n} live here now" },
+        { "kind": "right", "met": "the lord grants a market", "wait": "the lord's market right", "lost": "The lord's market right is gone" }
       ]
     }
   ],
@@ -346,5 +348,15 @@
     ],
     "household": "{name}'s Lane",
     "home": "{whose} home"
+  },
+  "ruin": {
+    "days": 336,
+    "near": 3,
+    "fall": 84,
+    "quiet": 28,
+    "least": 3,
+    "fell": "town-fell",
+    "beside": "beside-ruin",
+    "mend": " Its roof is to be mended."
   }
 }

@@ -150,3 +150,4 @@ export { CESSPIT, sloppedBy } from './cesspits.ts';
 export { DRAIN, drainedWater } from './drain.ts';
 export { POUND, poundOf } from './pound.ts';
 export { LAMP_POST } from './lampposts.ts';
+export { isRuin, ruinsOf } from './ruins.ts';

@@ -57,7 +57,7 @@ const cheb = (w: number, i: number, x: number, y: number): number =>
   Math.max(Math.abs((i % w) - x), Math.abs(Math.floor(i / w) - y));
 
 /** The line that met a need (the latest of those that did), or undefined while it is unmet. */
-function metBy(world: WorldState, need: StageNeedDef): number | undefined {
+export function metBy(world: WorldState, need: StageNeedDef): number | undefined {
   const living = alive(world);
   const latest = (lines: number[]) => (lines.length ? Math.max(0, ...lines) : undefined);
   switch (need.kind) {

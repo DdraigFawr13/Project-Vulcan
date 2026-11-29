@@ -6,7 +6,7 @@
 // grows a house that has outgrown its beds, and says once when nobody is able to build. Since
 // P4.7 it also widens the town ring when no house fits and sites, ripens and frosts fields
 // (fields.ts, fieldlife.ts, ring.ts).
-import type { EngineContent, EntityRow } from '../core/index.ts';
+import { TICKS_PER_DAY, type EngineContent, type EntityRow } from '../core/index.ts';
 import { addEntity, removeEntity } from '../entity/index.ts';
 import { inStore, itemsAt, itemsOf, raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -48,6 +48,7 @@ import { planSchool, planSchoolHearth } from './school.ts';
 import { planBarn } from './tithebarn.ts';
 import { planSickroom } from './sickroom.ts';
 import { finishRoads, planRoads, ROAD_TABLES } from './roads.ts';
+import { RUIN_TABLES, tendHomes } from './ruins.ts';
 import { startStages } from './stages.ts';
 
 function refuse(ctx: SystemContext, kind: string, reason: string, cause: number): void {
@@ -145,6 +146,9 @@ export const buildSystem: System = {
   id: 'build',
   every: 'hour',
   emits: [
+    'build.homeCold',
+    'build.ruin',
+    'build.homeTaken',
     'build.workWanted',
     'build.workBuilt',
     'build.fordLaid',
@@ -272,6 +276,7 @@ export const buildSystem: System = {
     ...BUTCHER_TABLES,
     ...HERB_TABLES,
     ...ROAD_TABLES,
+    ...RUIN_TABLES,
     ...WELL_TABLES,
     ...STRAIN_TABLES,
     ...FORD_TABLES,
@@ -311,7 +316,8 @@ export const buildSystem: System = {
     finishHouses(ctx);
     // A house adds a room for the homeless before another house is sited ("cottage, then grow").
     if (!growHouses(ctx, green)) sitingHouse(ctx, green, () => planHouse(ctx, green, []));
-    // P5.14: homes of their own, and the hall.
+    // P5.14: homes of their own, and the hall; 6D Slice 7: empty homes go cold, then to ruin.
+    if (world.tick % TICKS_PER_DAY === 0) tendHomes(ctx);
     planHomes(ctx, green);
     tickFields(ctx);
     hungryWinter(ctx);

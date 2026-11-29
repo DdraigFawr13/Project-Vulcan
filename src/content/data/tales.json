@@ -117,6 +117,7 @@
       "{name} came to blows with {other}.",
       "{name} near killed {other} in a brawl."
     ] },
+    { "id": "ruin", "event": "build.ruin", "truth": 1, "belief": "valley-leaving", "from": 2, "levels": ["{whose} old home has lost its roof.", "The cold house where {names} lived is a ruin now.", "Nobody goes near the cold house where {names} lived; something keeps it empty."] },
     { "id": "left", "event": "defy.left", "truth": 1, "belief": "valley-leaving", "from": 1, "word": true, "song": ["{name}'s Leaving", "Farewell, {name}", "The Road Out of the Valley"], "levels": [
       "{name} has gone off down the road.",
       "{name} left the valley{with}.",

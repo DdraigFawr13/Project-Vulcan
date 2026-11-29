@@ -14,7 +14,7 @@ It also carries three problems found since: the town layout does not work (Morga
 - [x] Slice 4, town on screen 1: V-254
 - [x] Slice 5, growing pains (engine): A, B1, B2, V-255
 - [ ] Slice 6, the pedlar and the market (engine): 1, 2, V-257, V-258
-- [ ] Slice 7, names, ruin and the fall (engine): A, V-259
+- [x] Slice 7, names, ruin and the fall (engine): A, B, V-259
 - [ ] Slice 8, the town on screen, part 2 (screens)
 - [ ] 6D balance and review
 

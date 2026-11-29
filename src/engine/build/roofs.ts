@@ -12,6 +12,7 @@ import { fieldsOf } from './fields.ts';
 import { houseAt } from './beds.ts';
 import { sizeOf } from './houses.ts';
 import { housesOf, rectOf } from './site.ts';
+import { isRuin } from './ruins.ts';
 
 /** Ticks in a year of the calendar. */
 const yearOf = (content: EngineContent): number =>
@@ -41,6 +42,8 @@ export const roofsWanted = (world: WorldState, content: EngineContent): EntityRo
     (h) =>
       h['state'] === 'built' &&
       h['stage'] !== 'slate' &&
+      // 6D Slice 7: a ruin's roof is mended only once a household takes it.
+      !isRuin(world, h['of'] ? (housesOf(world).find((m) => m.id === h['of']) ?? h) : h) &&
       (!h['roof'] || wornThatch(world, content, h)),
   );
 

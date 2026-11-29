@@ -8,6 +8,9 @@ export interface StageNeedDef {
   n?: number;
   met: string;
   wait: string;
+  /** Words the fall's line opens with once the need is lost (6D Slice 7); none for `homes`,
+   * which counts only on the way up. */
+  lost?: string;
 }
 
 export interface TownDef {
@@ -75,6 +78,21 @@ export interface TownDef {
   names: TownNamesDef;
   /** Street names (6D Slice 7, V-259). */
   streets: StreetsDef;
+  /** Ruins and the fall (6D Slice 7 part B, V-258): a home nobody lives in stands cold, and after
+   * `days` with it empty its roof falls in (a ruin, mended by its next household's thatch, `mend`
+   * words the taking); those whose home is within `near` of a ruin keep memory `beside`. A stage
+   * falls back after `fall` days with one of its needs unmet, everyone living keeping `fell`. The
+   * hall goes quiet after `quiet` days with no moot of `least` or more. */
+  ruin: {
+    days: number;
+    near: number;
+    fall: number;
+    quiet: number;
+    least: number;
+    fell: string;
+    beside: string;
+    mend: string;
+  };
 }
 
 /** The first moot held once the town reaches stage `stage` hears up to three names from its story:

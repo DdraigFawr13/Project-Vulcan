@@ -148,5 +148,7 @@
 {"id":"deep-wound","mood":-10,"decayDays":112,"text":"Cut deep by {about} in a brawl","weight":8,"thoughts":["I will carry {about}'s mark to my grave."]},
 {"id":"kin-killed","mood":-20,"decayDays":168,"text":"{about} killed my kin","weight":8,"thoughts":["{about} still walks about as if nothing happened."]},
 {"id":"blood-debt","mood":-8,"decayDays":168,"text":"{about} still owes us the blood price","weight":8},
-{"id":"kin-hanged","mood":-20,"decayDays":168,"text":"{about} had my kin hanged","weight":8}
+{"id":"kin-hanged","mood":-20,"decayDays":168,"text":"{about} had my kin hanged","weight":8},
+  {"id":"town-fell","mood":-4,"decayDays":14,"text":"Heard the town is smaller than it was","thoughts":["We were a village once. Who will come now?","So many gone, and the place feels it."]},
+  {"id":"beside-ruin","mood":-1,"decayDays":2,"text":"Lives beside a ruin","thoughts":["That roofless house next door gives me a chill."]}
 ]
