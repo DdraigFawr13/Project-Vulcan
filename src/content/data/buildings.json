@@ -9,6 +9,8 @@
 {"id":"wall-brick","name":"brick wall","kind":"wall","material":"brick","cost":6,"minutes":50,"art":"build.wall-stone"},
 {"id":"floor-stone","name":"stone floor","kind":"floor","material":"stone","cost":2,"minutes":30,"art":"build.floor-stone"},
 {"id":"road-stone","name":"stone road","kind":"road","material":"stone","cost":2,"minutes":30,"art":"build.road-stone"},
+{"id":"stepping-stones","name":"stepping stone","kind":"road","material":"stone","cost":2,"minutes":40,"walk":10,"art":"build.stepping-stones"},
+{"id":"bridge-wood","name":"bridge span","kind":"road","material":"logs","cost":3,"minutes":90,"art":"build.bridge-wood"},
 {"id":"floor-wood","name":"wood floor","kind":"floor","material":"logs","cost":2,"minutes":20,"art":"build.floor-wood"},
 {"id":"door-wood","name":"wooden door","kind":"door","material":"logs","cost":4,"minutes":40,"art":"build.door-wood"},
 {"id":"door-stone","name":"stone doorway","kind":"door","material":"stone","cost":5,"minutes":60,"art":"build.door-stone"},

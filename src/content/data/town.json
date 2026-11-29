@@ -95,15 +95,45 @@
         "want": "cesspit",
         "row": "house",
         "felt": "{who} took the flux from the {water} by {whose} home, where the slops go"
+      },
+      {
+        "id": "ford",
+        "name": "the wading at the ford",
+        "days": 28,
+        "line": 10,
+        "want": "stepping-stones",
+        "row": "roads",
+        "felt": "the {water} there is waded about {n} times a day, at a third of a walker's pace"
+      },
+      {
+        "id": "bridge",
+        "name": "the crowd on the stones",
+        "days": 28,
+        "line": 20,
+        "want": "bridge-wood",
+        "row": "roads",
+        "felt": "the stones there are crossed about {n} times a day, one at a time"
+      },
+      {
+        "id": "thatch",
+        "name": "thatch beside thatch",
+        "days": 1,
+        "line": 4,
+        "want": "thatch-gap",
+        "row": "house",
+        "felt": "{n} thatched roofs stand within a tile of another, where one spark would take both"
       }
     ],
     "well": { "draw": 3, "most": 4, "apart": 8, "near": 4 },
     "dark": { "per": 300000, "light": 3, "near": 4, "most": 4, "parts": ["left-leg", "right-leg", "left-leg", "right-leg", "left-arm", "right-arm", "head"], "what": "stumbled in the dark", "where": "dark" },
     "slops": { "near": 2 },
+    "ford": { "most": 8, "what": "row of stepping stones", "bridge": "wooden bridge" },
     "works": [
       { "id": "well", "done": "the water is near the new homes now" },
       { "id": "lamp-post", "done": "a lamp will light the way there at night" },
-      { "id": "cesspit", "done": "the slops go into the pit, not the water" }
+      { "id": "cesspit", "done": "the slops go into the pit, not the water" },
+      { "id": "stepping-stones", "done": "a plain step now, not a wade" },
+      { "id": "bridge-wood", "done": "it walks like a road, dry shod" }
     ]
   },
   "yard": {

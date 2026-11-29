@@ -78,14 +78,15 @@ export const isWater = (content: EngineContent, map: MapState, i: number): boole
   !!kindsOf(content).water[map.tiles[i]!];
 
 /** What standing on tile `i` of level `z` costs now, in tenths of a step on plain ground: its
- * walking multiplier times 10, or `walking.road` on a road (P5.10, V-054); 0 when it cannot be
+ * walking multiplier times 10, or on a road part its own `walk` (stepping stones, 6D Slice 5),
+ * else `walking.road` (P5.10, V-054); 0 when it cannot be
  * stood on. Searches and steps cost by this; `walkAt` stays the plain multiplier. */
 export function costAt(content: EngineContent, map: MapState, z: number, i: number): number {
   const walk = walkAt(content, map, z, i);
   if (!walk) return 0;
   const built = z === 0 ? (map.built[i] ?? 0) : 0;
-  if (built && content.buildings.parts[built - 1]?.kind === 'road')
-    return content.terrain.walking.road;
+  const part = built ? content.buildings.parts[built - 1] : undefined;
+  if (part?.kind === 'road') return part.walk ?? content.terrain.walking.road;
   return walk * 10;
 }
 

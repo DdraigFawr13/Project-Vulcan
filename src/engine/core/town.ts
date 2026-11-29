@@ -75,7 +75,7 @@ export interface TownDef {
  * `want`, ranked under Build sheet row `row` (shown from Slice 8); `felt` words the want's line
  * ("{n}", "{whose}", "{who}", "{water}" and "{apart}" filled in). */
 export interface StrainDef {
-  id: 'walk' | 'queue' | 'dark' | 'slops';
+  id: 'walk' | 'queue' | 'dark' | 'slops' | 'ford' | 'bridge' | 'thatch';
   name: string;
   days: number;
   line: number;
@@ -103,6 +103,9 @@ export interface StrainsDef {
   };
   /** A home's slops foul water within `near` tiles of its walls until a cesspit stands behind it. */
   slops: { near: number };
+  /** Stepping stones lie on at most `most` tiles of one ford (`what` words them), a bridge
+   * (`bridge`) replaces stones still crowded. */
+  ford: { most: number; what: string; bridge: string };
   /** What each work's builder's line says it does. */
   works: readonly { id: string; done: string }[];
 }

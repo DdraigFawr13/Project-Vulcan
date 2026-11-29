@@ -26,6 +26,7 @@ import { BUILD_TABLES, partOf, planAt, planPart, plansOf } from './plans.ts';
 import { planCampfire, planRoomHearths } from './hearths.ts';
 import { planWell, WELL_TABLES } from './well.ts';
 import { planPains } from './pains.ts';
+import { FORD_TABLES } from './fords.ts';
 import { STRAIN_TABLES } from './strains.ts';
 import { MILL_TABLES, planMilling, sendBackMill } from './mill.ts';
 import { FEAST_TABLES } from './feast.ts';
@@ -146,6 +147,8 @@ export const buildSystem: System = {
   emits: [
     'build.workWanted',
     'build.workBuilt',
+    'build.fordLaid',
+    'build.thatchGap',
     'build.planned',
     'build.dropped',
     'build.downOrdered',
@@ -214,6 +217,7 @@ export const buildSystem: System = {
     ...{ pitsNoGround: 0, pitsTried: 0 },
     // 6D Slice 5: the day each strain's work was last looked at, and the wells counted since.
     ...{ moreWellDay: 0, wellsSeen: 0, wellSince: 0, lampDay: 0, lampSince: -1, pitDay: 0 },
+    ...{ fordDay: 0, thatchGap: 0 },
     ...{ pastureNeed: 0, pastureNoGround: 0, pastureTried: 0 },
     // 5B Bundle 1: the tick stores were first and last looked at (stores.ts).
     storeFrom: 0,
@@ -267,6 +271,7 @@ export const buildSystem: System = {
     ...ROAD_TABLES,
     ...WELL_TABLES,
     ...STRAIN_TABLES,
+    ...FORD_TABLES,
     ...MILL_TABLES,
     ...FEAST_TABLES,
   },

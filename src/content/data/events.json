@@ -137,6 +137,8 @@
 {"id":"build.wellBuilt","importance":2,"template":"{name} built the well on the green: the water is near now."},
 {"id":"build.workWanted","importance":2,"template":"The colony plans a {what} {where}, for {strain}: {why}."},
 {"id":"build.workBuilt","importance":2,"template":"{name} finished the {what}: {done}."},
+{"id":"build.thatchGap","importance":2,"template":"From now on the colony keeps each new building two tiles from the next, for {strain}: {why}."},
+{"id":"build.fordLaid","importance":2,"template":"The {what} across the {water} is laid, {tiles} of it: {done}."},
 {"id":"lamp.postDark","importance":1,"template":"{name} passed the lamp post after dusk, but there was no candle in store to light it."},
 {"id":"fire.planned","importance":2,"template":"The colony plans a {what} {where}: {why}."},
 {"id":"fire.built","importance":2,"template":"{name} laid {what} {where}."},
