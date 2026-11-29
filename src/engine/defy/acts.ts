@@ -91,7 +91,9 @@ function takeFor(ctx: SystemContext, p: EntityRow, took: number) {
   const path = darkActs(ctx.world, ctx.content, p.id).take;
   const row = pathOf(ctx.world, p.id);
   if (!path || !row || !due(ctx, took, path.every)) return undefined;
-  return { cites: [row['line'] as number], words: 'not from hunger', count: path.count };
+  // The miser (6E Slice 2) puts it by in a hoard, never eaten.
+  const words = path.keep ? 'to put by' : 'not from hunger';
+  return { cites: [row['line'] as number], words, count: path.count, keep: !!path.keep };
 }
 
 /** After `p` eats from `food`: at the `take` step, or starving in hard times, or light-fingered,
@@ -119,7 +121,7 @@ export function pilfer(ctx: SystemContext, p: EntityRow, food: EntityRow): void 
   const stash = layItem(
     world,
     { kind, count: n, ...spot, made: line },
-    { owner: p.id, state: 'hid' },
+    { owner: p.id, state: 'keep' in reason && reason.keep ? 'hoard' : 'hid' },
   );
   const item = (world.entities['item'] ?? []).find((i) => i.id === stash);
   if (item) item['holder'] = p.id;

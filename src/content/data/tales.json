@@ -183,6 +183,16 @@
       "{name} was not at the fire that night.",
       "{name} was seen {seen}.",
       "{name} would run from a hare."
+    ] },
+    { "id": "miser-seen", "event": "dark.sign", "only": { "path": "miser" }, "truth": 1, "belief": "store-hoarded", "from": 1, "levels": [
+      "{name} was seen carrying food home.",
+      "{name} was seen {seen}.",
+      "{name} has a chest of food and would let us starve."
+    ] },
+    { "id": "quack-seen", "event": "dark.sign", "only": { "path": "quack" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+      "{name} was seen at a sickbed.",
+      "{name} was seen {seen}.",
+      "{name} sells muck as cures and takes our food for it."
     ] }
   ]
 }

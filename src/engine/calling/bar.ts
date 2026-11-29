@@ -3,9 +3,10 @@
 // ledger lines (`lines` tests) are kept in the system's state by `tally.ts`.
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { lower } from '../core/index.ts';
-import { talkersOf, trustOf } from '../colony/index.ts';
+import { hardTimes, talkersOf, trustOf } from '../colony/index.ts';
 import { alive, kinOf, personName, pushers, tableOf as rows } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
+import { boutOf } from '../health/index.ts';
 import { heldMemoriesOf, memoriesOf } from '../needs/index.ts';
 import { ambitionOf, rolesOf } from '../self/index.ts';
 import { countOf } from './tally.ts';
@@ -90,6 +91,7 @@ function memoryFor(s: Seen, p: EntityRow, t: CallingTest): EntityRow | undefined
   const held = t.fresh ? memoriesOf(s.world, p.id) : heldMemoriesOf(s.world, p.id);
   return held
     .filter((m) => m['memory'] === t.id && (!t.kin || kinOf(s.world, p, m['about'] as number)))
+    .filter((m) => (m['weight'] as number) >= (t.from ?? 0))
     .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
 }
 function heldTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
@@ -154,8 +156,23 @@ function talkerTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const pass = rank >= 0 && rank < (t.top ?? 1) && told(p.id) > 0;
   return { pass, score: told(p.id), word: fill(t.word, told(p.id)), skill: '', cite: 0 };
 }
+/** 6E Slice 2: a lean season (colony `hardTimes`), or others sick of an illness (`kin` only). */
+function hardTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (t.test === 'lean') {
+    const pass = hardTimes(s.world, s.content);
+    return { pass, score: pass ? 1 : 0, word: t.word, skill: '', cite: 0 };
+  }
+  const sick = alive(s.world)
+    .filter((q) => q.id !== p.id && (!t.kin || kinOf(s.world, p, q.id)))
+    .map((q) => boutOf(s.world, q.id))
+    .filter((b): b is EntityRow => !!b && b['state'] === 'sick');
+  const n = sick.length;
+  const cite = Math.max(0, ...sick.map((b) => (b['line'] as number) ?? 0));
+  return { pass: n >= (t.from ?? 1), score: n, word: fill(t.word, n), skill: '', cite };
+}
 /** 6E's tests (dark paths). */
 function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (t.test === 'lean' || t.test === 'sick') return hardTest(s, p, t);
   if (t.test === 'tavern') return tavernTest(s, t);
   if (t.test === 'befriended') return befriendedTest(s, p, t);
   if (t.test === 'talker') return talkerTest(s, p, t);
@@ -166,7 +183,7 @@ export function measure(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const m = measureOne(s, p, t);
   return t.not ? { ...m, pass: !m.pass, cite: 0 } : m;
 }
-const DARK = new Set(['tavern', 'befriended', 'misery', 'unseen', 'talker']);
+const DARK = new Set(['tavern', 'befriended', 'misery', 'unseen', 'talker', 'lean', 'sick']);
 function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (DARK.has(t.test)) return darkTest(s, p, t);
   switch (t.test) {

@@ -22,7 +22,11 @@ export type CallingTestKind =
   | 'unseen'
   | 'befriended'
   // Among the `top` who have told the most tales (the callings' `tale.told` tally).
-  | 'talker';
+  | 'talker'
+  // 6E Slice 2: a lean season (colony `hardTimes`); `from` others sick of an illness (`kin`: their
+  // spouse, parent or child).
+  | 'lean'
+  | 'sick';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -46,7 +50,8 @@ export interface CallingTest {
   or?: readonly CallingTest[];
   /** 6E: a `memory` test passes only for one about a spouse, parent or child. */
   kin?: boolean;
-  /** 6E: a `memory` test passes only while the memory is fresh (it still moves mood). */
+  /** 6E: a `memory` test passes only while the memory is fresh (it still moves mood); with `from`,
+   * only at that weight or more (6E Slice 2: a hunger never forgotten). */
   fresh?: boolean;
   /** 6E: passes when the test fails (a memory not held). */
   not?: boolean;
@@ -66,8 +71,12 @@ export interface DarkActs {
   brawl?: number;
   /** Per cent each winter night they drank that they are found in the snow. */
   snow?: number;
-  /** Takes from the store after eating, fed or not, once in `every` days, `count` at a time. */
-  take?: { every: number; count: number };
+  /** Takes from the store after eating, fed or not, once in `every` days, `count` at a time; with
+   * `keep` (6E Slice 2, the miser) it is put by in a hoard (item state `hoard`), never eaten. */
+  take?: { every: number; count: number; keep?: boolean };
+  /** 6E Slice 2 (the quack): sells a sick grown-up a cure that does nothing, once in `every` days,
+   * for `count` food (engine dark `cure.ts`). */
+  cure?: { every: number; count: number };
   /** Per cent more that a tale they tell about the one they hold a grudge against grows worse
    * (engine tales). */
   bend?: number;
@@ -187,6 +196,12 @@ export interface DarkDef {
   lied: { caught: string; about: string };
   /** The tale level (0 mildest) a grown-up must hold a sign's tale at to believe it. */
   believe: number;
+  /** 6E Slice 2, the quack (dark `cure.ts`): a sickness passing within `days` of a cure is their
+   * credit, unless a healer's draught came first (`shownUp`, the memory about that healer); at
+   * `trusted` credits on the last stage they are trusted for life; `what` the cures' words. */
+  cure: { days: number; trusted: number; shownUp: string; what: readonly string[] };
+  /** 6E Slice 2, the miser (dark `hoard.ts`): the memory for life about whoever robbed the hoard. */
+  robbedBy: string;
 }
 
 export interface CallingsDef {

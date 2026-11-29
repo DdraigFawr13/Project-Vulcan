@@ -8,6 +8,7 @@ import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { System } from '../sim/index.ts';
 import { pathDay } from './climb.ts';
+import { cures } from './cure.ts';
 import { openDay } from './open.ts';
 import { DARK_TABLES } from './tables.ts';
 import { knowing, signs, snow, watchLines } from './watch.ts';
@@ -24,6 +25,9 @@ export const darkSystem: System = {
     'dark.lie',
     'dark.known',
     'dark.ended',
+    'dark.cure',
+    'dark.credit',
+    'dark.robbed',
   ],
   tables: DARK_TABLES,
   run(ctx) {
@@ -39,6 +43,7 @@ export const darkSystem: System = {
     const c = content.callings;
     if (clockAt(world.tick, content.calendar).hour !== c.hour) return;
     pathDay(ctx);
+    cures(ctx);
     knowing(ctx);
     if (day % c.every === 0) openDay(ctx);
   },

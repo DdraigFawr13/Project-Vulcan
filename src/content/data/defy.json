@@ -64,7 +64,7 @@
   "hear": {
     "named": 3,
     "fine": { "times": 2, "brawl": 2, "tool": 4 },
-    "did": { "took": "taking from the store", "hid": "taking from the tithe barn", "brawled": "brawling" }
+    "did": { "took": "taking from the store", "hid": "taking from the tithe barn", "brawled": "brawling", "cheated": "selling false cures" }
   },
   "standing": { "by": -4, "days": 84, "text": "{name} left the valley" }
 }
