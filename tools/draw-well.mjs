@@ -1,6 +1,8 @@
 // Draws the P5.2 well (docs/ART.md) into art/src/buildings/: `furn.well`, one tile: a round stone
 // ring round dark water, two posts, a crossbar with a rope and a small thatched roof. Colours only
 // from art/palette.gpl, a 1 px ink outline, top-down at the walls' three-quarter angle.
+// 6D Slice 5 (V-255) stand-ins, until Slice 8's art pass: `furn.lamp-post` (an oak post with an
+// iron bracket and a lantern's ember glow) and `furn.cesspit` (a stone-lined pit, boarded over).
 // Usage: node tools/draw-well.mjs, then node tools/pack-sheet.mjs buildings
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -42,7 +44,26 @@ export function wellBuildings(p = readPalette()) {
   c.rect(8, 0, 16, 1, p['straw blade']);
   c.rect(4, 6, 24, 1, p['straw dark']);
   for (let x = 5; x < 28; x += 3) c.rect(x, 4, 1, 2, p['straw dark']);
-  return { 'furn.well': outline(c.img, p.ink) };
+  return { 'furn.well': outline(c.img, p.ink), ...painsBuildings(p) };
+}
+
+/** The lamp post and the cesspit (6D Slice 5 stand-ins). */
+function painsBuildings(p) {
+  const post = canvas();
+  post.rect(14, 8, 4, 22, p['ui oak']);
+  post.rect(14, 8, 1, 22, p['ui oak light']);
+  post.rect(12, 28, 8, 2, p['ui oak dark']);
+  post.rect(15, 6, 9, 2, p['ui iron dark']);
+  post.rect(21, 8, 6, 8, p['ui iron dark']);
+  post.rect(22, 9, 4, 6, p['ui ember']);
+  post.rect(23, 10, 2, 3, p['ui ember light']);
+  const pit = canvas();
+  pit.disc(16, 17, 12, p['rock dark']);
+  pit.disc(16, 16, 12, p.rock);
+  pit.disc(16, 16, 8.5, p['dirt dark']);
+  for (let y = 9; y < 24; y += 4) pit.rect(9, y, 14, 3, p['ui oak']);
+  for (let y = 9; y < 24; y += 4) pit.rect(9, y + 2, 14, 1, p['ui oak dark']);
+  return { 'furn.lamp-post': outline(post.img, p.ink), 'furn.cesspit': outline(pit.img, p.ink) };
 }
 
 if (isMain(import.meta.url)) {
@@ -50,5 +71,5 @@ if (isMain(import.meta.url)) {
   mkdirSync(out, { recursive: true });
   for (const [name, img] of Object.entries(wellBuildings()))
     writeFileSync(path.join(out, `${name}.png`), encodePng(img));
-  console.log('well: drew furn.well');
+  console.log('well: drew furn.well, furn.lamp-post, furn.cesspit');
 }

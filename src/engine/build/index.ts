@@ -144,3 +144,6 @@ export {
   slateFor,
   wallsOf,
 } from './stages.ts';
+export { noteStrain, buildWork, strainWorks } from './strains.ts';
+export { CESSPIT, sloppedBy } from './cesspits.ts';
+export { LAMP_POST } from './lampposts.ts';

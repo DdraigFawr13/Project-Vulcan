@@ -25,6 +25,8 @@ import { planHomes } from './homes.ts';
 import { BUILD_TABLES, partOf, planAt, planPart, plansOf } from './plans.ts';
 import { planCampfire, planRoomHearths } from './hearths.ts';
 import { planWell, WELL_TABLES } from './well.ts';
+import { planPains } from './pains.ts';
+import { STRAIN_TABLES } from './strains.ts';
 import { MILL_TABLES, planMilling, sendBackMill } from './mill.ts';
 import { FEAST_TABLES } from './feast.ts';
 import { planStations } from './metalsite.ts';
@@ -142,6 +144,8 @@ export const buildSystem: System = {
   id: 'build',
   every: 'hour',
   emits: [
+    'build.workWanted',
+    'build.workBuilt',
     'build.planned',
     'build.dropped',
     'build.downOrdered',
@@ -208,6 +212,8 @@ export const buildSystem: System = {
     ...{ nobody: 0, green: 0, need: 0, noGround: 0, tried: 0, ring: 0, ringLine: 0 },
     ...{ fieldNeed: 0, fieldNoGround: 0, fieldTried: 0, smithyNoGround: 0, smithyTried: 0 },
     ...{ pitsNoGround: 0, pitsTried: 0 },
+    // 6D Slice 5: the day each strain's work was last looked at, and the wells counted since.
+    ...{ moreWellDay: 0, wellsSeen: 0, wellSince: 0, lampDay: 0, lampSince: -1, pitDay: 0 },
     ...{ pastureNeed: 0, pastureNoGround: 0, pastureTried: 0 },
     // 5B Bundle 1: the tick stores were first and last looked at (stores.ts).
     storeFrom: 0,
@@ -260,6 +266,7 @@ export const buildSystem: System = {
     ...HERB_TABLES,
     ...ROAD_TABLES,
     ...WELL_TABLES,
+    ...STRAIN_TABLES,
     ...MILL_TABLES,
     ...FEAST_TABLES,
   },
@@ -310,6 +317,8 @@ export const buildSystem: System = {
     planSmithy(ctx, green);
     planRoomHearths(ctx);
     planWell(ctx, green);
+    // 6D Slice 5: works the strains of a bigger place bring.
+    planPains(ctx, green);
     planMilling(ctx, green);
     planStations(ctx, green);
     planPits(ctx, green);

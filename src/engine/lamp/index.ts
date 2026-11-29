@@ -10,3 +10,4 @@ export {
   type LightClass,
 } from './light.ts';
 export { lampSystem } from './system.ts';
+export { lightPosts, litAt } from './posts.ts';

@@ -49,6 +49,37 @@ export const STAGES_SCHEMAS = {
       minutes: num({ min: 1 }),
       drag: num({ min: 1, max: 100 }),
     }),
+    // Growing pains (6D Slice 5): what each strain counts and the work it brings (core/town.ts).
+    strains: obj({
+      list: list(
+        obj({
+          id: oneOf('walk', 'queue', 'dark', 'slops'),
+          name: text,
+          days: num({ min: 1 }),
+          line: num({ min: 1 }),
+          want: id,
+          row: id,
+          felt: text,
+        }),
+      ),
+      well: obj({
+        draw: num({ min: 1 }),
+        most: num({ min: 1 }),
+        apart: num({ min: 1 }),
+        near: num({ min: 1 }),
+      }),
+      dark: obj({
+        per: num({ min: 1 }),
+        light: num({ min: 1 }),
+        near: num({ min: 1 }),
+        most: num({ min: 1 }),
+        parts: list(text),
+        what: text,
+        where: text,
+      }),
+      slops: obj({ near: num({ min: 1 }) }),
+      works: list(obj({ id, done: text })),
+    }),
     yard: obj({
       walk: num({ min: 1 }),
       loads: num({ min: 1 }),

@@ -10,6 +10,9 @@ import {
   anyBench,
   benchOf,
   buildWell,
+  buildWork,
+  strainWorks,
+  wellsOf,
   furnitureKind,
   furnitureLacks,
   furnitureOf,
@@ -235,13 +238,27 @@ export function furnishing(ctx: SystemContext, p: EntityRow): boolean {
   worked(ctx, p, use);
   practise(ctx, p, trade(ctx, kind), p['took'] as number);
   if ((piece['work'] as number) > 0) return true;
+  lastStroke(ctx, p, piece, kind, level);
+  stop(p);
+  return true;
+}
+
+/** The piece is done: each kind's own line (a hearth, the first well, a strain's work, a
+ * shrine, a smithy's station), else made furniture with its quality. */
+function lastStroke(
+  ctx: SystemContext,
+  p: EntityRow,
+  piece: EntityRow,
+  kind: FurnitureKind,
+  level: number,
+): void {
+  const { world, content } = ctx;
   if (kind.id === HEARTH) layHearth(ctx, p, piece);
-  else if (kind.id === WELL) buildWell(ctx, p, piece);
+  else if (kind.id === WELL && !wellsOf(world).length) buildWell(ctx, p, piece);
+  else if (strainWorks(content).has(kind.id)) buildWork(ctx, p, piece);
   else if (isShrine(content, kind.id)) shrineBuilt(ctx, p, piece);
   else if (kind.job) setStation(ctx, p, piece);
   else finish(ctx, p, piece, level);
-  stop(p);
-  return true;
 }
 
 /** A smithy's forge, anvil block or tub is set: builders make it of stone or wood, with no

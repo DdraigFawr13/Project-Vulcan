@@ -48,3 +48,7 @@ Form https://claude.ai/artifact/K97tRjVJyf42SgXRYW2FcW, every recommendation. Th
 ## Slice 4 mock-up answers (2026-11-28, V-254)
 
 Form https://claude.ai/artifact/JWCrX3j4A3yR5RftLjbewL, every recommendation; the answers are V-254. Where they live: the town and hall pages are worker `townview.ts` (dates from town state `r<n>`, the next moot from colony `nextMoot`); the Hall and Lanes rows are worker `townrows.ts` (lanes ranked by build `planRank`); the art is `build.road-lane` and `furn.board`, script-drawn stand-ins until Slice 8.
+
+## Slice 5 (V-255)
+
+As built: `docs/GROWING_PAINS.md`.
