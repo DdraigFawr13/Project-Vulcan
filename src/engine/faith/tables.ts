@@ -8,14 +8,18 @@ import type { Schemas } from '../entity/index.ts';
 export const FAITH_TABLES: Schemas = {
   /** A faith held here: its faiths.json id (`faith`), name, priest's title, the furniture kind of
    * its shrine (`kind`); the shrine piece once sited (0 before) and the line that raised it; the
-   * priest (0 for none) and the line that named them. */
+   * priest (0 for none) and the line that named them; a prophet's cult (6E Slice 4) names the
+   * dark path row that founded it (`cult`, 0 for a faith). */
   creed: {
     ...{ faith: 'text', name: 'text', title: 'text', kind: 'text' },
-    ...{ shrine: 'entity', line: 'event', priest: 'entity', named: 'event' },
+    ...{ shrine: 'entity', line: 'event', priest: 'entity', named: 'event', cult: 'int' },
   },
   /** A person's faith: the creed row, devotion 0 to 10, the tick they last prayed (0 never) and the
-   * tick their prayer ends while at it (0 otherwise). */
-  faithful: { person: 'entity', creed: 'entity', devotion: 'count', prayed: 'int', until: 'int' },
+   * tick their prayer ends while at it (0 otherwise); in a cult, the creed they held before (`was`). */
+  faithful: {
+    ...{ person: 'entity', creed: 'entity', devotion: 'count', prayed: 'int', until: 'int' },
+    was: 'entity',
+  },
   /** A feast day: its kind (worship.json `days`), name, who it is about (0 for none, `other` the
    * second of a wedding), its month (0-based) and day of the month; the line it remembers
    * (`cause`); `state` `unasked` until a priest asks for it, then `asked` with the asking `line`

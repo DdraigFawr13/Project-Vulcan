@@ -62,6 +62,11 @@ export interface ColonyDef {
       drop: number;
       looks: string;
       fallen: string;
+      /** 6E Slice 4 part B: lean towards a candidate whose `gifted` memory a voter holds fresh;
+       * the runner-up's memory (`passed`) about the one chosen. */
+      gift: number;
+      gifted: string;
+      passed: string;
     };
   };
   faction: {

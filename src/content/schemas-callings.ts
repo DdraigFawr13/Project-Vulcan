@@ -27,8 +27,14 @@ const testFields = {
     'lean',
     'sick',
     'feared',
-    // 6E Slice 4: lives in a hermit's cell (engine cell), built.
+    // 6E Slice 4: lives in a hermit's cell (engine cell), built; a memory at weight `from` or
+    // more; `from` followers (bar `followersOf`); their people's magic `id`; a misfortune
+    // in `from` days (dark.misfortune).
     'cell',
+    'scar',
+    'followers',
+    'magic',
+    'misfortune',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -63,6 +69,14 @@ const acts = obj({
   shy: opt(bool()),
   // 6E Slice 4 (the strange one): once in this many days, names a hidden thing that is true.
   uncanny: opt(num({ min: 1 })),
+  // 6E Slice 4 part B (engine dark `prophet.ts`, `zealot.ts`, `schemer.ts`): makes a prophecy,
+  // founds a cult, blames someone for a misfortune, accuses them at the moot, gives a gift once
+  // in this many days.
+  prophesy: opt(bool()),
+  cult: opt(bool()),
+  blame: opt(bool()),
+  accuse: opt(bool()),
+  gift: opt(num({ min: 1 })),
 });
 const stage = obj({
   id,
@@ -123,7 +137,15 @@ export const CALLINGS_SCHEMAS = {
             }),
           ),
         ),
-        ends: opt(map(obj({ text, memory: opt(ref('memories')), byname: opt(text) }))),
+        // An ending's `breaks`: the memory about them everyone held that it takes away (6E Slice 4).
+        ends: opt(
+          map(
+            obj({
+              ...{ text, memory: opt(ref('memories')), byname: opt(text) },
+              breaks: opt(ref('memories')),
+            }),
+          ),
+        ),
         known: opt(text),
       }),
     ),
@@ -162,6 +184,31 @@ export const CALLINGS_SCHEMAS = {
         ...{ apart: num({ min: 1 }), minutes: num({ min: 1 }) },
         ...{ home: text, ways: map(text) },
       }),
+      // 6E Slice 4 part B: the prophet's prophecy (a kind from the memory behind the path, its
+      // day `days` on, true if one of its `events` comes first), the tales that make a follower
+      // and the rite every `rite` days; a strange misfortune (`after`: one of its causes is a
+      // line of that type); an accusation (`share` per cent of the moot agreeing, a second
+      // within `watch` days under Watch casting out); the schemer's gift memory.
+      prophecy: obj({
+        days: num({ min: 1 }),
+        kinds: list(
+          obj({ id, word: text, events: list(str()), memories: opt(list(ref('memories'))) }),
+        ),
+        tales: list(str()),
+        rite: num({ min: 1 }),
+        folk: text,
+        drawn: list(ref('traits')),
+      }),
+      misfortune: list(obj({ event: str(), word: text, after: opt(str()) })),
+      accuse: obj({
+        share: percent,
+        watch: num({ min: 1 }),
+        shunned: ref('memories'),
+        act: text,
+        roles: list(str()),
+        outcomes: obj({ shun: text, watch: text, drive: text, again: text, none: text }),
+      }),
+      gift: ref('memories'),
     }),
   }),
 };

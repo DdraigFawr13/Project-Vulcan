@@ -18,5 +18,5 @@ export {
   takesWith,
 } from './tables.ts';
 export { grievanceOf, reasonsOf, whyWords } from './why.ts';
-export { charge } from './hear.ts';
+export { castOut, charge } from './hear.ts';
 export { hurtOf, settleBlows, type Hurt } from './blows.ts';

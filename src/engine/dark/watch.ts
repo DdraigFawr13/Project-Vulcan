@@ -18,6 +18,8 @@ import { endPath, stepBack } from './end.ts';
 import { watchBlood } from './blood.ts';
 import { watchCure } from './cure.ts';
 import { hear } from './hear.ts';
+import { foretold } from './prophet.ts';
+import { misfortune } from './zealot.ts';
 import { defOf, openPaths } from './tables.ts';
 
 /** Lines that keep the valley from being quiet (V-251 q6: a crime or a dark line). */
@@ -63,6 +65,8 @@ export function watchLines(ctx: SystemContext, fresh: readonly SimEvent[]): void
   for (const e of fresh) {
     if (STIR.has(e.type)) state['quiet'] = e.tick;
     hear(ctx, e);
+    misfortune(ctx, e);
+    foretold(ctx, e);
     watchCure(ctx, e);
     watchBlood(ctx, e);
     if (e.type === 'defy.took' && !caughtFor.has(e.id)) {

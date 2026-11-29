@@ -682,6 +682,140 @@
         "dry": { "text": "has left off talking to the stones" },
         "home": { "text": "has left the cell and come home" }
       }
+    },
+    {
+      "id": "prophet",
+      "kind": "dark",
+      "name": "the prophet",
+      "known": "a prophet, with followers",
+      "stages": [
+        {
+          "id": "visions",
+          "sign": "has visions, and speaks of them",
+          "bar": [
+            { "test": "trait", "any": ["devout", "melancholic"], "must": true, "word": "{n}" },
+            { "test": "scar", "from": 8, "must": true, "word": "never over {n}" },
+            { "test": "misery", "from": 14, "word": "low in spirits {n} days" }
+          ],
+          "hold": 28,
+          "seen": { "where": "any", "text": "speaking of visions to anyone who would stop" }
+        },
+        {
+          "id": "prophesies",
+          "sign": "has made a prophecy, and named the day",
+          "bar": [],
+          "hold": 28,
+          "acts": { "prophesy": true },
+          "seen": { "where": "any", "text": "telling of the day to come" }
+        },
+        {
+          "id": "cult",
+          "sign": "leads a cult that meets at a stone past the town",
+          "bar": [
+            { "test": "lines", "event": "dark.foretold", "actor": 0, "from": 1, "must": true, "word": "proved right" },
+            { "test": "followers", "from": 3, "must": true, "word": "{n} followers" }
+          ],
+          "acts": { "prophesy": true, "cult": true },
+          "byname": "the Seer",
+          "seen": { "where": "any", "text": "leading the rite at the standing stone" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "ends": {
+        "dry": { "text": "has stopped speaking of visions" },
+        "failed": { "text": "named a day that came and went, and the followers fell away", "memory": "found-out" },
+        "cast": { "text": "was cast out for leading a cult" }
+      }
+    },
+    {
+      "id": "zealot",
+      "kind": "dark",
+      "name": "the zealot",
+      "known": "a witch-hunter",
+      "stages": [
+        {
+          "id": "mutters",
+          "sign": "mutters that the misfortune was no accident",
+          "bar": [
+            { "test": "role", "id": "faithful", "must": true, "word": "faithful" },
+            { "test": "magic", "id": "wary", "must": true, "word": "of a people wary of magic" },
+            { "test": "misfortune", "from": 84, "must": true, "word": "after {n}" }
+          ],
+          "hold": 7,
+          "seen": { "where": "any", "text": "muttering about curses" }
+        },
+        {
+          "id": "blames",
+          "sign": "blames someone for the misfortune",
+          "bar": [],
+          "hold": 14,
+          "acts": { "blame": true },
+          "seen": { "where": "any", "text": "naming a witch to anyone who would listen" }
+        },
+        {
+          "id": "accuses",
+          "sign": "means to accuse them at the moot",
+          "bar": [],
+          "acts": { "blame": true, "accuse": true },
+          "seen": { "where": "any", "text": "gathering voices against a witch" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [{ "test": "befriended", "word": "talked round by {about}, the peacemaker" }],
+      "ends": {
+        "dry": { "text": "has let the curse talk go" },
+        "victim": { "text": "has no witch left to hunt" },
+        "named": { "text": "saw the moot agree that the witch be dealt with" },
+        "rebuffed": { "text": "accused someone and the moot would not have it", "memory": "found-out", "byname": "Witch-finder" }
+      }
+    },
+    {
+      "id": "schemer",
+      "kind": "dark",
+      "name": "the schemer",
+      "known": "a schemer after the elder's seat",
+      "stages": [
+        {
+          "id": "gifts",
+          "sign": "presses gifts on neighbours",
+          "bar": [
+            { "test": "trait", "any": ["greedy", "restless"], "must": true, "word": "{n}" },
+            { "test": "memory", "id": "passed-over", "fresh": true, "must": true, "word": "passed over for {about}" },
+            { "test": "trusted", "top": 3, "word": "well liked" }
+          ],
+          "hold": 28,
+          "feed": { "event": "dark.gift", "actor": 0, "word": "another gift given", "lack": "has given nothing in {n} days" },
+          "acts": { "gift": 7 },
+          "seen": { "where": "any", "text": "pressing a gift on a neighbour" }
+        },
+        {
+          "id": "doubts",
+          "sign": "sows doubt about the elder",
+          "bar": [],
+          "hold": 28,
+          "feed": { "event": "dark.gift", "actor": 0, "word": "another gift given", "lack": "has given nothing in {n} days" },
+          "acts": { "gift": 7 },
+          "lies": ["takes more than a share from the store", "never listens at the moot", "favours {their} own kin"],
+          "seen": { "where": "any", "text": "whispering about the elder over a gift" }
+        },
+        {
+          "id": "bloc",
+          "sign": "has a bloc for the moot",
+          "bar": [{ "test": "feared", "id": "gift-from", "from": 3, "must": true, "word": "{n} in their debt" }],
+          "feed": { "event": "dark.gift", "actor": 0, "word": "another gift given", "lack": "has given nothing in {n} days" },
+          "acts": { "gift": 7 },
+          "seen": { "where": "any", "text": "counting votes with friends" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "ends": {
+        "dry": { "text": "has given up on the elder's seat" },
+        "elder": { "text": "is elder now, by gifts and whispers" },
+        "shamed": { "text": "is known for buying friends", "breaks": "gift-from" }
+      }
     }
   ],
   "dark": {
@@ -717,6 +851,38 @@
       "minutes": 360,
       "home": "home",
       "ways": { "wary": "watch" }
-    }
+    },
+    "prophecy": {
+      "days": 84,
+      "kinds": [
+        { "id": "death", "word": "one of us will be in the ground", "events": ["health.died"], "memories": ["lost-spouse", "lost-child", "lost-parent", "lost-sibling", "lost-friend", "kin-killed"] },
+        { "id": "blight", "word": "blight will take the fields", "events": ["field.blight"], "memories": ["went-hungry"] },
+        { "id": "wolves", "word": "wolves will come down on the valley", "events": ["wild.attacked", "flock.taken"], "memories": ["lost-to-wolves"] },
+        { "id": "fever", "word": "a fever will pass from house to house", "events": ["health.spread"] }
+      ],
+      "tales": ["prophet-seen", "foretold"],
+      "rite": 7,
+      "folk": "{name}'s folk",
+      "drawn": ["devout", "melancholic"]
+    },
+    "misfortune": [
+      { "event": "field.blight", "word": "the blight on the fields" },
+      { "event": "health.spread", "word": "the fever going round" },
+      { "event": "health.died", "after": "health.grave", "word": "a death from sickness" },
+      { "event": "wild.attacked", "word": "the wolves" },
+      { "event": "flock.youngDied", "word": "the young of the flock dying" },
+      { "event": "flock.taken", "word": "the flock taken" },
+      { "event": "bees.lost", "word": "the bees lost" }
+    ],
+    "accuse": { "share": 50, "watch": 336, "shunned": "shunned", "act": "witchcraft", "roles": ["outsider"],
+      "outcomes": {
+        "shun": "{name} is to be shunned",
+        "watch": "{name} is to be watched",
+        "drive": "{name} is to be driven out",
+        "again": "{name}, accused a second time, is to be driven out",
+        "none": "the moot will not have it"
+      }
+    },
+    "gift": "gift-from"
   }
 }

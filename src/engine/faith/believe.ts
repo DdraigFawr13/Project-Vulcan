@@ -15,7 +15,7 @@ function creedFor(world: WorldState, content: EngineContent, faith: string, name
   const def = content.faiths.defs.find((d) => d.id === faith);
   return addEntity(world, 'creed', {
     ...{ faith, name, title: def?.priestTitle ?? 'priest', kind: shrineKindOf(content, faith) },
-    ...{ shrine: 0, line: 0, priest: 0, named: 0 },
+    ...{ shrine: 0, line: 0, priest: 0, named: 0, cult: 0 },
   });
 }
 
@@ -40,7 +40,7 @@ export function believeHour(ctx: SystemContext): void {
     const creed = creedFor(world, content, culture.religion.id, culture.religion.name);
     addEntity(world, 'faithful', {
       ...{ person: p.id, creed, devotion: devotionOf(ctx, p, culture.values['faith'] ?? 0) },
-      ...{ prayed: 0, until: 0 },
+      ...{ prayed: 0, until: 0, was: 0 },
     });
   }
 }

@@ -47,7 +47,12 @@ export function trustBy(
   const shared = [...traitsOf(world, c.p.id)].filter((t) => mine.has(t)).length;
   const roles = new Set(rolesOf(world, c.p.id).map((r) => r['role'] as string));
   const plight = plightsOf(world, content, voter.id).filter((x) => roles.has(v.plights[x]!));
+  // 6E Slice 4: a schemer's gift, still fresh, leans the vote their way.
+  const owes = memoriesOf(world, voter.id).some(
+    (m) => m['memory'] === v.gifted && m['about'] === c.p.id,
+  );
   return (
+    (owes ? v.gift : 0) +
     c.trust +
     (near.has(c.p.id) ? v.friend : 0) +
     shared * v.shared +

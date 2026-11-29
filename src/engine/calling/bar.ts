@@ -2,7 +2,7 @@
 // person (callings.json `test`), passes or not, and says it in words for the line. Tallies of
 // ledger lines (`lines` tests) are kept in the system's state by `tally.ts`.
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { lower } from '../core/index.ts';
+import { lower, TICKS_PER_DAY } from '../core/index.ts';
 import { hardTimes, talkersOf, trustOf } from '../colony/index.ts';
 import { alive, cellOf, kinOf, personName, pushers, tableOf as rows } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
@@ -187,8 +187,70 @@ function cellTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const word = fill(t.word, (c?.['where'] as string) ?? '');
   return { pass, score: pass ? 1 : 0, word, skill: '', cite: pass ? (c['built'] as number) : 0 };
 }
+/** 6E Slice 4 part B: a held memory at weight `from` or more, the newest; the word's {n} says it. */
+function scarTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  const m = heldMemoriesOf(s.world, p.id)
+    .filter((x) => (x['weight'] as number) >= (t.from ?? 1))
+    .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
+  const text = s.content.memories.find((d) => d.id === m?.['memory'])?.text ?? '';
+  const said = lower(text.replace('{about}', personName(s.world, m?.['about'], 'someone')));
+  const cite = (m?.['line'] as number) ?? 0;
+  const about = (m?.['about'] as number) ?? 0;
+  return { pass: !!m, score: m ? 1 : 0, word: fill(t.word, said), skill: '', cite, about };
+}
+
+/** 6E Slice 4 part B: the grown who follow `p`, holding a tale of theirs (callings.json
+ * `dark.prophecy.tales`) at `dark.believe` or worse, and devout or gloomy, kin or a friend. */
+export function followersOf(world: WorldState, content: EngineContent, p: EntityRow): EntityRow[] {
+  const d = content.callings.dark;
+  const stories = new Set(
+    rows(world, 'story')
+      .filter((x) => x['about'] === p.id && d.prophecy.tales.includes(x['tale'] as string))
+      .map((x) => x.id),
+  );
+  const friends = new Set(talkersOf(world, content, p));
+  const drawn = new Set(d.prophecy.drawn);
+  const leans = (q: EntityRow) =>
+    kinOf(world, q, p.id) ||
+    friends.has(q.id) ||
+    rows(world, 'trait').some((r) => r['person'] === q.id && drawn.has(r['trait'] as string));
+  return alive(world).filter(
+    (q) =>
+      q.id !== p.id &&
+      grown(world, content, q) &&
+      leans(q) &&
+      rows(world, 'tale').some(
+        (x) =>
+          x['person'] === q.id &&
+          stories.has(x['story'] as number) &&
+          (x['level'] as number) >= d.believe,
+      ),
+  );
+}
+
+/** 6E Slice 4 part B: followers, their people's magic, or a strange misfortune lately (the dark
+ * system's `misfortune` tally: the line, its tick and its kind). */
+function faithTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (t.test === 'scar') return scarTest(s, p, t);
+  if (t.test === 'followers') {
+    const n = followersOf(s.world, s.content, p).length;
+    return { pass: n >= (t.from ?? 1), score: n, word: fill(t.word, n), skill: '', cite: 0 };
+  }
+  if (t.test === 'magic') {
+    const magic = s.content.cultures.find((c) => c.id === p['culture'])?.magic ?? '';
+    const pass = !!magic && magic === t.id;
+    return { pass, score: pass ? 1 : 0, word: fill(t.word, magic), skill: '', cite: 0 };
+  }
+  const at = s.state['misfortune@'] ?? -Infinity;
+  const pass = s.world.tick - at < (t.from ?? 1) * TICKS_PER_DAY;
+  const what = s.content.callings.dark.misfortune[s.state['misfortune#'] ?? 0]?.word ?? '';
+  const cite = pass ? (s.state['misfortune'] ?? 0) : 0;
+  return { pass, score: pass ? 1 : 0, word: fill(t.word, what), skill: '', cite };
+}
+
 /** 6E's tests (dark paths). */
 function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (FAITH.has(t.test)) return faithTest(s, p, t);
   if (t.test === 'cell') return cellTest(s, p, t);
   if (t.test === 'feared') return fearedTest(s, p, t);
   if (t.test === 'lean' || t.test === 'sick') return hardTest(s, p, t);
@@ -202,7 +264,9 @@ export function measure(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const m = measureOne(s, p, t);
   return t.not ? { ...m, pass: !m.pass, cite: 0 } : m;
 }
+const FAITH = new Set(['scar', 'followers', 'magic', 'misfortune']);
 const DARK = new Set([
+  ...FAITH,
   'tavern',
   'befriended',
   'misery',

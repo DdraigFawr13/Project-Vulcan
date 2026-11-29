@@ -32,7 +32,8 @@ function rites(ctx: SystemContext, feast: EntityRow, day: EntityRow, there: Enti
   for (const creed of creedsOf(world)) {
     if (!ids.has(creed['priest'] as number)) continue;
     const keepers = holdersOf(world, creed.id).filter((q) => ids.has(q.id));
-    const priest = keepers.find((q) => q.id === creed['priest'])!;
+    const priest = keepers.find((q) => q.id === creed['priest']);
+    if (!priest) continue; // a sect whose keepers have gone back (6E Slice 4)
     const shrine = shrineOf(world, creed);
     const line = ctx.emit('faith.rite', {
       causes: [feast['line'] as number, creed['named'] as number].filter((l) => l > 0),

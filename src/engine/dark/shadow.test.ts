@@ -1,0 +1,179 @@
+// 6E Slice 4 part B (V-262): the prophet names a day that comes true at the moot, and the
+// followers break away as a sect named from the faith's schism names; the zealot blames an
+// outsider (never a child) and accuses them at the moot, the line naming who agreed, and the
+// Strange ways law deciding what follows; the schemer's gifts lean the vote and are undone when
+// the valley finds them out.
+import { describe, expect, it } from 'vitest';
+import { content } from '../../content/index.ts';
+import {
+  addEntity,
+  addMemory,
+  allLines,
+  createSim,
+  createWorld,
+  darkSystem,
+  step,
+  type EntityRow,
+} from '../index.ts';
+import { findEvent } from '../log/index.ts';
+import { contextFor } from '../sim/system.ts';
+import { trustBy } from '../colony/vote.ts';
+import { endPath } from './end.ts';
+import { foretold, prophetDay, prophetMoot } from './prophet.ts';
+import { schemerDay } from './schemer.ts';
+import { misfortune, zealotDay, zealotMoot } from './zealot.ts';
+
+type World = ReturnType<typeof createWorld>;
+const blightData = { crop: 'oats', x: 1, y: 1, wet: 9, span: 'a week', again: '', early: '' };
+const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
+const living = (w: World) => (w.entities['person'] ?? []).filter((p) => p['status'] === 'alive');
+
+function valley() {
+  const sim = createSim(content);
+  const w = createWorld(sim, 'anvil');
+  step(w, sim, 61); // an hour in: everyone holds a faith
+  w.entities['role'] = [];
+  const ctx = contextFor(w, sim, darkSystem);
+  const people = living(w) as EntityRow[];
+  const day = () => ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
+  const walk = (p: EntityRow, path: string, stage: number, line: number) =>
+    addEntity(w, 'path', {
+      ...{ person: p.id, path, stage, since: w.tick, line, opened: line, how: 'history' },
+      ...{ fed: w.tick, feedLine: line, known: 0, seen: 0, rich: 0, ended: 0, end: '', about: 0 },
+    });
+  const rowOf = (id: number) => w.entities['path']!.find((r) => r.id === id)!;
+  /** A moot held now among `there`. */
+  const moot = (there: EntityRow[]) => {
+    const line = day();
+    return { id: 0, at: w.tick, line, there: there.map((q) => q.id), outside: [] } as EntityRow;
+  };
+  /** `q` holds the story of line `event` at `level`. */
+  const holds = (q: EntityRow, event: number, tale: string, about: number, level: number) => {
+    const story =
+      w.entities['story']?.find((s) => s['event'] === event)?.id ??
+      addEntity(w, 'story', { tale, event, words: '', about, told: 0 });
+    addEntity(w, 'tale', { person: q.id, story, level, teller: 0, line: event, heard: 0, day: 0 });
+  };
+  return { sim, w, ctx, people, day, walk, rowOf, moot, holds };
+}
+
+describe("faith's shadow, part B", () => {
+  it('a prophecy comes true at the moot and the followers break away as a named sect', () => {
+    const { w, ctx, people, day, walk, rowOf, moot, holds } = valley();
+    const [p, ...rest] = people as [EntityRow, ...EntityRow[]];
+    addMemory(ctx, p.id, 'lost-spouse', day(), rest[0]!.id);
+    const row = rowOf(walk(p, 'prophet', 1, day()));
+    prophetDay(ctx);
+    const [said] = lines(w, 'dark.prophecy');
+    expect(said?.data['what']).toBe('one of us will be in the ground'); // from the loss behind it
+    // A death before the day makes it true; at the first moot after the day, all see it.
+    const died = ctx.emit('health.died', {
+      actors: [rest[3]!.id],
+      data: { name: 'x', where: 'y', cause: 'z' },
+    });
+    foretold(ctx, findEvent(w.log, died)!);
+    prophetMoot(ctx, moot(rest)); // before the day: not yet
+    expect(lines(w, 'dark.foretold')).toHaveLength(0);
+    w.tick += content.callings.dark.prophecy.days * 1440;
+    prophetMoot(ctx, moot(rest));
+    const [came] = lines(w, 'dark.foretold');
+    expect(came?.causes).toContain(died);
+    // Three who hold the tale at its worst and lean their way (kin, friends or devout) follow.
+    for (const q of rest.slice(0, 3)) {
+      holds(q, came!.id, 'foretold', p.id, 2);
+      addEntity(w, 'trait', { person: q.id, trait: 'devout' });
+    }
+    row['stage'] = 2;
+    prophetDay(ctx);
+    const [cult] = lines(w, 'dark.cult');
+    const creed = w.entities['creed']!.find((c) => c['cult'] === row.id)!;
+    const faith = content.faiths.defs.find((f) => f.id === creed['faith'])!;
+    expect(creed['name']).toBe(faith.schismNames![0]);
+    expect(cult?.data['sect']).toBe(creed['name']);
+    expect(cult?.actors).toEqual([p.id, ...rest.slice(0, 3).map((q) => q.id)]);
+    // The path over, the followers go back to the creed they held.
+    endPath(ctx, row, 'dry', cult!.id, 'test');
+    prophetDay(ctx);
+    expect(lines(w, 'dark.scattered')).toHaveLength(1);
+    const back = w.entities['faithful']!.filter((f) => f['creed'] === creed.id);
+    expect(back).toHaveLength(0);
+  });
+
+  it('a false prophecy ends the path failed', () => {
+    const { w, ctx, people, day, walk, rowOf, moot } = valley();
+    const [p, ...rest] = people as [EntityRow, ...EntityRow[]];
+    const row = rowOf(walk(p, 'prophet', 1, day()));
+    prophetDay(ctx);
+    w.tick += content.callings.dark.prophecy.days * 1440;
+    prophetMoot(ctx, moot(rest));
+    expect(row['end']).toBe('failed');
+  });
+
+  it('the zealot blames an outsider, never a child, and the moot line names who agreed', () => {
+    const { w, ctx, people, day, walk, rowOf, moot, holds } = valley();
+    const [z, out, kid, b, c] = people as [EntityRow, EntityRow, EntityRow, EntityRow, EntityRow];
+    for (const q of [out, kid])
+      addEntity(w, 'role', { person: q.id, role: 'outsider', points: 9, why: '' });
+    kid['born'] = (z['born'] as number) + 24; // a child, standing nearest: never blamed
+    Object.assign(kid, { x: z['x'], y: z['y'] });
+    const blight = ctx.emit('field.blight', { data: blightData });
+    misfortune(ctx, findEvent(w.log, blight)!);
+    const row = rowOf(walk(z, 'zealot', 1, day()));
+    zealotDay(ctx);
+    expect(row['about']).toBe(out.id);
+    const [blamed] = lines(w, 'dark.blamed');
+    expect(blamed?.causes).toContain(blight);
+    // At the moot: b holds the tale, c does not; half agree, so under Welcome they are shunned.
+    row['stage'] = 2;
+    holds(b, blamed!.id, 'blame', out.id, 1);
+    zealotMoot(ctx, moot([b, c, out]));
+    const [said] = lines(w, 'dark.accused');
+    expect(said?.data['agreed']).toBe(b['name']);
+    expect(said?.data['n']).toBe(1);
+    expect(said?.data['of']).toBe(2);
+    expect(row['end']).toBe('named');
+    expect(
+      w.entities['memory']!.some((m) => m['person'] === out.id && m['memory'] === 'shunned'),
+    ).toBe(true);
+  });
+
+  it('too few agree and the zealot is shamed; under Drive out the accused is cast out', () => {
+    const { w, ctx, people, day, walk, rowOf, moot, holds } = valley();
+    const [z, out, b, c, d] = people as [EntityRow, EntityRow, EntityRow, EntityRow, EntityRow];
+    addEntity(w, 'role', { person: out.id, role: 'outsider', points: 9, why: '' });
+    const blight = ctx.emit('field.blight', { data: blightData });
+    misfortune(ctx, findEvent(w.log, blight)!);
+    const first = rowOf(walk(z, 'zealot', 2, day()));
+    zealotDay(ctx);
+    zealotMoot(ctx, moot([b, c, d]));
+    expect(first['end']).toBe('rebuffed');
+    addEntity(w, 'law', { law: 'strange-ways', setting: 'drive', line: day(), changed: w.tick });
+    const again = rowOf(walk(b, 'zealot', 2, day()));
+    zealotDay(ctx);
+    const told = lines(w, 'dark.blamed').at(-1)!;
+    for (const q of [c, d]) holds(q, told.id, 'blame', out.id, 1);
+    zealotMoot(ctx, moot([c, d, z]));
+    expect(again['end']).toBe('named');
+    expect(lines(w, 'dark.accused').at(-1)!.data['then']).toBe(
+      `${out['name']} is to be driven out`,
+    );
+    expect(lines(w, 'defy.left').at(-1)!.actors[0]).toBe(out.id);
+  });
+
+  it("the schemer's gifts lean the vote, and are undone when found out", () => {
+    const { w, ctx, people, day, walk, rowOf } = valley();
+    const [s, q] = people as [EntityRow, EntityRow];
+    const row = rowOf(walk(s, 'schemer', 0, day()));
+    const before = trustBy(w, content, q, { p: s, trust: 0 }, new Set(), 0);
+    schemerDay(ctx);
+    const [gift] = lines(w, 'dark.gift');
+    const to = w.entities['person']!.find((x) => x.id === gift!.actors[1])!;
+    expect(trustBy(w, content, to, { p: s, trust: 0 }, new Set(), 0)).toBeGreaterThan(
+      to.id === q.id ? before : trustBy(w, content, q, { p: s, trust: 0 }, new Set(), 0),
+    );
+    schemerDay(ctx); // once in its days
+    expect(lines(w, 'dark.gift')).toHaveLength(1);
+    endPath(ctx, row, 'shamed', gift!.id, 'the valley knows');
+    expect(w.entities['memory']!.some((m) => m['memory'] === 'gift-from')).toBe(false);
+  });
+});

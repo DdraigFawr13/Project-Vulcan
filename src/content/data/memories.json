@@ -151,5 +151,8 @@
 {"id":"blood-debt","mood":-8,"decayDays":168,"text":"{about} still owes us the blood price","weight":8},
 {"id":"kin-hanged","mood":-20,"decayDays":168,"text":"{about} had my kin hanged","weight":8},
   {"id":"town-fell","mood":-4,"decayDays":14,"text":"Heard the town is smaller than it was","thoughts":["We were a village once. Who will come now?","So many gone, and the place feels it."]},
+  {"id":"passed-over","mood":-8,"decayDays":56,"text":"Passed over at the moot for {about}","weight":3,"thoughts":["They chose {about}. It should have been me."]},
+  {"id":"gift-from","mood":3,"decayDays":28,"text":"A gift from {about}","thoughts":["{about} has been good to me."]},
+  {"id":"shunned","mood":-10,"decayDays":56,"text":"Shunned at the moot, called a witch by {about}","weight":4,"thoughts":["They look away when I pass."]},
   {"id":"beside-ruin","mood":-1,"decayDays":2,"text":"Lives beside a ruin","thoughts":["That roofless house next door gives me a chill."]}
 ]
