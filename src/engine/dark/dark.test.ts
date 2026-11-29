@@ -108,7 +108,7 @@ describe('dark paths', () => {
     expect(path(w, b)?.['how']).toBe('luck');
   });
 
-  it('keeps a path secret until a third of the grown-ups hold a tale of its sign', () => {
+  it('keeps a path secret until a third of the grown-ups believe a tale of its sign', () => {
     const { w, ctx, a } = valley();
     const died = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
     addMemory(ctx, a.id, 'lost-spouse', died, living(w)[1]!.id);
@@ -133,7 +133,7 @@ describe('dark paths', () => {
       addEntity(w, 'tale', {
         person: q.id,
         story,
-        level: 1,
+        level: content.callings.dark.believe,
         teller: 0,
         line: sign,
         heard: 0,

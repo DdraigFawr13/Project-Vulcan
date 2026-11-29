@@ -131,6 +131,7 @@ export const CALLINGS_SCHEMAS = {
       shamed: ref('memories'),
       snowHour: num({ min: 0, max: 23 }),
       letOff: text,
+      believe: num({ min: 0 }),
       lied: obj({ caught: ref('memories'), about: ref('memories') }),
     }),
   }),

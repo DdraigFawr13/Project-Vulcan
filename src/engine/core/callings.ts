@@ -185,6 +185,8 @@ export interface DarkDef {
   letOff: string;
   /** The memories of a slanderer caught in a lie, and of the one lied about (dark `hear.ts`). */
   lied: { caught: string; about: string };
+  /** The tale level (0 mildest) a grown-up must hold a sign's tale at to believe it. */
+  believe: number;
 }
 
 export interface CallingsDef {

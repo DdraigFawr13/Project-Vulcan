@@ -9,6 +9,8 @@ import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { defOf, openPaths } from './tables.ts';
 
+/** Tiles from the one set upon within which a friend could have stepped in. */
+const NEAR = 2;
 const BLOWS = new Set(['defy.brawled', 'tavern.brawled']);
 
 /** A brawl: the nearest grown friend of the one set upon who saw it and did not step in. */
@@ -18,7 +20,7 @@ function stoodBy(ctx: SystemContext, e: SimEvent): void {
   if (!hit || hit['status'] !== 'alive' || !grown(world, content, hit)) return;
   const friends = new Set(talkersOf(world, content, hit));
   const by = seenBy(world, content, hit, e.actors)
-    .filter((q) => friends.has(q.id) && grown(world, content, q))
+    .filter((q) => friends.has(q.id) && grown(world, content, q) && far(hit, q) <= NEAR)
     .sort((a, b) => far(hit, a) - far(hit, b) || a.id - b.id)[0];
   if (by) addMemory(ctx, by.id, ctx.content.wild.folk.memories.ran, e.id, hit.id);
 }

@@ -264,7 +264,7 @@
                 { "test": "memory", "id": "taken-in", "word": "taken in by {about}" }
               ]
             },
-            { "test": "talker", "top": 3, "must": true, "word": "and with the valley's ear" },
+            { "test": "talker", "top": 3, "must": true, "word": "with the valley's ear" },
             { "test": "trait", "none": ["cheerful", "steady"], "word": "" }
           ],
           "feed": { "event": "tale.told", "actor": 0, "word": "another tale told", "lack": "has told no tales in {n} days" },
@@ -441,6 +441,7 @@
     "shamed": "found-out",
     "snowHour": 22,
     "lied": { "caught": "lies-caught", "about": "lied-about" },
-    "letOff": "was caught at it, and let off"
+    "letOff": "was caught at it, and let off",
+    "believe": 2
   }
 }
