@@ -1,9 +1,10 @@
 {
   "stages": [
-    { "id": "camp", "name": "camp", "needs": [] },
+    { "id": "camp", "name": "camp", "about": "Where the band first slept.", "needs": [] },
     {
       "id": "hamlet",
       "name": "hamlet",
+      "about": "Every household had a home of its own. New homes began to keep to the roads, and to lanes when no road-side plot is left.",
       "needs": [
         {
           "kind": "homes",
@@ -15,6 +16,7 @@
     {
       "id": "village",
       "name": "village",
+      "about": "Opened: a built hall on the green, and the High Street.",
       "needs": [
         { "kind": "living", "n": 12, "met": "{n} now live here", "wait": "{n} more people" },
         { "kind": "well", "met": "the well is built", "wait": "a well" },
@@ -34,6 +36,7 @@
     {
       "id": "market",
       "name": "market town",
+      "about": "Opened: market days on the green.",
       "needs": [
         { "kind": "living", "n": 20, "met": "{n} now live here", "wait": "{n} more people" },
         { "kind": "right", "met": "the lord grants a market", "wait": "the lord's market right" }
@@ -46,9 +49,13 @@
   },
   "law": { "id": "town-ways", "from": "hamlet", "setting": "lanes" },
   "street": { "door": 2, "beside": 2, "weigh": 2, "most": 6 },
-  "lane": { "most": 30 },
+  "lane": { "name": "Lanes", "start": 3, "most": 30 },
   "high": { "stage": "village", "width": 2 },
-  "hall": { "name": "Hall", "start": 2, "size": "longhouse", "stage": "village", "outside": 3, "running": 2 },
+  "hall": {
+    "name": "Hall",
+    "board": "furn.board",
+    "holds": "Moots, feasts, mourning and the reeve's count",
+    "page": "The moot meets here every seventh evening.", "start": 2, "size": "longhouse", "stage": "village", "outside": 3, "running": 2 },
   "quarter": { "near": 12, "weigh": 3 },
   "butcher": { "item": "carcass", "near": 4, "minutes": 20, "drag": 50 },
   "yard": {

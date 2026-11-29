@@ -8,7 +8,9 @@ import type { BuildRow, BuildView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { stepper, WORDS } from './stepper.ts';
 
-type BuildKind = 'house' | 'field' | 'smithy' | 'pasture' | 'road' | 'tavern' | 'school';
+type BuildKind =
+  'house' | 'field' | 'smithy' | 'pasture' | 'road' | 'tavern' | 'school' | 'hall' | 'lane';
+type SiteKind = 'pasture' | 'tavern' | 'school' | 'hall';
 
 export interface BuildActions {
   setBuild(kind: BuildKind, level: number): void;
@@ -36,15 +38,30 @@ function fieldLine(f: BuildView['fields'][number]): HTMLElement {
   return p;
 }
 
+type Way = BuildView['roads']['roads'][number];
+
+/** "Laying, 3 of 9 tiles." or "Laid." */
+const laidWords = (r: Way): string =>
+  r.state === 'built' ? 'Laid.' : `Laying, ${r.done} of ${r.tiles} tiles.`;
+
+/** "5 stretches laid in all, 31 tiles." */
+const laidAll = (laid: readonly Way[], what: string): string =>
+  `${laid.length} ${what} laid in all, ${laid.reduce((n, r) => n + r.tiles, 0)} tiles.`;
+
+/** "Road, 4 tiles: the cottage to the pasture. Laid." with why? to the line that planned it; a
+ * lane runs off the way it leaves ("off the road from the green to the well, to ..."). */
+function wayLine(what: string, r: Way, words: string, line?: number): HTMLElement {
+  const p = el('p', { 'data-testid': `build-${what === 'Road' ? 'road' : 'way'}` });
+  const where = r.kind === 'lane' ? `off ${r.from}, to ${r.to}` : `${r.from} to ${r.to}`;
+  p.append(`${what}, ${r.tiles} tiles: `, el('b', {}, where), `. ${words}`);
+  if (line)
+    p.append(' ', el('button', { type: 'button', class: 'why', 'data-why': String(line) }, 'why?'));
+  return p;
+}
+
 export class BuildSheet {
-  /** Levers sent and not yet seen in a snapshot. */
-  private level: number | undefined;
-  private fieldLevel: number | undefined;
-  private smithyLevel: number | undefined;
-  private pastureLevel: number | undefined;
-  private roadLevel: number | undefined;
-  private tavernLevel: number | undefined;
-  private schoolLevel: number | undefined;
+  /** Levels sent and not yet seen in a snapshot, by kind. */
+  private readonly levels = new Map<BuildKind, number>();
   /** The site rows (pasture, tavern) whose plan is being sent back. */
   private readonly backSites = new Set<BuildKind>();
   private backSmithy = false;
@@ -61,13 +78,7 @@ export class BuildSheet {
     this.settle(view);
     return JSON.stringify([
       view,
-      this.level,
-      this.fieldLevel,
-      this.smithyLevel,
-      this.pastureLevel,
-      this.roadLevel,
-      this.tavernLevel,
-      this.schoolLevel,
+      [...this.levels],
       this.backSmithy,
       this.backBurial,
       [...this.backSites],
@@ -76,19 +87,15 @@ export class BuildSheet {
     ]);
   }
 
-  /** A kind's priority row: the Work sheet's own stepper, sent as `setBuild`. */
-  private levelRow(kind: BuildKind, name: string, shown: number): HTMLElement {
+  /** A kind's priority row: the Work sheet's own stepper, sent as `setBuild`; `level` is the
+   * snapshot's, shown until a level sent for the kind arrives. */
+  private levelRow(kind: BuildKind, name: string, level: number): HTMLElement {
+    const shown = this.levels.get(kind) ?? level;
     const row = el('div', { class: 'prio', 'data-testid': `build-${kind}s` });
     row.append(
       el('span', { class: 'job' }, name),
       stepper(shown, WORDS[shown - 1] ?? '', name, (next) => {
-        if (kind === 'house') this.level = next;
-        else if (kind === 'smithy') this.smithyLevel = next;
-        else if (kind === 'pasture') this.pastureLevel = next;
-        else if (kind === 'road') this.roadLevel = next;
-        else if (kind === 'tavern') this.tavernLevel = next;
-        else if (kind === 'school') this.schoolLevel = next;
-        else this.fieldLevel = next;
+        this.levels.set(kind, next);
         this.actions.setBuild(kind, next);
         this.actions.refresh();
       }),
@@ -99,7 +106,7 @@ export class BuildSheet {
   /** The Fields row, the need in tiles of crops and each field with its reason. */
   private fieldRows(view: BuildView): HTMLElement[] {
     const rows: HTMLElement[] = [
-      this.levelRow('field', 'Fields', this.fieldLevel ?? view.fieldWant.level),
+      this.levelRow('field', 'Fields', view.fieldWant.level),
       el('p', { 'data-testid': 'build-field-need' }, `Need: ${view.fieldNeed}.`),
     ];
     if (view.noField)
@@ -138,7 +145,7 @@ export class BuildSheet {
   }
 
   rows(view: BuildView): HTMLElement[] {
-    const houses = this.levelRow('house', 'Houses', this.level ?? view.want.level);
+    const houses = this.levelRow('house', 'Houses', view.want.level);
     const homes = view.houses.filter((h) => !h.inn);
     const open = homes.filter((h) => h.state === 'plan');
     const rows: HTMLElement[] = [
@@ -152,7 +159,7 @@ export class BuildSheet {
         ? this.siteRows(
             'pasture',
             content.flock.pasture.name,
-            this.pastureLevel ?? view.pasture.want.level,
+            view.pasture.want.level,
             view.pasture,
           )
         : []),
@@ -177,7 +184,7 @@ export class BuildSheet {
     if (view.homes) rows.push(el('p', { class: 'aside' }, view.homes.note));
     if (view.smithy) rows.push(...this.smithyRows(view.smithy));
     if (view.burial) rows.push(...this.burialRows(view.burial));
-    rows.push(...this.hallRows(view), ...this.roadRows(view.roads));
+    rows.push(...this.hallRows(view), ...this.roadRows(view.roads), ...this.laneRows(view));
     rows.push(
       el(
         'p',
@@ -189,31 +196,40 @@ export class BuildSheet {
   }
 
   /** The Roads row (P5.10): its level, the most worn way not yet laid, the stone a stretch
-   * takes, the stretch being laid with why, and the latest laid. No Send back: a road only
-   * follows feet (Morgan, 2026-10-25). No tile (V-041). */
+   * takes, the stretch being laid with why, the High Street (6D) and the latest laid. No Send
+   * back: a road only follows feet (Morgan, 2026-10-25). No tile (V-041). */
   private roadRows(view: BuildView['roads']): HTMLElement[] {
-    const rows = [this.levelRow('road', 'Roads', this.roadLevel ?? view.want.level)];
+    const rows = [this.levelRow('road', 'Roads', view.want.level)];
     const need = view.worn ? `Most worn way not yet laid: ${view.worn}. ` : '';
     rows.push(el('p', { 'data-testid': 'build-road-need' }, `${need}${view.stone}`));
-    const line = (r: BuildView['roads']['roads'][number], words: string): HTMLElement => {
-      const p = el('p', { 'data-testid': 'build-road' });
-      p.append(`Road, ${r.tiles} tiles: `, el('b', {}, `${r.from} to ${r.to}`), `. ${words}`);
-      return p;
-    };
-    for (const r of view.roads.filter((r) => r.state === 'plan'))
+    const roads = view.roads.filter((r) => !r.kind);
+    for (const r of roads.filter((r) => r.state === 'plan'))
       rows.push(
-        line(r, `Laying, ${r.done} of ${r.tiles} tiles.`),
+        wayLine('Road', r, `Laying, ${r.done} of ${r.tiles} tiles.`),
         el('p', { class: 'aside' }, `Why here: ${r.why}.`),
       );
-    const laid = view.roads.filter((r) => r.state === 'built');
-    for (const r of laid.slice(-2)) rows.push(line(r, 'Laid.'));
-    if (laid.length > 2) {
-      const tiles = laid.reduce((n, r) => n + r.tiles, 0);
-      rows.push(
-        el('p', { class: 'muted' }, `${laid.length} stretches laid in all, ${tiles} tiles.`),
-      );
-    }
+    for (const r of view.roads.filter((r) => r.kind === 'high'))
+      rows.push(wayLine('High Street', r, laidWords(r), r.line));
+    const laid = roads.filter((r) => r.state === 'built');
+    for (const r of laid.slice(-2)) rows.push(wayLine('Road', r, 'Laid.'));
+    if (laid.length > 2) rows.push(el('p', { class: 'muted' }, laidAll(laid, 'stretches')));
     if (!view.roads.length) rows.push(el('p', { class: 'muted' }, 'No road is planned.'));
+    return rows;
+  }
+
+  /** The Lanes row (6D Slice 4), from the first lane planned: its level, the stone a lane takes
+   * and each lane with the line that planned it. No Send back (Slice 1 answer). */
+  private laneRows(view: BuildView): HTMLElement[] {
+    if (!view.lanes) return [];
+    const rows = [
+      this.levelRow('lane', content.town.lane.name, view.lanes.want.level),
+      el('p', { 'data-testid': 'build-lane-need' }, view.lanes.stone),
+    ];
+    const lanes = view.roads.roads.filter((r) => r.kind === 'lane');
+    const laid = lanes.filter((r) => r.state === 'built');
+    for (const r of [...lanes.filter((r) => r.state !== 'built'), ...laid.slice(-2)])
+      rows.push(wayLine('Lane', r, laidWords(r), r.line));
+    if (laid.length > 2) rows.push(el('p', { class: 'muted' }, laidAll(laid, 'lanes')));
     return rows;
   }
 
@@ -221,7 +237,7 @@ export class BuildSheet {
    * pasture is planned; the Tavern row, 6B): its level, the need, and the plan with why the
    * colony sited it there and Send back while nothing is built. No tile, no person (V-041). */
   private siteRows(
-    kind: 'pasture' | 'tavern' | 'school',
+    kind: SiteKind,
     name: string,
     shown: number,
     view: NonNullable<BuildView['pasture']>,
@@ -257,7 +273,7 @@ export class BuildSheet {
   /** The Smithy row (it appears with the first ingot in the store): its level, and the plan with
    * why the colony put it there and Send back while nothing is built. No tile, no person. */
   private smithyRows(view: NonNullable<BuildView['smithy']>): HTMLElement[] {
-    const rows = [this.levelRow('smithy', 'Smithy', this.smithyLevel ?? view.want.level)];
+    const rows = [this.levelRow('smithy', 'Smithy', view.want.level)];
     const plan = view.plan;
     if (!plan) return [...rows, el('p', { class: 'muted' }, 'No smithy is planned.')];
     const line = el('p', { 'data-testid': 'build-smithy' });
@@ -340,35 +356,31 @@ export class BuildSheet {
     return out;
   }
 
-  /** The Tavern row (6B Bundle 5) and the Schoolroom row (Bundle 6, V-189), the same shape. */
+  /** The Hall row (6D Slice 4, once the town is a village), the Tavern row (6B Bundle 5) and the
+   * Schoolroom row (Bundle 6, V-189), the same shape. */
   private hallRows(view: BuildView): HTMLElement[] {
-    const tavern = content.tavern.build.name;
-    const school = content.teach.school.build.name;
+    const site = (kind: SiteKind, name: string, row: BuildView['tavern'] | undefined) =>
+      row ? this.siteRows(kind, name, row.want.level, row) : [];
     return [
-      ...this.siteRows('tavern', tavern, this.tavernLevel ?? view.tavern.want.level, view.tavern),
-      ...this.siteRows('school', school, this.schoolLevel ?? view.school.want.level, view.school),
+      ...site('hall', content.town.hall.name, view.hall),
+      ...site('tavern', content.tavern.build.name, view.tavern),
+      ...site('school', content.teach.school.build.name, view.school),
     ];
-  }
-
-  /** Drops the hall rows' levers the snapshot now shows. */
-  private settleHalls(view: BuildView): void {
-    if (this.tavernLevel === view.tavern.want.level) this.tavernLevel = undefined;
-    if (!view.tavern.plan?.back) this.backSites.delete('tavern');
-    if (this.schoolLevel === view.school.want.level) this.schoolLevel = undefined;
-    if (!view.school.plan?.back) this.backSites.delete('school');
   }
 
   /** Drops levers the snapshot now shows. */
   settle(view: BuildView): void {
-    if (this.level === view.want.level) this.level = undefined;
-    if (this.fieldLevel === view.fieldWant.level) this.fieldLevel = undefined;
-    if (this.smithyLevel === view.smithy?.want.level) this.smithyLevel = undefined;
+    const shown: Record<BuildKind, number | undefined> = {
+      ...{ house: view.want.level, field: view.fieldWant.level, road: view.roads.want.level },
+      ...{ smithy: view.smithy?.want.level, pasture: view.pasture?.want.level },
+      ...{ tavern: view.tavern.want.level, school: view.school.want.level },
+      ...{ hall: view.hall?.want.level, lane: view.lanes?.want.level },
+    };
+    for (const [kind, level] of this.levels) if (shown[kind] === level) this.levels.delete(kind);
     if (!view.smithy?.plan?.back) this.backSmithy = false;
     if (!view.burial?.back) this.backBurial = false;
-    if (this.pastureLevel === view.pasture?.want.level) this.pastureLevel = undefined;
-    if (this.roadLevel === view.roads.want.level) this.roadLevel = undefined;
-    if (!view.pasture?.plan?.back) this.backSites.delete('pasture');
-    this.settleHalls(view);
+    for (const kind of ['pasture', 'tavern', 'school', 'hall'] as const)
+      if (!view[kind]?.plan?.back) this.backSites.delete(kind);
     for (const id of this.backFields)
       if (!view.fields.some((f) => f.id === id && f.back)) this.backFields.delete(id);
     for (const id of this.back)

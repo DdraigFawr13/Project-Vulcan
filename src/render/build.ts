@@ -13,6 +13,8 @@ import type { ChunkView, GoodsView } from '../worker/index.ts';
 import { BUILDINGS } from './sheets.ts';
 
 const TILE = 32;
+// A lane's road: small cobbles set in earth (6D Slice 4 mock-up q3; a stand-in until Slice 8).
+const LANE_ART = 'build.road-lane';
 const PLAN_ALPHA = 0.5;
 const DOWN_TINT = 0xd08060;
 // The widest run of tiles drawn as one faint picture of plans.
@@ -41,6 +43,7 @@ export class BuildSprites {
   private built = new Uint8Array(0);
   private width = 0;
   private plans: GoodsView['plans'] = [];
+  private lanes = new Set<number>();
   private shown: (Phaser.GameObjects.Image | Phaser.GameObjects.RenderTexture)[] = [];
   private ghosts: { x: number; y: number; frame: string; s: Shown; depth: number }[] = [];
   private key = '';
@@ -84,8 +87,10 @@ export class BuildSprites {
     }
   }
 
-  setPlans(plans: GoodsView['plans']): void {
+  /** The plans, and the lane tiles (6D Slice 4), whose road draws as `LANE_ART`. */
+  setPlans(plans: GoodsView['plans'], lanes: readonly number[] = []): void {
     this.plans = plans;
+    this.lanes = new Set(lanes);
     this.draw();
   }
 
@@ -114,7 +119,7 @@ export class BuildSprites {
 
   private draw(): void {
     if (!this.live || !this.scene.textures.exists(BUILDINGS)) return;
-    const key = `${this.z}:${this.version}:${JSON.stringify(this.plans)}`;
+    const key = `${this.z}:${this.version}:${JSON.stringify(this.plans)}:${[...this.lanes].join()}`;
     if (key === this.key) return;
     this.key = key;
     for (const s of this.shown) s.destroy();
@@ -129,7 +134,7 @@ export class BuildSprites {
       const [x, y] = [i % this.width, Math.floor(i / this.width)];
       const { kind } = s.part;
       if (kind === 'floor' || kind === 'stair' || kind === 'road') {
-        this.put(x, y, s.part.art, s, 4);
+        this.put(x, y, kind === 'road' && this.lanes.has(i) ? LANE_ART : s.part.art, s, 4);
         continue;
       }
       // A wall or door: the floor beside it shows on its side, then the band.

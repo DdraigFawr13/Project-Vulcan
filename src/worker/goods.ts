@@ -30,6 +30,7 @@ import {
   type Stub,
   type WorldState,
   itemName,
+  roadsOf,
 } from '../engine/index.ts';
 import { clothesPlate } from './clothesview.ts';
 import { fieldFrames } from './fields.ts';
@@ -40,7 +41,7 @@ import { metalStatus } from './metalstatus.ts';
 import { shaftPlans, stockNote } from './mine.ts';
 import { burialGoods } from './places.ts';
 import { furnitureGoods, tilePiece } from './furniture.ts';
-import { tavernSign } from './tavern.ts';
+import { hallBoard, tavernSign } from './tavern.ts';
 import type { GoodsView, LedgerLine, StockView, TileView } from './protocol.ts';
 import type { PlanView } from './protocol-build.ts';
 import { candleNote, litGoods } from './lampview.ts';
@@ -93,6 +94,7 @@ export function goodsOf(world: WorldState): GoodsView {
       ...stationGoods(world),
       ...millGoods(world),
       ...tavernSign(world),
+      ...hallBoard(world),
     ],
     fires: fireGoods(world),
     lit: litGoods(world),
@@ -101,6 +103,7 @@ export function goodsOf(world: WorldState): GoodsView {
     shafts: shaftPlans(world),
     skeps: (world.entities['skep'] ?? []).map((s) => ({ ...at(s), state: s['state'] as string })),
     middens: middensOf(world).map(({ x, y, z }) => ({ x, y, z })),
+    lanes: roadsOf(world).flatMap((r) => (r['kind'] === 'lane' ? (r['tiles'] as number[]) : [])),
     ...burialGoods(world),
   };
 }

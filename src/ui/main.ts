@@ -39,9 +39,7 @@ let level = 0;
 let depth = 0;
 let reached: boolean[] = [];
 let worldTick = 0;
-let waiting = false;
-let stopped = false;
-let frame = 0;
+let [waiting, stopped, frame] = [false, false, 0];
 let shown: TileView | undefined;
 const orders = new Orders((message) => send(message));
 /** The starting or loading screen is up until the next snapshot; other screens wait for a click. */
@@ -260,7 +258,8 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       // A reply about a level the player has since left is dropped.
       if (message.tile && message.tile.z === level) {
         shown = message.tile;
-        panel.showTile(message.tile, depth, orders.noticeFor(message.tile));
+        if (!sheets.town.inspected(message.tile))
+          panel.showTile(message.tile, depth, orders.noticeFor(message.tile));
         renderer.mark(message.tile);
         hud.showPanel(undefined);
       }

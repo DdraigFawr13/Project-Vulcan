@@ -29,6 +29,10 @@ export function stageOf(world: WorldState, content: EngineContent) {
   return { index, ...content.town.stages[index]!, line: state['line'] ?? 0 };
 }
 
+/** The line that reached stage `index` (0 for the camp, or a stage not reached). */
+export const reachedBy = (world: WorldState, index: number): number =>
+  world.systems['town']?.[`r${index}`] ?? 0;
+
 /** The place's name in a line: the charter's, else the valley's. */
 export function townName(world: WorldState, content: EngineContent): string {
   return charterOf(world)?.name ?? valleyOf(world.seed, content)?.valley.name ?? 'the valley';
@@ -113,7 +117,8 @@ export function checkStage(ctx: SystemContext): void {
       feast: feasts > 0 ? content.town.feast.kept : content.town.feast.none,
     },
   });
-  Object.assign(state, { stage: now.index + 1, line });
+  // `r<n>` keeps each stage's line, so the town page can say when it was reached (Slice 4).
+  Object.assign(state, { stage: now.index + 1, line, [`r${now.index + 1}`]: line });
   if (feasts > 0) callTownFeast(ctx, line);
   const law = content.town.law;
   if (next.id === law.from && !lawRow(world, law.id)) decree(ctx, law.id, law.setting, line);

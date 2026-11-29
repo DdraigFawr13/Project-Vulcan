@@ -176,6 +176,9 @@ export interface RoadsRow {
     done: number;
     /** "the most worn stretch of the way from the green to the field, walked about 8 times a day". */
     why: string;
+    /** 6D: `lane` or `high` (the High Street), with the line that planned it. */
+    kind?: string;
+    line?: number;
   }[];
 }
 
@@ -201,6 +204,10 @@ export interface BuildView {
   tavern: PastureRow;
   /** The Schoolroom row (6B Bundle 6): the same shape. */
   school: PastureRow;
+  /** The Hall row (6D Slice 4), from the stage that opens it; the same shape. */
+  hall?: PastureRow;
+  /** The Lanes row (6D Slice 4), from the first lane planned; its lanes are in `roads`. */
+  lanes?: RoadsRow;
   green: { x: number; y: number };
   want: { level: number; word: string };
   /** "5 people sleep under the open sky", or "none now". */

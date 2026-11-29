@@ -3,7 +3,14 @@
 // Every law folds to one line (its setting and how the band answers) and one opens at a time, so
 // five laws fit a phone's sheet. The setting applies at once while paused and shows as sent until
 // the snapshot carries it. Everything shown comes from the worker's `LawView` (GAME-02).
-import type { AnswerView, LawView, RuledLawView, StrangersLawView } from '../worker/index.ts';
+import type {
+  AnswerView,
+  LawView,
+  LedgerLine,
+  RuledLawView,
+  StrangersLawView,
+} from '../worker/index.ts';
+import { content } from '../content/index.ts';
 import { dayStrip } from './daystrip.ts';
 import { el } from './dom.ts';
 import { lordRows } from './lordrows.ts';
@@ -11,6 +18,8 @@ import { colonyRows } from './standingrows.ts';
 import { colonyWayRows } from './waysrows.ts';
 
 export interface LawActions {
+  /** A ledger line as the panel draws it, with its why?. */
+  lineRow(line: LedgerLine): HTMLElement;
   setLaw(law: string, setting: string): void;
   /** P6.6: a faction's petition is turned down; the law stands. */
   letStand(faction: number): void;
@@ -21,15 +30,19 @@ export interface LawActions {
 const why = (line: number): HTMLElement =>
   el('button', { type: 'button', class: 'why', 'data-why': String(line) }, 'why?');
 
+/** The law whose page lists the homes set out under it (content `town.law.id`). */
+const TOWN_WAYS = content.town.law.id;
+
 const GROUPS = [
   ['refuses', 'Refuses'],
   ['grumbles', 'Grumbles'],
   ['obeys', 'Obeys'],
 ] as const;
 
-/** A law's settings as a group of 44 px buttons, the one in force pressed. */
+/** A law's settings as a group of 44 px buttons, the one in force pressed; a setting's short
+ * name where its full one does not fit (6D Slice 4). */
 function settingRow(
-  law: { id: string; name: string; settings: { id: string; name: string }[] },
+  law: { id: string; name: string; settings: { id: string; name: string; short?: string }[] },
   on: string,
   pick: (id: string) => void,
 ): HTMLElement {
@@ -43,7 +56,7 @@ function settingRow(
         ...(s.id === on && { class: 'solid' }),
         'data-setting': s.id,
       },
-      s.name,
+      s.short ?? s.name,
     );
     b.addEventListener('click', () => s.id !== on && pick(s.id));
     row.append(b);
@@ -115,6 +128,8 @@ export class LawSheet {
   private pending = new Map<string, string>();
   /** The one law open, if any (P6.5: every law folds to one line). */
   private open: string | undefined;
+  /** The latest homes set out under the Town ways law (6D Slice 4), from the snapshot. */
+  homes: LedgerLine[] = [];
   private readonly actions: LawActions;
   constructor(actions: LawActions) {
     this.actions = actions;
@@ -128,7 +143,7 @@ export class LawSheet {
   key(view: LawView): string {
     for (const [law, on] of this.pending)
       if (this.all(view).find((l) => l.id === law)?.setting === on) this.pending.delete(law);
-    return JSON.stringify([view, [...this.pending], this.open]);
+    return JSON.stringify([view, [...this.pending], this.open, this.homes.map((l) => l.id)]);
   }
 
   private pick(law: string, setting: string): void {
@@ -262,7 +277,14 @@ export class LawSheet {
     });
     if (days.length) days.unshift(el('h4', {}, 'Feast days'));
     const lord = view.lord ? lordRows(view.lord) : [];
-    return [...lord, ...days, ...this.answersOf(view), ...colonyWayRows(view.ways)];
+    const homes = view.id === TOWN_WAYS ? this.homeRows() : [];
+    return [...lord, ...days, ...homes, ...this.answersOf(view), ...colonyWayRows(view.ways)];
+  }
+
+  /** The Town ways law (6D Slice 4): the latest homes set out under it, each with its line. */
+  private homeRows(): HTMLElement[] {
+    if (!this.homes.length) return [];
+    return [el('h4', {}, 'Homes set out under it'), ...this.homes.map(this.actions.lineRow)];
   }
 
   private answersOf(view: RuledLawView): HTMLElement[] {

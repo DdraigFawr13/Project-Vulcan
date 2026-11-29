@@ -57,7 +57,7 @@
 {"id":"town-ways","name":"Town ways","law":"Town ways law","start":"suits","note":"Where a new home goes. The household who will live in it answers: one who keeps it builds by it, one who refuses builds where the ground suits them best. Old homes stay where they stand.","say":{"obeys":"{name} will build {days}.","grumbles":"{name} will build {days}, grumbling.","refuses":"{name} will not build {days}."},"settings":[
 {"id":"suits","name":"Wherever suits","about":"Homes go where the ground is best, round the green.","days":"wherever the ground suits","ask":0,"traits":{},"memories":{}},
 {"id":"lanes","values":{"kin":1},"name":"Along the lanes","about":"Homes line the roads and lanes, a door on the way and a neighbour close beside; when no plot by a road is left, the colony lays a lane.","days":"along the lanes","faction":["The Open Ground","The Crooked Lanes"],"ask":5,"traits":{"restless":-12,"solitary":-12,"sociable":4,"steady":4},"memories":{}},
-{"id":"square","values":{"kin":1,"wealth":1},"name":"Set out from the square","about":"Lanes run straight out from the green and homes face them.","days":"in rows set out from the square","faction":["The Old Ways","The Wandering Paths"],"ask":10,"traits":{"restless":-15,"solitary":-10,"steady":6,"devout":2},"memories":{}}
+{"id":"square","values":{"kin":1,"wealth":1},"name":"Set out from the square","short":"From the square","about":"Lanes run straight out from the green and homes face them.","days":"in rows set out from the square","faction":["The Old Ways","The Wandering Paths"],"ask":10,"traits":{"restless":-15,"solitary":-10,"steady":6,"devout":2},"memories":{}}
 ]}
 ]
 }

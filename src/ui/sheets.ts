@@ -6,7 +6,6 @@ import type {
   BuildView,
   FromWorker,
   LawView,
-  MoodView,
   AnimalPage,
   ReevePage,
   ItemView,
@@ -26,11 +25,11 @@ import { Dawn } from './dawn.ts';
 import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
 import { LawSheet } from './laws.ts';
-import { moodRows } from './moodsheet.ts';
 import { PersonSheet } from './personsheet.ts';
 import { Play } from './play.ts';
 import { Recaps } from './recaps.ts';
 import { testModeOn } from './testmode.ts';
+import { TownSheet } from './townsheet.ts';
 import { WorkSheet, type Day } from './work.ts';
 
 export interface SheetDeps {
@@ -58,6 +57,8 @@ export interface SheetDeps {
   speed(speed: Speed): void;
   /** The red count of asks waiting (6C Slice 4), for Asks and ⋯. */
   asks(waiting: number): void;
+  /** Centres a surface tile clear of the sheet (the view only). */
+  focus(x: number, y: number): void;
 }
 
 export class Sheets {
@@ -69,8 +70,6 @@ export class Sheets {
   private buildKey = '';
   private lawView: LawView | undefined;
   private lawKey = '';
-  private moodView: MoodView | undefined;
-  private moodKey = '';
   private asksView: AsksView | undefined;
   private readonly asks: AsksSheet;
   /** The item page open: its id, what it shows (as JSON) and whether a fresh copy is asked for. */
@@ -86,6 +85,8 @@ export class Sheets {
   private readonly person: PersonSheet;
   private readonly dawn: Dawn;
   private readonly recaps: Recaps;
+  /** The mood, town and hall pages, opened by the words by the clock (6D Slice 4). */
+  readonly town: TownSheet;
 
   private readonly deps: SheetDeps;
 
@@ -107,7 +108,12 @@ export class Sheets {
       refresh: () => this.refreshBuild(),
     });
     this.asks = new AsksSheet(command);
+    this.town = new TownSheet({
+      ...deps,
+      opened: (kind) => (this.select(undefined), deps.opened(kind)),
+    });
     this.laws = new LawSheet({
+      lineRow: (line) => deps.panel.lineRow(line),
       setLaw: (law, setting) => command('setLaw', { law, setting }),
       letStand: (faction) => command('letStand', { faction }),
       refresh: () => this.refreshLaws(),
@@ -215,12 +221,9 @@ export class Sheets {
   }
 
   /** ⋯ → Asks, Work, Build, Laws or Yesterday (the dawn page at any time), or the mood word. */
-  open(kind: 'asks' | 'work' | 'build' | 'laws' | 'dawn' | 'mood'): void {
+  open(kind: 'asks' | 'work' | 'build' | 'laws' | 'dawn' | 'mood' | 'town'): void {
     if (kind === 'asks') return this.refreshAsks(true);
-    if (kind === 'mood') {
-      this.moodKey = '';
-      return this.refreshMood(true);
-    }
+    if (kind === 'mood' || kind === 'town') return this.town.open(kind);
     if (kind === 'work') return this.showWork();
     if (kind === 'build') {
       this.buildKey = '';
@@ -295,7 +298,7 @@ export class Sheets {
     this.walkers = walkers;
     this.day = day;
     this.lawView = law;
-    this.moodView = law.colony.mood;
+    this.laws.homes = message.town.homes;
     this.asksView = message.asks;
     this.deps.asks(message.asks.waiting);
     // A recap opening at a season's turn holds the dawn page back that night (V-191).
@@ -311,7 +314,7 @@ export class Sheets {
     if (message.build) this.buildView = message.build;
     this.refreshBuild();
     this.refreshLaws();
-    this.refreshMood();
+    this.town.snapshot(law.colony.mood, message.town);
     this.refreshAsks();
     // The item page redraws from each snapshot (its wear and holder move), one ask in flight.
     const item = this.itemOpen;
@@ -368,17 +371,6 @@ export class Sheets {
    * out as commands for the next tick, applied at once while paused. */
   private refreshAsks(open = false): void {
     if (this.asks.draw(this.deps.panel, this.asksView, open)) this.select(undefined);
-  }
-
-  /** Redraws an open mood page when its causes change (or `open`s it). */
-  private refreshMood(open = false): void {
-    const view = this.moodView;
-    if (!view || (!open && this.deps.panel.kind !== 'mood')) return;
-    const key = JSON.stringify(view);
-    if (key === this.moodKey) return;
-    this.moodKey = key;
-    this.deps.panel.showView('mood', "The colony's mood", moodRows(view));
-    this.select(undefined);
   }
 
   /** Redraws an open Build sheet when what it shows has changed (or `open`s it). */

@@ -7,11 +7,11 @@
 import type { EngineContent, EntityRow } from '../core/index.ts';
 import {
   blockedByGoods,
-  buildWantOf,
   finishPlan,
   nextNeed,
   planPart,
   plansOf,
+  planRank,
   refundOf,
   takeDownPlan,
 } from '../build/index.ts';
@@ -88,17 +88,13 @@ function standing(ctx: SystemContext, plan: EntityRow): boolean {
 }
 
 /** The plan `p` would take up: the nearest free one (ties by plan) that has its material, or
- * whose material they can reach, with no tree left on it, and that they can get beside. Road
- * plans (P5.10) rank by the Roads row against the Houses row for every other plan, so at 4,
- * last, roads wait behind the rest. */
+ * whose material they can reach, with no tree left on it, and that they can get beside, in
+ * `planRank`'s order (roads by the Roads row, lanes by the Lanes row). */
 function choosePlan(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
   const others = taken(ctx, p);
   const from = spotOf(p);
-  const roadPart = content.buildings.roads.part;
-  const roads = buildWantOf(world, content, 'road').level;
-  const rest = buildWantOf(world, content).level;
-  const rank = (r: EntityRow): number => (r['part'] === roadPart ? roads : rest);
+  const rank = planRank(world, content);
   const open = plansOf(world)
     .filter(
       (r) =>

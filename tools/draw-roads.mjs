@@ -66,11 +66,43 @@ function road(p) {
   return image;
 }
 
+// A lane (6D Slice 4, mock-up q3): small cobbles set in earth, so a lane reads apart from the
+// roads and the High Street. Rows of 5 by 4 px stones, every other row shifted, earth between.
+// A stand-in until the Slice 8 art pass.
+function lane(p) {
+  const image = createImage(S, S);
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const row = Math.floor(y / 6);
+      const xs = (x + (row % 2) * 3) % S;
+      const [cx, cy] = [xs % 6, y % 6];
+      const stone = cx >= 1 && cx <= 5 && cy >= 1 && cy <= 4;
+      if (!stone) {
+        put(image, x, y, noise(95, x, y) < 0.4 ? p['dirt dark'] : p['dirt']);
+        continue;
+      }
+      const v = noise(96 + row, Math.floor(xs / 6), 0);
+      const top = cy === 1 || cx === 1;
+      const colour = top
+        ? p['gravel light']
+        : cy === 4 || cx === 5
+          ? p['gravel dark']
+          : v < 0.3
+            ? p['gravel dark']
+            : p['gravel'];
+      put(image, x, y, colour);
+    }
+  return image;
+}
+
 export function drawRoads(p = readPalette()) {
   const world = {};
   for (const stage of [1, 2, 3])
     for (const variant of [1, 2]) world[`wear.${stage}.${variant}`] = wear(p, stage, variant);
-  return { 'tiles-world': world, buildings: { 'build.road-stone': road(p) } };
+  return {
+    'tiles-world': world,
+    buildings: { 'build.road-stone': road(p), 'build.road-lane': lane(p) },
+  };
 }
 
 if (isMain(import.meta.url)) {

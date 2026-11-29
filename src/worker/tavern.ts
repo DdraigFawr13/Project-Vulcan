@@ -8,6 +8,7 @@ import {
   cupsHeld,
   dirFrom,
   greenOf,
+  hallOf,
   highestOn,
   homeless,
   houseAt,
@@ -21,6 +22,7 @@ import {
   tavernHouse,
   tavernOf,
   TICKS_PER_DAY,
+  type EntityRow,
   type SimEvent,
   type Stub,
   type WorldState,
@@ -159,11 +161,9 @@ export function tavernRow(world: WorldState): TavernRow {
   };
 }
 
-/** The tavern's hanging sign (6B Bundle 5 art), once it stands: just outside its door, one tile
- * along the wall (back the other way at the wall's end), where a walker sees it on the way in. */
-export function tavernSign(world: WorldState): GoodsView['furniture'] {
-  const h = tavernHouse(world);
-  if (!h || h['state'] !== 'built') return [];
+/** A board hung by house `h`'s door: just outside it, one tile along the wall (back the other way
+ * at the wall's end), where a walker sees it on the way in. */
+function doorSign(world: WorldState, h: EntityRow, art: string): GoodsView['furniture'] {
   const r = rectOf(h);
   const width = world.map.width;
   const door = h['door'] as number;
@@ -174,5 +174,20 @@ export function tavernSign(world: WorldState): GoodsView['furniture'] {
   const along = at + 1 <= hi ? at + 1 : Math.max(lo, at - 1);
   const out = side ? (x === r.x ? -1 : 1) : y === r.y ? -1 : 1;
   const [sx, sy] = side ? [x + out, along] : [along, y + out];
-  return [{ x: sx, y: sy, z: 0, art: content.tavern.build.sign, facing: 's', plan: false }];
+  return [{ x: sx, y: sy, z: 0, art, facing: 's', plan: false }];
+}
+
+/** The tavern's hanging sign (6B Bundle 5 art), once it stands. */
+export function tavernSign(world: WorldState): GoodsView['furniture'] {
+  const h = tavernHouse(world);
+  if (!h || h['state'] !== 'built') return [];
+  return doorSign(world, h, content.tavern.build.sign);
+}
+
+/** The hall's board (6D Slice 4, mock-up q4), so the hall reads apart from a home; it moves to
+ * the new hall when the moot moves there. */
+export function hallBoard(world: WorldState): GoodsView['furniture'] {
+  const h = hallOf(world);
+  if (!h || h['state'] !== 'built') return [];
+  return doorSign(world, h, content.town.hall.board);
 }

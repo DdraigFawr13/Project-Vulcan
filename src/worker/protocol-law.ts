@@ -60,7 +60,8 @@ export interface RuledLawView {
   id: string;
   name: string;
   setting: string;
-  settings: { id: string; name: string }[];
+  /** `short`: the button's name where `name` is too long for 390 px (6D Slice 4). */
+  settings: { id: string; name: string; short?: string }[];
   /** What the setting does; for Rations, what the store holds and how long it lasts. */
   about: string;
   since: string;
