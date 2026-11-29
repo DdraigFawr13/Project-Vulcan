@@ -1,13 +1,20 @@
 // Foul water (P5.7, V-136): a drink within `sick.foulNear` tiles of the midden or a fold, or from
 // a lake in warm weather (`sick.warmLake` degrees), is one exposure to `sick.foulIll` (the flux, health `expose`),
 // with the water tile kept so the band can shun it once the flux shows. A well is never foul.
+// 6D Slice 5 (V-255): so is water within `town.strains.slops.near` tiles of a home with no
+// cesspit, where its slops go; a flux caught there is counted for the strain `slops` (build
+// cesspits.ts).
 import { WATER, type EntityRow } from '../core/index.ts';
-import { foldTiles, livePastures, middensOf, wellsOf } from '../build/index.ts';
+import { foldTiles, livePastures, middensOf, noteStrain, wellsOf } from '../build/index.ts';
+import { householdOf, sloppedBy, whoseOf } from '../build/index.ts';
 import { expose } from '../health/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 /** Why a drink at surface tile `tile` is foul, in words, with the line behind it; or undefined. */
-function foulness(ctx: SystemContext, tile: number): { how: string; cause: number } | undefined {
+function foulness(
+  ctx: SystemContext,
+  tile: number,
+): { how: string; cause: number; slops?: boolean } | undefined {
   const { world, content } = ctx;
   const map = world.map;
   const [x, y] = [tile % map.width, Math.floor(tile / map.width)];
@@ -21,6 +28,12 @@ function foulness(ctx: SystemContext, tile: number): { how: string; cause: numbe
     foldTiles(map.width, p).some((t) => within(t % map.width, Math.floor(t / map.width))),
   );
   if (fold) return { how: `drank from the ${water} by the fold`, cause: fold['line'] as number };
+  const home = sloppedBy(world, content, x, y);
+  if (home) {
+    const whose = whoseOf(world, householdOf(world, home['owner'] as number));
+    const cause = (home['built'] as number) || (home['line'] as number);
+    return { how: `drank from the ${water} by ${whose} home`, cause, slops: true };
+  }
   const temp = (world.systems['weather']?.['temp'] as number | undefined) ?? 0;
   if (water === 'lake' && temp >= content.health.sick.warmLake)
     return {
@@ -33,6 +46,11 @@ function foulness(ctx: SystemContext, tile: number): { how: string; cause: numbe
 /** `p` drank at `tile`: a foul drink may give them the flux. */
 export function drankAt(ctx: SystemContext, p: EntityRow, tile: number): void {
   const foul = foulness(ctx, tile);
-  if (foul)
-    expose(ctx, p, ctx.content.health.sick.foulIll, foul.how, [foul.cause], { water: tile + 1 });
+  if (!foul) return;
+  const bout = expose(ctx, p, ctx.content.health.sick.foulIll, foul.how, [foul.cause], {
+    water: tile + 1,
+  });
+  const w = ctx.world.map.width;
+  if (bout && foul.slops)
+    noteStrain(ctx.world, 'slops', 1, { x: tile % w, y: Math.floor(tile / w), of: bout.id });
 }

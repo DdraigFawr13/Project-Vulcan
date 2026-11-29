@@ -54,6 +54,8 @@ export interface TownDef {
    * lies whole as one `item`, dragged there at `drag` per cent of a walker's pace and dressed in
    * `minutes`. */
   butcher: { item: string; near: number; minutes: number; drag: number };
+  /** Growing pains (6D Slice 5, V-255): strains felt by colonists and the works they bring. */
+  strains: StrainsDef;
   /** Far work set up by its ground (6D Slice 2): a yard of a kind (`clay`, `lime`) once its digs
    * lay over `walk` tiles from the kiln in town on `loads` digs in a season; its kiln within `near`
    * tiles of the last dig, else `reach`; what lies within `heap` of it is the yard's; its worker
@@ -67,6 +69,42 @@ export interface TownDef {
     firings: number;
     kinds: readonly { id: 'clay' | 'lime'; name: string; what: string; item: string }[];
   };
+}
+
+/** One strain (6D Slice 5): counted over the last `days` days, over `line` it wants furniture kind
+ * `want`, ranked under Build sheet row `row` (shown from Slice 8); `felt` words the want's line
+ * ("{n}", "{whose}", "{who}", "{water}" and "{apart}" filled in). */
+export interface StrainDef {
+  id: 'walk' | 'queue' | 'dark' | 'slops';
+  name: string;
+  days: number;
+  line: number;
+  want: string;
+  row: string;
+  felt: string;
+}
+
+export interface StrainsDef {
+  list: readonly StrainDef[];
+  /** Wells after the first: one draws at a time for `draw` minutes; at most `most` wells, a new one
+   * sited within `near` of the house that felt the walk, none within `apart` of another. */
+  well: { draw: number; most: number; apart: number; near: number };
+  /** A walker in the dark off lit ground stumbles 1 in `per` minutes (a bruise to one of `parts`,
+   * health.hurt `what` / `where`); a lit lamp post lights `light` tiles round it; stumbles within
+   * `near` of one spot gather for a lamp there; at most `most` lamp posts. */
+  dark: {
+    per: number;
+    light: number;
+    near: number;
+    most: number;
+    parts: readonly string[];
+    what: string;
+    where: string;
+  };
+  /** A home's slops foul water within `near` tiles of its walls until a cesspit stands behind it. */
+  slops: { near: number };
+  /** What each work's builder's line says it does. */
+  works: readonly { id: string; done: string }[];
 }
 
 export interface TownDefs {

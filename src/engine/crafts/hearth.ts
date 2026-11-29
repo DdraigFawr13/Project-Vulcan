@@ -9,7 +9,9 @@ import {
   furnitureOf,
   HEARTH,
   roomAt,
+  strainWorks,
   WELL,
+  wellsOf,
 } from '../build/index.ts';
 import { firesOf, pieceOfFire, placeOf, reachOf } from '../fire/index.ts';
 import { isShrine } from '../faith/index.ts';
@@ -58,7 +60,10 @@ function takeUpWords(
   const smithy = content.buildings.smithy.name.toLowerCase();
   if (content.buildings.smithy.pieces.includes(kind.id))
     return { kind: kind.name, room: smithy, why: `the ${smithy} has none` };
-  if (kind.id === WELL) return { kind: kind.name, room: 'green', why: 'the water is far' };
+  if (kind.id === WELL && !wellsOf(world).length)
+    return { kind: kind.name, room: 'green', why: 'the water is far' };
+  if (strainWorks(content).has(kind.id))
+    return { kind: kind.name, room: 'town', why: 'the colony wants it' };
   if (isShrine(content, kind.id))
     return { kind: kind.name, room: 'green', why: 'the faithful want it' };
   if (here.indoors) return { kind: kind.name, room: here.room, why: 'it has no hearth' };

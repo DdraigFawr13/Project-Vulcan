@@ -51,7 +51,7 @@ function placeOf(world: WorldState, content: EngineContent, job: string) {
 const day = (tick: number) => Math.floor(tick / 1440);
 
 /** Candles in the stores, in `candles` order (cheapest first). */
-function storeCandle(world: WorldState, content: EngineContent): EntityRow | undefined {
+export function storeCandle(world: WorldState, content: EngineContent): EntityRow | undefined {
   for (const c of content.lamp.candles) {
     const item = itemsOf(world).find(
       (i) =>

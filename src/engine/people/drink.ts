@@ -7,7 +7,8 @@
 // well or running water, while there is some; the first each year writes `people.passedLake`.
 import { WATER, yearNow, type EntityRow } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
-import { noteDrink, waterSpots, wellsOf } from '../build/index.ts';
+import { builtHome, houseAt, mainOf, noteDrink, noteStrain } from '../build/index.ts';
+import { waterSpots, wellsOf } from '../build/index.ts';
 import { changeNeed, crossed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isFrozen } from '../weather/index.ts';
@@ -24,6 +25,10 @@ export const DRINK_FIELDS = {
   thirst: 'int',
   /** 1 while a drink was gone for from their leisure: the walk is part of it (needs). */
   stroll: 'int',
+  /** 6D Slice 5: the tick their draw at a well is done (one draws at a time), and the home (house id)
+   * the walk set out from, else 0 (the strains `queue` and `walk`, build strains.ts). */
+  draw: 'int',
+  drinkFrom: 'entity',
 } as const;
 
 const RETRY = 60;
@@ -123,12 +128,14 @@ export function drinking(ctx: SystemContext, p: EntityRow): boolean {
       Math.abs((i % w) - (p['x'] as number)) + Math.abs(Math.floor(i / w) - (p['y'] as number)) <=
       1;
     if (i >= 0 && p['z'] === 0 && beside && !isFrozen(world.map, i)) {
+      if (drawing(ctx, p, i)) return true;
       noteDrink(world, i, p['drinkMin'] as number);
+      fromHome(ctx, p);
       drankAt(ctx, p, i);
       changeNeed(content, row, content.life.scale);
       crossed(ctx, p, row, def);
     } else p['thirst'] = world.tick + RETRY;
-    Object.assign(p, { doing: '', drinkAt: 0, drinkMin: 0, stroll: 0 });
+    Object.assign(p, { doing: '', drinkAt: 0, drinkMin: 0, stroll: 0, draw: 0, drinkFrom: 0 });
     return false;
   }
   // Asleep, only real thirst (under the warning line) gets them up.
@@ -144,6 +151,54 @@ export function drinking(ctx: SystemContext, p: EntityRow): boolean {
     drinkAt: at,
     drinkMin: 0,
     stroll: p['doing'] === 'relax' ? 1 : 0,
+    draw: 0,
+    drinkFrom: homeHere(ctx, p),
   });
+  return true;
+}
+
+/** The home `p` stands in, if it is their own (its house id), else 0. */
+function homeHere(ctx: SystemContext, p: EntityRow): number {
+  const { world } = ctx;
+  if (p['z'] !== 0) return 0;
+  const h = houseAt(world, p['x'] as number, p['y'] as number);
+  const home = builtHome(world, p.id);
+  return h && home && mainOf(world, h).id === home.id ? home.id : 0;
+}
+
+/** A walk to water that set out from home counts towards the strain `walk` at its door. */
+function fromHome(ctx: SystemContext, p: EntityRow): void {
+  const { world } = ctx;
+  const house = p['drinkFrom'] as number;
+  const h = house ? builtHome(world, p.id) : undefined;
+  if (!h || h.id !== house) return;
+  const door = h['door'] as number;
+  const w = world.map.width;
+  noteStrain(world, 'walk', p['drinkMin'] as number, {
+    x: door % w,
+    y: Math.floor(door / w),
+    of: house,
+  });
+}
+
+/** At a well one draws at a time (6D Slice 5): true while `p` waits their turn (a minute of the
+ * strain `queue`) or draws, `strains.well.draw` minutes. False once the water is drawn. */
+function drawing(ctx: SystemContext, p: EntityRow, i: number): boolean {
+  const { world, content } = ctx;
+  const w = world.map.width;
+  const [x, y] = [i % w, Math.floor(i / w)];
+  if (!wellsOf(world).some((r) => r['x'] === x && r['y'] === y)) return false;
+  const until = p['draw'] as number;
+  if (until > 0) return world.tick < until;
+  const busy = (world.entities['person'] ?? []).some(
+    (q) =>
+      q.id !== p.id &&
+      q['status'] === 'alive' &&
+      q['doing'] === 'drink' &&
+      q['drinkAt'] === i + 1 &&
+      (q['draw'] as number) > world.tick,
+  );
+  if (busy) noteStrain(world, 'queue', 1, { x, y });
+  else p['draw'] = world.tick + content.town.strains.well.draw;
   return true;
 }

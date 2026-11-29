@@ -22,6 +22,7 @@ import { JOB_FIELDS } from './jobfields.ts';
 import { DRINK_FIELDS } from './drink.ts';
 import { BITE_FIELDS } from './bite.ts';
 import { idleMinute } from './idle.ts';
+import { stumbleMinute } from './stumble.ts';
 import { hourNow, MIND_FIELDS, think } from './mind.ts';
 import { markUsed } from '../crafts/index.ts';
 import { risk, apartHour, careMinute } from '../care/index.ts';
@@ -197,6 +198,7 @@ export const peopleSystem: System = {
     ...['work.tookUpTanning', 'pits.built', 'tan.laidIn', 'tan.tanned', 'tan.cured'],
     ...['mine.sank', 'mine.dug', 'mine.veinMined', 'mine.clayDug', 'mine.noLadder'],
     ...['people.keptHome', 'people.sentToHouse', 'people.sentAway', 'people.cameBack'],
+    'lamp.postDark',
     ...['health.hurt', 'health.found', 'health.missed', 'health.carried', 'health.bound'],
     'work.tookUpBurial',
     'keep.cellarDug',
@@ -266,7 +268,9 @@ export const peopleSystem: System = {
     herdWatch(ctx);
     for (const p of ctx.world.entities['person'] ?? []) {
       if (p['status'] !== 'alive') continue;
+      const [x, y] = [p['x'], p['y']];
       walkOrWade(ctx, p);
+      stumbleMinute(ctx, p, x !== p['x'] || y !== p['y']);
       tracksMinute(ctx, p);
       think(ctx, p, hour);
       idleMinute(ctx, p, hour);

@@ -58,6 +58,54 @@
     "page": "The moot meets here every {every} days, at {hour}:00.", "start": 2, "size": "longhouse", "stage": "village", "outside": 3, "running": 2 },
   "quarter": { "near": 12, "weigh": 3 },
   "butcher": { "item": "carcass", "near": 4, "minutes": 20, "drag": 50 },
+  "strains": {
+    "list": [
+      {
+        "id": "walk",
+        "name": "the walk to water",
+        "days": 28,
+        "line": 30,
+        "want": "well",
+        "row": "house",
+        "felt": "those in {whose} home walk {n} minutes a day to water and back, and no well is within {apart} tiles of it"
+      },
+      {
+        "id": "queue",
+        "name": "the queue at the well",
+        "days": 28,
+        "line": 120,
+        "want": "well",
+        "row": "house",
+        "felt": "{n} minutes were spent waiting to draw at the well this month, while the other water was frozen or far"
+      },
+      {
+        "id": "dark",
+        "name": "the dark",
+        "days": 84,
+        "line": 2,
+        "want": "lamp-post",
+        "row": "hall",
+        "felt": "{n} falls in the dark this season, the last of them {who}'s"
+      },
+      {
+        "id": "slops",
+        "name": "slops by the water",
+        "days": 28,
+        "line": 1,
+        "want": "cesspit",
+        "row": "house",
+        "felt": "{who} took the flux from the {water} by {whose} home, where the slops go"
+      }
+    ],
+    "well": { "draw": 3, "most": 4, "apart": 8, "near": 4 },
+    "dark": { "per": 300000, "light": 3, "near": 4, "most": 4, "parts": ["left-leg", "right-leg", "left-leg", "right-leg", "left-arm", "right-arm", "head"], "what": "stumbled in the dark", "where": "dark" },
+    "slops": { "near": 2 },
+    "works": [
+      { "id": "well", "done": "the water is near the new homes now" },
+      { "id": "lamp-post", "done": "a lamp will light the way there at night" },
+      { "id": "cesspit", "done": "the slops go into the pit, not the water" }
+    ]
+  },
   "yard": {
     "walk": 40,
     "loads": 3,
