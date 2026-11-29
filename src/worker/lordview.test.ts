@@ -147,7 +147,7 @@ describe('the lord on screen', () => {
   it('shows the charter: its step on the ladder, the name on the top bar and Region sheet', () => {
     const { lord } = ruledView(named, 'lord');
     expect(lord!.ladder).toContain(
-      'At 70 or more, the lord grants a year free of the tithe. At 80 or more, the lord grants the valley its charter, once 10 or more live here and 5 years have passed. At 85 or more',
+      'At 70 or more, the lord grants a year free of the tithe. At 75 or more, the lord grants the valley a market on the green each month, once it is a village. At 80 or more, the lord grants the valley its charter, once 10 or more live here and 5 years have passed. At 85 or more',
     );
     expect(colonyView(named).charter).toBeUndefined();
     expect(regionDetail(named).charter).toBeUndefined();

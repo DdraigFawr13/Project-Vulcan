@@ -46,6 +46,8 @@ export function holdMarketDay(ctx: SystemContext): void {
     },
   });
   state['day'] = Math.floor(world.tick / TICKS_PER_DAY);
+  state['dayLine'] = line;
+  state['dayCarts'] = n;
   for (const src of srcs) cartComes(ctx, src, line);
   const rng = ctx.rng();
   if (rng.int(100) >= content.town.market.day.stay) return;

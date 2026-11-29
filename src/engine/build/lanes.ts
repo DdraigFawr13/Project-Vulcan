@@ -10,7 +10,7 @@ import { addEntity } from '../entity/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { dirFrom, ROAD_KIND, wantOf } from './houses.ts';
-import { LANE_KIND } from './kinds.ts';
+import { LANE_KIND, MARKET_KIND } from './kinds.ts';
 import { FORD_PARTS } from './fords.ts';
 import { partOf } from './plans.ts';
 import { layable, roadsOf } from './roads.ts';
@@ -22,22 +22,21 @@ import { gapTo, roadWords, streetFit, wordsFor, type Fit, type Ways } from './st
 export function planRank(world: WorldState, content: EngineContent): (r: EntityRow) => number {
   const roadPart = content.buildings.roads.part;
   const roads = wantOf(world, content, ROAD_KIND).level;
-  const lanes = wantOf(world, content, LANE_KIND).level;
   const rest = wantOf(world, content).level;
-  const lane = new Set(
-    roadsOf(world)
-      .filter((r) => r['kind'] === 'lane')
-      .map((r) => r['line'] as number),
-  );
+  // A lane's plans by the Lanes row, the square's and the cart yard's by the Market row (Slice 6).
+  const rows: Record<string, number> = {
+    lane: wantOf(world, content, LANE_KIND).level,
+    square: wantOf(world, content, MARKET_KIND).level,
+    yard: wantOf(world, content, MARKET_KIND).level,
+  };
+  const kindOf = new Map(roadsOf(world).map((r) => [r['line'] as number, r['kind'] as string]));
   // Stepping stones and bridges go under the Roads row too (6D Slice 5).
   return (r) =>
     FORD_PARTS.has(r['part'] as string)
       ? roads
       : r['part'] !== roadPart
         ? rest
-        : lane.has(r['line'] as number)
-          ? lanes
-          : roads;
+        : (rows[kindOf.get(r['line'] as number) ?? ''] ?? roads);
 }
 
 /** Road and lane tiles laid or planned. */
@@ -162,7 +161,7 @@ function straightOut(ctx: SystemContext, green: Spot, site: Site, most: number) 
 }
 
 /** Plans a road row of `kind` on `tiles` and a road part a tile, under `line`. */
-function layOut(
+export function layOut(
   ctx: SystemContext,
   rows: { from: string; to: string; kind: string },
   tiles: readonly number[],

@@ -158,6 +158,31 @@ export function poachTold(ctx: SystemContext, cause: number): void {
 const stepDue = (ctx: SystemContext, id: string): boolean =>
   id === 'charter' ? charterDue(ctx) : id === 'market' ? marketDue(ctx) : true;
 
+/** Step `s` reached at favour `f`: its line, and what it does at once. */
+function takeHold(
+  ctx: SystemContext,
+  s: { id: string; text: string; by: number },
+  f: number,
+  cause: number,
+  owed: [string, number][],
+): void {
+  const lord = lordRow(ctx.world)!;
+  const line = ctx.emit('lord.step', {
+    causes: [cause],
+    data: {
+      lord: lordName(lord),
+      favour: f,
+      reeve: lord['reeve'] as string,
+      text: fill(s.text, pronounsOf(lord)),
+      step: s.id,
+    },
+  });
+  if (s.id === 'fine' || s.id === 'free') lord[s.id] = 1;
+  if (s.id === 'forest') lord['granted'] = 1;
+  if (s.id === 'market') grantMarket(ctx, line);
+  if (s.id === 'men') lordMen(ctx, line, owed, s.by);
+}
+
 /** Steps that, once reached, are kept for the run. */
 const KEPT = ['forest', 'charter'];
 
@@ -182,20 +207,7 @@ export function climb(ctx: SystemContext, cause: number, owed: [string, number][
       grantCharter(ctx, cause, f);
       return;
     }
-    const line = ctx.emit('lord.step', {
-      causes: [cause],
-      data: {
-        lord: lordName(lord),
-        favour: f,
-        reeve: lord['reeve'] as string,
-        text: fill(s.text, pronounsOf(lord)),
-        step: s.id,
-      },
-    });
-    if (s.id === 'fine' || s.id === 'free') lord[s.id] = 1;
-    if (s.id === 'forest') lord['granted'] = 1;
-    if (s.id === 'market') grantMarket(ctx, line);
-    if (s.id === 'men') lordMen(ctx, line, owed, s.by);
+    takeHold(ctx, s, f, cause, owed);
   });
   lord['steps'] = steps;
 }

@@ -55,6 +55,7 @@ function copyLord(ctx: SystemContext, lord: Lord): void {
       charter: '',
       chartered: 0,
       charterAt: 0,
+      market: 0,
     },
   });
 }

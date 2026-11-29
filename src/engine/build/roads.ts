@@ -254,6 +254,13 @@ export function planRoads(ctx: SystemContext, green: Spot): void {
     });
 }
 
+/** The line a laid stretch writes, by its row's kind (none: a road). */
+const LAID: Record<string, string> = {
+  lane: 'town.laneLaid',
+  square: 'town.squareLaid',
+  yard: 'town.cartYardLaid',
+};
+
 /** Hourly: a planned stretch whose every tile has its road is laid. */
 export function finishRoads(ctx: SystemContext): void {
   const { world, content } = ctx;
@@ -263,7 +270,7 @@ export function finishRoads(ctx: SystemContext): void {
     const tiles = r['tiles'] as number[];
     if (!tiles.every((i) => world.map.built[i] === part + 1)) continue;
     r['state'] = 'built';
-    r['laid'] = ctx.emit(r['kind'] === 'lane' ? 'town.laneLaid' : 'build.roadLaid', {
+    r['laid'] = ctx.emit(LAID[r['kind'] as string] ?? 'build.roadLaid', {
       causes: [r['line'] as number],
       data: { from: r['from'] as string, to: r['to'] as string, tiles: tiles.length },
     });

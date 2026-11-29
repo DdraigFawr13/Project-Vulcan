@@ -50,7 +50,7 @@ function mendLambs(world: WorldState): void {
  * Gives the lord's and the reeve's rows the fields they lack, at their starting values: the lord
  * was copied without his last take's fields (6C Slice 4), so a save between the first visit and
  * the second was refused; and 6C Slice 7 (V-240) added his own coming and the elder's plea, and the
- * reeve's riding with him. The mended world plays on as it would have.
+ * reeve's riding with him; 6D Slice 6 (V-258) the market right. The mended world plays on as it would have.
  */
 function mendLord(world: WorldState): void {
   const add = (table: string, fields: Readonly<Record<string, number | string>>) => {
@@ -69,6 +69,7 @@ function mendLord(world: WorldState): void {
     charter: '',
     chartered: 0,
     charterAt: 0,
+    market: 0,
   });
   add('reeve', { lord: 0, feast: 0, wait: 0, judged: 0, favourIn: 0 });
 }

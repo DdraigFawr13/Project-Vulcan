@@ -90,32 +90,41 @@ function drawnBy(ctx: SystemContext, from: number[]): number {
   });
 }
 
+/** One stranger, or a couple (`strangers.couple` in 100). */
+function drawGroup(
+  rng: RngStream,
+  content: EngineContent,
+  home: Parameters<typeof drawStranger>[2],
+  taken: string[],
+) {
+  const a = drawStranger(rng, content, home, taken);
+  if (rng.int(100) >= content.strangers.couple) return [a];
+  return [a, drawStranger(rng, content, home, [...taken, a.name], a.sex === 'f' ? 'm' : 'f')];
+}
+
+/** Why someone comes: the market (6D Slice 6), else one of the place's reasons or a quiet one. */
+function reasonOf(ctx: SystemContext, rng: RngStream, n: Neighbour, market: number) {
+  if (market) return { kind: ctx.content.strangers.market, line: '' };
+  return n.reasons.length ? rng.pick(n.reasons) : quietReason(ctx.world);
+}
+
 /** Someone comes from a neighbour: one or a couple, drawn as the band was, walking in. A traveller
  * from a market day (`market`, its line, 6D Slice 6) comes for the market, drawn by it. */
 function come(ctx: SystemContext, rng: RngStream, near: readonly Neighbour[], market = 0): void {
   const { world, content } = ctx;
   const s = content.strangers;
   const n = rng.weighted(near.map((h) => [h, Math.max(1, Math.floor(60 / h.days))] as const));
-  const reason = market
-    ? { kind: s.market, line: '' }
-    : n.reasons.length
-      ? rng.pick(n.reasons)
-      : quietReason(world);
+  const reason = reasonOf(ctx, rng, n, market);
   const settled = (world.entities['colony'] ?? [])[0]?.['settled'] as number | undefined;
   const from = [settled || world.begunEvent];
-  const record = reason.line
-    ? ctx.emit('region.record', { causes: from, data: { text: `“${reason.line}”` } })
-    : 0;
+  const record =
+    reason.line && ctx.emit('region.record', { causes: from, data: { text: `“${reason.line}”` } });
   const drawn = market || drawnBy(ctx, from);
   const spot = edgeSpot(world, content, n.dir);
   if (!spot) return;
   const home = { name: n.name, culture: n.culture, days: n.days, dir: n.dir };
   const taken = people(world).map((p) => p['name'] as string);
-  const a = drawStranger(rng, content, home, taken);
-  const couple = rng.int(100) < s.couple;
-  const group = couple
-    ? [a, drawStranger(rng, content, home, [...taken, a.name], a.sex === 'f' ? 'm' : 'f')]
-    : [a];
+  const group = drawGroup(rng, content, home, taken);
   const known = knownOf(content, n.kind, n.culture);
   if (known) for (const p of group) bringKnown(rng, content, p, known.skill);
   const brings = rng.int(100) < s.animal ? rng.pick(s.animals) : '';

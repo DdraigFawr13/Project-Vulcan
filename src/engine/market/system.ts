@@ -1,6 +1,7 @@
 // The market system (6D Slice 6, V-257): trade before coin. Hourly it brings the pedlar's carts on
 // their days (cart.ts) until the lord grants a market, then a market day each month (days.ts).
-// Owns the `cart` table; state `carts` (carts come, for their turns), `day` (the last market day),
+// Owns the `cart` table; state `carts` (carts come, for their turns), `day`, `dayLine` and
+// `dayCarts` (the last market day, its line and its carts, read by build's market works),
 // `traveller` and `from` (a traveller who asks to stay, read by the strangers).
 import { marketOf } from '../lord/index.ts';
 import type { System } from '../sim/index.ts';
@@ -12,8 +13,9 @@ export const marketSystem: System = {
   every: 'hour',
   stream: 'market',
   emits: ['market.cart', 'market.cartWent', 'market.day'],
-  initialState: { carts: 0, day: -1, traveller: 0, from: 0 },
+  initialState: { carts: 0, day: -1, dayLine: 0, dayCarts: 0, traveller: 0, from: 0 },
   tables: CART_TABLES,
+  refs: ['dayLine', 'traveller'],
   run(ctx) {
     if (marketDayDue(ctx)) holdMarketDay(ctx);
     else if (!marketOf(ctx.world) && cartDue(ctx) >= 0)
