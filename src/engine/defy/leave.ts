@@ -46,14 +46,15 @@ function household(ctx: SystemContext, p: EntityRow, law: string): EntityRow[] {
   });
 }
 
-/** `p` leaves the valley over grievance `g` (or is sent away, `sent` the sentence's line);
- * returns the line. */
+/** `p` leaves the valley over grievance `g` (or is sent away, `sent` the sentence's line, for
+ * `act`); returns the line. */
 export function leave(
   ctx: SystemContext,
   p: EntityRow,
   g: Grievance | undefined,
   why: Why,
   sent = 0,
+  act = '',
 ): number {
   const { world, content } = ctx;
   const already = leavingOf(world, p.id);
@@ -72,7 +73,9 @@ export function leave(
       why: sent ? 'sent away' : whyWords(world, content, why),
     },
   });
-  for (const q of [p, ...going]) addEntity(world, 'leaving', { person: q.id, line });
+  const law = g?.law ?? '';
+  for (const q of [p, ...going])
+    addEntity(world, 'leaving', { person: q.id, line, sent, act, law, looked: 0 });
   const gone = new Set([p.id, ...going.map((q) => q.id)]);
   const kinLeft = content.defy.memories['kinLeft'];
   for (const q of alive(ctx.world)) {

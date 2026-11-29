@@ -140,6 +140,7 @@
 {"id":"branded-by","mood":-16,"decayDays":168,"text":"Branded on {about}'s word","weight":8,"stacks":2,"thoughts":["Everyone who looks at me sees the mark."]},
 {"id":"carried-stocks","mood":-3,"decayDays":28,"text":"{about} put me in the stocks","weight":2,"stacks":3},
 {"id":"carried-hard","mood":-6,"decayDays":112,"text":"{about} carried out my sentence","weight":8,"stacks":3},
+{"id":"told-on","mood":-12,"decayDays":112,"text":"{about} told the lord's men where my kin were hiding","weight":8,"stacks":2},
 {"id":"kin-cast-out","mood":-12,"decayDays":112,"text":"{about} had my kin cast out","weight":8,"stacks":2},
 {"id":"shown-up","mood":-8,"decayDays":28,"text":"Shown up by {about}, a real healer","weight":3},
 {"id":"robbed-by","mood":-14,"decayDays":168,"text":"Robbed of all I put by, by {about}","weight":8,"thoughts":["All of it. Gone."]},

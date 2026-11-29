@@ -67,8 +67,23 @@
   "hear": {
     "named": 3,
     "fine": { "times": 2, "brawl": 2, "tool": 4 },
-    "did": { "took": "taking from the store", "hid": "taking from the tithe barn", "brawled": "brawling", "cheated": "selling false cures", "killed": "a killing" },
+    "did": { "took": "taking from the store", "hid": "taking from the tithe barn", "brawled": "brawling", "cheated": "selling false cures", "killed": "a killing", "helped": "helping an outlaw" },
     "killing": { "law": "killing", "acts": ["killed"], "price": 12, "half": 50, "refused": { "by": -6, "days": 84, "text": "the valley would not hang {name}" } }
+  },
+  "outlaw": {
+    "hour": 6,
+    "site": { "reach": 40, "trees": 8, "near": 4, "water": 12 },
+    "fire": 10,
+    "smoke": 12,
+    "food": { "eat": 4, "start": 8, "yield": { "spring": 85, "summer": 110, "autumn": 100, "winter": 40 } },
+    "poach": { "reach": 80, "food": 6, "every": 7 },
+    "raid": { "below": 2, "hour": 22, "count": 8, "every": 3 },
+    "join": { "age": 30, "every": 84, "max": 6 },
+    "help": { "below": 3, "every": 14, "count": 4, "hour": 20 },
+    "pardon": { "half": 50 },
+    "beg": 2,
+    "snow": 5,
+    "told": "told-on"
   },
   "standing": { "by": -4, "days": 84, "text": "{name} left the valley" }
 }

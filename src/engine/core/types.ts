@@ -44,6 +44,7 @@ export const STREAMS = [
   'market',
   'paths',
   'town',
+  'outlaw',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 
