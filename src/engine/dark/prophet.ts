@@ -1,6 +1,6 @@
 // The prophet and the cult (6E Slice 4 part B, V-262 q3 A, q8 A): a holder whose stage acts
-// `prophesy` names a day (callings.json `dark.prophecy`): what will come grows from the memory
-// behind the path. Lines that come true are noted as they arrive; at the first moot held after the
+// `prophesy` names a day (callings.json `dark.prophecy`): what will come grows from a memory
+// they hold or from what the valley saw within `recall` days, by lot. Lines that come true are noted as they arrive; at the first moot held after the
 // day it is checked in front of everyone: come true (`dark.foretold`, which those there keep as a
 // tale and the followers come from), or the path ends `failed`. A stage that acts `cult` founds a
 // sect: a new creed named from the faith's `schismNames` (else `folk`), its followers moved to it
@@ -18,7 +18,7 @@ import { settingOf } from '../law/index.ts';
 import { heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { endPath } from './end.ts';
-import { openPaths, pathsOf, secretOf } from './tables.ts';
+import { openPaths, pathsOf, roundKey, secretOf } from './tables.ts';
 import { STRANGE_WAYS } from './ways.ts';
 
 const key = (row: EntityRow) => `prophecy#${row.id}`;
@@ -30,16 +30,20 @@ export const stoneKey = (creed: number): string => `stone#${creed}`;
 export const cultOf = (ctx: SystemContext, row: EntityRow): EntityRow | undefined =>
   creedsOf(ctx.world).find((c) => c['cult'] === row.id);
 
-/** The kind of prophecy `p` makes: the one their deepest memory grows into, else one by lot. */
+/** The tick the valley last saw a line of prophecy kind `id` (`foretold` notes it). */
+const omenKey = (id: string) => `omen#${id}`;
+
+/** The kind of prophecy `p` makes, by lot among those that grow from a memory they hold and those
+ * the valley saw come to pass within `recall` days; else any kind by lot. */
 function kindOf(ctx: SystemContext, p: EntityRow): number {
-  const kinds = ctx.content.callings.dark.prophecy.kinds;
-  const deep = heldMemoriesOf(ctx.world, p.id).sort(
-    (a, b) =>
-      (b['weight'] as number) - (a['weight'] as number) ||
-      (b['line'] as number) - (a['line'] as number),
-  )[0];
-  const k = kinds.findIndex((x) => x.memories?.includes(deep?.['memory'] as string));
-  return k >= 0 ? k : ctx.rng().int(kinds.length);
+  const { world, content, state } = ctx;
+  const { kinds, recall } = content.callings.dark.prophecy;
+  const held = new Set(heldMemoriesOf(world, p.id).map((m) => m['memory'] as string));
+  const since = world.tick - recall * TICKS_PER_DAY;
+  const near = kinds.flatMap((x, i) =>
+    x.memories?.some((m) => held.has(m)) || (state[omenKey(x.id)] ?? -Infinity) >= since ? [i] : [],
+  );
+  return near.length ? near[ctx.rng().int(near.length)]! : ctx.rng().int(kinds.length);
 }
 
 /** `p` names a day: what will come, and when. */
@@ -60,6 +64,7 @@ function prophesy(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
     [`${key(row)}!`]: line,
     [`${key(row)}k`]: k,
     [`${key(row)}?`]: 0,
+    [roundKey(row)]: world.tick,
   });
 }
 
@@ -72,6 +77,8 @@ const oldAge = (ctx: SystemContext, e: SimEvent): boolean =>
 export function foretold(ctx: SystemContext, e: SimEvent): void {
   const { content, state } = ctx;
   if (oldAge(ctx, e)) return;
+  for (const kind of content.callings.dark.prophecy.kinds)
+    if (kind.events.includes(e.type)) state[omenKey(kind.id)] = e.tick;
   for (const row of openPaths(ctx.world)) {
     const due = state[key(row)];
     if (!due || state[`${key(row)}?`] || e.tick > due) continue;

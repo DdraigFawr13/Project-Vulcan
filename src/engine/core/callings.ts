@@ -166,7 +166,8 @@ export interface CallingStage {
   feed?: { memory?: string; event?: string; actor?: number; word: string; lack?: string };
   acts?: DarkActs;
   /** Dark paths: where the sign may be seen (`tavern`, `home` or anywhere) and how others tell it. */
-  seen?: { where: 'tavern' | 'home' | 'any'; text: string };
+  /** `once`: each grown-up sees it at most once a round (the stage, or a prophet's prophecy). */
+  seen?: { where: 'tavern' | 'home' | 'any'; text: string; once?: boolean };
   /** Dark paths: a memory (about them) a friend gets on reaching the stage, which may open the
    * path for the friend (the light-fingered teaching one). */
   teach?: string;
@@ -243,6 +244,8 @@ export interface DarkDef {
     traits: readonly string[];
     misery: number;
     losses: readonly string[];
+    /** Fresh memories about anyone that drive one apart too (a friend lost, shame, a refusal). */
+    wounds: readonly string[];
     past: number;
     trees: number;
     near: number;
@@ -256,9 +259,11 @@ export interface DarkDef {
   };
   /** 6E Slice 4 part B: the prophet's prophecy kinds (`memories` the ones each grows from), its
    * day `days` on; the tales whose holders may follow; a rite every `rite` days; `folk` the cult's
-   * name when its faith has no schism name left ("{name}'s folk"). */
+   * name when its faith has no schism name left ("{name}'s folk"); `recall` days back, a kind whose
+   * lines the valley saw may be foretold again. */
   prophecy: {
     days: number;
+    recall: number;
     kinds: readonly {
       id: string;
       word: string;

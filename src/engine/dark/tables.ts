@@ -33,6 +33,10 @@ export const darkDefs = (content: EngineContent): CallingDef[] =>
 export const defOf = (content: EngineContent, row: EntityRow): CallingDef =>
   darkDefs(content).find((c) => c.id === row['path'])!;
 
+/** The state key of the tick a path's signs began a new round (a prophecy made): a `once` sign
+ * is seen by each grown-up at most once a round, and a round also starts with each stage. */
+export const roundKey = (row: EntityRow): string => `round#${row.id}`;
+
 /** " Secret: nobody knows yet." while the valley does not know, for a line's `secret`. */
 export const secretOf = (row: EntityRow | undefined): string =>
   row && row['known'] ? '' : ' Secret: nobody knows yet.';

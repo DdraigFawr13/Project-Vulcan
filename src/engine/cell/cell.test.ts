@@ -78,6 +78,22 @@ describe('the hermit and the strange one', () => {
     expect(homeless(w, content).some((p) => p.id === a.id)).toBe(false);
   });
 
+  it('a fresh wound drives a loner apart too: shame before everyone', () => {
+    const w = createWorld(sim, 'anvil');
+    const [a] = living(w) as [EntityRow];
+    a['partner'] = 0;
+    traitOf(w, a, 'melancholic');
+    const ctx = cellDay(w);
+    expect(cellsOf(w)).toHaveLength(0);
+    const cause = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
+    addMemory(ctx, a.id, 'shamed', cause);
+    cellDay(w);
+    expect(cellsOf(w).map((c) => c['person'])).toEqual([a.id]);
+    const [chosen] = lines(w, 'cell.chosen');
+    expect(chosen!.causes).toContain(cause);
+    expect(chosen!.data['why']).toBe('melancholic, shamed before everyone');
+  });
+
   it('opens the strange one on a cell, who names a secret path to someone by', () => {
     const w = createWorld(sim, 'anvil');
     const [a, b, c] = living(w) as [EntityRow, EntityRow, EntityRow];

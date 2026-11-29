@@ -1,12 +1,13 @@
 // The hermit's cell (6E Slice 4, V-262 q1 A, carried from V-187): daily at callings.json `hour`,
 // a grown-up who keeps apart or is gloomy (`dark.cell.traits`), with no living spouse, after
-// `misery` days low in spirits or the fresh loss of a spouse, parent or child (`losses`), chooses
+// `misery` days low in spirits, the fresh loss of a spouse, parent or child (`losses`) or a fresh
+// wound (`wounds`: a friend or sibling lost, kin cast out, shame, a refusal), chooses
 // a spot for a cell past the town (build `siteApart`): `past` tiles beyond the town ring, trees
 // round it, water near, `apart` from another cell, reachable from the green. They build it in
 // free time (people `cell.ts`, `buildCell`) and then sleep there. A cell is left, and stands
 // empty, when they die or go, wed, or are brought home (a dark path ending `home`). Once a life;
 // never while a child of theirs is young.
-import { list, type EntityRow } from '../core/index.ts';
+import { list, lower, type EntityRow } from '../core/index.ts';
 import { greenOf, ringOf, siteApart } from '../build/index.ts';
 import { addEntity, alive, cellOf, kinOf, personName, personOf, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
@@ -15,6 +16,12 @@ import { canReach } from '../paths/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
 import { CELL_TABLES, cellsOf } from './tables.ts';
+
+/** A wound's words for the cell line: "was turned down by Aud". */
+function woundWords(ctx: SystemContext, m: EntityRow): string {
+  const text = ctx.content.memories.find((d) => d.id === m['memory'])?.text ?? '';
+  return lower(text.replace('{about}', personName(ctx.world, m['about'], 'someone')));
+}
 
 /** Why `p` would go apart now, and the line behind it; undefined if nothing drives them. */
 function drivenApart(ctx: SystemContext, p: EntityRow): { why: string; line: number } | undefined {
@@ -29,6 +36,10 @@ function drivenApart(ctx: SystemContext, p: EntityRow): { why: string; line: num
     const who = personName(world, loss['about'], 'kin');
     return { why: `since ${who} ${gone}`, line: loss['line'] as number };
   }
+  const wound = memoriesOf(world, p.id)
+    .filter((m) => rule.wounds.includes(m['memory'] as string))
+    .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
+  if (wound) return { why: woundWords(ctx, wound), line: wound['line'] as number };
   const low = tableOf(world, 'defy').find((r) => r['person'] === p.id);
   const days = (low?.['misery'] as number) ?? 0;
   if (days < rule.misery) return undefined;

@@ -21,6 +21,7 @@ import { trustBy } from '../colony/vote.ts';
 import { endPath } from './end.ts';
 import { foretold, prophetDay, prophetMoot } from './prophet.ts';
 import { schemerDay } from './schemer.ts';
+import { signs } from './watch.ts';
 import { misfortune, zealotDay, zealotMoot } from './zealot.ts';
 
 type World = ReturnType<typeof createWorld>;
@@ -121,6 +122,26 @@ describe("faith's shadow, part B", () => {
     expect(ended?.data['why']).toMatch(/^the day came and went, and no /);
     expect(content.callings.dark.prophecy.kinds.every((k) => !k.none.startsWith('not'))).toBe(true);
     expect(kind.none).not.toContain(kind.word);
+  });
+
+  it('a prophecy may foretell what the valley saw lately; each sees its sign once', () => {
+    const { w, ctx, people, day, walk, rowOf } = valley();
+    const [p] = people as [EntityRow, ...EntityRow[]];
+    // A blight in the valley this year: a prophet with no loss behind it foretells blight.
+    const blight = ctx.emit('field.blight', { data: blightData });
+    foretold(ctx, findEvent(w.log, blight)!);
+    const row = rowOf(walk(p, 'prophet', 1, day()));
+    prophetDay(ctx);
+    expect(lines(w, 'dark.prophecy')[0]?.data['what']).toBe('blight will take the fields');
+    // Telling of the day to come: a sign a week, each grown-up seeing it once a prophecy.
+    for (let i = 0; i < 8; i++) {
+      w.tick += content.callings.dark.seen * 1440;
+      signs(ctx);
+    }
+    const saw = lines(w, 'dark.sign').map((e) => e.actors[1]);
+    expect(saw.length).toBeGreaterThan(1);
+    expect(new Set(saw).size).toBe(saw.length);
+    expect(row['stage']).toBe(1);
   });
 
   it('the zealot blames an outsider, never a child, and the moot line names who agreed', () => {

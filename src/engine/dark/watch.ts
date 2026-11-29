@@ -21,7 +21,9 @@ import { hear } from './hear.ts';
 import { foretold } from './prophet.ts';
 import { misfortune } from './zealot.ts';
 import { wordOf } from './news.ts';
-import { defOf, openPaths } from './tables.ts';
+import { defOf, openPaths, roundKey } from './tables.ts';
+
+const sawKey = (row: EntityRow, q: EntityRow) => `saw#${row.id}#${q.id}`;
 
 /** Lines that keep the valley from being quiet (V-251 q6: a crime or a dark line). */
 const STIR = new Set(['defy.took', 'defy.hidTithe', 'defy.brawled', 'tavern.brawled']);
@@ -109,12 +111,16 @@ export function signs(ctx: SystemContext): void {
     const acting = !feed?.event || world.tick - (row['fed'] as number) < TICKS_PER_DAY / 12;
     if (seen?.where === 'any' && !acting) continue;
     if (!seen || !due || p['status'] !== 'alive' || !showing(ctx, p, seen.where)) continue;
-    // One grown-up sees it, the nearest: the rest hear of it only by the telling.
+    // One grown-up sees it, the nearest: the rest hear of it only by the telling. A `once` sign
+    // is seen by each at most once a round.
+    const round = Math.max(row['since'] as number, ctx.state[roundKey(row)] ?? 0);
+    const fresh = (q: EntityRow) => !seen.once || ctx.state[sawKey(row, q)] !== round;
     const saw = seenBy(world, content, p)
-      .filter((q) => grown(world, content, q))
+      .filter((q) => grown(world, content, q) && fresh(q))
       .sort((a, b) => far(p, a) - far(p, b) || a.id - b.id)
       .slice(0, 1);
     if (!saw.length) continue;
+    if (seen.once) ctx.state[sawKey(row, saw[0]!)] = round;
     ctx.emit('dark.sign', {
       causes: [row['line'] as number],
       actors: [p.id, ...saw.map((q) => q.id)],

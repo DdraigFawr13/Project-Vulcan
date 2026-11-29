@@ -90,7 +90,7 @@ const stage = obj({
     }),
   ),
   acts: opt(acts),
-  seen: opt(obj({ where: oneOf('tavern', 'home', 'any'), text })),
+  seen: opt(obj({ where: oneOf('tavern', 'home', 'any'), text, once: opt(bool()) })),
   teach: opt(ref('memories')),
   lies: opt(list(text)),
   byname: opt(text),
@@ -180,12 +180,13 @@ export const CALLINGS_SCHEMAS = {
       robbedBy: ref('memories'),
       // 6E Slice 4: who moves out to a hermit's cell (engine cell) and where it goes: `past`
       // tiles beyond the town ring, `trees` within `near`, water within `water`, `apart` from
-      // another cell; built in `minutes` of free time; a path ending `home` brings them back; `ways`
+      // another cell; `wounds` drive apart as fresh losses of kin do; built in `minutes` of free time; a path ending `home` brings them back; `ways`
       // the Strange ways setting a founding people starts at, by its magic.
       cell: obj({
         traits: list(ref('traits')),
         misery: num({ min: 1 }),
         losses: list(ref('memories')),
+        wounds: list(ref('memories')),
         ...{ past: count, trees: num({ min: 1 }), near: num({ min: 1 }), water: num({ min: 1 }) },
         ...{ apart: num({ min: 1 }), minutes: num({ min: 1 }) },
         ...{ home: text, ways: map(text) },
@@ -197,6 +198,7 @@ export const CALLINGS_SCHEMAS = {
       // within `watch` days under Watch casting out); the schemer's gift memory.
       prophecy: obj({
         days: num({ min: 1 }),
+        recall: num({ min: 1 }),
         kinds: list(
           obj({
             ...{ id, word: text, none: text, events: list(str()) },
