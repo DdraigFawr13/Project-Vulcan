@@ -1,6 +1,7 @@
 // The wire shapes of the Laws page and a person's answer (P4.8), split from protocol.ts.
 import type { ColonyView } from './protocol-colony.ts';
 import type { LordView } from './protocol-lord.ts';
+import type { LedgerLine } from './protocol.ts';
 import type { ColonyWaysView } from './protocol-people.ts';
 
 /** Hours of work and bed, in whole hours. */
@@ -73,6 +74,12 @@ export interface RuledLawView {
   ways?: ColonyWaysView;
   /** The Lord law (6C Slice 4): who the lord is and his favour. */
   lord?: LordView;
+  /** The Punishment and Killing laws (6E Slice 5): this year's hearings at the moot in one line,
+   * and the last three hearing lines, newest first. */
+  heard?: { tally: string; lines: LedgerLine[] };
+  /** The Strange ways law (6E Slice 5): who keeps strange ways in the valley, a row each, or
+   * `none` in words. */
+  strange?: { rows: { text: string; why: number }[]; none?: string };
 }
 
 /** A feast day on the Laws page (6B): "Cart Day, 1 Thawmonth", why it is kept and whether the law

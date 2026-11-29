@@ -194,10 +194,16 @@ export interface CallingDef {
   ends?: Readonly<Record<string, DarkEnd>>;
   /** Dark paths: what the valley says once it knows ("a drunkard"). */
   known?: string;
+  /** Dark paths (6E Slice 5): what could end it, for the person sheet (`{starve}`). */
+  endsIf?: string;
 }
 
 /** The dark paths' frame (6E, V-250 to V-253). */
 export interface DarkDef {
+  /** 6E Slice 5: how a path began, by its opening's `how`, for the person sheet. */
+  began: { history: string; luck: string; nudge: string };
+  /** The paths the Strange ways law's page lists, by callings.json id. */
+  strange: readonly string[];
   /** Per cent each look that someone missing one test that is not `must` starts anyway. */
   luck: number;
   /** Days with no dark line before the storyteller's nudge, at most once in `season` days. */
@@ -256,6 +262,8 @@ export interface DarkDef {
     kinds: readonly {
       id: string;
       word: string;
+      /** The prophecy failed: "no wolves came down on the valley". */
+      none: string;
       events: readonly string[];
       memories?: readonly string[];
     }[];

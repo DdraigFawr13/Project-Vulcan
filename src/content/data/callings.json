@@ -110,6 +110,7 @@
       "id": "drunkard",
       "kind": "dark",
       "name": "the drunkard",
+      "endsIf": "A friend who keeps the peace sits with them of an evening, or a feast or a wedding cheers them; or {starve} days without a cup dry them out. The snow can end it too.",
       "known": "a drunkard",
       "stages": [
         {
@@ -184,6 +185,7 @@
       "id": "light-fingered",
       "kind": "dark",
       "name": "the light-fingered",
+      "endsIf": "A full harvest comes in; or they are caught at the store and sentenced at the moot; or {starve} days go by without a take.",
       "known": "light-fingered",
       "stages": [
         {
@@ -245,6 +247,7 @@
       "id": "slanderer",
       "kind": "dark",
       "name": "the slanderer",
+      "endsIf": "They are caught in a lie; or the valley comes to know them for a liar; or the one they lie about is gone.",
       "known": "a liar",
       "stages": [
         {
@@ -315,6 +318,7 @@
       "id": "gambler",
       "kind": "dark",
       "name": "the gambler",
+      "endsIf": "The tavern shuts; or {starve} days go by without a win at the dice.",
       "known": "a gambler",
       "stages": [
         {
@@ -376,6 +380,7 @@
       "id": "coward",
       "kind": "dark",
       "name": "the coward",
+      "endsIf": "They stand with the others against an attack or a pack; or the running fades from memory.",
       "known": "a coward",
       "stages": [
         {
@@ -432,6 +437,7 @@
       "id": "miser",
       "kind": "dark",
       "name": "the miser",
+      "endsIf": "A child is born to the house, or a feast in the hall feeds everyone; or they are caught at the store, or robbed of the hoard.",
       "known": "a miser",
       "stages": [
         {
@@ -472,6 +478,7 @@
       "id": "quack",
       "kind": "dark",
       "name": "the quack",
+      "endsIf": "A real healer shows them up, or their own kin fall sick; or one they cured dies and they are unmasked.",
       "known": "a quack",
       "stages": [
         {
@@ -513,6 +520,7 @@
       "id": "avenger",
       "kind": "dark",
       "name": "the avenger",
+      "endsIf": "Someone talks them round, as a peacemaker would; or the one they hate is gone. Or they take their revenge.",
       "known": "out for blood",
       "stages": [
         {
@@ -564,6 +572,7 @@
       "id": "bully",
       "kind": "dark",
       "name": "the bully",
+      "endsIf": "Someone beats them at last, or a peacemaker talks them round; or {starve} days go by without a brawl won.",
       "known": "a bully",
       "stages": [
         {
@@ -603,6 +612,7 @@
       "id": "rival",
       "kind": "dark",
       "name": "the jealous rival",
+      "endsIf": "They win fairly at the harvest home, or a peacemaker talks them round; or the valley knows them for a sore loser.",
       "known": "eaten up with envy",
       "stages": [
         {
@@ -643,6 +653,7 @@
       "id": "strange-one",
       "kind": "dark",
       "name": "the strange one",
+      "endsIf": "Their kin fall sick and they come home to nurse them.",
       "known": "strange, out at the cell",
       "stages": [
         {
@@ -687,6 +698,7 @@
       "id": "prophet",
       "kind": "dark",
       "name": "the prophet",
+      "endsIf": "A day they named comes and goes with nothing; or, under Drive out, the moot casts out a known cult's prophet.",
       "known": "a prophet, with followers",
       "stages": [
         {
@@ -694,7 +706,7 @@
           "sign": "has visions, and speaks of them",
           "bar": [
             { "test": "trait", "any": ["devout", "melancholic"], "must": true, "word": "{n}" },
-            { "test": "scar", "from": 8, "must": true, "word": "never over {n}" },
+            { "test": "scar", "from": 8, "must": true, "word": "{n}, and never got over it" },
             { "test": "misery", "from": 14, "word": "low in spirits {n} days" }
           ],
           "hold": 28,
@@ -732,6 +744,7 @@
       "id": "zealot",
       "kind": "dark",
       "name": "the zealot",
+      "endsIf": "Someone talks them round, as a peacemaker would; or the moot hears the accusation, for or against.",
       "known": "a witch-hunter",
       "stages": [
         {
@@ -775,6 +788,7 @@
       "id": "schemer",
       "kind": "dark",
       "name": "the schemer",
+      "endsIf": "They are chosen elder; or the valley comes to know them for buying friends.",
       "known": "a schemer after the elder's seat",
       "stages": [
         {
@@ -819,6 +833,8 @@
     }
   ],
   "dark": {
+    "began": { "history": "Out of what they remember and have done.", "luck": "Half of it was there, and luck did the rest.", "nudge": "After a quiet spell in the valley: most of it was there." },
+    "strange": ["strange-one", "prophet", "zealot"],
     "luck": 2,
     "quiet": 84,
     "season": 84,
@@ -855,10 +871,10 @@
     "prophecy": {
       "days": 84,
       "kinds": [
-        { "id": "death", "word": "one of us will be in the ground", "events": ["health.died"], "memories": ["lost-spouse", "lost-child", "lost-parent", "lost-sibling", "lost-friend", "kin-killed"] },
-        { "id": "blight", "word": "blight will take the fields", "events": ["field.blight"], "memories": ["went-hungry"] },
-        { "id": "wolves", "word": "wolves will come down on the valley", "events": ["wild.attacked", "flock.taken"], "memories": ["lost-to-wolves"] },
-        { "id": "fever", "word": "a fever will pass from house to house", "events": ["health.spread"] }
+        { "id": "death", "word": "one of us will be in the ground", "none": "nobody went into the ground", "events": ["health.died"], "memories": ["lost-spouse", "lost-child", "lost-parent", "lost-sibling", "lost-friend", "kin-killed"] },
+        { "id": "blight", "word": "blight will take the fields", "none": "no blight took the fields", "events": ["field.blight"], "memories": ["went-hungry"] },
+        { "id": "wolves", "word": "wolves will come down on the valley", "none": "no wolves came down on the valley", "events": ["wild.attacked", "flock.taken"], "memories": ["lost-to-wolves"] },
+        { "id": "fever", "word": "a fever will pass from house to house", "none": "no fever passed from house to house", "events": ["health.spread"] }
       ],
       "tales": ["prophet-seen", "foretold"],
       "rite": 7,

@@ -111,6 +111,18 @@ function answerBlock(a: AnswerView): HTMLElement {
   return block;
 }
 
+/** The Strange ways law (6E Slice 5): who keeps strange ways in the valley, a row each. */
+function strangeRows(view: RuledLawView['strange']): HTMLElement[] {
+  if (!view) return [];
+  const rows = view.rows.map((r) => {
+    const row = el('div', { class: 'memrow belief', 'data-testid': 'strange-row' });
+    row.append(el('span', { class: 't' }, r.text), r.why ? why(r.why) : el('span'));
+    return row;
+  });
+  const none = view.none ? [el('p', { class: 'muted' }, view.none)] : [];
+  return [el('h4', {}, 'Strange ways in the valley'), ...rows, ...none];
+}
+
 /** A law as the sheet folds it: what every law shows the same way. */
 interface Folded {
   id: string;
@@ -278,7 +290,25 @@ export class LawSheet {
     if (days.length) days.unshift(el('h4', {}, 'Feast days'));
     const lord = view.lord ? lordRows(view.lord) : [];
     const homes = view.id === TOWN_WAYS ? this.homeRows() : [];
-    return [...lord, ...days, ...homes, ...this.answersOf(view), ...colonyWayRows(view.ways)];
+    return [
+      ...lord,
+      ...days,
+      ...homes,
+      ...this.heardRows(view),
+      ...strangeRows(view.strange),
+      ...this.answersOf(view),
+      ...colonyWayRows(view.ways),
+    ];
+  }
+
+  /** The Punishment and Killing laws (6E Slice 5): this year's hearings, then the last lines. */
+  private heardRows(view: RuledLawView): HTMLElement[] {
+    if (!view.heard) return [];
+    return [
+      el('h4', {}, 'Heard at the moot'),
+      el('p', { class: 'aside', 'data-testid': 'heard-tally' }, view.heard.tally),
+      ...view.heard.lines.map(this.actions.lineRow),
+    ];
   }
 
   /** The Town ways law (6D Slice 4): the latest homes set out under it, each with its line. */

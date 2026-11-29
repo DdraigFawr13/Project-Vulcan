@@ -67,7 +67,7 @@ describe('dark paths', () => {
     days(w, 1);
     pathDay(ctx);
     const [stage] = lines(w, 'dark.stage');
-    expect(stage?.data['why']).toBe('drinking every evening');
+    expect(stage?.data['words']).toBe('drinking every evening');
     expect(stage?.data['days']).toBe(15);
     expect(stage?.causes).toContain(cup);
     expect(path(w, a)?.['stage']).toBe(1);

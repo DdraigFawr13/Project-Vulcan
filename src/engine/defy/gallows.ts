@@ -10,6 +10,7 @@ import { die } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { castOut } from './hear.ts';
+import { noteHeard } from './heard.ts';
 
 /** Too few at the moot would see `p` hanged: cast out instead, and standing falls. */
 export function refusedRope(
@@ -27,6 +28,7 @@ export function refusedRope(
     actors: [p.id, ...refuse.map((q) => q.id)],
     data: { name, names: list(refuse.map((q) => q['name'] as string)), n: refuse.length },
   });
+  noteHeard(ctx, k.law, 'spared', line);
   const away = ctx.content.defy.punish['away'];
   castOut(ctx, p, [away?.kin, catcher], line, 'killed');
   addCause(ctx, 'rope', k.refused, k.refused.text.replace('{name}', name), [line]);

@@ -147,10 +147,16 @@ export const CALLINGS_SCHEMAS = {
           ),
         ),
         known: opt(text),
+        // 6E Slice 5: what could end a dark path, for the person sheet (`{starve}`: dark.starve).
+        endsIf: opt(text),
       }),
     ),
     // The dark paths' frame (6E, V-250 to V-253).
     dark: obj({
+      // 6E Slice 5: how a path began (open.ts `how`), for the person sheet.
+      began: obj({ history: text, luck: text, nudge: text }),
+      // The paths the Strange ways law's page lists (6E Slice 5).
+      strange: list(str()),
       luck: num({ min: 0, max: 100 }),
       quiet: num({ min: 1 }),
       season: num({ min: 1 }),
@@ -192,7 +198,10 @@ export const CALLINGS_SCHEMAS = {
       prophecy: obj({
         days: num({ min: 1 }),
         kinds: list(
-          obj({ id, word: text, events: list(str()), memories: opt(list(ref('memories'))) }),
+          obj({
+            ...{ id, word: text, none: text, events: list(str()) },
+            memories: opt(list(ref('memories'))),
+          }),
         ),
         tales: list(str()),
         rite: num({ min: 1 }),

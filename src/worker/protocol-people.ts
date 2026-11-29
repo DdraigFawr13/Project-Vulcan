@@ -120,6 +120,9 @@ export interface WalkerView {
   home?: { text: string; why?: number };
   /** Family rows (P6.1): Wed, Born, Taken in, Child; each with the line that says why. */
   kin?: { band: string; text: string; why?: number }[];
+  /** Their dark path (6E Slice 5): the one walked now and those walked before; none for one
+   * who never set foot on one (never a child). */
+  dark?: DarkView;
   /** New ways (6C Slice 6, V-221): the puzzle they are on and the ways they know; none when
    * neither. */
   ways?: PersonWaysView;
@@ -245,4 +248,18 @@ export interface ColonyWaysView {
   known: WayRow[];
   none?: string;
   puzzled: WayRow;
+}
+
+/** A dark path on the person sheet (6E Slice 5): the one walked now, if any, as a line for
+ * under Thinking and rows for the Memories tab (Now, Began, Secret or Known, Ends if), each with
+ * the line behind it (0 for none); and those walked before, a line each. */
+export interface DarkView {
+  now?: {
+    /** "the zealot" */
+    name: string;
+    known: boolean;
+    line: { text: string; why: number };
+    rows: { band: string; text: string; note?: string; why: number }[];
+  };
+  past: { text: string; why: number }[];
 }

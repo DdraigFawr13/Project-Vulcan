@@ -10,13 +10,22 @@ import {
   foodDays,
   lawDef,
   settingOf,
+  type SimEvent,
+  type Stub,
   type WorldState,
 } from '../engine/index.ts';
 import { answerView } from './law.ts';
 import { lordView, namedLord } from './lordview.ts';
 import { feastDaysView } from './faithview.ts';
 import { colonyWays } from './waysview.ts';
+import { heardView, STRANGE_WAYS, strangeView } from './darklaws.ts';
 import type { AnswerView, RuledLawView } from './protocol-law.ts';
+import type { LedgerLine } from './protocol.ts';
+
+type Line = (e: SimEvent | Stub) => LedgerLine;
+
+/** The laws whose page shows their hearings at the moot (6E Slice 5), and the Strange ways law. */
+const HEARD_BY = new Set(['punishment', 'killing']);
 
 /** The laws shown this way, in the sheet's order. */
 export const RULED = [
@@ -26,6 +35,8 @@ export const RULED = [
   'sickness',
   'punishment',
   'killing',
+  // Strange ways sits after Killing (6E Slice 5): it worked from Slice 4 but had no row.
+  'strange-ways',
   'hearths',
   'feasts',
   'apprentices',
@@ -58,7 +69,7 @@ function storeLine(world: WorldState, share: number | undefined): string {
 }
 
 /** One of the 6A laws as the Laws page shows it. */
-export function ruledView(world: WorldState, id: string): RuledLawView {
+export function ruledView(world: WorldState, id: string, line?: Line): RuledLawView {
   const def = lawDef(content, id)!;
   const s = settingOf(world, content, id);
   const row = (world.entities['law'] ?? []).find((r) => r['law'] === id);
@@ -86,5 +97,7 @@ export function ruledView(world: WorldState, id: string): RuledLawView {
     ...(id === 'feasts' && { days: feastDaysView(world) }),
     ...(id === 'new-ways' && { ways: colonyWays(world) }),
     ...(lord && { lord }),
+    ...(HEARD_BY.has(id) && { heard: heardView(world, id, line) }),
+    ...(id === STRANGE_WAYS && { strange: strangeView(world) }),
   };
 }

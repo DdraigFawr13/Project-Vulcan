@@ -6,7 +6,7 @@
 import { clockAt, TICKS_PER_DAY, today, type EntityRow, type SimEvent } from '../core/index.ts';
 import { houseAt, mainOf } from '../build/index.ts';
 import { tally } from '../calling/index.ts';
-import { alive, darkActs, far, pathOf, personOf, tableOf } from '../entity/index.ts';
+import { darkActs, far, pathOf, personOf, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { die, homeHouse } from '../health/index.ts';
 import { inTavern, tavernName } from '../inn/index.ts';
@@ -20,6 +20,7 @@ import { watchCure } from './cure.ts';
 import { hear } from './hear.ts';
 import { foretold } from './prophet.ts';
 import { misfortune } from './zealot.ts';
+import { wordOf } from './news.ts';
 import { defOf, openPaths } from './tables.ts';
 
 /** Lines that keep the valley from being quiet (V-251 q6: a crime or a dark line). */
@@ -135,23 +136,8 @@ export function knowing(ctx: SystemContext): void {
     if (row['known']) continue;
     const def = defOf(content, row);
     const p = personOf(world, row['person'])!;
-    const tale = `${def.id}-seen`;
-    // A sign's tale, or the strange one's saying about them (6E Slice 4).
-    const stories = new Set(
-      tableOf(world, 'story')
-        .filter((s) => (s['tale'] === tale || s['tale'] === 'uncanny') && s['about'] === p.id)
-        .map((s) => s.id),
-    );
+    const { stories, others, holds } = wordOf(world, content, row);
     if (!stories.size) continue;
-    const others = alive(world).filter((q) => q.id !== p.id && grown(world, content, q));
-    const holds = others.filter((q) =>
-      tableOf(world, 'tale').some(
-        (t) =>
-          t['person'] === q.id &&
-          stories.has(t['story'] as number) &&
-          (t['level'] as number) >= d.believe,
-      ),
-    );
     if (!holds.length || holds.length * 100 < d.known * others.length) continue;
     const sign = tableOf(world, 'story')
       .filter((s) => stories.has(s.id))

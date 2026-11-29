@@ -20,6 +20,7 @@ import {
 import { layItem } from '../goods/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { charge, hearCrimes } from './hear.ts';
+import { heardOf } from './heard.ts';
 
 const sim = createSim(content);
 type World = ReturnType<typeof createWorld>;
@@ -83,8 +84,13 @@ describe('crimes heard at the moot', () => {
     mootNow(w, ctx);
     hearCrimes(ctx);
     expect(lines(w, 'defy.punished')).toEqual([]);
-    expect(lines(w, 'defy.unpunished')[0]?.data['did']).toBe('brawling');
+    const [undone] = lines(w, 'defy.unpunished');
+    expect(undone?.data['did']).toBe('brawling');
     expect(w.entities['branded'] ?? []).toEqual([]);
+    // The Laws sheet's year tally and last lines (6E Slice 5).
+    const heard = heardOf(w, content.calendar, 'punishment');
+    expect(heard.counts).toMatchObject({ done: 0, undone: 1 });
+    expect(heard.lines).toEqual([undone!.id]);
   });
 
   it('fines a brawler to the one struck, and brands with a mark', () => {
