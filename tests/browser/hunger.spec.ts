@@ -50,15 +50,25 @@ test('a hungry colonist\'s Food "why?" names the line that ate the last of the f
   // gets hungry first depends on who ate when, so the check follows the alert rather than a fixed
   // face (a bored line may come first).
   await setStop(page, 'mood', 'slow');
+  // A newcomer may be hungry from the road, their line citing their coming, not the food: the check
+  // goes on to the next "is hungry" line until one cites the food line (VR-63, VER-04).
   const isHungry = /(\S+) is hungry/;
-  for (let skips = 0; skips < 10 && !isHungry.test(await alertText(page)); skips++)
+  const chain = panel.getByTestId('chain');
+  const ateLast = "ate the last of the band's food";
+  for (let tries = 0; tries < 4; tries++) {
+    for (let skips = 0; skips < 10 && !isHungry.test(await alertText(page)); skips++)
+      await skipOnce(page);
+    const who = isHungry.exec(await alertText(page))?.[1] ?? '';
+    expect(who).not.toBe('');
+    await page.locator(`.pslot[data-name^="${who}"]`).click();
+    await panel.getByRole('button', { name: 'Needs' }).click();
+    await hungry.first().click({ timeout: 5000 });
+    await expect(chain).toBeVisible();
+    if ((await chain.textContent())?.includes(ateLast)) break;
+    await page.keyboard.press('Escape');
     await skipOnce(page);
-  const who = isHungry.exec(await alertText(page))?.[1] ?? '';
-  expect(who).not.toBe('');
-  await page.locator(`.pslot[data-name^="${who}"]`).click();
-  await panel.getByRole('button', { name: 'Needs' }).click();
-  await hungry.first().click({ timeout: 5000 });
-  await expect(panel.getByTestId('chain')).toContainText("ate the last of the band's food");
+  }
+  await expect(chain).toContainText(ateLast);
   // P6.2 (V-154): under a need's line they think of it, and the Memories tab holds the hunger (which comes
   // first after a winter of it is memoryview.test.ts).
   // Their lowest need under its line speaks (hunger, or privacy in a crowded first house).
