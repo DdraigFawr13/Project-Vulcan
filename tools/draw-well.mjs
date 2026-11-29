@@ -63,7 +63,32 @@ function painsBuildings(p) {
   pit.disc(16, 16, 8.5, p['dirt dark']);
   for (let y = 9; y < 24; y += 4) pit.rect(9, y, 14, 3, p['ui oak']);
   for (let y = 9; y < 24; y += 4) pit.rect(9, y + 2, 14, 1, p['ui oak dark']);
-  return { 'furn.lamp-post': outline(post.img, p.ink), 'furn.cesspit': outline(pit.img, p.ink) };
+  // Part B: stepping stones (four flat stones, the water showing between) and a plank bridge.
+  const stones = canvas();
+  for (const [x, y] of [
+    [8, 9],
+    [23, 11],
+    [10, 23],
+    [24, 24],
+  ]) {
+    stones.disc(x, y + 1, 5.5, p['rock dark']);
+    stones.disc(x, y, 5.5, p.rock);
+    stones.disc(x - 1, y - 1, 2.5, p['gravel light']);
+  }
+  const bridge = canvas();
+  for (let y = 2; y < 30; y += 4) {
+    bridge.rect(3, y, 26, 3, p['ui oak']);
+    bridge.rect(3, y + 3, 26, 1, p['ui oak dark']);
+  }
+  bridge.rect(2, 0, 3, 32, p['ui oak dark']);
+  bridge.rect(27, 0, 3, 32, p['ui oak dark']);
+  bridge.rect(3, 0, 1, 32, p['ui oak light']);
+  return {
+    'furn.lamp-post': outline(post.img, p.ink),
+    'furn.cesspit': outline(pit.img, p.ink),
+    'build.stepping-stones': outline(stones.img, p.ink),
+    'build.bridge-wood': bridge.img,
+  };
 }
 
 if (isMain(import.meta.url)) {
@@ -71,5 +96,5 @@ if (isMain(import.meta.url)) {
   mkdirSync(out, { recursive: true });
   for (const [name, img] of Object.entries(wellBuildings()))
     writeFileSync(path.join(out, `${name}.png`), encodePng(img));
-  console.log('well: drew furn.well, furn.lamp-post, furn.cesspit');
+  console.log('well: drew furn.well, furn.lamp-post, furn.cesspit, stepping stones, bridge');
 }

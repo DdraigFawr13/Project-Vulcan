@@ -282,7 +282,7 @@ export const LIFE_SCHEMAS = {
   // material: `cost` of it delivered, then `minutes` of work at building skill `skilled`
   // (longer below, shorter above), by the jobs.json `job`; taking one down takes `downShare`
   // per cent of the minutes and gives the material back. A wall blocks the way, a door and a
-  // floor do not, and a stair cuts a way down to the level below.
+  // floor do not, a stair cuts a way down, and a road part's `walk` is its own step cost (6D).
   buildings: obj({
     job: ref('jobs'),
     skilled: num({ min: 1 }),
@@ -294,9 +294,9 @@ export const LIFE_SCHEMAS = {
         kind: oneOf('wall', 'floor', 'door', 'stair', 'road'),
         material: ref('items'),
         cost: num({ min: 1 }),
-        // A second material brought after the first (wattle and daub: clay, then logs).
-        also: opt(obj({ material: ref('items'), cost: num({ min: 1 }) })),
+        also: opt(obj({ material: ref('items'), cost: num({ min: 1 }) })), // daub: clay, then logs
         minutes: num({ min: 1 }),
+        walk: opt(num({ min: 1 })),
         art: text,
       }),
     ),
