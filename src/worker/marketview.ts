@@ -28,13 +28,17 @@ const MARKET_CROSS = 'market-cross';
 export const cartsWaiting = (world: WorldState): number =>
   (world.entities['cart'] ?? []).filter((c) => (c['until'] as number) > world.tick).length;
 
-/** Where the waiting carts stand for the map: the green, then a tile each side, outwards. */
+/** Where the waiting carts stand for the map: the green, then a tile each side, outwards, on the
+ * map. */
 export function cartSpots(world: WorldState): { x: number; y: number }[] {
   const g = greenOf(world);
-  return Array.from({ length: cartsWaiting(world) }, (_, i) => {
-    const step = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-    return { x: g.x + step, y: g.y };
-  });
+  const out: { x: number; y: number }[] = [];
+  const n = Math.min(cartsWaiting(world), world.map.width);
+  for (let i = 0; out.length < n; i += 1) {
+    const x = g.x + Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+    if (x >= 0 && x < world.map.width) out.push({ x, y: g.y });
+  }
+  return out;
 }
 
 /** The lines of the carts that came this year, newest first. */

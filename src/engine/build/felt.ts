@@ -33,15 +33,23 @@ const lines = (rows: readonly { [k: string]: unknown }[]): number[] =>
     .filter((l) => l > 0)
     .slice(-3);
 
+/** The day the well planner counts from: the last well's building (wellmore.ts). */
+const wellSince = (world: WorldState): number =>
+  (world.systems['build']?.['wellSince'] as number | undefined) ?? 0;
+
 const MEASURES: Record<StrainId, Measure> = {
   walk: (world, content) => {
-    const top = walksToWater(world, content, 0)[0];
+    const top = walksToWater(world, content, wellSince(world))[0];
     if (!top) return null;
     const whose = whoseOf(world, householdOf(world, top.home['owner'] as number));
     const built = (top.home['built'] as number) || (top.home['line'] as number);
     return { n: top.n, data: { whose }, cites: built ? [built] : [] };
   },
-  queue: (world, content) => ({ n: sum(strainRows(world, content, 'queue')), data: {}, cites: [] }),
+  queue: (world, content) => {
+    const since = wellSince(world);
+    const rows = strainRows(world, content, 'queue').filter((r) => (r['day'] as number) >= since);
+    return { n: sum(rows), data: {}, cites: [] };
+  },
   dark: (world, content) => {
     const posts = furnitureOf(world).filter((f) => f['kind'] === LAMP_POST);
     const light = content.town.strains.dark.light;

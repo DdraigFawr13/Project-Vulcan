@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import type { BuildView } from '../worker/index.ts';
 import { ITEMS } from './sheets.ts';
+import { cssToken } from './tokens.ts';
 
 const TILE = 32;
 // Carts with the reeve's (7.9); names over the buildings and people, under the selection (10).
@@ -73,21 +74,25 @@ export class TownMarks {
           .setOrigin(0)
           .setDepth(CART_DEPTH),
       );
-    this.names = view.streets.map((s) => this.label(s));
+    const look = {
+      fontFamily: cssToken('--name', 'Georgia, serif'),
+      color: cssToken('--bone', '#efe2c2'),
+      stroke: cssToken('--oak-dark', '#1a110b'),
+    };
+    this.names = view.streets.map((s) => this.label(s, look));
     this.count();
   }
 
   /** A street's name centred on its middle tile, turned to run down a way that runs down. */
-  private label(s: BuildView['streets'][number]): Phaser.GameObjects.Text {
-    const style = getComputedStyle(document.documentElement);
-    const css = (name: string) => style.getPropertyValue(name).trim();
+  private label(
+    s: BuildView['streets'][number],
+    look: { fontFamily: string; color: string; stroke: string },
+  ): Phaser.GameObjects.Text {
     return this.scene.add
       .text((s.x + 0.5) * TILE, (s.y + 0.5) * TILE, s.name, {
-        fontFamily: css('--name') || 'Georgia, serif',
+        ...look,
         fontSize: '13px',
         fontStyle: 'bold',
-        color: css('--bone') || '#efe2c2',
-        stroke: css('--oak-dark') || '#1a110b',
         strokeThickness: 3,
         resolution: 2,
       })

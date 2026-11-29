@@ -71,7 +71,8 @@ export function nextCart(ctx: Ground): {
   const p = content.town.market.pedlar;
   const { daysPerMonth, monthsPerYear, monthNames } = content.calendar;
   const year = daysPerMonth * monthsPerYear;
-  const now = (world.tick / TICKS_PER_DAY - p.hour / 24) % year;
+  // At the due tick itself the cart has just come, so today's entry counts as a year away.
+  const now = ((world.tick + 1) / TICKS_PER_DAY - p.hour / 24) % year;
   const lone = nearOf(ctx, p.reach).length === 0;
   const due = p.come
     .map((c, i) => ({ c, i, d: monthNames.indexOf(c.month) * daysPerMonth + c.day - 1 }))

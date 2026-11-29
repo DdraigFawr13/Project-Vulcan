@@ -17,8 +17,12 @@ export function streetLabels(world: WorldState): {
     if (!tiles.length) return [];
     const xs = tiles.map((i) => i % w);
     const ys = tiles.map((i) => Math.floor(i / w));
-    const mid = tiles[Math.floor(tiles.length / 2)]!;
     const across = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys);
+    // The middle along the way's long side, whatever order its tiles were laid in.
+    const along = (i: number): number => (across ? i % w : Math.floor(i / w));
+    const mid = [...tiles].sort((a, b) => along(a) - along(b) || a - b)[
+      Math.floor(tiles.length / 2)
+    ]!;
     return [{ name: s['name'] as string, x: mid % w, y: Math.floor(mid / w), across }];
   });
 }

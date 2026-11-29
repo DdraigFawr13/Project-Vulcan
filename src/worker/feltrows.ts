@@ -12,6 +12,7 @@ import {
   fordsOf,
   furnitureOf,
   marketOf,
+  plansOf,
   recordOf,
   roadsOf,
   sheetDef,
@@ -96,7 +97,10 @@ export function workNotes(world: WorldState, shown: ReadonlySet<string>): WorkNo
     const want = recordOf(world, f['line'] as number);
     if (!want || !('data' in want)) continue;
     const state = f['state'] as string;
-    const words = `${String(want.data['where'] ?? '')}, ${(f['tiles'] as number[]).length} tiles: ${stateWords(f['kind'] as string, state, false)}.`;
+    const tiles = (f['tiles'] as number[]).length;
+    const parts = plansOf(world).filter((p) => p['line'] === f['line']);
+    const begun = parts.length < tiles || parts.some((p) => (p['have'] as number) > 0);
+    const words = `${String(want.data['where'] ?? '')}, ${tiles} tiles: ${stateWords(f['kind'] as string, state, begun)}.`;
     const name = cap(String(want.data['what'] ?? ''));
     out.push({ row: rowOf('roads', shown), name, words, line: want.id, built: state === 'built' });
   }
