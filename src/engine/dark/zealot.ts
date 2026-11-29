@@ -6,7 +6,8 @@
 // the zealot's friends, agree; the accused's kin and friends never do. With `accuse.share` per
 // cent agreeing, the Strange ways law decides: Welcome shuns them, Watch watches them and a
 // second accusation within `watch` days casts them out, Drive out casts them out at once. Too
-// few, and the zealot is shamed for life. A child is never blamed.
+// few, and the zealot is shamed for life. A child is never blamed. Ready to accuse with nobody
+// marked to blame, the path ends `dry` (`accuse.nobody`).
 import { list, TICKS_PER_DAY, type EntityRow, type SimEvent } from '../core/index.ts';
 import { cameTo, talkersOf } from '../colony/index.ts';
 import { castOut } from '../defy/index.ts';
@@ -77,8 +78,13 @@ function blame(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
 export function zealotDay(ctx: SystemContext): void {
   const { world, content } = ctx;
   for (const row of openPaths(world)) {
-    if (row['about'] || !darkActs(world, content, row['person'] as number).blame) continue;
-    blame(ctx, row, personOf(world, row['person'])!);
+    const acts = darkActs(world, content, row['person'] as number);
+    if (row['about'] || !acts.blame) continue;
+    const p = personOf(world, row['person'])!;
+    blame(ctx, row, p);
+    // Ready to accuse with nobody to put it on: the curse talk dies away.
+    if (!row['about'] && acts.accuse && !markOf(ctx, p))
+      endPath(ctx, row, 'dry', row['line'] as number, ctx.content.callings.dark.accuse.nobody);
   }
 }
 

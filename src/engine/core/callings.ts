@@ -115,8 +115,9 @@ export interface DarkActs {
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
- * steps them back one stage, or `end`s the path with `end`. */
-export type DarkTurn = CallingTest & { end?: string; byname?: string };
+ * steps them back one stage, or `end`s the path with `end`; with `odds`, only that many times in
+ * 100 a day (the `paths` stream). */
+export type DarkTurn = CallingTest & { end?: string; byname?: string; odds?: number };
 
 /** One of a dark path's endings: its words, and a memory the holder keeps. */
 export interface DarkEnd {
@@ -289,6 +290,8 @@ export interface DarkDef {
     shunned: string;
     act: string;
     roles: readonly string[];
+    /** A zealot ready to accuse with nobody to blame: the path's dry reason. */
+    nobody: string;
     outcomes: Record<'shun' | 'watch' | 'drive' | 'again' | 'none', string>;
   };
   /** The memory a schemer's gift leaves, about them. */

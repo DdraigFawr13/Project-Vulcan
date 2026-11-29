@@ -172,6 +172,20 @@ describe("faith's shadow, part B", () => {
     ).toBe(true);
   });
 
+  it('a zealot ready to accuse with nobody to blame lets the curse talk go', () => {
+    const { w, ctx, people, day, walk, rowOf } = valley();
+    const [z] = people as [EntityRow];
+    const blight = ctx.emit('field.blight', { data: blightData });
+    misfortune(ctx, findEvent(w.log, blight)!);
+    const row = rowOf(walk(z, 'zealot', 1, day()));
+    zealotDay(ctx); // still blaming: no outsider and no cell, but not ready to accuse
+    expect(row['ended']).toBe(0);
+    row['stage'] = 2;
+    zealotDay(ctx);
+    expect(row['end']).toBe('dry');
+    expect(lines(w, 'dark.ended')[0]?.data['why']).toBe('found nobody to blame');
+  });
+
   it('too few agree and the zealot is shamed; under Drive out the accused is cast out', () => {
     const { w, ctx, people, day, walk, rowOf, moot, holds } = valley();
     const [z, out, b, c, d] = people as [EntityRow, EntityRow, EntityRow, EntityRow, EntityRow];
