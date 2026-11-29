@@ -24,6 +24,8 @@ const testFields = {
     'unseen',
     'befriended',
     'talker',
+    'lean',
+    'sick',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -49,7 +51,8 @@ const acts = obj({
   cups: opt(count),
   brawl: opt(percent),
   snow: opt(percent),
-  take: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  take: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }), keep: opt(bool()) })),
+  cure: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
   bend: opt(percent),
   dice: opt(oneOf('cups', 'goods', 'tools')),
   sore: opt(percent),
@@ -133,6 +136,14 @@ export const CALLINGS_SCHEMAS = {
       letOff: text,
       believe: num({ min: 0 }),
       lied: obj({ caught: ref('memories'), about: ref('memories') }),
+      // 6E Slice 2: the quack's cures and the miser's hoard robbed.
+      cure: obj({
+        days: num({ min: 1 }),
+        trusted: num({ min: 1 }),
+        shownUp: ref('memories'),
+        what: list(text),
+      }),
+      robbedBy: ref('memories'),
     }),
   }),
 };

@@ -194,7 +194,7 @@ export function markFor(content: EngineContent, part: string) {
 export function stopFor(ctx: SystemContext, p: EntityRow, down: boolean): void {
   const roll = ctx.content.life.cart.bedroll;
   for (const i of ctx.world.entities['item'] ?? [])
-    if (i['holder'] === p.id && !['worn', 'held', 'hid'].includes(i['state'] as string)) {
+    if (i['holder'] === p.id && !['worn', 'held', 'hid', 'hoard'].includes(i['state'] as string)) {
       Object.assign(i, { holder: 0, x: p['x'], y: p['y'], z: p['z'] });
       dropTithe(ctx.world, i);
       if (i['kind'] === roll && i['owner'] === p.id) i['state'] = 'laid';
