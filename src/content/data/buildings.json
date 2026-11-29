@@ -74,6 +74,8 @@
 {"id":"well","name":"well","cost":12,"minutes":240,"art":"furn.well","beds":0,"seats":0,"place":"centre","job":"build","material":"stone","also":{"material":"logs","cost":6}},
 {"id":"lamp-post","name":"lamp post","cost":2,"minutes":60,"art":"furn.lamp-post","beds":0,"seats":0,"place":"centre","job":"build","material":"logs"},
 {"id":"cesspit","name":"cesspit","cost":2,"minutes":180,"art":"furn.cesspit","beds":0,"seats":0,"place":"centre","job":"build","material":"stone"},
+{"id":"drain","name":"stone drain","cost":4,"minutes":240,"art":"furn.drain","beds":0,"seats":0,"place":"centre","job":"build","material":"stone"},
+{"id":"pound","name":"pound","cost":4,"minutes":120,"art":"furn.pound","beds":0,"seats":0,"place":"centre","job":"build","material":"logs"},
 {"id":"shrine-stone","name":"spring-stone","cost":4,"minutes":180,"art":"furn.shrine-stone","beds":0,"seats":0,"place":"centre","job":"build","material":"stone"},
 {"id":"shrine","name":"wayside shrine","cost":4,"minutes":180,"art":"furn.shrine","beds":0,"seats":0,"place":"centre","job":"build","material":"logs","also":{"material":"stone","cost":2}},
 {"id":"quern","name":"quern","cost":2,"minutes":60,"art":"furn.quern","beds":0,"seats":0,"place":"wall","job":"build","material":"stone"},

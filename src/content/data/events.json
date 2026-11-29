@@ -229,6 +229,7 @@
 {"id":"flock.onHay","importance":2,"template":"Snow lies on the pasture: the flock eats from the rick ({hay} hay, {days} days)."},
 {"id":"flock.onGrass","importance":1,"template":"The flock grazes again."},
 {"id":"flock.starved","importance":2,"template":"{a} {kind} starved: the rick is empty.","stop":"danger","notable":{}},
+{"id":"flock.strayed","importance":2,"template":"A {what} got out of the pasture in the night and ate into the {crop} field, {tiles} of it{penned}."},
 {"id":"flock.leftOut","importance":2,"template":"Nobody shut the flock in the fold at dusk: {why}."},
 {"id":"flock.watchLit","importance":2,"template":"{name} lit a watch fire at the fold gate and sat up with the flock: {why}."},
 {"id":"flock.watchEnded","importance":1,"template":"{name} let the watch fire die at first light and went to bed, to sleep until {wake}."},

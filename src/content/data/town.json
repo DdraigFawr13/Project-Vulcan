@@ -122,18 +122,40 @@
         "want": "thatch-gap",
         "row": "house",
         "felt": "{n} thatched roofs stand within a tile of another, where one spark would take both"
+      },
+      {
+        "id": "pits",
+        "name": "the cesspits filling",
+        "days": 1,
+        "line": 3,
+        "want": "drain",
+        "row": "house",
+        "felt": "{n} cesspits stand in town and fill, so the slops are to run down to the {water}"
+      },
+      {
+        "id": "strays",
+        "name": "beasts in the crops",
+        "days": 28,
+        "line": 2,
+        "want": "pound",
+        "row": "pasture",
+        "felt": "{n} times this month a beast got out of the pasture into the crops"
       }
     ],
     "well": { "draw": 3, "most": 4, "apart": 8, "near": 4 },
     "dark": { "per": 300000, "light": 3, "near": 4, "most": 4, "parts": ["left-leg", "right-leg", "left-leg", "right-leg", "left-arm", "right-arm", "head"], "what": "stumbled in the dark", "where": "dark" },
     "slops": { "near": 2 },
+    "drain": { "below": 10, "reach": 30, "near": 3 },
+    "strays": { "chance": 15, "eats": 3, "penned": 1, "near": 4 },
     "ford": { "most": 8, "what": "row of stepping stones", "bridge": "wooden bridge" },
     "works": [
       { "id": "well", "done": "the water is near the new homes now" },
       { "id": "lamp-post", "done": "a lamp will light the way there at night" },
       { "id": "cesspit", "done": "the slops go into the pit, not the water" },
       { "id": "stepping-stones", "done": "a plain step now, not a wade" },
-      { "id": "bridge-wood", "done": "it walks like a road, dry shod" }
+      { "id": "bridge-wood", "done": "it walks like a road, dry shod" },
+      { "id": "drain", "done": "the slops run down to the water now, not by the homes" },
+      { "id": "pound", "done": "a stray can be shut in it till dawn" }
     ]
   },
   "yard": {

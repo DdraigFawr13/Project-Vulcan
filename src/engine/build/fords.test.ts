@@ -1,7 +1,8 @@
 // 6D Slice 5 part B done-whens (V-255): a ford waded past its line wants stepping stones whose
 // line names the strain and the walks; once laid it costs a plain step, not a wade; stones still
 // crowded want a bridge citing them, which walks like a road. Thatch beside thatch past its line
-// keeps new buildings two tiles apart. No lever and no order is used.
+// keeps new buildings two tiles apart. Cesspits past their line bring a drain to running water,
+// which fouls the water downstream of its mouth. No lever and no order is used.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import { costAt } from '../paths/index.ts';
@@ -14,6 +15,9 @@ import { placeHouse } from './houses.ts';
 import { chooseHouse, rectOf, scoreRect, type Rect } from './site.ts';
 import { gapOf } from './streets.ts';
 import { checkThatchGap, thatchPairs } from './thatchgap.ts';
+import { DRAIN, drainedWater, planDrain } from './drain.ts';
+import { furnitureOf } from './furniture.ts';
+import { addEntity } from '../entity/index.ts';
 
 type World = ReturnType<typeof createWorld>;
 type Sim = ReturnType<typeof createSim>;
@@ -128,5 +132,49 @@ describe('growing pains: the thatch gap', () => {
     expect(line.type).toBe('build.thatchGap');
     expect(String(line.data['why'])).toContain(`${pairs} thatched roofs`);
     expect(scoreRect(w, game, beside!)).toBeUndefined();
+  });
+});
+
+describe('growing pains: the drain', () => {
+  it('cesspits past the line bring a drain to running water; below its mouth the water is foul', () => {
+    const sim = createSim(game);
+    const w = createWorld(sim, 'smoke');
+    step(w, sim, 60);
+    const ctx = contextFor(w, sim, buildSystem);
+    const pit = (k: number) =>
+      addEntity(w, 'furniture', {
+        ...{ kind: 'cesspit', x: 1 + k, y: 1, z: 0, facing: 's', quality: 0, maker: 0, owner: 0 },
+        ...{ made: allLines(w).at(-1)!.id, line: 0, state: 'built', have: 0, work: 0, waited: 0 },
+      });
+    pit(0);
+    pit(1);
+    ctx.state['drainDay'] = 0;
+    planDrain(ctx, greenOf(w));
+    expect(furnitureOf(w).some((f) => f['kind'] === DRAIN)).toBe(false);
+    pit(2);
+    ctx.state['drainDay'] = 0;
+    planDrain(ctx, greenOf(w));
+    const drain = furnitureOf(w).find((f) => f['kind'] === DRAIN)!;
+    const want = allLines(w).find((e) => e.id === drain['line'])!;
+    expect(want.data['strain']).toBe('the cesspits filling');
+    expect(String(want.data['why'])).toContain('3 cesspits');
+    expect(drainedWater(w, game).size).toBe(0);
+    drain['state'] = 'built';
+    const foul = [...drainedWater(w, game)];
+    expect(foul.length).toBeGreaterThan(1);
+    // Downstream only: no fouled tile stands higher than the water at the mouth.
+    const top = Math.max(...foul.map((i) => w.map.elevation[i]!));
+    const mouth = Math.max(
+      ...foul
+        .filter(
+          (i) =>
+            Math.max(
+              Math.abs((i % w.map.width) - (drain['x'] as number)),
+              Math.abs(Math.floor(i / w.map.width) - (drain['y'] as number)),
+            ) <= 1,
+        )
+        .map((i) => w.map.elevation[i]!),
+    );
+    expect(top).toBe(mouth);
   });
 });

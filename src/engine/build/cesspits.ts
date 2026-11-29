@@ -15,6 +15,7 @@ import { raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { householdOf } from './beds.ts';
+import { DRAIN } from './drain.ts';
 import { furnitureOf, piecesOf } from './furniture.ts';
 import { whoseOf } from './homes.ts';
 import { housesOf, rectOf } from './site.ts';
@@ -45,6 +46,8 @@ export function sloppedBy(
   x: number,
   y: number,
 ): EntityRow | undefined {
+  // Once the drain stands every home's slops run down it (drain.ts).
+  if (piecesOf(world, DRAIN).length) return undefined;
   const pits = new Set(piecesOf(world, CESSPIT).map((f) => f['owner'] as number));
   return homesBy(world, content, x, y).find((h) => !pits.has(h.id));
 }

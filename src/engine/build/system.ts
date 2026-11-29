@@ -217,7 +217,7 @@ export const buildSystem: System = {
     ...{ pitsNoGround: 0, pitsTried: 0 },
     // 6D Slice 5: the day each strain's work was last looked at, and the wells counted since.
     ...{ moreWellDay: 0, wellsSeen: 0, wellSince: 0, lampDay: 0, lampSince: -1, pitDay: 0 },
-    ...{ fordDay: 0, thatchGap: 0 },
+    ...{ fordDay: 0, thatchGap: 0, drainDay: 0, poundDay: 0 },
     ...{ pastureNeed: 0, pastureNoGround: 0, pastureTried: 0 },
     // 5B Bundle 1: the tick stores were first and last looked at (stores.ts).
     storeFrom: 0,

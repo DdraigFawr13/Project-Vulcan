@@ -83,7 +83,20 @@ function painsBuildings(p) {
   bridge.rect(2, 0, 3, 32, p['ui oak dark']);
   bridge.rect(27, 0, 3, 32, p['ui oak dark']);
   bridge.rect(3, 0, 1, 32, p['ui oak light']);
+  // Part B2: the drain's stone mouth and the pound's hurdle pen.
+  const drain = canvas();
+  drain.rect(6, 4, 20, 24, p['rock dark']);
+  drain.rect(7, 4, 18, 23, p.rock);
+  drain.rect(11, 4, 10, 22, p['dirt dark']);
+  drain.rect(13, 22, 6, 6, p['ui ink'] ?? p.ink);
+  const pound = canvas();
+  for (const x of [3, 28]) pound.rect(x, 4, 2, 24, p['ui oak dark']);
+  for (const y of [4, 26]) pound.rect(3, y, 27, 2, p['ui oak dark']);
+  for (let x = 6; x < 28; x += 4) pound.rect(x, 4, 1, 24, p['ui oak']);
+  for (let y = 8; y < 26; y += 5) pound.rect(3, y, 27, 1, p['ui oak light']);
   return {
+    'furn.drain': outline(drain.img, p.ink),
+    'furn.pound': outline(pound.img, p.ink),
     'furn.lamp-post': outline(post.img, p.ink),
     'furn.cesspit': outline(pit.img, p.ink),
     'build.stepping-stones': outline(stones.img, p.ink),

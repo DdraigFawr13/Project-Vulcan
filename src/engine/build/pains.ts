@@ -1,11 +1,13 @@
 // Growing pains (6D Slice 5, V-255): the works the strains bring (strains.ts), looked at hourly,
 // each once a day: another well, lamp posts, cesspits; part B, stepping stones and bridges on busy
-// fords, and the wider gap once thatch stands beside thatch.
+// fords, the wider gap once thatch stands beside thatch, the drain, the pound.
 import { TICKS_PER_DAY } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { planCesspits } from './cesspits.ts';
+import { planDrain } from './drain.ts';
 import { finishFords, planFords } from './fords.ts';
+import { planPound } from './pound.ts';
 import { planLampPosts } from './lampposts.ts';
 import { dropStrains } from './strains.ts';
 import { checkThatchGap } from './thatchgap.ts';
@@ -19,4 +21,6 @@ export function planPains(ctx: SystemContext, green: Spot): void {
   finishFords(ctx);
   planFords(ctx);
   checkThatchGap(ctx);
+  planDrain(ctx, green);
+  planPound(ctx, green);
 }

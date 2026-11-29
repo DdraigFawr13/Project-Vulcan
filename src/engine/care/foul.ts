@@ -3,10 +3,11 @@
 // with the water tile kept so the band can shun it once the flux shows. A well is never foul.
 // 6D Slice 5 (V-255): so is water within `town.strains.slops.near` tiles of a home with no
 // cesspit, where its slops go; a flux caught there is counted for the strain `slops` (build
-// cesspits.ts).
+// cesspits.ts); and, once the drain is built, water just downstream of its mouth (drain.ts).
 import { WATER, type EntityRow } from '../core/index.ts';
 import { foldTiles, livePastures, middensOf, noteStrain, wellsOf } from '../build/index.ts';
 import { householdOf, sloppedBy, whoseOf } from '../build/index.ts';
+import { DRAIN, drainedWater, piecesOf } from '../build/index.ts';
 import { expose } from '../health/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -33,6 +34,10 @@ function foulness(
     const whose = whoseOf(world, householdOf(world, home['owner'] as number));
     const cause = (home['built'] as number) || (home['line'] as number);
     return { how: `drank from the ${water} by ${whose} home`, cause, slops: true };
+  }
+  if (drainedWater(world, content).has(tile)) {
+    const drain = piecesOf(world, DRAIN)[0]!;
+    return { how: `drank from the ${water} below the drain`, cause: drain['made'] as number };
   }
   const temp = (world.systems['weather']?.['temp'] as number | undefined) ?? 0;
   if (water === 'lake' && temp >= content.health.sick.warmLake)
