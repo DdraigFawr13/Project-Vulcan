@@ -4,7 +4,7 @@
 // that near gets one cart a year, on the first such day, "from down the road" with the mixed wares.
 // It swaps on the green what lies above the stock levels for what the valley is short of (swap.ts),
 // laying its wares on the green for the haulers, and waits there `pedlar.waits` hours.
-import { list, TICKS_PER_DAY, TICKS_PER_HOUR, type EngineContent } from '../core/index.ts';
+import { list, TICKS_PER_DAY, TICKS_PER_HOUR } from '../core/index.ts';
 import { addEntity, type Schemas } from '../entity/index.ts';
 import { greenOf } from '../build/index.ts';
 import { layItem } from '../goods/index.ts';
@@ -20,13 +20,28 @@ export const CART_TABLES: Schemas = {
 
 const CARTS_KEPT = 8;
 
-/** Whose cart comes, and its words: the neighbours within reach in turn, else down the road. */
-function sourceOf(ctx: SystemContext, turn: number) {
-  const { world, content } = ctx;
-  const p = content.town.market.pedlar;
-  const near = neighboursOf(world.seed, content)
-    .filter((n) => n.days <= p.reach)
+/** The neighbours within `reach` days, nearest first. */
+export const nearOf = (ctx: SystemContext, reach: number) =>
+  neighboursOf(ctx.world.seed, ctx.content)
+    .filter((n) => n.days <= reach)
     .sort((a, b) => a.days - b.days || (a.name < b.name ? -1 : 1));
+
+/** Where a cart comes from, and what it carries. */
+export interface Source {
+  place: string;
+  kind: string;
+  from: string;
+  items: readonly string[];
+}
+
+/** The next cart's source: the neighbours within `reach` in turn (state `carts`), else down the
+ * road. */
+export function nextSource(ctx: SystemContext, reach: number): Source {
+  const { content, state } = ctx;
+  const p = content.town.market.pedlar;
+  const near = nearOf(ctx, reach);
+  const turn = state['carts'] ?? 0;
+  state['carts'] = turn + 1;
   const n = near[turn % Math.max(1, near.length)];
   const wares = content.town.market.wares;
   const ware = wares.find((w) => n && w.kinds.includes(n.kind)) ?? wares.at(-1)!;
@@ -50,35 +65,35 @@ export function cartDue(ctx: SystemContext): number {
   const at = p.come.findIndex(
     (c) => monthNames.indexOf(c.month) * daysPerMonth + c.day - 1 === doy,
   );
-  if (at > 0 && !hasNeighbours(ctx.world.seed, content)) return -1;
+  if (at > 0 && !hasNeighbours(ctx)) return -1;
   return at;
 }
 
-const hasNeighbours = (seed: string, content: EngineContent): boolean =>
-  neighboursOf(seed, content).some((n) => n.days <= content.town.market.pedlar.reach);
+const hasNeighbours = (ctx: SystemContext): boolean =>
+  nearOf(ctx, ctx.content.town.market.pedlar.reach).length > 0;
 
-/** A cart comes and swaps, or goes on with a line saying why. */
-export function cartComes(ctx: SystemContext): void {
-  const { world, content, state } = ctx;
-  const turn = state['carts'] ?? 0;
-  state['carts'] = turn + 1;
-  const src = sourceOf(ctx, turn);
+/** A cart from `src` comes and swaps, or goes on with a line saying why; its line. */
+export function cartComes(ctx: SystemContext, src: Source, cause = 0): number {
+  const { world, content } = ctx;
   const spares = sparesOf(world, content);
   const wants = wantsOf(world, content, src.items);
   const { took, left } = strike(content, spares, wants);
   const line =
-    took.length && left.length ? swap(ctx, src.from, took, left) : went(ctx, src, spares, wants);
+    took.length && left.length
+      ? swap(ctx, src.from, took, left, cause)
+      : went(ctx, src, spares, wants, cause);
   const until = world.tick + content.town.market.pedlar.waits * TICKS_PER_HOUR;
   addEntity(world, 'cart', { place: src.place, kind: src.kind, line, until });
   const rows = world.entities['cart'] ?? [];
   if (rows.length > CARTS_KEPT) rows.splice(0, rows.length - CARTS_KEPT);
+  return line;
 }
 
-function swap(ctx: SystemContext, from: string, took: Side[], left: Side[]): number {
+function swap(ctx: SystemContext, from: string, took: Side[], left: Side[], cause: number) {
   const { world, content } = ctx;
   for (const s of took) takeSide(world, content, s);
   const line = ctx.emit('market.cart', {
-    causes: took.flatMap((s) => (s.line ? [s.line] : [])),
+    causes: [cause, ...took.flatMap((s) => (s.line ? [s.line] : []))].filter((c) => c > 0),
     data: {
       ...{ from, took: sideWords(content, took), left: sideWords(content, left) },
       held: took.map((s) => s.held).join('; '),
@@ -89,15 +104,11 @@ function swap(ctx: SystemContext, from: string, took: Side[], left: Side[]): num
   return line;
 }
 
-function went(
-  ctx: SystemContext,
-  src: { from: string; items: readonly string[] },
-  spares: Side[],
-  wants: Side[],
-) {
+function went(ctx: SystemContext, src: Source, spares: Side[], wants: Side[], cause: number) {
   const { content } = ctx;
   const p = content.town.market.pedlar;
   return ctx.emit('market.cartWent', {
+    causes: cause ? [cause] : [],
     data: {
       from: src.from,
       wares: list(src.items.map((k) => nameOf(content, k))),

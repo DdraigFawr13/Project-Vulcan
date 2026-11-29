@@ -159,6 +159,8 @@
     ]
   },
   "market": {
+    "right": { "stage": "village" },
+    "day": { "on": 14, "carts": 3, "reach": 8, "stay": 25 },
     "pedlar": {
       "come": [
         { "month": "Bloommonth", "day": 1, "after": "the sowing" },

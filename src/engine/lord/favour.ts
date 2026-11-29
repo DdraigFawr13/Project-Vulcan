@@ -18,6 +18,7 @@ import { weigh, settingOf } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { charterDue, grantCharter } from './charter.ts';
 import { lordMen } from './men.ts';
+import { grantMarket, marketDue, takeMarket } from './market.ts';
 import { lordName, lordRow, pronounsOf } from './tables.ts';
 
 /** The favour causes still counting (read-only, for the page too). */
@@ -153,6 +154,10 @@ export function poachTold(ctx: SystemContext, cause: number): void {
   }
 }
 
+/** Whether step `id` may be reached now: the charter and the market wait on the valley too. */
+const stepDue = (ctx: SystemContext, id: string): boolean =>
+  id === 'charter' ? charterDue(ctx) : id === 'market' ? marketDue(ctx) : true;
+
 /** Steps that, once reached, are kept for the run. */
 const KEPT = ['forest', 'charter'];
 
@@ -167,8 +172,11 @@ export function climb(ctx: SystemContext, cause: number, owed: [string, number][
   content.lord.favour.ladder.forEach((s, k) => {
     const at = s.below !== undefined ? f <= s.below : s.above !== undefined && f >= s.above;
     const had = steps.includes(k);
-    if (!at && had && !KEPT.includes(s.id)) steps.splice(steps.indexOf(k), 1);
-    if (!at || had || (s.id === 'charter' && !charterDue(ctx))) return;
+    if (!at && had && !KEPT.includes(s.id)) {
+      steps.splice(steps.indexOf(k), 1);
+      if (s.id === 'market') takeMarket(ctx, cause, f);
+    }
+    if (!at || had || !stepDue(ctx, s.id)) return;
     steps.push(k);
     if (s.id === 'charter') {
       grantCharter(ctx, cause, f);
@@ -186,6 +194,7 @@ export function climb(ctx: SystemContext, cause: number, owed: [string, number][
     });
     if (s.id === 'fine' || s.id === 'free') lord[s.id] = 1;
     if (s.id === 'forest') lord['granted'] = 1;
+    if (s.id === 'market') grantMarket(ctx, line);
     if (s.id === 'men') lordMen(ctx, line, owed, s.by);
   });
   lord['steps'] = steps;

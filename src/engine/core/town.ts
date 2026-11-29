@@ -119,6 +119,11 @@ export interface StrainsDef {
 }
 
 export interface MarketDef {
+  /** The lord's market right waits for the town to reach stage `stage`. */
+  right: { stage: string };
+  /** With the right, a market day on day `on` of each month: `carts` carts from up to `reach`
+   * days, and `stay` in 100 a traveller who asks to stay. */
+  day: { on: number; carts: number; reach: number; stay: number };
   pedlar: {
     come: readonly { month: string; day: number; after: string }[];
     hour: number;
