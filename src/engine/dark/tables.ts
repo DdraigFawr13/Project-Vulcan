@@ -8,12 +8,13 @@ export const DARK_TABLES: Schemas = {
    * and the tick it was reached (`since`) with its line, the opening line and how it opened
    * (`history`, `luck`, `nudge`), the tick and line of the last feed, the line the valley came
    * to know it (0 while secret), the tick its sign was last seen, the tick a stash first stood
-   * rich (0 for none), and the tick and ending id it ended with (0 and '' while walked). Engine
+   * rich (0 for none), the tick and ending id it ended with (0 and '' while walked), and whom
+   * its grudge is against (the opening's memory, 0 for none). Engine
    * entity `dark.ts` reads it as data. */
   path: {
     ...{ person: 'entity', path: 'text', stage: 'int', since: 'int', line: 'event' },
     ...{ opened: 'event', how: 'text', fed: 'int', feedLine: 'event', known: 'event' },
-    ...{ seen: 'int', rich: 'int', ended: 'int', end: 'text' },
+    ...{ seen: 'int', rich: 'int', ended: 'int', end: 'text', about: 'entity' },
   },
 };
 

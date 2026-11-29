@@ -7,11 +7,11 @@
 // `must` test, and no child is ever looked at.
 import { list, TICKS_PER_DAY, type CallingDef, type EntityRow } from '../core/index.ts';
 import { byTrust, measure, type Measure, type Seen } from '../calling/index.ts';
-import { addEntity, alive, pathOf } from '../entity/index.ts';
+import { addEntity, alive, pathOf, personOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { findEvent } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { darkDefs, secretOf } from './tables.ts';
+import { darkDefs, pathsOf, secretOf } from './tables.ts';
 
 const MOST_CAUSES = 3;
 const HOW: Record<string, string> = { history: '', luck: ', as luck would have it', nudge: '' };
@@ -45,9 +45,22 @@ export function open(
   addEntity(world, 'path', {
     ...{ person: p.id, path: def.id, stage: 0, since: world.tick, line, opened: line, how },
     ...{ fed: world.tick, feedLine: line, known: 0, seen: 0, rich: 0, ended: 0, end: '' },
+    about: aboutOf(ctx, m),
   });
   ctx.state['quiet'] = world.tick;
 }
+
+/** Whom the opening's memory is about (the slanderer's victim), 0 for none. */
+function aboutOf(ctx: SystemContext, m: readonly Measure[]): number {
+  const grownUp = (id: number) => {
+    const q = personOf(ctx.world, id);
+    return !!q && grown(ctx.world, ctx.content, q);
+  };
+  return m.find((x) => x.pass && x.about && grownUp(x.about))?.about ?? 0;
+}
+
+const walked = (world: SystemContext['world'], p: EntityRow, def: CallingDef): boolean =>
+  pathsOf(world).some((r) => r['person'] === p.id && r['path'] === def.id);
 
 interface Near {
   def: CallingDef;
@@ -59,6 +72,8 @@ interface Near {
  * and not `must`. */
 function standing(s: Seen, def: CallingDef, p: EntityRow): { m: Measure[]; missed: number } {
   const bar = def.stages[0]?.bar ?? [];
+  // A path walked once is never walked again (6E: others take it up).
+  if (walked(s.world, p, def)) return { m: [], missed: -2 };
   const m = bar.map((t) => measure(s, p, t));
   const fails = m.flatMap((x, i) => (x.pass ? [] : [i]));
   if (!bar.length) return { m, missed: -2 };

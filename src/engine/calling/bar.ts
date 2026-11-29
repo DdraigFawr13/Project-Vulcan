@@ -18,6 +18,8 @@ export interface Measure {
   /** The trade skill it speaks of, if any, and a line behind it (0 for none). */
   skill: string;
   cite: number;
+  /** 6E: whom a `memory` test's memory is about (0 for none). */
+  about?: number;
 }
 
 const skillName = (content: EngineContent, id: string): string =>
@@ -97,7 +99,8 @@ function heldTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
       : rolesOf(s.world, p.id).find((r) => r['role'] === t.id);
   const cite = (row?.['line'] as number) ?? 0;
   const word = t.word.replace('{about}', personName(s.world, row?.['about'], 'someone'));
-  return { pass: !!row, score: row ? 1 : 0, word, skill: '', cite };
+  const about = (row?.['about'] as number) ?? 0;
+  return { pass: !!row, score: row ? 1 : 0, word, skill: '', cite, about };
 }
 /** 6E: a tavern pouring ale (a ready cask), its name the measure's word. */
 function tavernTest(s: Seen, t: CallingTest): Measure {
@@ -141,19 +144,29 @@ function trustedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   return { pass, score: s.trust[rank]?.trust ?? 0, word: t.word, skill: '', cite: 0 };
 }
 
+/** 6E: among the `top` grown-ups who have told the most tales (the `tale.told` tally). */
+function talkerTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  const told = (id: number) => s.state[`tale.told@0#${id}`] ?? 0;
+  const rank = alive(s.world)
+    .filter((q) => grown(s.world, s.content, q))
+    .sort((a, b) => told(b.id) - told(a.id) || a.id - b.id)
+    .findIndex((q) => q.id === p.id);
+  const pass = rank >= 0 && rank < (t.top ?? 1) && told(p.id) > 0;
+  return { pass, score: told(p.id), word: fill(t.word, told(p.id)), skill: '', cite: 0 };
+}
 /** 6E's tests (dark paths). */
-const darkTest = (s: Seen, p: EntityRow, t: CallingTest): Measure =>
-  t.test === 'tavern'
-    ? tavernTest(s, t)
-    : t.test === 'befriended'
-      ? befriendedTest(s, p, t)
-      : darkCount(s, p, t);
+function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (t.test === 'tavern') return tavernTest(s, t);
+  if (t.test === 'befriended') return befriendedTest(s, p, t);
+  if (t.test === 'talker') return talkerTest(s, p, t);
+  return darkCount(s, p, t);
+}
 /** One test of `p`; a `not` test passes when the test fails. */
 export function measure(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const m = measureOne(s, p, t);
   return t.not ? { ...m, pass: !m.pass, cite: 0 } : m;
 }
-const DARK = new Set(['tavern', 'befriended', 'misery', 'unseen']);
+const DARK = new Set(['tavern', 'befriended', 'misery', 'unseen', 'talker']);
 function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (DARK.has(t.test)) return darkTest(s, p, t);
   switch (t.test) {

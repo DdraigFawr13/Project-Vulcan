@@ -66,7 +66,7 @@
 "hits": 2,
 "limp": 90,
 "tracks": {"hours":6,"ring":10,"packDays":7},
-"memories": {"tracks":"saw-tracks","stood":"stood-together","attack":"saw-attack","fought":"fought-off"},
+"memories": {"tracks":"saw-tracks","stood":"stood-together","attack":"saw-attack","fought":"fought-off","ran":"ran-away"},
 "compass": ["north","north-east","east","south-east","south","south-west","west","north-west"],
 "when": [{"from":17,"to":21,"word":"at dusk"},{"from":21,"to":5,"word":"in the night"},{"from":5,"to":9,"word":"at dawn"},{"from":9,"to":17,"word":"by day"}],
 "words": {"came":"came to {where} {when}","seen":"came in sight {dir} of the green {when}","stood":"{names} stood with their {weapons} ({traits}, side by side).","ran":"{names} ran for the {house}.","ranAway":"{names} ran.","last":"last to the {house} door","alone":"alone in the open","struck":"{name} struck it with {their} {weapon} and it fled, limping.","slew":"{name} struck it with {their} {weapon} and killed it.","bitten":"{name} was bitten {bites}.","bitePart":"on the {part}: {severity}","unhurt":"{name} was not bitten."}

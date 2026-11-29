@@ -15,6 +15,8 @@ export interface TaleDef {
   from: number;
   /** No one sees it (a blight, a pack at the edge): one awake person brings word of it. */
   word?: boolean;
+  /** Made up (6E, the slanderer's lie): only the second actor, who made it up, holds it at first. */
+  madeUp?: boolean;
   /** Title templates for a song made of it (tales `titles.ts`): one is chosen by the seed. */
   song?: readonly string[];
   /** The byname each level gives the one it is about ("" for none). */

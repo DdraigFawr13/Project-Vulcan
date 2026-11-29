@@ -6,7 +6,7 @@
 import { clockAt, TICKS_PER_DAY, today, type EntityRow, type SimEvent } from '../core/index.ts';
 import { houseAt, mainOf } from '../build/index.ts';
 import { tally } from '../calling/index.ts';
-import { alive, darkActs, pathOf, personOf, tableOf } from '../entity/index.ts';
+import { alive, darkActs, far, pathOf, personOf, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { die, homeHouse } from '../health/index.ts';
 import { inTavern, tavernName } from '../inn/index.ts';
@@ -14,7 +14,8 @@ import { isDark } from '../lamp/index.ts';
 import { isWinter } from '../law/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { endPath, stepBack } from './climb.ts';
+import { endPath, stepBack } from './end.ts';
+import { hear } from './hear.ts';
 import { defOf, openPaths } from './tables.ts';
 
 /** Lines that keep the valley from being quiet (V-251 q6: a crime or a dark line). */
@@ -40,6 +41,7 @@ export function watchLines(ctx: SystemContext, fresh: readonly SimEvent[]): void
   );
   for (const e of fresh) {
     if (STIR.has(e.type)) state['quiet'] = e.tick;
+    hear(ctx, e);
     if (e.type === 'defy.took' && !caughtFor.has(e.id)) {
       const k = `unseen#${e.actors[0]}`;
       state[k] = (state[k] ?? 0) + 1;
@@ -79,7 +81,11 @@ export function signs(ctx: SystemContext): void {
     const acting = !feed?.event || world.tick - (row['fed'] as number) < TICKS_PER_DAY / 12;
     if (seen?.where === 'any' && !acting) continue;
     if (!seen || !due || p['status'] !== 'alive' || !showing(ctx, p, seen.where)) continue;
-    const saw = seenBy(world, content, p).filter((q) => grown(world, content, q));
+    // One grown-up sees it, the nearest: the rest hear of it only by the telling.
+    const saw = seenBy(world, content, p)
+      .filter((q) => grown(world, content, q))
+      .sort((a, b) => far(p, a) - far(p, b) || a.id - b.id)
+      .slice(0, 1);
     if (!saw.length) continue;
     ctx.emit('dark.sign', {
       causes: [row['line'] as number],
@@ -111,7 +117,12 @@ export function knowing(ctx: SystemContext): void {
     if (!stories.size) continue;
     const others = alive(world).filter((q) => q.id !== p.id && grown(world, content, q));
     const holds = others.filter((q) =>
-      tableOf(world, 'tale').some((t) => t['person'] === q.id && stories.has(t['story'] as number)),
+      tableOf(world, 'tale').some(
+        (t) =>
+          t['person'] === q.id &&
+          stories.has(t['story'] as number) &&
+          (t['level'] as number) >= d.believe,
+      ),
     );
     if (!holds.length || holds.length * 100 < d.known * others.length) continue;
     const sign = tableOf(world, 'story')
@@ -128,6 +139,8 @@ export function knowing(ctx: SystemContext): void {
     });
     row['known'] = line;
     addMemory(ctx, p.id, d.shamed, line);
+    // A path that ends in shame once known (the slanderer): the ending and its byname.
+    if (def.ends?.['shamed']) endPath(ctx, row, 'shamed', line, 'the valley knows');
   }
 }
 

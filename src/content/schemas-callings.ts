@@ -23,6 +23,7 @@ const testFields = {
     'misery',
     'unseen',
     'befriended',
+    'talker',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -49,6 +50,10 @@ const acts = obj({
   brawl: opt(percent),
   snow: opt(percent),
   take: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  bend: opt(percent),
+  dice: opt(oneOf('cups', 'goods', 'tools')),
+  sore: opt(percent),
+  shy: opt(bool()),
 });
 const stage = obj({
   id,
@@ -64,6 +69,8 @@ const stage = obj({
   acts: opt(acts),
   seen: opt(obj({ where: oneOf('tavern', 'home', 'any'), text })),
   teach: opt(ref('memories')),
+  lies: opt(list(text)),
+  byname: opt(text),
 });
 
 export const CALLINGS_SCHEMAS = {
@@ -97,8 +104,17 @@ export const CALLINGS_SCHEMAS = {
           watch: opt(bool()),
           fade: opt(obj({ belief: str(), by: percent })),
         }),
-        turns: opt(list(obj({ ...testFields, or: opt(list(obj(testFields))), end: opt(str()) }))),
-        ends: opt(map(obj({ text, memory: opt(ref('memories')) }))),
+        turns: opt(
+          list(
+            obj({
+              ...testFields,
+              or: opt(list(obj(testFields))),
+              end: opt(str()),
+              byname: opt(text),
+            }),
+          ),
+        ),
+        ends: opt(map(obj({ text, memory: opt(ref('memories')), byname: opt(text) }))),
         known: opt(text),
       }),
     ),
@@ -115,6 +131,8 @@ export const CALLINGS_SCHEMAS = {
       shamed: ref('memories'),
       snowHour: num({ min: 0, max: 23 }),
       letOff: text,
+      believe: num({ min: 0 }),
+      lied: obj({ caught: ref('memories'), about: ref('memories') }),
     }),
   }),
 };

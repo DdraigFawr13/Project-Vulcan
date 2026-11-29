@@ -14,6 +14,7 @@ import { feedBelief } from './belief.ts';
  * awake person. */
 function witnesses(ctx: SystemContext, def: TaleDef, e: SimEvent): EntityRow[] {
   const people = alive(ctx.world);
+  if (def.madeUp) return people.filter((p) => p.id === e.actors[1]);
   if (def.word) {
     const awake = people.filter((p) => p['doing'] !== 'sleep');
     return awake.length ? [ctx.rng().pick(awake)] : people.slice(0, 1);

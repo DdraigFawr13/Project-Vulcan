@@ -31,7 +31,8 @@
     { "id": "valley-rich", "about": "place", "text": "the valley holds more than we have seen" },
     { "id": "valley-old", "about": "place", "text": "others lived in this valley before us" },
     { "id": "cliffs-dangerous", "about": "place", "text": "the cliffs are no place to go alone" },
-    { "id": "drink-holds", "about": "colony", "text": "drink has a hold on some of us" }
+    { "id": "drink-holds", "about": "colony", "text": "drink has a hold on some of us" },
+    { "id": "two-faced", "about": "colony", "text": "some here are not what they seem" }
   ],
   "tales": [
     { "id": "beast", "event": "wild.attacked", "truth": 1, "belief": "woods-dangerous", "from": 1, "song": ["The Lay of {name} and the {species}", "When the {Species} Came for {name}", "{name} and the {Species} of {Month}"], "bynames": ["", "", "Lucky", "Wolfbait"], "spares": [[], [], ["Twice-spared", "Wolf-dodger"], ["Wolf-bitten", "Torn-coat"]], "levels": [
@@ -162,6 +163,26 @@
       "{name} was seen near the store.",
       "{name} was seen {seen}.",
       "{name} has been robbing the store for months."
+    ] },
+    { "id": "slander", "event": "dark.lie", "madeUp": true, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+      "{liar} says {name} {lie}, or near enough.",
+      "{liar} says {name} {lie}.",
+      "Everyone knows {name} {lie}, and worse besides."
+    ] },
+    { "id": "slanderer-seen", "event": "dark.sign", "only": { "path": "slanderer" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+      "{name} was heard whispering.",
+      "{name} was seen {seen}.",
+      "{name} would say anything about anyone."
+    ] },
+    { "id": "gambler-seen", "event": "dark.sign", "only": { "path": "gambler" }, "truth": 1, "belief": "drink-holds", "from": 1, "levels": [
+      "{name} was at the dice late.",
+      "{name} was seen {seen}.",
+      "{name} would stake the roof over their head."
+    ] },
+    { "id": "coward-seen", "event": "dark.sign", "only": { "path": "coward" }, "truth": 1, "belief": "woods-dangerous", "from": 1, "levels": [
+      "{name} was not at the fire that night.",
+      "{name} was seen {seen}.",
+      "{name} would run from a hare."
     ] }
   ]
 }

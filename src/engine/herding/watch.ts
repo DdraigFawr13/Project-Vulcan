@@ -6,7 +6,7 @@
 // pack keeps `watch.reach` tiles from a lit watch fire (wild `setWards`); the watcher sleeps until
 // `watch.wake` o'clock. The fire is a hearth piece laid at the first watch and kept for the next.
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, pushers } from '../entity/index.ts';
+import { addEntity, darkActs, pushers } from '../entity/index.ts';
 import { flocksOf, headOf, pastureOf } from '../flock/index.ts';
 import { createFire, fireOf } from '../fire/index.ts';
 import { inStore, itemsOf, takeFrom } from '../goods/index.ts';
@@ -78,6 +78,8 @@ function watcherFor(ctx: SystemContext): EntityRow | undefined {
     // A scout away (V-205) is not called back to watch.
     q['job'] !== 'scout' &&
     !isDown(world, q.id) &&
+    // A coward on the path (6E) keeps from the watch fire.
+    !darkActs(world, content, q.id).shy &&
     !flocksOf(world).some((f) => f['watchBy'] === q.id);
   const first = pushers(world, content).find((h) => h.push.watch && fit(h.person));
   if (first) return first.person;

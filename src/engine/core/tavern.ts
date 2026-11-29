@@ -39,6 +39,14 @@ export interface TavernDef {
     what: string;
     memory: string;
   };
+  dice: {
+    chance: number;
+    traits: readonly string[];
+    win: number;
+    won: string;
+    lost: string;
+    owed: string;
+  };
   hungOver: { after: number; memory: string; idle: number; until: number };
   bard: {
     job: string;

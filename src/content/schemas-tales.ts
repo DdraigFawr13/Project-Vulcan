@@ -50,6 +50,8 @@ export const TALES_SCHEMAS = {
         belief: str(),
         from: count,
         word: opt(bool()),
+        // Made up (6E): only the second actor, who made it up, holds it at first.
+        madeUp: opt(bool()),
         // Title templates for a song made of it (a big event); one is chosen by the seed.
         song: opt(list(str())),
         // The byname each level gives the one it is about ("" for none).

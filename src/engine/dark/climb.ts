@@ -14,55 +14,9 @@ import { itemsOf } from '../goods/index.ts';
 import { addMemory, heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { causesOf } from './open.ts';
+import { daysSince, endPath, nameThem, stepBack } from './end.ts';
+import { reached, victimGone } from './reach.ts';
 import { defOf, openPaths, secretOf } from './tables.ts';
-
-const daysSince = (ctx: SystemContext, tick: number): number =>
-  Math.floor((ctx.world.tick - tick) / TICKS_PER_DAY);
-
-/** The path ends with `end` (its words and memory), `why` in words. */
-export function endPath(
-  ctx: SystemContext,
-  row: EntityRow,
-  end: string,
-  cause: number,
-  why: string,
-): void {
-  const { world, content } = ctx;
-  const def = defOf(content, row);
-  const p = personOf(world, row['person']);
-  Object.assign(row, { ended: world.tick, end });
-  const e = def.ends?.[end];
-  if (!p || !e) return;
-  const line = ctx.emit('dark.ended', {
-    causes: [cause, row['line'] as number].filter((c) => c > 0),
-    actors: [p.id],
-    data: { name: p['name'] as string, path: def.id, end: e.text, why },
-  });
-  if (e.memory && p['status'] === 'alive') addMemory(ctx, p.id, e.memory, line);
-  ctx.state['quiet'] = world.tick;
-}
-
-/** One stage back, `why` in words; back past the first, the path ends `dry`. */
-export function stepBack(ctx: SystemContext, row: EntityRow, why: string, cause: number): void {
-  const { world, content } = ctx;
-  const p = personOf(world, row['person'])!;
-  const stage = row['stage'] as number;
-  if (stage === 0) {
-    endPath(ctx, row, 'dry', cause, why);
-    return;
-  }
-  const def = defOf(content, row);
-  const line = ctx.emit('dark.eased', {
-    causes: [cause, row['line'] as number].filter((c) => c > 0),
-    actors: [p.id],
-    data: {
-      ...{ name: p['name'] as string, path: def.id, why },
-      ...{ sign: def.stages[stage - 1]!.sign, secret: secretOf(row) },
-    },
-  });
-  Object.assign(row, { stage: stage - 1, since: world.tick, line, fed: world.tick });
-  ctx.state['quiet'] = world.tick;
-}
 
 /** The tick and line of `row`'s last feed: an `event` feed's (written as lines come in, watch.ts),
  * or the newest refresh of a `memory` feed. */
@@ -89,6 +43,14 @@ function turned(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p:
         ? m.cite > (row['line'] as number)
         : daysSince(ctx, row['since'] as number) >= hold;
     if (!m.pass || !fresh) continue;
+    if (t.byname)
+      nameThem(
+        ctx,
+        p,
+        t.byname,
+        `${p['name'] as string} ${m.word}.`,
+        m.cite || (row['line'] as number),
+      );
     if (t.end) endPath(ctx, row, t.end, m.cite, m.word);
     else stepBack(ctx, row, m.word, m.cite);
     return true;
@@ -117,7 +79,7 @@ function climb(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: 
   if (
     !next ||
     days < (now.hold ?? ctx.content.callings.dark.hold) ||
-    fedAt <= (row['since'] as number)
+    (now.feed && fedAt <= (row['since'] as number))
   )
     return;
   const m = next.bar.map((t) => measure(s, p, t));
@@ -136,6 +98,7 @@ function climb(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: 
   Object.assign(row, { stage: stage + 1, since: ctx.world.tick, line });
   ctx.state['quiet'] = ctx.world.tick;
   teach(ctx, p, next.teach, line);
+  reached(ctx, row, next, p, line);
 }
 
 /** A stash past `rich.count` held `rich.days` at the last stage: quietly rich. */
@@ -166,9 +129,10 @@ export function pathDay(ctx: SystemContext): void {
       continue;
     }
     const def = defOf(content, row);
-    if (turned(s, ctx, row, def, p) || rich(ctx, row, def)) continue;
+    if (turned(s, ctx, row, def, p) || rich(ctx, row, def) || victimGone(ctx, row, def)) continue;
     const [fedAt, fedLine] = lastFed(ctx, row, def);
-    if (daysSince(ctx, fedAt) >= content.callings.dark.starve) {
+    const fed = def.stages[row['stage'] as number]?.feed;
+    if (fed && daysSince(ctx, fedAt) >= content.callings.dark.starve) {
       const lack = def.stages[row['stage'] as number]?.feed?.lack ?? 'has let it lie for {n} days';
       stepBack(ctx, row, lack.replace('{n}', String(daysSince(ctx, fedAt))), fedLine);
       continue;
