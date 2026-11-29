@@ -124,6 +124,8 @@ export interface StreetsDef {
   by: readonly { kind: string; name: string; what: string }[];
   household: string;
   home: string;
+  /** A second way that would take a name already given takes this one ("Back {name}"). */
+  back: string;
 }
 
 /** One strain (6D Slice 5): counted over the last `days` days, over `line` it wants furniture kind
@@ -137,6 +139,11 @@ export interface StrainDef {
   want: string;
   row: string;
   felt: string;
+  /** The Build sheet's Felt note (Slice 8): `note` what is felt ("{whose}", "{water}"), `count`
+   * how much ("{n}"), `mark` the line it wants its work from ("{line}"). */
+  note: string;
+  count: string;
+  mark: string;
 }
 
 export interface StrainsDef {
@@ -172,6 +179,8 @@ export interface StrainsDef {
 }
 
 export interface MarketDef {
+  /** The aside under the market page's title (Slice 8). */
+  page: string;
   /** The lord's market right waits for the town to reach stage `stage`. */
   right: { stage: string };
   /** The Build sheet's Market row (6D Slice 6 part 2). */

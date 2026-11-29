@@ -47,6 +47,9 @@ import type { LedgerLine, TileView } from './protocol.ts';
 import type { BuildRow, BuildView, SmithyRow } from './protocol-build.ts';
 import { roadsRow } from './roads.ts';
 import { hallRow, lanesRow } from './townrows.ts';
+import { feltNotes, marketRow, slackNotes, workNotes } from './feltrows.ts';
+import { cartSpots } from './marketview.ts';
+import { streetLabels } from './streetview.ts';
 
 /** "cottage", "Gwallog's home" or "hall" (P5.14), or "cottage's second room" for a room added. */
 function nameOf(world: WorldState, h: EntityRow): string {
@@ -126,6 +129,14 @@ export function buildView(world: WorldState): BuildView {
   const roads = roadsRow(world);
   const hall = hallRow(world);
   const lanes = lanesRow(world);
+  const market = marketRow(world);
+  const shown = new Set([
+    'house',
+    'road',
+    ...(hall ? ['hall'] : []),
+    ...(pasture ? ['pasture'] : []),
+  ]);
+  if (market) shown.add('market');
   return {
     green: { x: green.x, y: green.y },
     want: { level, word: content.work.priority.words[level - 1] ?? '' },
@@ -137,6 +148,12 @@ export function buildView(world: WorldState): BuildView {
     roads,
     ...(hall && { hall }),
     ...(lanes && { lanes }),
+    ...(market && { market }),
+    felt: feltNotes(world, shown),
+    works: workNotes(world, shown),
+    slack: slackNotes(world),
+    streets: streetLabels(world),
+    carts: cartSpots(world),
     tavern: tavernRow(world),
     school: schoolRow(world),
     need: needOf(world),

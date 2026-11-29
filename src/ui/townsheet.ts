@@ -1,11 +1,14 @@
 // The words by the clock and the pages they open (6D Slice 4, V-244): the mood page (P6.6), the
 // town page (the stage word: when each stage was reached, what the next waits on, the hall in
-// brief) and the hall's page (a tap on the hall, or Show the hall: its room and the last moot).
+// brief) and the hall's page (a tap on the hall, or Show the hall: its room and the last moot);
+// since 6D Slice 8 the market page (a tap on a waiting cart or the market cross, or Show the
+// market: the carts, what comes next and the lord's market right).
 // View only: Show the hall moves the camera, never a person (V-015, V-041). Every word is the
 // worker's `TownView` or `MoodView` (GAME-02).
 import type { LedgerLine, MoodView, TileView, TownView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { moodRows } from './moodsheet.ts';
+import { marketRows } from './marketsheet.ts';
 import type { Panel } from './panel.ts';
 
 export interface TownDeps {
@@ -16,7 +19,7 @@ export interface TownDeps {
   opened(kind?: string): void;
 }
 
-type Page = 'mood' | 'town' | 'hall';
+type Page = 'mood' | 'town' | 'hall' | 'market';
 
 const why = (line: number): HTMLElement =>
   el('button', { type: 'button', class: 'why', 'data-why': String(line) }, 'why?');
@@ -37,18 +40,25 @@ export class TownSheet {
     this.mood = mood;
     this.town = town;
     const kind = this.deps.panel.kind;
-    if (kind === 'mood' || kind === 'town' || kind === 'hall') this.draw(kind);
+    if (kind === 'mood' || kind === 'town' || kind === 'hall' || kind === 'market') this.draw(kind);
   }
 
   /** Opens a page: the mood word's, the stage word's, or the hall's. */
   open(page: Page): void {
     this.key = '';
     this.draw(page);
-    this.deps.opened(page === 'hall' ? undefined : page);
+    this.deps.opened(page === 'hall' || page === 'market' ? undefined : page);
   }
 
-  /** A tap on the map came back as this tile: the hall's tiles open the hall page instead. */
+  /** A tap on the map came back as this tile: the hall's tiles open the hall page instead, and a
+   * waiting cart's or the market cross's the market page. */
   inspected(tile: TileView): boolean {
+    const m = this.town?.market;
+    const at = (p: { x: number; y: number }) => p.x === tile.x && p.y === tile.y;
+    if (tile.z === 0 && m && (m.spots.some(at) || (m.cross && at(m.cross)))) {
+      this.open('market');
+      return true;
+    }
     const hall = this.town?.hall;
     if (tile.z !== 0 || !hall || !tile.house || !hall.houses.includes(tile.house.id)) return false;
     this.open('hall');
@@ -66,6 +76,8 @@ export class TownSheet {
       panel.showView('town', this.town.word, this.townRows(this.town));
     else if (page === 'hall' && this.town)
       panel.showView('hall', 'The hall', this.hallRows(this.town));
+    else if (page === 'market' && this.town)
+      panel.showView('market', 'The market', marketRows(this.town.market, this.row));
   }
 
   private row = (line: LedgerLine): HTMLElement => this.deps.panel.lineRow(line);
@@ -89,7 +101,8 @@ export class TownSheet {
     }
     rows.push(el('h4', {}, 'The hall'));
     const hall = view.hall;
-    if (!hall) return [...rows, el('p', { class: 'muted' }, view.noHall ?? '')];
+    if (!hall)
+      return [...rows, el('p', { class: 'muted' }, view.noHall ?? ''), ...this.marketLine(view)];
     rows.push(el('p', {}, `${hall.summary}${hall.plan ? ` ${hall.plan}` : ''}`));
     const moot = el('p', { 'data-testid': 'town-moot' });
     if (hall.last)
@@ -100,7 +113,25 @@ export class TownSheet {
       this.open('hall');
       this.deps.focus(hall.at.x, hall.at.y);
     });
-    return [...rows, moot, el('div', { class: 'row' }, show)];
+    return [...rows, moot, el('div', { class: 'row' }, show), ...this.marketLine(view)];
+  }
+
+  /** The town page's market line and Show the market (opens its page; moves the view only). */
+  private marketLine(view: TownView): HTMLElement[] {
+    const m = view.market;
+    const n = m.carts.length;
+    const p = el(
+      'p',
+      { 'data-testid': 'town-market' },
+      `${n === 1 ? 'One cart' : `${n || 'No'} carts`} this year. ${m.right}`,
+    );
+    const show = el('button', { type: 'button', 'data-testid': 'show-market' }, 'Show the market');
+    show.addEventListener('click', () => {
+      this.open('market');
+      const spot = m.spots[0] ?? m.cross;
+      if (spot) this.deps.focus(spot.x, spot.y);
+    });
+    return [el('h4', {}, 'The market'), p, el('div', { class: 'row' }, show)];
   }
 
   private hallRows(view: TownView): HTMLElement[] {

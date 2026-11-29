@@ -52,3 +52,7 @@ Form https://claude.ai/artifact/JWCrX3j4A3yR5RftLjbewL, every recommendation; th
 ## Slice 5 (V-255)
 
 As built: `docs/GROWING_PAINS.md`.
+
+## Slice 8 mock-up answers (2026-11-29, V-260)
+
+Form https://claude.ai/artifact/ETgG6RLvnANMGMzfnRicis, every recommendation. Felt notes: build `felt.ts`, worker `feltrows.ts` (words `strains[].note`, `count`, `mark`); market page: worker `marketview.ts`; street names: town `streets.ts` (`streets.back`), render `townmarks.ts`.

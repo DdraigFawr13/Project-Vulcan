@@ -153,7 +153,7 @@ describe('street names', () => {
     });
   }
 
-  it('after the well on it, else after the first household; short ways stay unnamed', () => {
+  it('after the well on it, a second such way Back, else after the first household; short ways stay unnamed', () => {
     const w = createWorld(sim, 'smoke');
     step(w, sim, 60);
     const [a, b] = living(w);
@@ -164,10 +164,16 @@ describe('street names', () => {
     });
     road(w, b!, 12, 6);
     road(w, b!, 20, 3);
+    // A second way by a second well (Slice 8, mock-up q5).
+    road(w, a!, -24, 6);
+    addEntity(w, 'furniture', {
+      ...{ kind: 'well', x: g.x + 4, y: g.y - 25, z: 0, state: 'built', made: 1, line: 1 },
+    });
     daily(w);
     const named = lines(w, 'town.streetNamed').map((e) => e.data['name']);
     expect(named).toContain('Well Street');
+    expect(named).toContain('Back Well Street');
     expect(named).toContain(`${b!['name'] as string}'s Lane`);
-    expect(named).toHaveLength(2);
+    expect(named).toHaveLength(3);
   });
 });

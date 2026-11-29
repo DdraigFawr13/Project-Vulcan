@@ -2,7 +2,8 @@
 // the High Street at any length) is named once a built home stands within `streets.near` tiles of
 // it: the High Street by its kind; else after what stands on it first in town.json `streets.by`
 // (the well: Well Street, the tavern's ale cask: Alehouse Lane, a loom, a forge, the shrine, the
-// mill); else after the first household on it. A name is never given twice; the table is the
+// mill); else after the first household on it. A name is never given twice: a second way that
+// would take one is "Back ..." (Slice 8, mock-up q5), a third takes the next choice. The table is the
 // town's, so build's road rows stay as they are.
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { furnitureOf, housesOf, LANE_KIND, rectOf, roadsOf, whoseOf } from '../build/index.ts';
@@ -18,6 +19,9 @@ export const STREET_TABLES: Schemas = {
 /** The name of road row `road`, if it has one. */
 export const streetName = (world: WorldState, road: number): string | undefined =>
   tableOf(world, 'street').find((s) => s['road'] === road)?.['name'] as string | undefined;
+
+/** Every named road, in the order named. */
+export const streetsOf = (world: WorldState): EntityRow[] => tableOf(world, 'street');
 
 const HIGH = 'high';
 
@@ -56,21 +60,25 @@ function nameFor(
   const cites = [(road['laid'] || road['line']) as number, homes[0]!['built'] as number];
   if (road['kind'] === HIGH)
     return used.has(s.high) ? undefined : { name: s.high, by: 'the green', cites };
+  // A name already given goes to a second way as "Back ...", once.
+  const free = (name: string): string | undefined =>
+    [name, s.back.replace('{name}', name)].find((n) => !used.has(n));
   const w = world.map.width;
   const pieces = furnitureOf(world).filter((f) => f['z'] === 0 && f['state'] === 'built');
   for (const by of s.by) {
-    if (used.has(by.name)) continue;
+    const name = free(by.name);
+    if (!name) continue;
     const piece = pieces.find(
       (f) =>
         f['kind'] === by.kind &&
         tiles.some((i) => toSpot(w, i, f['x'] as number, f['y'] as number) <= s.near),
     );
-    if (piece) return { name: by.name, by: by.what, cites: [...cites, piece['line'] as number] };
+    if (piece) return { name, by: by.what, cites: [...cites, piece['line'] as number] };
   }
   for (const h of homes) {
     const whose = whoseOf(world, [h['owner'] as number]);
-    const name = s.household.replace('{name}', whose.replace(/'s$/, ''));
-    if (!used.has(name)) return { name, by: s.home.replace('{whose}', whose), cites };
+    const name = free(s.household.replace('{name}', whose.replace(/'s$/, '')));
+    if (name) return { name, by: s.home.replace('{whose}', whose), cites };
   }
   return undefined;
 }

@@ -39,6 +39,7 @@ export type PanelKind =
   | 'mood'
   | 'town'
   | 'hall'
+  | 'market'
   | 'stops'
   | 'recap';
 

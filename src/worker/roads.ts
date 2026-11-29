@@ -8,6 +8,7 @@ import {
   recordOf,
   roadAt,
   roadsOf,
+  streetName,
   walksADay,
   type EntityRow,
   type WorldState,
@@ -71,9 +72,11 @@ export function tileRoad(world: WorldState, i: number): Partial<TileView> {
         worn: `${content.terrain.wear.words[stage - 1] ?? ''}, walked about ${plural(walksADay(content, map.wear[i]!), 'time')} a day`,
       }),
     ...(road && {
-      road: at
-        ? `${road['from'] as string} to ${road['to'] as string}, laid Day ${at.day} of ${at.monthName}`
-        : `being laid; why here: ${why(road)}`,
+      road:
+        (streetName(world, road.id) ? `${streetName(world, road.id)!}: ` : '') +
+        (at
+          ? `${road['from'] as string} to ${road['to'] as string}, laid Day ${at.day} of ${at.monthName}`
+          : `being laid; why here: ${why(road)}`),
     }),
   };
 }
