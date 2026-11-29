@@ -206,6 +206,16 @@ export interface DarkDef {
   began: { history: string; luck: string; nudge: string };
   /** The paths the Strange ways law's page lists, by callings.json id. */
   strange: readonly string[];
+  /** The player's map marks' words (6E Slice 5 part 2): camp smoke, night lights at a cult's
+   * stone, a stash and a hoard, and the secret and known tails. */
+  marks: {
+    camp: string;
+    lights: string;
+    stash: string;
+    hoard: string;
+    secret: string;
+    known: string;
+  };
   /** Per cent each look that someone missing one test that is not `must` starts anyway. */
   luck: number;
   /** Days with no dark line before the storyteller's nudge, at most once in `season` days. */

@@ -48,6 +48,7 @@ import type { BuildRow, BuildView, SmithyRow } from './protocol-build.ts';
 import { roadsRow } from './roads.ts';
 import { hallRow, lanesRow } from './townrows.ts';
 import { feltNotes, marketRow, slackNotes, workNotes } from './feltrows.ts';
+import { darkMarks } from './darkmarks.ts';
 import { cartSpots } from './marketview.ts';
 import { streetLabels } from './streetview.ts';
 
@@ -154,6 +155,7 @@ export function buildView(world: WorldState): BuildView {
     slack: slackNotes(world),
     streets: streetLabels(world),
     carts: cartSpots(world),
+    dark: darkMarks(world),
     tavern: tavernRow(world),
     school: schoolRow(world),
     need: needOf(world),

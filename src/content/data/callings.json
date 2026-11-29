@@ -857,6 +857,14 @@
   "dark": {
     "began": { "history": "Out of what they remember and have done.", "luck": "Half of it was there, and luck did the rest.", "nudge": "After a quiet spell in the valley: most of it was there." },
     "strange": ["strange-one", "prophet", "zealot"],
+    "marks": {
+      "camp": "Camp smoke: outlaws live here, in the {where}.",
+      "lights": "Night lights: {name}'s cult keeps its rites at the stone here.",
+      "stash": "A stash: {what}, taken and hidden here by {name}.",
+      "hoard": "A hoard: {what}, put by here by {name}, never eaten.",
+      "secret": "Secret: nobody knows yet.",
+      "known": "The valley knows."
+    },
     "luck": 2,
     "quiet": 84,
     "season": 84,

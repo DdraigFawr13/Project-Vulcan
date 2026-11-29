@@ -158,6 +158,8 @@ export const CALLINGS_SCHEMAS = {
       began: obj({ history: text, luck: text, nudge: text }),
       // The paths the Strange ways law's page lists (6E Slice 5).
       strange: list(str()),
+      // The player's map marks (6E Slice 5 part 2): their words, `{…}` filled by the worker.
+      marks: obj({ camp: text, lights: text, stash: text, hoard: text, secret: text, known: text }),
       luck: num({ min: 0, max: 100 }),
       quiet: num({ min: 1 }),
       season: num({ min: 1 }),
