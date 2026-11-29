@@ -373,7 +373,7 @@
 {"id": "outlaw.poached", "importance": 2, "template": "{names} poach in the forest of {lord}: the camp in the {where} has {food} food left.{secret}{seen}"},
 {"id": "outlaw.raided", "importance": 2, "template": "In the night {name} takes {goods} from {from}: the camp in the {where} has {food} food left.{secret}{seen}"},
 {"id": "outlaw.helped", "importance": 2, "template": "{name} leaves {goods} at the edge of the {where} for {outlaw}, {tie}.{secret}{seen}"},
-{"id": "outlaw.found", "importance": 3, "template": "{seer}, {doing}, sees smoke among the trees of the {where}: there is a camp there, and {names} live in it.","stop":"quarrel","notable":{}},
+{"id": "outlaw.found", "importance": 3, "template": "{seer}, {doing}, sees smoke among the trees of the {where}: there is a camp there, and {names} {live} in it.","stop":"quarrel","notable":{}},
 {"id": "outlaw.pardoned", "importance": 3, "template": "With the Punishment law at {setting}, the moot hears a pardon for {name}: {for} of the {came} there back it. {name} walks home from the woods to the green.","stop":"comings","notable":{}},
 {"id": "outlaw.unpardoned", "importance": 2, "template": "The moot hears a pardon for {name}, but only {for} of the {came} there back it; {name} stays in the woods."},
 {"id": "outlaw.home", "importance": 3, "template": "{name} comes home from the woods: {why}.","stop":"comings","notable":{}},

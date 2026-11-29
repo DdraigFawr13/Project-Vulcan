@@ -41,6 +41,7 @@ export function found(ctx: SystemContext, camp: EntityRow): void {
       doing: seer['doing'] === 'work' ? 'working nearby' : 'passing near',
       where: camp['where'] as string,
       names: list(rows.map((o) => nameOf(ctx, o))),
+      live: rows.length === 1 ? 'lives' : 'live',
     },
   });
 }
