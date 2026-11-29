@@ -23,6 +23,7 @@ import {
 } from '../wild/index.ts';
 import { armedWith, isNight, sheltered, shelterFor, upAndAbout } from './flee.ts';
 import { cryMinute, startCry } from './cry.ts';
+import { grown } from '../family/index.ts';
 
 /** Whether a wolf may go for `t`: out of shelter, not standing, and alone or the last of those
  * fleeing to shelter. */
@@ -170,7 +171,23 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   for (const q of people(world))
     if (q.id !== target.id && upAndAbout(ctx, q) && cheb(spotOf(q), spotOf(target)) <= folk.witness)
       addMemory(ctx, q.id, folk.memories.attack, line, target.id);
+  if (bites.length) ranFrom(ctx, target, line);
   drawOff(ctx, line);
+}
+
+/** 6E (V-253 q2): a grown-up bitten, the nearest grown-up who ran for shelter ahead of them
+ * remembers running (the coward's opening). */
+function ranFrom(ctx: SystemContext, target: EntityRow, line: number): void {
+  const { world, content } = ctx;
+  if (!grown(world, content, target)) return;
+  const ran = people(world)
+    .filter((q) => q.id !== target.id && grown(world, content, q))
+    .filter((q) => upAndAbout(ctx, q) && (q['doing'] === 'flee' || sheltered(ctx, q)))
+    .filter((q) => cheb(spotOf(q), spotOf(target)) <= content.wild.folk.witness * 2)
+    .sort(
+      (a, b) => cheb(spotOf(a), spotOf(target)) - cheb(spotOf(b), spotOf(target)) || a.id - b.id,
+    )[0];
+  if (ran) addMemory(ctx, ran.id, content.wild.folk.memories.ran, line, target.id);
 }
 
 /** The line's words: the species, who it went for and why, the blow struck and the bites. */

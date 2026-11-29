@@ -58,6 +58,17 @@ export const TAVERN_SCHEMAS = {
       what: text,
       memory: ref('memories'),
     }),
+    // Dice (6E Slice 1, V-253): a drinker with one of `traits` throws them at `chance` per cent an
+    // evening against the nearest other drinker (a gambler on the path every evening), winning
+    // at `win` per cent; the memories won, lost and owed (a debt, a grudge against the loser).
+    dice: obj({
+      chance: percent,
+      traits: list(ref('traits')),
+      win: percent,
+      won: ref('memories'),
+      lost: ref('memories'),
+      owed: ref('memories'),
+    }),
     // More than `after` cups: the morning's memory, and a minute in `idle` lost at work until `until` o'clock.
     hungOver: obj({
       after: num({ min: 1 }),

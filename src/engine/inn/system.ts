@@ -5,6 +5,7 @@
 import type { System } from '../sim/index.ts';
 import { chooseEvenings, pour } from './evening.ts';
 import { chooseKeeper, nameTavern } from './keeper.ts';
+import { dice } from './dice.ts';
 import { brawls, hangovers } from './rowdy.ts';
 import { INN_TABLES } from './tables.ts';
 
@@ -15,6 +16,7 @@ export const innSystem: System = {
     'tavern.named',
     'tavern.keeper',
     'tavern.brawled',
+    'tavern.dice',
     'tavern.tookUp',
     'tavern.brewed',
     'tavern.noGrain',
@@ -26,6 +28,8 @@ export const innSystem: System = {
     chooseKeeper(ctx);
     hangovers(ctx);
     chooseEvenings(ctx);
-    brawls(ctx, pour(ctx));
+    const drank = pour(ctx);
+    brawls(ctx, drank);
+    dice(ctx, drank);
   },
 };

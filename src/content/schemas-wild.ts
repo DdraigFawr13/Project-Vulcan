@@ -147,6 +147,8 @@ export const WILD_SCHEMAS = {
         stood: ref('memories'),
         attack: ref('memories'),
         fought: ref('memories'),
+        // 6E: the nearest grown-up who ran ahead of a bitten grown-up (the coward's opening).
+        ran: ref('memories'),
       }),
       compass: list(text, 8),
       when: list(obj({ from: count, to: count, word: text })),

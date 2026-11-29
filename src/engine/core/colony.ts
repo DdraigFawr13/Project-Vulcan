@@ -41,6 +41,8 @@ export interface ColonyDef {
     listeners: number;
     /** Trust lost while the valley knows their dark path (6E). */
     known: number;
+    /** Trust lost for each other grown-up (up to three) who holds a lie about them (6E). */
+    slandered: number;
     keeps: number;
     traits: Readonly<Record<string, number>>;
     roles: Readonly<Record<string, number>>;

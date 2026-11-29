@@ -6,7 +6,7 @@
 // down. Each telling is a `tale.told` line citing the teller's own line for it, so "why?" walks
 // back from any version to the event; the listener holds that version and may believe it.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity, awake, people, pushers } from '../entity/index.ts';
+import { addEntity, awake, darkActs, pathOf, people, pushers } from '../entity/index.ts';
 import { cupsTonight, inTavern, keeperOf } from '../inn/index.ts';
 import { byAFire, winterEvening } from '../people/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -56,18 +56,28 @@ function toTell(ctx: SystemContext, teller: EntityRow, listener: EntityRow, day:
 }
 
 /** The level a telling leaves: the same, or one up or down. */
-function bent(ctx: SystemContext, teller: EntityRow, level: number, most: number): number {
+function bent(
+  ctx: SystemContext,
+  teller: EntityRow,
+  story: EntityRow,
+  [level, most]: [number, number],
+): number {
   const { bend } = ctx.content.tales;
+  // A slanderer (6E) makes worse a tale about the one they hold a grudge against.
+  const spite =
+    pathOf(ctx.world, teller.id)?.['about'] === story['about']
+      ? (darkActs(ctx.world, ctx.content, teller.id).bend ?? 0)
+      : 0;
   const traits = (ctx.world.entities['trait'] ?? []).filter((t) => t['person'] === teller.id);
   // After a cup at the tavern (6B Bundle 5) a tale bends more often.
   const cup = cupsTonight(ctx.world, teller.id) ? ctx.content.tavern.bend : 0;
   const chance = traits.reduce(
     (c, t) => c + (bend.traits[t['trait'] as string] ?? 0),
-    bend.chance + cup,
+    bend.chance + cup + spite,
   );
   const rng = ctx.rng();
   if (rng.int(100) >= chance) return level;
-  const to = rng.int(100) < bend.softer ? level - 1 : level + 1;
+  const to = !spite && rng.int(100) < bend.softer ? level - 1 : level + 1;
   return Math.max(0, Math.min(most, to));
 }
 
@@ -83,7 +93,7 @@ function tell(
   const def = story && taleDef(content, story['tale'] as string);
   if (!story || !def) return;
   const was = mine['level'] as number;
-  const level = bent(ctx, teller, was, def.levels.length - 1);
+  const level = bent(ctx, teller, story, [was, def.levels.length - 1]);
   const line = ctx.emit('tale.told', {
     causes: [mine['line'] as number],
     actors: [teller.id, listener.id],
