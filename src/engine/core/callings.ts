@@ -262,13 +262,22 @@ export interface DarkDef {
     tales: readonly string[];
     rite: number;
     folk: string;
+    /** Traits that draw a holder of the tale to follow. */
+    drawn: readonly string[];
   };
   /** A strange misfortune: a line of `event` (with a cause of type `after`), in words. */
   misfortune: readonly { event: string; word: string; after?: string }[];
   /** An accusation at the moot: `share` per cent agreeing; under Watch a second within `watch`
    * days casts out; the `shunned` memory under Welcome; `act` in the casting out's words; the
    * `roles` that make someone the zealot's mark (besides a hermit). */
-  accuse: { share: number; watch: number; shunned: string; act: string; roles: readonly string[] };
+  accuse: {
+    share: number;
+    watch: number;
+    shunned: string;
+    act: string;
+    roles: readonly string[];
+    outcomes: Record<'shun' | 'watch' | 'drive' | 'again' | 'none', string>;
+  };
   /** The memory a schemer's gift leaves, about them. */
   gift: string;
 }

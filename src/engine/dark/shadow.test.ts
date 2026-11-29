@@ -146,7 +146,7 @@ describe("faith's shadow, part B", () => {
     const first = rowOf(walk(z, 'zealot', 2, day()));
     zealotDay(ctx);
     zealotMoot(ctx, moot([b, c, d]));
-    expect(first['end']).toBe('shamed');
+    expect(first['end']).toBe('rebuffed');
     addEntity(w, 'law', { law: 'strange-ways', setting: 'drive', line: day(), changed: w.tick });
     const again = rowOf(walk(b, 'zealot', 2, day()));
     zealotDay(ctx);
@@ -154,7 +154,9 @@ describe("faith's shadow, part B", () => {
     for (const q of [c, d]) holds(q, told.id, 'blame', out.id, 1);
     zealotMoot(ctx, moot([c, d, z]));
     expect(again['end']).toBe('named');
-    expect(lines(w, 'dark.accused').at(-1)!.data['then']).toBe('to be driven out');
+    expect(lines(w, 'dark.accused').at(-1)!.data['then']).toBe(
+      `${out['name']} is to be driven out`,
+    );
     expect(lines(w, 'defy.left').at(-1)!.actors[0]).toBe(out.id);
   });
 

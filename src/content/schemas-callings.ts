@@ -197,6 +197,7 @@ export const CALLINGS_SCHEMAS = {
         tales: list(str()),
         rite: num({ min: 1 }),
         folk: text,
+        drawn: list(ref('traits')),
       }),
       misfortune: list(obj({ event: str(), word: text, after: opt(str()) })),
       accuse: obj({
@@ -205,6 +206,7 @@ export const CALLINGS_SCHEMAS = {
         shunned: ref('memories'),
         act: text,
         roles: list(str()),
+        outcomes: obj({ shun: text, watch: text, drive: text, again: text, none: text }),
       }),
       gift: ref('memories'),
     }),

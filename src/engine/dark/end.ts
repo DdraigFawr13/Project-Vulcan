@@ -24,6 +24,7 @@ export function endPath(
   const p = personOf(world, row['person']);
   Object.assign(row, { ended: world.tick, end });
   unhoard(ctx, row['person'] as number);
+  clearKeys(ctx.state, row.id);
   const e = def.ends?.[end];
   if (!p || !e) return;
   const line = ctx.emit('dark.ended', {
@@ -36,6 +37,13 @@ export function endPath(
     nameThem(ctx, p, e.byname, `${p['name'] as string} ${e.text}.`, line);
   if (e.breaks) forget(ctx, e.breaks, p.id);
   ctx.state['quiet'] = world.tick;
+}
+
+/** The path's own state keys (`prophecy#<id>…`, `blame#<id>…`, `gift#<id>`) go with it. */
+function clearKeys(state: SystemContext['state'], id: number): void {
+  for (const base of ['prophecy', 'blame', 'gift'].map((k) => `${k}#${id}`))
+    for (const k of Object.keys(state))
+      if (k.startsWith(base) && !/\d/.test(k.charAt(base.length))) delete state[k];
 }
 
 /** Everyone's memory `memory` about `person` goes (6E Slice 4: the schemer's gifts, found out). */

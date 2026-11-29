@@ -768,7 +768,7 @@
         "dry": { "text": "has let the curse talk go" },
         "victim": { "text": "has no witch left to hunt" },
         "named": { "text": "saw the moot agree that the witch be dealt with" },
-        "shamed": { "text": "accused someone and the moot would not have it", "memory": "found-out", "byname": "Witch-finder" }
+        "rebuffed": { "text": "accused someone and the moot would not have it", "memory": "found-out", "byname": "Witch-finder" }
       }
     },
     {
@@ -862,7 +862,8 @@
       ],
       "tales": ["prophet-seen", "foretold"],
       "rite": 7,
-      "folk": "{name}'s folk"
+      "folk": "{name}'s folk",
+      "drawn": ["devout", "melancholic"]
     },
     "misfortune": [
       { "event": "field.blight", "word": "the blight on the fields" },
@@ -873,7 +874,15 @@
       { "event": "flock.taken", "word": "the flock taken" },
       { "event": "bees.lost", "word": "the bees lost" }
     ],
-    "accuse": { "share": 50, "watch": 336, "shunned": "shunned", "act": "witchcraft", "roles": ["outsider"] },
+    "accuse": { "share": 50, "watch": 336, "shunned": "shunned", "act": "witchcraft", "roles": ["outsider"],
+      "outcomes": {
+        "shun": "{name} is to be shunned",
+        "watch": "{name} is to be watched",
+        "drive": "{name} is to be driven out",
+        "again": "{name}, accused a second time, is to be driven out",
+        "none": "the moot will not have it"
+      }
+    },
     "gift": "gift-from"
   }
 }

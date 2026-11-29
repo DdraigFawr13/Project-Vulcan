@@ -89,6 +89,8 @@ function checked(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow)
     const q = personOf(world, id);
     return id !== p.id && !!q && q['status'] === 'alive' && grown(world, content, q);
   });
+  // The next prophecy waits a prophecy's days.
+  state[`${key(row)}@`] = world.tick + content.callings.dark.prophecy.days * TICKS_PER_DAY;
   ctx.emit('dark.foretold', {
     causes: [came, made, m['line'] as number],
     actors: [p.id, ...there],
@@ -184,6 +186,7 @@ function scatter(ctx: SystemContext, cult: EntityRow): void {
   const holders = faithful(world, cult);
   if (!holders.length) return;
   const back = mainCreed(world);
+  cult['priest'] = 0;
   for (const q of holders) {
     const f = faithOf(world, q.id)!;
     Object.assign(f, { creed: (f['was'] as number) || back?.id || f['creed'], was: 0 });
@@ -201,14 +204,14 @@ export function prophetDay(ctx: SystemContext): void {
   for (const row of openPaths(world)) {
     const acts = darkActs(world, content, row['person'] as number);
     const p = personOf(world, row['person'])!;
-    if (acts.prophesy && !state[key(row)]) prophesy(ctx, row, p);
-    if (!acts.cult) continue;
+    const rested = world.tick >= (state[`${key(row)}@`] ?? 0);
+    if (acts.prophesy && !state[key(row)] && rested) prophesy(ctx, row, p);
+    // A sect once founded keeps its rite while the path lasts, even if its prophet slips back.
     const cult = cultOf(ctx, row);
-    if (!cult) found(ctx, row, p);
-    else {
+    if (cult) {
       grows(ctx, p, cult);
       rite(ctx, p, cult);
-    }
+    } else if (acts.cult) found(ctx, row, p);
   }
   for (const cult of creedsOf(world).filter((c) => c['cult'])) {
     const row = pathsOf(world).find((r) => r.id === cult['cult']);

@@ -60,6 +60,7 @@ function markOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
 /** `p` puts the misfortune on someone. */
 function blame(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
   const { content, state } = ctx;
+  if (!state['misfortune']) return;
   const q = markOf(ctx, p);
   if (!q) return;
   const what = content.callings.dark.misfortune[state['misfortune#'] ?? 0]?.word ?? '';
@@ -101,20 +102,22 @@ function agreeing(
   );
 }
 
-/** What the Strange ways law makes of an agreed accusation, and whether they are cast out. */
-function outcome(ctx: SystemContext, q: EntityRow): [string, boolean] {
+type Outcome = 'shun' | 'watch' | 'drive' | 'again';
+
+/** What the Strange ways law makes of an agreed accusation (callings.json `accuse.outcomes`). */
+function outcome(ctx: SystemContext, q: EntityRow): Outcome {
   const { world, content, state } = ctx;
   const a = content.callings.dark.accuse;
   const setting = settingOf(world, content, STRANGE_WAYS).id;
   const k = `watched#${q.id}`;
   const again = world.tick - (state[k] ?? -Infinity) < a.watch * TICKS_PER_DAY;
-  if (setting === 'drive') return ['to be driven out', true];
-  if (setting === 'watch' && again) return ['to be driven out, accused a second time', true];
+  if (setting === 'drive') return 'drive';
+  if (setting === 'watch' && again) return 'again';
   if (setting === 'watch') {
     state[k] = world.tick;
-    return ['to be watched', false];
+    return 'watch';
   }
-  return ['to be shunned', false];
+  return 'shun';
 }
 
 /** At the moot: `p` accuses the one they blame in front of everyone there. */
@@ -127,11 +130,15 @@ function accuse(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow):
     .filter(
       (x): x is EntityRow => !!x && x.id !== p.id && x.id !== q.id && grown(world, content, x),
     );
+  // Nobody there to hear it: the blame waits for the next moot.
+  if (!there.length) return;
   const told = state[blameKey(row)] ?? 0;
   const yes = agreeing(ctx, p, q, there, told);
   const a = content.callings.dark.accuse;
-  const agreed = there.length > 0 && yes.length * 100 >= a.share * there.length;
-  const [then, cast] = agreed ? outcome(ctx, q) : ['and the moot would not have it', false];
+  const agreed = yes.length * 100 >= a.share * there.length;
+  const kind = agreed ? outcome(ctx, q) : 'none';
+  const then = a.outcomes[kind].replace('{name}', q['name'] as string);
+  const cast = kind === 'drive' || kind === 'again';
   const what = content.callings.dark.misfortune[state[`${blameKey(row)}#`] ?? 0]?.word ?? '';
   const line = ctx.emit('dark.accused', {
     causes: [told, m['line'] as number].filter((c) => c > 0),
@@ -148,10 +155,10 @@ function accuse(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow):
   delete state[blameKey(row)];
   delete state[`${blameKey(row)}#`];
   if (!agreed) {
-    endPath(ctx, row, 'shamed', line, 'the moot would not have it');
+    endPath(ctx, row, 'rebuffed', line, then);
     return;
   }
-  if (!cast && then === 'to be shunned') addMemory(ctx, q.id, a.shunned, line, p.id);
+  if (kind === 'shun') addMemory(ctx, q.id, a.shunned, line, p.id);
   endPath(ctx, row, 'named', line, then);
   if (cast) castOut(ctx, q, [undefined, undefined], line, a.act);
 }

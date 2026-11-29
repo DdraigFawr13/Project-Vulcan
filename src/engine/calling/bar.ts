@@ -209,7 +209,7 @@ export function followersOf(world: WorldState, content: EngineContent, p: Entity
       .map((x) => x.id),
   );
   const friends = new Set(talkersOf(world, content, p));
-  const drawn = new Set(['devout', 'melancholic']);
+  const drawn = new Set(d.prophecy.drawn);
   const leans = (q: EntityRow) =>
     kinOf(world, q, p.id) ||
     friends.has(q.id) ||
