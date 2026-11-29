@@ -540,5 +540,9 @@
 {"id":"dark.blood","importance":3,"template":"{name} died of the brawl with {other}, and {kin} will not forget it."},
 {"id":"dark.cure","importance":2,"template":"{name} sold {other} a cure of {what} for {fee}.{secret}"},
 {"id":"dark.credit","importance":2,"template":"{other} has mended, and {name} takes the credit for it.{secret}"},
-{"id":"dark.robbed","importance":3,"template":"{name}, hungry, robbed {other}'s hoard of {what}.","stop":"quarrel","notable":{}}
+{"id":"dark.robbed","importance":3,"template":"{name}, hungry, robbed {other}'s hoard of {what}.","stop":"quarrel","notable":{}},
+{"id":"cell.chosen","importance":2,"template":"{name} means to live apart ({why}), and has chosen a spot for a cell in the {where}, past the town."},
+{"id":"cell.built","importance":2,"template":"{name} has built a cell in the {where} and sleeps out there now, apart from everyone."},
+{"id":"cell.left","importance":2,"template":"{name} has left the cell in the {where} ({why}). It stands empty."},
+{"id":"dark.uncanny","importance":2,"template":"{seer}, the strange one from the cell, tells {hearer} that {name} {said}. It is true."}
 ]

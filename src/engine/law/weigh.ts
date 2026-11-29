@@ -63,6 +63,20 @@ function selfParts(
   }
 }
 
+/** 6E Slice 4: their people's attitude to magic (the Strange ways law). */
+function magicPart(
+  t: Tally,
+  world: WorldState,
+  content: EngineContent,
+  person: number,
+  s: LawSettingDef,
+): void {
+  if (!s.magic) return;
+  const p = (world.entities['person'] ?? []).find((q) => q.id === person);
+  const magic = content.cultures.find((c) => c.id === p?.['culture'])?.magic ?? '';
+  add(t, s.magic[magic] ?? 0, content.laws.words.magic?.[magic] ?? magic);
+}
+
 /** Mood, low needs (but those the setting expects), traits and held memories. */
 function heldParts(
   t: Tally,
@@ -80,6 +94,7 @@ function heldParts(
     const def = content.life.needs.find((n) => n.id === need);
     add(t, dial.low, lower(def?.lowWord ?? need));
   }
+  magicPart(t, world, content, person, s);
   for (const r of (world.entities['trait'] ?? []).filter((x) => x['person'] === person)) {
     const name = content.traits.find((d) => d.id === r['trait'])?.name ?? (r['trait'] as string);
     add(t, s.traits[r['trait'] as string] ?? 0, name);

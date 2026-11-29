@@ -132,9 +132,10 @@ export function knowing(ctx: SystemContext): void {
     const def = defOf(content, row);
     const p = personOf(world, row['person'])!;
     const tale = `${def.id}-seen`;
+    // A sign's tale, or the strange one's saying about them (6E Slice 4).
     const stories = new Set(
       tableOf(world, 'story')
-        .filter((s) => s['tale'] === tale && s['about'] === p.id)
+        .filter((s) => (s['tale'] === tale || s['tale'] === 'uncanny') && s['about'] === p.id)
         .map((s) => s.id),
     );
     if (!stories.size) continue;

@@ -1,7 +1,8 @@
 // What a dark path does to its holder (6E, V-250 to V-253), read as data from engine dark's
 // `path` table so the systems it bites (inn's evenings and brawls, defy's taking) need not import
 // it: the open path a person walks and the acts of its stages so far. Also `kinOf`, the one rule
-// for close kin (a spouse, parent or child).
+// for close kin (a spouse, parent or child), and the hermit's cell (6E Slice 4, engine cell's
+// `cell` table) for the systems that bed, warm and count them.
 import type { DarkActs, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { personOf } from './rows.ts';
 
@@ -24,4 +25,14 @@ export function kinOf(world: WorldState, p: EntityRow, id: number): boolean {
   if (p['partner'] === id || p['mother'] === id || p['father'] === id) return true;
   const q = personOf(world, id);
   return !!q && (q['mother'] === p.id || q['father'] === p.id);
+}
+
+/** The cell `person` has chosen or lives in now (not left), if any. */
+export const cellOf = (world: WorldState, person: number): EntityRow | undefined =>
+  (world.entities['cell'] ?? []).find((c) => c['person'] === person && !c['ended']);
+
+/** Whether `p` is at their own built cell (they sleep there: warm as in a bed, never homeless). */
+export function inCell(world: WorldState, p: EntityRow): boolean {
+  const c = cellOf(world, p.id);
+  return !!c?.['built'] && c['x'] === p['x'] && c['y'] === p['y'] && p['z'] === 0;
 }

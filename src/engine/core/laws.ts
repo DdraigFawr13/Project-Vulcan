@@ -64,6 +64,8 @@ export interface LawSettingDef {
   punish?: string;
   /** 6B faith (P6.8): the values it serves (+1) or harms (−1), leaned on by a faith's followers. */
   values?: Readonly<Record<string, number>>;
+  /** 6E Slice 4 (Strange ways): the lean by the person's people's attitude to magic. */
+  magic?: Readonly<Record<string, number>>;
   /** 6B Feasts: the feast days a year kept beyond the harvest home. */
   feasts?: number;
   /** 6B Apprentices (P6.13): every master takes one (`all`), by choice, or none. */
@@ -98,7 +100,14 @@ export interface LawsDef {
     settle: number;
     every: number;
   };
-  words: { obeys: string; grumbles: string; refuses: string; store: string };
+  words: {
+    obeys: string;
+    grumbles: string;
+    refuses: string;
+    store: string;
+    /** 6E Slice 4: a people's attitude to magic in a reason ("of a people wary of magic"). */
+    magic?: Readonly<Record<string, string>>;
+  };
   laws: readonly LawDef[];
 }
 

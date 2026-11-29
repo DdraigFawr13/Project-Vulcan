@@ -43,6 +43,7 @@
       { "event": "outlaw.found", "weight": 6, "title": "outlaws were found camping in the {where}" },
       { "event": "outlaw.pardoned", "weight": 6, "title": "{name} was pardoned and came home from the woods" },
       { "event": "outlaw.home", "weight": 5, "title": "{name} came home from the woods" },
+      { "event": "cell.built", "weight": 4, "title": "{name} went to live apart in a cell" },
       { "event": "people.sentAway", "weight": 6, "title": "{name} was sent away sick" },
       { "event": "teach.lost", "weight": 6, "title": "the best {skill} went with {name}" },
       { "event": "school.bookLost", "weight": 5, "title": "{book} was lost" },

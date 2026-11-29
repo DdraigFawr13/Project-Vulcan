@@ -49,6 +49,6 @@ Form https://claude.ai/artifact/5DQireNATtQiWXaJ41LbN6, every recommendation (Mo
 - **Slice 6:** the grave-robber (greedy, poor, the dead buried with goods; digs at night and swaps with the pedlar; caught by a mourner, the dead law set to Burn or Cairn; sentenced, or never found out; a root for Phase 7's necromancer). Town paths: the miser town (guarded store, strangers turned away, lean feasts, rich and lonely), the lawless town (Punishment None and thieves thriving; the strong take, outlaws walk in; a bully, the honest leave, or the law returns), the pilgrim town (a strange one or prophet proved right draws pilgrims with gifts, news, sickness and strangers on paths).
 - **Later:** the smuggler (overlaps the rebel and the light-fingered).
 - **Variety target (v1 A):** the 6E balance run also needs at least 10 different person paths and 3 town paths across the six valleys in ten years; a path that never appears has its opening loosened before hand-over.
-- **Phase 7:** Morgan asked for more magic dark paths there, beyond the necromancer, the fey-touched and hunting the Gifted; Phase 7's spec designs them on this frame.
+- **Phase 7:** its spec designs more magic dark paths beyond the necromancer, the fey-touched and hunting the Gifted.
 
-Slice 2 as built: `docs/CRIME.md`.
+As built: Slice 2 `docs/CRIME.md`, Slice 4 `docs/FAITHS_SHADOW.md`.

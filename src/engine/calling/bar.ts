@@ -4,7 +4,7 @@
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { lower } from '../core/index.ts';
 import { hardTimes, talkersOf, trustOf } from '../colony/index.ts';
-import { alive, kinOf, personName, pushers, tableOf as rows } from '../entity/index.ts';
+import { alive, cellOf, kinOf, personName, pushers, tableOf as rows } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { boutOf } from '../health/index.ts';
 import { heldMemoriesOf, memoriesOf } from '../needs/index.ts';
@@ -180,8 +180,16 @@ function fearedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const cite = Math.max(0, ...held.map((m) => (m['line'] as number) ?? 0));
   return { pass: n >= (t.from ?? 1), score: n, word: fill(t.word, n), skill: '', cite };
 }
+/** 6E Slice 4: lives in their built cell (engine cell); the measure's word is where. */
+function cellTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  const c = cellOf(s.world, p.id);
+  const pass = !!c?.['built'];
+  const word = fill(t.word, (c?.['where'] as string) ?? '');
+  return { pass, score: pass ? 1 : 0, word, skill: '', cite: pass ? (c['built'] as number) : 0 };
+}
 /** 6E's tests (dark paths). */
 function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (t.test === 'cell') return cellTest(s, p, t);
   if (t.test === 'feared') return fearedTest(s, p, t);
   if (t.test === 'lean' || t.test === 'sick') return hardTest(s, p, t);
   if (t.test === 'tavern') return tavernTest(s, t);
@@ -203,6 +211,7 @@ const DARK = new Set([
   'lean',
   'sick',
   'feared',
+  'cell',
 ]);
 function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (DARK.has(t.test)) return darkTest(s, p, t);
