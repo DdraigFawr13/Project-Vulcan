@@ -186,6 +186,18 @@ describe("faith's shadow, part B", () => {
     expect(lines(w, 'dark.ended')[0]?.data['why']).toBe('found nobody to blame');
   });
 
+  it('a zealot may blame one walking another strange path: the prophet', () => {
+    const { w, ctx, people, day, walk, rowOf } = valley();
+    const [z, seer] = people as [EntityRow, EntityRow];
+    w.entities['bond'] = []; // strangers to each other
+    const blight = ctx.emit('field.blight', { data: blightData });
+    misfortune(ctx, findEvent(w.log, blight)!);
+    walk(seer, 'prophet', 1, day());
+    const row = rowOf(walk(z, 'zealot', 1, day()));
+    zealotDay(ctx);
+    expect(row['about']).toBe(seer.id);
+  });
+
   it('too few agree and the zealot is shamed; under Drive out the accused is cast out', () => {
     const { w, ctx, people, day, walk, rowOf, moot, holds } = valley();
     const [z, out, b, c, d] = people as [EntityRow, EntityRow, EntityRow, EntityRow, EntityRow];

@@ -798,7 +798,7 @@
       ],
       "best": 0,
       "push": {},
-      "turns": [{ "test": "befriended", "word": "talked round by {about}, the peacemaker", "odds": 25 }],
+      "turns": [{ "test": "befriended", "word": "talked round by {about}, the peacemaker", "odds": 10 }],
       "ends": {
         "dry": { "text": "has let the curse talk go" },
         "victim": { "text": "has no witch left to hunt" },
