@@ -14,7 +14,8 @@ import { isDark } from '../lamp/index.ts';
 import { isWinter } from '../law/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { endPath, stepBack } from './climb.ts';
+import { endPath, stepBack } from './end.ts';
+import { hear } from './hear.ts';
 import { defOf, openPaths } from './tables.ts';
 
 /** Lines that keep the valley from being quiet (V-251 q6: a crime or a dark line). */
@@ -40,6 +41,7 @@ export function watchLines(ctx: SystemContext, fresh: readonly SimEvent[]): void
   );
   for (const e of fresh) {
     if (STIR.has(e.type)) state['quiet'] = e.tick;
+    hear(ctx, e);
     if (e.type === 'defy.took' && !caughtFor.has(e.id)) {
       const k = `unseen#${e.actors[0]}`;
       state[k] = (state[k] ?? 0) + 1;
@@ -128,6 +130,8 @@ export function knowing(ctx: SystemContext): void {
     });
     row['known'] = line;
     addMemory(ctx, p.id, d.shamed, line);
+    // A path that ends in shame once known (the slanderer): the ending and its byname.
+    if (def.ends?.['shamed']) endPath(ctx, row, 'shamed', line, 'the valley knows');
   }
 }
 

@@ -45,9 +45,13 @@ export function open(
   addEntity(world, 'path', {
     ...{ person: p.id, path: def.id, stage: 0, since: world.tick, line, opened: line, how },
     ...{ fed: world.tick, feedLine: line, known: 0, seen: 0, rich: 0, ended: 0, end: '' },
+    about: aboutOf(m),
   });
   ctx.state['quiet'] = world.tick;
 }
+
+/** Whom the opening's memory is about (the slanderer's victim), 0 for none. */
+const aboutOf = (m: readonly Measure[]): number => m.find((x) => x.pass && x.about)?.about ?? 0;
 
 interface Near {
   def: CallingDef;

@@ -20,7 +20,9 @@ export type CallingTestKind =
   | 'tavern'
   | 'misery'
   | 'unseen'
-  | 'befriended';
+  | 'befriended'
+  // Among the `top` who have told the most tales (the callings' `tale.told` tally).
+  | 'talker';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -66,16 +68,28 @@ export interface DarkActs {
   snow?: number;
   /** Takes from the store after eating, fed or not, once in `every` days, `count` at a time. */
   take?: { every: number; count: number };
+  /** Per cent more that a tale they tell about the one they hold a grudge against grows worse
+   * (engine tales). */
+  bend?: number;
+  /** Throws the dice at the tavern every evening they drink (engine inn), staking their own
+   * `goods` (stash and clothes) or `tools` too; with nothing left to stake, a debt. */
+  dice?: 'cups' | 'goods' | 'tools';
+  /** Per cent that a loss at the dice ends in blows. */
+  sore?: number;
+  /** Keeps from the watch fire and the woods (engine herding). */
+  shy?: boolean;
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
  * steps them back one stage, or `end`s the path with `end`. */
-export type DarkTurn = CallingTest & { end?: string };
+export type DarkTurn = CallingTest & { end?: string; byname?: string };
 
 /** One of a dark path's endings: its words, and a memory the holder keeps. */
 export interface DarkEnd {
   text: string;
   memory?: string;
+  /** The byname the valley gives them on this ending. */
+  byname?: string;
 }
 
 /** What holding a calling does, read by the systems it pushes (engine entity `callings.ts`). */
@@ -120,6 +134,11 @@ export interface CallingStage {
   /** Dark paths: a memory (about them) a friend gets on reaching the stage, which may open the
    * path for the friend (the light-fingered teaching one). */
   teach?: string;
+  /** Dark paths: on reaching the stage, a tale that never happened about the one they hold a
+   * grudge against, one of these (`dark.lie`, the slanderer). */
+  lies?: readonly string[];
+  /** Dark paths: on reaching the stage, the byname the valley gives them. */
+  byname?: string;
 }
 
 export interface CallingDef {
@@ -164,6 +183,8 @@ export interface DarkDef {
   snowHour: number;
   /** The words when a light-fingered holder is caught and let off, a stage back. */
   letOff: string;
+  /** The memories of a slanderer caught in a lie, and of the one lied about (dark `hear.ts`). */
+  lied: { caught: string; about: string };
 }
 
 export interface CallingsDef {

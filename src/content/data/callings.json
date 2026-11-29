@@ -195,7 +195,7 @@
               "must": true,
               "word": "{n}",
               "or": [
-                { "test": "unseen", "from": 1, "word": "took from the store {n} times unseen" },
+                { "test": "unseen", "from": 1, "word": "took from the store unseen" },
                 { "test": "memory", "id": "led-astray", "word": "shown the way by {about}" }
               ]
             },
@@ -240,6 +240,193 @@
         "caught": { "text": "was caught, and the taking is over", "memory": "went-straight" },
         "rich": { "text": "has grown quietly rich on what they took" }
       }
+    },
+    {
+      "id": "slanderer",
+      "kind": "dark",
+      "name": "the slanderer",
+      "known": "a liar",
+      "stages": [
+        {
+          "id": "bends",
+          "sign": "lets tales about someone they hate grow in the telling",
+          "bar": [
+            {
+              "test": "either",
+              "must": true,
+              "word": "{n}",
+              "or": [
+                { "test": "memory", "id": "wronged", "word": "wronged by {about}" },
+                { "test": "memory", "id": "insulted", "word": "insulted by {about}" },
+                { "test": "memory", "id": "humiliated", "word": "humiliated by {about}" },
+                { "test": "memory", "id": "brawled", "word": "after blows with {about}" },
+                { "test": "memory", "id": "owed-dice", "word": "owed by {about}" },
+                { "test": "memory", "id": "taken-in", "word": "taken in by {about}" }
+              ]
+            },
+            { "test": "talker", "top": 3, "must": true, "word": "and with the valley's ear" },
+            { "test": "trait", "none": ["cheerful", "steady"], "word": "" }
+          ],
+          "feed": { "event": "tale.told", "actor": 0, "word": "another tale told", "lack": "has told no tales in {n} days" },
+          "acts": { "bend": 40 },
+          "seen": { "where": "any", "text": "whispering behind someone's back" }
+        },
+        {
+          "id": "invents",
+          "sign": "makes up tales about the one they hate",
+          "bar": [],
+          "feed": { "event": "tale.told", "actor": 0, "word": "another tale told", "lack": "has told no tales in {n} days" },
+          "acts": { "bend": 60 },
+          "lies": [
+            "steals from the store",
+            "was seen drunk in the ditch",
+            "shirks {their} work and lies about it",
+            "keeps a hidden stash",
+            "laughed at a burying"
+          ],
+          "seen": { "where": "any", "text": "whispering behind someone's back" }
+        },
+        {
+          "id": "spreads",
+          "sign": "tells lies about them to anyone who will listen",
+          "bar": [],
+          "feed": { "event": "tale.told", "actor": 0, "word": "another tale told", "lack": "has told no tales in {n} days" },
+          "acts": { "bend": 80 },
+          "lies": [
+            "steals from the store",
+            "was seen drunk in the ditch",
+            "shirks {their} work and lies about it",
+            "keeps a hidden stash",
+            "laughed at a burying"
+          ],
+          "seen": { "where": "any", "text": "spreading lies at every door" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [{ "test": "memory", "id": "lies-caught", "fresh": true, "word": "was caught in a lie about {about}" }],
+      "ends": {
+        "dry": { "text": "has let the grudge go" },
+        "victim": { "text": "has no one left to lie about" },
+        "shamed": { "text": "is known for a liar now", "byname": "Forked-tongue" }
+      }
+    },
+    {
+      "id": "gambler",
+      "kind": "dark",
+      "name": "the gambler",
+      "known": "a gambler",
+      "stages": [
+        {
+          "id": "nightly",
+          "sign": "throws the dice every evening",
+          "bar": [
+            {
+              "test": "memory",
+              "id": "won-dice",
+              "fresh": true,
+              "must": true,
+              "word": "since a lucky win against {about}"
+            },
+            { "test": "tavern", "must": true, "word": "with dice at {n}" },
+            { "test": "trait", "any": ["restless", "sociable"], "word": "{n}" }
+          ],
+          "feed": {
+            "event": "tavern.dice",
+            "actor": 0,
+            "word": "another win at the dice",
+            "lack": "has not won at dice in {n} days"
+          },
+          "acts": { "go": true, "cups": 1, "dice": "cups" },
+          "seen": { "where": "tavern", "text": "throwing the dice late" }
+        },
+        {
+          "id": "goods",
+          "sign": "stakes their own things on the dice",
+          "bar": [],
+          "feed": {
+            "event": "tavern.dice",
+            "actor": 0,
+            "word": "another win at the dice",
+            "lack": "has not won at dice in {n} days"
+          },
+          "acts": { "dice": "goods", "sore": 10 },
+          "seen": { "where": "tavern", "text": "staking their things on the dice" }
+        },
+        {
+          "id": "tools",
+          "sign": "stakes even their tools on the dice",
+          "bar": [],
+          "feed": {
+            "event": "tavern.dice",
+            "actor": 0,
+            "word": "another win at the dice",
+            "lack": "has not won at dice in {n} days"
+          },
+          "acts": { "dice": "tools", "sore": 25 },
+          "seen": { "where": "tavern", "text": "staking a tool on the dice" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [{ "test": "tavern", "not": true, "word": "found the tavern shut" }],
+      "ends": { "dry": { "text": "has given up the dice" } }
+    },
+    {
+      "id": "coward",
+      "kind": "dark",
+      "name": "the coward",
+      "known": "a coward",
+      "stages": [
+        {
+          "id": "shy",
+          "sign": "keeps away from the watch fire and the woods",
+          "bar": [
+            {
+              "test": "memory",
+              "id": "ran-away",
+              "fresh": true,
+              "must": true,
+              "word": "since running and leaving {about} to it"
+            },
+            { "test": "memory", "id": "stood-firm", "not": true, "must": true, "word": "" }
+          ],
+          "acts": { "shy": true },
+          "seen": { "where": "any", "text": "hanging back by the door at dusk" }
+        },
+        {
+          "id": "jumps",
+          "sign": "jumps at every noise after dark",
+          "bar": [{ "test": "memory", "id": "ran-away", "word": "still sick at running" }],
+          "acts": { "shy": true },
+          "seen": { "where": "home", "text": "barring the door before dark" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        {
+          "test": "memory",
+          "id": "fought-off",
+          "fresh": true,
+          "end": "stood",
+          "byname": "Stout-heart",
+          "word": "stood against the attackers"
+        },
+        {
+          "test": "memory",
+          "id": "stood-together",
+          "fresh": true,
+          "end": "stood",
+          "byname": "Stout-heart",
+          "word": "stood with the others against the pack"
+        },
+        { "test": "memory", "id": "ran-away", "not": true, "word": "has let the running fade" }
+      ],
+      "ends": {
+        "dry": { "text": "has put the running behind them" },
+        "stood": { "text": "stood their ground at last", "memory": "stood-firm" }
+      }
     }
   ],
   "dark": {
@@ -253,6 +440,7 @@
     "rich": { "count": 20, "days": 28 },
     "shamed": "found-out",
     "snowHour": 22,
+    "lied": { "caught": "lies-caught", "about": "lied-about" },
     "letOff": "was caught at it, and let off"
   }
 }

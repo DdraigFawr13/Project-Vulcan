@@ -127,5 +127,12 @@
 {"id":"dried-out","mood":6,"decayDays":28,"text":"Dried out","weight":8,"thoughts":["Not a drop. Not since then."]},
 {"id":"led-astray","mood":2,"decayDays":28,"text":"Shown how to take from the store by {about}","weight":3},
 {"id":"went-straight","mood":0,"decayDays":28,"text":"Gave up taking from the store","weight":8},
-{"id":"found-out","mood":-8,"decayDays":28,"text":"The whole valley knows","weight":4,"thoughts":["They all know. I see it in their faces."]}
+{"id":"found-out","mood":-8,"decayDays":28,"text":"The whole valley knows","weight":4,"thoughts":["They all know. I see it in their faces."]},
+{"id":"won-dice","mood":8,"decayDays":14,"text":"Won at dice against {about}","weight":2,"thoughts":["Luck was with me. It will be again."]},
+{"id":"lost-dice","mood":-6,"decayDays":7,"text":"Lost at dice to {about}","weight":2},
+{"id":"owed-dice","mood":-6,"decayDays":56,"text":"{about} owes me for the dice","weight":3},
+{"id":"ran-away","mood":-14,"decayDays":84,"text":"Ran and left {about} to it","weight":4,"thoughts":["I ran. I can still hear it."]},
+{"id":"stood-firm","mood":10,"decayDays":28,"text":"Stood my ground at last","weight":8},
+{"id":"lies-caught","mood":-10,"decayDays":28,"text":"Caught out in a lie about {about}","weight":4},
+{"id":"lied-about","mood":-12,"decayDays":28,"text":"Lies told about me","weight":3}
 ]

@@ -16,7 +16,15 @@ export const darkSystem: System = {
   id: 'dark',
   every: 'hour',
   stream: 'paths',
-  emits: ['dark.opened', 'dark.stage', 'dark.eased', 'dark.sign', 'dark.known', 'dark.ended'],
+  emits: [
+    'dark.opened',
+    'dark.stage',
+    'dark.eased',
+    'dark.sign',
+    'dark.lie',
+    'dark.known',
+    'dark.ended',
+  ],
   tables: DARK_TABLES,
   run(ctx) {
     const { world, content, state } = ctx;

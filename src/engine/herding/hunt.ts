@@ -12,6 +12,7 @@ import { butcherYard, greenOf, ringOf } from '../build/index.ts';
 import { haveOf, itemsOf, stockOf, wantOf } from '../goods/index.ts';
 import { keepsOut, poached } from '../defy/index.ts';
 import { addMemory } from '../needs/index.ts';
+import { darkActs } from '../entity/index.ts';
 import { isKnown } from '../map/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -202,6 +203,8 @@ function dirOfPoint(from: Spot, to: Spot): number {
 export function takeUpHunting(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.work.hunt;
+  // A coward on the path (6E) keeps out of the woods.
+  if (darkActs(world, content, p.id).shy) return false;
   if (takeUpPack(ctx, p)) return true;
   const short = foodShort(ctx, p);
   if (!short || !able(content, p, def.job)) return false;

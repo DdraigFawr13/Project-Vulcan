@@ -33,30 +33,42 @@ export function brawls(ctx: SystemContext, drank: readonly EntityRow[]): void {
       .filter((q) => q.id !== p.id && grown(world, content, q))
       .sort((x, y) => far(p, x) - far(p, y) || x.id - y.id)[0];
     if (!other) continue;
-    const tavern = tavernName(world);
-    const line = ctx.emit('tavern.brawled', {
-      causes: [row['line'] as number].filter((l) => l > 0),
-      actors: [p.id, other.id],
-      data: { name: p['name'] as string, other: other['name'] as string, tavern },
-    });
-    for (const [x, y] of [
-      [p, other],
-      [other, p],
-    ] as const) {
-      const rng = ctx.rng();
-      const kind = rng.pick(b.kinds);
-      const part = rng.pick(b.parts);
-      const what = b.what.replace('{other}', y['name'] as string);
-      wound(
-        ctx,
-        x,
-        { part, kind, severity: 'light', what, where: tavern, place: 'at' },
-        [line],
-        false,
-      );
-      addMemory(ctx, x.id, b.memory, line, y.id);
-    }
+    blows(ctx, p, other, [row['line'] as number]);
   }
+}
+
+/** `p` and `other` come to blows at the tavern, citing `causes`: both lightly hurt, both remember. */
+export function blows(
+  ctx: SystemContext,
+  p: EntityRow,
+  other: EntityRow,
+  causes: readonly number[],
+): number {
+  const b = ctx.content.tavern.brawl;
+  const tavern = tavernName(ctx.world);
+  const line = ctx.emit('tavern.brawled', {
+    causes: causes.filter((l) => l > 0),
+    actors: [p.id, other.id],
+    data: { name: p['name'] as string, other: other['name'] as string, tavern },
+  });
+  for (const [x, y] of [
+    [p, other],
+    [other, p],
+  ] as const) {
+    const rng = ctx.rng();
+    const kind = rng.pick(b.kinds);
+    const part = rng.pick(b.parts);
+    const what = b.what.replace('{other}', y['name'] as string);
+    wound(
+      ctx,
+      x,
+      { part, kind, severity: 'light', what, where: tavern, place: 'at' },
+      [line],
+      false,
+    );
+    addMemory(ctx, x.id, b.memory, line, y.id);
+  }
+  return line;
 }
 
 /** Each hour: whoever drank too much last night and is up wakes hung over. */

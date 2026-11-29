@@ -123,7 +123,7 @@ export interface WildDef {
     hits: number;
     limp: number;
     tracks: { hours: number; ring: number; packDays: number };
-    memories: { tracks: string; stood: string; attack: string; fought: string };
+    memories: { tracks: string; stood: string; attack: string; fought: string; ran: string };
     compass: readonly string[];
     when: readonly { from: number; to: number; word: string }[];
     words: {

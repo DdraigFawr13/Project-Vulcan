@@ -31,16 +31,31 @@ function talkedWith(world: WorldState, p: number, day: number): Set<number> {
   return out;
 }
 
-/** `p`'s trust and the words for its two biggest parts. */
-/** A dark path the valley knows (6E): engine dark's `path` table, read as data. */
+/** A dark path the valley knows (6E): engine dark's `path` table, read as data; and lies told
+ * about `p` (the `slander` tale), by how many others hold one, up to three. */
 function knownAs(world: WorldState, content: EngineContent, p: EntityRow): [number, string][] {
-  return (world.entities['path'] ?? [])
+  const e = content.colony.elder;
+  const known: [number, string][] = (world.entities['path'] ?? [])
     .filter((r) => r['person'] === p.id && r['known'] && !r['ended'])
     .map((r) => {
       const def = content.callings.callings.find((c) => c.id === r['path']);
-      return [content.colony.elder.known, `known as ${def?.known ?? 'what they are'}`];
+      return [e.known, `known as ${def?.known ?? 'what they are'}`];
     });
+  const lies = new Set(
+    (world.entities['story'] ?? [])
+      .filter((s) => s['tale'] === 'slander' && s['about'] === p.id)
+      .map((s) => s.id),
+  );
+  const heard = new Set(
+    (world.entities['tale'] ?? [])
+      .filter((t) => t['person'] !== p.id && lies.has(t['story'] as number))
+      .map((t) => t['person']),
+  ).size;
+  if (heard) known.push([e.slandered * Math.min(heard, 3), 'talked about']);
+  return known;
 }
+
+/** `p`'s trust and the words for its two biggest parts. */
 
 export function trustOf(
   world: WorldState,
