@@ -102,6 +102,8 @@ const NEED_KEYS = new Map<string, Words>([
   ['watch', ['goWatch', 'watch']],
   ['stocks', ['goStocks', 'stocks']],
   ['leave', 'leave'],
+  // 6D Slice 3: the moot and the elder's chair.
+  ['moot', ['goMoot', 'moot']],
 ]);
 
 const keyed =

@@ -87,6 +87,9 @@ export interface ColonyDef {
     /** The words for a lean from the moot's talk, for and against. */
     swayed: string;
     stirred: string;
+    /** Over `idle` per cent of a week's work hours idle, the first waiting kind of `works` (Build
+     * sheet kinds) goes first for a season (6D Slice 3 part B). */
+    slack: { idle: number; works: readonly string[] };
     chair: { after: number; hours: number; heard: number };
     away: Readonly<Record<string, string>>;
   };
