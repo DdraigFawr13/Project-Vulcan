@@ -3,16 +3,33 @@
 // the nearest road (or the green) to the best free ground, and homes then line it. Under "Set out
 // from the square" a lane runs straight out from the green first. At the High Street's stage the
 // most walked road is planned wider. Both are `road` rows (`kind` lane, high) whose plans wait for
-// stone like any part; builders take them under the Roads row. No Send back (V-124).
-import type { EntityRow, WorldState } from '../core/index.ts';
+// stone like any part; builders take them under the Roads row, lanes under the Lanes row (6D
+// Slice 4, `planRank`). No Send back (V-124).
+import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { dirFrom, ROAD_KIND, wantOf } from './houses.ts';
+import { LANE_KIND } from './kinds.ts';
 import { partOf } from './plans.ts';
 import { layable, roadsOf } from './roads.ts';
 import { chooseHouse, inRect, outsideOf, type Rect, type Site } from './site.ts';
 import { gapTo, roadWords, streetFit, wordsFor, type Fit, type Ways } from './streets.ts';
+
+/** A plan's rank for builders: a road part by the Roads row, a lane's (6D Slice 4) by the Lanes
+ * row, every other plan by the Houses row; so at 4, last, roads wait behind the rest. */
+export function planRank(world: WorldState, content: EngineContent): (r: EntityRow) => number {
+  const roadPart = content.buildings.roads.part;
+  const roads = wantOf(world, content, ROAD_KIND).level;
+  const lanes = wantOf(world, content, LANE_KIND).level;
+  const rest = wantOf(world, content).level;
+  const lane = new Set(
+    roadsOf(world)
+      .filter((r) => r['kind'] === 'lane')
+      .map((r) => r['line'] as number),
+  );
+  return (r) => (r['part'] !== roadPart ? rest : lane.has(r['line'] as number) ? lanes : roads);
+}
 
 /** Road and lane tiles laid or planned. */
 const roadTiles = (world: WorldState): Set<number> =>

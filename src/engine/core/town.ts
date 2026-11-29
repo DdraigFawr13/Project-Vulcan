@@ -12,7 +12,13 @@ export interface StageNeedDef {
 
 export interface TownDef {
   /** Camp first; each needs all of its `needs` (and the stage before it). */
-  stages: readonly { id: string; name: string; needs: readonly StageNeedDef[] }[];
+  stages: readonly {
+    id: string;
+    name: string;
+    /** What reaching it meant, for the town page (6D Slice 4). */
+    about: string;
+    needs: readonly StageNeedDef[];
+  }[];
   /** Words the stage line ends with: a feast kept, or none under a Feasts law of no feast days. */
   feast: { kept: string; none: string };
   /** The Town ways law: set to `setting` when stage `from` is reached, unless already set. */
@@ -20,8 +26,9 @@ export interface TownDef {
   /** From the street stage a home's door looks for a road within `door` tiles and a neighbour's
    * wall `beside` tiles off (never nearer); each tile further costs `weigh`, up to `most` tiles. */
   street: { door: number; beside: number; weigh: number; most: number };
-  /** A lane is at most `most` tiles long. */
-  lane: { most: number };
+  /** A lane is at most `most` tiles long; the Build sheet's Lanes row (`name`, `start`, 6D Slice
+   * 4) ranks lane work as the Roads row ranks roads. */
+  lane: { name: string; start: number; most: number };
   /** At stage `stage` the most walked road is laid `width` tiles wide, the High Street. */
   high: { stage: string; width: number };
   /** The hall (6D Slice 3 part B, V-248): once `outside` or more stood outside at `running` moots
@@ -29,6 +36,11 @@ export interface TownDef {
    * `start`) wants a hall of house size `size` on the green, citing the crowd outside. */
   hall: {
     name: string;
+    /** The board hung by its door (art) and what the hall holds and when the moot meets, for its
+     * page (6D Slice 4; `page` fills "{every}" and "{hour}" from colony `moot`). */
+    board: string;
+    holds: string;
+    page: string;
     start: number;
     size: string;
     stage: string;

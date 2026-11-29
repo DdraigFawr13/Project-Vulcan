@@ -10,7 +10,7 @@ export function finding(
   renderer: Renderer,
   panel: Panel,
   level: (z: number) => void,
-): Pick<SheetDeps, 'find' | 'follow' | 'names'> {
+): Pick<SheetDeps, 'find' | 'follow' | 'names' | 'focus'> {
   return {
     find: (id) => {
       const at = renderer.placeOf(id);
@@ -21,5 +21,7 @@ export function finding(
     },
     follow: (id, pulse) => renderer.follow(id, pulse),
     names: (on) => renderer.showNames(on),
+    // A place on the surface, clear of the sheet: Show the hall (6D Slice 4).
+    focus: (x, y) => (level(0), renderer.focus(x, y, panel.below())),
   };
 }

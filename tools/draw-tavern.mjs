@@ -35,7 +35,20 @@ export function tavernBuildings(p = readPalette()) {
   sign.rect(6, 9, 21, 18, p['ui oak grain']);
   sign.rect(7, 10, 19, 16, p['ui oak']);
   sign.rect(12, 14, 9, 8, p.amber);
+  // The hall's board (6D Slice 4, mock-up q4): the sign's bracket and board, three figures of a
+  // moot on red. A stand-in until the Slice 8 art pass.
+  const board = canvas();
+  board.rect(6, 3, 22, 2, p['ui iron dark']);
+  board.rect(8, 5, 1, 4, p['ui iron']);
+  board.rect(24, 5, 1, 4, p['ui iron']);
+  board.rect(6, 9, 21, 18, p['ui oak grain']);
+  board.rect(7, 10, 19, 16, p['gem red']);
+  for (const x of [10, 15, 20]) {
+    board.disc(x + 1, 15, 1.6, p.bone);
+    board.rect(x, 17, 3, 5, p.bone);
+  }
   return {
+    'furn.board': outline(board.img, p.ink),
     'furn.ale-cask': outline(cask.img, p.ink),
     'furn.brew-tub': outline(tub.img, p.ink),
     'furn.counter': outline(counter.img, p.ink),
@@ -48,5 +61,5 @@ if (isMain(import.meta.url)) {
   mkdirSync(out, { recursive: true });
   for (const [name, img] of Object.entries(tavernBuildings()))
     writeFileSync(path.join(out, `${name}.png`), encodePng(img));
-  console.log('tavern: drew furn.ale-cask, furn.brew-tub, furn.counter, furn.sign');
+  console.log('tavern: drew furn.ale-cask, furn.brew-tub, furn.counter, furn.sign, furn.board');
 }

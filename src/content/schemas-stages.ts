@@ -10,6 +10,7 @@ export const STAGES_SCHEMAS = {
       obj({
         id,
         name: text,
+        about: text,
         needs: list(
           obj({
             kind: oneOf('homes', 'living', 'well', 'shrineOrTavern', 'road', 'right'),
@@ -28,10 +29,13 @@ export const STAGES_SCHEMAS = {
       weigh: count,
       most: count,
     }),
-    lane: obj({ most: num({ min: 1 }) }),
+    lane: obj({ name: text, start: num({ min: 1, max: 4 }), most: num({ min: 1 }) }),
     high: obj({ stage: id, width: num({ min: 2, max: 3 }) }),
     hall: obj({
       name: text,
+      board: text,
+      holds: text,
+      page: text,
       start: num({ min: 1, max: 4 }),
       size: id,
       stage: id,

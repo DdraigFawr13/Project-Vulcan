@@ -27,6 +27,8 @@ export interface LawSettingDef {
    * the setting before the lord comes, which no lever picks and no faction asks for. */
   tithe?: number;
   unset?: boolean;
+  /** A shorter name for the setting's button (6D Slice 4). */
+  short?: string;
   hours?: Hours;
   /** Hours in winter, and how winter leans on it: for a law of hours. */
   winter?: Hours;

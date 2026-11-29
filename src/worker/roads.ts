@@ -49,6 +49,7 @@ export function roadsRow(world: WorldState): RoadsRow {
           state: r['state'] as string,
           done: tiles.filter((i) => built[i] === index).length,
           why: why(r),
+          ...(r['kind'] ? { kind: r['kind'] as string, line: r['line'] as number } : {}),
         };
       }),
   };

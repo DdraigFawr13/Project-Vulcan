@@ -46,6 +46,7 @@ import { homeRows, homesRow } from './strangers.ts';
 import type { LedgerLine, TileView } from './protocol.ts';
 import type { BuildRow, BuildView, SmithyRow } from './protocol-build.ts';
 import { roadsRow } from './roads.ts';
+import { hallRow, lanesRow } from './townrows.ts';
 
 /** "cottage", "Gwallog's home" or "hall" (P5.14), or "cottage's second room" for a room added. */
 function nameOf(world: WorldState, h: EntityRow): string {
@@ -122,6 +123,9 @@ export function buildView(world: WorldState): BuildView {
   const burial = burialRow(world);
   const pasture = pastureRow(world);
   const homes = homesRow(world);
+  const roads = roadsRow(world);
+  const hall = hallRow(world);
+  const lanes = lanesRow(world);
   return {
     green: { x: green.x, y: green.y },
     want: { level, word: content.work.priority.words[level - 1] ?? '' },
@@ -130,7 +134,9 @@ export function buildView(world: WorldState): BuildView {
     ...(burial && { burial }),
     ...(pasture && { pasture }),
     ...(homes && { homes }),
-    roads: roadsRow(world),
+    roads,
+    ...(hall && { hall }),
+    ...(lanes && { lanes }),
     tavern: tavernRow(world),
     school: schoolRow(world),
     need: needOf(world),

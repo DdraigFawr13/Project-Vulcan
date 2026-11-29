@@ -43,6 +43,8 @@ export const LAWS_SCHEMAS = {
           obj({
             id,
             name: text,
+            // 6D Slice 4: a shorter name for the setting's button where `name` does not fit 390 px.
+            short: opt(text),
             days: text,
             // P6.5: what the setting does, in words for the Laws sheet.
             about: opt(text),

@@ -11,7 +11,7 @@ It also carries three problems found since: the town layout does not work (Morga
 - [x] Slice 1, stages and streets (engine): #239, V-246
 - [x] Slice 2, work by its ground (engine): part A, the smelly quarter and the butcher's yard, V-247; part B, the clay yard and lime yard
 - [x] Slice 3, the hall and the moot (engine): part A, the moot, the vote and the elder's chair, V-248; part B, the hall's steps and slack-season work
-- [ ] Slice 4, the town on screen, part 1 (screens)
+- [x] Slice 4, the town on screen, part 1: V-254
 - [ ] Slice 5, growing pains (engine)
 - [ ] Slice 6, the pedlar and the market (engine)
 - [ ] Slice 7, names, ruin and the fall (engine)

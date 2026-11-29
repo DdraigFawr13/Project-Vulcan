@@ -32,6 +32,17 @@ export function mootToday(world: WorldState, content: EngineContent, kind: strin
   return today(world) % m.every === on;
 }
 
+/** The day of the next moot (6D Slice 4, the hall page): today while it is not yet held, else
+ * the next moot day. */
+export function nextMoot(world: WorldState, content: EngineContent): number {
+  const m = content.colony.moot;
+  const day = today(world);
+  const last = lastOf(world, 'moot');
+  const held = last?.['day'] === day && last['state'] === 'held';
+  const start = held ? day + 1 : day;
+  return start + ((((m.on - start) % m.every) + m.every) % m.every);
+}
+
 /** The grown-ups living. */
 export const grownUps = (world: WorldState, content: EngineContent): EntityRow[] =>
   alive(world).filter((p) => grown(world, content, p));
