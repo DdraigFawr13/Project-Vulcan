@@ -56,6 +56,8 @@ export interface TownDef {
   butcher: { item: string; near: number; minutes: number; drag: number };
   /** Growing pains (6D Slice 5, V-255): strains felt by colonists and the works they bring. */
   strains: StrainsDef;
+  /** Trade before coin (6D Slice 6, V-257): what each dial does is in engine/market/MODULE.md. */
+  market: MarketDef;
   /** Far work set up by its ground (6D Slice 2): a yard of a kind (`clay`, `lime`) once its digs
    * lay over `walk` tiles from the kiln in town on `loads` digs in a season; its kiln within `near`
    * tiles of the last dig, else `reach`; what lies within `heap` of it is the yard's; its worker
@@ -144,6 +146,28 @@ export interface StrainsDef {
   strays: { chance: number; eats: number; penned: number; near: number };
   /** What each work's builder's line says it does. */
   works: readonly { id: string; done: string }[];
+}
+
+export interface MarketDef {
+  pedlar: {
+    come: readonly { month: string; day: number; after: string }[];
+    hour: number;
+    waits: number;
+    reach: number;
+    year: number;
+    bring: number;
+    load: number;
+    tool: { item: string; count: number };
+    road: string;
+    from: string;
+    short: string;
+    none: string;
+    little: string;
+  };
+  /** Each stock good's or ware's worth in a swap. */
+  values: Readonly<Record<string, number>>;
+  /** What a cart from each kind of place carries; the last (no kinds) comes from down the road. */
+  wares: readonly { kinds: readonly string[]; words: string; items: readonly string[] }[];
 }
 
 export interface TownDefs {

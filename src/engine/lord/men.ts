@@ -5,23 +5,11 @@
 import { list, type EntityRow } from '../core/index.ts';
 import { alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { fromBarn, inStore, itemsOf, takeFrom } from '../goods/index.ts';
+import { fromBarn, fromStore } from '../goods/index.ts';
 import { wound, woundsOf } from '../health/index.ts';
 import { settingOf, weigh } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { lordName, lordRow } from './tables.ts';
-
-/** Takes up to `n` of `kind` from the store's free stacks; how many were taken. */
-function fromStore(ctx: SystemContext, kind: string, n: number): number {
-  let got = 0;
-  for (const i of itemsOf(ctx.world)) {
-    if (got >= n) break;
-    const at = [i['x'], i['y'], i['z']] as [number, number, number];
-    if (i['kind'] !== kind || i['holder'] || i['state'] || !inStore(ctx.world, ...at)) continue;
-    got += takeFrom(ctx.world, i, n - got);
-  }
-  return got;
-}
 
 /** A grown-up who refuses the Lord law, drawn from the lord's stream; none when nobody does. */
 function inTheWay(ctx: SystemContext): EntityRow | undefined {
@@ -49,7 +37,7 @@ export function lordMen(
   for (const [kind, n] of owed) {
     const want = Math.floor((n * by) / 100);
     const got = fromBarn(world, kind, want);
-    const all = got + fromStore(ctx, kind, want - got);
+    const all = got + fromStore(world, kind, want - got);
     const name = (content.items.find((d) => d.id === kind)?.name ?? kind).toLowerCase();
     if (all > 0) took.push(`${all} ${name}`);
   }

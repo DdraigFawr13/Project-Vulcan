@@ -13,7 +13,7 @@ It also carries three problems found since: the town layout does not work (Morga
 - [x] Slice 3, the hall and the moot (engine): part A, the moot, the vote and the elder's chair, V-248; part B, the hall's steps and slack-season work
 - [x] Slice 4, town on screen 1: V-254
 - [x] Slice 5, growing pains (engine): A, B1, B2, V-255
-- [ ] Slice 6, the pedlar and the market (engine)
+- [ ] Slice 6, the pedlar and the market (engine): 1, V-257
 - [ ] Slice 7, names, ruin and the fall (engine): A, V-258
 - [ ] Slice 8, the town on screen, part 2 (screens)
 - [ ] 6D balance and review
@@ -31,7 +31,7 @@ Detail, with what each system owns, reads, fails on and tests: `docs/GROWING_TOW
 - **The hall and the moot (Slice 3).** The hall in three steps; the moot every seventh evening (spec form q4) counts the elder vote and hears grudges and petitions; the elder's chair; slack-season works (spec form q5).
 - **Growing pains (Slice 5).** Felt strains bring works: a second well, cesspits and a drain, gaps between rows, a pound, lamps, stepping stones and a bridge.
 - **The pedlar and the market (Slice 6).** A pedlar swapping above stock levels; the lord's market right; market days, the square, stalls, the cross and stocks, settlers.
-- **Names, ruin and the fall (Slice 7).** The town names itself (spec form q3), street names; stages drop back, empty homes go to ruin.
+- **Names, ruin and the fall (Slice 7).** The town names itself, street names; stages drop, empty homes go to ruin.
 - **On screen (Slices 4 and 8).** Stage, Town ways, the Build sheet's new rows and strains, the hall and market pages, street names, new art.
 
 Levers (V-041): the Town ways law (new, Laws sheet); the Build sheet's rows (new: Hall, Lanes, Market, each 1 to 4; the works from strains under the rows that build them today, such as Roads); stock levels (what the pedlar may take); the Strangers, Punishment and Feasts laws; trade priorities. Nobody is picked to go to the moot, trade or build.
