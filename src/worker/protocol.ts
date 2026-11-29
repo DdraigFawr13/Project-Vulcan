@@ -197,8 +197,7 @@ export interface TileView {
   ice?: string;
   /** The tile's aura, e.g. "78, Mind (a spot: the still middle of a deep lake)" or "6 (faint)". */
   aura?: string;
-  /** What grows or lies on the tile, with what it yields, e.g. "ash (25 logs)" or
-   * "copper vein (20 copper ore)". */
+  /** What grows or lies on the tile, with its yield: "ash (25 logs)", "copper vein (20 …)". */
   feature?: string;
   /** Where stairs or a shaft on the tile lead to a reached level; absent with no way up or down. */
   ways?: { up: boolean; down: boolean };
@@ -250,6 +249,8 @@ export interface TileView {
   unseen?: true;
   /** The found place flagged here (6W Slice 6). */
   find?: FindView;
+  /** The player's dark mark here (6E Slice 5 part 2): its words and line. */
+  dark?: { text: string; known: boolean; line?: LedgerLine };
 }
 
 /** Yesterday's tally (P2.9): the date, logs felled, items carried into the store, berries
