@@ -37,7 +37,7 @@ export interface TownDef {
   hall: {
     name: string;
     /** The board hung by its door (art) and what the hall holds and when the moot meets, for its
-     * page (6D Slice 4). */
+     * page (6D Slice 4; `page` fills "{every}" and "{hour}" from colony `moot`). */
     board: string;
     holds: string;
     page: string;

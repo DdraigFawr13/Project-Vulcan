@@ -93,8 +93,10 @@ function mootView(world: WorldState, m: EntityRow, line: Line): MootView {
       return { name: nameOf(world, id), why: cap(why) + (why ? '.' : ''), line: said?.id ?? 0 };
     });
   const at = m['at'] as number;
+  // What the moot heard: its own line and every line it caused as it was held.
+  const held = m['line'] as number;
   const heard = world.log.filter(
-    (e) => e.tick === at && e.type.startsWith('colony.') && e.type !== 'colony.mootStayed',
+    (e) => e.tick === at && (e.id === held || e.causes.includes(held)),
   );
   const words = [
     came.length ? `${came.length} came` : 'Nobody came',
@@ -144,7 +146,7 @@ function hallView(world: WorldState, line: Line): HallView | undefined {
     summary: `The ${what} is the hall: ${plural(places, 'place')}.`,
     sub,
     holds: def.holds,
-    room: `${plural(places, 'tile')} inside: ${plural(places, 'place')}`,
+    room: `${plural(places, 'tile')} inside, a place on each`,
     next: `${dayWords(next * TICKS_PER_DAY)}, at ${String(content.colony.moot.hour).padStart(2, '0')}:00`,
     ...(plan && { plan }),
     ...(last && { last: mootView(world, last, line) }),
