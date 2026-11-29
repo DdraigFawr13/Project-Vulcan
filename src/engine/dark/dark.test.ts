@@ -161,11 +161,11 @@ describe('dark paths', () => {
     });
     const caught = ctx.emit('defy.caught', {
       ...{ causes: [took], actors: [b.id] },
-      data: { names: 'a', name: 'b', did: 'x', act: 'took' },
+      data: { names: 'a', name: 'b', did: 'x', act: 'took', heard: '' },
     });
     const sentence = ctx.emit('defy.punished', {
       ...{ causes: [caught], actors: [b.id] },
-      data: { name: 'b', sentence: 'was put in the stocks', days: 'x' },
+      data: { name: 'b', sentence: 'was put in the stocks', days: 'x', heard: '', by: '' },
     });
     watchLines(
       ctx,
@@ -173,6 +173,37 @@ describe('dark paths', () => {
     );
     const [ended] = lines(w, 'dark.ended');
     expect(ended?.causes).toContain(sentence);
+    expect(path(w, b)?.['end']).toBe('caught');
+  });
+
+  it('waits for the moot when a caught take is to be heard there (6E Slice 2)', () => {
+    const { w, ctx, b } = valley(content, false);
+    addEntity(w, 'trait', { person: b.id, trait: 'greedy' });
+    ctx.state[`unseen#${b.id}`] = 1;
+    openDay(ctx);
+    const took = ctx.emit('defy.took', {
+      ...{ actors: [b.id] },
+      data: { name: 'b', count: 1, food: 'bread', why: 'x' },
+    });
+    const caught = ctx.emit('defy.caught', {
+      ...{ causes: [took], actors: [b.id] },
+      data: { names: 'a', name: 'b', did: 'x', act: 'took', heard: ', to be heard' },
+    });
+    watchLines(
+      ctx,
+      allLines(w).filter((e) => [took, caught].includes(e.id)),
+    );
+    expect(lines(w, 'dark.ended')).toEqual([]);
+    expect(lines(w, 'dark.eased')).toEqual([]);
+    const sentence = ctx.emit('defy.punished', {
+      ...{ causes: [caught], actors: [b.id] },
+      data: { name: 'b', sentence: 'pays 2 bread', days: 'x', heard: 'Heard, ', by: '', took: 1 },
+    });
+    watchLines(
+      ctx,
+      allLines(w).filter((e) => e.id === sentence),
+    );
+    expect(lines(w, 'dark.ended')[0]?.causes).toContain(sentence);
     expect(path(w, b)?.['end']).toBe('caught');
   });
 

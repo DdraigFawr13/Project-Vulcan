@@ -45,14 +45,31 @@ export const DEFY_SCHEMAS = {
     // The sentences a Punishment setting's `punish` (laws.json) names: its words, and what it does
     // to someone caught: the next `day` worked to bedtime (`work`) or sat on the `green`, a
     // `memory` they keep, or `leave`, sent out of the valley. A new sentence is a new entry.
+    // 6E Slice 2 (V-256): `fine` (goods to the wronged, hear.fine), `flog` (a light wound), `brand`
+    // (a mark for life, table `branded`); `grudge` the punished keep about who caught them, `carried`
+    // about each who carried it out (at most hear.named), `kin` their grown kin keep about the
+    // catcher. Sentences are heard at the next moot (defy `hear.ts`).
     punish: map(
       obj({
         text,
         day: opt(oneOf('work', 'green')),
         memory: opt(ref('memories')),
         leave: opt(bool()),
+        fine: opt(bool()),
+        flog: opt(obj({ part: str(), kind: str(), what: text })),
+        brand: opt(bool()),
+        grudge: opt(ref('memories')),
+        carried: opt(ref('memories')),
+        kin: opt(ref('memories')),
       }),
     ),
+    // The hearing (6E Slice 2): carriers named in a line, the fine (`times` what was taken, `brawl`
+    // to the one struck, a tool counting `tool`), and each crime's words.
+    hear: obj({
+      named: num({ min: 1 }),
+      fine: obj({ times: num({ min: 1 }), brawl: num({ min: 1 }), tool: num({ min: 1 }) }),
+      did: map(text),
+    }),
     standing: obj({ by: num(), days: num({ min: 1 }), text }),
   }),
 };

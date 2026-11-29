@@ -134,5 +134,11 @@
 {"id":"ran-away","mood":-14,"decayDays":84,"text":"Ran and left {about} to it","weight":4,"thoughts":["I ran. I can still hear it."]},
 {"id":"stood-firm","mood":10,"decayDays":28,"text":"Stood my ground at last","weight":8},
 {"id":"lies-caught","mood":-10,"decayDays":28,"text":"Caught out in a lie about {about}","weight":4},
-{"id":"lied-about","mood":-12,"decayDays":28,"text":"Lies told about me","weight":3}
+{"id":"lied-about","mood":-12,"decayDays":28,"text":"Lies told about me","weight":3},
+{"id":"stocks-by","mood":-6,"decayDays":56,"text":"Put in the stocks on {about}'s word","weight":3,"stacks":2},
+{"id":"flogged-by","mood":-14,"decayDays":112,"text":"Flogged on {about}'s word","weight":8,"stacks":2,"thoughts":["My back still burns with it."]},
+{"id":"branded-by","mood":-16,"decayDays":168,"text":"Branded on {about}'s word","weight":8,"stacks":2,"thoughts":["Everyone who looks at me sees the mark."]},
+{"id":"carried-stocks","mood":-3,"decayDays":28,"text":"{about} put me in the stocks","weight":2,"stacks":3},
+{"id":"carried-hard","mood":-6,"decayDays":112,"text":"{about} carried out my sentence","weight":8,"stacks":3},
+{"id":"kin-cast-out","mood":-12,"decayDays":112,"text":"{about} had my kin cast out","weight":8,"stacks":2}
 ]

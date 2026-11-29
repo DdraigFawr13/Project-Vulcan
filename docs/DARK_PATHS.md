@@ -50,3 +50,5 @@ Form https://claude.ai/artifact/5DQireNATtQiWXaJ41LbN6, every recommendation (Mo
 - **Later:** the smuggler (overlaps the rebel and the light-fingered).
 - **Variety target (v1 A):** the 6E balance run also needs at least 10 different person paths and 3 town paths across the six valleys in ten years; a path that never appears has its opening loosened before hand-over.
 - **Phase 7:** Morgan asked for more magic dark paths there, beyond the necromancer, the fey-touched and hunting the Gifted; Phase 7's spec designs them on this frame.
+
+Slice 2 as built: `docs/CRIME.md`.
