@@ -28,7 +28,7 @@ export function refusedRope(
     data: { name, names: list(refuse.map((q) => q['name'] as string)), n: refuse.length },
   });
   const away = ctx.content.defy.punish['away'];
-  castOut(ctx, p, away?.kin, catcher, line);
+  castOut(ctx, p, [away?.kin, catcher], line, 'killed');
   addCause(ctx, 'rope', k.refused, k.refused.text.replace('{name}', name), [line]);
   return true;
 }

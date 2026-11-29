@@ -47,9 +47,10 @@ export function grown(world: WorldState, content: EngineContent, p: EntityRow): 
   return !race || ageOf(world, content, p) >= race.maturityYears;
 }
 
-/** Whether `p` is free to court: alive, grown, with no living partner. */
+/** Whether `p` is free to court: alive, grown, with no living partner (one out in the woods as
+ * an outlaw, 6E Slice 3, is still theirs). */
 export function unwed(world: WorldState, content: EngineContent, p: EntityRow): boolean {
   if (p['status'] !== 'alive' || !grown(world, content, p)) return false;
   const partner = personOf(world, p['partner']);
-  return !partner || partner['status'] !== 'alive';
+  return !partner || (partner['status'] !== 'alive' && partner['status'] !== 'outlaw');
 }

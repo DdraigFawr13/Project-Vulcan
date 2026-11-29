@@ -90,5 +90,23 @@ export const DEFY_SCHEMAS = {
       }),
     }),
     standing: obj({ by: num(), days: num({ min: 1 }), text }),
+    // Outlaws in the woods (6E Slice 3, V-261; engine outlaw): where the camp goes, its fire and
+    // food, poaching, raids, followers, kin's help, the pardon, begging and the snow.
+    outlaw: obj({
+      hour: num({ min: 0, max: 23 }),
+      site: obj({ reach: count, trees: count, near: count, water: count }),
+      fire: num(),
+      smoke: count,
+      food: obj({ eat: count, start: count, yield: map(num({ min: 0 })) }),
+      poach: obj({ reach: count, food: count, every: count }),
+      raid: obj({ below: count, hour: num({ min: 0, max: 23 }), count, every: count }),
+      join: obj({ age: count, every: count, max: count }),
+      help: obj({ below: count, every: count, count, hour: num({ min: 0, max: 23 }) }),
+      pardon: obj({ half: num({ min: 1, max: 100 }) }),
+      beg: count,
+      snow: count,
+      told: ref('memories'),
+      teller: str(),
+    }),
   }),
 };

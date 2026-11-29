@@ -19,6 +19,7 @@ import { stopFor } from '../health/index.ts';
 import { removeEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { edgeSpot, toGreen, eat, walkTo } from '../band/index.ts';
+import { campOf, intoWoods } from '../outlaw/index.ts';
 
 /** A minute idled at work by someone working slowly. */
 export const slacking = (ctx: SystemContext, p: EntityRow): boolean =>
@@ -53,9 +54,24 @@ export function inStocks(ctx: SystemContext, p: EntityRow, hours: boolean): bool
   return true;
 }
 
+/** Someone going to the outlaws' camp (6E Slice 3) walks there; there (or with no way) they are
+ * out in the woods. True while they are going. */
+function toCamp(ctx: SystemContext, p: EntityRow): boolean {
+  const camp = campOf(ctx.world, p.id);
+  if (!camp) return false;
+  if (p['doing'] !== 'leave') stopFor(ctx, p, false);
+  p['doing'] = 'leave';
+  if ((p['path'] as number[]).length) return true;
+  const there = p['x'] === camp.x && p['y'] === camp.y && p['z'] === camp.z;
+  if (!there && walkTo(ctx, p, camp)) return true;
+  intoWoods(ctx, p);
+  return true;
+}
+
 /** Someone leaving walks to the edge on their home's side; there (or with no way) they are gone
  * with what they own and carry. True while they are leaving. */
 export function departing(ctx: SystemContext, p: EntityRow): boolean {
+  if (toCamp(ctx, p)) return true;
   if (!leavingOf(ctx.world, p.id)) return false;
   if (p['doing'] !== 'leave') stopFor(ctx, p, false);
   p['doing'] = 'leave';

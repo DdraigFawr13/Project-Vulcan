@@ -127,7 +127,7 @@ export function pathDay(ctx: SystemContext): void {
     const p = personOf(world, row['person'])!;
     if (!living.has(p.id)) {
       if (chest(ctx, row)) continue;
-      Object.assign(row, { ended: world.tick, end: p['status'] === 'alive' ? 'gone' : 'died' });
+      Object.assign(row, { ended: world.tick, end: p['status'] === 'dead' ? 'died' : 'gone' });
       unhoard(ctx, p.id);
       continue;
     }

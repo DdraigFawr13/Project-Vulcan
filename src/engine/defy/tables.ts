@@ -28,8 +28,17 @@ export const DEFY_TABLES: Schemas = {
   },
   /** A mark for life a sentence left (6E Slice 2: `brand`), and its line. */
   branded: { person: 'entity', kind: 'text', line: 'event' },
-  /** Someone leaving the valley for good, and the line that says so (people `defy.ts`). */
-  leaving: { person: 'entity', line: 'event' },
+  /** Someone leaving the valley for good, and the line that says so (people `defy.ts`); 6E
+   * Slice 3: the sentence's line if cast out (0 for none), the act heard (`killed`), the law the
+   * grievance was with, and 1 once engine outlaw has looked at whether they stay near. */
+  leaving: {
+    person: 'entity',
+    line: 'event',
+    sent: 'event',
+    act: 'text',
+    law: 'text',
+    looked: 'int',
+  },
   /** Poaching in the lord's forest (6C Slice 2): who, the deed's words, the line, and who saw it
    * (the lord system tells the reeve, through the Loyal among them, at his next visit). */
   poach: { person: 'entity', deed: 'text', line: 'event', saw: 'ints' },

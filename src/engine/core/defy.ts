@@ -1,4 +1,5 @@
 // What the defiance system reads from content (defy.json, P6.7, V-160).
+import type { OutlawDef } from './outlaw.ts';
 
 export interface DefyStep {
   id: string;
@@ -44,6 +45,8 @@ export interface DefyDef {
   /** The sentences a Punishment setting's `punish` names (defy.json `punish`). */
   punish: Readonly<Record<string, SentenceDef>>;
   standing: { by: number; days: number; text: string };
+  /** Outlaws in the woods (6E Slice 3, engine outlaw). */
+  outlaw: OutlawDef;
   /** The hearing at the moot (6E Slice 2, V-256): carriers a line names, the fine, and each
    * crime's words by act (`took`, `hid`, `brawled`). */
   hear: {

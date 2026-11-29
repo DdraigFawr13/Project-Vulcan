@@ -33,6 +33,7 @@ import { marketSystem } from './market/index.ts';
 import { teachSystem } from './teach/index.ts';
 import { callingSystem } from './calling/index.ts';
 import { darkSystem } from './dark/index.ts';
+import { outlawSystem } from './outlaw/index.ts';
 import { weatherSystem } from './weather/index.ts';
 import { wildSystem } from './wild/index.ts';
 import type { EngineContent } from './core/index.ts';
@@ -115,6 +116,7 @@ export const SYSTEMS: readonly System[] = [
   townSystem,
   townNameSystem,
   defySystem,
+  outlawSystem,
   talesSystem,
   familySystem,
   faithSystem,

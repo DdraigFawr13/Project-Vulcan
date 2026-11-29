@@ -26,6 +26,7 @@ export const defySystem: System = {
     'defy.punished',
     'defy.unpunished',
     'defy.fled',
+    'defy.inWoods',
     'defy.brawled',
     'defy.left',
   ],

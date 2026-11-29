@@ -6,7 +6,14 @@
 // as unfair. The hard sentences leave the punished a grudge naming who caught them and who
 // carried it out; casting out leaves their grown kin one against the catcher. No child is
 // charged.
-import { list, today, type EntityRow, type LawDef, type LawSettingDef } from '../core/index.ts';
+import {
+  list,
+  today,
+  type EntityRow,
+  type LawDef,
+  type LawSettingDef,
+  type SentenceDef,
+} from '../core/index.ts';
 import { cameTo, mootsOf } from '../colony/index.ts';
 import { addEntity, alive, kinOf, personOf, removeEntity, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
@@ -50,7 +57,9 @@ export function charge(
   saw: readonly EntityRow[],
   more: { victim?: number; count?: number } = {},
 ): void {
-  if (!willBeHeard(ctx, p, act) || p['status'] !== 'alive' || leavingOf(ctx.world, p.id)) return;
+  // An outlaw in the woods (6E Slice 3) is heard too, in their absence.
+  const here = p['status'] === 'alive' || p['status'] === 'outlaw';
+  if (!willBeHeard(ctx, p, act) || !here || leavingOf(ctx.world, p.id)) return;
   addEntity(ctx.world, 'crime', {
     ...{ person: p.id, act, line: lines.caught, deed: lines.deed, day: today(ctx.world) },
     ...{ saw: saw.map((q) => q.id), victim: more.victim ?? 0, count: more.count ?? 0 },
@@ -90,16 +99,16 @@ function catcherOf(ctx: SystemContext, rows: readonly EntityRow[], p: EntityRow)
     : undefined;
 }
 
-/** Cast out now; their grown kin hold it against the one who caught them. */
+/** Cast out now for `act`; their grown kin hold it against the one who caught them. */
 export function castOut(
   ctx: SystemContext,
   p: EntityRow,
-  kin: string | undefined,
-  catcher: EntityRow | undefined,
+  [kin, catcher]: [string | undefined, EntityRow | undefined],
   line: number,
+  act: string,
 ) {
   const { world, content } = ctx;
-  leave(ctx, p, undefined, {}, line);
+  leave(ctx, p, undefined, {}, line, act);
   if (!kin || !catcher) return;
   for (const q of alive(world))
     if (q.id !== catcher.id && kinOf(world, q, p.id) && grown(world, content, q))
@@ -118,7 +127,7 @@ function carryOut(
   const sentence = content.defy.punish[kind]!;
   const catcher = catcherOf(ctx, rows, p);
   if (sentence.leave) {
-    castOut(ctx, p, sentence.kin, catcher, line);
+    castOut(ctx, p, [sentence.kin, catcher], line, rows[0]?.['act'] as string);
     return;
   }
   if (sentence.hang) {
@@ -143,19 +152,37 @@ function carryOut(
   for (const q of sentence.carried ? by : []) addMemory(ctx, p.id, sentence.carried!, line, q.id);
 }
 
+/** Whether `p` cannot be heard (true, with a line where it says so): gone or going (fled), dead,
+ * no sentence, or out in the woods (6E Slice 3) for any sentence but casting out. */
+function absent(
+  ctx: SystemContext,
+  p: EntityRow,
+  [causes, did]: [number[], string],
+  sentence: SentenceDef | undefined,
+): boolean {
+  const data = { name: p['name'] as string, did };
+  if (leavingOf(ctx.world, p.id) || p['status'] === 'gone') {
+    ctx.emit('defy.fled', { causes, actors: [p.id], data });
+    return true;
+  }
+  if (p['status'] !== 'alive' && p['status'] !== 'outlaw') return true;
+  if (!sentence) return true;
+  if (p['status'] === 'outlaw' && !sentence.leave) {
+    ctx.emit('defy.inWoods', { causes, actors: [p.id], data });
+    return true;
+  }
+  return false;
+}
+
 /** `p` heard on `rows` at moot `m`. */
 function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityRow): boolean {
   const { world, content } = ctx;
   const law = punishing(ctx, rows[0]?.['act'] as string);
   const did = didOf(ctx, rows);
   const causes = [...rows.map((r) => r['line'] as number), m['line'] as number];
-  if (leavingOf(world, p.id) || p['status'] === 'gone') {
-    ctx.emit('defy.fled', { causes, actors: [p.id], data: { name: p['name'] as string, did } });
-    return true;
-  }
-  if (p['status'] !== 'alive') return true;
-  if (!law?.s.punish) return true;
-  const sentence = content.defy.punish[law.s.punish]!;
+  const sentence = law?.s.punish ? content.defy.punish[law.s.punish] : undefined;
+  if (absent(ctx, p, [causes, did], sentence)) return true;
+  if (!law || !sentence) return true;
   // A flogging waits until they are whole again (DARK_PATHS spec defaults).
   if (sentence.flog && hurt(ctx, p.id)) return false;
   const set = tableOf(world, 'law').find((r) => r['law'] === law.def.id)?.['line'] as number;
@@ -183,7 +210,7 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
       by: `; ${list(by.map((q) => q['name'] as string))} saw it done`,
     },
   });
-  carryOut(ctx, p, rows, [law.s.punish, by], line);
+  carryOut(ctx, p, rows, [law.s.punish!, by], line);
   for (const q of refuse) addMemory(ctx, q.id, content.defy.memories['unfair']!, line, p.id);
   return true;
 }
