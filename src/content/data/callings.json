@@ -714,7 +714,9 @@
       "near": 3,
       "water": 8,
       "apart": 6,
-      "minutes": 360
+      "minutes": 360,
+      "home": "home",
+      "ways": { "wary": "watch" }
     }
   }
 }

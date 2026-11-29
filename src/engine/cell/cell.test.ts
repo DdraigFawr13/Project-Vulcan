@@ -57,6 +57,9 @@ describe('the hermit and the strange one', () => {
     a['mother'] = b.id;
     addMemory(ctx, a.id, 'lost-parent', cause, b.id);
     addMemory(ctx, kid.id, 'lost-parent', cause, b.id);
+    kid['mother'] = a.id;
+    cellDay(w);
+    expect(cellsOf(w)).toHaveLength(0); // never while a child of theirs is young
     kid['mother'] = b.id;
     cellDay(w);
     const [cell, ...more] = cellsOf(w);

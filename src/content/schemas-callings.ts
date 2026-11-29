@@ -152,13 +152,15 @@ export const CALLINGS_SCHEMAS = {
       robbedBy: ref('memories'),
       // 6E Slice 4: who moves out to a hermit's cell (engine cell) and where it goes: `past`
       // tiles beyond the town ring, `trees` within `near`, water within `water`, `apart` from
-      // another cell; built in `minutes` of free time.
+      // another cell; built in `minutes` of free time; a path ending `home` brings them back; `ways`
+      // the Strange ways setting a founding people starts at, by its magic.
       cell: obj({
         traits: list(ref('traits')),
         misery: num({ min: 1 }),
         losses: list(ref('memories')),
         ...{ past: count, trees: num({ min: 1 }), near: num({ min: 1 }), water: num({ min: 1 }) },
         ...{ apart: num({ min: 1 }), minutes: num({ min: 1 }) },
+        ...{ home: text, ways: map(text) },
       }),
     }),
   }),

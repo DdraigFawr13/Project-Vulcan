@@ -226,6 +226,10 @@ export interface DarkDef {
     water: number;
     apart: number;
     minutes: number;
+    /** The dark path ending that brings a hermit home. */
+    home: string;
+    /** The Strange ways setting a founding people starts at, by its culture's magic. */
+    ways: Readonly<Record<string, string>>;
   };
 }
 

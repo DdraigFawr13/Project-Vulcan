@@ -4,7 +4,8 @@
 // a spot for a cell past the town (build `siteApart`): `past` tiles beyond the town ring, trees
 // round it, water near, `apart` from another cell, reachable from the green. They build it in
 // free time (people `cell.ts`, `buildCell`) and then sleep there. A cell is left, and stands
-// empty, when they die or go, wed, or are brought home (a dark path ending `home`). Once a life.
+// empty, when they die or go, wed, or are brought home (a dark path ending `home`). Once a life;
+// never while a child of theirs is young.
 import { list, type EntityRow } from '../core/index.ts';
 import { greenOf, ringOf, siteApart } from '../build/index.ts';
 import { addEntity, alive, cellOf, kinOf, personName, personOf, tableOf } from '../entity/index.ts';
@@ -12,7 +13,7 @@ import { grown } from '../family/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
-import { clockAt } from '../core/index.ts';
+import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
 import { CELL_TABLES, cellsOf } from './tables.ts';
 
 /** Why `p` would go apart now, and the line behind it; undefined if nothing drives them. */
@@ -31,7 +32,8 @@ function drivenApart(ctx: SystemContext, p: EntityRow): { why: string; line: num
   const low = tableOf(world, 'defy').find((r) => r['person'] === p.id);
   const days = (low?.['misery'] as number) ?? 0;
   if (days < rule.misery) return undefined;
-  return { why: `low in spirits ${days} days`, line: (p['arrived'] as number) ?? 0 };
+  const line = (low?.['line'] as number) || ((p['arrived'] as number) ?? 0);
+  return { why: `low in spirits ${days} days`, line };
 }
 
 /** Whether `p` might go apart: a trait that keeps them apart, grown, no living spouse, no cell
@@ -40,6 +42,13 @@ function apartKind(ctx: SystemContext, p: EntityRow): string | undefined {
   const { world, content } = ctx;
   if (!grown(world, content, p) || cellsOf(world).some((c) => c['person'] === p.id)) return;
   if (personOf(world, p['partner'])?.['status'] === 'alive') return;
+  // Never while a child of theirs is still young: they are not left alone at night.
+  if (
+    alive(world).some(
+      (q) => kinOf(world, p, q.id) && q['partner'] !== p.id && !grown(world, content, q),
+    )
+  )
+    return;
   const traits = tableOf(world, 'trait')
     .filter(
       (t) =>
@@ -65,6 +74,9 @@ function choose(
       (c) =>
         Math.max(Math.abs((c['x'] as number) - x), Math.abs((c['y'] as number) - y)) >= rule.apart,
     ) && canReach(content, world.map, g, { x, y, z: 0 });
+  const tried = `nosite#${p.id}`; // no spot found: look again a month on, not every day
+  if (world.tick - ((ctx.state[tried] as number) ?? -Infinity) < rule.misery * TICKS_PER_DAY)
+    return;
   const reach = ringOf(world, content) + rule.past;
   const at = siteApart(
     world,
@@ -72,7 +84,10 @@ function choose(
     { reach, trees: rule.trees, near: rule.near, water: rule.water },
     ok,
   );
-  if (!at) return;
+  if (!at) {
+    ctx.state[tried] = world.tick;
+    return;
+  }
   const why = `${kind}, ${drive.why}`;
   const line = ctx.emit('cell.chosen', {
     causes: [drive.line].filter((c) => c > 0),
@@ -96,7 +111,7 @@ function leaving(ctx: SystemContext, c: EntityRow): { why: string; cause: number
   const home = tableOf(world, 'path').find(
     (r) =>
       r['person'] === p.id &&
-      r['end'] === 'home' &&
+      r['end'] === ctx.content.callings.dark.cell.home &&
       (r['ended'] as number) >= (c['since'] as number),
   );
   return home ? { why: 'brought home', cause: home['line'] as number } : undefined;

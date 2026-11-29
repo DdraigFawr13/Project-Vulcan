@@ -29,8 +29,8 @@ export function cellWork(ctx: SystemContext, p: EntityRow): boolean {
 export function sleepsAtCell(ctx: SystemContext, p: EntityRow): boolean {
   const c = cellOf(ctx.world, p.id);
   if (!c?.['built']) return false;
-  p['doing'] = 'sleep';
   if (same(spotOf(p), spotOfCell(c))) p['path'] = [];
-  else if (!walkTo(ctx, p, spotOfCell(c))) p['path'] = [];
+  else if (!walkTo(ctx, p, spotOfCell(c))) return false; // cut off: a bed in town instead
+  p['doing'] = 'sleep';
   return true;
 }
