@@ -70,7 +70,7 @@ export class PersonSheet {
   /** What is on their mind (P6.2), under Doing now on every tab; filled in place. */
   private thought = el('div', { class: 'doingnow thinking', 'data-testid': 'thinking' });
   /** Their dark path (6E Slice 5), under Thinking on every tab; filled in place. */
-  private darkLine = el('div', { class: 'doingnow thinking', 'data-testid': 'dark-line' });
+  private darkLine = el('div', { class: 'doingnow', 'data-testid': 'dark-line' });
   private rows: HTMLElement[] = [];
   /** The Health tab's Blood row, moved in place each snapshot. */
   private blood: HTMLElement | undefined;

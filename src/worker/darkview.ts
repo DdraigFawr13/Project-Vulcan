@@ -34,14 +34,17 @@ const held = (world: WorldState, id: number): SimEvent | undefined => {
   return e && 'causes' in e ? (e as SimEvent) : undefined;
 };
 
-/** The words behind the line that put them on this stage: its feed and tests, or why it eased. */
+/** The words behind the line that put them on this stage: its feed and tests (a step back's
+ * reason is a bare clause, so it stays on its line behind why?). */
 function stageWords(world: WorldState, row: EntityRow): string {
   const e = held(world, row['line'] as number);
-  const w = e?.type === 'dark.stage' ? e.data['words'] : e?.data['why'];
+  const w =
+    e?.type === 'dark.stage' ? e.data['words'] : e?.type === 'dark.opened' ? e.data['why'] : '';
   return typeof w === 'string' && w ? ` ${cap(w)}.` : '';
 }
 
 const days = (n: number): string => (n === 1 ? '1 day' : `${n} days`);
+const grownUps = (n: number): string => (n === 1 ? '1 grown-up' : `${n} grown-ups`);
 const times = (n: number): string => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 
 /** Now: the stage's sign, its days and what put them there; on the first stage, how it began. */
@@ -50,7 +53,7 @@ function nowRow(world: WorldState, row: EntityRow, def: CallingDef): Row {
   const on = Math.floor((world.tick - (row['since'] as number)) / TICKS_PER_DAY);
   const fed = stage.feed?.word ? ` Fed by ${stage.feed.word}.` : '';
   const began = row['stage'] === 0 ? ` ${beganWords(row)}` : '';
-  const note = `${days(on)} on this stage.${stageWords(world, row)}${fed}${began}`;
+  const note = `${on ? `${days(on)} on this stage` : 'Reached today'}.${stageWords(world, row)}${fed}${began}`;
   return { band: 'Now', text: `${cap(stage.sign)}.`, note, why: row['line'] as number };
 }
 
@@ -84,11 +87,15 @@ function sightings(world: WorldState, row: EntityRow, stories: Set<number>) {
         .map((t) => t['person'] as number),
     ),
   ].sort((a, b) => a - b);
-  const last = signs.map((s) => s['event'] as number).sort((a, b) => b - a)[0] ?? 0;
+  // The strange one's sayings about them count toward knowing too (engine dark `wordOf`).
+  const said = tableOf(world, 'story').filter((s) => stories.has(s.id) && s['tale'] === 'uncanny');
+  const last = [...signs, ...said].map((s) => s['event'] as number).sort((a, b) => b - a)[0] ?? 0;
   const names = list(saw.map((id) => personName(world, id, 'someone')));
-  const words = signs.length
+  const seen = signs.length
     ? `Seen ${times(signs.length)}${names ? `, by ${names}` : ''}.`
     : 'Nobody has seen a sign of it yet.';
+  const told = said.length ? ` The strange one has told of it ${times(said.length)}.` : '';
+  const words = `${seen}${told}`;
   return { words, last };
 }
 
@@ -96,7 +103,8 @@ function sightings(world: WorldState, row: EntityRow, stories: Set<number>) {
 function wordRow(world: WorldState, row: EntityRow, def: CallingDef): Row {
   const w = wordOf(world, content, row);
   const seen = sightings(world, row, w.stories);
-  const believe = `${w.holds.length} of the other ${w.others.length} grown-ups believe it`;
+  const of = `of the other ${grownUps(w.others.length)}`;
+  const believe = `${w.holds.length} ${of} ${w.holds.length === 1 ? 'believes' : 'believe'} it`;
   if (row['known'])
     return {
       band: 'Known',
@@ -107,7 +115,7 @@ function wordRow(world: WorldState, row: EntityRow, def: CallingDef): Row {
   return {
     band: 'Secret',
     text: `Nobody knows yet. ${seen.words}`,
-    note: `The valley knows once ${w.need} of the other ${w.others.length} grown-ups believe it; ${w.holds.length} ${w.holds.length === 1 ? 'does' : 'do'} now.`,
+    note: `The valley knows once ${w.need} ${of} believe it; ${w.holds.length} ${w.holds.length === 1 ? 'does' : 'do'} now.`,
     why: seen.last || (row['line'] as number),
   };
 }

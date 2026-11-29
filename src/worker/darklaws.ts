@@ -9,6 +9,8 @@ import {
   heardOf,
   openPaths,
   personName,
+  personOf,
+  settingOf,
   tableOf,
   TICKS_PER_DAY,
   type Heard,
@@ -21,6 +23,9 @@ import type { RuledLawView } from './protocol-law.ts';
 import type { LedgerLine } from './protocol.ts';
 
 type Line = (e: SimEvent | Stub) => LedgerLine;
+
+/** The Strange ways law's id (engine dark `ways.ts`). */
+export const STRANGE_WAYS = 'strange-ways';
 
 /** How each way a hearing ends is counted in the tally. */
 const HOW: Record<Heard, string> = {
@@ -52,16 +57,19 @@ export function heardView(
   return { tally: tally(counts), lines: line ? whole.map(line) : [] };
 }
 
-/** Someone named a witch and watched (dark `watched#<person>` within `accuse.watch` days). */
+/** Someone named a witch and watched (dark `watched#<person>` within `accuse.watch` days), while
+ * the law is at Watch and they are still in the valley. */
 function watchedRows(world: WorldState): { text: string; why: number }[] {
   const state = world.systems['dark'] ?? {};
+  if (settingOf(world, content, STRANGE_WAYS).id !== 'watch') return [];
   const span = content.callings.dark.accuse.watch * TICKS_PER_DAY;
   return Object.entries(state)
     .filter(([k, at]) => k.startsWith('watched#') && world.tick - at < span)
     .map(([k]) => Number(k.slice('watched#'.length)))
+    .filter((id) => personOf(world, id)?.['status'] === 'alive')
     .sort((a, b) => a - b)
     .map((id) => {
-      const said = world.log.findLast((e) => e.type === 'dark.accused' && e.actors.includes(id));
+      const said = world.log.findLast((e) => e.type === 'dark.accused' && e.actors[0] === id);
       const name = personName(world, id, 'someone');
       return { text: `${name} was named a witch at the moot, and is watched.`, why: said?.id ?? 0 };
     });
@@ -76,16 +84,22 @@ export function strangeView(world: WorldState): NonNullable<RuledLawView['strang
       const sign = def.stages[r['stage'] as number]?.sign ?? '';
       const name = personName(world, r['person'] as number, 'someone');
       const known = r['known'] ? 'Known' : 'Secret';
-      return { text: `${name}, ${def.name}: ${sign}. ${known}.`, why: r['line'] as number };
+      return {
+        person: r['person'] as number,
+        text: `${name}, ${def.name}: ${sign}. ${known}.`,
+        why: r['line'] as number,
+      };
     });
+  // A hermit on a path of strange ways is listed once, by the path.
+  const walking = new Set(paths.map((r) => r.person));
   const cells = tableOf(world, 'cell')
-    .filter((c) => !c['ended'])
+    .filter((c) => !c['ended'] && !walking.has(c['person'] as number))
     .map((c) => {
       const name = personName(world, c['person'] as number, 'someone');
       return c['built']
         ? { text: `${name} lives apart in a cell in the ${c['where'] as string}.`, why: c['built'] }
         : { text: `${name} means to live apart, in the ${c['where'] as string}.`, why: c['line'] };
     }) as { text: string; why: number }[];
-  const rows = [...paths, ...cells, ...watchedRows(world)];
+  const rows = [...paths.map(({ text, why }) => ({ text, why })), ...cells, ...watchedRows(world)];
   return rows.length ? { rows } : { rows, none: 'Nobody keeps strange ways in the valley now.' };
 }

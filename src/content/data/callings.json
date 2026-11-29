@@ -185,7 +185,7 @@
       "id": "light-fingered",
       "kind": "dark",
       "name": "the light-fingered",
-      "endsIf": "A full harvest comes in; or they are caught at the store and heard at the moot; or {starve} days go by without a take.",
+      "endsIf": "A full harvest comes in; or they are caught at the store and sentenced at the moot; or {starve} days go by without a take.",
       "known": "light-fingered",
       "stages": [
         {

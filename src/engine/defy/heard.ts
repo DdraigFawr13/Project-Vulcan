@@ -14,9 +14,11 @@ const LAST = 3;
 /** A hearing under `law` ended `how`, with its line. */
 export function noteHeard(ctx: SystemContext, law: string, how: Heard, line: number): void {
   const s = ctx.state;
+  if (!law) return;
   const year = clockAt(ctx.world.tick, ctx.content.calendar).year;
   if (s['heardYear'] !== year) {
-    for (const k of Object.keys(s)) if (k.startsWith('heard#')) delete s[k];
+    for (const k of Object.keys(s))
+      if (k.startsWith('heard#') || k.startsWith('heardLine#')) delete s[k];
     s['heardYear'] = year;
   }
   s[`heard#${law}#${how}`] = (s[`heard#${law}#${how}`] ?? 0) + 1;
@@ -27,8 +29,8 @@ export function noteHeard(ctx: SystemContext, law: string, how: Heard, line: num
   s[`heardLine#${law}@0`] = line;
 }
 
-/** This year's hearings under `law` by how they ended (none in a year with none yet), and its
- * last three hearing lines, newest first. */
+/** This year's hearings under `law` by how they ended, and its last three hearing lines this
+ * year, newest first (none in a year with none yet). */
 export function heardOf(
   world: WorldState,
   calendar: Parameters<typeof clockAt>[1],
@@ -39,6 +41,8 @@ export function heardOf(
   const counts = Object.fromEntries(
     HEARD.map((h) => [h, now ? (s[`heard#${law}#${h}`] ?? 0) : 0]),
   ) as Record<Heard, number>;
-  const lines = [0, 1, 2].map((i) => s[`heardLine#${law}@${i}`] ?? 0).filter((l) => l > 0);
+  const lines = now
+    ? [0, 1, 2].map((i) => s[`heardLine#${law}@${i}`] ?? 0).filter((l) => l > 0)
+    : [];
   return { counts, lines };
 }

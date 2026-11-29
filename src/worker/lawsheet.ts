@@ -18,7 +18,7 @@ import { answerView } from './law.ts';
 import { lordView, namedLord } from './lordview.ts';
 import { feastDaysView } from './faithview.ts';
 import { colonyWays } from './waysview.ts';
-import { heardView, strangeView } from './darklaws.ts';
+import { heardView, STRANGE_WAYS, strangeView } from './darklaws.ts';
 import type { AnswerView, RuledLawView } from './protocol-law.ts';
 import type { LedgerLine } from './protocol.ts';
 
@@ -26,7 +26,6 @@ type Line = (e: SimEvent | Stub) => LedgerLine;
 
 /** The laws whose page shows their hearings at the moot (6E Slice 5), and the Strange ways law. */
 const HEARD_BY = new Set(['punishment', 'killing']);
-const STRANGE_WAYS = 'strange-ways';
 
 /** The laws shown this way, in the sheet's order. */
 export const RULED = [
