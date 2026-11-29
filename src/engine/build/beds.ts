@@ -7,6 +7,7 @@ import type { Spot } from '../paths/index.ts';
 import { bedOwnedBy, furnitureOf } from './furniture.ts';
 import { roomAt } from './rooms.ts';
 import { housesOf, inRect, onEdge, rectOf } from './site.ts';
+import { isRuin } from './ruins.ts';
 
 /** The house a row belongs to: itself, or the house a room was added to. */
 export const mainOf = (world: WorldState, h: EntityRow): EntityRow =>
@@ -114,7 +115,8 @@ export function bedSpot(
       ? rowsOf(world, leavingRoom)
       : housesOf(world);
   for (const h of rows) {
-    if (h['state'] !== 'built' || h['sick'] || h['inn']) continue;
+    if (h['state'] !== 'built' || h['sick'] || h['inn'] || isRuin(world, mainOf(world, h)))
+      continue;
     if (!own && who && othersHome(world, mainOf(world, h), who)) continue;
     const r = rectOf(h);
     const room = roomAt(world, content, r.x + 1, r.y + 1);

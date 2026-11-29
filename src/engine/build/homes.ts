@@ -12,9 +12,10 @@ import type { SystemContext } from '../sim/index.ts';
 import { homeFor, householdOf, sleepsIn } from './beds.ts';
 import { bedsOf, dirFrom, placeHouse, sizeOf, wantOf } from './houses.ts';
 import { chooseHouse, housesOf } from './site.ts';
-import { alive } from '../entity/index.ts';
+import { alive, personOf } from '../entity/index.ts';
 import { growHomes, leaveOutgrown, outgrownHome } from './outgrown.ts';
 import { widenRing } from './ring.ts';
+import { freeHome, takeHome } from './ruins.ts';
 import { siteByWays } from './lanes.ts';
 import { waysFor, type Fit } from './streets.ts';
 
@@ -101,6 +102,20 @@ function siteHome(
   return chooseHouse(world, content, green, n, work, only);
 }
 
+/** A free home that sleeps household `ids` (more than outgrown home `old` did), taken: its
+ * line cites their wants; an outgrown home is let go at once. */
+function takeFree(ctx: SystemContext, ids: readonly number[], old?: EntityRow): boolean {
+  const { world, content } = ctx;
+  const free = freeHome(world, content, ids.length, old ? bedsOf(world, content, old).room : 0);
+  if (!free) return false;
+  const wants = old
+    ? [old['outgrown'] as number]
+    : ids.map((id) => personOf(world, id)?.['wants'] as number);
+  takeHome(ctx, free, ids, [...new Set(wants)]);
+  if (old) Object.assign(old, { owner: 0, outgrown: 0 });
+  return true;
+}
+
 /** One home planned at a time, for the household that has waited longest. */
 function planHome(ctx: SystemContext, green: Spot): void {
   const { world, content, state } = ctx;
@@ -112,6 +127,8 @@ function planHome(ctx: SystemContext, green: Spot): void {
   if (world.tick < (state['homeTried'] ?? 0) + TICKS_PER_DAY && state['homeTried']) return;
   const { p, old } = next;
   const ids = householdOf(world, p.id);
+  // 6D Slice 7: a free home that sleeps them is taken before a new one is planned.
+  if (takeFree(ctx, ids, old)) return;
   const table = content.strangers.home.work[p['trade'] as string];
   const work = workOf(world, table);
   const cause = (old ? old['outgrown'] : p['wants']) as number;
