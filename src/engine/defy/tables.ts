@@ -86,12 +86,14 @@ export const leavingOf = (world: WorldState, person: number): number =>
 export const stashOf = (world: WorldState, person: number): EntityRow | undefined =>
   (world.entities['item'] ?? []).find((i) => i['holder'] === person && i['state'] === 'hid');
 
-/** What someone leaving takes with them: their worn clothes, their bedroll and their stash. The
+/** What someone leaving takes with them: their worn clothes, their bedroll and their stash (or a
+ * miser's hoard, 6E Slice 2). The
  * rest they own or carry (tools, a load) they leave behind. */
 export const takesWith = (content: EngineContent, item: EntityRow, person: number): boolean =>
   (item['owner'] === person || item['holder'] === person) &&
   (item['state'] === 'worn' ||
     item['state'] === 'hid' ||
+    item['state'] === 'hoard' ||
     item['kind'] === content.life.cart.bedroll);
 
 /** Charges waiting for the moot (6E Slice 2). */

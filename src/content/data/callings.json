@@ -427,6 +427,86 @@
         "dry": { "text": "has put the running behind them" },
         "stood": { "text": "stood their ground at last", "memory": "stood-firm" }
       }
+    },
+    {
+      "id": "miser",
+      "kind": "dark",
+      "name": "the miser",
+      "known": "a miser",
+      "stages": [
+        {
+          "id": "puts-by",
+          "sign": "puts food by at home, more than they need",
+          "bar": [
+            { "test": "memory", "id": "went-hungry", "from": 4, "must": true, "word": "never forgot the hunger" },
+            { "test": "trait", "any": ["greedy"], "word": "{n}" },
+            { "test": "memory", "id": "went-straight", "not": true, "must": true, "word": "" }
+          ],
+          "feed": { "event": "defy.took", "actor": 0, "word": "more put by", "lack": "has put nothing by in {n} days" },
+          "acts": { "take": { "every": 7, "count": 2, "keep": true } },
+          "seen": { "where": "home", "text": "counting food put by at home" }
+        },
+        {
+          "id": "hoards",
+          "sign": "hoards past all need, and will not share in a lean season",
+          "bar": [{ "test": "lean", "word": "in a lean season" }],
+          "feed": { "event": "defy.took", "actor": 0, "word": "more put by", "lack": "has put nothing by in {n} days" },
+          "acts": { "take": { "every": 5, "count": 3, "keep": true } },
+          "seen": { "where": "home", "text": "sitting on a full chest while others go short" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "memory", "id": "child-born", "fresh": true, "word": "a child born to the house" },
+        { "test": "memory", "id": "feasted", "fresh": true, "word": "fed with everyone at a feast in the hall" }
+      ],
+      "ends": {
+        "dry": { "text": "has stopped putting food by", "memory": "went-straight" },
+        "caught": { "text": "was caught at the store, and the hoarding is over", "memory": "went-straight" },
+        "robbed": { "text": "was robbed of the hoard" },
+        "chest": { "text": "was found dead on a full chest" }
+      }
+    },
+    {
+      "id": "quack",
+      "kind": "dark",
+      "name": "the quack",
+      "known": "a quack",
+      "stages": [
+        {
+          "id": "cures",
+          "sign": "sells the sick cures that do nothing, for food",
+          "bar": [
+            { "test": "skill", "skills": ["herbalism"], "from": 1, "must": true, "word": "a little herb-lore" },
+            { "test": "skill", "skills": ["herbalism"], "from": 6, "not": true, "must": true, "word": "" },
+            { "test": "sick", "from": 1, "must": true, "word": "{n} sick in the valley" },
+            { "test": "trait", "any": ["greedy"], "word": "{n}" }
+          ],
+          "feed": { "event": "dark.cure", "actor": 0, "word": "another cure sold", "lack": "has sold no cure in {n} days" },
+          "acts": { "cure": { "every": 7, "count": 2 } },
+          "seen": { "where": "any", "text": "selling a sick neighbour a cure" }
+        },
+        {
+          "id": "boasts",
+          "sign": "takes the credit when the sick mend",
+          "bar": [{ "test": "lines", "event": "dark.credit", "actor": 0, "from": 1, "word": "credited with {n} mendings" }],
+          "feed": { "event": "dark.cure", "actor": 0, "word": "another cure sold", "lack": "has sold no cure in {n} days" },
+          "acts": { "cure": { "every": 5, "count": 3 } },
+          "seen": { "where": "any", "text": "boasting of a mending" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "memory", "id": "shown-up", "fresh": true, "word": "shown up by {about}, a real healer" },
+        { "test": "sick", "kin": true, "from": 1, "word": "their own kin fell sick" }
+      ],
+      "ends": {
+        "dry": { "text": "has stopped selling cures" },
+        "unmasked": { "text": "was unmasked when one they cured died", "memory": "found-out" },
+        "trusted": { "text": "is trusted as a healer for life", "byname": "the Cunning" }
+      }
     }
   ],
   "dark": {
@@ -442,6 +522,13 @@
     "snowHour": 22,
     "lied": { "caught": "lies-caught", "about": "lied-about" },
     "letOff": "was caught at it, and let off",
-    "believe": 2
+    "believe": 2,
+    "cure": {
+      "days": 28,
+      "trusted": 3,
+      "shownUp": "shown-up",
+      "what": ["nettle and spit", "a toad's ash", "river mud and rue", "a charm of knotted thread", "boiled moss"]
+    },
+    "robbedBy": "robbed-by"
   }
 }

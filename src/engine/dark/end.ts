@@ -2,6 +2,7 @@
 // valley no longer quiet.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { personOf } from '../entity/index.ts';
+import { itemsOf } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bestow } from '../tales/index.ts';
@@ -22,6 +23,7 @@ export function endPath(
   const def = defOf(content, row);
   const p = personOf(world, row['person']);
   Object.assign(row, { ended: world.tick, end });
+  unhoard(ctx, row['person'] as number);
   const e = def.ends?.[end];
   if (!p || !e) return;
   const line = ctx.emit('dark.ended', {
@@ -33,6 +35,15 @@ export function endPath(
   if (e.byname && p['status'] === 'alive')
     nameThem(ctx, p, e.byname, `${p['name'] as string} ${e.text}.`, line);
   ctx.state['quiet'] = world.tick;
+}
+
+/** A path over, what `person` put by is a hoard no more: a stash of theirs while they live, else
+ * food lying where it was put by, for whoever finds it. */
+export function unhoard(ctx: SystemContext, person: number): void {
+  const p = personOf(ctx.world, person);
+  const living = p?.['status'] === 'alive';
+  for (const i of itemsOf(ctx.world).filter((x) => x['owner'] === person && x['state'] === 'hoard'))
+    Object.assign(i, living ? { state: 'hid' } : { state: '', owner: 0, holder: 0 });
 }
 
 /** The valley calls `p` `word` from now on, unless they already have a byname (one for life). */

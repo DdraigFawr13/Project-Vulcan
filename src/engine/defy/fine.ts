@@ -1,7 +1,7 @@
 // A fine (6E Slice 2, V-251 q3, V-256): a thief pays `hear.fine.times` what they took, a
-// brawler `hear.fine.brawl` to the one they struck. It comes from their stash first, then a tool
-// they hold (counting `tool`), and goes to the one wronged (a grown-up still here), else to the
-// store. They pay what they have; with nothing, the line says so.
+// brawler `hear.fine.brawl` to the one they struck. It comes from their stash first (a miser's
+// hoard too), then a tool they hold (counting `tool`), and goes to the one wronged (a grown-up
+// still here), else to the store. They pay what they have; with nothing, the line says so.
 import { list, type EntityRow } from '../core/index.ts';
 import { personOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
@@ -42,7 +42,8 @@ function give(ctx: SystemContext, item: EntityRow, n: number, to: EntityRow | un
       return true;
     }
     if (n >= (item['count'] as number)) {
-      Object.assign(item, { holder: to.id, owner: to.id, x: to['x'], y: to['y'], z: to['z'] });
+      const at = { x: to['x'], y: to['y'], z: to['z'] };
+      Object.assign(item, { holder: to.id, owner: to.id, state: 'hid', ...at });
       return true;
     }
     takeFrom(world, item, n);
@@ -79,8 +80,8 @@ function give(ctx: SystemContext, item: EntityRow, n: number, to: EntityRow | un
 const goodsOf = (ctx: SystemContext, p: EntityRow): EntityRow[] =>
   itemsOf(ctx.world)
     .filter((i) => i['holder'] === p.id && i['owner'] === p.id)
-    .filter((i) => i['state'] === 'hid' || i['state'] === 'held')
-    .sort((a, b) => (a['state'] === b['state'] ? a.id - b.id : a['state'] === 'hid' ? -1 : 1));
+    .filter((i) => i['state'] === 'hid' || i['state'] === 'hoard' || i['state'] === 'held')
+    .sort((a, b) => Number(a['state'] === 'held') - Number(b['state'] === 'held') || a.id - b.id);
 
 /** `n` owed to `to` paid from `p`'s goods: what was paid, in words, and what is left owing. */
 function payOne(ctx: SystemContext, p: EntityRow, n: number, to: EntityRow | undefined) {

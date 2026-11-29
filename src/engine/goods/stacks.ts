@@ -96,7 +96,7 @@ export function layItem(
 /** What `person` is carrying to put down somewhere: the item they hold, not the clothes they wear. */
 export const loadOf = (world: WorldState, person: number): EntityRow | undefined =>
   itemsOf(world).find(
-    (i) => i['holder'] === person && i['state'] !== 'worn' && i['state'] !== 'hid',
+    (i) => i['holder'] === person && !['worn', 'hid', 'hoard'].includes(i['state'] as string),
   );
 
 /** Takes up to `count` from a stack; the stack goes when emptied. Returns how many were taken. A

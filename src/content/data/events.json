@@ -502,5 +502,8 @@
 {"id":"dark.sign","importance":2,"template":"{names} saw {name} {seen}."},
 {"id":"dark.lie","importance":2,"template":"{liar} started a tale that {name} {lie}. It is not true.{secret}"},
 {"id":"dark.known","importance":3,"template":"The valley knows now: {name} is {known} ({n} of {of} grown-ups believe it)."},
-{"id":"dark.ended","importance":3,"template":"{name} {end} ({why})."}
+{"id":"dark.ended","importance":3,"template":"{name} {end} ({why})."},
+{"id":"dark.cure","importance":2,"template":"{name} sold {other} a cure of {what} for {fee}.{secret}"},
+{"id":"dark.credit","importance":2,"template":"{other} has mended, and {name} takes the credit for it.{secret}"},
+{"id":"dark.robbed","importance":3,"template":"{name}, hungry, robbed {other}'s hoard of {what}.","stop":"quarrel","notable":{}}
 ]

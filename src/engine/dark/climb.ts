@@ -14,7 +14,8 @@ import { itemsOf } from '../goods/index.ts';
 import { addMemory, heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { causesOf } from './open.ts';
-import { daysSince, endPath, nameThem, stepBack } from './end.ts';
+import { daysSince, endPath, nameThem, stepBack, unhoard } from './end.ts';
+import { chest, robbed } from './hoard.ts';
 import { reached, victimGone } from './reach.ts';
 import { defOf, openPaths, secretOf } from './tables.ts';
 
@@ -125,11 +126,14 @@ export function pathDay(ctx: SystemContext): void {
   for (const row of openPaths(world)) {
     const p = personOf(world, row['person'])!;
     if (!living.has(p.id)) {
+      if (chest(ctx, row)) continue;
       Object.assign(row, { ended: world.tick, end: p['status'] === 'alive' ? 'gone' : 'died' });
+      unhoard(ctx, p.id);
       continue;
     }
     const def = defOf(content, row);
-    if (turned(s, ctx, row, def, p) || rich(ctx, row, def) || victimGone(ctx, row, def)) continue;
+    const over = turned(s, ctx, row, def, p) || rich(ctx, row, def) || robbed(ctx, row, p);
+    if (over || victimGone(ctx, row, def)) continue;
     const [fedAt, fedLine] = lastFed(ctx, row, def);
     const fed = def.stages[row['stage'] as number]?.feed;
     if (fed && daysSince(ctx, fedAt) >= content.callings.dark.starve) {
