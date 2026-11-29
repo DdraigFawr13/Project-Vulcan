@@ -65,7 +65,7 @@ function nameFor(
         f['kind'] === by.kind &&
         tiles.some((i) => toSpot(w, i, f['x'] as number, f['y'] as number) <= s.near),
     );
-    if (piece) return { name: by.name, by: by.what, cites };
+    if (piece) return { name: by.name, by: by.what, cites: [...cites, piece['line'] as number] };
   }
   for (const h of homes) {
     const whose = whoseOf(world, [h['owner'] as number]);

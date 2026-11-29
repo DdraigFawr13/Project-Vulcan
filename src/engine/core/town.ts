@@ -77,7 +77,7 @@ export interface TownDef {
 
 /** The first moot held once the town reaches stage `stage` hears up to three names from its story:
  * the most-held tale that has a name here (`has`: a word its line held), the founder with the most
- * living kin (their name and one of `ends`), and the first wedding (one of `names`); each `why`
+ * living kin (their name and one of `ends`), and the oldest wedding standing (one of `names`); each `why`
  * says what the name is after. Who came speaks for the name that pulls them most (`pull`: a tale
  * seen or heard, the founder or one of the couple themselves, their kin, the couple's friends). */
 export interface TownNamesDef {

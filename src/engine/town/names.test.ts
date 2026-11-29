@@ -13,7 +13,7 @@ import { chooseHouse } from '../build/site.ts';
 import { grantCharter } from '../lord/charter.ts';
 import { lordSystem } from '../lord/index.ts';
 import { townNameSystem, townSystem } from './index.ts';
-import { ownNameOf } from './name.ts';
+import { offersOf, ownNameOf } from './name.ts';
 
 type World = ReturnType<typeof createWorld>;
 const sim = createSim(game);
@@ -25,10 +25,16 @@ const daily = (w: World) => townSystem.run!(contextFor(w, sim, townSystem));
 
 /** The smoke valley an hour in, a village since tick 0, with an old wood found by the first of
  * the band and its tale held by `holders`, and a held moot everyone living came to. */
-function village(holders: (people: EntityRow[]) => EntityRow[]) {
+function village(
+  holders: (people: EntityRow[]) => EntityRow[],
+  came?: (ps: EntityRow[]) => EntityRow[],
+) {
   const w = createWorld(sim, 'smoke');
   step(w, sim, 60);
-  const [found, moot] = allLines(w).map((e) => e.id) as [number, number];
+  // Two lines of their own (the last two), cited by nothing else here.
+  const [found, moot] = allLines(w)
+    .map((e) => e.id)
+    .slice(-2) as [number, number];
   w.systems['town'] = { ...w.systems['town'], stage: 2, since: 0 };
   const people = living(w);
   const words = { name: people[0]!['name'], what: 'an old wood', dir: 'north' };
@@ -48,7 +54,8 @@ function village(holders: (people: EntityRow[]) => EntityRow[]) {
     });
   addEntity(w, 'moot', {
     ...{ kind: 'moot', day: 0, state: 'held', called: people.map((p) => p.id) },
-    ...{ there: people.map((p) => p.id), outside: [], grudged: [], protest: '', room: 0 },
+    ...{ there: (came ?? ((ps) => ps))(people).map((p) => p.id), outside: [], grudged: [] },
+    ...{ protest: '', room: 0 },
     ...{ line: moot, law: '', talk: 0, lean: 0, heard: [], said: [], at: w.tick },
   });
   return { w, people, found, moot };
@@ -61,7 +68,7 @@ describe('the town names itself', () => {
     const named = lines(w, 'town.named').at(-1)!;
     expect(named.data['name']).toBe('Oldwood');
     expect(named.data['why']).toBe(`after the old wood ${people[0]!['name'] as string} found`);
-    expect(named.causes).toEqual(expect.arrayContaining([moot, found]));
+    expect(named.causes.slice(0, 2)).toEqual([moot, found]);
     expect(named.data['words']).toMatch(/spoke for it/);
     expect(ownNameOf(w)?.name).toBe('Oldwood');
     // Kept for good: another moot names nothing more.
@@ -69,12 +76,39 @@ describe('the town names itself', () => {
     expect(lines(w, 'town.named')).toHaveLength(1);
   });
 
-  it('with nobody holding a tale, the founder or the first wedding carries it', () => {
+  it('with nobody holding a tale and nobody wed, the founder with most kin carries it', () => {
     const { w } = village(() => []);
+    const founder = offersOf(w, game).find((o) => o.from === 'founder')!;
     run(w);
     const named = lines(w, 'town.named').at(-1)!;
-    expect(named.data['name']).not.toBe('Oldwood');
-    expect(named.data['why']).toMatch(/there from the first day|first wedding/);
+    expect(named.data['name']).toBe(founder.name);
+    expect(named.data['why']).toMatch(/, there from the first day$/);
+  });
+
+  it('not at a moot held before it became a village', () => {
+    const { w } = village((ps) => ps);
+    w.systems['town']!['since'] = w.tick + 1;
+    run(w);
+    expect(lines(w, 'town.named')).toHaveLength(0);
+  });
+
+  it('a level vote goes to the name the elder spoke for', () => {
+    const probe = village(() => []);
+    const f = probe.people.find((p) =>
+      offersOf(probe.w, game)[0]!.name.startsWith(p['name'] as string),
+    )!;
+    const other = probe.people.find((p) => p.id !== f.id && p['partner'] !== f.id && !p['mother'])!;
+    for (const elder of [f, other]) {
+      const { w } = village(
+        (ps) => ps.filter((p) => p.id === other.id),
+        (ps) => ps.filter((p) => p.id === f.id || p.id === other.id),
+      );
+      w.entities['standing']![0]!['elder'] = elder.id;
+      run(w);
+      const named = lines(w, 'town.named').at(-1)!;
+      expect(named.data['name']).toBe(elder === f ? offersOf(w, game)[1]!.name : 'Oldwood');
+      expect(named.data['words']).toMatch(/level, and the elder spoke for it/);
+    }
   });
 
   it('a charter granted later confirms the name; a valley chartered first keeps its own', () => {
