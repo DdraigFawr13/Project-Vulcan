@@ -16,7 +16,7 @@ Form https://claude.ai/artifact/P3hRqXnKUpLSs4t4udC8EP, every recommendation (V-
 
 ## Outlaws in the woods (Slice 3)
 
-Form https://claude.ai/artifact/QawyHYHNsLSfkoF8s482xr, every recommendation (V-260). Engine `outlaw` (its MODULE.md has every dial); defy hears an outlaw in their absence.
+Form https://claude.ai/artifact/QawyHYHNsLSfkoF8s482xr, every recommendation (V-261). Engine `outlaw` (its MODULE.md has every dial); defy hears an outlaw in their absence.
 
 - **Who stays (q1 A).** Someone cast out at the moot (either law), or leaving in anger with the Lord law as their grievance, makes camp only if kin still live here or they hold a grudge for life (a bad memory at the lasting weight) against someone here: `outlaw.camped`, citing the leaving line, instead of the road. The leaving line, the `left` memories and the standing loss still stand: to the valley they have gone. A household that shares the grievance is looked at one by one.
 - **The camp (q2 A, defaults).** One a valley: the nearest open, unbuilt tile 40 or more tiles from the green with 8 trees or logs within 4 and water within 12. They walk there and are then out of the valley's days (status `outlaw`); their bed is free and their stash is the camp's food. Lines are secret ("Secret: nobody knows yet") until a grown-up awake comes within 6 tiles, or 12 while its fire burns (under 10 degrees): `outlaw.found`, which the tale `outlaw-camp` carries.

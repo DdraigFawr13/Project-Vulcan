@@ -1,4 +1,4 @@
-// The outlaws' system (6E Slice 3, V-260): each minute it looks at who was just set to leave and
+// The outlaws' system (6E Slice 3, V-261): each minute it looks at who was just set to leave and
 // may send them to the woods instead (before they reach the road); each hour the road for the
 // twice cast out, the reeve's visits, pardons at the moot and the camp found; at `raid.hour` a
 // raid, at `help.hour` kin's help, and at `hour` the camp's day (food, poaching, followers, a

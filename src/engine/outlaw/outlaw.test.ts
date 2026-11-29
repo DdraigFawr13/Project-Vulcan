@@ -1,4 +1,4 @@
-// 6E Slice 3 (V-260): someone cast out at the moot with kin still here makes camp in the woods,
+// 6E Slice 3 (V-261): someone cast out at the moot with kin still here makes camp in the woods,
 // out of sight of the green, with a line; a raid on the store cites the camp's hunger and, seen,
 // is a crime; a pardon heard at the moot once the Punishment law is None brings them home with a
 // line; the lord's men take the camp at the visit after a loyal one told; no child is sent.

@@ -1,4 +1,4 @@
-// Into the woods and out again (6E Slice 3, V-260): someone who reaches the camp is out of the
+// Into the woods and out again (6E Slice 3, V-261): someone who reaches the camp is out of the
 // valley's days (status `outlaw`) with what they took, their stash eaten at the camp; their bed
 // is anyone's. Coming home they walk in from the camp; taken by the lord's men or gone down the
 // road they are `gone`. When nobody is left at the camp whom the followers came for, the

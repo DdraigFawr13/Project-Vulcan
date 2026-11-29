@@ -1,4 +1,4 @@
-// Where the camp goes (6E Slice 3, V-260 q2 A): the nearest wooded spot beyond everyday reach,
+// Where the camp goes (6E Slice 3, V-261 q2 A): the nearest wooded spot beyond everyday reach,
 // `site.reach` tiles or more from the green (well out of its sight), with `site.trees` trees or
 // logs within `site.near` tiles and water within `site.water`, on open ground nothing is built
 // on. Nearest first, so a night's raid is a walk and not a journey.

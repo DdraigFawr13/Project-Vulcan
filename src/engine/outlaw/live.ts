@@ -1,4 +1,4 @@
-// The camp's life (6E Slice 3, V-260 q3 A, q5 A): each day the camp eats and lives off the land
+// The camp's life (6E Slice 3, V-261 q3 A, q5 A): each day the camp eats and lives off the land
 // by the season, and poaches in the lord's forest when its food runs short; at night, with under
 // `raid.below` days' food, one of them raids, the lord's foes the tithe barn first, else the store
 // (free stacks only: never a home, never what a child holds); in the evening kin or a close

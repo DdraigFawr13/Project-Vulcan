@@ -1,4 +1,4 @@
-// What engine outlaw reads from content (defy.json `outlaw`, 6E Slice 3, V-260).
+// What engine outlaw reads from content (defy.json `outlaw`, 6E Slice 3, V-261).
 
 export interface OutlawDef {
   /** The camp's day is worked out at this hour. */

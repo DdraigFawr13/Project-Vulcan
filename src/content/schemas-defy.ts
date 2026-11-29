@@ -90,7 +90,7 @@ export const DEFY_SCHEMAS = {
       }),
     }),
     standing: obj({ by: num(), days: num({ min: 1 }), text }),
-    // Outlaws in the woods (6E Slice 3, V-260; engine outlaw): where the camp goes, its fire and
+    // Outlaws in the woods (6E Slice 3, V-261; engine outlaw): where the camp goes, its fire and
     // food, poaching, raids, followers, kin's help, the pardon, begging and the snow.
     outlaw: obj({
       hour: num({ min: 0, max: 23 }),

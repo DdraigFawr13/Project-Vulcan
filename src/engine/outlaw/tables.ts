@@ -1,4 +1,4 @@
-// The outlaws' tables and their reads (6E Slice 3, V-260): the camp in the woods and who lives
+// The outlaws' tables and their reads (6E Slice 3, V-261): the camp in the woods and who lives
 // there. People `defy.ts` reads `campOf` to walk someone to it.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';

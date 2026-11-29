@@ -1,6 +1,6 @@
 # outlaw
 
-Outlaws in the woods (6E Slice 3, V-260): someone cast out, or leaving in anger at the lord, who stays near in a camp at the valley's edge instead of taking the road. Detail: `docs/CRIME.md` "Outlaws".
+Outlaws in the woods (6E Slice 3, V-261): someone cast out, or leaving in anger at the lord, who stays near in a camp at the valley's edge instead of taking the road. Detail: `docs/CRIME.md` "Outlaws".
 
 - **Public API:** `index.ts`: `outlawSystem` (in `SYSTEMS` after defy, every minute, stream `outlaw`), `OUTLAW_TABLES`, `campOf(world, person)` (where someone walking to the camp goes; people `defy.ts`), `intoWoods(ctx, p)` (they reach it), `liveCamp`, `atCamp`, `outlawOf`, `outlawsOf`.
 - **Content:** `defy.json` `outlaw` (`site`, `fire`, `smoke`, `food`, `poach`, `raid`, `join`, `help`, `pardon`, `beg`, `snow`, `told`, `teller` the Lord law setting a teller keeps); `defy.json` `hear.did.helped`; events `outlaw.*` and `defy.inWoods`; tale `outlaw-camp` (event `outlaw.found`); memory `told-on`; annals lines for found, pardoned, home, taken.

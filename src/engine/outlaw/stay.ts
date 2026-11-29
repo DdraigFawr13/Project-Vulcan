@@ -1,4 +1,4 @@
-// Who goes to the woods instead of the road (6E Slice 3, V-260 q1 A, q4 A). Someone cast out at
+// Who goes to the woods instead of the road (6E Slice 3, V-261 q1 A, q4 A). Someone cast out at
 // the moot, or leaving in anger over the Lord law, makes camp if kin still live here or they hold
 // a grudge for life against someone here; anyone else takes the road as before. Young grown-ups
 // as angry (at the ladder's take step) who are kin or close friends of an outlaw may slip away to

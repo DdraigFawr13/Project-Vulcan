@@ -7,7 +7,12 @@
 // The new well goes on open ground within `strains.well.near` of the home that walks most (for
 // a queue, the home farthest from a well), at most `strains.well.most` wells. Its line
 // (`build.workWanted`) names the strain and the minutes, citing the home or the weather.
-import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
+import {
+  TICKS_PER_DAY,
+  type EngineContent,
+  type EntityRow,
+  type WorldState,
+} from '../core/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -19,15 +24,15 @@ import { farFrom, feltOf, openNear, planWork, strainDef, strainRows } from './st
 import { WELL, wellsOf } from './well.ts';
 
 /** The doorstep of a house. */
-function doorOf(ctx: SystemContext, h: EntityRow): Spot {
-  const w = ctx.world.map.width;
+function doorOf(world: WorldState, h: EntityRow): Spot {
+  const w = world.map.width;
   const door = h['door'] as number;
   return outsideOf(rectOf(h), { x: door % w, y: Math.floor(door / w), z: 0 });
 }
 
 /** The built homes: houses with an owner whose household lives there. */
-const homesOf = (ctx: SystemContext): EntityRow[] =>
-  housesOf(ctx.world).filter((h) => !h['of'] && h['state'] === 'built' && h['owner'] && !h['inn']);
+const homesOf = (world: WorldState): EntityRow[] =>
+  housesOf(world).filter((h) => !h['of'] && h['state'] === 'built' && h['owner'] && !h['inn']);
 
 interface Want {
   home: EntityRow;
@@ -36,9 +41,14 @@ interface Want {
   causes: number[];
 }
 
-/** The homes whose people walk over the line to water, far from a well, the furthest first. */
-function walkWants(ctx: SystemContext, since: number): Want[] {
-  const { world, content } = ctx;
+/** Minutes a person a day each home's people walk to water and back since day `since` (over the
+ * strain's days), for the homes with no well within `strains.well.apart` of the door; the most
+ * first. Also the Build sheet's Felt note (felt.ts). */
+export function walksToWater(
+  world: WorldState,
+  content: EngineContent,
+  since: number,
+): { home: EntityRow; n: number }[] {
   const def = strainDef(content, 'walk');
   const apart = content.town.strains.well.apart;
   const wells = furnitureOf(world).filter((f) => f['kind'] === WELL);
@@ -47,17 +57,25 @@ function walkWants(ctx: SystemContext, since: number): Want[] {
     if ((r['day'] as number) >= since)
       walked.set(r['of'] as number, (walked.get(r['of'] as number) ?? 0) + (r['n'] as number));
   const living = (world.entities['person'] ?? []).filter((p) => p['status'] === 'alive');
-  const over: { home: EntityRow; n: number }[] = [];
-  for (const home of homesOf(ctx)) {
-    const at = doorOf(ctx, home);
+  const out: { home: EntityRow; n: number }[] = [];
+  for (const home of homesOf(world)) {
+    const at = doorOf(world, home);
     if (farFrom(wells, at.x, at.y) <= apart) continue;
     const people = living.filter((p) => builtHome(world, p.id)?.id === home.id).length;
     // The rows count the walk there; the walk back is as long.
-    const n = people ? Math.round((2 * (walked.get(home.id) ?? 0)) / def.days / people) : 0;
-    if (n > def.line) over.push({ home, n });
+    if (people)
+      out.push({ home, n: Math.round((2 * (walked.get(home.id) ?? 0)) / def.days / people) });
   }
-  return over
-    .sort((a, b) => b.n - a.n || a.home.id - b.home.id)
+  return out.sort((a, b) => b.n - a.n || a.home.id - b.home.id);
+}
+
+/** The homes whose people walk over the line to water, far from a well, the furthest first. */
+function walkWants(ctx: SystemContext, since: number): Want[] {
+  const { world, content } = ctx;
+  const def = strainDef(content, 'walk');
+  const apart = content.town.strains.well.apart;
+  return walksToWater(world, content, since)
+    .filter(({ n }) => n > def.line)
     .map(({ home, n }) => ({
       home,
       why: feltOf(content, 'walk', {
@@ -81,8 +99,8 @@ function queueWants(ctx: SystemContext, since: number): Want[] {
   const wells = furnitureOf(world).filter((f) => f['kind'] === WELL);
   const apart = content.town.strains.well.apart;
   const spell = (world.systems['weather']?.['spell'] as number | undefined) ?? 0;
-  return homesOf(ctx)
-    .map((home) => ({ home, far: farFrom(wells, doorOf(ctx, home).x, doorOf(ctx, home).y) }))
+  return homesOf(world)
+    .map((home) => ({ home, far: farFrom(wells, doorOf(world, home).x, doorOf(world, home).y) }))
     .filter((h) => h.far > apart)
     .sort((a, b) => b.far - a.far || a.home.id - b.home.id)
     .map(({ home }) => ({
@@ -113,7 +131,7 @@ export function planMoreWells(ctx: SystemContext, green: Spot): void {
   const ok = (x: number, y: number) => farFrom(all, x, y) > dial.apart;
   let found: { want: Want; at: Spot } | undefined;
   for (const want of wants) {
-    const at = openNear(ctx, doorOf(ctx, want.home), dial.near, green, ok);
+    const at = openNear(ctx, doorOf(world, want.home), dial.near, green, ok);
     if (at) {
       found = { want, at };
       break;

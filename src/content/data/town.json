@@ -69,7 +69,10 @@
         "line": 30,
         "want": "well",
         "row": "house",
-        "felt": "those in {whose} home walk {n} minutes a day to water and back, and no well is within {apart} tiles of it"
+        "felt": "those in {whose} home walk {n} minutes a day to water and back, and no well is within {apart} tiles of it",
+        "note": "The walk to water from {whose} home",
+        "count": "{n} minutes a day each",
+        "mark": "Another well is wanted from {line}"
       },
       {
         "id": "queue",
@@ -78,7 +81,10 @@
         "line": 120,
         "want": "well",
         "row": "house",
-        "felt": "{n} minutes were spent waiting to draw at the well this month, while the other water was frozen or far"
+        "felt": "{n} minutes were spent waiting to draw at the well this month, while the other water was frozen or far",
+        "note": "Waiting to draw at the wells this month",
+        "count": "{n} minutes",
+        "mark": "Another well is wanted from {line}"
       },
       {
         "id": "dark",
@@ -87,7 +93,10 @@
         "line": 2,
         "want": "lamp-post",
         "row": "hall",
-        "felt": "{n} falls in the dark this season, the last of them {who}'s"
+        "felt": "{n} falls in the dark this season, the last of them {who}'s",
+        "note": "Falls in the dark this season, away from a lamp",
+        "count": "{n}",
+        "mark": "A lamp post is wanted from {line}"
       },
       {
         "id": "slops",
@@ -96,7 +105,10 @@
         "line": 1,
         "want": "cesspit",
         "row": "house",
-        "felt": "{who} took the flux from the {water} by {whose} home, where the slops go"
+        "felt": "{who} took the flux from the {water} by {whose} home, where the slops go",
+        "note": "The flux taken from water by the homes this month",
+        "count": "{n} times",
+        "mark": "Cesspits are wanted from {line}"
       },
       {
         "id": "ford",
@@ -105,7 +117,10 @@
         "line": 10,
         "want": "stepping-stones",
         "row": "roads",
-        "felt": "the {water} there is waded about {n} times a day, at a third of a walker's pace"
+        "felt": "the {water} there is waded about {n} times a day, at a third of a walker's pace",
+        "note": "The busiest ford, across the {water}",
+        "count": "waded {n} times a day",
+        "mark": "Stepping stones are wanted from {line}"
       },
       {
         "id": "bridge",
@@ -114,7 +129,10 @@
         "line": 20,
         "want": "bridge-wood",
         "row": "roads",
-        "felt": "the stones there are crossed about {n} times a day, one at a time"
+        "felt": "the stones there are crossed about {n} times a day, one at a time",
+        "note": "The stepping stones across the {water}",
+        "count": "crossed {n} times a day",
+        "mark": "A wooden bridge is wanted from {line}"
       },
       {
         "id": "thatch",
@@ -123,7 +141,10 @@
         "line": 4,
         "want": "thatch-gap",
         "row": "house",
-        "felt": "{n} thatched roofs stand within a tile of another, where one spark would take both"
+        "felt": "{n} thatched roofs stand within a tile of another, where one spark would take both",
+        "note": "Thatched roofs within a tile of another",
+        "count": "{n} pairs",
+        "mark": "New buildings keep a wider gap from {line}"
       },
       {
         "id": "pits",
@@ -132,7 +153,10 @@
         "line": 3,
         "want": "drain",
         "row": "house",
-        "felt": "{n} cesspits stand in town and fill, so the slops are to run down to the {water}"
+        "felt": "{n} cesspits stand in town and fill, so the slops are to run down to the {water}",
+        "note": "Cesspits filling in town",
+        "count": "{n}",
+        "mark": "A drain down to the water is wanted from {line}"
       },
       {
         "id": "strays",
@@ -141,7 +165,10 @@
         "line": 2,
         "want": "pound",
         "row": "pasture",
-        "felt": "{n} times this month a beast got out of the pasture into the crops"
+        "felt": "{n} times this month a beast got out of the pasture into the crops",
+        "note": "Beasts out of the pasture into the crops this month",
+        "count": "{n} times",
+        "mark": "A pound is wanted from {line}"
       }
     ],
     "well": { "draw": 3, "most": 4, "apart": 8, "near": 4 },
@@ -161,6 +188,7 @@
     ]
   },
   "market": {
+    "page": "Carts from the neighbours now; a market once the lord grants one. A cart takes only what is above its stock level, and food only beyond a year's eating. You set the levels on the Stock sheet.",
     "right": { "stage": "village" },
     "build": { "name": "Market", "start": 2 },
     "works": {
@@ -347,6 +375,7 @@
       }
     ],
     "household": "{name}'s Lane",
+    "back": "Back {name}",
     "home": "{whose} home"
   },
   "ruin": {

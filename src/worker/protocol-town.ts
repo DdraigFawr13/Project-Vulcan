@@ -50,6 +50,25 @@ export interface HallView {
   last?: MootView;
 }
 
+/** The market page (6D Slice 8): the carts, what comes next, the lord's market right. */
+export interface MarketView {
+  /** The aside under the title. */
+  sub: string;
+  /** "Not granted yet. It needs the lord's favour at 75 (now 52) and the town a village (it is)." */
+  right: string;
+  /** The line it was granted by, once it is. */
+  rightLine?: LedgerLine;
+  /** "After the sowing, on Day 1 of Bloommonth, from Fjorvik.", or the next market day. */
+  next: string;
+  /** The last market day's line, once one was held. */
+  lastDay?: LedgerLine;
+  /** The carts that came this year, newest first. */
+  carts: LedgerLine[];
+  /** Where carts wait on the green now, and the built market cross: a tap there opens this page. */
+  spots: { x: number; y: number }[];
+  cross?: { x: number; y: number };
+}
+
 /** The town's stage and its page (6D Slice 4). */
 export interface TownView {
   /** The stage's name for the word by the clock and the page's title ("Village"). */
@@ -62,4 +81,6 @@ export interface TownView {
   noHall?: string;
   /** The latest homes set out under the Town ways law, newest first, for the Laws sheet. */
   homes: LedgerLine[];
+  /** The market page (6D Slice 8). */
+  market: MarketView;
 }

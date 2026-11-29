@@ -36,9 +36,12 @@ export const fordsOf = (world: WorldState): EntityRow[] => world.entities['ford'
 const sides = (w: number, i: number): number[] =>
   [i % w > 0 ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].filter((j) => j >= 0);
 
+/** The world and its content: all a measure of the fords reads. */
+type Ground = Pick<SystemContext, 'world' | 'content'>;
+
 /** Walks a day at surface tile `i` when it is known open shallow water with nothing laid on it,
  * else 0. */
-function wadeAt(ctx: SystemContext, i: number): number {
+function wadeAt(ctx: Ground, i: number): number {
   const { world, content } = ctx;
   const map = world.map;
   if (i >= map.width * map.height || map.built[i] || !isKnown(map, i)) return 0;
@@ -48,7 +51,7 @@ function wadeAt(ctx: SystemContext, i: number): number {
 
 /** The ford round tile `top`: it and the shallow tiles joined to it side to side that are waded
  * at least `least` times a day, nearest first, at most `most`. */
-function fordAround(ctx: SystemContext, top: number, least: number, most: number): number[] {
+function fordAround(ctx: Ground, top: number, least: number, most: number): number[] {
   const w = ctx.world.map.width;
   const out = [top];
   const seen = new Set(out);
@@ -102,10 +105,9 @@ function wantFord(
   return line;
 }
 
-/** The busiest open shallow tile waded past `ford`'s line, if any (the first on a tie). */
-function busiestFord(ctx: SystemContext): { i: number; walks: number } | undefined {
+/** The busiest open shallow tile waded at least `line` times a day, if any (the first on a tie). */
+function busiestFord(ctx: Ground, line: number): { i: number; walks: number } | undefined {
   const map = ctx.world.map;
-  const line = strainDef(ctx.content, 'ford').line;
   let best: { i: number; walks: number } | undefined;
   for (let i = 0; i < map.width * map.height; i += 1) {
     if (!map.wear[i]) continue;
@@ -116,7 +118,7 @@ function busiestFord(ctx: SystemContext): { i: number; walks: number } | undefin
 }
 
 /** Walks a day over a built ford's tiles, averaged. */
-const fordWalks = (ctx: SystemContext, f: EntityRow): number => {
+const fordWalks = (ctx: Ground, f: EntityRow): number => {
   const tiles = f['tiles'] as number[];
   const wear = tiles.reduce((t, i) => t + ctx.world.map.wear[i]!, 0) / tiles.length;
   return walksADay(ctx.content, wear);
@@ -131,7 +133,7 @@ export function planFords(ctx: SystemContext): void {
   const fords = fordsOf(world);
   if (fords.some((f) => f['state'] === 'plan')) return;
   const most = content.town.strains.ford.most;
-  const top = busiestFord(ctx);
+  const top = busiestFord(ctx, strainDef(content, 'ford').line);
   if (top) {
     const tiles = fordAround(ctx, top.i, Math.ceil(top.walks / 2), most);
     wantFord(ctx, 'ford', tiles, top.walks, []);
@@ -153,6 +155,29 @@ export function planFords(ctx: SystemContext): void {
     removeEntity(world, 'plan', p.id);
   removeEntity(world, 'ford', stones.f.id);
   wantFord(ctx, 'bridge', tiles, stones.walks, [stones.f['laid'] as number]);
+}
+
+/** The Build sheet's Felt notes (felt.ts): the busiest open ford and the busiest built stones,
+ * with walks a day and the water's word. */
+export function fordsNow(ctx: Ground): {
+  ford?: { walks: number; water: string };
+  stones?: { walks: number; water: string; line: number };
+} {
+  const top = busiestFord(ctx, 1);
+  const stones = fordsOf(ctx.world)
+    .filter((f) => f['state'] === 'built' && f['kind'] === STONES)
+    .map((f) => ({ f, walks: fordWalks(ctx, f) }))
+    .sort((a, b) => b.walks - a.walks || a.f.id - b.f.id)[0];
+  return {
+    ...(top && { ford: { walks: top.walks, water: waterAt(ctx.world, top.i) } }),
+    ...(stones && {
+      stones: {
+        walks: stones.walks,
+        water: waterAt(ctx.world, (stones.f['tiles'] as number[])[0]!),
+        line: stones.f['laid'] as number,
+      },
+    }),
+  };
 }
 
 /** Hourly: a planned ford whose every part stands is laid. */

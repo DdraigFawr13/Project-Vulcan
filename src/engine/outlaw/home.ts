@@ -1,4 +1,4 @@
-// Found out and coming home (6E Slice 3, V-260 q6 A). The camp is secret until someone comes
+// Found out and coming home (6E Slice 3, V-261 q6 A). The camp is secret until someone comes
 // within sight of it (the smoke seen from farther while its fire burns): a line the tales copy.
 // A pardon is heard at the first moot after the Punishment law is set to None, for someone cast
 // out for a theft or a brawl: it passes with half of those at the moot behind it (whoever bears

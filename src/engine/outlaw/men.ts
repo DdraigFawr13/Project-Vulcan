@@ -1,4 +1,4 @@
-// The lord's men come for outlaws (6E Slice 3, V-260 q7 A; new: before this his men only took
+// The lord's men come for outlaws (6E Slice 3, V-261 q7 A; new: before this his men only took
 // grain and beat one person). At a reeve's visit (`lord.tithed`), someone who keeps the Lord law
 // and saw the camp poach in the lord's forest or strike his tithe barn tells him; at the visit
 // after, his men take the outlaws away for good, the line naming who told, and their grown kin
