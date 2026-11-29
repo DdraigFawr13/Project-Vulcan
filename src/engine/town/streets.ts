@@ -1,4 +1,4 @@
-// Street names (6D Slice 7, V-258): daily, a road of `streets.least` tiles or more (a lane or
+// Street names (6D Slice 7, V-259): daily, a road of `streets.least` tiles or more (a lane or
 // the High Street at any length) is named once a built home stands within `streets.near` tiles of
 // it: the High Street by its kind; else after what stands on it first in town.json `streets.by`
 // (the well: Well Street, the tavern's ale cask: Alehouse Lane, a loom, a forge, the shrine, the

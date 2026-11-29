@@ -18,7 +18,7 @@ import type { EngineContent, EntityRow, StageNeedDef, WorldState } from '../core
 import { alive } from '../entity/index.ts';
 import { creedsOf, FEASTS, shrineOf } from '../faith/index.ts';
 import { decree, lawRow, settingOf } from '../law/index.ts';
-import { charterOf } from '../lord/index.ts';
+import { charterOf, marketOf } from '../lord/index.ts';
 import { valleyOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { ownNameOf } from './name.ts';
@@ -91,8 +91,9 @@ function metBy(world: WorldState, need: StageNeedDef): number | undefined {
       );
       return latest(near.map((r) => lineOf(r, 'laid')));
     }
+    case 'right':
+      return marketOf(world) || undefined;
     default:
-      // The lord's market right comes with Slice 6.
       return undefined;
   }
 }

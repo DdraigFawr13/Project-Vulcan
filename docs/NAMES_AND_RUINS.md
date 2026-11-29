@@ -1,6 +1,6 @@
 # Names, ruins and the fall (6D Slice 7)
 
-Detail for Slice 7 of `docs/phases/PHASE_6D.md`, from the mock-up form (V-258, https://claude.ai/artifact/3LTsv2jZngvJtJQrjF1L83; Morgan 2026-11-28 "keep going with your recommendations for everything after I do the spec forms", so every recommendation). Built in two parts (q5 A): part A names; part B the fall, free homes and ruins.
+Detail for Slice 7 of `docs/phases/PHASE_6D.md`, from the mock-up form (V-259, https://claude.ai/artifact/3LTsv2jZngvJtJQrjF1L83; Morgan 2026-11-28 "keep going with your recommendations for everything after I do the spec forms", so every recommendation). Built in two parts (q5 A): part A names; part B the fall, free homes and ruins.
 
 ## Mock-up answers
 

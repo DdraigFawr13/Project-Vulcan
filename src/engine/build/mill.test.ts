@@ -26,6 +26,9 @@ const lines = (w: WorldState, type: string) => allLines(w).filter((e) => e.type 
 // Whether the hall's room stood when the harvest-home supper was called, read hour by hour, and
 // the world as it was the hour the mill was sited (the send-back lever needs nothing built yet).
 let hallAtFeast: boolean | undefined;
+// Who was walking to the supper in the hour it was eaten and missed it: it waits for them until
+// its hard stop (people feast.ts), so one finishing a dig deep below may come too late.
+let lateToFeast: number[] = [];
 let atMill: WorldState | undefined;
 const hallRoom = (w: WorldState) =>
   roomsOf(w, content).some((r) => r.h.id === hallOf(w)?.id && r.room?.tiles.length);
@@ -34,10 +37,16 @@ const hallRoom = (w: WorldState) =>
 const seen = new Set<string>();
 const until = (w: WorldState, done: () => boolean, days: number) => {
   while (!done() && w.tick < days * DAY) {
+    const walking = (w.entities['person'] ?? [])
+      .filter((p) => p['doing'] === 'feast' && (p['path'] as number[]).length > 0)
+      .map((p) => p.id);
     const hour = step(w, sim, 60);
     for (const e of hour) seen.add(e.type);
-    if (hallAtFeast === undefined && hour.some((e) => e.type === 'hall.feast'))
+    if (hallAtFeast === undefined && hour.some((e) => e.type === 'hall.feast')) {
       hallAtFeast = hallRoom(w);
+      const ate = hour.find((e) => e.type === 'hall.feast')!.actors ?? [];
+      lateToFeast = walking.filter((id) => !ate.includes(id));
+    }
     if (!atMill && millOf(w)) atMill = structuredClone(w);
   }
 };
@@ -63,14 +72,18 @@ describe('the mill and harvest home', () => {
     expect(feasts[0]!.data['where']).toBe(
       hallAtFeast ? 'in the hall' : 'round the fire on the green',
     );
-    // Everyone but a scout out on a trip, who camps where night finds them (V-206).
+    // Everyone but a scout out on a trip, who camps where night finds them (V-206), and anyone
+    // still on the way at the hard stop; most of the band is there.
     const scout = (p: { [k: string]: unknown }) =>
       p['packed'] && p['job'] === content.work.scout.job;
     const home = (world.entities['person'] ?? []).filter(
       (p) => p['status'] === 'alive' && !scout(p),
     );
     expect(home.length).toBeGreaterThan(1);
-    for (const p of home) expect(feasts[0]!.actors).toContain(p.id);
+    expect(lateToFeast.length * 2).toBeLessThan(home.length);
+    for (const p of home.filter((q) => !lateToFeast.includes(q.id)))
+      expect(feasts[0]!.actors).toContain(p.id);
+    for (const id of lateToFeast) expect(feasts[0]!.actors).not.toContain(id);
     for (const id of feasts[0]!.actors ?? [])
       expect(memoriesOf(world, id).some((m) => m['line'] === feasts[0]!.id)).toBe(true);
   }, 60000);

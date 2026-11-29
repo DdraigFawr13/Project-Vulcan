@@ -12,6 +12,8 @@ export interface StrangerKindDef {
 }
 
 export interface StrangersDef {
+  /** The `kinds` reason of a traveller from a market day (6D Slice 6). */
+  market: string;
   home: { after: number; toward: number; work: Readonly<Record<string, string>> };
   draw: {
     base: number;

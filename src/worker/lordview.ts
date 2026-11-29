@@ -46,8 +46,14 @@ function ladderLine(lord: EntityRow): string {
   const said = (text: string) =>
     text.replace(/\{(\w+)\}/g, (_, k: string) => words[k as 'his'] ?? '');
   const { least, years: old } = content.lord.charter;
+  const right = content.town.market.right.stage;
+  const stage = content.town.stages.find((s) => s.id === right)?.name ?? right;
   const when = (id: string) =>
-    id === 'charter' ? `, once ${least} or more live here and ${old} years have passed` : '';
+    id === 'charter'
+      ? `, once ${least} or more live here and ${old} years have passed`
+      : id === 'market'
+        ? `, once it is a ${stage}`
+        : '';
   // The falls first, as listed, then the rises from the lowest (the charter at 80, V-242).
   const steps = [...f.ladder]
     .sort((a, b) => (a.above ?? 0) - (b.above ?? 0))

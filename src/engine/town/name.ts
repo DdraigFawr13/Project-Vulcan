@@ -1,4 +1,4 @@
-// The town's own name (6D Slice 7, V-258): the first moot held once the town is a village hears
+// The town's own name (6D Slice 7, V-259): the first moot held once the town is a village hears
 // up to three names from its own story (town.json `names`): the tale most of the living hold
 // that has a name, a founder, and the first wedding. Each who came speaks for the name that pulls
 // them most (they hold the tale; they are the founder, the couple or their kin; the couple's

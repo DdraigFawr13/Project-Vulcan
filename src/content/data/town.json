@@ -159,6 +159,16 @@
     ]
   },
   "market": {
+    "right": { "stage": "village" },
+    "build": { "name": "Market", "start": 2 },
+    "works": {
+      "square": { "r": 2, "why": "{n} carts stood in the mud of the green on market day" },
+      "stalls": { "n": 3, "why": "the carts' wares lay on the ground on market day" },
+      "cross": { "why": "the market has no cross to stand by" },
+      "yard": { "carts": 3, "tiles": 6, "why": "{n} carts crowded the square on market day" },
+      "strain": "the crowd on market day"
+    },
+    "day": { "on": 14, "carts": 3, "reach": 8, "stay": 25 },
     "pedlar": {
       "come": [
         { "month": "Bloommonth", "day": 1, "after": "the sowing" },

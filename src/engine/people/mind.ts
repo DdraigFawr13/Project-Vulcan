@@ -33,6 +33,7 @@ import { lateUntil, watching } from '../herding/index.ts';
 import { pilfer } from '../defy/index.ts';
 import { eatCarried, takeBite } from './bite.ts';
 import { departing, extraWork, inStocks, raiding, slacking } from './defy.ts';
+import { atMarket } from './market.ts';
 
 export const MIND_FIELDS = {
   /** `eat`, `drink` (drink.ts), `sleep`, `moveBed` (home.ts), `work` (jobs.ts), `warm` (warm.ts), `hurt` (lying
@@ -252,6 +253,8 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
     mendByAFire(ctx, p);
     return;
   }
+  // A cart on the green of an evening (6D Slice 6): folk look its wares over.
+  if (leisure && atMarket(ctx, p, hour >= day.workTo)) return;
   p['doing'] = leisure ? 'relax' : '';
   // Free time given to an ambition's skill (P6.4, V-146), a minute in every `every`.
   if (leisure) practising(ctx, p);

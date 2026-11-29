@@ -1,4 +1,4 @@
-// 6D Slice 7 part A (V-258): the first moot held once the town is a village names it from its own
+// 6D Slice 7 part A (V-259): the first moot held once the town is a village names it from its own
 // story, most voices winning, the line citing the moot and what each name is after; a charter
 // granted later confirms the name; a valley chartered first keeps the charter's. A road with a home
 // on it is named after what stands on it, else after the first household on it.

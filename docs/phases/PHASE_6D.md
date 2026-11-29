@@ -13,8 +13,8 @@ It also carries three problems found since: the town layout does not work (Morga
 - [x] Slice 3, the hall and the moot (engine): part A, the moot, the vote and the elder's chair, V-248; part B, the hall's steps and slack-season work
 - [x] Slice 4, town on screen 1: V-254
 - [x] Slice 5, growing pains (engine): A, B1, B2, V-255
-- [ ] Slice 6, the pedlar and the market (engine): 1, V-257
-- [ ] Slice 7, names, ruin and the fall (engine): A, V-258
+- [ ] Slice 6, the pedlar and the market (engine): 1, 2, V-257, V-258
+- [ ] Slice 7, names, ruin and the fall (engine): A, V-259
 - [ ] Slice 8, the town on screen, part 2 (screens)
 - [ ] 6D balance and review
 
@@ -82,7 +82,7 @@ Mock-up: Engine (six years on four valleys: pedlars, what was swapped, the marke
 
 Mock-up: Engine (ten years on four valleys, one of them made to shrink: names, stage drops, ruins). Done when: a stage drop cites the deaths or leavings behind it; an empty home turns to ruin with a line and a tale.
 
-- Reading list: `docs/DECISIONS.md` V-242 V-244 V-258; `src/engine/tales/MODULE.md`; `src/engine/colony/MODULE.md`; `docs/NAMES_AND_RUINS.md`
+- Reading list: `docs/DECISIONS.md` V-242 V-244 V-259; `src/engine/tales/MODULE.md`; `src/engine/colony/MODULE.md`; `docs/NAMES_AND_RUINS.md`
 
 ### Slice 8: the town on screen, part 2
 

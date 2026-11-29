@@ -4,3 +4,4 @@ export { lordName, lordRow, pronounsOf, reeveRow } from './tables.ts';
 export { favourAt, favourCauses, shareIn } from './favour.ts';
 export { rateIn } from './tithe.ts';
 export { charterOf } from './charter.ts';
+export { marketOf } from './market.ts';
