@@ -20,6 +20,8 @@ import type { AnswerView, RuledLawView } from './protocol-law.ts';
 
 /** The laws shown this way, in the sheet's order. */
 export const RULED = [
+  // Town ways sits after Strangers (6D Slice 4).
+  'town-ways',
   'rations',
   'sickness',
   'punishment',
@@ -27,7 +29,6 @@ export const RULED = [
   'feasts',
   'apprentices',
   'new-ways',
-  'town-ways',
 ] as const;
 
 /** The laws on the sheet now: the Lord law joins once his reeve has named him (6C Slice 4). */
@@ -71,7 +72,9 @@ export function ruledView(world: WorldState, id: string): RuledLawView {
     id,
     name: def.name,
     setting: s.id,
-    settings: def.settings.filter((x) => !x.unset).map((x) => ({ id: x.id, name: x.name })),
+    settings: def.settings
+      .filter((x) => !x.unset)
+      .map((x) => ({ id: x.id, name: x.name, ...(x.short && { short: x.short }) })),
     about: [s.about, def.note].filter(Boolean).join(' ') + store,
     since:
       tick === undefined

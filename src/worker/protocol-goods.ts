@@ -38,6 +38,8 @@ export interface GoodsView {
   skeps: (Spot3 & { state: string })[];
   /** Middens the colony sited (Bundle 2), drawn as `site.midden`. */
   middens: Spot3[];
+  /** Lane tiles (6D Slice 4), as tile indices: their road draws as cobbles set in earth. */
+  lanes: number[];
   /** Graves (P5.8): dug until the day's end, then filled, with a marker or not; surface only. */
   graves: (Spot3 & { dug: boolean; marker: boolean })[];
   /** The burial ground's rectangle, for its hurdle edge. */

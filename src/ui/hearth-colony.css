@@ -173,3 +173,36 @@
   min-height: var(--tap);
   padding: 0 14px;
 }
+
+/* 6D Slice 4: the town's stage by the clock, in bone (ember stays for "on"), and the town page's
+   way up: a mark, the stage's name and when, and what it meant or waits on. */
+#hud button.stageword {
+  font-style: normal;
+  color: var(--bone);
+  margin-left: 0;
+}
+.stg {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 4px;
+  border-top: 1px solid var(--rule);
+  padding: 8px 0 6px;
+}
+.stg .mk {
+  font-size: 15px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.stg.now .mk {
+  color: var(--rubric);
+}
+.stg b {
+  font: 700 16px var(--name);
+  font-variant: small-caps;
+}
+.stg i {
+  color: var(--ink-soft);
+}
+.stg p {
+  margin: 3px 0 0;
+}

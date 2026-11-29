@@ -37,6 +37,8 @@ export type PanelKind =
   | 'alerts'
   | 'dawn'
   | 'mood'
+  | 'town'
+  | 'hall'
   | 'stops'
   | 'recap';
 

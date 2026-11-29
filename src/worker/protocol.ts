@@ -332,6 +332,7 @@ export type FromWorker =
       law: LawView;
       /** The Asks sheet and its red count (6C Slice 4). */
       asks: AsksView;
+      town: import('./protocol-town.ts').TownView; // the stage, town and hall pages (6D Slice 4)
       clock: ClockView;
       /** Chunks changed since the last snapshot, on every reached level; the first one after
        * `ready`, and the first after a level is reached, carry all of that level's. */

@@ -7,6 +7,8 @@ export const townSystem: System = {
   id: 'town',
   every: 'day',
   emits: ['town.stage', 'town.highStreet'],
+  // Each stage's line stays cited, so the town page can date it after its day is sealed.
+  refs: ['line', 'high', 'r1', 'r2', 'r3', 'r4', 'r5'],
   run(ctx) {
     checkStage(ctx);
     checkHighStreet(ctx);

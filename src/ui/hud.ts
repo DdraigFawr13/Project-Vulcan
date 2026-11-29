@@ -29,6 +29,7 @@ export type PanelButton =
   | 'region'
   | 'dawn'
   | 'mood'
+  | 'town'
   | 'stops';
 
 export interface HudActions {
@@ -56,6 +57,13 @@ export class Hud {
     type: 'button',
     class: 'moodword',
     'data-testid': 'mood',
+    hidden: '',
+  });
+  /** The town's stage in a word (6D Slice 4), first in the clock's second line; opens its page. */
+  private readonly stage = el('button', {
+    type: 'button',
+    class: 'moodword stageword',
+    'data-testid': 'stage',
     hidden: '',
   });
   /** ❚❚, the speed plate and ▸▸ with its tray, and the jump line (V-191). */
@@ -97,6 +105,7 @@ export class Hud {
     this.time = new TimeBar({ setSpeed, jump, stay, stops, opened: () => this.showMenu(false) });
     const group = this.time.group;
     this.mood.addEventListener('click', () => actions.togglePanel('mood'));
+    this.stage.addEventListener('click', () => actions.togglePanel('town'));
     // Ledger stays in the bar; the rest fold under ⋯ on a phone (UI_STYLE.md) and sit in the bar on
     // a desktop, where the menu is laid out inline.
     const panels = el('div', { class: 'speeds', role: 'group', 'aria-label': 'Panels' });
@@ -178,6 +187,8 @@ export class Hud {
     landings: LandingsView;
     /** The colony's view, for the valley's name by its charter (V-242), once it has one. */
     colony?: { charter?: { name: string } };
+    /** The town's stage (6D Slice 4). */
+    town?: { word: string };
   }): void {
     const { clock, tick, at, weather, mood } = s;
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -191,11 +202,14 @@ export class Hud {
       this.clock.append(
         el('span', { class: 'testbadge', 'data-testid': 'test-badge' }, 'TEST MODE'),
       );
-    const line = el(
-      'small',
-      {},
-      `${s.colony?.charter ? `${s.colony.charter.name} · ` : ''}${season}${sky} · ${this.where}`,
-    );
+    const line = el('small', {}, `${season}${sky} · ${this.where}`);
+    if (s.town) {
+      this.stage.hidden = false;
+      this.stage.textContent = s.town.word;
+      this.stage.setAttribute('aria-label', `The town: ${s.town.word}`);
+      line.prepend(this.stage, ' · ');
+    }
+    if (s.colony?.charter) line.prepend(`${s.colony.charter.name} · `);
     line.prepend(this.version);
     if (mood) {
       this.mood.hidden = false;
@@ -295,7 +309,8 @@ export class Hud {
           kind === 'region' ||
           kind === 'saves' ||
           kind === 'stops' ||
-          kind === 'mood',
+          kind === 'mood' ||
+          kind === 'town',
       ),
     );
   }
