@@ -21,6 +21,7 @@ import { decree, lawRow, settingOf } from '../law/index.ts';
 import { charterOf, marketOf } from '../lord/index.ts';
 import { valleyOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { ownNameOf } from './name.ts';
 
 /** The stage a town has reached: its index in town.json `stages`, def and line (0 at the camp). */
 export function stageOf(world: WorldState, content: EngineContent) {
@@ -33,9 +34,18 @@ export function stageOf(world: WorldState, content: EngineContent) {
 export const reachedBy = (world: WorldState, index: number): number =>
   world.systems['town']?.[`r${index}`] ?? 0;
 
-/** The place's name in a line: the charter's, else the valley's. */
+/** The place's own name (6D Slice 7) or the charter's, with the line that gave it, once it has
+ * one; `own` when its folk chose it. */
+export function townNamed(world: WorldState) {
+  const own = ownNameOf(world);
+  if (own) return { ...own, own: true };
+  const charter = charterOf(world);
+  return charter && { ...charter, own: false };
+}
+
+/** The place's name in a line: its own or the charter's, else the valley's. */
 export function townName(world: WorldState, content: EngineContent): string {
-  return charterOf(world)?.name ?? valleyOf(world.seed, content)?.valley.name ?? 'the valley';
+  return townNamed(world)?.name ?? valleyOf(world.seed, content)?.valley.name ?? 'the valley';
 }
 
 const lineOf = (row: EntityRow | undefined, ...keys: string[]): number =>
@@ -120,6 +130,8 @@ export function checkStage(ctx: SystemContext): void {
   });
   // `r<n>` keeps each stage's line, so the town page can say when it was reached (Slice 4).
   Object.assign(state, { stage: now.index + 1, line, [`r${now.index + 1}`]: line });
+  // The naming stage's first moot from now names the town (name.ts).
+  if (next.id === content.town.names.stage) state['since'] = world.tick;
   if (feasts > 0) callTownFeast(ctx, line);
   const law = content.town.law;
   if (next.id === law.from && !lawRow(world, law.id)) decree(ctx, law.id, law.setting, line);

@@ -309,12 +309,13 @@ export function regionRows(
     'data-line': String(detail.lord?.why ?? 0),
   });
   if (detail.lord) held.append(`${detail.lord.text} `, why(detail.lord.why));
-  // 6C Slice 7 (V-242): the name the valley's charter gave it, the old name beside it.
+  // 6C Slice 7 (V-242): the name the valley's charter (or, 6D Slice 7, its folk) gave it, the old
+  // name beside it.
   const own = el('p', { 'data-testid': 'region-valley' });
   const under = valley?.range ? `, under ${valley.range}` : '';
   if (valley && detail.charter)
     own.append(
-      `Your valley: ${detail.charter.name}${under}, by its charter; ${valley.name} on the old maps. `,
+      `Your valley: ${detail.charter.name}${under}, by ${detail.charter.by}; ${valley.name} on the old maps. `,
       why(detail.charter.why),
     );
   else if (valley) own.append(`Your valley: ${valley.name}${under}.`);

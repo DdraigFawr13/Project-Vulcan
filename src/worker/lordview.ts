@@ -4,7 +4,7 @@
 // nothing is shown before his reeve has named him.
 import { content } from '../content/index.ts';
 import {
-  charterOf,
+  townNamed,
   clockAt,
   favourAt,
   favourCauses,
@@ -113,9 +113,15 @@ export function regionDetail(world: WorldState): RegionDetail & { regard: Regard
       why: r['line'] as number,
     };
   });
-  const charter = charterOf(world);
+  const charter = townNamed(world);
   return {
-    ...(charter && { charter: { name: charter.name, why: charter.line } }),
+    ...(charter && {
+      charter: {
+        name: charter.name,
+        why: charter.line,
+        by: charter.own ? 'its own folk' : 'its charter',
+      },
+    }),
     ...(lord && {
       lord: {
         text: `Held by ${whoIs(lord)}. ${his(lord)} favour: ${favourAt(world, content)} of 100.`,

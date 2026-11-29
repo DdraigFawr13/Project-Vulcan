@@ -132,5 +132,21 @@ export const STAGES_SCHEMAS = {
       firings: num({ min: 1 }),
       kinds: list(obj({ id: oneOf('clay', 'lime'), name: text, what: text, item: ref('items') })),
     }),
+    // Names (6D Slice 7, V-259): see core/town.ts.
+    names: obj({
+      stage: id,
+      tales: list(obj({ tale: id, has: opt(text), name: text, why: text })),
+      founder: obj({ ends: list(text), why: text }),
+      wedding: obj({ names: list(text), why: text }),
+      pull: obj({ saw: count, heard: count, self: count, kin: count, friend: count }),
+    }),
+    streets: obj({
+      least: num({ min: 1 }),
+      near: num({ min: 1 }),
+      high: text,
+      by: list(obj({ kind: id, name: text, what: text })),
+      household: text,
+      home: text,
+    }),
   }),
 };

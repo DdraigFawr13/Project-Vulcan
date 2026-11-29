@@ -5,7 +5,7 @@
 import { content } from '../content/index.ts';
 import {
   annalsOf,
-  charterOf,
+  townNamed,
   recordOf,
   tableOf,
   type EntityRow,
@@ -26,7 +26,7 @@ function kickerOf(world: WorldState, a: EntityRow): string {
   const kicker = (a['kind'] === 'year' ? annals.page.kickerYear : annals.page.kicker)
     .replace('{Season}', cap(seasonName(a['season'] as number)))
     .replace('{year}', String(a['year']));
-  const charter = charterOf(world);
+  const charter = townNamed(world);
   return charter && (a['tick'] as number) >= charter.at ? `${kicker} · ${charter.name}` : kicker;
 }
 

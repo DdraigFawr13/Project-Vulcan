@@ -2,6 +2,7 @@
 // with favour at its `above`, `charter.least` or more living and more than `charter.years` years
 // settled, once a run. The lord names the valley in the founders' tongue, as the world names its
 // places (region `placeName`, a `lord` stream draw), and everyone living keeps `charter.memory`.
+// A town that already named itself keeps that name, and the charter confirms it (6D Slice 7).
 // The name is the lord row's (`charter`, `chartered`): the top bar, recaps and Region map show it,
 // and the road carries it (band road.ts). The tithe stays.
 import { yearNow, type EntityRow } from '../core/index.ts';
@@ -32,7 +33,9 @@ export function grantCharter(ctx: SystemContext, cause: number, favour: number):
   const { world, content } = ctx;
   const lord = lordRow(world)!;
   const culture = foundersOf(content, people(world));
-  const name = culture ? placeName(ctx.rng(), culture) : (lord['home'] as string);
+  // A town that named itself (6D Slice 7, town's `town` row, read as data): the charter confirms it.
+  const own = world.entities['town']?.[0]?.['name'] as string | undefined;
+  const name = own ?? (culture ? placeName(ctx.rng(), culture) : (lord['home'] as string));
   const living = alive(world);
   const heard = living.length;
   const line = ctx.emit('lord.charter', {
@@ -40,6 +43,7 @@ export function grantCharter(ctx: SystemContext, cause: number, favour: number):
     data: {
       ...{ lord: lordName(lord), his: pronounsOf(lord).his, reeve: lord['reeve'] as string },
       ...{ title: (lord['title'] as string).toLowerCase(), name, favour },
+      own: own ? content.lord.charter.own : '',
       heard: `${heard === 1 ? 'One' : String(heard)} of the valley`,
     },
   });

@@ -71,6 +71,36 @@ export interface TownDef {
     firings: number;
     kinds: readonly { id: 'clay' | 'lime'; name: string; what: string; item: string }[];
   };
+  /** The town's own name (6D Slice 7, V-259). */
+  names: TownNamesDef;
+  /** Street names (6D Slice 7, V-259). */
+  streets: StreetsDef;
+}
+
+/** The first moot held once the town reaches stage `stage` hears up to three names from its story:
+ * the most-held tale that has a name here (`has`: a word its line held), the founder with the most
+ * living kin (their name and one of `ends`), and the oldest wedding standing (one of `names`); each `why`
+ * says what the name is after. Who came speaks for the name that pulls them most (`pull`: a tale
+ * seen or heard, the founder or one of the couple themselves, their kin, the couple's friends). */
+export interface TownNamesDef {
+  stage: string;
+  tales: readonly { tale: string; has?: string; name: string; why: string }[];
+  founder: { ends: readonly string[]; why: string };
+  wedding: { names: readonly string[]; why: string };
+  pull: { saw: number; heard: number; self: number; kin: number; friend: number };
+}
+
+/** A road of `least` tiles or more (a lane or the High Street at any length) is named once a home
+ * stands within `near` tiles of it: the High Street `high`; else after the first of `by` (a
+ * furniture kind) within `near` of it; else after the first household on it (`household`, its
+ * line saying `home`). A name is never given twice. */
+export interface StreetsDef {
+  least: number;
+  near: number;
+  high: string;
+  by: readonly { kind: string; name: string; what: string }[];
+  household: string;
+  home: string;
 }
 
 /** One strain (6D Slice 5): counted over the last `days` days, over `line` it wants furniture kind
