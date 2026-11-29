@@ -40,6 +40,8 @@ export const COLONY_SCHEMAS = {
       founder: count,
       listener: count,
       listeners: count,
+      // A dark path the valley knows (6E) costs this much trust.
+      known: num(),
       keeps: count,
       traits: map(num(), 'traits'),
       roles: map(num()),

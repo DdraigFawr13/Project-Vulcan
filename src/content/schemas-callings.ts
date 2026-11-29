@@ -19,6 +19,10 @@ const testFields = {
     'memory',
     'role',
     'either',
+    'tavern',
+    'misery',
+    'unseen',
+    'befriended',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -31,8 +35,36 @@ const testFields = {
   attr: opt(attribute),
   id: opt(str()),
   skills: opt(list(ref('abilities'))),
+  kin: opt(bool()),
+  fresh: opt(bool()),
+  not: opt(bool()),
+  must: opt(bool()),
 };
 const test = obj({ ...testFields, or: opt(list(obj(testFields))) });
+
+// What a dark path's stage changes (6E, engine entity `dark.ts`).
+const acts = obj({
+  go: opt(bool()),
+  cups: opt(count),
+  brawl: opt(percent),
+  snow: opt(percent),
+  take: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+});
+const stage = obj({
+  id,
+  bar: list(test),
+  sign: text,
+  hold: opt(num({ min: 1 })),
+  feed: opt(
+    obj({
+      ...{ memory: opt(ref('memories')), event: opt(str()), actor: opt(count) },
+      ...{ word: text, lack: opt(text) },
+    }),
+  ),
+  acts: opt(acts),
+  seen: opt(obj({ where: oneOf('tavern', 'home', 'any'), text })),
+  teach: opt(ref('memories')),
+});
 
 export const CALLINGS_SCHEMAS = {
   callings: obj({
@@ -45,8 +77,9 @@ export const CALLINGS_SCHEMAS = {
         id,
         name: text,
         titles: opt(map(text, 'abilities')),
-        // Stages (6E reuses the frame); only the first is read now.
-        stages: list(obj({ id, bar: list(test), sign: text })),
+        kind: opt(oneOf('bright', 'dark')),
+        // Stages: a bright calling reads the first; a dark path (6E) reads every one.
+        stages: list(stage),
         best: count,
         push: obj({
           cool: opt(num({ min: 1 })),
@@ -64,7 +97,24 @@ export const CALLINGS_SCHEMAS = {
           watch: opt(bool()),
           fade: opt(obj({ belief: str(), by: percent })),
         }),
+        turns: opt(list(obj({ ...testFields, or: opt(list(obj(testFields))), end: opt(str()) }))),
+        ends: opt(map(obj({ text, memory: opt(ref('memories')) }))),
+        known: opt(text),
       }),
     ),
+    // The dark paths' frame (6E, V-250 to V-253).
+    dark: obj({
+      luck: num({ min: 0, max: 100 }),
+      quiet: num({ min: 1 }),
+      season: num({ min: 1 }),
+      hold: num({ min: 1 }),
+      starve: num({ min: 1 }),
+      known: percent,
+      seen: num({ min: 1 }),
+      rich: obj({ count: num({ min: 1 }), days: num({ min: 1 }) }),
+      shamed: ref('memories'),
+      snowHour: num({ min: 0, max: 23 }),
+      letOff: text,
+    }),
   }),
 };

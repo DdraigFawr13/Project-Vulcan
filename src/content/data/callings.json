@@ -105,6 +105,154 @@
       ],
       "best": 2,
       "push": { "watch": true, "fade": { "belief": "woods-dangerous", "by": 50 } }
+    },
+    {
+      "id": "drunkard",
+      "kind": "dark",
+      "name": "the drunkard",
+      "known": "a drunkard",
+      "stages": [
+        {
+          "id": "drinks",
+          "sign": "has taken to drink at the tavern, every evening",
+          "bar": [
+            {
+              "test": "either",
+              "must": true,
+              "word": "{n}",
+              "or": [
+                { "test": "memory", "id": "lost-spouse", "fresh": true, "word": "since {about} died" },
+                { "test": "memory", "id": "lost-child", "fresh": true, "word": "since {about} died" },
+                { "test": "memory", "id": "lost-parent", "fresh": true, "word": "since {about} died" },
+                {
+                  "test": "memory",
+                  "id": "kin-left",
+                  "fresh": true,
+                  "kin": true,
+                  "word": "since {about} left the valley"
+                },
+                { "test": "misery", "from": 28, "word": "low in spirits {n} days" }
+              ]
+            },
+            { "test": "tavern", "must": true, "word": "with ale at {n}" },
+            { "test": "memory", "id": "dried-out", "not": true, "must": true, "word": "" }
+          ],
+          "feed": { "memory": "drank-ale", "word": "drinking every evening", "lack": "has not touched a cup in {n} days" },
+          "acts": { "go": true, "cups": 1 },
+          "seen": { "where": "tavern", "text": "drinking every evening at the tavern" }
+        },
+        {
+          "id": "sots",
+          "sign": "drinks instead of resting, and works slowly hung over",
+          "bar": [],
+          "feed": { "memory": "drank-ale", "word": "another fortnight's drinking", "lack": "has not touched a cup in {n} days" },
+          "acts": { "go": true, "cups": 2 },
+          "seen": { "where": "tavern", "text": "drinking past their fill at the tavern" }
+        },
+        {
+          "id": "fights",
+          "sign": "picks fights in drink",
+          "bar": [],
+          "feed": { "memory": "drank-ale", "word": "another fortnight's drinking", "lack": "has not touched a cup in {n} days" },
+          "acts": { "go": true, "cups": 2, "brawl": 25 },
+          "seen": { "where": "tavern", "text": "spoiling for a fight in drink" }
+        },
+        {
+          "id": "alone",
+          "sign": "drinks alone in the cold, and leaves the tavern last",
+          "bar": [],
+          "feed": { "memory": "drank-ale", "word": "another fortnight's drinking", "lack": "has not touched a cup in {n} days" },
+          "acts": { "go": true, "cups": 3, "brawl": 25, "snow": 2 },
+          "seen": { "where": "tavern", "text": "drinking alone till the tavern closed" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "befriended", "word": "had {about}, who keeps the peace, sit with them of an evening" },
+        { "test": "memory", "id": "feasted", "fresh": true, "word": "ate and laughed at the feast in the hall" },
+        { "test": "memory", "id": "feasted-day", "fresh": true, "word": "kept the feast day with the rest" },
+        { "test": "memory", "id": "feasted-wedding-day", "fresh": true, "word": "danced at a wedding" },
+        { "test": "memory", "id": "wedding-feast", "fresh": true, "word": "danced at a wedding" }
+      ],
+      "ends": {
+        "dry": { "text": "has dried out, and means to stay dry", "memory": "dried-out" },
+        "snow": { "text": "was found in the snow" }
+      }
+    },
+    {
+      "id": "light-fingered",
+      "kind": "dark",
+      "name": "the light-fingered",
+      "known": "light-fingered",
+      "stages": [
+        {
+          "id": "pockets",
+          "sign": "pockets a little from the store, fed or not",
+          "bar": [
+            {
+              "test": "either",
+              "must": true,
+              "word": "{n}",
+              "or": [
+                { "test": "unseen", "from": 1, "word": "took from the store {n} times unseen" },
+                { "test": "memory", "id": "led-astray", "word": "shown the way by {about}" }
+              ]
+            },
+            { "test": "trait", "any": ["greedy"], "word": "{n}" },
+            { "test": "memory", "id": "went-straight", "not": true, "must": true, "word": "" }
+          ],
+          "feed": { "event": "defy.took", "actor": 0, "word": "another take unseen", "lack": "has taken nothing in {n} days" },
+          "acts": { "take": { "every": 14, "count": 1 } },
+          "seen": { "where": "any", "text": "slipping food into a sleeve" }
+        },
+        {
+          "id": "stash",
+          "sign": "keeps a hidden stash at home",
+          "bar": [],
+          "feed": { "event": "defy.took", "actor": 0, "word": "another take unseen", "lack": "has taken nothing in {n} days" },
+          "acts": { "take": { "every": 10, "count": 2 } },
+          "seen": { "where": "home", "text": "hiding food at home" }
+        },
+        {
+          "id": "bold",
+          "sign": "takes even when fed and the store is full",
+          "bar": [],
+          "feed": { "event": "defy.took", "actor": 0, "word": "another take unseen", "lack": "has taken nothing in {n} days" },
+          "acts": { "take": { "every": 7, "count": 3 } },
+          "seen": { "where": "any", "text": "filling their pockets at the store" }
+        },
+        {
+          "id": "teaches",
+          "sign": "shows a friend how it is done",
+          "bar": [],
+          "feed": { "event": "defy.took", "actor": 0, "word": "another take unseen", "lack": "has taken nothing in {n} days" },
+          "acts": { "take": { "every": 7, "count": 3 } },
+          "seen": { "where": "home", "text": "counting a hoard at home" },
+          "teach": "led-astray"
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [{ "test": "memory", "id": "harvested", "fresh": true, "word": "saw the harvest come in full" }],
+      "ends": {
+        "dry": { "text": "has stopped taking from the store", "memory": "went-straight" },
+        "caught": { "text": "was caught, and the taking is over", "memory": "went-straight" },
+        "rich": { "text": "has grown quietly rich on what they took" }
+      }
     }
-  ]
+  ],
+  "dark": {
+    "luck": 2,
+    "quiet": 84,
+    "season": 84,
+    "hold": 14,
+    "starve": 28,
+    "known": 34,
+    "seen": 7,
+    "rich": { "count": 20, "days": 28 },
+    "shamed": "found-out",
+    "snowHour": 22,
+    "letOff": "was caught at it, and let off"
+  }
 }

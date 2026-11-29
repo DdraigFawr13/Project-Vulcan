@@ -10,6 +10,7 @@ The colony as a whole (P6.6, V-146, V-158, V-159): its standing, the elder, fact
 - **The moot and the elder's chair (`moot.ts`, `talk.ts`, `chair.ts`, `slack.ts`, 6D, V-248):** table `moot`; who is called, stays home, protests, votes and speaks, and the chair's `chairCool`: `docs/GROWING_TOWN.md` "Slice 3".
 - **Leans:** law `leans.ts` reads these rows (this module imports law): standing leans every answer `(standing − start) ÷ per`; the elder's friends lean `sway` with the elder's answer; members lean `lean` against.
 - **Mood (`mood.ts`):** the mean of the living's moods, worded by life.json `mood`; causes are needs under their line (how far under × weight ÷ total weight) and memories with mood, summed and averaged over the living, the `mood.causes` biggest.
+- **Dark paths (6E):** a path the valley knows costs `elder.known` trust (`knownAs`, reading the `path` table as data).
 - **State owned:** tables `standing` (one row: standing, elder, line, friends), `cause`, `faction`, `moot`; state `winter`, `hungry`, `people`, and per setting the last faction name and when it broke up.
 - **Invariants:** no RNG; reads people, traits, roles, tales, answers, laws, needs, memories and the store; writes only its own tables. Must not import `people`.
 - **Tests:** `colony.test.ts` (a faction forms from the grievance table; a petition heard when the law steps back; let stand; the elder's death; low standing leans a law; a faction holds `hold` days and keeps its name).

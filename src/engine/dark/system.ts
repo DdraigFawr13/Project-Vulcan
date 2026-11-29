@@ -1,0 +1,37 @@
+// The dark paths system (6E Slice 1, V-250 to V-253): the shadow of callings. Hourly it reads the
+// new ledger lines (feeds, takes nobody caught, a thief caught), looks for signs seen and a
+// drunkard's winter walk home; daily at callings.json `hour` it walks each path a day (turns,
+// going without, the next stage, the valley knowing); every `every` days it looks for openings.
+// What a stage does is read where it bites (engine entity `dark.ts`): inn's evenings and brawls,
+// defy's taking.
+import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
+import { linesAfter } from '../log/index.ts';
+import type { System } from '../sim/index.ts';
+import { pathDay } from './climb.ts';
+import { openDay } from './open.ts';
+import { DARK_TABLES } from './tables.ts';
+import { knowing, signs, snow, watchLines } from './watch.ts';
+
+export const darkSystem: System = {
+  id: 'dark',
+  every: 'hour',
+  stream: 'paths',
+  emits: ['dark.opened', 'dark.stage', 'dark.eased', 'dark.sign', 'dark.known', 'dark.ended'],
+  tables: DARK_TABLES,
+  run(ctx) {
+    const { world, content, state } = ctx;
+    const fresh = linesAfter(world.log, state['seen'] ?? 0);
+    if (fresh.length) {
+      state['seen'] = fresh.at(-1)!.id;
+      watchLines(ctx, fresh);
+    }
+    signs(ctx);
+    snow(ctx);
+    const day = Math.floor(world.tick / TICKS_PER_DAY);
+    const c = content.callings;
+    if (clockAt(world.tick, content.calendar).hour !== c.hour) return;
+    pathDay(ctx);
+    knowing(ctx);
+    if (day % c.every === 0) openDay(ctx);
+  },
+};

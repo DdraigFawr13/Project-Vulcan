@@ -83,7 +83,11 @@ describe('defiance (P6.7)', () => {
     }
   });
   const all = allLines(w);
-  const acts = all.filter((e) => ACTS.includes(e.type));
+  // The ladder's acts; a light-fingered path's takes (6E) cite the path instead (dark.test.ts).
+  const acts = all.filter(
+    (e) =>
+      ACTS.includes(e.type) && !e.causes.some((c) => findEvent(all, c)?.type.startsWith('dark.')),
+  );
 
   it('climbs the ladder over a hard winter: works slowly, takes from the store, brawls', () => {
     const kinds = new Set(acts.map((e) => e.type));

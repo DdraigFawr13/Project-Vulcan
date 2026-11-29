@@ -28,6 +28,7 @@
     "founder": 3,
     "listener": 1,
     "listeners": 4,
+    "known": -3,
     "keeps": 1,
     "traits": { "steady": 2, "sociable": 2, "devout": 1, "cheerful": 1, "hot-tempered": -2, "greedy": -2, "solitary": -1 },
     "roles": { "provider": 2, "guard": 2, "faithful": 2, "wronged": -1, "outsider": -2, "rebel": -3 },

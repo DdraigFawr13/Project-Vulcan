@@ -4,10 +4,12 @@
 // Housemates go with them only if they share the grievance (6A review P4): the same law is the
 // one they are furthest from keeping, they hold a memory and a belief against it, and they are
 // as far up the ladder as taking (defy.json `leave.household`). Those left behind remember it,
-// and the colony's standing falls for a season.
+// and the colony's standing falls for a season; a spouse, parent or child left behind keeps
+// `kinLeft` for weeks (6E).
 import { list, type EntityRow } from '../core/index.ts';
+import { grown } from '../family/index.ts';
 import { addCause } from '../colony/index.ts';
-import { addEntity, alive } from '../entity/index.ts';
+import { addEntity, alive, kinOf } from '../entity/index.ts';
 import { itemsOf } from '../goods/index.ts';
 import { homeHouse } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -72,8 +74,14 @@ export function leave(
   });
   for (const q of [p, ...going]) addEntity(world, 'leaving', { person: q.id, line });
   const gone = new Set([p.id, ...going.map((q) => q.id)]);
-  for (const q of alive(ctx.world))
-    if (!gone.has(q.id)) addMemory(ctx, q.id, content.defy.memories['left']!, line, p.id);
+  const kinLeft = content.defy.memories['kinLeft'];
+  for (const q of alive(ctx.world)) {
+    if (gone.has(q.id)) continue;
+    addMemory(ctx, q.id, content.defy.memories['left']!, line, p.id);
+    // A spouse, parent or child left behind feels it for weeks (6E: a sorrow a drunkard opens on).
+    const kin = [...gone].find((id) => kinOf(world, q, id));
+    if (kinLeft && kin && grown(world, content, q)) addMemory(ctx, q.id, kinLeft, line, kin);
+  }
   const st = content.defy.standing;
   addCause(ctx, 'left', st, st.text.replace('{name}', p['name'] as string), [line]);
   return line;
