@@ -48,7 +48,7 @@ function knownAs(world: WorldState, content: EngineContent, p: EntityRow): [numb
   );
   const heard = new Set(
     (world.entities['tale'] ?? [])
-      .filter((t) => t['person'] !== p.id && lies.has(t['story'] as number))
+      .filter((t) => t['person'] !== p.id && t['teller'] && lies.has(t['story'] as number))
       .map((t) => t['person']),
   ).size;
   if (heard) known.push([e.slandered * Math.min(heard, 3), 'talked about']);

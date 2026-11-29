@@ -8,7 +8,7 @@ Hard limits (Morgan, design form q6): no harm to children and no sexual violence
 
 - [x] Design form answered, 2026-11-20, every recommendation plus notes (V-250)
 - [x] Spec form answered, 2026-11-28, every recommendation (V-251); more paths too (V-252)
-- [ ] Slice 1, the frame and the first paths (engine): part A merged 2026-11-29
+- [x] Slice 1, the frame and the first paths (engine), 2026-11-29 (#246, #248)
 - [ ] Slice 2, crime and punishment (engine)
 - [ ] Slice 3, outlaws in the woods (engine)
 - [ ] Slice 4, faith's shadow (engine)

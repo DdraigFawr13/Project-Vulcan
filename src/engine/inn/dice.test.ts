@@ -39,6 +39,7 @@ describe('dice', () => {
     play(ctx, a, b);
     const item = w.entities['item']!.find((i) => i.id === stash)!;
     expect(item['holder']).toBe(b.id);
+    expect([item['state'], item['x'], item['y']]).toEqual(['hid', b['x'], b['y']]);
     const [first] = allLines(w).filter((e) => e.type === 'tavern.dice');
     expect(first?.actors).toEqual([b.id, a.id]);
     expect(String(first?.data['stake'])).toMatch(/took/);
@@ -46,5 +47,15 @@ describe('dice', () => {
     const owed = w.entities['memory']!.find((m) => m['memory'] === 'owed-dice');
     expect(owed?.['person']).toBe(b.id);
     expect(owed?.['about']).toBe(a.id);
+  });
+
+  it('never throws against a child', () => {
+    const sim = createSim(loses);
+    const w = createWorld(sim, 'anvil');
+    const ctx = contextFor(w, sim, innSystem);
+    const [a, b] = (w.entities['person'] ?? []) as [EntityRow, EntityRow];
+    b['born'] = w.tick;
+    play(ctx, a, b);
+    expect(allLines(w).filter((e) => e.type === 'tavern.dice')).toEqual([]);
   });
 });

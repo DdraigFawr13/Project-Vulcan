@@ -182,7 +182,7 @@ function ranFrom(ctx: SystemContext, target: EntityRow, line: number): void {
   if (!grown(world, content, target)) return;
   const ran = people(world)
     .filter((q) => q.id !== target.id && grown(world, content, q))
-    .filter((q) => q['doing'] === 'flee' || sheltered(ctx, q))
+    .filter((q) => upAndAbout(ctx, q) && (q['doing'] === 'flee' || sheltered(ctx, q)))
     .filter((q) => cheb(spotOf(q), spotOf(target)) <= content.wild.folk.witness * 2)
     .sort(
       (a, b) => cheb(spotOf(a), spotOf(target)) - cheb(spotOf(b), spotOf(target)) || a.id - b.id,

@@ -1,9 +1,10 @@
 // What the dark system hears in the ledger beyond its own lines (6E Slice 1 part B, V-253): a
 // grown-up who stood by while a friend was set upon (the coward's opening, form q2 C), and a
 // slanderer's lie told to the one it is about (caught in a lie, a turning point).
-import { type EntityRow, type SimEvent } from '../core/index.ts';
+import { type SimEvent } from '../core/index.ts';
 import { talkersOf } from '../colony/index.ts';
 import { far, personOf, tableOf } from '../entity/index.ts';
+import { findEvent } from '../log/index.ts';
 import { grown } from '../family/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -38,9 +39,10 @@ function toldThem(ctx: SystemContext, e: SimEvent): void {
   const heard = tableOf(world, 'tale').find((t) => t['line'] === e.id);
   const story = heard && tableOf(world, 'story').find((s) => s.id === heard['story']);
   if (!story || story['tale'] !== 'slander' || story['about'] !== listener) return;
-  for (const row of rows) {
-    const liar = personOf(world, row['person']) as EntityRow;
-    addMemory(ctx, liar.id, caught, e.id, listener);
+  // Only the one who made it up is caught out, whoever retold it.
+  const liar = findEvent(world.log, story['event'] as number)?.actors[1];
+  for (const row of rows.filter((r) => r['person'] === liar)) {
+    addMemory(ctx, row['person'] as number, caught, e.id, listener);
   }
   addMemory(ctx, listener, about, e.id);
 }

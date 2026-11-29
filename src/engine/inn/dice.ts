@@ -6,6 +6,7 @@
 // gambler sore at a loss (`sore` per cent) comes to blows. Only a drinker's own things are staked.
 import { today, type EntityRow } from '../core/index.ts';
 import { darkActs, far } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
 import { toolsChanged } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -49,7 +50,7 @@ export function dice(ctx: SystemContext, drank: readonly EntityRow[]): void {
     state[key] = day;
     if (!throws(ctx, p)) continue;
     const other = drinkersIn(ctx)
-      .filter((q) => q.id !== p.id && state[`dice#${q.id}`] !== day)
+      .filter((q) => q.id !== p.id && grown(world, ctx.content, q) && state[`dice#${q.id}`] !== day)
       .sort((x, y) => far(p, x) - far(p, y) || x.id - y.id)[0];
     if (!other) continue;
     state[`dice#${other.id}`] = day;
@@ -61,6 +62,8 @@ export function dice(ctx: SystemContext, drank: readonly EntityRow[]): void {
 export function play(ctx: SystemContext, p: EntityRow, other: EntityRow): void {
   const { world, content } = ctx;
   const d = content.tavern.dice;
+  // Only grown-ups throw (no child's things are staked, no child comes to blows).
+  if (!grown(world, content, p) || !grown(world, content, other)) return;
   const [win, lose] = ctx.rng().int(100) < d.win ? [p, other] : [other, p];
   const acts = darkActs(world, content, lose.id);
   const item = stakeOf(ctx, lose, acts.dice);
@@ -81,7 +84,8 @@ export function play(ctx: SystemContext, p: EntityRow, other: EntityRow): void {
     },
   });
   if (item) {
-    Object.assign(item, { holder: win.id, owner: win.id });
+    // The winner pockets it where they stand, hidden as it was (or held, a tool).
+    Object.assign(item, { holder: win.id, owner: win.id, x: win['x'], y: win['y'], z: win['z'] });
     toolsChanged(world);
   }
   addMemory(ctx, win.id, owed ? d.owed : d.won, line, lose.id);
