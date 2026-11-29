@@ -8,6 +8,8 @@ export {
   DEFY_TABLES,
   defyOf,
   leavingOf,
+  crimesOf,
+  markOf,
   sentenceOf,
   slacks,
   stashOf,

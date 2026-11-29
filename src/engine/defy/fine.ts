@@ -1,0 +1,115 @@
+// A fine (6E Slice 2, V-251 q3, V-256): a thief pays `hear.fine.times` what they took, a
+// brawler `hear.fine.brawl` to the one they struck. It comes from their stash first, then a tool
+// they hold (counting `tool`), and goes to the one wronged (a grown-up still here), else to the
+// store. They pay what they have; with nothing, the line says so.
+import { list, type EntityRow } from '../core/index.ts';
+import { personOf } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
+import { itemDef, itemsOf, layItem, slotFor, takeFrom, toolsChanged } from '../goods/index.ts';
+import type { SystemContext } from '../sim/index.ts';
+
+/** What `rows` cost, owed to whom (0: the store): a brawl to the one struck while a grown-up
+ * still here, a theft to the store. */
+function debtsOf(ctx: SystemContext, rows: readonly EntityRow[]): Map<number, number> {
+  const f = ctx.content.defy.hear.fine;
+  const owed = new Map<number, number>();
+  for (const r of rows) {
+    let to = 0;
+    let n = f.times * (r['count'] as number);
+    if (r['act'] === 'brawled') {
+      n = f.brawl;
+      const q = personOf(ctx.world, r['victim']);
+      if (q && q['status'] === 'alive' && grown(ctx.world, ctx.content, q)) to = q.id;
+    }
+    owed.set(to, (owed.get(to) ?? 0) + n);
+  }
+  return owed;
+}
+
+const nameOf = (ctx: SystemContext, kind: string): string =>
+  (itemDef(ctx.content, kind)?.name ?? kind).toLowerCase();
+
+/** `n` of stack `item` go to person `to` (held, as a stash) or into the store. */
+function give(ctx: SystemContext, item: EntityRow, n: number, to: EntityRow | undefined): boolean {
+  const { world, content } = ctx;
+  const kind = item['kind'] as string;
+  const tool = item['state'] === 'held';
+  if (to) {
+    if (tool) {
+      // A held tool lies on no tile: it is theirs now.
+      Object.assign(item, { holder: to.id, owner: to.id });
+      toolsChanged(world);
+      return true;
+    }
+    if (n >= (item['count'] as number)) {
+      Object.assign(item, { holder: to.id, owner: to.id, x: to['x'], y: to['y'], z: to['z'] });
+      return true;
+    }
+    takeFrom(world, item, n);
+    const id = layItem(
+      world,
+      {
+        kind,
+        count: n,
+        x: to['x'] as number,
+        y: to['y'] as number,
+        z: to['z'] as number,
+        made: item['made'] as number,
+      },
+      { owner: to.id, state: 'hid' },
+    );
+    const laid = itemsOf(world).find((i) => i.id === id);
+    if (laid) laid['holder'] = to.id;
+    return true;
+  }
+  const from = { x: item['x'] as number, y: item['y'] as number, z: item['z'] as number };
+  const spot = slotFor(world, content, kind, tool ? 1 : n, from);
+  if (!spot) return false;
+  if (tool) {
+    Object.assign(item, { holder: 0, owner: 0, state: '', ...spot });
+    toolsChanged(world);
+    return true;
+  }
+  takeFrom(world, item, n);
+  layItem(world, { kind, count: n, ...spot, made: item['made'] as number });
+  return true;
+}
+
+/** `p`'s own stash first, then the tools they hold. */
+const goodsOf = (ctx: SystemContext, p: EntityRow): EntityRow[] =>
+  itemsOf(ctx.world)
+    .filter((i) => i['holder'] === p.id && i['owner'] === p.id)
+    .filter((i) => i['state'] === 'hid' || i['state'] === 'held')
+    .sort((a, b) => (a['state'] === b['state'] ? a.id - b.id : a['state'] === 'hid' ? -1 : 1));
+
+/** `n` owed to `to` paid from `p`'s goods: what was paid, in words, and what is left owing. */
+function payOne(ctx: SystemContext, p: EntityRow, n: number, to: EntityRow | undefined) {
+  let left = n;
+  const paid: string[] = [];
+  for (const item of goodsOf(ctx, p)) {
+    if (left <= 0) break;
+    const tool = item['state'] === 'held';
+    const take = tool ? 1 : Math.min(left, item['count'] as number);
+    const name = nameOf(ctx, item['kind'] as string);
+    if (!give(ctx, item, take, to)) continue;
+    left -= tool ? ctx.content.defy.hear.fine.tool : take;
+    paid.push(tool ? `a ${name}` : `${take} ${name}`);
+  }
+  const whom = to ? ` to ${to['name'] as string}` : ' to the store';
+  if (!paid.length) return { words: `nothing${whom}`, left };
+  return { words: `${list(paid)}${whom}`, left };
+}
+
+/** `p` pays the fine for `rows`; returns it in words ("4 turnips and a hammer to Thora"). */
+export function payFine(ctx: SystemContext, p: EntityRow, rows: readonly EntityRow[]): string {
+  const parts: string[] = [];
+  let short = false;
+  for (const [to, n] of [...debtsOf(ctx, rows)].sort((a, b) => b[0] - a[0])) {
+    const r = payOne(ctx, p, n, personOf(ctx.world, to));
+    parts.push(r.words);
+    short ||= r.left > 0;
+  }
+  const all = list(parts);
+  if (all.startsWith('nothing') && parts.length === 1) return `${all}, having nothing to give`;
+  return `${all}${short ? ', all they had' : ''}`;
+}

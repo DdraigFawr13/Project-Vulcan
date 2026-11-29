@@ -21,13 +21,32 @@ import { defOf, openPaths } from './tables.ts';
 /** Lines that keep the valley from being quiet (V-251 q6: a crime or a dark line). */
 const STIR = new Set(['defy.took', 'defy.hidTithe', 'defy.brawled', 'tavern.brawled']);
 
-/** A light-fingered holder caught taking: sentenced, the path ends; let off, a stage back. */
+/** A light-fingered holder caught taking: to be heard at the moot, they wait (6E Slice 2);
+ * sentenced, the path ends; let off, a stage back. */
 function caught(ctx: SystemContext, e: SimEvent, fresh: readonly SimEvent[]): void {
   const row = pathOf(ctx.world, e.actors[0] ?? 0);
   if (!row || !defOf(ctx.content, row).ends?.['caught']) return;
   const sentence = fresh.find((x) => x.type === 'defy.punished' && x.causes.includes(e.id));
   if (sentence) endPath(ctx, row, 'caught', sentence.id, String(sentence.data['sentence']));
-  else stepBack(ctx, row, ctx.content.callings.dark.letOff, e.id);
+  else if (!e.data['heard']) stepBack(ctx, row, ctx.content.callings.dark.letOff, e.id);
+}
+
+/** A light-fingered holder heard at the moot: sentenced for a take, the path ends; nobody
+ * willing to carry it out, a stage back. */
+function heard(ctx: SystemContext, e: SimEvent): void {
+  const row = pathOf(ctx.world, e.actors[0] ?? 0);
+  if (!row || !defOf(ctx.content, row).ends?.['caught']) return;
+  if (e.type === 'defy.punished' && e.data['took'])
+    endPath(ctx, row, 'caught', e.id, String(e.data['sentence']));
+  else if (e.type === 'defy.unpunished' && e.data['took'])
+    stepBack(ctx, row, ctx.content.callings.dark.letOff, e.id);
+}
+
+/** A take caught, or a hearing at the moot. */
+function judged(ctx: SystemContext, e: SimEvent, fresh: readonly SimEvent[]): void {
+  if (e.type === 'defy.caught' && e.data['act'] === 'took') caught(ctx, e, fresh);
+  else if ((e.type === 'defy.punished' && e.data['heard']) || e.type === 'defy.unpunished')
+    heard(ctx, e);
 }
 
 /** Each hour's new lines. */
@@ -47,7 +66,7 @@ export function watchLines(ctx: SystemContext, fresh: readonly SimEvent[]): void
       state[k] = (state[k] ?? 0) + 1;
       state[`${k}!`] = e.id;
     }
-    if (e.type === 'defy.caught' && e.data['act'] === 'took') caught(ctx, e, fresh);
+    judged(ctx, e, fresh);
     for (const row of openPaths(world)) {
       const feed = defOf(content, row).stages[row['stage'] as number]?.feed;
       if (!feed?.event || feed.event !== e.type || caughtFor.has(e.id)) continue;

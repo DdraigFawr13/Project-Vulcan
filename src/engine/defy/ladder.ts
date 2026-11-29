@@ -98,7 +98,7 @@ function climb(
   else if (step.id === 'leave') row['line'] = leave(ctx, p, g, why);
 }
 
-/** Down one step; leaving an act step is a line. A sentence served does it too (punish.ts). */
+/** Down one step; leaving an act step is a line. A sentence served does it too (hear.ts). */
 export function stepDown(ctx: SystemContext, p: EntityRow, row: EntityRow): void {
   const k = row['step'] as number;
   const step = ctx.content.defy.steps[k - 1]!;
