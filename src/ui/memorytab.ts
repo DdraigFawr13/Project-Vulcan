@@ -2,7 +2,8 @@
 // band, its name, a why? to the line that made it and the worker's line on why it matters and
 // how long it stays; then the tales they know, their version beside the truth, and what they
 // believe (P6.3, V-155). Above them, who they are: the roles they see themselves in and their
-// ambition (P6.4, V-156), and how far a grievance has carried them (P6.7). Read only: nothing here is a lever (V-041).
+// ambition (P6.4, V-156), and how far a grievance has carried them (P6.7); then their dark path
+// and those walked before (6E Slice 5). Read only: nothing here is a lever (V-041).
 import type { WalkerView } from '../worker/index.ts';
 import { el } from './dom.ts';
 
@@ -70,7 +71,35 @@ function selfRows(w: WalkerView): HTMLElement[] {
     ...(defiance ? [selfRow('defiance', defiance)] : []),
   ];
   if (!rows.length) return [];
-  return [el('h3', {}, 'Who they are'), ...rows, el('h3', {}, 'Memories')];
+  return [el('h3', {}, 'Who they are'), ...rows];
+}
+
+/** Their dark path (6E Slice 5): its name and whether the valley knows, then Now, Began, Secret
+ * or Known and Ends if, each with its why?; then the paths walked before, a line each. */
+function darkRows(w: WalkerView): HTMLElement[] {
+  const now = w.dark?.now;
+  const out: HTMLElement[] = [];
+  if (now) {
+    const head = el('h3', { 'data-testid': 'dark-path' }, `A dark path: ${now.name}`);
+    const state = now.known ? 'Known' : 'Secret';
+    head.append(' ', el('span', { class: `darktag${now.known ? ' known' : ''}` }, state));
+    out.push(head);
+    for (const r of now.rows) {
+      const row = el('div', { class: 'memrow', 'data-testid': 'dark-row' });
+      row.append(el('span', { class: 'band' }, r.band), el('span', { class: 't' }, r.text));
+      row.append(why(r.why));
+      if (r.note) row.append(el('span', { class: 'r' }, r.note));
+      out.push(row);
+    }
+  }
+  const past = w.dark?.past ?? [];
+  if (past.length) out.push(el('h3', {}, 'Paths walked before'));
+  for (const r of past) {
+    const row = el('div', { class: 'memrow belief', 'data-testid': 'dark-past' });
+    row.append(el('span', { class: 't' }, r.text), why(r.why));
+    out.push(row);
+  }
+  return out;
 }
 
 export function memoryRows(w: WalkerView | undefined): HTMLElement[] {
@@ -82,11 +111,21 @@ export function memoryRows(w: WalkerView | undefined): HTMLElement[] {
   if (!w) return [intro];
   const tales = taleRows(w);
   const self = selfRows(w);
+  const dark = darkRows(w);
+  // The memories get their own heading once anything stands above them.
+  if (self.length || dark.length) dark.push(el('h3', {}, 'Memories'));
   if (!w.memories.length)
-    return [intro, ...self, el('p', { class: 'muted' }, 'Nothing weighs on them now.'), ...tales];
+    return [
+      intro,
+      ...self,
+      ...dark,
+      el('p', { class: 'muted' }, 'Nothing weighs on them now.'),
+      ...tales,
+    ];
   return [
     intro,
     ...self,
+    ...dark,
     ...w.memories.map((m) => {
       const row = el('div', {
         class: 'memrow',
@@ -103,6 +142,21 @@ export function memoryRows(w: WalkerView | undefined): HTMLElement[] {
     }),
     ...tales,
   ];
+}
+
+/** The Dark path line under Thinking (6E Slice 5): the path, its stage and whether the valley
+ * knows, with a why? to the stage's line; empty for one on no path. */
+export function fillDarkLine(box: HTMLElement, d: WalkerView['dark']): void {
+  const line = d?.now?.line;
+  const shown = line ? `${line.text}|${line.why}` : '';
+  if (box.dataset['shown'] === shown) return;
+  box.dataset['shown'] = shown;
+  box.replaceChildren();
+  box.hidden = !line;
+  if (!line) return;
+  const text = el('p', {}, `${line.text} `);
+  text.append(why(line.why));
+  box.append(el('small', {}, 'Dark path'), text);
 }
 
 /** The Thinking line under Doing now (V-154): the thought in quotes and a why? to its source. */

@@ -198,7 +198,7 @@ function snapshot(w: WorldState): void {
       ...(jumpEnd && { jumpEnd }),
       landings: landingsOf(w.tick),
       day: { ...lawHours(w, content), ...sunOf(w.tick) },
-      law: lawsOf(w),
+      law: lawsOf(w, line),
       asks: asksView(w, line),
       town: townView(w, line),
       clock: clockView(w.tick),

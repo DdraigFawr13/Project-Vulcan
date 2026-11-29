@@ -6,7 +6,7 @@ import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
 import { fillBlood, healthBody, healthKey } from './healthtab.ts';
 import { fillNeed, needRow, skillRows, whoLine } from './person.ts';
-import { fillThought, memoryRows } from './memorytab.ts';
+import { fillDarkLine, fillThought, memoryRows } from './memorytab.ts';
 import { personWayRows } from './waysrows.ts';
 
 /** A stranger's page (P5.9): who, rows with "why?", and that nothing here takes them in. */
@@ -69,6 +69,8 @@ export class PersonSheet {
   private now = el('div', { class: 'doingnow', 'data-testid': 'doing-now' });
   /** What is on their mind (P6.2), under Doing now on every tab; filled in place. */
   private thought = el('div', { class: 'doingnow thinking', 'data-testid': 'thinking' });
+  /** Their dark path (6E Slice 5), under Thinking on every tab; filled in place. */
+  private darkLine = el('div', { class: 'doingnow thinking', 'data-testid': 'dark-line' });
   private rows: HTMLElement[] = [];
   /** The Health tab's Blood row, moved in place each snapshot. */
   private blood: HTMLElement | undefined;
@@ -204,6 +206,7 @@ export class PersonSheet {
    * opened under it stays open and a tap never slips. */
   private fillNow(): void {
     fillThought(this.thought, this.walker()?.thought);
+    fillDarkLine(this.darkLine, this.walker()?.dark);
     const now = this.walker()?.now;
     const shown = now ? `${now.text}|${now.why ?? ''}` : '';
     if (this.now.dataset['shown'] === shown) return;
@@ -238,7 +241,7 @@ export class PersonSheet {
     if (this.tab === 'work')
       return JSON.stringify(this.sources.work(this.p!, w).map((r) => r.outerHTML));
     if (this.tab === 'ledger') return String(this.mine().at(-1)?.id);
-    if (this.tab === 'memories') return JSON.stringify(w?.memories);
+    if (this.tab === 'memories') return JSON.stringify([w?.memories, w?.dark]);
     return '';
   }
 
@@ -264,10 +267,12 @@ export class PersonSheet {
     this.drawn = this.key();
     this.now.dataset['shown'] = '-';
     this.thought.dataset['shown'] = '-';
+    this.darkLine.dataset['shown'] = '-';
     const name = p.byname ? `${p.name} “${p.byname}”` : p.name;
     this.panel.showView('person', p.home ? `${name} of ${p.home}` : name, [
       this.now,
       this.thought,
+      this.darkLine,
       tabs,
       ...this.body(p, w),
     ]);

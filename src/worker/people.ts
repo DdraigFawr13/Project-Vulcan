@@ -20,6 +20,7 @@ import { doingOf, nowOf } from './doing.ts';
 import { lawOfWalker } from './law.ts';
 import { memoriesView, thoughtView } from './memoryview.ts';
 import { selfView } from './selfview.ts';
+import { darkView } from './darkview.ts';
 import { talesView } from './taleview.ts';
 import { personTools } from './items.ts';
 import { seenOf } from './seen.ts';
@@ -170,6 +171,7 @@ export const walkersOf = (world: WorldState): WalkerView[] =>
     ...withHome(homeOf(world, p), strangerOf(world, p)),
     ...kinView(world, p),
     ...personWays(world, p),
+    ...darkView(world, p),
     // Rows appear once their station exists (V-071).
     work: content.work.priority.jobs
       .filter((job) => jobShown(world, job))

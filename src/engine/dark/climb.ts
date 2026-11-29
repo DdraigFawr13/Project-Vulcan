@@ -85,14 +85,15 @@ function climb(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: 
     return;
   const m = next.bar.map((t) => measure(s, p, t));
   if (!m.every((x) => x.pass)) return;
-  const why = list([now.feed?.word ?? '', ...m.map((x) => x.word)].filter(Boolean));
+  const words = list([now.feed?.word ?? '', ...m.map((x) => x.word)].filter(Boolean));
+  const why = words ? `${words}; ${days} days on` : `${days} days on`;
   const line = ctx.emit('dark.stage', {
     causes: [fedLine, row['line'] as number, ...(m.length ? causesOf(ctx, p, m) : [])].filter(
       (c) => c > 0,
     ),
     actors: [p.id],
     data: {
-      ...{ name: p['name'] as string, path: def.id, sign: next.sign, why, days },
+      ...{ name: p['name'] as string, path: def.id, sign: next.sign, why, words, days },
       secret: secretOf(row),
     },
   });

@@ -84,6 +84,7 @@ export class Play {
         slot.append(
           face,
           el('span', { class: 'hbadge', 'aria-hidden': 'true', hidden: '' }),
+          el('span', { class: 'darkmark', 'aria-hidden': 'true', hidden: '' }),
           el('span', { class: 'pname' }, p.name.split(' ')[0]!),
         );
         this.faces.set(p.id, slot);
@@ -120,7 +121,8 @@ export class Play {
         mark.textContent = badge === 'dead' ? '†' : '+';
       }
       const state = badge === 'dead' ? 'dead' : badge === 'hurt' ? 'hurt' : w.mood.word;
-      slot.setAttribute('aria-label', `${slot.dataset['name'] ?? ''}, ${state}`);
+      const dark = darkMark(slot, w);
+      slot.setAttribute('aria-label', `${slot.dataset['name'] ?? ''}, ${state}${dark}`);
     }
     if (gone) this.edge();
   }
@@ -165,4 +167,16 @@ export class Play {
       this.plate.append(el('span', { class: 'count' }, String(Math.min(this.unread, 99))));
     this.plate.setAttribute('aria-label', `Alerts: ${top.text}`);
   }
+}
+
+/** A small ink diamond on the face of one who walks a dark path (6E Slice 5, for the player
+ * alone): hollow while secret, filled once the valley knows. Its words for the slot's label. */
+function darkMark(slot: HTMLElement, w: WalkerView): string {
+  const mark = slot.querySelector<HTMLElement>('.darkmark');
+  const now = w.dark?.now;
+  if (mark) {
+    mark.hidden = !now;
+    mark.classList.toggle('known', !!now?.known);
+  }
+  return now ? `, on a dark path (${now.known ? 'known' : 'secret'})` : '';
 }

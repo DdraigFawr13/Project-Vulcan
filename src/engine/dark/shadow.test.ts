@@ -66,7 +66,14 @@ describe("faith's shadow, part B", () => {
     prophetDay(ctx);
     const [said] = lines(w, 'dark.prophecy');
     expect(said?.data['what']).toBe('one of us will be in the ground'); // from the loss behind it
-    // A death before the day makes it true; at the first moot after the day, all see it.
+    // A death of old age foretells nothing (6E Slice 4 review); another before the day makes it
+    // true, and at the first moot after the day all see it.
+    const old = ctx.emit('health.died', {
+      actors: [rest[2]!.id],
+      data: { name: 'x', where: 'y', cause: content.family.old.cause.replace('{them}', 'her') },
+    });
+    foretold(ctx, findEvent(w.log, old)!);
+    expect(ctx.state[`prophecy#${row.id}?`]).toBe(0);
     const died = ctx.emit('health.died', {
       actors: [rest[3]!.id],
       data: { name: 'x', where: 'y', cause: 'z' },
@@ -91,6 +98,8 @@ describe("faith's shadow, part B", () => {
     expect(creed['name']).toBe(faith.schismNames![0]);
     expect(cult?.data['sect']).toBe(creed['name']);
     expect(cult?.actors).toEqual([p.id, ...rest.slice(0, 3).map((q) => q.id)]);
+    // Its stone's place is kept for the map (6E Slice 5): a tile index plus one.
+    expect(ctx.state[`stone#${creed.id}`]).toBeGreaterThan(0);
     // The path over, the followers go back to the creed they held.
     endPath(ctx, row, 'dry', cult!.id, 'test');
     prophetDay(ctx);
@@ -107,6 +116,11 @@ describe("faith's shadow, part B", () => {
     w.tick += content.callings.dark.prophecy.days * 1440;
     prophetMoot(ctx, moot(rest));
     expect(row['end']).toBe('failed');
+    const kind = content.callings.dark.prophecy.kinds[0]!;
+    const [ended] = lines(w, 'dark.ended');
+    expect(ended?.data['why']).toMatch(/^the day came and went, and no /);
+    expect(content.callings.dark.prophecy.kinds.every((k) => !k.none.startsWith('not'))).toBe(true);
+    expect(kind.none).not.toContain(kind.word);
   });
 
   it('the zealot blames an outsider, never a child, and the moot line names who agreed', () => {

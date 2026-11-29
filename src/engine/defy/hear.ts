@@ -23,6 +23,7 @@ import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { payFine } from './fine.ts';
 import { hang, refusedRope } from './gallows.ts';
+import { noteHeard } from './heard.ts';
 import { stepDown } from './ladder.ts';
 import { leave } from './leave.ts';
 import { defyOf, leavingOf } from './tables.ts';
@@ -157,18 +158,18 @@ function carryOut(
 function absent(
   ctx: SystemContext,
   p: EntityRow,
-  [causes, did]: [number[], string],
+  [causes, did, law]: [number[], string, string],
   sentence: SentenceDef | undefined,
 ): boolean {
-  const data = { name: p['name'] as string, did };
+  const data = { name: p['name'] as string, did, law };
   if (leavingOf(ctx.world, p.id) || p['status'] === 'gone') {
-    ctx.emit('defy.fled', { causes, actors: [p.id], data });
+    noteHeard(ctx, law, 'fled', ctx.emit('defy.fled', { causes, actors: [p.id], data }));
     return true;
   }
   if (p['status'] !== 'alive' && p['status'] !== 'outlaw') return true;
   if (!sentence) return true;
   if (p['status'] === 'outlaw' && !sentence.leave) {
-    ctx.emit('defy.inWoods', { causes, actors: [p.id], data });
+    noteHeard(ctx, law, 'woods', ctx.emit('defy.inWoods', { causes, actors: [p.id], data }));
     return true;
   }
   return false;
@@ -181,17 +182,18 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
   const did = didOf(ctx, rows);
   const causes = [...rows.map((r) => r['line'] as number), m['line'] as number];
   const sentence = law?.s.punish ? content.defy.punish[law.s.punish] : undefined;
-  if (absent(ctx, p, [causes, did], sentence)) return true;
+  if (absent(ctx, p, [causes, did, law?.def.id ?? ''], sentence)) return true;
   if (!law || !sentence) return true;
   // A flogging waits until they are whole again (DARK_PATHS spec defaults).
   if (sentence.flog && hurt(ctx, p.id)) return false;
   const set = tableOf(world, 'law').find((r) => r['law'] === law.def.id)?.['line'] as number;
   const { keep, refuse } = answersAt(ctx, law.def.id, cameTo(m), p);
   const took = rows.some((r) => r['act'] === 'took' || r['act'] === 'hid') ? 1 : 0;
-  const data = { name: p['name'] as string, did, days: law.s.days, took };
+  const data = { name: p['name'] as string, did, days: law.s.days, took, law: law.def.id };
   if (set > 0) causes.push(set);
   if (!keep.length) {
-    ctx.emit('defy.unpunished', { causes, actors: [p.id, ...refuse.map((q) => q.id)], data });
+    const actors = [p.id, ...refuse.map((q) => q.id)];
+    noteHeard(ctx, law.def.id, 'undone', ctx.emit('defy.unpunished', { causes, actors, data }));
     return true;
   }
   if (sentence.hang && refusedRope(ctx, p, [keep, refuse], causes, catcherOf(ctx, rows, p)))
@@ -210,6 +212,7 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
       by: `; ${list(by.map((q) => q['name'] as string))} saw it done`,
     },
   });
+  noteHeard(ctx, law.def.id, 'done', line);
   carryOut(ctx, p, rows, [law.s.punish!, by], line);
   for (const q of refuse) addMemory(ctx, q.id, content.defy.memories['unfair']!, line, p.id);
   return true;

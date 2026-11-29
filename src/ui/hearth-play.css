@@ -467,6 +467,39 @@ table.grid th small {
   border-color: var(--iron);
 }
 
+/* A dark path on the strip (6E Slice 5): a small ink diamond, hollow while secret, filled once
+   known; top left, so it never covers the hurt badge. Not red: it is a mark, not an alarm. */
+.pslot .darkmark {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 25px);
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  background: var(--bone);
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 1px var(--bone);
+}
+.pslot .darkmark.known {
+  background: var(--ink);
+}
+.pslot .darkmark[hidden] {
+  display: none;
+}
+/* Its name on the person sheet: an ink outline, dashed while secret, solid once known. */
+.darktag {
+  display: inline-block;
+  font: 700 13px/1 var(--name);
+  letter-spacing: 0.3px;
+  padding: 3px 6px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 3px;
+  vertical-align: 2px;
+}
+.darktag.known {
+  border-style: solid;
+}
+
 /* The Health tab (P5.6, P5.8): the figure beside the state, the Blood bar, the wounds and marks. */
 .hhead {
   display: flex;

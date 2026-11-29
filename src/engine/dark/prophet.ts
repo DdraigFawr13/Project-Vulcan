@@ -23,6 +23,9 @@ import { STRANGE_WAYS } from './ways.ts';
 
 const key = (row: EntityRow) => `prophecy#${row.id}`;
 
+/** The state key of a cult's stone: its tile index plus one (6E Slice 5). */
+export const stoneKey = (creed: number): string => `stone#${creed}`;
+
 /** The cult a path founded, if any. */
 export const cultOf = (ctx: SystemContext, row: EntityRow): EntityRow | undefined =>
   creedsOf(ctx.world).find((c) => c['cult'] === row.id);
@@ -60,9 +63,15 @@ function prophesy(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
   });
 }
 
+/** Whether `e` is a death of old age, which no prophecy foretells (Slice 4 review). */
+const oldAge = (ctx: SystemContext, e: SimEvent): boolean =>
+  e.type === 'health.died' &&
+  ['her', 'him'].some((t) => ctx.content.family.old.cause.replace('{them}', t) === e.data['cause']);
+
 /** A new line that makes a prophecy come true before its day. */
 export function foretold(ctx: SystemContext, e: SimEvent): void {
   const { content, state } = ctx;
+  if (oldAge(ctx, e)) return;
   for (const row of openPaths(ctx.world)) {
     const due = state[key(row)];
     if (!due || state[`${key(row)}?`] || e.tick > due) continue;
@@ -79,10 +88,12 @@ function checked(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow)
   if (!due || (m['at'] as number) < due) return;
   const made = state[`${key(row)}!`] ?? 0;
   const came = state[`${key(row)}?`] ?? 0;
-  const what = content.callings.dark.prophecy.kinds[state[`${key(row)}k`] ?? 0]?.word ?? '';
+  const kind = content.callings.dark.prophecy.kinds[state[`${key(row)}k`] ?? 0];
+  const what = kind?.word ?? '';
   for (const k of ['', '!', 'k', '?']) delete state[`${key(row)}${k}`];
   if (!came) {
-    endPath(ctx, row, 'failed', m['line'] as number, `the day came and went, and not ${what}`);
+    const none = kind?.none ?? 'nothing came of it';
+    endPath(ctx, row, 'failed', m['line'] as number, `the day came and went, and ${none}`);
     return;
   }
   const there = cameTo(m).filter((id) => {
@@ -141,6 +152,8 @@ function found(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
     ...{ line, priest: p.id, named: line, cult: row.id },
   });
   const cult = creedsOf(world).find((x) => x.id === id)!;
+  // Its stone's place (6E Slice 5), for the map's mark: the tile index plus one.
+  if (at) ctx.state[stoneKey(id)] = at.y * world.map.width + at.x + 1;
   for (const q of [p, ...followers]) join(world, q, cult);
 }
 

@@ -389,9 +389,9 @@ export function homeRows(
 }
 
 /** The Laws page: the work-hours law, the Strangers law, then the 6A laws (P6.5). */
-export const lawsOf = (world: WorldState): LawView => ({
+export const lawsOf = (world: WorldState, line?: Parameters<typeof ruledView>[2]): LawView => ({
   ...lawView(world),
   strangers: strangersLawView(world),
-  ruled: ruledIds(world).map((id) => ruledView(world, id)),
+  ruled: ruledIds(world).map((id) => ruledView(world, id, line)),
   colony: colonyView(world),
 });
