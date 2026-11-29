@@ -15,20 +15,28 @@ import { settingOf } from '../law/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { payFine } from './fine.ts';
+import { hang, refusedRope } from './gallows.ts';
 import { stepDown } from './ladder.ts';
 import { leave } from './leave.ts';
 import { defyOf, leavingOf } from './tables.ts';
 
-/** The law whose settings punish, and its setting in force. */
-export function punishing(ctx: SystemContext): { def: LawDef; s: LawSettingDef } | undefined {
-  const def = ctx.content.laws.laws.find((d) => d.settings.some((s) => s.punish));
+export type Law = { def: LawDef; s: LawSettingDef };
+
+/** The law that hears `act` (the killing law for a killing, else the Punishment law), and its
+ * setting in force. */
+export function punishing(ctx: SystemContext, act = ''): Law | undefined {
+  const k = ctx.content.defy.hear.killing;
+  const def = ctx.content.laws.laws.find((d) =>
+    k.acts.includes(act) ? d.id === k.law : d.id !== k.law && d.settings.some((s) => s.punish),
+  );
   if (!def) return undefined;
   return { def, s: settingOf(ctx.world, ctx.content, def.id) };
 }
 
-/** Whether `p`, caught now, will be heard at the moot: a grown-up, under a setting that punishes. */
-export function willBeHeard(ctx: SystemContext, p: EntityRow): boolean {
-  return !!punishing(ctx)?.s.punish && grown(ctx.world, ctx.content, p);
+/** Whether `p`, caught now for `act`, will be heard at the moot: a grown-up, under a setting
+ * that punishes. */
+export function willBeHeard(ctx: SystemContext, p: EntityRow, act = ''): boolean {
+  return !!punishing(ctx, act)?.s.punish && grown(ctx.world, ctx.content, p);
 }
 
 /** `p`, caught at line `caught` doing `act` (the act's own line `deed`), seen by `saw` (the
@@ -42,7 +50,7 @@ export function charge(
   saw: readonly EntityRow[],
   more: { victim?: number; count?: number } = {},
 ): void {
-  if (!willBeHeard(ctx, p) || p['status'] !== 'alive' || leavingOf(ctx.world, p.id)) return;
+  if (!willBeHeard(ctx, p, act) || p['status'] !== 'alive' || leavingOf(ctx.world, p.id)) return;
   addEntity(ctx.world, 'crime', {
     ...{ person: p.id, act, line: lines.caught, deed: lines.deed, day: today(ctx.world) },
     ...{ saw: saw.map((q) => q.id), victim: more.victim ?? 0, count: more.count ?? 0 },
@@ -83,7 +91,7 @@ function catcherOf(ctx: SystemContext, rows: readonly EntityRow[], p: EntityRow)
 }
 
 /** Cast out now; their grown kin hold it against the one who caught them. */
-function castOut(
+export function castOut(
   ctx: SystemContext,
   p: EntityRow,
   kin: string | undefined,
@@ -103,15 +111,18 @@ function carryOut(
   ctx: SystemContext,
   p: EntityRow,
   rows: EntityRow[],
-  by: EntityRow[],
+  [kind, by]: [string, EntityRow[]],
   line: number,
 ) {
   const { world, content } = ctx;
-  const kind = punishing(ctx)!.s.punish!;
   const sentence = content.defy.punish[kind]!;
   const catcher = catcherOf(ctx, rows, p);
   if (sentence.leave) {
     castOut(ctx, p, sentence.kin, catcher, line);
+    return;
+  }
+  if (sentence.hang) {
+    hang(ctx, p, sentence, catcher, line);
     return;
   }
   if (sentence.day)
@@ -135,7 +146,7 @@ function carryOut(
 /** `p` heard on `rows` at moot `m`. */
 function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityRow): boolean {
   const { world, content } = ctx;
-  const law = punishing(ctx);
+  const law = punishing(ctx, rows[0]?.['act'] as string);
   const did = didOf(ctx, rows);
   const causes = [...rows.map((r) => r['line'] as number), m['line'] as number];
   if (leavingOf(world, p.id) || p['status'] === 'gone') {
@@ -149,16 +160,18 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
   if (sentence.flog && hurt(ctx, p.id)) return false;
   const set = tableOf(world, 'law').find((r) => r['law'] === law.def.id)?.['line'] as number;
   const { keep, refuse } = answersAt(ctx, law.def.id, cameTo(m), p);
-  const took = rows.some((r) => r['act'] !== 'brawled') ? 1 : 0;
+  const took = rows.some((r) => r['act'] === 'took' || r['act'] === 'hid') ? 1 : 0;
   const data = { name: p['name'] as string, did, days: law.s.days, took };
   if (set > 0) causes.push(set);
   if (!keep.length) {
     ctx.emit('defy.unpunished', { causes, actors: [p.id, ...refuse.map((q) => q.id)], data });
     return true;
   }
+  if (sentence.hang && refusedRope(ctx, p, [keep, refuse], causes, catcherOf(ctx, rows, p)))
+    return true;
   const by = keep.slice(0, content.defy.hear.named);
   const text = sentence.fine
-    ? sentence.text.replace('{fine}', payFine(ctx, p, rows))
+    ? sentence.text.replace('{fine}', payFine(ctx, p, rows, sentence.debt))
     : sentence.text;
   const line = ctx.emit('defy.punished', {
     causes,
@@ -170,7 +183,7 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
       by: `; ${list(by.map((q) => q['name'] as string))} saw it done`,
     },
   });
-  carryOut(ctx, p, rows, by, line);
+  carryOut(ctx, p, rows, [law.s.punish, by], line);
   for (const q of refuse) addMemory(ctx, q.id, content.defy.memories['unfair']!, line, p.id);
   return true;
 }
@@ -191,7 +204,11 @@ export function hearCrimes(ctx: SystemContext): void {
   );
   const people = [...new Set(crimes.map((r) => r['person'] as number))].sort((a, b) => a - b);
   for (const id of people) {
-    const rows = crimes.filter((r) => r['person'] === id).sort((a, b) => a.id - b.id);
+    const all = crimes.filter((r) => r['person'] === id).sort((a, b) => a.id - b.id);
+    // One sentence a moot, the hardest: a killing is heard first, the rest wait.
+    const acts = ctx.content.defy.hear.killing.acts;
+    const killings = all.filter((r) => acts.includes(r['act'] as string));
+    const rows = killings.length ? killings : all;
     const p = personOf(world, id);
     if (!p || hearOne(ctx, p, rows, m)) for (const r of rows) removeEntity(world, 'crime', r.id);
   }

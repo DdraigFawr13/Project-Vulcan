@@ -7,6 +7,7 @@
 import { clockAt, TICKS_PER_DAY, today, type EntityRow } from '../core/index.ts';
 import { darkActs, far } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
+import { hurtOf, settleBlows } from '../defy/index.ts';
 import { wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -51,23 +52,21 @@ export function blows(
     actors: [p.id, other.id],
     data: { name: p['name'] as string, other: other['name'] as string, tavern },
   });
-  for (const [x, y] of [
-    [p, other],
-    [other, p],
+  // A tavern brawl is fists and cups: never a deep wound (6B), but one may come away unhurt.
+  const hurts = [hurtOf(ctx, 0), hurtOf(ctx, 0)] as const;
+  for (const [x, y, severity] of [
+    [p, other, hurts[0]],
+    [other, p, hurts[1]],
   ] as const) {
     const rng = ctx.rng();
     const kind = rng.pick(b.kinds);
     const part = rng.pick(b.parts);
     const what = b.what.replace('{other}', y['name'] as string);
-    wound(
-      ctx,
-      x,
-      { part, kind, severity: 'light', what, where: tavern, place: 'at' },
-      [line],
-      false,
-    );
+    if (severity !== 'none')
+      wound(ctx, x, { part, kind, severity, what, where: tavern, place: 'at' }, [line], false);
     addMemory(ctx, x.id, b.memory, line, y.id);
   }
+  settleBlows(ctx, line, [p, hurts[0]], [other, hurts[1]]);
   return line;
 }
 

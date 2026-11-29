@@ -174,9 +174,10 @@ test('the Build sheet and the Laws page are levels and laws, 44 px each', async 
   // is Those in need from the start (V-117); it names no stranger and admits no one. 6B adds
   // the Hearths law, Steady by custom, the Feasts law (faith.spec.ts opens it) and the
   // Apprentices law (V-189), 6C the New Ways law (discover.spec.ts opens it) and 6D the Town
-  // ways law (V-246).
+  // ways law (V-246), 6E the Killing law, Blood price from the start (V-256).
   await more('laws');
-  await expect(p.locator('.lawfold')).toHaveCount(10);
+  await expect(p.locator('.lawfold')).toHaveCount(11);
+  await expect(p.locator('.lawfold[data-law="killing"]')).toContainText('Blood price');
   await expect(p.locator('.lawfold[data-law="town-ways"]')).toHaveCount(1);
   await expect(p.locator('.lawfold[data-law="hearths"]')).toContainText('Steady');
   await expect(p.getByRole('group', { name: 'Work hours law' })).toHaveCount(0);

@@ -25,6 +25,7 @@ export const RULED = [
   'rations',
   'sickness',
   'punishment',
+  'killing',
   'hearths',
   'feasts',
   'apprentices',

@@ -26,7 +26,9 @@ export type CallingTestKind =
   // 6E Slice 2: a lean season (colony `hardTimes`); `from` others sick of an illness (`kin`: their
   // spouse, parent or child).
   | 'lean'
-  | 'sick';
+  | 'sick'
+  // 6E Slice 2: `from` grown-ups hold a fresh memory `id` about them (the bully: `cowed`).
+  | 'feared';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -77,6 +79,9 @@ export interface DarkActs {
   /** 6E Slice 2 (the quack): sells a sick grown-up a cure that does nothing, once in `every` days,
    * for `count` food (engine dark `cure.ts`). */
   cure?: { every: number; count: number };
+  /** 6E Slice 2 (the avenger): per cent an hour in the dark that they kill the one the grudge is
+   * against, found up, out of doors and unseen (engine dark `kill.ts`). */
+  kill?: number;
   /** Per cent more that a tale they tell about the one they hold a grudge against grows worse
    * (engine tales). */
   bend?: number;
