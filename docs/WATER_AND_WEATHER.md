@@ -1,0 +1,77 @@
+# Water and weather
+
+Detail for phase 6F (`docs/phases/PHASE_6F.md`), from the design form https://claude.ai/artifact/PvSqyc8DJqt5DGNijBjFux (V-271) and the spec form https://claude.ai/artifact/4fzC6xBY5EkjV8ypErzT4H (V-272). Each system answers VR-62's five questions: what it owns, reads and gives; the lever it reuses; where each fact lives; how it fails; what a test checks. Numbers named here are content dials set at each slice's mock-up, not decided yet, unless the spec form sets them. Bare question numbers (q4, t2, x5) are the design form's; "spec form qN" the spec form's.
+
+## Today
+
+What the game has today (main `12ccd16`): daily spells (mild, wet, dry, harsh) weighted by the valley's rainfall, a temperature on every tile, snow that lies and melts, ice on lakes, streams and the river in a long frost (weather `MODULE.md`); a river 2 to 5 tiles wide that never changes and is wadeable everywhere; farmers carry water to parched rows in a dry spell (land `water-fields.ts`); stepping stones, then a wooden bridge, on busy shallow fords (V-255); shafts and tunnels below, but surface rock nobody can dig (V-215).
+
+## The river's level (Slice 1)
+
+- **Owns:** weather state `river` (the level in tenths of a metre above its bed, 0 at the river's usual height), `spate` (1 while too deep to wade), `flood` (tiles under water today), `line` (the highest level reached, and its day); map layer `wet` (Uint8: 0 dry, else days under water left, surface only).
+- **Reads:** the day's spell and `wet` (weather), `map.rainfall`, the river corridor (river tiles and the dry tiles beside them within a reach and a rise, worked out once at world creation from `map.elevation` and kept, never saved twice).
+- **Gives:** rain on a wet day adds to the level by the valley's rainfall; each dry day takes a share off. Past `spate` the river is too deep to wade: paths treat river tiles as deep water and fords shut (6D's stepping stones are under water; a wooden bridge still crosses until it is lost). Past `bank` it spills: each corridor tile whose height is under the level's line and joined by water to the river goes under (`map.wet`), its crop lost, goods on the ground spoiled (cloth, grain, flour; stone and metal not), people on it walk out. When the water falls a flooded field gets `silt` (fertility up next year). `weather.spate`, `weather.flood` (tiles, homes, fields and stores under water) and `weather.fell` each cite the days of rain.
+- **Lever reused:** none new; the Build sheet's rows already answer homes and stores lost.
+- **Fact home:** the level and the flood line in weather state; which tiles are wet in `map.wet`; the cause on each wet tile in `map.tileCauses`.
+- **Fails:** a person caught on a ford in spate is swept down (spec form q3); a store under water loses what lies on its floor, with a line; a valley with a small river and high banks may never flood, which is fine.
+- **Test:** a tile floods only when it is low enough and joined by water to the river; a raised level on a seed's corridor floods the lowest field before the higher home.
+
+## Weather events (Slice 2)
+
+- **Owns:** weather state per event (`drought` days, `gale`, `hail`, `snowDeep`), content `weather-events.json` (each event: the spell it grows from, the run of days, the odds by rainfall, rock and season, what it does, its words).
+- **Reads:** spells, temperature, snow (`snowLie`), map rock and scree, built roofs (build), fields (build `fields.ts`), wells (build `well.ts`).
+- **Gives:** **drought**: a dry spell past its run; streams shrink (stream tiles turn to pools by flow), wells run low (a draw takes longer, then the well is dry), parched fields wither unless watered, fire more likely (from Phase 8's fire). **Gale**: a harsh spell's worst days blow down trees (logs where they fall), strip thatch (the roof is a plan again), topple hurdles and fences; stone and slate hold. **Hail**: a short summer storm over a strip of open fields flattens a ripe crop. **Lightning**: strikes the tallest thing in a storm (a lone tree, a thatched roof): spec form q4. **Deep snow**: a winter past `snowDeep` days of lying snow shuts the valley mouth (no reeve, traders or strangers until the thaw, design x7); a fast thaw raises the river (Slice 1). **Rockfall**: after hard rain or frost a scree tile lets go, blocking a path or hitting what stands below a cliff. **Weather lore** (x1): an old colonist or a farmer with skill reads tomorrow's spell, right more often with age and skill; a warning line makes farmers reap a ripe field first and herders fold their flocks.
+- **Lever reused:** Work priorities and stock levels (what a warned colony saves first).
+- **Fact home:** the event rules in `weather-events.json`; each event's day in its line.
+- **Fails:** a drought nobody waters through is a lost harvest and maybe a hungry winter, with no relief added.
+- **Test:** no event outside its spell; every event line cites its spell and days.
+
+## Living with the river (Slice 3)
+
+- **Owns:** memory kind `flood` (the line seen, by person, in the memory ledger), build siting's `above` rule, table `bank` (tiles, state, line), stone bridge parts (`bridge-stone`), tale kind `flood`.
+- **Reads:** weather `line`, `map.wet`, 6D's fords and bridges (build `fords.ts`), masons (the mason's trade), faith (river spirits).
+- **Gives:** **memory** (q5): everyone who saw a flood remembers its line; siting a home or store keeps it above the highest line any living adult remembers; nobody remembers, nobody keeps it. **Flood banks** (t2): after a flood reaches a home or a field, an earth bank is wanted along that stretch of the corridor (a Build want naming the flood); a bank holds water off below its height; a flood over it breaks it, and the water behind stays longer. **Stone bridge** (q6): a wooden bridge crossed past a line once a mason works in the valley wants stone; a great flood may carry off a timber bridge (`build.bridgeLost`), rarely stone. **Foul water** (x4): a flooded well or midden fouls its water until cleaned (care `foul.ts`). **Finds** (x3): falling water may leave a find on the flats (land `places.ts`), a hint for 6C's discoveries. **The river spirit** (x2): a faith whose creed holds the river sacred makes offerings before the wet season and wants a shrine by the ford; a flood after a skipped offering becomes a tale. **The frozen river road** (x5): frozen river tiles walk as ground; an early thaw can drop a walker in (spec form q3).
+- **Lever reused:** the Build sheet's rows (banks under Roads, the stone bridge under Roads), the Hearths and faith levers.
+- **Fact home:** the flood line in weather state; who remembers it in memories.
+- **Fails:** no stone, no mason: the wooden bridge stays; a bank with no diggers waits with a line.
+- **Test:** once the last adult who saw a flood dies, a new home may be sited below its line, with no special case.
+
+## The land law, ditches and the mill leat (Slice 4)
+
+- **Owns:** law `land` (`gentle` the custom; `leave`, `bend`), table `ditch` (from, to, tiles, silt, line), the leat and mill pond parts.
+- **Reads:** parched fields and water carried (land `water-fields.ts`), slope (`map.elevation`), streams and the river, the mill (crafts, V-133), beliefs.
+- **Gives:** **the law** (q10): each colonist weighs it by beliefs like every law (defy); one who holds the river sacred may refuse to dam or drain. Leave it be: wells, stepping stones and bridges only. Work it gently: ditches, banks, levelled plots, leats, terraces. Bend it to our needs: as gentle, and draining marsh, dams, adits for homes and turning the river. **Ditches** (q7): a field that wilted in a drought though water was carried wants a ditch from the nearest stream or river along the shortest downhill run; each spring a ditch silts by its length and needs clearing, else it stops feeding. **Mill pond and leat** (t5): a mill that stood for low water wants a dam on its stream and a cut channel to the wheel.
+- **Lever reused:** a law (Laws sheet) and the Build sheet's rows.
+- **Fact home:** each ditch's state in its row; the law in the law table.
+- **Fails:** under Leave it be the field withers, with a line naming the law.
+- **Test:** a ditch's want cites the parched field and the water carried; under Leave it be none is wanted.
+
+## Shaping the land (Slice 5)
+
+- **Owns:** the works `drain-marsh`, `level-plot`, `terrace` (Build wants), terrain changes through map `setTile` with the work's line.
+- **Reads:** marsh tiles, the land law, the town's free plots (build `site.ts`), slope, good land short (fields).
+- **Gives:** **draining** (t1, Bend it): when good land runs short, ditches across the marsh turn it to rich earth over a season or two; the reeds and the marsh birds go. **Levelled plots** (t3): rough or sloping ground near the green is cut and filled when the town has no free plot. **Terraces** (t4): in a steep or narrow valley, hillside tiles are stepped into fields with drystone walls, slow work.
+- **Lever reused:** the Build sheet's rows.
+- **Fact home:** a changed tile's cause in `map.tileCauses`.
+- **Fails:** no stone for walls: the terrace waits with a line.
+- **Test:** a drained tile cites its ditches; marsh reeds are gone from it.
+
+## Into the mountains (Slice 6)
+
+- **Owns:** adits (a mine row kind beside `shaft`), rock-cut rooms (rooms like any other, build `rooms.ts`), props (a `prop` part, one log), cave-ins and mine floods (mine events), and V-193's bad air and miners' beliefs (spec form q8).
+- **Reads:** a seam in a face (land `seams.ts`, V-215), stone wanted, the larder's warmth, culture (a people who like rock homes), wet years (weather), groundwater on level 1 (map `underground.ts`).
+- **Gives:** **adits** (q11): a tunnel dug sideways into a mountain face from the valley floor, from a seam in the face, stone wanted near the face, a cool store for the larder, or a home in the rock for those whose culture likes it; dug spaces become rooms. **Props**: miners set a prop every few tiles when logs are held. **Cave-ins** (q12): an unpropped tunnel tile may fall, more likely after hard rain or frost, blocking it and hurting who is under it. **Mine floods**: a tunnel that breaks into groundwater floods that level's dug tiles nearest it.
+- **Lever reused:** the Mine row, stock levels for logs.
+- **Fact home:** the adit's row; a fallen tile's cause.
+- **Fails:** no logs: no props, and the risk with it.
+- **Test:** a cave-in only where a tunnel stood unpropped; its line names the missing props.
+
+## Rivers that move (Slice 7)
+
+- **Owns:** a new course after a great flood (river tiles moved by `setTile`, the old bend a lake tile kind), the turned river as a big-work kind (spec form q7).
+- **Reads:** the river's level and banks, the corridor, 6U's big works.
+- **Gives:** a flood past `great` that tops a low bank on a bend may cut across it; the cut-off bend stays as a pond; a mill or field left dry, or cut in two, has a line. A colony under Bend it may choose to turn the river as its big work (dam, new channel, years of digging), and it can fail.
+- **Lever reused:** the Build sheet's big-work row (6U Slice 7).
+- **Fact home:** the river's tiles in the map; the course's change in its line.
+- **Fails:** a big work left unfed is abandoned (6U).
+- **Test:** after a new course the river still reaches the edge or a lake (map `checks.ts`).
