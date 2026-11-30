@@ -1,10 +1,11 @@
-// `npm run check`: every local check in order, with step timings against its budget (RULES.md
-// VR-67). Stops at the first failure; warns, never fails, on time alone. The quick check leaves
+// `npm run check`: every local check, the unit tests alongside the later steps, with step timings
+// against its budget (RULES.md VR-67). Stops at the first failure (the tests' at their end); warns,
+// never fails, on time alone. The quick check leaves
 // out the slow and the long test files listed in vitest.config.ts; `npm run check:full` (`--full`)
 // leaves out only the long ones, run once before a PR is marked ready; `npm run check:all`
 // (`--all`) runs every file, and CI's core job runs it.
 import { appendFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { root } from './lib.mjs';
 import { writeStamp } from './ready-gate.mjs';
 
@@ -22,21 +23,55 @@ const steps = [
   ['shape', 'node tools/check-shape.mjs'],
   ['codemap', 'node tools/codemap.mjs --check'],
   ['reading', 'node tools/reading-cost.mjs'],
-  ['unit', `VULCAN_TESTS=${tier} npx vitest run`],
   ['build', 'npx vite build --logLevel warn'],
 ];
+const unit = `VULCAN_TESTS=${tier} npx vitest run`;
 
 const times = [];
 const start = Date.now();
-for (const [name, command] of steps) {
+const fail = (name, status) => {
+  process.stderr.write(`\ncheck FAIL at ${name}\n`);
+  process.exit(status ?? 1);
+};
+const run = (name, command) => {
   const t = Date.now();
-  const run = spawnSync(command, { cwd: root, shell: true, stdio: 'inherit' });
+  const done = spawnSync(command, { cwd: root, shell: true, stdio: 'inherit' });
   times.push(`${name} ${((Date.now() - t) / 1000).toFixed(1)}s`);
-  if (run.status !== 0) {
-    process.stderr.write(`\ncheck FAIL at ${name}\n`);
-    process.exit(run.status ?? 1);
+  return done.status;
+};
+// The format check runs first and alone: beside the tests' workers it took 3 to 17 s, alone 2 s.
+for (const [name, command] of steps.slice(0, 2)) {
+  const status = run(name, command);
+  if (status !== 0) fail(name, status);
+}
+// The unit tests then run alongside the other steps (2026-11-30): those are mostly one core for
+// about 10 s, the tests keep every core busy, so side by side the check ends near the tests' own
+// time. Their output is held and printed in one piece when they end, after the steps' own output.
+const t0 = Date.now();
+const tests = spawn(unit, {
+  cwd: root,
+  shell: true,
+  detached: true,
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+const held = [];
+tests.stdout.on('data', (b) => held.push(b));
+tests.stderr.on('data', (b) => held.push(b));
+const testsDone = new Promise((done) => tests.on('close', (code) => done(code)));
+for (const [name, command] of steps.slice(2)) {
+  const status = run(name, command);
+  if (status !== 0) {
+    // The whole group, so vitest's workers stop too.
+    try {
+      process.kill(-tests.pid, 'SIGTERM');
+    } catch {}
+    fail(name, status);
   }
 }
+const code = await testsDone;
+process.stdout.write(Buffer.concat(held));
+times.push(`unit ${((Date.now() - t0) / 1000).toFixed(1)}s (alongside)`);
+if (code !== 0) fail('unit', code);
 const total = (Date.now() - start) / 1000;
 const line = `${full ? `${tier} ` : ''}check passed in ${total.toFixed(1)}s: ${times.join(', ')}`;
 process.stdout.write(`\n${line}\n`);
