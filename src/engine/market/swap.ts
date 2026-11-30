@@ -41,9 +41,27 @@ function kindsOf(content: EngineContent, good: string): string[] {
     .map((d) => d.id);
 }
 
-/** What the store keeps of `good`: its stock level, for food a year's eating for all living. */
+/** What every plan waiting for material still needs of the item kinds `kinds` (build's `plan`
+ * table, read as data): roads, lanes and fords wait for stone with no stock level raised, and a
+ * house's walls for theirs. */
+function owedOf(world: WorldState, content: EngineContent, kinds: readonly string[]): number {
+  let n = 0;
+  for (const p of world.entities['plan'] ?? []) {
+    if (p['state'] !== 'plan') continue;
+    const part = content.buildings.parts.find((d) => d.id === p['part']);
+    if (!part) continue;
+    if (kinds.includes(part.material)) n += Math.max(0, part.cost - (p['have'] as number));
+    if (part.also && kinds.includes(part.also.material))
+      n += Math.max(0, part.also.cost - (p['also'] as number));
+  }
+  return n;
+}
+
+/** What the store keeps of `good`: its stock level and what waiting plans still need of it (6D
+ * review q1), for food a year's eating for all living. */
 function keepOf(world: WorldState, content: EngineContent, good: string): number {
-  if (good !== 'food') return wantOf(world, content, good);
+  if (good !== 'food')
+    return wantOf(world, content, good) + owedOf(world, content, kindsOf(content, good));
   const eat = content.strangers.draw.eat * Math.max(1, alive(world).length);
   return eat * content.town.market.pedlar.year;
 }

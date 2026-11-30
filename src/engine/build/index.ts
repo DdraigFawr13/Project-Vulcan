@@ -1,7 +1,7 @@
 // Public surface of the build system.
 export { buildSystem, greenOf } from './system.ts';
 export { LANE_KIND, MARKET_KIND } from './kinds.ts';
-export { crossOf } from './marketworks.ts';
+export { CART_YARD, crossOf, SQUARE } from './marketworks.ts';
 export { planRank } from './lanes.ts';
 export {
   bedsOf,

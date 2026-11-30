@@ -64,7 +64,8 @@ export function checkFall(ctx: SystemContext): void {
       who: losses.words,
     },
   });
-  Object.assign(state, { stage: now.index - 1, line, low: 0, fell: line });
+  // The stage left is no longer reached: its `r<n>` line goes, so the town page shows it ahead.
+  Object.assign(state, { stage: now.index - 1, line, low: 0, fell: line, [`r${now.index}`]: 0 });
   addMemories(
     ctx,
     alive(world).map((p) => p.id),

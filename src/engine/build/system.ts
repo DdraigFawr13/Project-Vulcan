@@ -359,7 +359,7 @@ export const buildSystem: System = {
     // 6D Slice 2: the butcher's yard beside it.
     planButcher(ctx, green);
     // 6D Slice 2: a yard by far ground the kiln's clay or limestone was got from.
-    if (ctx.world.tick % 1440 === 0) planYards(ctx, green);
+    if (ctx.world.tick % TICKS_PER_DAY === 0) planYards(ctx, green);
     // P5.7: a herb garden once the herb store ran dry for someone.
     planHerbGarden(ctx);
     // P5.10: a road on the most worn way, as stone allows.

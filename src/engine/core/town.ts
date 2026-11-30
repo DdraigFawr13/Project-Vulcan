@@ -27,16 +27,20 @@ export interface TownDef {
   /** The Town ways law: set to `setting` when stage `from` is reached, unless already set. */
   law: { id: string; from: string; setting: string };
   /** From the street stage a home's door looks for a road within `door` tiles and a neighbour's
-   * wall `beside` tiles off (never nearer); each tile further costs `weigh`, up to `most` tiles. */
-  street: { door: number; beside: number; weigh: number; most: number };
+   * wall `beside` tiles off (never nearer); each tile further costs `weigh`, up to `most` tiles.
+   * Each tile from the green costs `green`, so the free road-side plot nearest it goes first (6D
+   * review q2). */
+  street: { door: number; beside: number; weigh: number; most: number; green: number };
   /** A lane is at most `most` tiles long; the Build sheet's Lanes row (`name`, `start`, 6D Slice
    * 4) ranks lane work as the Roads row ranks roads. */
   lane: { name: string; start: number; most: number };
   /** At stage `stage` the most walked road is laid `width` tiles wide, the High Street. */
   high: { stage: string; width: number };
-  /** The hall (6D Slice 3 part B, V-248): once `outside` or more stood outside at `running` moots
-   * running it adds a room, one a season; from stage `stage` the Build sheet's Hall row (`name`,
-   * `start`) wants a hall of house size `size` on the green, citing the crowd outside. */
+  /** The hall (6D Slice 3 part B, V-248; V-268): once `outside` or more stood outside at
+   * `running` moots running it adds a room, one a season, at any stage; from stage `stage` the
+   * Build sheet's Hall row (`name`, `start`) wants a hall of house size `size` on the green once a
+   * room it added is full too, citing the crowd outside. A hall, tavern or schoolroom is sited
+   * within each of `edge` tiles of the green in turn before anywhere further (6D review q2). */
   hall: {
     name: string;
     /** The board hung by its door (art) and what the hall holds and when the moot meets, for its
@@ -49,6 +53,7 @@ export interface TownDef {
     stage: string;
     outside: number;
     running: number;
+    edge: readonly number[];
   };
   /** Smelly and smoky work (the midden, the tan pits, the kiln) keeps from homes (6D Slice 2): each
    * house within `near` tiles of a site counts as `weigh` tiles further out. */
@@ -110,6 +115,14 @@ export interface TownNamesDef {
   tales: readonly { tale: string; has?: string; name: string; why: string }[];
   founder: { ends: readonly string[]; why: string };
   wedding: { names: readonly string[]; why: string };
+  /** From the valley itself (V-268, 6D review q7): its range on the map (the range's own word and
+   * one of `ends`), pulling everyone a little; the trade `least` or more of the living live by
+   * (one of its `names`), pulling them as kin. A neighbour's name is never offered, and which of
+   * a list is offered goes by the valley. */
+  land: {
+    range: { ends: readonly string[]; why: string };
+    trade: { least: number; names: Readonly<Record<string, readonly string[]>>; why: string };
+  };
   pull: { saw: number; heard: number; self: number; kin: number; friend: number };
 }
 

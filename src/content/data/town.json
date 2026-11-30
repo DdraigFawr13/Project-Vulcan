@@ -50,14 +50,14 @@
     "none": " No feast is kept: the Feasts law keeps only the harvest home."
   },
   "law": { "id": "town-ways", "from": "hamlet", "setting": "lanes" },
-  "street": { "door": 2, "beside": 2, "weigh": 2, "most": 6 },
+  "street": { "door": 2, "beside": 2, "weigh": 2, "most": 6, "green": 3 },
   "lane": { "name": "Lanes", "start": 3, "most": 30 },
   "high": { "stage": "village", "width": 2 },
   "hall": {
     "name": "Hall",
     "board": "furn.board",
     "holds": "Moots, feasts, mourning and the reeve's count",
-    "page": "The moot meets here every {every} days, at {hour}:00.", "start": 2, "size": "longhouse", "stage": "village", "outside": 3, "running": 2 },
+    "page": "The moot meets here every {every} days, at {hour}:00.", "start": 2, "size": "longhouse", "stage": "village", "outside": 2, "running": 1, "edge": [3, 5, 8] },
   "quarter": { "near": 12, "weigh": 3 },
   "butcher": { "item": "carcass", "near": 4, "minutes": 20, "drag": 50 },
   "strains": {
@@ -329,6 +329,27 @@
         "Ringacre"
       ],
       "why": "after {a} and {b}'s wedding, the oldest in the valley"
+    },
+    "land": {
+      "range": { "ends": ["foot", "side", "lee", "shaw"], "why": "after {range} above the valley" },
+      "trade": {
+        "least": 2,
+        "names": {
+          "farming": ["Barleyfield", "Oatacre", "Ryeworth"],
+          "foraging": ["Berryhurst", "Nutley", "Sloecombe"],
+          "fishing": ["Fishgarth", "Netley", "Weirholm"],
+          "hunting": ["Harthill", "Huntsholt", "Bowcombe"],
+          "woodcutting": ["Woodhurst", "Axewell", "Loggerby"],
+          "stoneworking": ["Stonegate", "Quarrycross", "Chiselby"],
+          "mining": ["Delving", "Orestead", "Pickhollow"],
+          "cooking": ["Ovenstead", "Bakewell", "Kettleby"],
+          "building": ["Raftergate", "Beamstead", "Thatchley"],
+          "crafting": ["Joinerby", "Turnwell", "Lathecombe"],
+          "herbalism": ["Herbwick", "Sagecombe", "Wortley"],
+          "fighting": ["Shieldwick", "Spearholt", "Guardley"]
+        },
+        "why": "after the {trade} that {n} of them live by"
+      }
     },
     "pull": {
       "saw": 2,
