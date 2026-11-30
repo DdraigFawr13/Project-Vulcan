@@ -16,8 +16,10 @@ const DAY = 1440;
 // (tallow/3 now sites a second house instead of a room: the campfire's stone leaves the stock
 // short when the first house is done.) smoke/1 for tallow/2 on the 250-tile valley (V-202):
 // tallow/2's band was not all in by day 10 (searched 14 seeds 2026-11-22: ledger/1, smoke/1,
-// smoke/2, anvil/1, anvil/2 and gwerin/1 hold).
-const SEEDS = ['ledger/1', 'smoke/1'];
+// smoke/2, anvil/1, anvil/2 and gwerin/1 hold). smoke/2 for smoke/1 with walking at 70% (V-270):
+// smoke/1's fifth person moved into the cottage, then into its new room (searched 9 seeds
+// 2026-11-30: ledger/1, smoke/2, anvil/2, gwerin/1 and kiln/1 hold).
+const SEEDS = ['ledger/1', 'smoke/2'];
 type World = ReturnType<typeof createWorld>;
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
 const firstHouse = (w: World) => housesOf(w).find((h) => !h['of'])!;

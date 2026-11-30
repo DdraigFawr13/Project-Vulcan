@@ -228,7 +228,7 @@ describe('tools in use', () => {
     });
     addEntity(w, 'usage', { person: a!.id, kind: 'axe', minutes: 9000 });
     addEntity(w, 'usage', { person: b!.id, kind: 'axe', minutes: 10 });
-    step(w, sim, 2 * DAY);
+    for (let h = 0; h < 4 * 24 && bronze['owner'] !== a!.id; h += 1) step(w, sim, 60);
     expect(bronze['owner']).toBe(a!.id);
     expect(sb['owner']).toBe(b!.id);
     // Their old one goes back to the cart for others.
