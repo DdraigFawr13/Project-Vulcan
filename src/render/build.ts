@@ -13,9 +13,14 @@ import type { ChunkView, GoodsView } from '../worker/index.ts';
 import { BUILDINGS } from './sheets.ts';
 
 const TILE = 32;
-// A lane's road: small cobbles set in earth (6D Slice 4 mock-up q3; a stand-in until Slice 8).
+// A lane's road: small cobbles set in earth (6D Slice 4 mock-up q3; PixelLab final, V-268 q9).
 const LANE_ART = 'build.road-lane';
 const PLAN_ALPHA = 0.5;
+// A ruin (6D review q9), drawn by code from the house art: walls and doors ash-grey with every
+// third wall fallen to a faint stub and no door leaf, the floor dark with moss.
+const RUIN_WALL = 0x8c8478;
+const RUIN_FLOOR = 0x6f7a58;
+const RUIN_FALLEN = 0.35;
 const DOWN_TINT = 0xd08060;
 // The widest run of tiles drawn as one faint picture of plans.
 const MOST_TILES = 64;
@@ -44,6 +49,7 @@ export class BuildSprites {
   private width = 0;
   private plans: GoodsView['plans'] = [];
   private lanes = new Set<number>();
+  private ruins = new Set<number>();
   private shown: (Phaser.GameObjects.Image | Phaser.GameObjects.RenderTexture)[] = [];
   private ghosts: { x: number; y: number; frame: string; s: Shown; depth: number }[] = [];
   private key = '';
@@ -87,10 +93,16 @@ export class BuildSprites {
     }
   }
 
-  /** The plans, and the lane tiles (6D Slice 4), whose road draws as `LANE_ART`. */
-  setPlans(plans: GoodsView['plans'], lanes: readonly number[] = []): void {
+  /** The plans, the lane tiles (6D Slice 4), whose road draws as `LANE_ART`, and the ruin tiles
+   * (6D review q9), drawn broken. */
+  setPlans(
+    plans: GoodsView['plans'],
+    lanes: readonly number[] = [],
+    ruins: readonly number[] = [],
+  ): void {
     this.plans = plans;
     this.lanes = new Set(lanes);
+    this.ruins = new Set(ruins);
     this.draw();
   }
 
@@ -119,7 +131,7 @@ export class BuildSprites {
 
   private draw(): void {
     if (!this.live || !this.scene.textures.exists(BUILDINGS)) return;
-    const key = `${this.z}:${this.version}:${JSON.stringify(this.plans)}:${[...this.lanes].join()}`;
+    const key = `${this.z}:${this.version}:${JSON.stringify(this.plans)}:${[...this.lanes].join()}:${[...this.ruins].join()}`;
     if (key === this.key) return;
     this.key = key;
     for (const s of this.shown) s.destroy();
@@ -161,7 +173,8 @@ export class BuildSprites {
         (n) => n?.part.kind === 'wall',
       );
       if (wall) this.put(x, y, `${wall.part.art}.${run === 'v' ? 5 : 10}`, s, 7);
-      this.put(x, y, `${s.part.art}.${run}`, s, 7);
+      // A ruin's door has fallen: only the wall's band stands.
+      if (!this.ruins.has(i)) this.put(x, y, `${s.part.art}.${run}`, s, 7);
     }
     this.drawGhosts();
   }
@@ -205,7 +218,19 @@ export class BuildSprites {
       .setOrigin(0)
       .setDepth(depth);
     if (s.down) image.setTint(DOWN_TINT);
+    else if (!s.plan && this.ruins.has(y * this.width + x)) this.ruined(image, x, y, depth);
     this.shown.push(image);
     return image;
+  }
+
+  /** A ruin's look (6D review q9): ash walls, a fallen wall every third tile by position, mossy
+   * floors. */
+  private ruined(image: Phaser.GameObjects.Image, x: number, y: number, depth: number): void {
+    if (depth < 7) {
+      image.setTint(RUIN_FLOOR);
+      return;
+    }
+    image.setTint(RUIN_WALL);
+    if ((x * 7 + y * 13) % 3 === 0) image.setAlpha(RUIN_FALLEN);
   }
 }

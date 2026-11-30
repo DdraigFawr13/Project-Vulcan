@@ -57,6 +57,25 @@ describe('the pedlar', () => {
     expect(haveOf(w, game, 'stone')).toBeLessThan(80);
   });
 
+  it('keeps back the stone that waiting roads still need (6D review q1)', () => {
+    const sim = createSim(game);
+    const w = createWorld(sim, 'smoke');
+    step(w, sim, 60);
+    stockOf(w, 'stone')!['level'] = 'some';
+    layStone(w, 80);
+    const part = game.buildings.parts.find((p) => p.id === game.buildings.roads.part)!;
+    expect(part.material).toBe('stone');
+    for (let k = 0; k * part.cost < 30; k += 1)
+      addEntity(w, 'plan', {
+        ...{ part: part.id, x: 2 + k, y: 2, z: 0, have: 0, also: 0, work: -1, state: 'plan' },
+        ...{ line: 0, done: 0, waited: 0, shut: 0, held: 0, house: 0 },
+      });
+    cart(w, sim);
+    const line = allLines(w).find((e) => e.type.startsWith('market.cart'))!;
+    expect(String(line.data['took'] ?? '')).not.toMatch(/stone/);
+    expect(haveOf(w, game, 'stone')).toBe(80);
+  });
+
   it('goes on with a line when nothing lies above the stock levels', () => {
     const sim = createSim(game);
     const w = createWorld(sim, 'smoke');

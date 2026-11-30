@@ -246,7 +246,7 @@ export function holdMoot(ctx: SystemContext, hour: number): void {
   applyVote(ctx, count, line);
   speakPetitions(ctx, m, line);
   const before = mootsOf(world)
-    .filter((x) => x['kind'] === 'moot' && x.id !== m.id)
+    .filter((x) => x['kind'] === 'moot' && x['state'] === 'held' && x.id !== m.id)
     .at(-1);
   const since = before
     ? (before['at'] as number)

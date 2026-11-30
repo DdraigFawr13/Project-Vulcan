@@ -55,7 +55,16 @@ describe('what market days bring', () => {
     planMarketWorks(contextFor(w, sim, buildSystem), greenOf(w));
     expect(lines(w, 'build.workWanted').at(-1)!.causes).toEqual([held]);
     for (let k = 1; k < game.town.market.works.stalls.n; k += 1) marketDay(w, sim);
-    expect(furnitureOf(w).filter((f) => f['kind'] === STALL)).toHaveLength(3);
+    const stalls = furnitureOf(w).filter((f) => f['kind'] === STALL);
+    expect(stalls).toHaveLength(3);
+    // Each stall stands on the square, in a hole left in its paving (6D review q1).
+    const g = greenOf(w);
+    const { r } = game.town.market.works.square;
+    for (const f of stalls)
+      expect(
+        Math.max(Math.abs((f['x'] as number) - g.x), Math.abs((f['y'] as number) - g.y)),
+      ).toBeLessThanOrEqual(r);
+    expect(lines(w, 'build.workWanted').at(-1)!.data['where']).toBe('on the square');
     builtAll(w, STALL);
     const crossDay = marketDay(w, sim);
     const wanted = lines(w, 'build.workWanted').at(-1)!;

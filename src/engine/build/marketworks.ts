@@ -8,7 +8,7 @@
 // the cross are works (strains.ts `planWork`). The stocks stand by the cross once it is built
 // (people defy.ts reads `crossOf`).
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
-import { raiseStock } from '../goods/index.ts';
+import { itemsAt, raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { furnitureOf, piecesOf } from './furniture.ts';
@@ -48,31 +48,63 @@ const words = (why: string, carts: number) =>
     .replace('{n}', carts === 1 ? 'One cart' : String(carts))
     .replace(/^./, (c) => c.toUpperCase());
 
-/** Plans one work piece of `kind` near the green for the market day `day`. */
-function planPiece(ctx: SystemContext, kind: string, green: Spot, why: string, day: number) {
+/** A stall's spot: the square's paved tile nearest the green, not the green's own, with no piece
+ * or goods on it (6D review q1: open ground refuses paving, so stalls fell outside the square). */
+function onSquare(world: WorldState, green: Spot, taken: Set<string>): Spot | undefined {
+  const w = world.map.width;
+  const tiles = (roadOf(world, SQUARE)?.['tiles'] as number[] | undefined) ?? [];
+  const at = tiles
+    .map((i) => ({ x: i % w, y: Math.floor(i / w), z: 0 }))
+    .find(
+      (s) =>
+        (s.x !== green.x || s.y !== green.y) &&
+        !taken.has(`${s.x},${s.y}`) &&
+        !itemsAt(world, s.x, s.y, 0).length,
+    );
+  return at;
+}
+
+/** Plans one work piece of `kind` near the green for the market day `day`: a stall on the
+ * square, the cross on open ground by it. */
+function planPiece(
+  ctx: SystemContext,
+  kind: string,
+  green: Spot,
+  why: string,
+  day: number,
+): boolean {
   const { content } = ctx;
   const taken = new Set(furnitureOf(ctx.world).map((f) => `${f['x']},${f['y']}`));
   const r = content.town.market.works.square.r;
-  const at = openNear(ctx, green, r + 1, green, (x, y) => !taken.has(`${x},${y}`));
-  if (!at) return;
+  const stall = kind === STALL ? onSquare(ctx.world, green, taken) : undefined;
+  const at = stall ?? openNear(ctx, green, r + 1, green, (x, y) => !taken.has(`${x},${y}`));
+  if (!at) return false;
   const strain = content.town.market.works.strain;
-  const where = kind === CROSS ? 'by the green' : 'on the square';
+  const where = kind === CROSS ? 'by the green' : stall ? 'on the square' : 'by the square';
   const line = planWork(ctx, kind, at, { where, why, strain }, [day]);
   const def = content.buildings.furniture.kinds.find((k) => k.id === kind)!;
   raiseStock(ctx, def.material ?? content.buildings.furniture.material, def.name, line);
+  return true;
 }
 
 /** Paves `tiles` as a road row of `kind`, its line citing the market day. */
 function pave(ctx: SystemContext, kind: string, tiles: number[], why: string, day: number) {
-  if (!tiles.length) return;
+  if (!tiles.length) return false;
   const type = kind === SQUARE ? 'town.squarePlanned' : 'town.cartYardPlanned';
   const strain = ctx.content.town.market.works.strain;
   const line = ctx.emit(type, { causes: [day], data: { tiles: tiles.length, strain, why } });
   layOut(ctx, { from: 'the green', to: 'the green', kind }, tiles, line);
+  return true;
 }
 
-/** The next market work in order, once the one before it stands; undefined while none is due. */
-function nextWork(ctx: SystemContext, green: Spot, carts: number, day: number) {
+/** The next market work in order, once the one before it stands, as a call that says whether it
+ * planned anything; undefined while none is due. */
+function nextWork(
+  ctx: SystemContext,
+  green: Spot,
+  carts: number,
+  day: number,
+): (() => boolean) | undefined {
   const { world, content } = ctx;
   const w = content.town.market.works;
   const square = roadOf(world, SQUARE);
@@ -104,7 +136,6 @@ export function planMarketWorks(ctx: SystemContext, green: Spot): void {
   const day = m?.['dayLine'] ?? 0;
   if (!world.entities['lord']?.[0]?.['market'] || day <= (state['marketSeen'] ?? 0)) return;
   const plan = nextWork(ctx, green, m?.['dayCarts'] ?? 0, day);
-  if (!plan) return;
-  state['marketSeen'] = day;
-  plan();
+  // A work that found no ground keeps the day, to try again tomorrow (6D review).
+  if (plan?.()) state['marketSeen'] = day;
 }

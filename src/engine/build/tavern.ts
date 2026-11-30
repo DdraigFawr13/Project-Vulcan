@@ -6,14 +6,21 @@
 // noise; a house row with `inn` 1, which is no one's home (beds, claim, homes, strangers and growth
 // skip it). Once built it wants a hearth (builders) and what `tavern.build.wants` lists (carpentry,
 // wants.ts). Its name and keeper are the inn system's. A plan can be sent back once.
-import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
+import {
+  TICKS_PER_DAY,
+  type EngineContent,
+  type EntityRow,
+  type SizeDef,
+  type WorldState,
+} from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { furnitureOf } from './furniture.ts';
 import { HEARTH, planHearthAt } from './hearths.ts';
 import { dirFrom, homeless, INN_TAVERN, placeHouse, TAVERN_KIND, wantOf } from './houses.ts';
 import { roomAt } from './rooms.ts';
-import { chooseHouse, housesOf, rectOf } from './site.ts';
+import { chooseHouse, far, housesOf, rectOf } from './site.ts';
+import type { Fit } from './streets.ts';
 import { smithiesOf } from './smithy.ts';
 import { siteFor } from './wants.ts';
 
@@ -46,6 +53,32 @@ export interface Hall {
   apart?: Spot[];
 }
 
+/** A fit for a footprint no more than `edge` tiles from the green, its door the one facing it. */
+const within =
+  (edge: number, g: Spot): Fit =>
+  (r, door) =>
+    far(g, r) <= edge ? { door, score: 0 } : undefined;
+
+/** The pick for a hall of `size` on the green's edge first (6D review q2): within each ring of
+ * `town.hall.edge` in turn, then anywhere; `ring` the ring it fell in, 0 for anywhere. */
+function onEdge(
+  world: WorldState,
+  content: EngineContent,
+  green: Spot,
+  size: SizeDef | undefined,
+  only: { sizes: SizeDef[]; apart: readonly Spot[] },
+): { pick: ReturnType<typeof chooseHouse>; ring: number } {
+  if (!size) return { pick: undefined, ring: 0 };
+  for (const edge of content.town.hall.edge) {
+    const pick = chooseHouse(world, content, green, size.sleeps, undefined, {
+      ...only,
+      fit: within(edge, green),
+    });
+    if (pick) return { pick, ring: edge };
+  }
+  return { pick: chooseHouse(world, content, green, size.sleeps, undefined, only), ring: 0 };
+}
+
 /** With `hall`'s row at 1 to 3 and (above 1) everyone housed, sites it: `chooseHouse` with its one
  * size; with no ground it looks again a day later. `again` after a send-back. */
 export function siteHall(ctx: SystemContext, green: Spot, hall: Hall, again = false): void {
@@ -58,14 +91,15 @@ export function siteHall(ctx: SystemContext, green: Spot, hall: Hall, again = fa
   state[hall.tried] = world.tick;
   const size = content.buildings.house.sizes.find((s) => s.id === hall.size);
   const only = { sizes: size ? [size] : [], apart: hall.apart ?? [] };
-  const pick = size && chooseHouse(world, content, green, size.sleeps, undefined, only);
+  const { pick, ring } = onEdge(world, content, green, size, only);
   if (!pick) return;
+  const edgeWords = ring ? `on the green's edge, within ${ring} tiles of it; ` : '';
   const housed = want.level > 1 ? ' and everyone housed' : '';
   const line = ctx.emit(hall.event, {
     causes: [...hall.causes, ...(want.line ? [want.line] : [])],
     data: {
       ...{ why: `${hall.why}${housed}`, size: pick.size.name },
-      ...{ dir: dirFrom(green, pick.site), where: pick.why },
+      ...{ dir: dirFrom(green, pick.site), where: `${edgeWords}${pick.why}` },
     },
   });
   const id = placeHouse(ctx, pick.site, pick.size, pick.wall, line, {

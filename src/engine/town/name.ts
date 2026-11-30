@@ -1,21 +1,29 @@
 // The town's own name (6D Slice 7, V-259): the first moot held once the town is a village hears
-// up to three names from its own story (town.json `names`): the tale most of the living hold
-// that has a name, a founder, and the first wedding. Each who came speaks for the name that pulls
+// names from its own story (town.json `names`): the tale most of the living hold that has a name,
+// a founder, and the first wedding; and from its land (V-268): the range above it and the trade
+// most live by. A neighbour's name is never offered. Each who came speaks for the name that pulls
 // them most (they hold the tale; they are the founder, the couple or their kin; the couple's
 // friends); most voices win, the elder breaks a tie. The name is kept for good. A valley the lord
 // chartered first keeps the charter's name (V-242); a charter granted later confirms this one.
-import { list, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
+import {
+  hashString,
+  list,
+  type EngineContent,
+  type EntityRow,
+  type WorldState,
+} from '../core/index.ts';
 import { elderOf, cameTo, mootsOf, talkersOf } from '../colony/index.ts';
 import { addEntity, alive, entityOf, people, tableOf } from '../entity/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import { bondsOf } from '../family/index.ts';
 import { charterOf } from '../lord/index.ts';
+import { valleyOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { storiesOf } from '../tales/index.ts';
 
 export const NAME_TABLES: Schemas = {
   /** The town's own name (one row): the name, the line it was chosen on, the tick, and what it is
-   * after (`tale`, `founder` or `wedding`). */
+   * after (`tale`, `founder`, `wedding`, `land` or `trade`). */
   town: { name: 'text', line: 'event', at: 'int', from: 'text' },
 };
 
@@ -112,7 +120,7 @@ function weddingOffer(world: WorldState, content: EngineContent): Offer | undefi
     couple.filter((c) => c['status'] === 'alive').flatMap((c) => talkersOf(world, content, c)),
   );
   return {
-    name: n.wedding.names[bond.id % n.wedding.names.length]!,
+    name: n.wedding.names[(bond.id + valleyKey(world)) % n.wedding.names.length]!,
     why: fill(n.wedding.why, { a: couple[0]!['name'], b: couple[1]!['name'] }),
     from: 'wedding',
     line: bond['line'] as number,
@@ -127,11 +135,71 @@ function weddingOffer(world: WorldState, content: EngineContent): Offer | undefi
   };
 }
 
-/** The names offered, distinct, in the order tale, founder, wedding. */
+/** A number of the valley's own, so lists of names are drawn from differently in each valley. */
+const valleyKey = (world: WorldState): number => hashString(world.seed) % 997;
+
+/** The range above the valley (region, read from the seed), if the map writes one: "Tal" from
+ * "the Tal Range", "Blackspine" from "the Blackspine". */
+function rangeWord(world: WorldState, content: EngineContent): string | undefined {
+  const range = valleyOf(world.seed, content)?.valley.range ?? '';
+  const word = range.replace(/^the /i, '').split(' ')[0] ?? '';
+  return /^[A-Z][a-z]+$/.test(word) ? word : undefined;
+}
+
+/** A name from the range above the valley (V-268): everyone pulled a little. */
+function rangeOffer(world: WorldState, content: EngineContent): Offer | undefined {
+  const word = rangeWord(world, content);
+  if (!word) return undefined;
+  const n = content.town.names;
+  const { ends, why } = n.land.range;
+  const range = valleyOf(world.seed, content)!.valley.range;
+  return {
+    name: `${word}${ends[valleyKey(world) % ends.length]!}`,
+    why: fill(why, { range }),
+    from: 'land',
+    line: world.begunEvent,
+    pull: () => n.pull.friend,
+  };
+}
+
+/** A name from the trade most of the living live by, once `least` do (V-268): they pull as kin. */
+function tradeOffer(world: WorldState, content: EngineContent): Offer | undefined {
+  const n = content.town.names;
+  const t = n.land.trade;
+  const by = new Map<string, number>();
+  for (const p of alive(world)) {
+    const trade = p['trade'] as string;
+    if (Object.hasOwn(t.names, trade)) by.set(trade, (by.get(trade) ?? 0) + 1);
+  }
+  const [trade, count] = [...by].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0] ?? [];
+  if (!trade || count! < t.least) return undefined;
+  const names = t.names[trade]!;
+  return {
+    name: names[valleyKey(world) % names.length]!,
+    why: fill(t.why, { trade, n: count }),
+    from: 'trade',
+    line: world.begunEvent,
+    pull: (p) => (p['trade'] === trade ? n.pull.kin : 0),
+  };
+}
+
+/** The names a neighbour already has: the region's places and its other valleys. */
+function neighbourNames(world: WorldState, content: EngineContent): Set<string> {
+  const v = valleyOf(world.seed, content);
+  if (!v) return new Set();
+  const out = new Set(v.region.sites.map((s) => s.name));
+  for (const o of v.region.valleys) if (o.id !== v.valley.id) out.add(o.name);
+  return out;
+}
+
+/** The names offered, distinct and none a neighbour's, in the order tale, founder, wedding, the
+ * range, the trade. */
 export function offersOf(world: WorldState, content: EngineContent): Offer[] {
+  const taken = neighbourNames(world, content);
   const out: Offer[] = [];
-  for (const o of [taleOffer, founderOffer, weddingOffer].map((f) => f(world, content)))
-    if (o && !out.some((x) => x.name === o.name)) out.push(o);
+  const from = [taleOffer, founderOffer, weddingOffer, rangeOffer, tradeOffer];
+  for (const o of from.map((f) => f(world, content)))
+    if (o && !taken.has(o.name) && !out.some((x) => x.name === o.name)) out.push(o);
   return out;
 }
 

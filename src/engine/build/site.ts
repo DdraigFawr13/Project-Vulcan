@@ -155,7 +155,8 @@ export function scoreRect(
   return { rise: high - low, trees };
 }
 
-const far = (g: Spot, r: Rect): number =>
+/** Tiles from spot `g` to the nearest tile of footprint `r`. */
+export const far = (g: Spot, r: Rect): number =>
   Math.max(
     Math.max(r.x - g.x, g.x - (r.x + r.w - 1), 0),
     Math.max(r.y - g.y, g.y - (r.y + r.h - 1), 0),

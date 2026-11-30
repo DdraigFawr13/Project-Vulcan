@@ -5,8 +5,9 @@
 // from the town system's state and the law tables, so build imports nothing of town or law.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
+import { greenOf } from './ring.ts';
 import { roadsOf } from './roads.ts';
-import { housesOf, outsideOf, rectOf, type Rect, type Site } from './site.ts';
+import { far, housesOf, outsideOf, rectOf, type Rect, type Site } from './site.ts';
 
 /** A street fit for siting: the door chosen for a footprint and what the gap to its neighbour
  * costs, or undefined when no side of it opens on a road with a neighbour far enough off. */
@@ -63,7 +64,8 @@ const doorsOf = (r: Rect, first: Spot): Spot[] => [
 ];
 
 /** The street fit: a door whose way in is within `door` tiles of a road (the tile outside it one
- * step nearer), and a neighbour `beside` tiles off or more, each tile more costing `weigh`. Given
+ * step nearer), and a neighbour `beside` tiles off or more, each tile more costing `weigh`; each
+ * tile from the green costs `green`, so the free road-side plot nearest it goes first. Given
  * `near`, the way in must be on one of those tiles instead (the ground a lane can reach, lanes.ts). */
 export function streetFit(
   world: WorldState,
@@ -76,6 +78,7 @@ export function streetFit(
   const others = housesOf(world)
     .filter((h) => h['state'] !== 'sent')
     .map(rectOf);
+  const green = greenOf(world);
   return (r, first) => {
     const opens = doorsOf(r, first).find((d) => {
       const out = outsideOf(r, d);
@@ -84,7 +87,8 @@ export function streetFit(
     if (!opens) return undefined;
     const gap = Math.min(...others.map((o) => gapOf(r, o)), dial.beside + dial.most);
     if (gap < dial.beside) return undefined;
-    return { door: opens, score: (gap - dial.beside) * dial.weigh };
+    const score = (gap - dial.beside) * dial.weigh + far(green, r) * dial.green;
+    return { door: opens, score };
   };
 }
 

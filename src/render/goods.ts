@@ -26,6 +26,7 @@ export class GoodsSprites {
     fields: [],
     middens: [],
     lanes: [],
+    ruins: [],
   };
   private shown: Phaser.GameObjects.Image[] = [];
   private key = '';

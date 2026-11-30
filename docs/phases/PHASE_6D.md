@@ -16,7 +16,7 @@ It also carries three problems found since: the town layout does not work (Morga
 - [x] Slice 6, pedlar and market (engine): 1, 2, V-257, V-258
 - [x] Slice 7, names, ruin and the fall (engine): A, B, V-259
 - [x] Slice 8, town on screen 2: screens, art; V-260
-- [ ] 6D balance and review
+- [x] 6D balance and review: V-268
 
 ## The rule all of this keeps (V-041, V-049)
 

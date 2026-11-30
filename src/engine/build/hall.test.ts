@@ -9,9 +9,12 @@ import {
   clockAt,
   createSim,
   createWorld,
+  emit,
   hallOf,
   housesOf,
   newHallOf,
+  planRank,
+  plansOf,
   step,
   TICKS_PER_DAY,
   type EntityRow,
@@ -39,7 +42,8 @@ function withHall(): { w: World; hall: EntityRow } {
   const w = early();
   const hall = housesOf(w).find((h) => !h['of'] && h['state'] === 'built' && !h['inn'])!;
   expect(hall).toBeDefined();
-  hall['hall'] = hall['built'] as number;
+  // Made the hall now: the founders' rooms are older, not rooms it added.
+  hall['hall'] = newLine(w);
   return { w, hall };
 }
 
@@ -52,15 +56,29 @@ function heldMoot(w: World, outside: number[], line: number): number {
   });
 }
 
+/** `n` people standing outside: ids 11 on. */
+const outsideOf = (n: number) => Array.from({ length: n }, (_, k) => 11 + k);
+const { outside, running } = content.town.hall;
+
+/** A fresh line, standing for a room's or a moot's. */
+const newLine = (w: World): number =>
+  emit(w, sim.templates, 'market.day', { causes: [], data: { carts: '1 cart', places: 'here' } });
+
+/** A built room the hall added, as growHall leaves one (V-268: the room comes before a new hall). */
+function addRoom(w: World, hall: EntityRow): EntityRow {
+  const room = housesOf(w).find((h) => h.id !== hall.id && h['state'] === 'built')!;
+  const line = newLine(w);
+  Object.assign(room, { of: hall.id, line, built: line });
+  return room;
+}
+
 describe('the hall', () => {
-  it('adds a room after moots running with 3 or more outside, citing them, once', () => {
+  it(`adds a room after ${running} moot(s) with ${outside} or more outside, citing them, once`, () => {
     const { w, hall } = withHall();
     const said = allLines(w)
-      .slice(-2)
+      .slice(-running)
       .map((e) => e.id);
-    const crowd = [11, 12, 13].slice(0, content.town.hall.outside);
-    heldMoot(w, crowd, said[0]!);
-    heldMoot(w, crowd, said[1]!);
+    for (const line of said) heldMoot(w, outsideOf(outside), line);
     step(w, sim, HOUR);
     const room = lines(w, 'build.hallRoom').at(-1)!;
     expect(room.causes).toEqual(expect.arrayContaining(said));
@@ -69,25 +87,30 @@ describe('the hall', () => {
     expect(lines(w, 'build.hallRoom')).toHaveLength(1);
   });
 
-  it('has no room from one full moot', () => {
+  it('has no room while fewer stand outside', () => {
     const { w } = withHall();
-    heldMoot(w, [11, 12, 13], allLines(w).at(-1)!.id);
+    heldMoot(w, outsideOf(outside - 1), allLines(w).at(-1)!.id);
     step(w, sim, HOUR);
     expect(lines(w, 'build.hallRoom')).toHaveLength(0);
   });
 
-  it('sites a new hall at Village citing the crowd outside, which becomes the hall', () => {
+  it('sites a new hall at Village once its room is full too, which becomes the hall', () => {
     const { w, hall } = withHall();
-    const said = allLines(w).at(-1)!.id;
-    heldMoot(w, [11], said);
-    step(w, sim, HOUR);
-    expect(newHallOf(w)).toBeUndefined();
     const village = content.town.stages.findIndex((s) => s.id === content.town.hall.stage);
     w.systems['town'] = { ...w.systems['town'], stage: village };
+    // A crowd with no room added yet brings the room, not a new hall.
+    heldMoot(w, outsideOf(outside), allLines(w).at(-1)!.id);
+    step(w, sim, HOUR);
+    expect(newHallOf(w)).toBeUndefined();
+    addRoom(w, hall);
+    const said = newLine(w);
+    heldMoot(w, outsideOf(outside), said);
     step(w, sim, HOUR);
     const sited = lines(w, 'build.newHall').at(-1)!;
     expect(sited.causes).toContain(said);
-    expect(sited.data['why']).toMatch(/1 of 3 standing outside/);
+    expect(sited.data['why']).toMatch(new RegExp(`${outside} of ${outside + 2} standing outside`));
+    // On the green's edge (6D review q2).
+    expect(sited.data['where']).toMatch(/on the green's edge/);
     const next = newHallOf(w)!;
     expect(next['size']).toBe(content.town.hall.size);
     Object.assign(next, { state: 'built', built: sited.id });
@@ -98,23 +121,34 @@ describe('the hall', () => {
   });
 });
 
+/** A copy at Village whose new hall was just planned on the moot's evening. */
+function hallPlanned(): World {
+  const { w, hall } = withHall();
+  addRoom(w, hall);
+  // On to the moot's evening.
+  for (;;) {
+    const c = clockAt(w.tick, content.calendar);
+    const day = Math.floor(w.tick / TICKS_PER_DAY);
+    if (day % moot.every === moot.on && c.hour === moot.hour - 1) break;
+    step(w, sim, HOUR - (w.tick % HOUR) || HOUR);
+  }
+  // Last week's moot overflowed and the town is a village: the new hall is planned tonight.
+  heldMoot(w, outsideOf(outside), newLine(w));
+  const village = content.town.stages.findIndex((s) => s.id === content.town.hall.stage);
+  w.systems['town'] = { ...w.systems['town'], stage: village };
+  step(w, sim, HOUR);
+  expect(newHallOf(w)?.['state']).toBe('plan');
+  return w;
+}
+
 describe('slack-season work', () => {
   it('puts the waiting new hall first for the season after an idle week, then back', () => {
-    const { w } = withHall();
-    // On to the moot's evening.
-    for (;;) {
-      const c = clockAt(w.tick, content.calendar);
-      const day = Math.floor(w.tick / TICKS_PER_DAY);
-      if (day % moot.every === moot.on && c.hour === moot.hour - 1) break;
-      step(w, sim, HOUR - (w.tick % HOUR) || HOUR);
-    }
-    // Last week's moot overflowed and the town is a village: the new hall is planned tonight.
-    const last = w.entities['moot']!.at(-1)!;
-    last['outside'] = [11];
-    const village = content.town.stages.findIndex((s) => s.id === content.town.hall.stage);
-    w.systems['town'] = { ...w.systems['town'], stage: village };
-    step(w, sim, HOUR);
-    expect(newHallOf(w)?.['state']).toBe('plan');
+    const w = hallPlanned();
+    // A road already laid is no work waiting (6D review q1: roads end `built`, never `laid`).
+    addEntity(w, 'road', {
+      ...{ from: 'a', to: 'b', tiles: [1, 2], walks: 9, state: 'built', line: 0, laid: 0 },
+      kind: '',
+    });
     // An idle week before the moot is held.
     Object.assign(w.systems['people']!, { idleMin: 500, workMin: 1000 });
     step(w, sim, (moot.hours + moot.wait + 1) * HOUR);
@@ -128,5 +162,20 @@ describe('slack-season work', () => {
     step(w, sim, HOUR);
     expect(row['level']).toBe(content.town.hall.start);
     expect(lines(w, 'build.slackOver').at(-1)!.causes).toContain(said.id);
+  });
+});
+
+describe('the Hall row', () => {
+  it("ranks the new hall's plans by the Hall row, not the Houses row", () => {
+    const w = hallPlanned();
+    const next = newHallOf(w)!;
+    const plan = plansOf(w).find((p) => p['house'] === next.id)!;
+    expect(plan).toBeDefined();
+    for (const [kind, level] of [
+      ['hall', 1],
+      ['house', 4],
+    ] as const)
+      addEntity(w, 'want', { kind, level, line: 0 });
+    expect(planRank(w, content)(plan)).toBe(1);
   });
 });

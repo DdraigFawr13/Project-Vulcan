@@ -1,9 +1,10 @@
 // The hall's floor and its steps (6D Slice 3, V-248): the tiles inside the hall and the rooms it
 // has added, one grown-up a tile at a moot (read by colony and people). Once `town.hall.outside`
 // or more stood outside at `hall.running` moots running (colony's `moot` rows, read as data), the
-// hall adds a room, one a season. From stage `hall.stage` (town state, read as data) the Hall row
-// of the Build sheet wants a new hall of `hall.size`, sited as the tavern is, door on the green,
-// citing the crowd outside; once it stands it is the hall and the old one a house again.
+// hall adds a room, one a season, at any stage. From stage `hall.stage` (town state, read as data),
+// once a room it added stands and is full too (V-268), the Hall row of the Build sheet wants a new
+// hall of `hall.size`, sited as the tavern is, on the green's edge, citing the crowd outside; once
+// it stands it is the hall and the old one a house again.
 import { clockAt, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -65,13 +66,19 @@ export function growHall(ctx: SystemContext, green: Spot): void {
   const crowd = overflowOf(world, content);
   if (!hall || hall['state'] !== 'built' || !crowd || (state['hallGrew'] ?? 0) >= crowd[0]!.id)
     return;
+  // At the new hall's stage, once a room stands the next step is the new hall (planNewHall).
+  if (!state['newHall'] && atHallStage(world, content) && builtRoom(world, hall)) return;
   const c = clockAt(world.tick, content.calendar);
   const season = c.year * content.calendar.seasons.length + c.season + 1;
   const rows = rowsOf(world, hall);
   if (state['hallSeason'] === season || rows.some((h) => h['state'] === 'plan')) return;
   state['hallGrew'] = crowd.at(-1)!.id;
   const site = stageSite(ctx, hall, green);
-  if (!site) return;
+  // Hemmed in: no room can be added, so a full hall counts as its room full (planNewHall).
+  if (!site) {
+    state['hallHemmed'] = crowd.at(-1)!.id;
+    return;
+  }
   state['hallSeason'] = season;
   const { outside, running } = content.town.hall;
   const line = ctx.emit('build.hallRoom', {
@@ -95,6 +102,20 @@ export function growHall(ctx: SystemContext, green: Spot): void {
   );
 }
 
+/** The houses the Hall row builds (lanes.ts `planRank`, slack.ts): the new hall (house row `inn`
+ * `INN_HALL`) and the rooms the hall has added since it became the hall (not the founders'). */
+export function hallWork(world: WorldState): EntityRow[] {
+  const hall = hallOf(world);
+  return housesOf(world).filter(
+    (h) =>
+      (h['inn'] === INN_HALL && h['state'] !== 'sent') ||
+      (!!hall &&
+        h['of'] === hall.id &&
+        h.id !== hall.id &&
+        (h['line'] as number) > (hall['hall'] as number)),
+  );
+}
+
 /** The new hall's house row, planned or built, until it becomes the hall. */
 export const newHallOf = (world: WorldState): EntityRow | undefined =>
   housesOf(world).find((h) => h['inn'] === INN_HALL && h['state'] !== 'sent');
@@ -113,15 +134,36 @@ function crowdOf(world: WorldState): { words: string; line: number } | undefined
   };
 }
 
-/** Each hour from the hall's stage: with the Hall row at 1 to 3 and a moot that overflowed, the
- * colony sites a new hall; once it has moved in, never again. `again` after a send-back. */
+/** Whether the town has reached the new hall's stage (town state, read as data). */
+function atHallStage(world: WorldState, content: EngineContent): boolean {
+  const at = content.town.stages.findIndex((s) => s.id === content.town.hall.stage);
+  return at >= 0 && (world.systems['town']?.['stage'] ?? 0) >= at;
+}
+
+/** The latest room the hall has added and that stands (V-268: the room comes first). */
+const builtRoom = (world: WorldState, hall: EntityRow): EntityRow | undefined =>
+  housesOf(world)
+    .filter(
+      (h) =>
+        h['of'] === hall.id &&
+        h['state'] === 'built' &&
+        (h['line'] as number) > (hall['hall'] as number),
+    )
+    .at(-1);
+
+/** Each hour from the hall's stage: with the Hall row at 1 to 3, once a room the hall added stands
+ * and moots since have overflowed it too (V-268), the colony sites a new hall; once it has moved
+ * in, never again. `again` after a send-back. */
 export function planNewHall(ctx: SystemContext, green: Spot, again = false): void {
   const { world, content, state } = ctx;
   const hall = hallOf(world);
   if (!hall || state['newHall'] || newHallOf(world)) return;
   const def = content.town.hall;
-  const at = content.town.stages.findIndex((s) => s.id === def.stage);
-  if (at < 0 || (world.systems['town']?.['stage'] ?? 0) < at) return;
+  if (!atHallStage(world, content)) return;
+  const room = builtRoom(world, hall);
+  const full = overflowOf(world, content);
+  const hemmed = !!state['hallHemmed'];
+  if (!full || (!hemmed && (!room || full[0]!['line']! <= room['built']!))) return;
   const crowd = crowdOf(world);
   if (!crowd) return;
   siteHall(
