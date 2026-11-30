@@ -1,6 +1,6 @@
 # Phase 6U: Every valley its own
 
-Runs feel the same (Morgan, 2026-11-23: "not really unique in any way", not enough to do or to work toward). This phase makes each valley go its own way from its land, its troubles and its people's lives. From the runs-same review form https://claude.ai/artifact/5NDcUms5ZjRaUA2veSit3Z (answered 2026-11-23, every recommendation, V-266) and the 6D review (V-265: pastimes next, then this spec). The layout slice that review asked for (q7) went into 6D and the 6D fix thread, so it is not here. The spec's own forks are on the spec form (link in Status).
+Runs feel the same (Morgan, 2026-11-23: "not really unique in any way", not enough to do or to work toward). This phase makes each valley go its own way from its land, its troubles and its people's lives. From the runs-same review form https://claude.ai/artifact/5NDcUms5ZjRaUA2veSit3Z (answered 2026-11-23, every recommendation, V-266) and the 6D review of 2026-11-30 (pastimes next, then this spec). The layout slice that review asked for (q7) went into 6D and the 6D fix thread, so it is not here. The spec's own forks are on the spec form (link in Status).
 
 What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5 years, default levers): the order things first happen matches between valleys at 0.69 to 0.94 (1 is the same order); 95 of 103 ambitions met, only three kinds; grown-ups idle 17 to 60% of work hours; factions form on 5 of 6 valleys, all asking a moved law back to its custom.
 
@@ -51,7 +51,7 @@ Each slice gets a mock-up form, then a fresh build thread (VR-74); over 1,200 li
 Mock-up: Engine (two years on four valleys: work, pastime and nothing in work hours; pastimes by kind; what they left). Done when: a pastime's line names the trait or memory that chose it; a pastime gives way the minute work appears; nothing-to-do minutes under the spec form's q9 number; a child never works a pastime alone far from home.
 
 - Waits for: the 6D fix thread (both change `people` idle time and slack-season work).
-- Reading list: `docs/DECISIONS.md` V-162 V-248 V-265; `src/engine/people/MODULE.md`; `src/engine/needs/MODULE.md`; `src/engine/self/MODULE.md`; `docs/EVERY_VALLEY.md`
+- Reading list: `docs/DECISIONS.md` V-162 V-248 and the 6D fix thread's row; `src/engine/people/MODULE.md`; `src/engine/needs/MODULE.md`; `src/engine/self/MODULE.md`; `docs/EVERY_VALLEY.md`
 
 ### Slice 3 and 4: valley leans
 
