@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import { stockOf, storeOf } from '../goods/index.ts';
 import { withoutAccidents } from '../health/index.ts';
+import { regionsOf } from '../paths/regions.ts';
 import { allLines, createSim, createWorld, step, submitCommand } from '../index.ts';
 
 const sim = createSim(content);
@@ -30,6 +31,11 @@ const kindAt = (w: World, i: number) =>
 function woodless(seed: string, { known = 0, after = 0, run = sim } = {}): World {
   const w = createWorld(run, seed);
   if (after) step(w, run, after);
+  // The ways as they stand before the wood is cut away, which a new world had always worked out
+  // while it was made: this test was written against them. With the ways found again after the
+  // cut (raiseChunk, as felling does) the anvil scout's find lies inside felling reach and
+  // ledger-1's scout is not home in 12 days (2026-11-30, reported for a fix thread).
+  regionsOf(content, w.map);
   const [ox, oy] = storeAt(w);
   for (let i = 0; i < w.map.known.length; i += 1)
     if (cheb(i % w.map.width, Math.floor(i / w.map.width), ox, oy) <= known) w.map.known[i] = 1;

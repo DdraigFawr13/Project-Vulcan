@@ -13,7 +13,7 @@ import type { ChunkView, GoodsView } from '../worker/index.ts';
 import { BUILDINGS } from './sheets.ts';
 
 const TILE = 32;
-// A lane's road: small cobbles set in earth (6D Slice 4 mock-up q3; PixelLab final, V-265 q9).
+// A lane's road: small cobbles set in earth (6D Slice 4 mock-up q3; PixelLab final, V-268 q9).
 const LANE_ART = 'build.road-lane';
 const PLAN_ALPHA = 0.5;
 // A ruin (6D review q9), drawn by code from the house art: walls and doors ash-grey with every

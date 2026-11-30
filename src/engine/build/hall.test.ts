@@ -64,7 +64,7 @@ const { outside, running } = content.town.hall;
 const newLine = (w: World): number =>
   emit(w, sim.templates, 'market.day', { causes: [], data: { carts: '1 cart', places: 'here' } });
 
-/** A built room the hall added, as growHall leaves one (V-265: the room comes before a new hall). */
+/** A built room the hall added, as growHall leaves one (V-268: the room comes before a new hall). */
 function addRoom(w: World, hall: EntityRow): EntityRow {
   const room = housesOf(w).find((h) => h.id !== hall.id && h['state'] === 'built')!;
   const line = newLine(w);

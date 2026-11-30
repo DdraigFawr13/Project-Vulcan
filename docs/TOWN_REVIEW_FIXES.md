@@ -1,6 +1,6 @@
 # 6D review fixes
 
-The 6D town review's fixes as built (2026-11-30, V-265); the town is `docs/GROWING_TOWN.md`, the phase `docs/phases/PHASE_6D.md`.
+The 6D town review's fixes as built (2026-11-30, V-268); the town is `docs/GROWING_TOWN.md`, the phase `docs/phases/PHASE_6D.md`.
 
 Review form https://claude.ai/artifact/ST4GDpeYcgu6BRxCZcvWi4, every recommendation.
 

@@ -36,7 +36,7 @@ export interface TownDef {
   lane: { name: string; start: number; most: number };
   /** At stage `stage` the most walked road is laid `width` tiles wide, the High Street. */
   high: { stage: string; width: number };
-  /** The hall (6D Slice 3 part B, V-248; V-265): once `outside` or more stood outside at
+  /** The hall (6D Slice 3 part B, V-248; V-268): once `outside` or more stood outside at
    * `running` moots running it adds a room, one a season, at any stage; from stage `stage` the
    * Build sheet's Hall row (`name`, `start`) wants a hall of house size `size` on the green once a
    * room it added is full too, citing the crowd outside. A hall, tavern or schoolroom is sited
@@ -115,7 +115,7 @@ export interface TownNamesDef {
   tales: readonly { tale: string; has?: string; name: string; why: string }[];
   founder: { ends: readonly string[]; why: string };
   wedding: { names: readonly string[]; why: string };
-  /** From the valley itself (V-265, 6D review q7): its range on the map (the range's own word and
+  /** From the valley itself (V-268, 6D review q7): its range on the map (the range's own word and
    * one of `ends`), pulling everyone a little; the trade `least` or more of the living live by
    * (one of its `names`), pulling them as kin. A neighbour's name is never offered, and which of
    * a list is offered goes by the valley. */

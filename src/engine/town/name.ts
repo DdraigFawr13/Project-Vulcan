@@ -1,6 +1,6 @@
 // The town's own name (6D Slice 7, V-259): the first moot held once the town is a village hears
 // names from its own story (town.json `names`): the tale most of the living hold that has a name,
-// a founder, and the first wedding; and from its land (V-265): the range above it and the trade
+// a founder, and the first wedding; and from its land (V-268): the range above it and the trade
 // most live by. A neighbour's name is never offered. Each who came speaks for the name that pulls
 // them most (they hold the tale; they are the founder, the couple or their kin; the couple's
 // friends); most voices win, the elder breaks a tie. The name is kept for good. A valley the lord
@@ -146,7 +146,7 @@ function rangeWord(world: WorldState, content: EngineContent): string | undefine
   return /^[A-Z][a-z]+$/.test(word) ? word : undefined;
 }
 
-/** A name from the range above the valley (V-265): everyone pulled a little. */
+/** A name from the range above the valley (V-268): everyone pulled a little. */
 function rangeOffer(world: WorldState, content: EngineContent): Offer | undefined {
   const word = rangeWord(world, content);
   if (!word) return undefined;
@@ -162,7 +162,7 @@ function rangeOffer(world: WorldState, content: EngineContent): Offer | undefine
   };
 }
 
-/** A name from the trade most of the living live by, once `least` do (V-265): they pull as kin. */
+/** A name from the trade most of the living live by, once `least` do (V-268): they pull as kin. */
 function tradeOffer(world: WorldState, content: EngineContent): Offer | undefined {
   const n = content.town.names;
   const t = n.land.trade;

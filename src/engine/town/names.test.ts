@@ -178,7 +178,7 @@ describe('street names', () => {
   });
 });
 
-describe('names from the land (V-265)', () => {
+describe('names from the land (V-268)', () => {
   it("offers the range above the valley and never a neighbour's name", () => {
     // Every trade's name is a neighbour's here, so the trade's offer must be dropped.
     const trade = game.town.names.land.trade;
