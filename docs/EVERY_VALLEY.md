@@ -1,6 +1,6 @@
 # Every valley its own
 
-Detail for Phase 6U (`docs/phases/PHASE_6U.md`), from the runs-same review (V-266) and its spec form (V-267, once answered). Each slice's build thread reads its own section. Recommendations still waiting on the spec form are marked **(form qN)**.
+Detail for Phase 6U (`docs/phases/PHASE_6U.md`), from the runs-same review (V-266) and its spec form (V-267, every recommendation). Each slice's build thread reads its own section. Choices settled on the spec form are marked (form qN).
 
 What the game does today, read from the code on 2026-11-30 (main `b711c67`): a grown-up with no job strolls (`people/mind.ts`, `doing: ''`), counted as idle in work hours by `people/idle.ts`; the moot turns a week's idle share into slack-season work (6D, V-248). Ambitions are three entries in `self.json` (`masterwork`, `trade`, `house`), checked every 28 days, and nearly all are met. Callings are `callings.json` entries (four bright, the rest 6E's dark paths); 6E's push lowers a path's bar after 84 quiet days (V-250 q6). A faction forms only against a law moved off its custom (`colony/faction.ts`, V-159). Resources the map knows: `resources.json` (copper, iron, silver, gold, stone, clay, salt, gems, fertile-soil, timber, game, fish, reagent, sulphur, obsidian). Nothing yet gives a valley a trade of its own or a word it is known for.
 
