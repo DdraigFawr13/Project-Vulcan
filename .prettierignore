@@ -6,6 +6,9 @@ docs/
 *.md
 package-lock.json
 .claude/worktrees/
+# Sprite sources: 2,564 PNGs and a palette, nothing prettier formats, but walking them took 4 s of
+# the format step's 6 s (2026-11-30).
+art/
 # Forked content data: one entry per line, as tools/fork-content.mjs writes it (WEB-03).
 src/content/data/
 
