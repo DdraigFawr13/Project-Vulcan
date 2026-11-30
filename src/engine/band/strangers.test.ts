@@ -59,6 +59,11 @@ describe('strangers and homes', () => {
     const housed = () => people(w, 'alive').every((p) => homeFor(w, p.id)?.['state'] === 'built');
     for (; days < 22 && !housed(); days += 1) step(w, sim, DAY);
     step(w, sim, DAY);
+    // Someone out on a trip carries their bedroll in their pack, so wait until each has it laid in
+    // their own home.
+    const abed = () =>
+      people(w, 'alive').every((p) => sleepsIn(w, c, p.id)?.id === homeFor(w, p.id)?.id);
+    for (days += 1; days < 40 && !abed(); days += 1) step(w, sim, DAY);
     expect(lines(w, 'people.strangerCame')).toHaveLength(came.length);
     expect(lines(w, 'people.strangerStays').length).toBe(came.length);
     // Each household sleeps in its own home; the couple shares one; the first house is the hall.
@@ -102,8 +107,8 @@ describe('strangers and homes', () => {
       submitCommand(w, { tick: w.tick, kind: 'setLaw', data: { law: 'strangers', setting } });
       // Walk on until the stranger waits at the green, then make one of the band their kin.
       let lead: (typeof w.entities)['person'][number] | undefined;
-      for (let d = 0; d < 20 * 24 && !lead; d += 1) {
-        step(w, sim, 60);
+      for (let m = 0; m < 20 * DAY && !lead; m += 1) {
+        step(w, sim, 1);
         lead = people(w, 'stranger').find((p) => (p['waits'] as number) > 0);
       }
       expect(lead).toBeDefined();

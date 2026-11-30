@@ -53,8 +53,8 @@ export interface LifeDef {
   /** Kinds eaten only when hungry with nothing else to reach (seed grain, P4.7). */
   lastResort: readonly string[];
   seedAt: number; // a kind of last resort is eaten only with Food at or under this
-  /** A bite taken along after a walk of over `far` steps to eat, at most `most` (V-230). */
-  bite: { far: number; most: number };
+  /** A bite taken along after a far walk to eat (V-230), or packed at day's start (V-270). */
+  bite: { far: number; most: number; days: number };
   /** Mood words, highest first. */
   mood: readonly { word: string; at: number }[];
   cart: {

@@ -37,9 +37,11 @@ describe('strangers and homes in words', () => {
     const waiting = people().find((p) => homeOf(w, p)?.why);
     expect(homeOf(w, waiting!)!.text).toMatch(/wanted a home of (his|her) own since 1 Thawmonth/);
     // A stranger at the green: a page of their own and no face in the strip's list.
+    // A minute at a time: the band may answer within the hour they arrive, and the page is read
+    // while they wait.
     let st;
-    for (let h = 0; h < 16 * 24 && !st; h += 1) {
-      step(w, sim, 60);
+    for (let m = 0; m < 16 * DAY && !st; m += 1) {
+      step(w, sim, 1);
       st = people().find((p) => p['status'] === 'stranger' && p['stranger']);
     }
     const page = strangerOf(w, st!)!;

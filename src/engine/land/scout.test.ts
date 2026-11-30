@@ -140,7 +140,9 @@ describe('trips', () => {
 
   it('a trip not back by bedtime packs a bedroll and food, camps on it and comes home', () => {
     // Known land wide round the store, so the unknown edge is far; the need comes at 15:00.
-    const w = woodless('anvil', { known: 70, after: 9 * HOUR, run: calm });
+    // Ledger: anvil sends no scout in 3 days since walking is 70% of full speed (V-270); of 9
+    // seeds only ledger holds the whole trip (searched 2026-11-30).
+    const w = woodless('ledger', { known: 70, after: 9 * HOUR, run: calm });
     let camped: ReturnType<typeof lines>[number] | undefined;
     let laid = false;
     let ate = false;
