@@ -89,6 +89,16 @@ function likely(ctx: SystemContext, def: Good, x: number, y: number): number {
   return n;
 }
 
+/** How far out a trip on a way whose unseen edge is `d` tiles off makes for: to see what lies
+ * beyond, `beyond.on` past the edge (V-206); for a good, 6 past it, and never short of the work
+ * reach and a sight past it, since only sources past the reach are news (`comeHome`): a trip
+ * that turned inside the reach could never bring word, however bare the land in it was. */
+function onTo(ctx: SystemContext, need: Need, d: number): number {
+  const def = ctx.content.work.scout;
+  if (need.def.good === BEYOND) return d + def.beyond.on;
+  return Math.max(d + 6, def.reach + ctx.content.terrain.generator.known.sight);
+}
+
 /** Where to make for: on each of the 16 ways out, the first unseen tile within `far`; the
  * nearest wins, less 3 tiles for each known source of the need beside it; the spot is a few
  * tiles past it, where they can stand. */
@@ -110,11 +120,7 @@ function frontier(ctx: SystemContext, p: EntityRow, need: Need): Spot | undefine
       if (map.known[y * map.width + x] === 1) continue;
       const lean = word && alongWord(word, dx, dy) ? ctx.content.work.scout.word.lean : 0;
       const s = d - 3 * likely(ctx, need.def, x, y) - lean;
-      // To see what lies beyond, they go on `beyond.on` tiles past the edge (V-206).
-      const on = Math.min(
-        far,
-        d + (need.def.good === BEYOND ? ctx.content.work.scout.beyond.on : 6),
-      );
+      const on = Math.min(far, onTo(ctx, need, d));
       // Past the edge of the map, they go to its edge.
       const [sx, sy] = [ox + Math.round((dx * on) / 4), oy + Math.round((dy * on) / 4)];
       const spot =

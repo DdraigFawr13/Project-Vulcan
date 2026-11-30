@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import { stockOf, storeOf } from '../goods/index.ts';
 import { withoutAccidents } from '../health/index.ts';
-import { regionsOf } from '../paths/regions.ts';
 import { allLines, createSim, createWorld, step, submitCommand } from '../index.ts';
+import { raiseChunk } from '../map/index.ts';
 
 const sim = createSim(content);
 const calmContent = withoutAccidents(content);
@@ -31,19 +31,16 @@ const kindAt = (w: World, i: number) =>
 function woodless(seed: string, { known = 0, after = 0, run = sim } = {}): World {
   const w = createWorld(run, seed);
   if (after) step(w, run, after);
-  // The ways as they stand before the wood is cut away, which a new world had always worked out
-  // while it was made: this test was written against them. With the ways found again after the
-  // cut (raiseChunk, as felling does) the anvil scout's find lies inside felling reach and
-  // ledger-1's scout is not home in 12 days (2026-11-30, reported for a fix thread).
-  regionsOf(content, w.map);
   const [ox, oy] = storeAt(w);
   for (let i = 0; i < w.map.known.length; i += 1)
     if (cheb(i % w.map.width, Math.floor(i / w.map.width), ox, oy) <= known) w.map.known[i] = 1;
   const reach = content.work.fell.reach;
   for (let i = 0; i < w.map.features.length; i += 1) {
     const [x, y] = [i % w.map.width, Math.floor(i / w.map.width)];
-    if (cheb(x, y, ox, oy) <= reach && ['tree', 'log'].includes(kindAt(w, i)))
-      w.map.features[i] = 0;
+    if (cheb(x, y, ox, oy) > reach || !['tree', 'log'].includes(kindAt(w, i))) continue;
+    // Raised as felling raises it, so the ways are found again over the cleared ground.
+    w.map.features[i] = 0;
+    raiseChunk(w.map, x, y);
   }
   submitCommand(w, { tick: w.tick + 1, kind: 'setStock', data: { good: 'logs', level: 'plenty' } });
   return w;
@@ -84,6 +81,9 @@ describe('scouting', () => {
       expect(told!.tick - out.tick).toBeLessThan(2 * content.work.scout.leg * DAY);
       // They reached the spot they made for; the find lies past the felling reach.
       expect(nearest).toBeLessThanOrEqual(1);
+      // A trip for a good makes past the work reach, where news can lie, however bare the land
+      // inside it is.
+      expect(cheb(target!.x, target!.y, ox, oy)).toBeGreaterThan(content.work.scout.reach);
       // The scout's own find: a prospector's trip may have set out since (6D: moved by the moot).
       const find = w.map.finds.find((f) => f.line === told!.id)!;
       expect(find.count).toBeGreaterThanOrEqual(content.terrain.generator.known.least);
