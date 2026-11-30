@@ -6,7 +6,16 @@
 // would take one is "Back ..." (Slice 8, mock-up q5), a third takes the next choice. The table is the
 // town's, so build's road rows stay as they are.
 import type { EntityRow, WorldState } from '../core/index.ts';
-import { furnitureOf, housesOf, LANE_KIND, rectOf, roadsOf, whoseOf } from '../build/index.ts';
+import {
+  CART_YARD,
+  furnitureOf,
+  housesOf,
+  LANE_KIND,
+  rectOf,
+  roadsOf,
+  SQUARE,
+  whoseOf,
+} from '../build/index.ts';
 import { addEntity, tableOf } from '../entity/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -93,7 +102,7 @@ export function nameStreets(ctx: SystemContext): void {
     if (road['state'] === 'next' || named.some((r) => r['road'] === road.id)) continue;
     const kind = road['kind'] as string;
     // The square and the cart yard are the market's ground, not streets (6D review).
-    if (kind === 'square' || kind === 'yard') continue;
+    if (kind === SQUARE || kind === CART_YARD) continue;
     if (!kind && (road['tiles'] as number[]).length < s.least) continue;
     const got = nameFor(ctx, road, used);
     if (!got) continue;

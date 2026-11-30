@@ -12,6 +12,9 @@ import {
   roadsOf,
   tavernHouse,
   wellsOf,
+  LANE_KIND,
+  CART_YARD,
+  SQUARE,
 } from '../build/index.ts';
 import type { EngineContent, EntityRow, StageNeedDef, WorldState } from '../core/index.ts';
 import { alive } from '../entity/index.ts';
@@ -85,7 +88,7 @@ export function metBy(world: WorldState, need: StageNeedDef): number | undefined
       const near = roadsOf(world).filter(
         (r) =>
           r['state'] === 'built' &&
-          !['lane', 'square', 'yard'].includes(r['kind'] as string) &&
+          ![LANE_KIND, SQUARE, CART_YARD].includes(r['kind'] as string) &&
           (r['tiles'] as number[]).some((i) => cheb(width, i, g.x, g.y) <= (need.n ?? 1)),
       );
       return latest(near.map((r) => lineOf(r, 'laid')));

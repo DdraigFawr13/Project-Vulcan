@@ -41,8 +41,9 @@ function kindsOf(content: EngineContent, good: string): string[] {
     .map((d) => d.id);
 }
 
-/** What the plans waiting for material still need of the item kinds `kinds` (build's `plan`
- * table, read as data): roads, lanes and fords wait for stone with no stock level raised. */
+/** What every plan waiting for material still needs of the item kinds `kinds` (build's `plan`
+ * table, read as data): roads, lanes and fords wait for stone with no stock level raised, and a
+ * house's walls for theirs. */
 function owedOf(world: WorldState, content: EngineContent, kinds: readonly string[]): number {
   let n = 0;
   for (const p of world.entities['plan'] ?? []) {

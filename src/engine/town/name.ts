@@ -169,7 +169,7 @@ function tradeOffer(world: WorldState, content: EngineContent): Offer | undefine
   const by = new Map<string, number>();
   for (const p of alive(world)) {
     const trade = p['trade'] as string;
-    if (t.names[trade]) by.set(trade, (by.get(trade) ?? 0) + 1);
+    if (Object.hasOwn(t.names, trade)) by.set(trade, (by.get(trade) ?? 0) + 1);
   }
   const [trade, count] = [...by].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0] ?? [];
   if (!trade || count! < t.least) return undefined;

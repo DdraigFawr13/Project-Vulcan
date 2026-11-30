@@ -10,24 +10,13 @@ import { addEntity } from '../entity/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { dirFrom, ROAD_KIND, wantOf } from './houses.ts';
-import { INN_HALL } from './hall.ts';
-import { hallOf } from './homes.ts';
+import { hallWork } from './hall.ts';
 import { HALL_KIND, LANE_KIND, MARKET_KIND } from './kinds.ts';
 import { FORD_PARTS } from './fords.ts';
 import { partOf } from './plans.ts';
 import { layable, roadsOf } from './roads.ts';
 import { chooseHouse, inRect, outsideOf, type Rect, type Site } from './site.ts';
 import { gapTo, roadWords, streetFit, wordsFor, type Fit, type Ways } from './streets.ts';
-
-/** The houses the Hall row builds: the new hall (house row `inn` `INN_HALL`) and the
- * rooms the hall adds (`of` the hall). */
-function hallWork(world: WorldState): Set<number> {
-  const hall = hallOf(world);
-  const out = new Set<number>();
-  for (const h of world.entities['house'] ?? [])
-    if (h['inn'] === INN_HALL || (hall && h['of'] === hall.id && h.id !== hall.id)) out.add(h.id);
-  return out;
-}
 
 /** A plan's rank for builders: a road part by the Roads row, a lane's (6D Slice 4) by the Lanes
  * row, the new hall's and the hall's rooms' by the Hall row, every other plan by the Houses row;
@@ -43,7 +32,7 @@ export function planRank(world: WorldState, content: EngineContent): (r: EntityR
     yard: wantOf(world, content, MARKET_KIND).level,
   };
   const kindOf = new Map(roadsOf(world).map((r) => [r['line'] as number, r['kind'] as string]));
-  const hall = hallWork(world);
+  const hall = new Set(hallWork(world).map((h) => h.id));
   const hallRow = wantOf(world, content, HALL_KIND).level;
   // Stepping stones and bridges go under the Roads row too (6D Slice 5).
   return (r) =>
@@ -235,9 +224,9 @@ export function planLane(
 ): number {
   const { world, content } = ctx;
   const most = content.town.lane.most;
-  const straight = how.square ? straightOut(ctx, green, site, most) : undefined;
-  const offHigh = how.high && !straight ? lanePather(ctx, green, most, true)(site) : undefined;
-  const tiles = straight ?? offHigh ?? lanePather(ctx, green, most)(site);
+  const offHigh = how.high ? lanePather(ctx, green, most, true)(site) : undefined;
+  const straight = how.square && !offHigh ? straightOut(ctx, green, site, most) : undefined;
+  const tiles = offHigh ?? straight ?? lanePather(ctx, green, most)(site);
   if (!tiles?.length) return 0;
   const width = world.map.width;
   const end = tiles[tiles.length - 1]!;
