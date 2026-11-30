@@ -1,0 +1,66 @@
+# Every valley its own
+
+Detail for Phase 6U (`docs/phases/PHASE_6U.md`), from the runs-same review (V-266) and its spec form (V-267, once answered). Each slice's build thread reads its own section. Recommendations still waiting on the spec form are marked **(form qN)**.
+
+What the game does today, read from the code on 2026-11-30 (main `b711c67`): a grown-up with no job strolls (`people/mind.ts`, `doing: ''`), counted as idle in work hours by `people/idle.ts`; the moot turns a week's idle share into slack-season work (6D, V-248). Ambitions are three entries in `self.json` (`masterwork`, `trade`, `house`), checked every 28 days, and nearly all are met. Callings are `callings.json` entries (four bright, the rest 6E's dark paths); 6E's push lowers a path's bar after 84 quiet days (V-250 q6). A faction forms only against a law moved off its custom (`colony/faction.ts`, V-159). Resources the map knows: `resources.json` (copper, iron, silver, gold, stone, clay, salt, gems, fertile-soil, timber, game, fish, reagent, sulphur, obsidian). Nothing yet gives a valley a trade of its own or a word it is known for.
+
+## Systems (VR-62)
+
+### Pastimes and home projects (Slice 2)
+
+- **Owns:** `pastimes.json` entries (id, who: traits, memories, ambition, age; where; what it leaves; minutes) and a person's current pastime. Leaves: home wear mended, a garden bed (food), fish or a rabbit (food), a carving (furniture or a gift item), a skill step (`practise`), a courtship step (family), a visit (bond), a walk (a scouting step, 6W known land), a hand for a neighbour (their job's minutes).
+- **Reads:** traits, memories, bonds, ambitions, the season and hour, `hoursOf`, jobs waiting.
+- **Lever reused:** work priorities (a pastime never takes a person whose priorities name waiting work) and the work-hours law. No new lever.
+- **Fact homes:** what a pastime does lives in its entry; the engine only picks and runs it.
+- **Fails:** no tools, no water near, night, winter (indoor pastimes then); a pastime away from home stops at dusk.
+- **Test:** a waiting job of the person's priority ends the pastime within the minute; a child's play stays within sight of a grown-up.
+- **Spare time stays visible (form q4):** pastime minutes still count as spare for the moot's slack-season work, so pastimes never hide a town with too little to do.
+
+### Valley leans (Slices 3 and 4)
+
+- **Owns:** `leans.json` entries and per-valley lean state (open, known, failing, gone, since, line).
+
+| Lean | Opens from (land within reach of the green) | Trade and building | Draws | Known-for word |
+| --- | --- | --- | --- | --- |
+| Fish | river or lake tiles with fish | fisher, smokehouse | fish carts, a net-maker stranger | fish |
+| Wool | a flock of 8 or more | fuller, a fulling floor | wool carts, a dyer | wool |
+| Timber | old wood | sawyer, a saw pit | timber carts, a carpenter | timber |
+| Stone | a stone face | quarryman, a stone yard | the lord's asks for stone, a mason | stone |
+| Ore | a seam found (6W) | miner, smelter | ore carts, a smith | iron (or the ore) |
+| Game | game in the woods | hunter, a drying rack | fur carts, a trapper | furs |
+| Salt | a salt spring or lick | salter, salt pans | salt carts, pedlars | salt |
+| Holy spring | a spring with a tale | keeper, a well-house | pilgrims | the spring |
+
+- **How a lean is earned (form q2):** the land opens a lean; the valley becomes known for it when its goods pass a bar over a year and a cart or the reeve carries the word, with a line. Up to two leans held; a third pushes out the weakest.
+- **What a lean changes (form q3):** its trade and building, which carts and strangers come, the lord's asks, and the word in the town's name list and title line.
+- **Reads:** map resources, flock, known land and seams, market carts, lord asks, town names.
+- **Lever reused:** stock levels and priorities (the player can starve a lean of hands), the Build sheet row its building adds.
+- **Fails:** fish fished out, flock lost, wood felled, seam worked out: `lean.failing` with its cause; after a year under its bar it is gone and the valley may turn to another.
+- **Test:** no lean opens without its land; a failed lean's line names its cause.
+
+### Ambitions through life (Slice 5)
+
+- **Owns:** about 12 entries in `self.json` `ambitions`, each with `when` (grown, married, a child born, widowed, old), a goal test, a `fails` test and, for some, `only` (one holder can win: the elder's seat, the master's title, one suitor's hand).
+- **Kinds (starting list):** a masterwork, learn a trade, a house of one's own, marry, a child, see a child wed, the elder's seat, the master's title, a full larder, see the lord, travel to a neighbour, outlive a rival, be remembered in a tale.
+- **Fails:** the chance has passed (the rival got the title, the one they courted wed another, age, death of whom it needed): a bitter memory with the cause. A clash (two holding an `only` goal) makes a rivalry, which 6E's jealous rival may grow from.
+- **How often (form q5):** about a third fail within ten years.
+- **New callings:** the hunter (game lean or many kills), the healer (herbalism and lives saved), the wanderer (many trips, restless), the troublemaker (brawls and grudges, short of a dark path). Content entries on the callings frame.
+- **Test:** a failed ambition's line names what ended it; an `only` goal has one winner.
+
+### Troubles and turning points (Slice 6)
+
+- **Troubles (form q6):** a trouble is a strain many feel with no law behind it: a hungry winter, theft, cold homes, a devout valley with no feast. When the share who feel it passes V-159's bar, a faction forms at the law's custom and asks for the law that answers it (Rations or hunting, the Strangers law, Feasts, Hearths), through the Laws sheet's petition as today.
+- **Turning points:** about one a year, drawn by weight from the valley's state (a feud, a lean failing, a death of the elder, a newcomer family, a grudge, a tale), each leaving a lasting mark: a grudge, a wanted law, a ruin, a family, a tale. At most two a year; none without a cause in the ledger.
+- **6E's pushes (form q7):** turning points take over the 84-day push; a turning point can be a path's push.
+- **Fails:** nothing to weigh, nothing happens: no turning point is made up.
+- **Test:** a trouble faction cites its trouble and share; a turning point cites a line already in the ledger.
+
+### Big works (Slice 7)
+
+- **Owns:** one big work at a time (form q8): kind, site, stage, fed, since, line. Kinds from leans and troubles: a weir (fish), a fulling mill (wool), a great barn (timber), a standing stone or bridge (stone), a great forge (ore), a well-house (spring), a wall (fear), a granary (hunger).
+- **How:** chosen at a moot once the valley has had a fed year, by weight from its leans and troubles, with a line naming why. It appears as a Build sheet row (V-049) the player can raise or lower but not remove; colonists site it. Left unfed `abandon` days, it is abandoned and becomes a ruin (6D ruins).
+- **Test:** the choice line names its lean or trouble; an abandoned work is a ruin with a line.
+
+## Sameness check (Slice 1)
+
+`npm run same -- <years> <valley...>` (default four picker valleys `anvil/1 smoke/2 tallow/1 crow/1`): first-time order match per pair (Spearman rank on event kinds first seen in the first three years, as the 6D review's `same.cjs`), story moments a year (weddings, callings, ambitions met and failed, factions, dark paths opened, turning points), leans per valley, time use in work hours (work, pastime, nothing). Phase done-whens (form q9): no pair above 0.6; at least three leans across the four; a third of ambitions failed, give or take ten points; nothing to do under 15% of work hours; a turning point a year on every valley.
