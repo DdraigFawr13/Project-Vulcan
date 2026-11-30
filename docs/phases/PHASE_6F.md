@@ -7,7 +7,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 ## Status
 
 - [x] Design form answered, 2026-11-20, every recommendation (V-271)
-- [ ] Spec form answered (https://claude.ai/artifact/4fzC6xBY5EkjV8ypErzT4H; answers go in V-272)
+- [x] Spec form answered, 2026-11-30, every recommendation (V-272)
 - [ ] Slice 1, the river's level and floods (engine)
 - [ ] Slice 2, weather events (engine)
 - [ ] Slice 3, living with the river (engine)

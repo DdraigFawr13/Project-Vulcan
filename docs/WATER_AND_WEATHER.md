@@ -2,6 +2,21 @@
 
 Detail for phase 6F (`docs/phases/PHASE_6F.md`), from the design form https://claude.ai/artifact/PvSqyc8DJqt5DGNijBjFux (V-271) and the spec form https://claude.ai/artifact/4fzC6xBY5EkjV8ypErzT4H (V-272). Each system answers VR-62's five questions: what it owns, reads and gives; the lever it reuses; where each fact lives; how it fails; what a test checks. Numbers named here are content dials set at each slice's mock-up, not decided yet, unless the spec form sets them. Bare question numbers (q4, t2, x5) are the design form's; "spec form qN" the spec form's.
 
+## Spec form answers (V-272)
+
+Morgan, 2026-11-30: every recommendation (https://claude.ai/artifact/4fzC6xBY5EkjV8ypErzT4H).
+
+- **q1 A.** 6F's slices build one at a time beside 6U's, from when 6U Slice 1 (the sameness check) has merged; never two builds at once that both change the map, building siting or the weather; each 6F slice is measured with 6U's sameness check.
+- **q2 A.** Each valley meets its own trouble from its rain, river and rock. Balance, ten years on six picker valleys: every valley meets at least two kinds of hard weather; a flood reaches homes on at least two; a drought costs a harvest on at least two; the commonest hard event differs on at least three of the six. Odds are set at each slice's mock-up.
+- **q3 A.** Drowning is rare and has a cause: a grown-up wading a ford in spate, or on the river ice in an early thaw, may be swept away or fall through. Children never go onto a river in spate or thin ice. Nobody indoors drowns; a flood drives people out.
+- **q4 A.** Lightning strikes the tallest thing (a lone tree, a thatched roof); a struck roof burns that one building (roof lost, goods inside may burn, people get out). Spreading fire waits for Phase 8.
+- **q5 C.** The land law's custom comes from each people's ways: one that likes to dig and build starts at Bend it, one that holds the land sacred at Leave it be, the rest at Work it gently; a data entry per people, set at Slice 4's mock-up.
+- **q6 A.** Flood damage by wall: clay or wattle under water for days may fall, timber weakens, stone stands; grain, flour and cloth on the floor spoil, stone and metal do not.
+- **q7 A.** Turning the river is one of 6U's big-work kinds, chosen at the moot when floods or a stranded mill are the valley's worst trouble, only under Bend it; fed through stock and priorities, abandoned if unfed. Slice 7, after 6U Slice 7.
+- **q8 A.** V-193's bad air (deep dead-end tunnels: the lamp gutters, miners turn back, rarely one faints), lost in the dark (a miner whose candle runs out waits until searchers find them, 6W's search) and miners' beliefs (knockers, a charm, a shrine at the shaft head, from the tale of a cave-in) join Slice 6.
+- **q9 A.** The top bar's weather adds the river's state (low, high, in spate) and any lore warning; the map shows flooded tiles as water and the last flood line as a faint mark; a tile's page says since when it is under water and the highest flood that reached it.
+- **q10 A.** Script-drawn stand-ins as each slice builds, then one PixelLab pass in Slice 8 capped at 20 generations.
+
 ## Today
 
 What the game has today (main `12ccd16`): daily spells (mild, wet, dry, harsh) weighted by the valley's rainfall, a temperature on every tile, snow that lies and melts, ice on lakes, streams and the river in a long frost (weather `MODULE.md`); a river 2 to 5 tiles wide that never changes and is wadeable everywhere; farmers carry water to parched rows in a dry spell (land `water-fields.ts`); stepping stones, then a wooden bridge, on busy shallow fords (V-255); shafts and tunnels below, but surface rock nobody can dig (V-215).
