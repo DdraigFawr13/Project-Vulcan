@@ -17,10 +17,15 @@ import { roadsOf } from './roads.ts';
 const wantRow = (world: WorldState, kind: string): EntityRow | undefined =>
   (world.entities['want'] ?? []).find((r) => r['kind'] === kind);
 
-/** Whether a Build sheet kind has common work waiting: a road found or planned and not laid; the
- * new hall planned and not built. */
+/** The road kinds the Roads row builds: a road on a worn way and the High Street (lanes, the
+ * square and the cart yard go by their own rows, lanes.ts `planRank`). */
+const ROADS_ROW = new Set(['', 'high']);
+
+/** Whether a Build sheet kind has common work waiting: a road the Roads row builds planned and
+ * not yet built (roads.ts states `next`, `plan`, `built`); the new hall planned and not built. */
 function waiting(world: WorldState, kind: string): boolean {
-  if (kind === ROAD_KIND) return roadsOf(world).some((r) => r['state'] !== 'laid');
+  if (kind === ROAD_KIND)
+    return roadsOf(world).some((r) => r['state'] === 'plan' && ROADS_ROW.has(r['kind'] as string));
   if (kind === HALL_KIND) return newHallOf(world)?.['state'] === 'plan';
   return false;
 }

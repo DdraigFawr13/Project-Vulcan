@@ -29,6 +29,7 @@ export const STAGES_SCHEMAS = {
       beside: num({ min: 1 }),
       weigh: count,
       most: count,
+      green: count,
     }),
     lane: obj({ name: text, start: num({ min: 1, max: 4 }), most: num({ min: 1 }) }),
     high: obj({ stage: id, width: num({ min: 2, max: 3 }) }),
@@ -42,6 +43,7 @@ export const STAGES_SCHEMAS = {
       stage: id,
       outside: num({ min: 1 }),
       running: num({ min: 1 }),
+      edge: list(num({ min: 2 })),
     }),
     quarter: obj({ near: num({ min: 1 }), weigh: count }),
     butcher: obj({
@@ -141,6 +143,10 @@ export const STAGES_SCHEMAS = {
       tales: list(obj({ tale: id, has: opt(text), name: text, why: text })),
       founder: obj({ ends: list(text), why: text }),
       wedding: obj({ names: list(text), why: text }),
+      land: obj({
+        range: obj({ ends: list(text), why: text }),
+        trade: obj({ least: num({ min: 1 }), names: map(list(text)), why: text }),
+      }),
       pull: obj({ saw: count, heard: count, self: count, kin: count, friend: count }),
     }),
     streets: obj({

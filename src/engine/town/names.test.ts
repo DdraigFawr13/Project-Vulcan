@@ -177,3 +177,22 @@ describe('street names', () => {
     expect(named).toHaveLength(3);
   });
 });
+
+describe('names from the land (V-265)', () => {
+  it("offers the range above the valley and never a neighbour's name", () => {
+    // Every trade's name is a neighbour's here, so the trade's offer must be dropped.
+    const trade = game.town.names.land.trade;
+    const all = Object.fromEntries(Object.keys(trade.names).map((k) => [k, ['Azgahold']]));
+    const land = { ...game.town.names.land, trade: { ...trade, least: 1, names: all } };
+    const names = { ...game.town.names, land };
+    const own = { ...game, town: { ...game.town, names } } as typeof game;
+    const s = createSim(own);
+    const w = createWorld(s, 'smoke/2');
+    step(w, s, 60);
+    const offers = offersOf(w, own);
+    const range = offers.find((o) => o.from === 'land')!;
+    expect(range.name).toMatch(/^Blackspine/);
+    expect(range.why).toBe('after the Blackspine above the valley');
+    expect(offers.map((o) => o.name)).not.toContain('Azgahold');
+  });
+});

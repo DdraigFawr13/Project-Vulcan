@@ -1,9 +1,10 @@
 // The hall's floor and its steps (6D Slice 3, V-248): the tiles inside the hall and the rooms it
 // has added, one grown-up a tile at a moot (read by colony and people). Once `town.hall.outside`
 // or more stood outside at `hall.running` moots running (colony's `moot` rows, read as data), the
-// hall adds a room, one a season. From stage `hall.stage` (town state, read as data) the Hall row
-// of the Build sheet wants a new hall of `hall.size`, sited as the tavern is, door on the green,
-// citing the crowd outside; once it stands it is the hall and the old one a house again.
+// hall adds a room, one a season, at any stage. From stage `hall.stage` (town state, read as data),
+// once a room it added stands and is full too (V-265), the Hall row of the Build sheet wants a new
+// hall of `hall.size`, sited as the tavern is, on the green's edge, citing the crowd outside; once
+// it stands it is the hall and the old one a house again.
 import { clockAt, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -113,8 +114,20 @@ function crowdOf(world: WorldState): { words: string; line: number } | undefined
   };
 }
 
-/** Each hour from the hall's stage: with the Hall row at 1 to 3 and a moot that overflowed, the
- * colony sites a new hall; once it has moved in, never again. `again` after a send-back. */
+/** The latest room the hall has added and that stands (V-265: the room comes first). */
+const builtRoom = (world: WorldState, hall: EntityRow): EntityRow | undefined =>
+  housesOf(world)
+    .filter(
+      (h) =>
+        h['of'] === hall.id &&
+        h['state'] === 'built' &&
+        (h['line'] as number) > (hall['hall'] as number),
+    )
+    .at(-1);
+
+/** Each hour from the hall's stage: with the Hall row at 1 to 3, once a room the hall added stands
+ * and moots since have overflowed it too (V-265), the colony sites a new hall; once it has moved
+ * in, never again. `again` after a send-back. */
 export function planNewHall(ctx: SystemContext, green: Spot, again = false): void {
   const { world, content, state } = ctx;
   const hall = hallOf(world);
@@ -122,6 +135,9 @@ export function planNewHall(ctx: SystemContext, green: Spot, again = false): voi
   const def = content.town.hall;
   const at = content.town.stages.findIndex((s) => s.id === def.stage);
   if (at < 0 || (world.systems['town']?.['stage'] ?? 0) < at) return;
+  const room = builtRoom(world, hall);
+  const full = overflowOf(world, content);
+  if (!room || !full || full[0]!['line']! <= room['built']!) return;
   const crowd = crowdOf(world);
   if (!crowd) return;
   siteHall(

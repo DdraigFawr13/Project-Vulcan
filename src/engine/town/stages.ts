@@ -85,7 +85,7 @@ export function metBy(world: WorldState, need: StageNeedDef): number | undefined
       const near = roadsOf(world).filter(
         (r) =>
           r['state'] === 'built' &&
-          r['kind'] !== 'lane' &&
+          !['lane', 'square', 'yard'].includes(r['kind'] as string) &&
           (r['tiles'] as number[]).some((i) => cheb(width, i, g.x, g.y) <= (need.n ?? 1)),
       );
       return latest(near.map((r) => lineOf(r, 'laid')));

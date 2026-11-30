@@ -30,7 +30,10 @@ import {
   type Stub,
   type WorldState,
   itemName,
+  rectOf,
   roadsOf,
+  rowsOf,
+  ruinsOf,
 } from '../engine/index.ts';
 import { clothesPlate } from './clothesview.ts';
 import { fieldFrames } from './fields.ts';
@@ -104,8 +107,22 @@ export function goodsOf(world: WorldState): GoodsView {
     skeps: (world.entities['skep'] ?? []).map((s) => ({ ...at(s), state: s['state'] as string })),
     middens: middensOf(world).map(({ x, y, z }) => ({ x, y, z })),
     lanes: roadsOf(world).flatMap((r) => (r['kind'] === 'lane' ? (r['tiles'] as number[]) : [])),
+    ruins: ruinTiles(world),
     ...burialGoods(world),
   };
+}
+
+/** The tiles of every ruin (6D review q9), its rooms too, as tile indices. */
+function ruinTiles(world: WorldState): number[] {
+  const width = world.map.width;
+  const out: number[] = [];
+  for (const main of ruinsOf(world))
+    for (const h of rowsOf(world, main)) {
+      const r = rectOf(h);
+      for (let y = r.y; y < r.y + r.h; y += 1)
+        for (let x = r.x; x < r.x + r.w; x += 1) out.push(y * width + x);
+    }
+  return out;
 }
 
 /** Which stores keep a plate's good, when any do. */
