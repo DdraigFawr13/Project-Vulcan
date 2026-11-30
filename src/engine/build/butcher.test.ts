@@ -81,9 +81,11 @@ describe("the butcher's yard", () => {
         dragged = true;
         const from = { x: p['x'] as number, y: p['y'] as number, z: 0 };
         step(w, sim, 40);
-        // At full pace 40 minutes walk 14 to 20 tiles (terrain `walking`); dragging, half that.
+        // Dragging, 40 minutes go `town.butcher.drag` per cent of a walk's straight tiles.
+        const { speed, straight } = content.terrain.walking;
+        const most = (40 * speed * content.town.butcher.drag) / 100 / straight;
         expect(cheb(from, { x: p['x'] as number, y: p['y'] as number, z: 0 })).toBeLessThanOrEqual(
-          10,
+          most,
         );
       }
     }

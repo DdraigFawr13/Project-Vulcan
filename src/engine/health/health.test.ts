@@ -160,9 +160,11 @@ describe('health', () => {
   it('carries a miner who fell in the shaft to bed and binds the break, each line back to the fall', () => {
     // The first seed whose miner takes up a shaft within 16 days (VR-24; since 5B Bundle 3 cooks
     // take a hand, and tallow's sinker starts later; since knapping, V-195, tallow's miner falls on day 14).
+    // With walking at 70% (V-270) tallow, smoke and kiln have none in 30 days and anvil's is on
+    // day 17; gwerin's is on day 9 (searched 13 seeds 2026-11-30), so it leads.
     const sim = createSim(falls);
-    let world = createWorld(sim, 'tallow');
-    for (const seed of ['tallow', 'smoke', 'anvil']) {
+    let world = createWorld(sim, 'gwerin');
+    for (const seed of ['gwerin', 'tallow', 'smoke', 'anvil']) {
       world = createWorld(sim, seed);
       send(world, 'setStock', { good: 'iron-ingot', level: 'some' });
       for (let d = 0; d < 16 && !lines(world, 'health.hurt').length; d += 1) step(world, sim, DAY);

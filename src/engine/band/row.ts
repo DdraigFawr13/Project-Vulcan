@@ -83,8 +83,8 @@ export function addPerson(
       stroll: 0,
       draw: 0,
       drinkFrom: 0,
-      eatWalk: 0,
     },
+    ...{ eatWalk: 0, farEat: 0, packDay: 0, packing: 0 },
     ...{ job: '', target: -1, work: 0, took: 0, next: 0, plan: 0, make: '' },
     ...{
       making: '',

@@ -30,7 +30,8 @@ const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === t
 /** A valley with no pick, on a seed whose worn tools soon ask for bronze, so miners would sink a
  * shaft (V-100) beside a copper seam found (V-215). Since then smoke's best miner is out
  * prospecting for tin or building while the others yield the shaft to them; of 8 seeds 3 sink
- * within 6 days (searched 2026-11-23), among them tallow. */
+ * within 6 days (searched 2026-11-23), among them tallow; with walking at 70% (V-270) tallow
+ * starts at hour 172, so the test waits for it. */
 function noPick(knappers: boolean): World {
   const w = createWorld(knappers ? sim : noKnap, 'tallow');
   plantSeam(w, content, 'copper');
@@ -38,14 +39,13 @@ function noPick(knappers: boolean): World {
   return w;
 }
 
-/** Steps hour by hour for `hours`, noting whether anyone was at mining work. */
+/** Steps hour by hour for up to `hours`, stopping once anyone is at mining work. */
 function mined(w: World, hours: number, on = sim): boolean {
-  let any = false;
   for (let h = 0; h < hours; h += 1) {
     step(w, on, HOUR);
-    if (people(w).some((p) => p['job'] === 'mine')) any = true;
+    if (people(w).some((p) => p['job'] === 'mine')) return true;
   }
-  return any;
+  return false;
 }
 
 describe('a needed pick', () => {
@@ -60,7 +60,8 @@ describe('a needed pick', () => {
 
   it('starts mining again with a pick knapped, unordered, by someone with crafting skill', () => {
     const w = noPick(true);
-    expect(mined(w, 6 * 24)).toBe(true);
+    // A generous cap: it stops at the first miner (hour 172 on tallow, measured 2026-11-30).
+    expect(mined(w, 14 * 24)).toBe(true);
     const knapped = lines(w, 'tool.knapped').find((l) => String(l.data['what']).includes('pick'));
     expect(knapped).toBeDefined();
     const took = lines(w, 'work.tookUp').filter((l) => l.tick > knapped!.tick);

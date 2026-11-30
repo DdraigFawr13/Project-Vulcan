@@ -114,7 +114,10 @@ describe('a far shaft (V-227)', () => {
   }
 
   it('is gone to with a pack and sunk', () => {
-    const { sim, w, sinker } = untilSinking(withMine({ pack: 0 }));
+    // Ledger-1's miner goes out on day 2 (smoke's on day 9 once the band packs lunches at the
+    // day's start, V-270, against day 5 before; searched 7 seeds 2026-11-30: gwerin, anvil, ledger
+    // and tallow go out within 8 days too).
+    const { sim, w, sinker } = untilSinking(withMine({ pack: 0 }), 'ledger-1');
     expect(sinker['packed']).toBe(1);
     for (let m = 0; m < 8 * DAY && !lines(w, 'mine.sank').length; m += 10) step(w, sim, 10);
     expect(lines(w, 'mine.sank')[0]?.actors).toEqual([sinker.id]);

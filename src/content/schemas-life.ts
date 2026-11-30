@@ -76,8 +76,8 @@ export const LIFE_SCHEMAS = {
     lastResort: list(ref('items')),
     // They eat it only with Food at or under `seedAt`.
     seedAt: count,
-    // A bite taken along after a walk of over `far` steps to eat, at most `most` (V-230).
-    bite: obj({ far: count, most: num({ min: 1 }) }),
+    // A bite taken along after a far walk to eat (V-230), or packed at day's start (V-270).
+    bite: obj({ far: count, most: num({ min: 1 }), days: num({ min: 1 }) }),
     // Mood words, highest first: the first whose `at` the mood reaches.
     mood: list(obj({ word: text, at: count })),
     // The band's handcart and what it carries; each person also brings a `bedroll`.

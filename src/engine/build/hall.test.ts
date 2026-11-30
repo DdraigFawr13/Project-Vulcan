@@ -26,11 +26,14 @@ const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === t
 const HOUR = 60;
 const { moot } = content.colony;
 
-/** Smoke's first week (the cottage and one room), run once; each test works on its own copy. */
+/** Tallow's first week (the cottage and one room, none still going up), run once; each test works
+ * on its own copy. Smoke/1 had a second room planned by day 7 once walking was 70% of full speed
+ * (V-270), which holds the hall's own room back; of 12 seeds tallow, gwerin and anvil hold the
+ * tests (searched 2026-11-30). */
 let base: World | undefined;
 function early(): World {
   if (!base) {
-    base = createWorld(sim, 'smoke/1');
+    base = createWorld(sim, 'tallow');
     base.map.known.fill(1);
     step(base, sim, 7 * TICKS_PER_DAY);
   }
