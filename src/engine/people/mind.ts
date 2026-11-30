@@ -31,7 +31,7 @@ import { trying } from '../discover/index.ts';
 import { reading, scribing } from '../teach/index.ts';
 import { lateUntil, watching } from '../herding/index.ts';
 import { pilfer } from '../defy/index.ts';
-import { eatCarried, takeBite } from './bite.ts';
+import { eatCarried, packForDay, setOffToEat, takeBite } from './bite.ts';
 import { departing, extraWork, inStocks, raiding, slacking } from './defy.ts';
 import { atMarket } from './market.ts';
 import { cellWork, sleepsAtCell } from './cell.ts';
@@ -117,6 +117,22 @@ function nearestFood(
   return meal && mealFar <= far + ctx.content.work.cook.prefer ? meal : best;
 }
 
+/** Come to food: they eat (unless only come to pack for the day and not hungry, V-270) and, with
+ * `hours` of work left after a long walk, take some along (V-230). */
+function eatHere(ctx: SystemContext, p: EntityRow, hours: number): void {
+  const item = foodHere(ctx, p, valueOf(ctx, p, 'food') <= ctx.content.life.seedAt);
+  const packing = p['packing'] === 1 && valueOf(ctx, p, 'food') >= lineOf(ctx, p, 'food');
+  if (item && !packing) {
+    eat(ctx, p, item);
+    // At the ladder's `take` step they pocket more from the store (P6.7).
+    pilfer(ctx, p, item);
+  }
+  if (item) takeBite(ctx, p, item, hours);
+  p['doing'] = '';
+  p['eatWalk'] = 0;
+  p['packing'] = 0;
+}
+
 /** Lies down: on their own laid-out bedroll when there is a way to it, else where they stand;
  * first carrying it into a house that has room (home.ts). */
 function goToBed(ctx: SystemContext, p: EntityRow, night: boolean): void {
@@ -170,22 +186,14 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
   // Out walking to eat alone when the supper is called, they turn for the supper instead (above).
   if (p['doing'] === 'eat') {
     if (walking) return;
-    const item = foodHere(ctx, p, valueOf(ctx, p, 'food') <= life.seedAt);
-    if (item) {
-      eat(ctx, p, item);
-      // At the ladder's `take` step they pocket more from the store (P6.7).
-      pilfer(ctx, p, item);
-      // A long walk from work, they take some along for the rest of the day (V-230).
-      takeBite(ctx, p, item, day.workTo - hour);
-    }
-    p['doing'] = '';
-    p['eatWalk'] = 0;
+    eatHere(ctx, p, day.workTo - hour);
   }
   // A tamer sits far from the store, so goes back sooner (flock.json `tame.back`, herdtask.ts).
   const taming = p['job'] === content.flock.job && p['task'] === 'tame';
   const seek = taming ? content.flock.tame.back : lineOf(ctx, p, 'food');
   // Keeping the Rations law (P6.5), they eat no more once today's share is eaten.
   const held = rationed(world, content, p);
+  const near = (): EntityRow | undefined => nearestFood(ctx, p, false, () => true);
   // A stash pocketed from the store is eaten first, where they stand (P6.7).
   // So is food in the pack, taken along from the store (V-230).
   if (valueOf(ctx, p, 'food') < seek && !held && eatCarried(ctx, p)) return;
@@ -193,7 +201,8 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
     // Seed grain only when under the warning line with nothing else to reach (P4.7).
     if (goEat(ctx, p, false) || (valueOf(ctx, p, 'food') <= life.seedAt && goEat(ctx, p, true))) {
       p['doing'] = 'eat';
-      p['eatWalk'] = (p['path'] as number[]).length;
+      const steps = (p['path'] as number[]).length;
+      setOffToEat(ctx, p, steps, hour >= day.workFrom && hour < day.workTo);
       return;
     }
     p['retry'] = world.tick + RETRY;
@@ -232,6 +241,11 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
   // spends one in `trying` trying (6C, V-218).
   if (hours && p['doing'] === 'work' && (slacking(ctx, p) || hungOver(ctx, p) || trying(ctx, p)))
     return;
+  // Working far from food lately, they pack the day's food first (V-270).
+  if (hours && !held && packForDay(ctx, p, workTo - hour, near, (f) => walkTo(ctx, p, spotOf(f)))) {
+    p['doing'] = 'eat';
+    return;
+  }
   if (working(ctx, p, hours)) {
     p['doing'] = 'work';
     return;
