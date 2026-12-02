@@ -33,6 +33,34 @@ export interface SeasonsDef {
     cap: number;
     over: number;
   };
+  /** The river's level, spate and floods (6F Slice 1, V-275): content schemas-climate.ts. */
+  river: {
+    keep: number;
+    rain: number;
+    shower: number;
+    melt: number;
+    days: number;
+    spate: number;
+    ease: number;
+    bank: number;
+    spread: number;
+    reach: number;
+    drain: number;
+    wade: number;
+    crosses: readonly string[];
+    soft: readonly string[];
+    fallDays: number;
+    crossing: {
+      reach: number;
+      swept: number;
+      drown: number;
+      why: string;
+      what: string;
+      drowned: string;
+    };
+    silt: { years: number; gain: number };
+    spoil: readonly string[];
+  };
 }
 
 export type AuraSite = 'peak' | 'spring' | 'wood' | 'lake' | 'cavern' | 'obsidian';

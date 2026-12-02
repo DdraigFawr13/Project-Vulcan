@@ -21,6 +21,8 @@ interface Kinds {
   up: Uint8Array;
   shaft: number;
   water: Uint8Array;
+  /** Per built part, 1 where it still crosses a river in spate (`seasons.river.crosses`). */
+  crosses: Uint8Array;
 }
 
 const kindsCache = new WeakMap<EngineContent, Kinds>();
@@ -41,7 +43,11 @@ function kindsOf(content: EngineContent): Kinds {
   const up = new Uint8Array(list.length);
   for (const k of [dials.stairsDown, dials.stairs, dials.shaft]) down[id(k)] = 1;
   for (const k of [dials.stairsUp, dials.stairs, dials.shaft]) up[id(k)] = 1;
-  const kinds = { walk, down, up, shaft: id(dials.shaft), water };
+  const parts = content.buildings.parts;
+  const crosses = Uint8Array.from(parts, (p) =>
+    content.seasons.river.crosses.includes(p.id) ? 1 : 0,
+  );
+  const kinds = { walk, down, up, shaft: id(dials.shaft), water, crosses };
   kindsCache.set(content, kinds);
   return kinds;
 }
@@ -61,15 +67,24 @@ export function walkAt(content: EngineContent, map: MapState, z: number, i: numb
   if (!layer) return 0;
   const kinds = kindsOf(content);
   const kind = layer.tiles[i]!;
-  if (z === 0 && kinds.water[kind] && isFrozen(map, i)) return content.terrain.walking.ice;
+  return z === 0 ? surfaceWalk(content, map, kinds, kind, i) : kinds.walk[kind]!;
+}
+
+/** `walkAt` on the surface, where ice, features, built parts and the river's water count. */
+function surfaceWalk(content: EngineContent, map: MapState, kinds: Kinds, kind: number, i: number) {
+  const built = map.built[i] ?? 0;
+  const water = kinds.water[kind];
+  // A river in spate (6F Slice 1) is waded nowhere: only a bridge that stands above it crosses.
+  if (water && map.wet[i] && !(built && kinds.crosses[built - 1])) return 0;
+  if (water && isFrozen(map, i)) return content.terrain.walking.ice;
   const walk = kinds.walk[kind]!;
   if (!walk) return 0;
-  const feature = layer.features[i]!;
-  if (z === 0 && feature && content.features[feature - 1]?.blocks) return 0;
+  const feature = map.features[i]!;
+  if (feature && content.features[feature - 1]?.blocks) return 0;
   // A built wall blocks the way (P3.1); a door and a floor do not.
-  const built = z === 0 ? (map.built[i] ?? 0) : 0;
   if (built && content.buildings.parts[built - 1]?.kind === 'wall') return 0;
-  return walk;
+  // Ground the river is over is waded (6F Slice 1).
+  return map.wet[i] && !water ? Math.max(walk, content.seasons.river.wade) : walk;
 }
 
 /** Whether surface tile `i` is water of any kind, frozen or open: what someone the ice thawed
@@ -86,7 +101,9 @@ export function costAt(content: EngineContent, map: MapState, z: number, i: numb
   if (!walk) return 0;
   const built = z === 0 ? (map.built[i] ?? 0) : 0;
   const part = built ? content.buildings.parts[built - 1] : undefined;
-  if (part?.kind === 'road') return part.walk ?? content.terrain.walking.road;
+  // A road under flood water is waded like the ground round it.
+  const flooded = z === 0 && map.wet[i] && !kindsOf(content).water[map.tiles[i]!];
+  if (part?.kind === 'road' && !flooded) return part.walk ?? content.terrain.walking.road;
   return walk * 10;
 }
 

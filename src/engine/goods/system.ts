@@ -2,6 +2,7 @@
 // arrives, the cart is unloaded beside the camp: the cart itself, its goods in stacks on the
 // open tiles nearest it, and a bedroll laid out for each person. One ledger line says so. Then
 // (P2.4) the band sets up its store beside the cart and the colony's stock levels start.
+import { spoilFlooded } from './flooded.ts';
 import type { EngineContent, WorldState } from '../core/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { System } from '../sim/index.ts';
@@ -49,6 +50,7 @@ export const goodsSystem: System = {
     'goods.stockRaised',
     'goods.storeMarked',
     'goods.foodGone',
+    'goods.floodSpoiled',
   ],
   // The line where the last food was eaten (food.ts), which hunger cites.
   initialState: { foodGone: 0 },
@@ -69,6 +71,7 @@ export const goodsSystem: System = {
   },
   run(ctx) {
     rollTrips(ctx.world);
+    spoilFlooded(ctx);
   },
   init(ctx) {
     const { world, content } = ctx;

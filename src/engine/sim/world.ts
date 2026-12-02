@@ -114,6 +114,8 @@ export function createWorld(sim: Sim, seed: string, look = 0): WorldState {
       auraSpots: [],
       ice: new Uint8Array(0),
       snowLie: new Uint8Array(0),
+      wet: new Uint8Array(0),
+      silt: new Uint8Array(0),
       printKind: new Uint8Array(0),
       printAt: new Int32Array(0),
       printDir: new Uint8Array(0),

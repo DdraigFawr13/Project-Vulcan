@@ -127,7 +127,9 @@ export function bedSpot(
     for (let y = r.y + 1; y < r.y + r.h - 1; y += 1)
       for (let x = r.x + 1; x < r.x + r.w - 1; x += 1) {
         const part = content.buildings.parts[map.built[y * map.width + x]! - 1];
-        if (part?.kind === 'floor' && !taken.has(y * map.width + x)) return { x, y, z: 0 };
+        const i = y * map.width + x;
+        // Never a floor under flood water (6F Slice 1).
+        if (part?.kind === 'floor' && !taken.has(i) && !map.wet[i]) return { x, y, z: 0 };
       }
   }
   return undefined;

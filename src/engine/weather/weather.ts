@@ -7,6 +7,7 @@
 import { clockAt, WATER, type EngineContent, type MapState } from '../core/index.ts';
 import { raiseChunk } from '../map/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
+import { riverDay } from './river.ts';
 import { settleSnow } from './snow.ts';
 import { tileTemperature } from './temperature.ts';
 
@@ -139,20 +140,29 @@ export const weatherSystem: System = {
     'weather.riverThawed',
     'weather.snowSettled',
     'weather.snowMelted',
+    ...['weather.spate', 'weather.spateOver', 'weather.flood', 'weather.floodTop'],
+    'weather.floodFell',
   ],
   initialState: {
     ...{ kind: 0, temp: 0, wet: 0, spell: 0, frozen: 0, over: 0, running: 0, riverOver: 0 },
     ...{ snowTiles: 0, snowing: 0, snowLine: 0 },
+    // The river (6F Slice 1, river.ts): level in cm, spate, wet days and thaw days as bits, tiles
+    // under water, the flood's lines and peak, and the highest line it ever reached.
+    ...{ river: 0, spate: 0, rainDays: 0, meltDays: 0, wetTiles: 0, spateLine: 0 },
+    ...{ flooding: 0, floodLine: 0, peak: 0, peakTiles: 0, topped: 0, silted: 0 },
+    ...{ line: 0, lineAt: 0 },
   },
-  refs: ['spell', 'snowLine'],
+  refs: ['spell', 'snowLine', 'spateLine', 'floodLine', 'lineAt'],
   init(ctx) {
     drawDay(ctx, true);
     spellLine(ctx);
   },
   run(ctx) {
     if (drawDay(ctx, false)) spellLine(ctx);
-    settleSnow(ctx);
     const { state } = ctx;
+    const snowBefore = state['snowTiles']!;
+    settleSnow(ctx);
+    riverDay(ctx, Math.max(0, snowBefore - state['snowTiles']!));
     const before = state['frozen']!;
     const ranBefore = state['running']!;
     const { frozen, lakes, running, river, rivers, flips } = freeze(ctx);

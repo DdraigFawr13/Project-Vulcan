@@ -122,6 +122,22 @@ export function finishPlan(ctx: SystemContext, plan: EntityRow, cause: number, b
   Object.assign(plan, { state: 'built', done: cause, work: 0, waited: 0 });
 }
 
+/** A built part falls under `cause` (a flood, 6F Slice 1): the map loses it and the row is a plan
+ * again, to be built anew with fresh material. */
+export function fallPlan(ctx: SystemContext, plan: EntityRow, cause: number): void {
+  setBuilt(ctx, plan['x'] as number, plan['y'] as number, 0, cause);
+  forgetMortar(ctx.world, plan['x'] as number, plan['y'] as number);
+  Object.assign(plan, {
+    state: 'plan',
+    have: 0,
+    also: 0,
+    work: 0,
+    done: 0,
+    waited: 0,
+    line: cause,
+  });
+}
+
 /** The part (or plan) comes down under `cause`: the map loses it and the row goes. Returns the
  * material to lay back on the ground (`refundOf`). */
 export function takeDownPlan(

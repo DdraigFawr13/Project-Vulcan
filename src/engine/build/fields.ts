@@ -63,6 +63,8 @@ export const FIELD_TABLES: Schemas = {
     blight: 'ints',
     /** Sown tiles a strayed beast ate (6D Slice 5): they yield nothing. */
     eaten: 'ints',
+    /** Sown tiles the river flooded (6F Slice 1, flooded.ts): they yield nothing. */
+    drowned: 'ints',
     dry: 'ints',
     watered: 'ints',
     cut: 'count',

@@ -86,7 +86,9 @@ describe('the mill and harvest home', () => {
     for (const id of lateToFeast) expect(feasts[0]!.actors).not.toContain(id);
     for (const id of feasts[0]!.actors ?? [])
       expect(memoriesOf(world, id).some((m) => m['line'] === feasts[0]!.id)).toBe(true);
-  }, 60000);
+    // 120 s: since the river's spates (6F Slice 1) Anvil's year runs hungrier, and foragers' load
+    // searches make it 34 s alone (15 s before), 97 s under the full suite (2026-12-02).
+  }, 120000);
 
   it('grinds at a quern set by a hearth, then sites a mill on running water, unordered', () => {
     until(world, () => !!millOf(world), 220);

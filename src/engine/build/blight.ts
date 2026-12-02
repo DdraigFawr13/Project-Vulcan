@@ -52,7 +52,8 @@ export function thirsty(world: WorldState, content: EngineContent, f: EntityRow)
 }
 
 /** What one reaped tile yields: the soil's yield (fieldsoil.ts), less a dry spell's loss (`loss`
- * per cent a dry day, to `cap`), nothing if blighted, and the grown share if cut early. */
+ * per cent a dry day, to `cap`), nothing if blighted, eaten or drowned (flooded.ts), and the grown
+ * share if cut early. */
 export function tileYield(
   world: WorldState,
   content: EngineContent,
@@ -60,8 +61,8 @@ export function tileYield(
   cropYield: number,
   tile: number,
 ): number {
-  if (ints(f, 'blight').includes(tile) || (f['eaten'] as number[] | undefined)?.includes(tile))
-    return 0;
+  if (ints(f, 'blight').includes(tile) || ints(f, 'eaten').includes(tile)) return 0;
+  if (ints(f, 'drowned').includes(tile)) return 0;
   const { loss, cap } = content.buildings.field.dry;
   const lost = Math.min(cap, loss * (ints(f, 'dry')[tilesOf(f).indexOf(tile)] ?? 0));
   const got = Math.round(
@@ -80,7 +81,7 @@ function tendedOf(content: EngineContent, f: EntityRow): number {
 
 /** The field is clear of blight, dry days and early cutting (sown anew, reaped, or lost). */
 export const clearBlight = (): Record<string, unknown> => ({
-  ...{ blight: [], dry: [], watered: [], cut: 0, eaten: [], tended: 0 },
+  ...{ blight: [], dry: [], watered: [], cut: 0, eaten: [], drowned: [], tended: 0 },
 });
 
 /** Blight starts on one tile of the field; a crop grown enough goes ripe at once. */

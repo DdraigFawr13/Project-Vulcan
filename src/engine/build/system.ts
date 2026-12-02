@@ -14,6 +14,8 @@ import type { System, SystemContext } from '../sim/index.ts';
 import { greenOf } from './ring.ts';
 import { FURNITURE_TABLES } from './furniture.ts';
 import { tickFields, markLeaving } from './fieldlife.ts';
+import { drownFields } from './flooded.ts';
+import { FLOOD_TABLES, floodHomes } from './floodhomes.ts';
 import { finishStores, planStores } from './stores.ts';
 import { FIELD_TABLES, planFields, sendBackField } from './fields.ts';
 import { hungryWinter } from './hungry.ts';
@@ -185,6 +187,7 @@ export const buildSystem: System = {
       'field.sentBack',
     ],
     ...['field.ripe', 'field.frostKilled', 'field.noSeed', 'field.sown', 'field.leftToGrass'],
+    ...['field.drowned', 'build.homeFlooded', 'build.wallsFell'],
     ...['field.rests', 'field.soil', 'field.muckReady', 'field.blight'],
     ...['build.storeSited', 'build.storeBuilt'],
     ...['pasture.needed', 'pasture.sited', 'pasture.sentBack', 'pasture.noGround', 'pasture.built'],
@@ -280,6 +283,7 @@ export const buildSystem: System = {
     ...WELL_TABLES,
     ...STRAIN_TABLES,
     ...FORD_TABLES,
+    ...FLOOD_TABLES,
     ...MILL_TABLES,
     ...FEAST_TABLES,
   },
@@ -320,6 +324,8 @@ export const buildSystem: System = {
     if (world.tick % TICKS_PER_DAY === 0) tendHomes(ctx);
     planHomes(ctx, green);
     tickFields(ctx);
+    if (world.tick % TICKS_PER_DAY === 0) drownFields(ctx);
+    if (world.tick % TICKS_PER_DAY === 0) floodHomes(ctx);
     hungryWinter(ctx);
     planFields(ctx, green, []);
     // 5B Bundle 1: stores by kind from need.
