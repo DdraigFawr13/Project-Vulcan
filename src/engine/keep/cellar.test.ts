@@ -68,7 +68,9 @@ const world = ((): (() => { w: World; x: number; y: number }) => {
   let made: { w: World; x: number; y: number } | undefined;
   return () => {
     if (made) return made;
-    const w = createWorld(sim, 'ledger');
+    // ledger's one miner was busy at copper and tin for 40 days once pastimes came in (6U Slice
+    // 2); anvil, tallow, kiln and smoke each dig the cellar.
+    const w = createWorld(sim, 'anvil');
     const { x, y } = larderSpot(w);
     addEntity(w, 'depot', {
       ...{ store: 'larder', x, y, z: 0, w: 5, h: 4, state: 'built', line: 1, built: 1 },

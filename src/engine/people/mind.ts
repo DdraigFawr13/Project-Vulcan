@@ -35,10 +35,12 @@ import { eatCarried, packForDay, setOffToEat, takeBite } from './bite.ts';
 import { departing, extraWork, inStocks, raiding, slacking } from './defy.ts';
 import { atMarket } from './market.ts';
 import { cellWork, sleepsAtCell } from './cell.ts';
+import { pastiming } from '../pastime/index.ts';
 
 export const MIND_FIELDS = {
   /** `eat`, `drink` (drink.ts), `sleep`, `moveBed` (home.ts), `work` (jobs.ts), `warm` (warm.ts), `hurt` (lying
-   * hurt, care.ts), `flee` or `stand` (a predator in sight, flee.ts), `relax` or '' (idle). */
+   * hurt, care.ts), `flee` or `stand` (a predator in sight, flee.ts), `pastime` (engine pastime),
+   * `relax` or '' (idle). */
   doing: 'text',
   /** The tick before which they do not look for food again after finding none they can reach. */
   retry: 'int',
@@ -280,6 +282,8 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
   }
   // A cart on the green of an evening (6D Slice 6): folk look its wares over.
   if (leisure && atMarket(ctx, p, hour >= day.workTo)) return;
+  // A pastime in any spare minute, or a child's play (6U Slice 2, V-273).
+  if (pastiming(ctx, p, leisure, hour >= day.workTo)) return;
   p['doing'] = leisure ? 'relax' : '';
   // Free time given to an ambition's skill (P6.4, V-146), a minute in every `every`.
   if (leisure) practising(ctx, p);

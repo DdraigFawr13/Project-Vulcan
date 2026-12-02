@@ -16,6 +16,7 @@ import {
   bookName,
   booksOf,
   personOf,
+  practiceOf,
   skillWord,
   standingSchool,
   type EntityRow,
@@ -82,6 +83,7 @@ export function doingOf(p: EntityRow): string {
   const walking = (p['path'] as number[]).length > 0;
   if (p['status'] === 'dead') return 'Dead';
   if (p['status'] === 'away') return 'Away';
+  if (p['doing'] === 'pastime') return pick(['Off to a pastime', 'At a pastime'], walking);
   const words =
     p['doing'] === 'work'
       ? (WORK_LABELS.get(p['job'] as string) ?? HAULING)
@@ -260,6 +262,21 @@ function scoutingDoing(world: WorldState, p: EntityRow, say: Say): string {
   return say('scout', { good });
 }
 
+/** A pastime's words (6U Slice 2): its kind's `doing`, naming the friend visited or helped and an
+ * ambition's skill; why is the line they took it up on. */
+function pastimeNow(world: WorldState, p: EntityRow): WalkerView['now'] {
+  const kind = content.pastimes.kinds.find((k) => k.id === p['pastime']);
+  const friend = (personOf(world, p['pastAt'])?.['name'] as string | undefined) ?? 'a friend';
+  const skill = practiceOf(world, content, p.id)?.skill ?? 'a skill';
+  const vars: Record<string, string> = { friend, skill };
+  const text = (kind?.doing ?? 'At a pastime').replace(
+    /\{(\w+)\}/g,
+    (_, k: string) => vars[k] ?? '',
+  );
+  const why = p['pastLine'] as number;
+  return { text: `${text}.`, ...(why > 0 && { why }) };
+}
+
 /** What a person is doing and why, in the words of content `work.doing` (P2.9): the sentence,
  * and the line where they took the work up when it has one. */
 export function nowOf(world: WorldState, p: EntityRow): WalkerView['now'] {
@@ -274,6 +291,7 @@ export function nowOf(world: WorldState, p: EntityRow): WalkerView['now'] {
   const care = careNow(world, p, say);
   if (care) return { text: care };
   const doing = p['doing'] as string;
+  if (doing === 'pastime') return pastimeNow(world, p);
   const free = doing === 'relax' && schoolLeisure(world, p, say);
   if (free) return free;
   if (doing !== 'work')

@@ -228,6 +228,8 @@ export interface MarketDef {
   };
   /** Each stock good's or ware's worth in a swap. */
   values: Readonly<Record<string, number>>;
+  /** Goods with no stock level the cart takes all of from the store (6U Slice 2). */
+  loose: readonly string[];
   /** What a cart from each kind of place carries; the last (no kinds) comes from down the road. */
   wares: readonly { kinds: readonly string[]; words: string; items: readonly string[] }[];
 }

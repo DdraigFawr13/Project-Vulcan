@@ -55,6 +55,7 @@
   {"id":"wronged","mood":-8,"decayDays":14,"text":"Wronged by {about}","weight":2},
   {"id":"fought-off","mood":12,"decayDays":28,"text":"Stood against the attackers","weight":2},
   {"id":"fear-attack","mood":-14,"decayDays":28,"text":"Lived through an attack","weight":8},
+  {"id":"met-beast","mood":-4,"decayDays":7,"text":"Came face to face with {about} out walking","thoughts":["I did not think to meet {about} out there."]},
   {"id":"learned-cantrip","mood":8,"decayDays":28,"text":"Learned a cantrip"},
   {"id":"taught-cantrip","mood":4,"decayDays":14,"text":"Taught {about} a cantrip"},
   {"id":"book-lost","mood":-8,"decayDays":56,"text":"{about} lost a lent book"},

@@ -1,0 +1,36 @@
+{
+  "kinds": [
+    { "id": "walk", "name": "long walks", "doing": "Out on a long walk", "indoor": false, "spell": [90, 180] },
+    { "id": "snare", "name": "setting snares", "doing": "Setting snares for hares", "indoor": false, "spell": [120, 240], "skill": "hunting" },
+    { "id": "fish", "name": "fishing", "doing": "Fishing for the pot", "indoor": false, "spell": [120, 240], "skill": "fishing" },
+    { "id": "whittle", "name": "whittling", "doing": "Whittling", "indoor": true, "spell": [60, 180], "skill": "crafting" },
+    { "id": "visit", "name": "visiting friends", "doing": "Visiting {friend}", "indoor": true, "spell": [60, 120] },
+    { "id": "hand", "name": "lending a hand", "doing": "Lending {friend} a hand", "indoor": false, "spell": [60, 120] },
+    { "id": "mend", "name": "mending at home", "doing": "Mending at home", "indoor": true, "spell": [60, 120] },
+    { "id": "tend", "name": "tending the fields", "doing": "Tending the fields", "indoor": false, "spell": [60, 180], "skill": "farming" },
+    { "id": "practice", "name": "practice", "doing": "Practising {skill}", "indoor": true, "spell": [60, 120] }
+  ],
+  "traits": {
+    "restless": ["walk", "snare"], "solitary": ["fish", "whittle"], "sociable": ["visit", "hand"], "cheerful": ["hand", "visit"], "melancholic": ["walk", "whittle"],
+    "hardy": ["snare", "walk"], "steady": ["mend", "tend"], "devout": ["visit", "mend"], "greedy": ["fish", "snare"], "hot-tempered": ["snare", "hand"]
+  },
+  "none": ["walk", "visit"],
+  "memories": {
+    "grief": { "kind": "walk", "why": "since the mourning" }, "lost-spouse": { "kind": "walk", "why": "since losing a spouse" },
+    "lost-child": { "kind": "walk", "why": "since losing a child" }, "married": { "kind": "mend", "why": "newly wed" }
+  },
+  "fallback": ["visit", "whittle", "walk"],
+  "practice": "practice",
+  "practiceWhy": "working at an ambition",
+  "evening": 40,
+  "slower": 2,
+  "walk": { "far": 30, "near": 12 },
+  "reach": 40,
+  "carving": { "minutes": 1440, "wood": "logs", "item": "carving", "gift": "gift-from", "things": ["a little wooden horse", "a spoon", "a bird", "a doll", "a bowl", "a whistle"] },
+  "mend": { "below": 75 },
+  "tend": { "perHour": 10, "most": 15 },
+  "hand": { "jobs": ["fell", "quarry"], "reach": 30 },
+  "visit": { "reach": 30 },
+  "child": { "near": 12, "tagAge": 6, "tagReach": 30, "every": 10 },
+  "mishap": { "animal": 6, "sight": 8, "memory": "met-beast", "nick": 8 }
+}

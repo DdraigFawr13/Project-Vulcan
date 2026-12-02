@@ -31,6 +31,8 @@ const tilted = {
           s === long ? { ...s, memories: { ...s.memories, vented: -100, worshipped: 100 } } : s,
         ),
       },
+      // The other laws kept (6U Slice 2: a master here now reads the Apprentices law).
+      ...content.laws.laws.slice(1),
     ],
   },
 };

@@ -15,6 +15,7 @@ import { REGION_SCHEMAS } from './schemas-region';
 import { STAGES_SCHEMAS } from './schemas-stages';
 import { STRANGERS_SCHEMAS } from './schemas-strangers';
 import { TALES_SCHEMAS } from './schemas-tales';
+import { PASTIMES_SCHEMAS } from './schemas-pastimes';
 import { SELF_SCHEMAS } from './schemas-self';
 import { COLONY_SCHEMAS } from './schemas-colony';
 import { DEFY_SCHEMAS } from './schemas-defy';
@@ -49,6 +50,7 @@ export const SCHEMAS = {
   ...LAMP_SCHEMAS,
   ...STAGES_SCHEMAS,
   ...TALES_SCHEMAS,
+  ...PASTIMES_SCHEMAS,
   ...SELF_SCHEMAS,
   ...COLONY_SCHEMAS,
   ...DEFY_SCHEMAS,

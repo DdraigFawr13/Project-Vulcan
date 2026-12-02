@@ -23,6 +23,8 @@ const only = (id: string) => h.severities.map((s) => ({ ...s, share: s.id === id
 /** Every minute in a shaft is a fall, and a fall is a deep break to the left leg. */
 const falls: Content = {
   ...game,
+  // No whittler's nick (6U Slice 2): the first hurt is the fall.
+  pastimes: { ...game.pastimes, mishap: { ...game.pastimes.mishap, nick: 0, animal: 0 } },
   health: {
     ...h,
     severities: only('deep'),
@@ -83,9 +85,12 @@ describe('health', () => {
       Math.floor((plain * game.lamp.chandler.soap.fester) / 100),
     );
     expect(plain).toBeGreaterThan(festerChance({ world, content: game }, row(1)));
-    // A healer dressing the wound uses one soap from the store and marks it washed.
+    // A healer dressing the wound uses one soap from the store and marks it washed. Dressing is
+    // low on the Work sheet, so it waits for a free hand: kiln's first dressing comes 37 hours
+    // after the cut (6U Slice 2 pastimes; smoke's came at 66 hours before, and none in 72 now;
+    // five of ten seeds dress within 72 hours, as six did before).
     const sim = createSim(withoutAccidents(game));
-    const w = createWorld(sim, 'smoke');
+    const w = createWorld(sim, 'kiln');
     // The whole valley known (V-205): this test is not about known land.
     w.map.known.fill(1);
     const slot = storeOf(w)[0]!;
@@ -102,7 +107,8 @@ describe('health', () => {
 
   it('dresses a fresh deep wound with a herb from the store, once in the ledger', () => {
     const sim = createSim(withoutAccidents(game));
-    const world = createWorld(sim, 'smoke');
+    // kiln: see the soap test above for the seed.
+    const world = createWorld(sim, 'kiln');
     // The whole valley known (V-205): this test is not about known land.
     world.map.known.fill(1);
     const stack = () =>
@@ -161,10 +167,13 @@ describe('health', () => {
     // The first seed whose miner takes up a shaft within 16 days (VR-24; since 5B Bundle 3 cooks
     // take a hand, and tallow's sinker starts later; since knapping, V-195, tallow's miner falls on day 14).
     // With walking at 70% (V-270) tallow, smoke and kiln have none in 30 days and anvil's is on
-    // day 17; gwerin's is on day 9 (searched 13 seeds 2026-11-30), so it leads.
+    // day 17; gwerin's is on day 9 (searched 13 seeds 2026-11-30). Since pastimes (6U Slice 2)
+    // gwerin's healer falls in the same shaft an hour after binding, and the first faller waits;
+    // crow's miner falls on day 4 and is carried and bound, as are glen's and gwerin/2's (searched
+    // 11 seeds 2026-12-02), so crow leads.
     const sim = createSim(falls);
-    let world = createWorld(sim, 'gwerin');
-    for (const seed of ['gwerin', 'tallow', 'smoke', 'anvil']) {
+    let world = createWorld(sim, 'crow');
+    for (const seed of ['crow', 'glen', 'gwerin/2', 'tallow']) {
       world = createWorld(sim, seed);
       send(world, 'setStock', { good: 'iron-ingot', level: 'some' });
       for (let d = 0; d < 16 && !lines(world, 'health.hurt').length; d += 1) step(world, sim, DAY);

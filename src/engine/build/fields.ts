@@ -71,6 +71,8 @@ export const FIELD_TABLES: Schemas = {
     wline: 'event',
     /** Who last sowed or reaped it (6C Slice 5, V-219): resting helps if they know the way. */
     farmer: 'entity',
+    /** Minutes pastime tenders (6U Slice 2) spent on it since it was sown (blight.ts). */
+    tended: 'count',
   },
 };
 
