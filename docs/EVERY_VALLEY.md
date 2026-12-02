@@ -55,7 +55,7 @@ Module `src/engine/pastime`, numbers in `pastimes.json`. Differences from the mo
 
 #### Slice 3 mock-up (2026-12-02)
 
-Form https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD (collection `lean1`, q1 to q6 and `else`; an unanswered question takes its recommendation). Source, pictures and scripts: `/mnt/project-files/vulcan/6u-s3/` (`build.py`, `config.js`, `data/measure.mjs`, `data/land.mjs`). Runs on main `5030785`, 2 to 4 years (stopped for the pause): Anvil 1 and Smoke 2 three years, Tallow 1 and Crow 1 two, Ledger 1 and Glen 1 four.
+Form https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD (collection `lean1`, q1 to q6 and `else`; answered 2026-12-02 14:38, every recommendation, no notes, V-276). Source, pictures and scripts: `/mnt/project-files/vulcan/6u-s3/` (`build.py`, `config.js`, `data/measure.mjs`, `data/land.mjs`). Runs on main `5030785`, 2 to 4 years (stopped for the pause): Anvil 1 and Smoke 2 three years, Tallow 1 and Crow 1 two, Ledger 1 and Glen 1 four.
 
 - **Land (measured):** lake tiles within 40 of the green 303 to 546; trees within 80: 490 to 3,399; rock tiles within 80: 396 to 3,458; most flock 1 to 17. Every valley has river by its green and exactly 80 trees within 40 at the start.
 - **Finding:** the trees within 40 of the green were felled in year 1 on all six (0 to 14 left), so timber must read the wood within 80.
