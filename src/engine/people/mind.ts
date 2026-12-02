@@ -10,7 +10,7 @@ import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isDark } from '../lamp/index.ts';
 import { hoursOf, rationed } from '../law/index.ts';
-import { bedOwnedBy, fieldTiles, liveFields } from '../build/index.ts';
+import { bedOwnedBy, bedSpot, fieldTiles, liveFields } from '../build/index.ts';
 import { bankFire } from '../fire/index.ts';
 import { reachFrom } from '../paths/index.ts';
 import { claimBed } from './claim.ts';
@@ -133,6 +133,11 @@ function eatHere(ctx: SystemContext, p: EntityRow, hours: number): void {
   p['packing'] = 0;
 }
 
+/** Whether a bed or bedroll lies on ground the river is over. */
+const underWater = (ctx: SystemContext, bed: EntityRow): boolean =>
+  bed['z'] === 0 &&
+  !!ctx.world.map.wet[(bed['y'] as number) * ctx.world.map.width + (bed['x'] as number)];
+
 /** Lies down: on their own laid-out bedroll when there is a way to it, else where they stand;
  * first carrying it into a house that has room (home.ts). */
 function goToBed(ctx: SystemContext, p: EntityRow, night: boolean): void {
@@ -142,16 +147,17 @@ function goToBed(ctx: SystemContext, p: EntityRow, night: boolean): void {
   if (movesIn(ctx, p)) return;
   p['doing'] = 'sleep';
   // Their own bed (P3.5), else their laid bedroll.
-  const bed =
+  const own =
     bedOwnedBy(ctx.world, p.id) ??
     itemsOf(ctx.world).find((i) => i['owner'] === p.id && i['state'] === 'laid');
-  const there = bed && bed['x'] === p['x'] && bed['y'] === p['y'] && bed['z'] === p['z'];
-  if (bed && !there)
-    walkTo(ctx, p, { x: bed['x'] as number, y: bed['y'] as number, z: bed['z'] as number });
+  // A bed under flood water is left for a dry floor elsewhere (6F Slice 1).
+  const bed = own && underWater(ctx, own) ? bedSpot(ctx.world, ctx.content) : own && spotOf(own);
+  const there = bed && bed.x === p['x'] && bed.y === p['y'] && bed.z === p['z'];
+  if (bed && !there) walkTo(ctx, p, bed);
   else p['path'] = [];
   // Going to bed for the night, they bank the fire that warms their bed (P3.6, V-048).
   // Under Roaring hearths (6B), those who keep it leave it burning high.
-  if (night && banks(ctx.world, ctx.content, p)) bankFire(ctx, p, bed ? spotOf(bed) : spotOf(p));
+  if (night && banks(ctx.world, ctx.content, p)) bankFire(ctx, p, bed ?? spotOf(p));
 }
 
 /** One minute of choosing, after the minute's steps. */

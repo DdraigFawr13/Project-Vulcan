@@ -119,6 +119,10 @@
       { "event": "goods.ateSeed", "weight": 5, "many": "{Times} seed grain was eaten: {list}.", "item": "by {name}" },
       { "event": "field.hungryWinter", "weight": 6, "title": "a hungry winter" },
       { "event": "field.blight", "weight": 6, "one": "Blight took the {crop}: {wet} wet days in {span}{again}.{early}", "title": "blight took the {crop}", "many": "Blight took {count} crops: {list}.", "item": "the {crop}" },
+      { "event": "weather.flood", "weight": 8, "title": "the river flooded", "one": "The river left its banks and flooded the low ground.", "many": "The river left its banks {times}.", "item": "one" },
+      { "event": "build.wallsFell", "weight": 7, "title": "the flood brought down the walls of {house}", "many": "Floods brought down the walls of {count} homes: {list}.", "item": "{house}" },
+      { "event": "build.homeFlooded", "weight": 4, "title": "water stood in {house}", "many": "Water stood in {count} homes: {list}.", "item": "{house}" },
+      { "event": "field.drowned", "weight": 5, "title": "the flood drowned the {crop}", "many": "Floods drowned {count} crops: {list}.", "item": "the {crop}" },
       { "event": "field.frostKilled", "weight": 6, "one": "A frost killed the {crop}: {tiles} tiles lost.", "title": "frost killed the {crop}", "many": "Frost killed {count} crops: {list}.", "item": "the {crop}" },
       { "event": "field.noSeed", "weight": 3, "one": "A field could not be sown: the colony had no seed.", "many": "{Count} fields could not be sown for want of seed.", "item": "one" },
       { "event": "field.noGround", "weight": 1, "many": "{Times} no good soil could be found for a field." , "item": "one" },
@@ -173,7 +177,8 @@
       { "event": "fire.stoked", "weight": 1, "fold": "someone cold stoked a fire", "many": "{Times} someone cold stoked a fire: {list}.", "item": "{name}" },
       { "event": "mill.stood", "weight": 2, "one": "The mill's wheel froze, and grinding went back to the quern." },
       { "event": "weather.frozenOver", "weight": 3, "title": "the lakes froze" },
-      { "event": "weather.riverFrozen", "weight": 3, "title": "the river froze", "one": "The river froze over in a long hard frost." }
+      { "event": "weather.riverFrozen", "weight": 3, "title": "the river froze", "one": "The river froze over in a long hard frost." },
+      { "event": "weather.spate", "weight": 2, "title": "the river ran too deep to wade", "many": "The river ran too deep to wade {times}.", "item": "one" }
     ] },
     { "id": "leads", "max": 3, "lines": [
       { "event": "colony.elder", "weight": 4, "title": "{name} became the one the others listen to" },

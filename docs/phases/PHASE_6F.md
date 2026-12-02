@@ -8,7 +8,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 
 - [x] Design form answered, 2026-11-20, every recommendation (V-271)
 - [x] Spec form answered, 2026-11-30, every recommendation (V-272)
-- [ ] Slice 1, the river's level and floods (engine): mock-up sent 2026-12-02
+- [ ] Slice 1, the river's level and floods (engine): mock-up sent 2026-12-02, every recommendation (V-274); level, spate, floods, drowned rows, spoiled goods, silt and falling clay walls built 2026-12-02; wading in spate (q3) next
 - [ ] Slice 2, weather events (engine)
 - [ ] Slice 3, living with the river (engine)
 - [ ] Slice 4, the land law, ditches and the mill leat (engine)

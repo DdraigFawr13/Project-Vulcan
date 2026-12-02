@@ -35,5 +35,26 @@ export const CLIMATE_SCHEMAS = {
       ...{ shallow: iceDays, deep: iceDays, stream: iceDays, river: iceDays },
       ...{ thaw: count, cap: iceDays, over: share },
     }),
+    // The river's level (6F Slice 1, V-274), in cm over its usual height: each midnight it keeps
+    // `keep` tenths of yesterday's, a wet day of a wet spell adds `rain` (another spell's wet day
+    // `shower`), scaled halfway to the valley's rainfall, and `melt` for each tenth of the valley
+    // whose snow went that day. In spate (nobody wades it) from `spate` until it falls `ease`
+    // under; over its banks past `bank`, a flood until its last tile drains. A corridor tile
+    // `reach` tiles from the river goes under past bank + 100 a metre it stands over the river +
+    // `spread` a tile out, joined by water; it drains a day for each `drain` cm it stood under and
+    // is waded at `wade`; `crosses` still crosses in spate. Water leaves `silt` (fertility `gain` a
+    // year left, for `years`) and spoils what lies on the floor of the kinds or goods in `spoil`;
+    // a line counts the wet days in the last `days`. Walls of a `soft` material standing in water
+    // `fallDays` days fall (spec form q6).
+    river: obj({
+      ...{ keep: num({ min: 0, max: 9 }), rain: count, shower: count, melt: count },
+      ...{ days: num({ min: 1, max: 30 }), spate: count, ease: count, bank: count },
+      ...{ spread: num({ min: 1 }), reach: count, drain: num({ min: 1 }), wade: num({ min: 1 }) },
+      crosses: list(text),
+      soft: list(ref('items')),
+      fallDays: num({ min: 1 }),
+      silt: obj({ years: num({ min: 0, max: 255 }), gain: count }),
+      spoil: list(text),
+    }),
   }),
 };

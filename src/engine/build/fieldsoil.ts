@@ -18,7 +18,9 @@ export function yieldAt(
   tile: number,
 ) {
   const { base, most } = content.buildings.field.soil;
-  return Math.round((cropYield * Math.min(most, base + world.map.fertility[tile]!)) / 100);
+  // A flood's silt (6F Slice 1) makes the ground richer for the years it has left.
+  const silt = world.map.silt[tile]! * content.seasons.river.silt.gain;
+  return Math.round((cropYield * Math.min(most, base + world.map.fertility[tile]! + silt)) / 100);
 }
 
 /** The crop a field takes this month: its course's, or the next course's when the course's

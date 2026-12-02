@@ -40,6 +40,8 @@ const LAYERS: readonly (readonly [string, Layer])[] = [
   ['aura', Uint8Array],
   ['ice', Uint8Array],
   ['snowLie', Uint8Array],
+  ['wet', Uint8Array],
+  ['silt', Uint8Array],
   ['printKind', Uint8Array],
   ['printAt', Int32Array],
   ['printDir', Uint8Array],

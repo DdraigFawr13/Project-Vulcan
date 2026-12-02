@@ -152,7 +152,13 @@ function checkTerrain(files: Files): string[] {
   // The weather reads one seasons entry per weather kind and one month offset per month, and keeps
   // the ice count in 7 bits (src/engine/weather).
   const seasons = files['seasons'] as
-    { months: unknown[]; kinds: { weather: string }[]; ice: { cap: number } } | undefined;
+    | {
+        months: unknown[];
+        kinds: { weather: string }[];
+        ice: { cap: number };
+        river: { crosses: string[] };
+      }
+    | undefined;
   const calendar = files['calendar'] as { monthsPerYear: number } | undefined;
   if (seasons && calendar && seasons.months.length !== calendar.monthsPerYear)
     errors.push(`seasons.months: ${seasons.months.length} entries, one per month needed`);
@@ -161,6 +167,9 @@ function checkTerrain(files: Files): string[] {
       errors.push(`seasons.kinds: no entry for the weather "${w.id}"`);
   if (seasons && seasons.ice.cap > 127)
     errors.push(`seasons.ice.cap: ${seasons.ice.cap}, at most 127`);
+  const parts = (files['buildings'] as { parts: { id: string }[] }).parts;
+  for (const id of seasons?.river.crosses ?? [])
+    if (!parts.some((p) => p.id === id)) errors.push(`seasons.river.crosses: no part "${id}"`);
   // Features travel as bytes too, with 0 for a bare tile.
   const features = files['features'] as unknown[];
   if (features.length > 255) errors.push(`features: ${features.length} kinds, at most 255`);

@@ -32,7 +32,7 @@ const list = (items: readonly string[]): string =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
 /** The field is left to grass: its tiles stop being a field. */
-function leaveField(ctx: SystemContext, f: EntityRow, cause: number): void {
+export function leaveField(ctx: SystemContext, f: EntityRow, cause: number): void {
   const at = placeOf(ctx.world, f);
   ctx.emit('field.leftToGrass', { causes: [f['leave'] as number, cause], data: at });
   dropField(ctx.world, f);

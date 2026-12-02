@@ -11,5 +11,14 @@
 ],
 "snowMelt":3,
 "snowShare":0.1,
-"ice": {"shallow":10,"deep":40,"stream":30,"river":40,"thaw":2,"cap":120,"over":0.9}
+"ice": {"shallow":10,"deep":40,"stream":30,"river":40,"thaw":2,"cap":120,"over":0.9},
+  "river": {
+    "keep": 8, "rain": 44, "shower": 22, "melt": 8, "days": 14,
+    "spate": 140, "ease": 30, "bank": 210,
+    "spread": 10, "reach": 15, "drain": 30, "wade": 3,
+    "crosses": ["bridge-wood"],
+    "soft": ["clay"], "fallDays": 3,
+    "silt": { "years": 3, "gain": 10 },
+    "spoil": ["food", "seed", "flour", "cloth", "fleece", "flax", "clothes", "candles", "salt"]
+  }
 }
