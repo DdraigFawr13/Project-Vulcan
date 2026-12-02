@@ -8,7 +8,7 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 
 - [x] Runs-same review answered, 2026-11-23, every recommendation (V-266)
 - [x] Spec form answered, 2026-11-30, every recommendation (V-267, https://claude.ai/artifact/4aRrTzKkzXYRuojjaKMajs)
-- [ ] Slice 1, the sameness check (tool)
+- [x] Slice 1, the sameness check (tool): `npm run same`, built 2026-12-02 (baseline in its PR)
 - [ ] Slice 2, pastimes and home projects (engine)
 - [ ] Slice 3, valley leans, part 1 (engine)
 - [ ] Slice 4, valley leans, part 2 (engine)

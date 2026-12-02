@@ -54,7 +54,7 @@ It prints, per valley and year: the living, adults idle in their own work hours,
 
 ## 7. Check the valleys differ
 
-For a phase's balance milestone, also compare the valleys: the order in which line kinds first fire (from each `decade` JSON's `byYear[].counts`) and the story moments by year (weddings, callings, deaths, factions, the lord's visits). If two valleys tell the same story in the same order, say so with the numbers: it is a finding even when every limit passes (runs-same review q8; that review measured first-time order matching 0.78 to 0.90 between valleys).
+For a phase's balance milestone, also compare the valleys with `npm run same -- <years> [valley...]` (6U Slice 1; default `anvil/1 smoke/2 tallow/1 crow/1`, one process each, about 90 s a valley-year on 4 cores; run it in the background): first-time order match per pair, story moments a year, ambitions met and failed, factions and their cause, leans and work-hours time use, with the 6U done-whens under it (`tmp/same/table.md`; `-- --table` re-prints it from the last run). If two valleys tell the same story in the same order, say so with the numbers: it is a finding even when every limit passes (runs-same review q8; that review measured first-time order matching 0.78 to 0.90 between valleys).
 
 ## 8. Report
 

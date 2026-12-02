@@ -43,7 +43,7 @@ For each slice, one line: the done-when, the command or screenshot that checks i
 When the long runs finish:
 
 - **Time use**: `node .claude/skills/balance-check/scripts/timeuse-summary.mjs <files>` gives idle in work hours, the top idle reason, walking share and stuck runs per valley and year.
-- **Sameness**: the order in which line kinds first fire and the story moments per valley year (`balance-check` step 7). Say which valleys diverged and which told the same story.
+- **Sameness**: `npm run same` over the same valleys and years (`balance-check` step 7): first-time order match per pair and the story moments per valley year. Say which valleys diverged and which told the same story.
 - **Counts**: the living each year, and the line kinds the phase added that never fired on any valley (a kind that never fires is a finding).
 - Put all three beside the last phase's numbers. A rise in idle or walking, or valleys growing more alike, is a finding with the same weight as a bug. Write them to `<phase>-review/numbers.md` with the commit and valleys, so the next review can compare.
 
