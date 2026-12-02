@@ -53,6 +53,15 @@ Module `src/engine/pastime`, numbers in `pastimes.json`. Differences from the mo
 - **Fails:** fish fished out, flock lost, wood felled, seam worked out: `lean.failing` with its cause; after a year under its bar it is gone and the valley may turn to another.
 - **Test:** no lean opens without its land; a failed lean's line names its cause.
 
+#### Slice 3 mock-up (2026-12-02)
+
+Form https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD (collection `lean1`, q1 to q6 and `else`; an unanswered question takes its recommendation). Source, pictures and scripts: `/mnt/project-files/vulcan/6u-s3/` (`build.py`, `config.js`, `data/measure.mjs`, `data/land.mjs`). Runs on main `5030785`, 2 to 4 years (stopped for the pause): Anvil 1 and Smoke 2 three years, Tallow 1 and Crow 1 two, Ledger 1 and Glen 1 four.
+
+- **Land (measured):** lake tiles within 40 of the green 303 to 546; trees within 80: 490 to 3,399; rock tiles within 80: 396 to 3,458; most flock 1 to 17. Every valley has river by its green and exactly 80 trees within 40 at the start.
+- **Finding:** the trees within 40 of the green were felled in year 1 on all six (0 to 14 left), so timber must read the wood within 80.
+- **Recommendations:** q1 opens: fish from 450 lake tiles within 40 (narrows the spec's "river or lake", else fish opens everywhere), timber from 1,500 trees within 80, stone from 1,000 rock tiles within 80, wool from a flock of 8; gives Anvil fish, timber, wool; Smoke timber, stone; Tallow timber, wool; Crow stone, wool; Ledger fish, wool; Glen fish, stone, wool. q2 known: a year's 300 fish, 15 fleeces, 30 logs or 50 stone carted away, then a cart or the reeve carries the word (on paper: five known leans on four valleys, four kinds). q3 an open lean gives its work and a small work place on the Build sheet; known brings carts, a tradesman, the lord's ask and the title word. q4 small works: a smoke rack, a fulling floor, a saw pit, a stone yard. q5 fails: fish fished out two years running (new: each lake's fish fall with catches and come back each spring), wool under 8 head for a season, timber when the wood within 80 is under a third (a guess, unmeasured), stone never in part 1; failing a year, gone. q6 known brings all of it now: a buyer cart a season from the nearest neighbour wanting it, one tradesman by the Strangers law, one lord's ask a year, the title word; rates the build's to tune.
+- **For the builder:** keep leans in a `lean` table with `kind` so `tools/same-run.mjs` counts them; re-measure the bars once pastime fishing (Slice 2) is in.
+
 ### Ambitions through life (Slice 5)
 
 - **Owns:** about 12 entries in `self.json` `ambitions`, each with `when` (grown, married, a child born, widowed, old), a goal test, a `fails` test and, for some, `only` (one holder can win: the elder's seat, the master's title, one suitor's hand).
