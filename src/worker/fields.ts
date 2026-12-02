@@ -48,7 +48,9 @@ function wordsOf(f: EntityRow): string {
   const done = fieldDone(f).length;
   if (state === 'plan')
     return done ? `sowing, ${done} of ${fieldTiles(f).length} tiles sown` : 'planned';
-  if (state === 'sown') return 'sown, growing';
+  // Hours of spare-time tending (6U Slice 2): a little more at harvest (build blight.ts).
+  const tended = Math.floor(((f['tended'] as number | undefined) ?? 0) / 60);
+  if (state === 'sown') return tended ? `sown, growing, tended ${tended} h` : 'sown, growing';
   return state === 'ripe' ? 'ripe' : 'fallow';
 }
 

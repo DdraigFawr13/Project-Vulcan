@@ -127,6 +127,9 @@ describe("faith's shadow, part B", () => {
   it('a prophecy may foretell what the valley saw lately; each sees its sign once', () => {
     const { w, ctx, people, day, walk, rowOf } = valley();
     const [p] = people as [EntityRow, ...EntityRow[]];
+    // The band about the prophet: an hour in, a pastime may have taken someone out of sight
+    // (6U Slice 2), and the clock below jumps with nobody moving.
+    for (const q of people) Object.assign(q, { x: p['x'], y: p['y'], z: p['z'] });
     // A blight in the valley this year: a prophet with no loss behind it foretells blight.
     const blight = ctx.emit('field.blight', { data: blightData });
     foretold(ctx, findEvent(w.log, blight)!);

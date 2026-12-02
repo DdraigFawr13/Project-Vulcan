@@ -142,7 +142,7 @@ function company(world: WorldState, content: EngineContent, p: EntityRow): boole
     (q) =>
       q.id !== p.id &&
       q['status'] === 'alive' &&
-      (q['doing'] === 'relax' || atMoot(q)) &&
+      (q['doing'] === 'relax' || q['doing'] === 'pastime' || atMoot(q)) &&
       q['z'] === p['z'] &&
       Math.abs((q['x'] as number) - (p['x'] as number)) <= reach &&
       Math.abs((q['y'] as number) - (p['y'] as number)) <= reach,
@@ -187,7 +187,8 @@ function hourOf(
   }
   // A drink gone for from their leisure (people drink.ts `stroll`) is a stroll, part of it (P5.2);
   // prayer at the shrine (6B, engine faith) is leisure too, and so is sitting at the moot (6D).
-  const leisure = p['doing'] === 'relax' || p['doing'] === 'pray' || atMoot(p);
+  // A pastime is leisure too (6U Slice 2).
+  const leisure = ['relax', 'pray', 'pastime'].includes(p['doing'] as string) || atMoot(p);
   if (id === 'recreation' && (leisure || (p['doing'] === 'drink' && p['stroll'])))
     return life.relax.gain + (company(world, content, p) ? life.relax.company : 0);
   // Thirst falls slowly through the night (`asleepFall`, P5.2).

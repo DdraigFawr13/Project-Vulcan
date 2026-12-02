@@ -53,6 +53,12 @@ export const NEWCOMER_FIELDS = {
   way: 'text',
 } as const;
 
+/** A newcomer's pastime fields (6U Slice 2, engine pastime `PASTIME_FIELDS`), all unset. */
+const PASTIME_ROW = {
+  ...{ favs: '', favWhy: '', pastime: '', pastUntil: 0, pastAt: 0, pastWork: 0, carved: 0 },
+  ...{ pastDone: '', pastLine: 0 },
+};
+
 /** Adds `p` standing at (x, y) with `status`, their skills (smithing drawn apart) and traits. */
 export function addPerson(
   world: WorldState,
@@ -84,7 +90,7 @@ export function addPerson(
       draw: 0,
       drinkFrom: 0,
     },
-    ...{ eatWalk: 0, farEat: 0, packDay: 0, packing: 0 },
+    ...{ eatWalk: 0, farEat: 0, packDay: 0, packing: 0, ...PASTIME_ROW },
     ...{ job: '', target: -1, work: 0, took: 0, next: 0, plan: 0, make: '' },
     ...{
       making: '',

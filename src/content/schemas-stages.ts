@@ -126,6 +126,8 @@ export const STAGES_SCHEMAS = {
         little: text,
       }),
       values: map(num({ min: 1 })),
+      // Goods with no stock level a cart takes every one of from the store (6U Slice 2 carvings).
+      loose: list(ref('items')),
       wares: list(obj({ kinds: list(text), words: text, items: list(ref('items')) })),
     }),
     yard: obj({

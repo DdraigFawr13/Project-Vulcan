@@ -14,6 +14,7 @@ Game data: the forked Story Generator raws plus Vulcan's own tiles, recipes, job
 - **Stops (Phase 6T, V-191):** `stops.json` (schema `schemas-time.ts`): the kinds of notable line a player sets to Pause, Slow or Note, each with its name, hint and default; every notable event in `events.json` names one in `stop`, and no other event does (`validate-time.ts`).
 - **The lord (6C Slice 1, V-216):** `lord.json` (schema `schemas-lord.ts`, read by `src/engine/lord`): titles by the realm's kind, the reeve's day and pace, the temper's extra memory weight, the news's memories.
 - **Methods (6C Slice 5, V-218):** `methods.json` (schema `schemas-methods.ts`, read by `src/engine/discover`): the twelve ways, their trades, skill gates and hints, and the pace and words of each kind of hint.
+- **Pastimes (6U Slice 2, V-273):** `pastimes.json` (schema `schemas-pastimes.ts`, read by `src/engine/pastime`): the kinds, the traits and memories that choose them, fallbacks, the evening share, catch rates, carving, tending, a hand, visits, children and mishaps.
 - **Adding content:** add the entry to its JSON file; a new field or file needs its spec in `schemas-world.ts` or `schemas-people.ts` first. Read the schema, not the entries.
 - **Fixed in schemas, not data:** the power tier ids, creature tiers (beast, great, legendary) and the tier-cap rule for `magic` abilities; a new tier or family is a schema change.
 - **Rules:** pure data, same purity rules as the engine; may import engine types.

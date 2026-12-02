@@ -26,7 +26,9 @@ import { lordSystem } from './system.ts';
 
 type World = ReturnType<typeof createWorld>;
 type Sim = ReturnType<typeof createSim>;
-const SEED = 'smoke/1';
+// smoke/1 had no hearth built by the supper once pastimes came in (6U Slice 2); anvil/1, tallow/1
+// and crow/1 all hold every case here.
+const SEED = 'anvil/1';
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
 
 /** A harvest home brought in now, its supper called for tonight (eaten already when `eaten`). */

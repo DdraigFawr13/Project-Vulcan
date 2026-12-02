@@ -220,8 +220,10 @@
     "values": {
       "logs": 1, "stone": 1, "firewood": 1, "seed": 1, "flour": 2, "food": 1, "candles": 2,
       "clothes": 12, "herbs": 1, "iron-ingot": 8, "copper-ingot": 5, "tin-ingot": 5,
-      "bronze-ingot": 8, "salt": 3, "linen": 6, "wool": 6, "pot": 3, "candle": 2, "fish": 1
+      "bronze-ingot": 8, "salt": 3, "linen": 6, "wool": 6, "pot": 3, "candle": 2, "fish": 1,
+      "carving": 2
     },
+    "loose": ["carving"],
     "wares": [
       { "kinds": ["hold", "mine", "fortress"], "words": "a hold", "items": ["iron-ingot", "salt"] },
       { "kinds": ["town", "city"], "words": "a town", "items": ["linen", "pot", "salt"] },

@@ -19,6 +19,7 @@ import { KNAP_TABLES, TALLY_START, TOOL_TABLES, walkOrWade } from '../band/index
 import { toolsDaily, WALK_FIELDS } from '../band/index.ts';
 import { FORAGE_TABLES, findsMinute, regrowWoods, tripHour } from '../land/index.ts';
 import { JOB_FIELDS } from './jobfields.ts';
+import { PASTIME_FIELDS } from '../pastime/index.ts';
 import { DRINK_FIELDS } from './drink.ts';
 import { BITE_FIELDS } from './bite.ts';
 import { idleMinute } from './idle.ts';
@@ -59,6 +60,7 @@ export const PEOPLE_TABLES: Schemas = {
     ...DRINK_FIELDS,
     ...BITE_FIELDS,
     ...JOB_FIELDS,
+    ...PASTIME_FIELDS,
   },
   /** `xp`: minutes practised towards the next level (P2.5, learn.ts). */
   skill: {
@@ -206,6 +208,7 @@ export const peopleSystem: System = {
     ...['wild.tracksFound', 'wild.sighted', 'wild.cry', 'wild.attacked', 'wild.killed'],
     ...['wild.predatorWounded', 'wild.predatorKilled', 'wild.packDrewOff'],
     ...['flock.watchLit', 'flock.watchEnded', 'flock.noWatch'],
+    ...['pastime.tookUp', 'pastime.firstCatch', 'pastime.gift', 'pastime.metAnimal'],
   ],
   tables: PEOPLE_TABLES,
   refs: ['noIngots', 'noCharcoal', 'tracksLine', 'sighted', 'signLine', 'fCry'],

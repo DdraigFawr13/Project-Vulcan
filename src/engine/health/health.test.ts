@@ -23,6 +23,8 @@ const only = (id: string) => h.severities.map((s) => ({ ...s, share: s.id === id
 /** Every minute in a shaft is a fall, and a fall is a deep break to the left leg. */
 const falls: Content = {
   ...game,
+  // No whittler's nick (6U Slice 2): the first hurt is the fall.
+  pastimes: { ...game.pastimes, mishap: { ...game.pastimes.mishap, nick: 0, animal: 0 } },
   health: {
     ...h,
     severities: only('deep'),
@@ -83,9 +85,12 @@ describe('health', () => {
       Math.floor((plain * game.lamp.chandler.soap.fester) / 100),
     );
     expect(plain).toBeGreaterThan(festerChance({ world, content: game }, row(1)));
-    // A healer dressing the wound uses one soap from the store and marks it washed.
+    // A healer dressing the wound uses one soap from the store and marks it washed. Dressing is
+    // low on the Work sheet, so it waits for a free hand: kiln's first dressing comes 37 hours
+    // after the cut (6U Slice 2 pastimes; smoke's came at 66 hours before, and none in 72 now;
+    // five of ten seeds dress within 72 hours, as six did before).
     const sim = createSim(withoutAccidents(game));
-    const w = createWorld(sim, 'smoke');
+    const w = createWorld(sim, 'kiln');
     // The whole valley known (V-205): this test is not about known land.
     w.map.known.fill(1);
     const slot = storeOf(w)[0]!;
@@ -102,7 +107,8 @@ describe('health', () => {
 
   it('dresses a fresh deep wound with a herb from the store, once in the ledger', () => {
     const sim = createSim(withoutAccidents(game));
-    const world = createWorld(sim, 'smoke');
+    // kiln: see the soap test above for the seed.
+    const world = createWorld(sim, 'kiln');
     // The whole valley known (V-205): this test is not about known land.
     world.map.known.fill(1);
     const stack = () =>

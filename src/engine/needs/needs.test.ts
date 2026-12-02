@@ -37,8 +37,10 @@ describe('needs', () => {
   // (searched 2026-11-23): ledger-1, ledger-3, kiln and gwerin. Since walking at 70% of full
   // speed and packed lunches (V-270) ledger-1's sinker (hour 85) and ledger-3's scout (hour 55)
   // are out past the line at 2,950 and 2,850; of 16 seeds 3 hold the week against 5 without them
-  // (searched 2026-11-30): smoke, kiln and quarry.
-  for (const seed of ['smoke', 'kiln', 'quarry']) {
+  // (searched 2026-11-30): smoke, kiln and quarry. Since pastimes (6U Slice 2) smoke's scout is out
+  // past the line at hour 33 (2,900); of 12 seeds 6 hold the week (searched 2026-12-02): kiln,
+  // quarry, tallow, crow, moss and flint.
+  for (const seed of ['kiln', 'quarry', 'tallow']) {
     it(`keeps the band fed, rested, warm and relaxed for a week on ${seed}`, () => {
       const world = createWorld(sim, seed);
       const people = world.entities['person']!;

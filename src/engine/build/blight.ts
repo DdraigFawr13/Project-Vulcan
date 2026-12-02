@@ -64,13 +64,23 @@ export function tileYield(
     return 0;
   const { loss, cap } = content.buildings.field.dry;
   const lost = Math.min(cap, loss * (ints(f, 'dry')[tilesOf(f).indexOf(tile)] ?? 0));
-  const got = Math.round((yieldAt(world, content, cropYield, tile) * (100 - lost)) / 100);
+  const got = Math.round(
+    (yieldAt(world, content, cropYield, tile) * (100 - lost + tendedOf(content, f))) / 100,
+  );
   return f['cut'] ? Math.round((got * (f['cut'] as number)) / 100) : got;
+}
+
+/** Per cent more a tile yields for the hours pastime tenders gave the field (6U Slice 2, V-273
+ * q4): pastimes.json `tend.perHour` an hour shared over its tiles, at most `tend.most`. */
+function tendedOf(content: EngineContent, f: EntityRow): number {
+  const { perHour, most } = content.pastimes.tend;
+  const hours = Math.floor(((f['tended'] as number) ?? 0) / 60);
+  return Math.min(most, Math.floor((hours * perHour) / Math.max(1, tilesOf(f).length)));
 }
 
 /** The field is clear of blight, dry days and early cutting (sown anew, reaped, or lost). */
 export const clearBlight = (): Record<string, unknown> => ({
-  ...{ blight: [], dry: [], watered: [], cut: 0, eaten: [] },
+  ...{ blight: [], dry: [], watered: [], cut: 0, eaten: [], tended: 0 },
 });
 
 /** Blight starts on one tile of the field; a crop grown enough goes ripe at once. */

@@ -148,6 +148,8 @@ describe('hearth and firewood', () => {
   it('puts a fire out with a line that leads back to the empty Firewood plate', () => {
     const w = createWorld(sim, 'ledger');
     step(w, sim, 3 * DAY);
+    // A fire lit now (pastimes, 6U Slice 2, moved the hour the green's fire runs dry on day 3).
+    for (let h = 0; h < 24 && !firesOf(w).some((f) => f['lit']); h += 1) step(w, sim, 60);
     expect(firesOf(w).some((f) => f['lit'])).toBe(true);
     // The colony wants no firewood, and what there is has gone.
     submitCommand(w, {

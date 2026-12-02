@@ -86,6 +86,17 @@ export function sparesOf(world: WorldState, content: EngineContent): Side[] {
     const line = (stockOf(world, def.good)?.['line'] as number) || undefined;
     out.push({ good: def.good, n, value, held, ...(line ? { line } : {}) });
   }
+  // Goods with no stock level (6U Slice 2 carvings): every one in the store.
+  for (const good of content.town.market.loose) {
+    const n = [...storeCounts(world, [good]).values()].reduce((a, b) => a + b, 0);
+    if (n > 0 && values[good])
+      out.push({
+        good,
+        n,
+        value: values[good],
+        held: `${n} ${nameOf(content, good)} and keeps none`,
+      });
+  }
   return out.sort((a, b) => b.n * b.value - a.n * a.value || (a.good < b.good ? -1 : 1));
 }
 
