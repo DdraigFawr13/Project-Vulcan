@@ -1,4 +1,4 @@
-// Goods under flood water (6F Slice 1, V-274): what lies on a tile the river is over (`map.wet`,
+// Goods under flood water (6F Slice 1, V-275): what lies on a tile the river is over (`map.wet`,
 // the weather's) and is of a kind or good in `seasons.river.spoil` (grain, flour, cloth and the
 // like; stone and metal never) is spoiled and gone, with one line a day naming it all, citing
 // the flood. Carried, worn and held things go with their holder.
@@ -16,7 +16,9 @@ export function spoilFlooded(ctx: SystemContext): void {
   const lost = new Map<string, number>();
   const under = (it: EntityRow): boolean => {
     const [x, y] = [it['x'] as number, it['y'] as number];
-    return !it['holder'] && it['z'] === 0 && x >= 0 && !!map.wet[y * map.width + x];
+    const i = y * map.width + x;
+    // The river's own tiles are wet in spate: a bridge's load is above the water.
+    return !it['holder'] && it['z'] === 0 && x >= 0 && !!map.wet[i] && !map.water[i];
   };
   for (const it of [...itemsOf(world)]) {
     const def = itemDef(content, it['kind']);

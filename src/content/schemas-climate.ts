@@ -35,7 +35,7 @@ export const CLIMATE_SCHEMAS = {
       ...{ shallow: iceDays, deep: iceDays, stream: iceDays, river: iceDays },
       ...{ thaw: count, cap: iceDays, over: share },
     }),
-    // The river's level (6F Slice 1, V-274), in cm over its usual height: each midnight it keeps
+    // The river's level (6F Slice 1, V-275), in cm over its usual height: each midnight it keeps
     // `keep` tenths of yesterday's, a wet day of a wet spell adds `rain` (another spell's wet day
     // `shower`), scaled halfway to the valley's rainfall, and `melt` for each tenth of the valley
     // whose snow went that day. In spate (nobody wades it) from `spate` until it falls `ease`
@@ -53,6 +53,16 @@ export const CLIMATE_SCHEMAS = {
       crosses: list(text),
       soft: list(ref('items')),
       fallDays: num({ min: 1 }),
+      // Wading it in spate (mock-up q3): a grown-up cut off from home at dusk (`why`) wades from
+      // a bank within `reach`; `swept` of them are swept down and hurt by `what`, `drown` of those drown.
+      crossing: obj({
+        reach: count,
+        swept: share,
+        drown: share,
+        why: text,
+        what: text,
+        drowned: text,
+      }),
       silt: obj({ years: num({ min: 0, max: 255 }), gain: count }),
       spoil: list(text),
     }),

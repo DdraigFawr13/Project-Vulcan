@@ -156,7 +156,7 @@ function checkTerrain(files: Files): string[] {
         months: unknown[];
         kinds: { weather: string }[];
         ice: { cap: number };
-        river: { crosses: string[] };
+        river: { crosses: string[]; spoil: string[] };
       }
     | undefined;
   const calendar = files['calendar'] as { monthsPerYear: number } | undefined;
@@ -170,6 +170,10 @@ function checkTerrain(files: Files): string[] {
   const parts = (files['buildings'] as { parts: { id: string }[] }).parts;
   for (const id of seasons?.river.crosses ?? [])
     if (!parts.some((p) => p.id === id)) errors.push(`seasons.river.crosses: no part "${id}"`);
+  const items = files['items'] as { id: string; good: string }[];
+  for (const id of seasons?.river.spoil ?? [])
+    if (!items.some((i) => i.id === id || i.good === id))
+      errors.push(`seasons.river.spoil: no item or good "${id}"`);
   // Features travel as bytes too, with 0 for a bare tile.
   const features = files['features'] as unknown[];
   if (features.length > 255) errors.push(`features: ${features.length} kinds, at most 255`);

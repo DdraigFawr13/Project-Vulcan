@@ -120,6 +120,8 @@
       { "event": "field.hungryWinter", "weight": 6, "title": "a hungry winter" },
       { "event": "field.blight", "weight": 6, "one": "Blight took the {crop}: {wet} wet days in {span}{again}.{early}", "title": "blight took the {crop}", "many": "Blight took {count} crops: {list}.", "item": "the {crop}" },
       { "event": "weather.flood", "weight": 8, "title": "the river flooded", "one": "The river left its banks and flooded the low ground.", "many": "The river left its banks {times}.", "item": "one" },
+      { "event": "people.sweptDown", "weight": 6, "title": "the river took {name} down", "many": "The river in spate took {count} people down: {list}.", "item": "{name}" },
+      { "event": "people.sweptAway", "weight": 9, "title": "the river took {name}", "many": "The river in spate took {count} people: {list}.", "item": "{name}" },
       { "event": "build.wallsFell", "weight": 7, "title": "the flood brought down the walls of {house}", "many": "Floods brought down the walls of {count} homes: {list}.", "item": "{house}" },
       { "event": "build.homeFlooded", "weight": 4, "title": "water stood in {house}", "many": "Water stood in {count} homes: {list}.", "item": "{house}" },
       { "event": "field.drowned", "weight": 5, "title": "the flood drowned the {crop}", "many": "Floods drowned {count} crops: {list}.", "item": "the {crop}" },

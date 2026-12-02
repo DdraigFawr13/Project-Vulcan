@@ -47,7 +47,9 @@ export function finishSowing(ctx: SystemContext, f: EntityRow, cause: number): v
   f['done'] = [];
   f['state'] = 'sown';
   f['sown'] = ctx.world.tick;
-  Object.assign(f, clearBlight(), { dry: tilesOf(f).map(() => 0) });
+  // Rows a flood drowned while it was still being sown stay lost (6F Slice 1).
+  const drowned = (f['drowned'] as number[] | undefined) ?? [];
+  Object.assign(f, clearBlight(), { dry: tilesOf(f).map(() => 0), drowned });
   f['last'] = ctx.emit('field.sown', {
     causes: [cause, f['last'] as number],
     data: { crop: crop.name, tiles: tilesOf(f).length, ...placeOf(ctx.world, f) },

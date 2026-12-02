@@ -1,4 +1,4 @@
-// Homes under flood water (6F Slice 1, V-274, mock-up q5; spec form q6): the first day water
+// Homes under flood water (6F Slice 1, V-275, mock-up q5; spec form q6): the first day water
 // stands inside a house's walls it gets a line, and its sleepers sleep on a dry floor elsewhere
 // until it drains (people `mind.ts`, `beds.ts` `bedSpot` never offers a wet floor). Walls of a
 // soft material (`seasons.river.soft`: clay and wattle) that stand under water `fallDays` days
@@ -42,8 +42,13 @@ export function floodHomes(ctx: SystemContext): void {
   const weather = world.systems['weather'];
   const rows = tableOf(world, 'flooded');
   if (!weather?.['wetTiles'] && !rows.length) return;
-  for (const h of housesOf(world)) {
-    const row = rows.find((r) => r['house'] === h.id);
+  const byHouse = new Map(rows.map((r) => [r['house'] as number, r]));
+  const houses = housesOf(world);
+  // A row whose house is gone goes with it.
+  for (const r of rows)
+    if (!houses.some((h) => h.id === r['house'])) removeEntity(world, 'flooded', r.id);
+  for (const h of houses) {
+    const row = byHouse.get(h.id);
     const wet = h['state'] === 'built' ? wetIn(ctx, h) : [];
     if (!wet.length) {
       if (row) removeEntity(world, 'flooded', row.id);
@@ -68,6 +73,7 @@ function fallWalls(ctx: SystemContext, h: EntityRow, row: EntityRow, wet: number
   const { soft, fallDays } = content.seasons.river;
   if ((row['days'] as number) < fallDays) return;
   const width = world.map.width;
+  const under = new Set(wet);
   const walls = plansOf(world).filter((p) => {
     const part = planPart(content, p);
     const i = (p['y'] as number) * width + (p['x'] as number);
@@ -77,7 +83,7 @@ function fallWalls(ctx: SystemContext, h: EntityRow, row: EntityRow, wet: number
       part.kind === 'wall' &&
       soft.includes(part.material) &&
       p['z'] === 0 &&
-      wet.includes(i)
+      under.has(i)
     );
   });
   if (!walls.length) return;

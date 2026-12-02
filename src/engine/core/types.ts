@@ -45,6 +45,7 @@ export const STREAMS = [
   'paths',
   'town',
   'outlaw',
+  'river',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 
@@ -183,8 +184,7 @@ export interface MapState {
   ice: Uint8Array;
   /** 1 where snow lies on the ground (the weather's, V-122), else 0; never on water. */
   snowLie: Uint8Array;
-  /** The river's water out of its bed (the weather's, 6F Slice 1): on dry ground the days left
-   * until it drains, 0 when dry; on a river tile 1 while the river is in spate. */
+  /** River water (the weather's, 6F): on land days left to drain; on the river 1 in spate. */
   wet: Uint8Array;
   /** Years of silt a flood left on a tile (the weather's, 6F Slice 1), fading one a year. */
   silt: Uint8Array;

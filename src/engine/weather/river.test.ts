@@ -1,10 +1,10 @@
-// 6F Slice 1 done-whens (V-274): a spate's line cites the days of rain behind it, and nobody
+// 6F Slice 1 done-whens (V-275): a spate's line cites the days of rain behind it, and nobody
 // wades the river in spate but by a bridge; a tile floods only when it is low enough and joined by
 // water to the river; flooded rows and goods on the floor are lost with a line, stone is not;
 // the water drains, leaves silt and a richer yield, and the flood's lines say so.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
-import { TICKS_PER_DAY, WATER, type WorldState } from '../core/index.ts';
+import { TICKS_PER_DAY, WATER, yearNow, type WorldState } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
 import { tileYield, yieldAt } from '../build/index.ts';
 import { clearBlight } from '../build/blight.ts';
@@ -19,6 +19,8 @@ import { spoilFlooded } from '../goods/flooded.ts';
 import { walkAt } from '../paths/index.ts';
 import { createSim, createWorld } from '../index.ts';
 import { contextFor } from '../sim/system.ts';
+import { peopleSystem } from '../people/index.ts';
+import { wadeHome } from '../people/wade.ts';
 import { corridorOf, underWater } from './corridor.ts';
 import { riverDay } from './river.ts';
 import { weatherSystem } from './index.ts';
@@ -176,5 +178,35 @@ describe('the river level (6F Slice 1)', () => {
       ),
     ).toBe(true);
     expect(walls(stone, 'plan')).toHaveLength(0);
+  });
+
+  it('a grown-up cut off at dusk wades the river in spate, citing it; a child never tries', () => {
+    const w = fresh();
+    const ctx = contextFor(w, sim, peopleSystem);
+    const map = w.map;
+    const river = corridorOf(game, map).river;
+    for (const i of river) map.wet[i] = 1;
+    Object.assign(w.systems['weather']!, { spate: 1, spateLine: w.begunEvent });
+    // A river tile with open ground straight across on both sides.
+    let bank = -1;
+    let land = -1;
+    for (const r of river) {
+      if (map.water[r - 1] || !walkAt(game, map, 0, r - 1)) continue;
+      let k = 1;
+      while (k < 8 && map.water[r + k] === RIVER) k += 1;
+      if (!map.water[r + k] && walkAt(game, map, 0, r + k)) [bank, land] = [r - 1, r + k];
+      if (bank >= 0) break;
+    }
+    const spot = (i: number) => ({ x: i % map.width, y: Math.floor(i / map.width), z: 0 });
+    const p = w.entities['person']!.find((q) => q['status'] === 'alive')!;
+    Object.assign(p, spot(bank), { path: [] });
+    const child = { ...p, born: yearNow(w, game), race: game.races[0]!.id };
+    expect(wadeHome(ctx, child, spot(land))).toBe(false);
+    expect(wadeHome(ctx, p, spot(land))).toBe(true);
+    const [line] = w.log.filter((l) => l.type.startsWith('people.') && /wade|swept/i.test(l.type));
+    expect(line!.causes).toEqual([w.begunEvent]);
+    expect(line!.data['why']).toBe(dials.crossing.why);
+    if (line!.type !== 'people.sweptAway')
+      expect([p['x'], p['y']]).toEqual([spot(land).x, spot(land).y]);
   });
 });

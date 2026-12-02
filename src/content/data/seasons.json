@@ -18,6 +18,7 @@
     "spread": 10, "reach": 15, "drain": 30, "wade": 3,
     "crosses": ["bridge-wood"],
     "soft": ["clay"], "fallDays": 3,
+    "crossing": { "reach": 30, "swept": 0.25, "drown": 0.15, "why": "cut off from home at dusk", "what": "the river in spate", "drowned": "Drowned wading the river in spate." },
     "silt": { "years": 3, "gain": 10 },
     "spoil": ["food", "seed", "flour", "cloth", "fleece", "flax", "clothes", "candles", "salt"]
   }

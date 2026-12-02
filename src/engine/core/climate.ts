@@ -33,7 +33,7 @@ export interface SeasonsDef {
     cap: number;
     over: number;
   };
-  /** The river's level, spate and floods (6F Slice 1, V-274): content schemas-climate.ts. */
+  /** The river's level, spate and floods (6F Slice 1, V-275): content schemas-climate.ts. */
   river: {
     keep: number;
     rain: number;
@@ -50,6 +50,14 @@ export interface SeasonsDef {
     crosses: readonly string[];
     soft: readonly string[];
     fallDays: number;
+    crossing: {
+      reach: number;
+      swept: number;
+      drown: number;
+      why: string;
+      what: string;
+      drowned: string;
+    };
     silt: { years: number; gain: number };
     spoil: readonly string[];
   };

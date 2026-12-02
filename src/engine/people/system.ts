@@ -114,6 +114,7 @@ export const peopleSystem: System = {
   stream: 'people',
   emits: [
     'people.arrived',
+    ...['people.waded', 'people.sweptDown', 'people.sweptAway'],
     'work.tookUp',
     'work.tookUpMarked',
     'work.tookUpClearing',

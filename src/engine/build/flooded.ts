@@ -1,4 +1,4 @@
-// Fields under flood water (6F Slice 1, V-274, mock-up q4): only the rows the river is over lose
+// Fields under flood water (6F Slice 1, V-275, mock-up q4): only the rows the river is over lose
 // their crop (`drowned`, yielding nothing at the reaping, blight.ts `tileYield`); a field whose
 // every growing row drowned goes fallow. Each field gets one line a day the water takes rows,
 // citing the flood. The water itself is the weather's (`map.wet`).
@@ -37,7 +37,8 @@ export function drownFields(ctx: SystemContext): void {
       data: { crop: crop.name, tiles: fresh.length, left, ...placeOf(world, f) },
     });
     if (left || f['state'] === 'plan') continue;
-    Object.assign(f, { state: 'fallow', crop: '', done: [] }, clearBlight());
+    Object.assign(f, { state: 'fallow', crop: '', done: [], reapers: [], got: 0, kept: 0 });
+    Object.assign(f, clearBlight());
     if (f['leave']) leaveField(ctx, f, f['last'] as number);
   }
 }

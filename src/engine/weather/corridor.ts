@@ -1,4 +1,4 @@
-// The river's corridor (6F Slice 1, V-274): the dry tiles within `river.reach` steps of the river,
+// The river's corridor (6F Slice 1, V-275): the dry tiles within `river.reach` steps of the river,
 // side to side, each with the height its water must stand over the banks to reach it: 100 cm for
 // each whole metre it rises over the river tile it was reached from, plus `river.spread` cm for
 // each step out (the map keeps whole metres, so the flats are read as rising gently away from the

@@ -1,4 +1,4 @@
-// The river's level (6F Slice 1, V-274): each midnight, after the snow, the level (cm over the
+// The river's level (6F Slice 1, V-275): each midnight, after the snow, the level (cm over the
 // river's usual height) keeps a share of yesterday's, rises with the day's rain scaled by the
 // valley's rainfall, and with snow melting off the valley. In spate nobody wades it (paths read
 // `map.wet` on the river's tiles); over its banks the corridor's low tiles go under by height,
@@ -132,7 +132,7 @@ function startFlood(ctx: SystemContext): void {
   const { state } = ctx;
   Object.assign(state, { flooding: 1, peak: 0, peakTiles: 0, topped: 0, silted: 0 });
   state['floodLine'] = ctx.emit('weather.flood', {
-    causes: [state['spell']!, state['spateLine']!].filter((l) => l > 0),
+    causes: [state['spell']!, state['spate'] ? state['spateLine']! : 0].filter((l) => l > 0),
     data: behind(ctx),
   });
 }
@@ -142,9 +142,9 @@ function floodLines(ctx: SystemContext, under: number, wet: number): void {
   const { state } = ctx;
   if (!state['flooding']) return;
   const level = state['river']!;
+  // A new crest gets its own top line.
   if (level > state['peak']!) {
-    state['peak'] = level;
-    state['peakTiles'] = under;
+    Object.assign(state, { peak: level, peakTiles: under, topped: 0 });
   } else if (!state['topped']) {
     state['topped'] = 1;
     const line = ctx.emit('weather.floodTop', {
@@ -163,7 +163,8 @@ function floodLines(ctx: SystemContext, under: number, wet: number): void {
   });
 }
 
-/** On the year's first day a flood's silt fades by a year. */
+/** On the year's first day a flood's silt fades by a year (so a flood after the sowing counts
+ * that year as one of its `silt.years`). */
 function fadeSilt(ctx: SystemContext): void {
   const { world, content } = ctx;
   const daysPerYear = content.calendar.daysPerMonth * content.calendar.monthsPerYear;
