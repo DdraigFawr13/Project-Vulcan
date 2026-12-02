@@ -24,12 +24,16 @@ type World = ReturnType<typeof createWorld>;
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
 
 describe('the songs draw newcomers', () => {
-  it('by the road, with the songs as their reason, only once a song is made', () => {
+  // Two tests, not one: the quiet month and the sung month together passed 15 s under a loaded
+  // check:all once pastimes came in (6U Slice 2; 11.7 s alone, was 8.7 s).
+  it('draws nobody by the road while no song is made', () => {
     expect(neighboursOf(SEED, content)).toHaveLength(0);
     const quiet = createWorld(sim, SEED);
     step(quiet, sim, 30 * TICKS_PER_DAY);
     expect(lines(quiet, 'people.drawn')).toHaveLength(0);
+  });
 
+  it('by the road, with the songs as their reason, once a song is made', () => {
     const w = createWorld(sim, SEED);
     addEntity(w, 'song', {
       ...{ story: 0, name: 'The Smoke Song', bard: 0, level: 1, evenings: 1 },

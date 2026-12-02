@@ -26,14 +26,15 @@ const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === t
 const HOUR = 60;
 const { moot } = content.colony;
 
-/** Tallow's first week (the cottage and one room, none still going up), run once; each test works
+/** Gwerin's first week (the cottage and one room, none still going up), run once; each test works
  * on its own copy. Smoke/1 had a second room planned by day 7 once walking was 70% of full speed
  * (V-270), which holds the hall's own room back; of 12 seeds tallow, gwerin and anvil hold the
- * tests (searched 2026-11-30). */
+ * tests (searched 2026-11-30). Since pastimes (6U Slice 2) tallow, anvil, kiln and quarry have a room
+ * still going up by day 7; gwerin holds (searched 2026-12-02). */
 let base: World | undefined;
 function early(): World {
   if (!base) {
-    base = createWorld(sim, 'tallow');
+    base = createWorld(sim, 'gwerin');
     base.map.known.fill(1);
     step(base, sim, 7 * TICKS_PER_DAY);
   }

@@ -27,6 +27,10 @@ Form https://claude.ai/artifact/EHVUGsowci41TANxX2kVSs (collection `past1`; sour
 - **Mishaps (q7):** now and then a walker meets an animal (wild), a whittler nicks a hand (health wounds).
 - **For the builder:** set `doing` to `pastime` so `tools/same-run.mjs` counts it; add it to `idle.ts`'s idle count (form q4), to family.json `leisure` so closeness still grows, and to whatever reads `relax` for the recreation need. Estimates on the form (two years: 120 to 620 fish, 130 to 200 hares, 200 to 310 carvings) assume one hare per 20 hours and one carving per 24 hours; the build sets these in content and reports the measured numbers. Done when nothing to do is under 15% of work hours on the four valleys by `npm run same`.
 
+#### Slice 2 as built (V-274)
+
+Module `src/engine/pastime`, numbers in `pastimes.json`. Differences from the mock-up: a pastime gives way at the person's next look for work (30 minutes), not within the minute; no pastime while cold or wounded (warmth and healers first); whittling uses only spare logs; visits stay in camp; a gift is a memory, not an item, and skips babies; tending shows as hours on the Fields sheet; herb beds wait for a herb bed on the map. Two-year numbers: `/mnt/project-files/vulcan/6u-s2/after-build.md`.
+
 ### Valley leans (Slices 3 and 4)
 
 - **Owns:** `leans.json` entries and per-valley lean state (open, known, failing, gone, since, line).

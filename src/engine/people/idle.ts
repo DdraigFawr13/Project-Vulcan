@@ -1,6 +1,6 @@
 // The week's idle hours (6D Slice 3 part B, V-248): each minute a grown-up awake in their work
 // hours counts a work minute this week (`moot.every` days), and one with nothing to do an idle
-// minute too. The moot reads the two (system state `idleMin`, `workMin`) for slack-season work.
+// minute too (a pastime counts as nothing to do here, V-267 q4). The moot reads the two (system state `idleMin`, `workMin`) for slack-season work.
 import { today, type EntityRow } from '../core/index.ts';
 import { grown } from '../family/index.ts';
 import { hoursOf } from '../law/index.ts';
@@ -18,5 +18,6 @@ export function idleMinute(ctx: SystemContext, p: EntityRow, hour: number): void
   const h = hoursOf(world, content, p.id);
   if (hour < h.workFrom || hour >= h.workTo) return;
   state['workMin'] = (state['workMin'] ?? 0) + 1;
-  if (p['doing'] === '') state['idleMin'] = (state['idleMin'] ?? 0) + 1;
+  // A pastime is still spare time (6U Slice 2, V-267 q4), so slack-season work still comes.
+  if (p['doing'] === '' || p['doing'] === 'pastime') state['idleMin'] = (state['idleMin'] ?? 0) + 1;
 }

@@ -1,6 +1,6 @@
 {
   "hour": 6,
-  "leisure": ["relax", "eat", "warm", "feast"],
+  "leisure": ["relax", "eat", "warm", "feast", "pastime"],
   "near": 4,
   "like": {"base": 1, "shared": 1, "clash": 2},
   "told": 3,

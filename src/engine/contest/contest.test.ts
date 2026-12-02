@@ -120,7 +120,9 @@ describe('contests at the harvest home', () => {
   });
 
   it('pleases a bold lord at his supper, and its winner takes his prize', () => {
-    const w = createWorld(sim, SEED);
+    // smoke/1 holds no contest at his supper since pastimes (6U Slice 2); 7 of 8 picker valleys
+    // do (searched 2026-12-02), smoke/2 first.
+    const w = createWorld(sim, 'smoke/2');
     step(w, sim, TICKS_PER_HOUR);
     harvestHome(w, sim, true);
     for (let h = 0; h < 48 && !lordRow(w); h += 1) step(w, sim, TICKS_PER_HOUR);
