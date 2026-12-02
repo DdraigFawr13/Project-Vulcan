@@ -22,7 +22,10 @@ import { stanceOf } from './welcome.ts';
 // Without accidents: someone laid up where they fell sleeps outside their home (5B Bundle 2 moved
 // anvil/1's first accident into these weeks).
 // Without apprentices: one working beside their master (V-189) leaves a home unbuilt by day 20.
-const content = withoutApprentices(withoutAccidents(game));
+// Without illness: the newcomer took the flux on day 12 and lay six days in the mine with their
+// bedroll packed, which doubled the wait for everyone abed at home (CI timeouts on #266, #273).
+const calm = withoutApprentices(withoutAccidents(game));
+const content = { ...calm, health: { ...calm.health, ills: [] } };
 const DAY = 1440;
 const SEED = 'anvil/1';
 const s = content.strangers;
@@ -36,6 +39,20 @@ const tuned = (weigh: Partial<typeof s.weigh>) => ({
     weigh: { ...s.weigh, ...weigh },
   },
 });
+// Homes take a tenth of the work and goods (at least one of each): six homes raised in turn were
+// this run's long wait, and the test is of who moves in, not of how a wall goes up
+// (build/houses.test.ts). Each is still sited, supplied and built.
+const quickHomes = (c: typeof content): typeof content => ({
+  ...c,
+  buildings: {
+    ...c.buildings,
+    parts: c.buildings.parts.map((x) => ({
+      ...x,
+      minutes: Math.ceil(x.minutes / 10),
+      cost: Math.ceil(x.cost / 10),
+    })),
+  },
+});
 type World = ReturnType<typeof createWorld>;
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
 const people = (w: World, status: string) =>
@@ -43,11 +60,11 @@ const people = (w: World, status: string) =>
 
 describe('strangers and homes', () => {
   it('a welcome couple stays with a reason cited, and every household ends in its own home', () => {
-    const c = tuned({ start: 20 });
+    const c = quickHomes(tuned({ start: 20 }));
     const sim = createSim(c);
     const w = createWorld(sim, SEED);
     // Each arrival's chain is read the day it comes (the log keeps a window); the homes get up to
-    // 22 days, as tools wear in half the time and are knapped (V-195), then a night to sleep in.
+    // 12 days (all six stood by day 6 on 2026-12-02), then a night to sleep in.
     let days = 0;
     for (; days < 20 && !lines(w, 'people.strangerCame').length; days += 1) step(w, sim, DAY);
     const came = lines(w, 'people.strangerCame');
@@ -57,13 +74,13 @@ describe('strangers and homes', () => {
       expect(why).toContain('people.drawn');
     }
     const housed = () => people(w, 'alive').every((p) => homeFor(w, p.id)?.['state'] === 'built');
-    for (; days < 22 && !housed(); days += 1) step(w, sim, DAY);
+    for (; days < 12 && !housed(); days += 1) step(w, sim, DAY);
     step(w, sim, DAY);
     // Someone out on a trip carries their bedroll in their pack, so wait until each has it laid in
     // their own home.
     const abed = () =>
       people(w, 'alive').every((p) => sleepsIn(w, c, p.id)?.id === homeFor(w, p.id)?.id);
-    for (days += 1; days < 40 && !abed(); days += 1) step(w, sim, DAY);
+    for (days += 1; days < 16 && !abed(); days += 1) step(w, sim, DAY);
     expect(lines(w, 'people.strangerCame')).toHaveLength(came.length);
     expect(lines(w, 'people.strangerStays').length).toBe(came.length);
     // Each household sleeps in its own home; the couple shares one; the first house is the hall.
