@@ -36,6 +36,7 @@
     "dark": "node tools/dark.mjs",
     "decade": "node tools/decade.mjs",
     "timeuse": "node tools/timeuse.mjs",
+    "same": "node tools/same.mjs",
     "speed": "node tools/speed.mjs",
     "discover": "node tools/discover.mjs",
     "test": "vitest run",
