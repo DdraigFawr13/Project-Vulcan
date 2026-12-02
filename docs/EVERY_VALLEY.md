@@ -16,6 +16,17 @@ What the game does today, read from the code on 2026-11-30 (main `b711c67`): a g
 - **Test:** a waiting job of the person's priority ends the pastime within the minute; a child's play stays within sight of a grown-up.
 - **Spare time stays visible (form q4):** pastime minutes still count as spare for the moot's slack-season work, so pastimes never hide a town with too little to do.
 
+#### Slice 2 mock-up (V-273)
+
+Form https://claude.ai/artifact/EHVUGsowci41TANxX2kVSs (collection `past1`; source and run data `/mnt/project-files/vulcan/6u-s2/`). Measured on main `b4ab2e6`, 2 years, picker valleys, sampled every 10 minutes: grown-ups have nothing to do (`doing` '') 40, 44, 47 and 44% of work hours on anvil/1, smoke/2, tallow/1, crow/1, and rest (`relax`) another 4 to 6%; about half of idle spells last 2 hours or more, 12 to 16% under 30 minutes; of that free time 15 to 29% falls in winter and 7 to 10% after dark; evenings are free 73 to 75% of the time; children are out of 12 tiles of every grown-up for 5 to 9% of their free time.
+
+- **Picking (q1, q1b):** each grown-up holds two favourites, from their traits, kept for life unless a heavy memory changes them (grief: walks alone; newly wed: mending at home); an unfinished ambition adds practice. Traits: restless walks, snares; solitary fishing, whittling; sociable visits, a hand; cheerful a hand, visits; melancholic walks, whittling; hardy snares, walks; steady mending, tending fields; devout visits, mending; greedy fishing, snares; hot-tempered snares, a hand. Winter and after dark: whittling, mending, visits, practice only.
+- **What it leaves (q2, q3, q4):** fishing and snares at half a worker's rate (`work.json` `fish`, `hunt.snare`), to the store, stopping at the Food row's level; a carving takes one log and goes as a gift (memory `gift-from`) to a friend or child, spares on the next cart; tending adds a little to the valley's fields and herb beds at harvest, nothing new on the map; mending is clothes (houses have no wear); a walk is a step of known land; a visit is time together; a hand is a neighbour's job minutes.
+- **Lines (q5):** one when someone takes up a pastime, naming the trait or memory, and one when it leaves something notable (a gift, a first catch, a find); none per hour.
+- **Children (q6):** play within 12 tiles of a grown-up; tag along with a parent's pastime for a small skill step.
+- **Mishaps (q7):** now and then a walker meets an animal (wild), a whittler nicks a hand (health wounds).
+- **For the builder:** set `doing` to `pastime` so `tools/same-run.mjs` counts it; add it to `idle.ts`'s idle count (form q4), to family.json `leisure` so closeness still grows, and to whatever reads `relax` for the recreation need. Estimates on the form (two years: 120 to 620 fish, 130 to 200 hares, 200 to 310 carvings) assume one hare per 20 hours and one carving per 24 hours; the build sets these in content and reports the measured numbers. Done when nothing to do is under 15% of work hours on the four valleys by `npm run same`.
+
 ### Valley leans (Slices 3 and 4)
 
 - **Owns:** `leans.json` entries and per-valley lean state (open, known, failing, gone, since, line).
