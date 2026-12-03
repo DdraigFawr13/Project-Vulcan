@@ -94,13 +94,7 @@ Draining marsh (Bend it), levelled plots and terraces (Work it gently or Bend it
 
 ## Into the mountains (Slice 6)
 
-- **Owns:** adits (a mine row kind beside `shaft`), rock-cut rooms (rooms like any other, build `rooms.ts`), props (a `prop` part, one log), cave-ins and mine floods (mine events), and V-193's bad air and miners' beliefs (spec form q8).
-- **Reads:** a seam in a face (land `seams.ts`, V-215), stone wanted, the larder's warmth, culture (a people who like rock homes), wet years (weather), groundwater on level 1 (map `underground.ts`).
-- **Gives:** **adits** (q11): a tunnel dug sideways into a mountain face from the valley floor, from a seam in the face, stone wanted near the face, a cool store for the larder, or a home in the rock for those whose culture likes it; dug spaces become rooms. **Props**: miners set a prop every few tiles when logs are held. **Cave-ins** (q12): an unpropped tunnel tile may fall, more likely after hard rain or frost, blocking it and hurting who is under it. **Mine floods**: a tunnel that breaks into groundwater floods that level's dug tiles nearest it.
-- **Lever reused:** the Mine row, stock levels for logs.
-- **Fact home:** the adit's row; a fallen tile's cause.
-- **Fails:** no logs: no props, and the risk with it.
-- **Test:** a cave-in only where a tunnel stood unpropped; its line names the missing props.
+Adits, rooms cut in the rock, props, cave-ins and mine floods, each from a felt need with a line: detail and the mock-up answers (V-293) in `docs/INTO_THE_MOUNTAINS.md`.
 
 ## Rivers that move (Slice 7)
 

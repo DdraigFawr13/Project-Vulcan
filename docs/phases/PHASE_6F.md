@@ -13,7 +13,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [ ] Slice 3, living with the river; V-287
 - [ ] Slice 4, the land law, ditches and the mill leat; V-291
 - [ ] Slice 5, shaping the land; V-292
-- [ ] Slice 6, into the mountains (engine)
+- [ ] Slice 6, into the mountains (engine); V-293
 - [ ] Slice 7, rivers that move (engine)
 - [ ] Slice 8, water and weather on screen (screens and art)
 - [ ] 6F balance and review
@@ -81,7 +81,7 @@ Mock-up: Engine (ten years on four valleys: marsh drained and what was lost, plo
 Mock-up: Engine (ten years on four valleys, two walled by mountains: adits and why, rooms cut in the rock and who lives there, props, cave-ins and mine floods). Done when: an adit's want cites its seam, stone, store or home; a cave-in only where a tunnel stood unpropped, with a line naming the missing logs; a mine flood names the groundwater it broke into.
 
 - Waits for: Slice 2 (wet years); not beside 6U Slice 5 if both change `calling`.
-- Reading list: `docs/DECISIONS.md` V-030 V-193 V-215 V-227; `src/engine/mine/MODULE.md`; `src/engine/map/MODULE.md`; `src/engine/land/MODULE.md`; `docs/WATER_AND_WEATHER.md`
+- Reading list: `docs/DECISIONS.md` V-030 V-193 V-215 V-227; `src/engine/mine/MODULE.md`; `src/engine/map/MODULE.md`; `src/engine/land/MODULE.md`; `docs/INTO_THE_MOUNTAINS.md`
 
 ### Slice 7: rivers that move
 
