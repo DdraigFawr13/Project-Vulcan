@@ -146,7 +146,7 @@ export {
   slateFor,
   wallsOf,
 } from './stages.ts';
-export { noteStrain, buildWork, strainWorks, strainDef } from './strains.ts';
+export { noteStrain, buildWork, strainWorks, strainDef, openNear, planWork } from './strains.ts';
 export { feltNow, type Felt } from './felt.ts';
 export { fordsOf } from './fords.ts';
 export { CESSPIT, sloppedBy } from './cesspits.ts';

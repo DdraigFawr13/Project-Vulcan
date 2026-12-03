@@ -1,6 +1,6 @@
 # herding
 
-The people's side of the wild valley and the flock (P5.4a, P5.4b, Phase 5 Bundle 3, V-041, V-109, V-111): hunting, fishing, tracks, fighting or fleeing the pack, herding and the watch fire. Uses `band` for walking, skills and priorities; the animals themselves are `wild` and `flock`.
+The people's side of the wild valley and the flock (P5.4, V-109, V-111): hunting, fishing, tracks, fighting or fleeing the pack, herding and the watch fire. The animals are `wild`'s and `flock`'s.
 
 - **Public API:** `index.ts`: `attacksMinute`, `endHunt`, `fishing`, `herdWatch`, `herding`, `hunting`, `isWatchFire`, `lateUntil`, `predatorRung`, `syncLures`, `takeUpFishing`, `takeUpHerding`, `takeUpHunting`, `tracksMinute`, `watching`.
 - **The wild valley, the people's side (P5.4a):** hunting, fishing, tracks and the midden's draw: see `docs/WILD_AND_FLOCK.md`.

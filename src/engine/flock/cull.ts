@@ -2,6 +2,7 @@
 // marked to be butchered, in what order, and the shearing and butchery themselves.
 import { clockAt, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { broughtIn, layItem } from '../goods/index.ts';
+import { leanTally } from '../lean/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { killAnimal, speciesOf } from '../wild/index.ts';
 import {
@@ -65,6 +66,7 @@ export function shear(
   });
   flock['line'] = line;
   broughtIn(world, content, def.item, def.count, line);
+  leanTally(world, `made:${def.item}`, def.count);
   return line;
 }
 

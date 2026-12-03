@@ -186,7 +186,7 @@ export class Hud {
     jumpEnd?: JumpEndView;
     landings: LandingsView;
     /** The colony's view, for the valley's name by its charter (V-242), once it has one. */
-    colony?: { charter?: { name: string } };
+    colony?: { charter?: { name: string }; known?: string };
     /** The town's stage (6D Slice 4). */
     town?: { word: string };
   }): void {
@@ -209,6 +209,8 @@ export class Hud {
       this.stage.setAttribute('aria-label', `The town: ${s.town.word}`);
       line.prepend(this.stage, ' · ');
     }
+    // 6U Slice 3: the word the valley is known for down the road.
+    if (s.colony?.known) line.prepend(`Known for ${s.colony.known} · `);
     if (s.colony?.charter) line.prepend(`${s.colony.charter.name} · `);
     line.prepend(this.version);
     if (mood) {

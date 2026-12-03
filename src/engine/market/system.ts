@@ -7,12 +7,13 @@ import { marketOf } from '../lord/index.ts';
 import type { System } from '../sim/index.ts';
 import { CART_TABLES, cartComes, cartDue, nextSource } from './cart.ts';
 import { holdMarketDay, marketDayDue } from './days.ts';
+import { buyersCome, buyersDue } from './buyers.ts';
 
 export const marketSystem: System = {
   id: 'market',
   every: 'hour',
   stream: 'market',
-  emits: ['market.cart', 'market.cartWent', 'market.day'],
+  emits: ['market.cart', 'market.cartWent', 'market.day', 'lean.known', 'lean.forgotten'],
   initialState: { carts: 0, day: -1, dayLine: 0, dayCarts: 0, traveller: 0, from: 0 },
   tables: CART_TABLES,
   refs: ['dayLine', 'traveller'],
@@ -20,5 +21,6 @@ export const marketSystem: System = {
     if (marketDayDue(ctx)) holdMarketDay(ctx);
     else if (!marketOf(ctx.world) && cartDue(ctx) >= 0)
       cartComes(ctx, nextSource(ctx, ctx.content.town.market.pedlar.reach));
+    if (buyersDue(ctx)) buyersCome(ctx);
   },
 };

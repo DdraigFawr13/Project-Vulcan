@@ -184,7 +184,11 @@
       { "id": "stepping-stones", "done": "a plain step now, not a wade" },
       { "id": "bridge-wood", "done": "it walks like a road, dry shod" },
       { "id": "drain", "done": "the slops run down to the water now, not by the homes" },
-      { "id": "pound", "done": "a stray can be shut in it till dawn" }
+      { "id": "pound", "done": "a stray can be shut in it till dawn" },
+      { "id": "smoke-rack", "done": "fishing goes a fifth quicker" },
+      { "id": "fulling-floor", "done": "herding and tailoring go a fifth quicker" },
+      { "id": "saw-pit", "done": "felling and carpentry go a fifth quicker" },
+      { "id": "stone-yard", "done": "quarrying and dressing stone go a fifth quicker" }
     ]
   },
   "market": {
@@ -221,7 +225,9 @@
       "logs": 1, "stone": 1, "firewood": 1, "seed": 1, "flour": 2, "food": 1, "candles": 2,
       "clothes": 12, "herbs": 1, "iron-ingot": 8, "copper-ingot": 5, "tin-ingot": 5,
       "bronze-ingot": 8, "salt": 3, "linen": 6, "wool": 6, "pot": 3, "candle": 2, "fish": 1,
-      "carving": 2
+      "carving": 2,
+      "fleece": 4,
+      "smoked": 2
     },
     "loose": ["carving"],
     "wares": [
