@@ -6,7 +6,6 @@
 // work: farmers put reaping a ripe field a step higher (`stormFirst`) and herders keep the flock
 // folded (herding `herd.ts`). People state `skyWarn` (the line) and `skyDay` (its day + 1).
 import {
-  clockAt,
   streamFor,
   TICKS_PER_DAY,
   TICKS_PER_HOUR,
@@ -30,19 +29,22 @@ export function skyOf(world: WorldState, content: EngineContent, p: EntityRow): 
   const age = yearNow(world, content) - (p['born'] as number);
   const skill = content.jobs.find((j) => j.id === content.work.farm.job)?.skill ?? '';
   const id = p['arrived'] as number;
-  const came = (findEvent(world.log, id) ?? findEvent(world.stubs, id))?.tick ?? world.tick;
-  const years = Math.floor((world.tick - came) / YEAR(content));
+  // No arrival line yet (a row being made): every year of their life; a line long gone: since
+  // the colony began.
+  const line = id > 0 ? (findEvent(world.log, id) ?? findEvent(world.stubs, id)) : undefined;
+  const came = id > 0 ? (line?.tick ?? 0) : undefined;
+  const years = came === undefined ? age : Math.floor((world.tick - came) / YEAR(content));
   const decades = Math.max(0, Math.floor((age - 20) / 10));
   const sum = lore.base + lore.decade * decades + lore.level * skillOf(world, p, skill);
   return Math.min(lore.most, sum + lore.year * years);
 }
 
-/** The grown-up who reads the sky best (the lowest id on a tie), if anyone lives. */
+/** The grown-up on the surface who reads the sky best (the lowest id on a tie), if any. */
 function readerOf(world: WorldState, content: EngineContent): EntityRow | undefined {
   let best: EntityRow | undefined;
   let top = -1;
   for (const p of world.entities['person'] ?? []) {
-    if (p['status'] !== 'alive') continue;
+    if (p['status'] !== 'alive' || p['z'] !== 0) continue;
     const race = content.races.find((r) => r.id === p['race']);
     if (race && yearNow(world, content) - (p['born'] as number) < race.maturityYears) continue;
     const reads = skyOf(world, content, p);
@@ -73,11 +75,12 @@ export function readSky(ctx: SystemContext): void {
   state['skyDay'] = Math.floor(world.tick / TICKS_PER_DAY) + 1;
 }
 
-/** Whether a sky warning stands now: given today, and the storm hour not yet come. */
+/** Whether a sky warning stands now: given today, until the storm hour's minute (people run
+ * before weather, so the flock is still folded as it breaks). */
 export function warnedNow(world: WorldState, content: EngineContent): boolean {
   return (
     !!warningToday(world) &&
-    clockAt(world.tick, content.calendar).hour < content.seasons.storms.hour
+    world.tick % TICKS_PER_DAY <= content.seasons.storms.hour * TICKS_PER_HOUR
   );
 }
 

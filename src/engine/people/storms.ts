@@ -28,7 +28,8 @@ export function stormHurt(ctx: SystemContext): void {
   const minute = world.tick % TICKS_PER_DAY;
   if (minute !== 1 && minute !== content.seasons.storms.hour * TICKS_PER_HOUR + 1) return;
   const w = world.systems['weather'];
-  const lines = [w?.['gale'] ?? 0, w?.['rock'] ?? 0].filter((l) => l > 0);
+  // Each fall is answered once: the midnight's rockfall, then the afternoon's gale.
+  const lines = [(minute === 1 ? w?.['rock'] : w?.['gale']) ?? 0].filter((l) => l > 0);
   if (!lines.length) return;
   const rng = streamFor(world, 'storms');
   const { chance, deep } = content.seasons.storms.hurt;

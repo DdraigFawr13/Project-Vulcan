@@ -1,7 +1,7 @@
 // 6F Slice 2 part 2 (V-283 q4): the sky is read better with age, farming and years in the valley,
-// from half the time up to four in five; a dawn warning (or a misread storm sky) of a storm due today cites the spell, the
-// storm that breaks later cites the warning, and the warning only stands until the storm hour,
-// while it puts reaping a step higher for a farmer when a field is ripe.
+// from half the time up to four in five. A dawn warning of a storm due today (or a misread storm
+// sky) cites the spell, the storm that breaks later cites the warning, and the warning stands
+// through the storm hour's minute, while it puts reaping a step higher when a field is ripe.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import { TICKS_PER_DAY, TICKS_PER_HOUR, yearNow, type WorldState } from '../core/index.ts';
@@ -54,6 +54,8 @@ describe('weather lore (6F Slice 2 part 2)', () => {
     w.tick = at(day, sure.seasons.storms.hour);
     stormHour(contextFor(w, sim, weatherSystem));
     expect(lines(w, 'weather.hail')[0]!.causes).toContain(warning!.id);
+    expect(warnedNow(w, sure)).toBe(true);
+    w.tick += 1;
     expect(warnedNow(w, sure)).toBe(false);
   });
 

@@ -98,7 +98,7 @@ export const CLIMATE_SCHEMAS = {
       // sky that breaks nowhere they warn falsely as often as they are wrong.
       hour: num({ min: 1, max: 23 }),
       lore: obj({
-        ...{ hour: num({ min: 0, max: 23 }), base: count, decade: count, level: count },
+        ...{ hour: num({ min: 1, max: 22 }), base: count, decade: count, level: count },
         ...{ year: count, most: num({ min: 0, max: 100 }) },
       }),
     }),
