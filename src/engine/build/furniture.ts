@@ -29,8 +29,6 @@ export const FURNITURE_TABLES: Schemas = {
     have: 'count',
     work: 'int',
     waited: 'event',
-    /** A well run dry in a drought: its line (welldry.ts). */
-    dry: 'event',
   },
 };
 

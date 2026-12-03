@@ -1,8 +1,9 @@
 // A drought's wells (6F Slice 2 part 3, V-289): `storms.drought.well` days into a drought the well
 // standing highest runs dry (its water lies deepest), then every `streams` days the next highest,
 // down to the last; each `build.wellDry` cites the streams' line (weather `events.ts`). The rain
-// that ends the drought brings them all back.
+// that ends the drought brings them all back. Table `dryWell` (well.ts) holds the dry ones.
 import { TICKS_PER_DAY } from '../core/index.ts';
+import { addEntity, removeEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { droughtInto, streamsLow } from '../weather/index.ts';
 import { wellsOf } from './well.ts';
@@ -12,13 +13,14 @@ export function wellsDry(ctx: SystemContext): void {
   const { world, content } = ctx;
   const d = content.seasons.storms.drought;
   const into = droughtInto(world, content);
-  const wells = wellsOf(world);
+  const rows = world.entities['dryWell'] ?? [];
   if (into < 0) {
-    for (const w of wells) if (w['dry']) w['dry'] = 0;
+    for (const r of [...rows]) removeEntity(world, 'dryWell', r.id);
     return;
   }
   if (world.tick % TICKS_PER_DAY || into < d.well || (into - d.well) % d.streams) return;
-  const wet = wells.filter((w) => !w['dry']);
+  const dry = new Set(rows.map((r) => r['well']));
+  const wet = wellsOf(world).filter((w) => !dry.has(w.id));
   const map = world.map;
   const height = (w: (typeof wet)[number]) =>
     map.elevation[(w['y'] as number) * map.width + (w['x'] as number)]!;
@@ -28,7 +30,7 @@ export function wellsDry(ctx: SystemContext): void {
   );
   if (!top) return;
   const left = wet.length - 1;
-  top['dry'] = ctx.emit('build.wellDry', {
+  const line = ctx.emit('build.wellDry', {
     causes: [streamsLow(world) || world.systems['weather']!['drought']!],
     data: {
       x: top['x'] as number,
@@ -39,4 +41,5 @@ export function wellsDry(ctx: SystemContext): void {
         : `; ${left === 1 ? 'one still gives' : `${left} still give`} water`,
     },
   });
+  addEntity(world, 'dryWell', { well: top.id, line });
 }
