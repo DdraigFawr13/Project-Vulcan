@@ -6,18 +6,13 @@
 // below only when nothing above is free within reach), with a line naming the flood and who
 // remembers it. When the last grown-up who saw a flood dies, nobody keeps its line: no special case.
 import { yearNow, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity } from '../entity/index.ts';
 import { ageOf, grown } from '../family/index.ts';
 import { addMemory, heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { corridorOf } from '../weather/index.ts';
 import { loseBridges } from './bridgelost.ts';
 import type { FloodNote, Rect } from './way.ts';
-
-export const FLOODLINE_TABLES: Schemas = {
-  /** A flood that topped: its `weather.floodTop` line, cm it stood over the banks, its year. */
-  floodMark: { line: 'event', over: 'int', year: 'int' },
-};
 
 const marksOf = (world: WorldState): EntityRow[] => world.entities['floodMark'] ?? [];
 const markOf = (world: WorldState, line: unknown): EntityRow | undefined =>

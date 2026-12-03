@@ -24,8 +24,6 @@ import { tendBanks, wantBanks } from './banks.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
 
-export const BANK_LINES = ['build.bankWanted', 'build.bankLaid', 'build.bankBroke'];
-
 export const STORM_SEEN = { galeSeen: 0, hailSeen: 0, boltSeen: 0, topSeen: 0 };
 
 const thatchedOf = (ctx: SystemContext): EntityRow[] =>

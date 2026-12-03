@@ -7,7 +7,7 @@
 // tops it stands on its tiles: the bank breaks (`build.bankBroke`), its parts are plans again and
 // it is raised to this flood's height plus `over`.
 import { WATER, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { fieldsOf } from './fields.ts';
 import { named } from './floodhomes.ts';
@@ -16,12 +16,6 @@ import { housesOf, rectOf } from './site.ts';
 import { fallPlan, planAt, plansOf } from './plans.ts';
 
 export const BANK = 'bank-earth';
-
-export const BANK_TABLES: Schemas = {
-  /** A flood bank: its tiles, the cm over the river's banks it holds to, `state` `plan`, `built`
-   * or `broken` (plans again), the line that wanted it and the line it was laid. */
-  bank: { tiles: 'ints', height: 'int', state: 'text', line: 'event', laid: 'event' },
-};
 
 export const banksOf = (world: WorldState): EntityRow[] => world.entities['bank'] ?? [];
 
