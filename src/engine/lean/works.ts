@@ -104,7 +104,8 @@ export function leanWorks(ctx: SystemContext, month: boolean): void {
   // state `dig:<vein>`, read by mine `oreShort` and `saltShort` and land's quarrying).
   for (const r of heldLeans(world)) {
     const def = leanDef(content, r['kind'] as string)!;
-    if (def.dig && r['state'] !== 'failing')
+    // Kept while failing for making too little (`under`): the digging is how it comes back.
+    if (def.dig && (r['state'] !== 'failing' || r['cause'] === 'under'))
       quick[`dig:${(r['what'] as string) || def.id}`] = def.dig;
   }
   for (const key of Object.keys(state))

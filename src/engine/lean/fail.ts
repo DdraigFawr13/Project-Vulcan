@@ -8,7 +8,7 @@ import { TICKS_PER_DAY, type EntityRow, type LeanKindDef } from '../core/index.t
 import type { SystemContext } from '../sim/index.ts';
 import { landOf, lakesNear } from './land.ts';
 import { quietDaily } from './quiet.ts';
-import { fill, heldLeans, lakesOf, leanDef, leanRow, wordOf } from './tables.ts';
+import { fill, heldLeans, lakesOf, leanDef, leanRow, leanWord } from './tables.ts';
 
 /** Starts or ends `r` failing, `why` the words, `cause` the way it fails (its kind's `fails`, or
  * `under` for making under half its bar); it comes back only from the way it failed. */
@@ -101,7 +101,7 @@ export function failDaily(ctx: SystemContext): void {
     if (world.tick - (r['since'] as number) < content.leans.goneAfter * TICKS_PER_DAY) continue;
     const gone = ctx.emit('lean.gone', {
       causes: [r['fail'] as number],
-      data: { name: def.name, word: wordOf(def, r) },
+      data: { name: def.name, word: leanWord(def, r) },
     });
     // A lean lost while known leaves "once known for" a while (V-279 q5).
     const once = r['known'] ? world.tick : 0;

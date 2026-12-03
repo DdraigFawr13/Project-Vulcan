@@ -306,7 +306,8 @@ function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
   if (feature?.yields) {
     [item, count] = [feature.yields, feature.amount];
     // Ore and salt dug count for the valley's leans (6U Slice 4, V-279 q2).
-    leanTally(world, feature.id === content.work.cure.salt.item ? 'made:salt' : 'made:ore', count);
+    if (feature.id === content.work.cure.salt.item) leanTally(world, 'made:salt', count);
+    else if (metalsOf(content).includes(feature.id)) leanTally(world, 'made:ore', count);
     line = ctx.emit('mine.veinMined', {
       causes: [p['took'] as number],
       actors: [p.id],

@@ -87,7 +87,7 @@ function barsPassed(ctx: SystemContext, rows: readonly EntityRow[]): void {
   for (const r of rows) {
     if (r['state'] !== 'open' || (r['due'] as number)) continue;
     const def = leanDef(content, r['kind'] as string)!;
-    if (year < (def.known.from ?? 1)) continue;
+    if (year < (def.known.from ?? 1) || r['quiet'] === year) continue;
     const { got, of } = yearCount(world, content, r);
     if (of < (def.known.least ?? 0)) continue;
     if (got >= def.known.bar) Object.assign(r, { due: Math.max(1, world.tick), got, of });

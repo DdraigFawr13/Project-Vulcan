@@ -16,7 +16,7 @@ import { elderOf, cameTo, mootsOf, talkersOf } from '../colony/index.ts';
 import { addEntity, alive, entityOf, people, tableOf } from '../entity/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import { bondsOf } from '../family/index.ts';
-import { knownLeans } from '../lean/index.ts';
+import { knownLeans, leanWord } from '../lean/index.ts';
 import { charterOf } from '../lord/index.ts';
 import { valleyOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -195,7 +195,7 @@ function leanOffer(world: WorldState, content: EngineContent): Offer | undefined
   const what = (r['what'] as string) || '';
   const What = what.charAt(0).toUpperCase() + what.slice(1);
   const name = def.town.names[valleyKey(world) % def.town.names.length]!.replace('{What}', What);
-  const word = def.word.replace('{what}', what);
+  const word = leanWord(def, r);
   return {
     name,
     why: fill(content.leans.townWhy, { word }),

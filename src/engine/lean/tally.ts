@@ -12,7 +12,7 @@ import {
 import type { SystemContext } from '../sim/index.ts';
 import { lakeIndex } from './land.ts';
 import { springTale } from './finds.ts';
-import { fill, heldLeans, knownLeans, lakesOf, leanDef, leanRow, wordOf } from './tables.ts';
+import { fill, heldLeans, knownLeans, lakesOf, leanDef, leanRow, leanWord } from './tables.ts';
 
 /** The lean system's state, as other systems reach it. */
 const stateOf = (world: WorldState): Record<string, number> =>
@@ -87,7 +87,7 @@ export function carryWord(ctx: SystemContext, line: number, by: string): void {
       causes: [line, r['line'] as number, ...(old ? [old.gone] : [])],
       data: {
         by,
-        word: wordOf(def, r),
+        word: leanWord(def, r),
         made: fill(def.known.words, { n, living: of }),
         turn: old ? fill(content.leans.turn, { old: old.word }) : '',
       },
@@ -116,16 +116,18 @@ function forgetWeakest(ctx: SystemContext, cause: number, just: EntityRow): void
   const def = leanDef(content, weak['kind'] as string)!;
   ctx.emit('lean.forgotten', {
     causes: [cause, weak['known'] as number],
-    data: { word: wordOf(def, weak) },
+    data: { word: leanWord(def, weak) },
   });
   Object.assign(weak, { state: weak['state'] === 'failing' ? 'failing' : 'open', was: 'open' });
   weak['known'] = 0;
   weak['base'] = tallyOf(world, def.known.count);
+  // Not known again this year: the spring's count is a standing share, not a tally that restarts.
+  weak['quiet'] = clockAt(world.tick, content.calendar).year;
 }
 
 /** "fish and wool": the words the valley is known for, or ''. */
 export function knownFor(world: WorldState, content: EngineContent): string {
-  return listed(knownLeans(world).map((r) => wordOf(leanDef(content, r['kind'] as string)!, r)));
+  return listed(knownLeans(world).map((r) => leanWord(leanDef(content, r['kind'] as string)!, r)));
 }
 
 const listed = (words: readonly string[]): string =>
@@ -140,7 +142,7 @@ function lostLean(world: WorldState, content: EngineContent) {
     .sort((a, b) => (b['once'] as number) - (a['once'] as number))[0];
   if (!row) return undefined;
   const def = leanDef(content, row['kind'] as string)!;
-  return { row, word: wordOf(def, row), gone: row['gone'] as number };
+  return { row, word: leanWord(def, row), gone: row['gone'] as number };
 }
 
 /** "wool": the words the valley was once known for, lost within `once` days and not yet replaced
@@ -150,7 +152,7 @@ export function onceKnown(world: WorldState, content: EngineContent): string {
   return listed(
     (world.entities['lean'] ?? [])
       .filter((r) => r['state'] === 'gone' && (r['once'] as number) > since)
-      .map((r) => wordOf(leanDef(content, r['kind'] as string)!, r)),
+      .map((r) => leanWord(leanDef(content, r['kind'] as string)!, r)),
   );
 }
 
@@ -176,7 +178,7 @@ export const buyersOf = (world: WorldState, content: EngineContent) =>
   knownLeans(world)
     .map((r) => {
       const def = leanDef(content, r['kind'] as string)!;
-      return { def, word: wordOf(def, r), line: r['known'] as number };
+      return { def, word: leanWord(def, r), line: r['known'] as number };
     })
     .filter((b) => b.def.buys.length > 0);
 

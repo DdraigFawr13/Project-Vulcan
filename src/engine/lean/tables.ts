@@ -12,12 +12,13 @@ export const LEAN_TABLES: Schemas = {
    * then, for the spring's tale); `tried` 1 once its work place was first looked for. Part 2
    * (V-279): `what` the ore lean's metal; `seen` the tick someone last stood at the holy spring;
    * `once` the tick a known lean was lost ("once known for", q5); `cause` the way it is failing
-   * (its kind's `fails`, or `under`). */
+   * (its kind's `fails`, or `under`); `quiet` the year it was forgotten (not known again that
+   * year). */
   lean: {
     ...{ kind: 'text', state: 'text', was: 'text', line: 'event', at: 'int', base: 'int' },
     ...{ last: 'int', due: 'int', known: 'event', fail: 'event', gone: 'event', since: 'int' },
     ...{ low: 'int', piece: 'entity', asked: 'int', got: 'int', tried: 'count', of: 'int' },
-    ...{ what: 'text', seen: 'int', once: 'int', cause: 'text' },
+    ...{ what: 'text', seen: 'int', once: 'int', cause: 'text', quiet: 'int' },
   },
   /** A lake (joined lake tiles): its tiles, the fish it holds full and now. */
   lake: { tiles: 'count', full: 'count', fish: 'count' },
@@ -34,7 +35,7 @@ export const leanDef = (content: EngineContent, kind: string): LeanKindDef | und
   content.leans.kinds.find((k) => k.id === kind);
 
 /** A lean's "known for" word: the ore lean's names its metal ("iron"). */
-export const wordOf = (def: LeanKindDef, r: EntityRow): string =>
+export const leanWord = (def: LeanKindDef, r: EntityRow): string =>
   def.word.replace('{what}', (r['what'] as string) || def.name);
 
 /** The leans held now (open, known or failing), in the order they opened. */

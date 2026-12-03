@@ -43,7 +43,7 @@ export function holySpring(world: WorldState, content: EngineContent): Place | u
   const magic = content.work.scout.places.magic;
   return world.map.places
     .filter((p) => p.kind === 'spring' && cheb(p, spot) <= magic)
-    .sort((a, b) => cheb(a, spot) - cheb(b, spot))[0];
+    .sort((a, b) => (a.line ? 0 : 1) - (b.line ? 0 : 1) || cheb(a, spot) - cheb(b, spot))[0];
 }
 
 /** What part 2's land offers `def` now: the land's ore riches (in hundredths) once a seam of its
@@ -59,7 +59,8 @@ export function findsOf(
     const found = foundSeams(world, (w) => oreMetal(def, w)).length > 0;
     return found ? Math.round((world.map.riches['ore'] ?? 0) * 100) : 0;
   }
-  if (land === 'salt') return foundSeams(world, (w) => w === 'salt').length;
+  const salt = content.work.cure.salt.item;
+  if (land === 'salt') return foundSeams(world, (w) => w === salt).length;
   if (land === 'game') return gameAtStart(world, content);
   if (land === 'spring') return holySpring(world, content)?.line ? 1 : 0;
   return undefined;
@@ -80,7 +81,8 @@ export function findWords(
   const land = def.opens.land;
   if (land === 'spring') return { what: '', ...at(holySpring(world, content)) };
   if (land !== 'ore' && land !== 'salt') return { what: '', ...at(undefined) };
-  const seam = foundSeams(world, (w) => (land === 'salt' ? w === 'salt' : oreMetal(def, w)))[0];
+  const salt = content.work.cure.salt.item;
+  const seam = foundSeams(world, (w) => (land === 'salt' ? w === salt : oreMetal(def, w)))[0];
   return { what: land === 'ore' ? (seam?.what ?? '') : '', ...at(seam) };
 }
 

@@ -7,7 +7,7 @@ import { TICKS_PER_DAY, type EntityRow, type LeanKindDef } from '../core/index.t
 import { liveSeams, shaftFor } from '../mine/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { setFailing } from './fail.ts';
-import { gameNow, holySpring } from './finds.ts';
+import { gameNow, holySpring, springWalk } from './finds.ts';
 import { fill, heldLeans, leanDef } from './tables.ts';
 
 /** Whether `metal` (a vein id) still has a found seam to work or a live shaft. */
@@ -30,7 +30,7 @@ export function quietDaily(ctx: SystemContext, r: EntityRow, def: LeanKindDef): 
   const words = content.leans.failWords;
   const what = (r['what'] as string) || def.id;
   if (def.fails === 'seams' || def.fails === 'seam') {
-    const out = !workable(ctx, def.fails === 'seam' ? 'salt' : what);
+    const out = !workable(ctx, def.fails === 'seam' ? content.work.cure.salt.item : what);
     const year = def.fails === 'seams' ? content.leans.goneAfter : 0;
     if (lowFor(ctx, r, out, year)) setFailing(ctx, r, true, fill(words[def.fails], { what }));
     else if (!out) setFailing(ctx, r, false, `a ${what} seam is there to work again`);
@@ -41,6 +41,9 @@ export function quietDaily(ctx: SystemContext, r: EntityRow, def: LeanKindDef): 
       setFailing(ctx, r, true, fill(words.hunted, { n, at }));
     else if (!low) setFailing(ctx, r, false, `the deer, boar and goats are back to ${n}`);
   } else if (def.fails === 'unvisited') {
+    // Counted once it is known (pilgrims come) or near enough for a walk; a far spring nobody
+    // has heard of waits to be talked of.
+    if (!r['known'] && !springWalk(world, content)) r['seen'] = world.tick;
     const out = world.tick - (r['seen'] as number) >= content.leans.goneAfter * TICKS_PER_DAY;
     if (out) setFailing(ctx, r, true, words.unvisited);
     else setFailing(ctx, r, false, 'people go to the spring again');
