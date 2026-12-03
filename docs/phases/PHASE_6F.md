@@ -12,7 +12,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Slice 2, weather events, 2026-12-03 (V-283, V-284, V-286, V-289)
 - [ ] Slice 3, living with the river; V-287
 - [ ] Slice 4, the land law, ditches and the mill leat; V-291
-- [ ] Slice 5, shaping the land (engine)
+- [ ] Slice 5, shaping the land; V-292
 - [ ] Slice 6, into the mountains (engine)
 - [ ] Slice 7, rivers that move (engine)
 - [ ] Slice 8, water and weather on screen (screens and art)
@@ -74,7 +74,7 @@ Mock-up: Engine (ten years on four valleys of different rain: the land law's ans
 Mock-up: Engine (ten years on four valleys: marsh drained and what was lost, plots levelled, terraces stepped, by whom and why). Done when: each work's want names its strain (land short, a plot wanted, a steep valley); a drained tile's line cites its ditches; marsh reeds and birds go with the marsh.
 
 - Waits for: Slice 4 (the law and the ditch work).
-- Reading list: `docs/DECISIONS.md` V-202 V-244; `src/engine/map/MODULE.md`; `src/engine/build/MODULE.md`; `src/engine/land/MODULE.md`; `docs/WATER_AND_WEATHER.md`
+- Reading list: `docs/DECISIONS.md` V-202 V-244; `src/engine/map/MODULE.md`; `src/engine/build/MODULE.md`; `src/engine/land/MODULE.md`; `docs/SHAPING_THE_LAND.md`
 
 ### Slice 6: into the mountains
 
