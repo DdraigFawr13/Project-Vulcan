@@ -28,7 +28,7 @@ function flooding(w: WorldState, over: number) {
   const wet = underWater(w.map, corridor, over, held);
   for (const i of wet) w.map.wet[i] = 2;
   const line = wx.emit('weather.flood', { data: { rain: 9, days: 14, thaw: '', rise: '2.6' } });
-  Object.assign(wx.state, { flooding: 1, floodLine: line, peak: bank + over });
+  Object.assign(wx.state, { flooding: 1, floodLine: line, peak: bank + over, river: bank + over });
   return { line, wet: new Set(wet) };
 }
 

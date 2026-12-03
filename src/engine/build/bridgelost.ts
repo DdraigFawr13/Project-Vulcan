@@ -31,7 +31,7 @@ export function loseBridges(ctx: SystemContext, top: number, over: number): void
       data: { over: metres(over), what: content.town.strains.ford.bridge, water: 'river' },
     });
     const at = new Set(tiles);
-    for (const p of plansOf(world))
+    for (const p of [...plansOf(world)])
       if (p['part'] === kind && at.has((p['y'] as number) * map.width + (p['x'] as number)))
         takeDownPlan(ctx, p, line);
     removeEntity(world, 'ford', f.id);

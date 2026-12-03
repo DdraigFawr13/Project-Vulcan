@@ -30,12 +30,23 @@ function seenBy(world: WorldState, content: EngineContent, p: EntityRow): Entity
   return m && markOf(world, m['line']);
 }
 
+/** Each person's remembered flood line, from one pass over the memory table. */
+function linesHeld(world: WorldState, content: EngineContent): Map<number, unknown> {
+  const id = content.seasons.living.memory;
+  const out = new Map<number, unknown>();
+  for (const m of world.entities['memory'] ?? [])
+    if (m['memory'] === id) out.set(m['person'] as number, m['line']);
+  return out;
+}
+
 /** The highest flood a living grown-up remembers, and the eldest of them, else undefined. */
 export function rememberedFlood(world: WorldState, content: EngineContent): FloodNote | undefined {
   let best: { mark: EntityRow; p: EntityRow } | undefined;
+  const held = linesHeld(world, content);
+  if (!held.size) return undefined;
   for (const p of world.entities['person'] ?? []) {
-    if (p['status'] !== 'alive' || !grown(world, content, p)) continue;
-    const mark = seenBy(world, content, p);
+    if (!held.has(p.id) || p['status'] !== 'alive' || !grown(world, content, p)) continue;
+    const mark = markOf(world, held.get(p.id));
     if (!mark) continue;
     const higher = !best || (mark['over'] as number) > (best.mark['over'] as number);
     const same = best && mark.id === best.mark.id;

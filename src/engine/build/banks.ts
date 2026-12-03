@@ -70,12 +70,13 @@ function reached(
     const h = housesOf(world).find((x) => x.id === row['house']);
     if (!h) continue;
     const r = rectOf(h);
-    for (let y = r.y; y < r.y + r.h && out.length === 0; y += 1)
-      for (let x = r.x; x < r.x + r.w; x += 1)
-        if (map.wet[y * map.width + x]) {
-          out.push({ tile: y * map.width + x, what: named(ctx, h), line: row['line'] as number });
-          break;
-        }
+    const tiles = Array.from(
+      { length: r.w * r.h },
+      (_, k) => (r.y + Math.floor(k / r.w)) * map.width + r.x + (k % r.w),
+    );
+    const wet = tiles.find((i) => map.wet[i]);
+    if (wet !== undefined)
+      out.push({ tile: wet, what: named(ctx, h), line: row['line'] as number });
   }
   for (const f of fieldsOf(world).filter((x) => x['state'] !== 'sent')) {
     const wet = (f['tiles'] as number[]).find((i) => map.wet[i]);
@@ -91,6 +92,9 @@ export function wantBanks(ctx: SystemContext): void {
   if (!w?.['flooding']) return;
   const flood = w['floodLine']!;
   const height = w['peak']! - content.seasons.river.bank + content.seasons.living.bank.over;
+  // A bank not yet standing is raised with a flood still rising.
+  for (const b of banksOf(world))
+    if (b['state'] !== 'built') b['height'] = Math.max(b['height'] as number, height);
   for (const r of reached(ctx, flood)) {
     const tiles = bankTiles(ctx, r.tile);
     if (!tiles.length) continue;
@@ -103,7 +107,11 @@ export function wantBanks(ctx: SystemContext): void {
   }
 }
 
-/** Each day: a bank whose parts all stand is laid; a built bank with water on it broke. */
+/** How far the river stands over its banks today (cm; 0 or less when it does not). */
+const above = (ctx: SystemContext): number =>
+  (ctx.world.systems['weather']?.['river'] ?? 0) - ctx.content.seasons.river.bank;
+
+/** Each day: a bank whose parts all stand is laid; a built bank the river stands over broke. */
 export function tendBanks(ctx: SystemContext): void {
   const { world, content } = ctx;
   const map = world.map;
@@ -122,13 +130,13 @@ export function tendBanks(ctx: SystemContext): void {
           height: `${Math.floor(height / 100)}.${Math.floor((height % 100) / 10)}`,
         },
       });
-    } else if (b['state'] === 'built' && w?.['flooding'] && tiles.some((i) => map.wet[i])) {
+    } else if (b['state'] === 'built' && w?.['flooding'] && above(ctx) > (b['height'] as number)) {
       const line = ctx.emit('build.bankBroke', {
         causes: [w['floodLine']!, b['laid'] as number].filter((l) => l > 0),
         data: { water: 'river' },
       });
       const at = new Set(tiles);
-      for (const p of plansOf(world))
+      for (const p of [...plansOf(world)])
         if (p['part'] === BANK && at.has((p['y'] as number) * map.width + (p['x'] as number)))
           fallPlan(ctx, p, line);
       const raised = w['peak']! - content.seasons.river.bank + content.seasons.living.bank.over;
