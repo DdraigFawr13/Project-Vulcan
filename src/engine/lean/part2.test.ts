@@ -17,6 +17,7 @@ import {
   type SystemContext,
   type WorldState,
 } from '../index.ts';
+import { tablesProblem } from '../entity/index.ts';
 import { oreShort, plantSeam } from '../mine/index.ts';
 import { offersOf } from '../town/name.ts';
 import { failDaily } from './fail.ts';
@@ -61,6 +62,8 @@ describe('valley leans, part 2', () => {
     carryWord(ctxOf(rich), rich.begunEvent, 'The reeve');
     expect(knownFor(rich, content)).toContain('iron');
     expect(offersOf(rich, content).find((o) => o.from === 'lean')?.name).toMatch(/^Iron/);
+    // Every lean row carries every field of its table, so a save made now loads (LESSONS engine).
+    expect(tablesProblem(rich, sim.tables)).toBeUndefined();
   });
 
   it('opens game from 60 deer, boar and goats, and fails when they fall under half', () => {
@@ -139,5 +142,6 @@ describe('valley leans, part 2', () => {
     expect(known.data['turn']).toContain("the valley's fish");
     expect(known.causes).toContain(fish['gone']);
     expect(onceKnown(w, content)).toBe('');
+    expect(tablesProblem(w, sim.tables)).toBeUndefined();
   });
 });
