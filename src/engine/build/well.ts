@@ -15,7 +15,7 @@ import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { isFrozen, streamsLow, wellDry } from '../weather/index.ts';
+import { isFrozen, streamsLow } from '../weather/index.ts';
 import { WATER } from '../core/index.ts';
 import { furnitureOf, piecesOf } from './furniture.ts';
 import { HEARTH, openGround } from './hearths.ts';
@@ -50,13 +50,13 @@ function drinkable(world: WorldState, content: EngineContent): number[] {
 }
 
 /** Where a person can drink now: the drinkable surface tiles that are not frozen, then the wells;
- * in a long drought not the streams (shrunk to pools), in a longer one not the well (6F). */
+ * in a long drought not the streams (shrunk to pools), nor a well run dry (`welldry.ts`). */
 export function waterSpots(world: WorldState, content: EngineContent): Spot[] {
   const map = world.map;
   const tiles = drinkable(world, content);
   const at = (i: number): Spot => ({ x: i % map.width, y: Math.floor(i / map.width), z: 0 });
   const low = streamsLow(world) ? WATER.indexOf('stream') : -1;
-  const wells = wellDry(world) ? [] : wellsOf(world);
+  const wells = wellsOf(world).filter((w) => !w['dry']);
   return [
     ...tiles.filter((i) => !isFrozen(map, i) && map.water[i] !== low).map(at),
     ...wells.map((w) => ({ x: w['x'] as number, y: w['y'] as number, z: 0 })),

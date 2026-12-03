@@ -20,17 +20,15 @@ import { weatherWords } from './words.ts';
 
 export const STORM_STATE = {
   ...{ dryRun: 0, wetRun: 0, lastTemp: 0, drought: 0, droughtDays: 0, galeSpell: 0, gale: 0 },
-  // A drought's later lines: streams shrunk to pools (`low`), the well dry (`dryWell`).
-  ...{ low: 0, dryWell: 0 },
+  // The line that shrank the streams to pools in a long drought.
+  low: 0,
   ...{ hail: 0, bolt: 0, roof: 0, rock: 0, snowLand: 0, snowRun: 0, shut: 0, shutDay: 0 },
   // Due today, breaking at the storm hour (sky.ts): 1, or for lightning 2 on a roof; `hot` yesterday;
   // `dark` 1 on a storm sky (a gale's or thunder's day, whether or not one comes).
   ...{ galeDue: 0, hailDue: 0, boltDue: 0, hot: 0, dark: 0 },
 };
 /** The keys of `STORM_STATE` that hold ledger lines. */
-export const STORM_REFS = [
-  ...['drought', 'galeSpell', 'gale', 'hail', 'bolt', 'rock', 'shut', 'low', 'dryWell'],
-];
+export const STORM_REFS = ['drought', 'galeSpell', 'gale', 'hail', 'bolt', 'rock', 'shut', 'low'];
 
 /** The month named, or -1 (a test calendar may name others: then never in season). */
 const monthOf = (content: EngineContent, name: string): number =>
@@ -44,8 +42,11 @@ export const passShut = (world: WorldState): boolean => !!world.systems['weather
 /** In a long drought: the line that shrank the streams to pools, else 0. */
 export const streamsLow = (world: WorldState): number => world.systems['weather']?.['low'] ?? 0;
 
-/** In a longer drought: the line that ran the well dry, else 0. */
-export const wellDry = (world: WorldState): number => world.systems['weather']?.['dryWell'] ?? 0;
+/** Days a drought has run past its start (0 its first day), else -1 (build `welldry.ts`). */
+export function droughtInto(world: WorldState, content: EngineContent): number {
+  const w = world.systems['weather'];
+  return w?.['drought'] ? w['droughtDays']! - content.seasons.storms.drought.days : -1;
+}
 
 /** Whether a drought has gone on long enough, in a month early enough, for rows nobody waters
  * to wither (V-283 q2); the drought's line, else 0. */
@@ -130,21 +131,15 @@ export const treeTiles = (ctx: SystemContext): number[] => {
   return out;
 };
 
-/** Another dry day of a drought: `streams` days in the streams shrink to pools, `well` days in the
- * well runs dry, each citing the line before it. */
+/** Another dry day of a drought: `streams` days in the streams shrink to pools, citing it (the
+ * wells run dry later, build `welldry.ts`). */
 function runsDry(ctx: SystemContext): void {
   const { content, state } = ctx;
   const d = content.seasons.storms.drought;
   state['droughtDays'] = state['dryRun']!;
-  const into = state['droughtDays']! - d.days;
-  if (!state['low'] && into >= d.streams)
+  if (!state['low'] && state['droughtDays']! - d.days >= d.streams)
     state['low'] = ctx.emit('weather.streamsLow', {
       causes: [state['drought']!],
-      data: { days: state['droughtDays']! },
-    });
-  if (!state['dryWell'] && into >= d.well)
-    state['dryWell'] = ctx.emit('weather.wellDry', {
-      causes: [state['low'] || state['drought']!],
       data: { days: state['droughtDays']! },
     });
 }
@@ -159,7 +154,7 @@ function drought(ctx: SystemContext, month: number): void {
       causes: [state['spell']!, state['drought']],
       data: { days: state['droughtDays']! },
     });
-    Object.assign(state, { drought: 0, low: 0, dryWell: 0 });
+    Object.assign(state, { drought: 0, low: 0 });
     return;
   }
   if (state['dryRun'] !== d.days || !within(content, month, d.from, d.to)) return;

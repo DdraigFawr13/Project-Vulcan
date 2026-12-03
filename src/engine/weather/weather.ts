@@ -136,7 +136,7 @@ export const weatherSystem: System = {
     ...['weather.spate', 'weather.spateOver', 'weather.flood', 'weather.floodTop'],
     'weather.floodFell',
     ...['weather.drought', 'weather.droughtEnded', 'weather.gale', 'weather.hail'],
-    ...['weather.streamsLow', 'weather.wellDry'],
+    'weather.streamsLow',
     ...['weather.lightning', 'weather.snowedIn', 'weather.passOpen', 'weather.rockfall'],
   ],
   initialState: {
