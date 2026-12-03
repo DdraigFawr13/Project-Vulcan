@@ -79,23 +79,18 @@ Form https://claude.ai/artifact/9crATLWQ5UR1p9Xn3pZc9i (collection `answers`, q1
 
 ## The land law, ditches and the mill leat (Slice 4)
 
-- **Owns:** law `land` (`gentle` the custom; `leave`, `bend`), table `ditch` (from, to, tiles, silt, line), the leat and mill pond parts.
-- **Reads:** parched fields and water carried (land `water-fields.ts`), slope (`map.elevation`), streams and the river, the mill (crafts, V-133), beliefs.
-- **Gives:** **the law** (q10): each colonist weighs it by beliefs like every law (defy); one who holds the river sacred may refuse to dam or drain. Leave it be: wells, stepping stones and bridges only. Work it gently: ditches, banks, levelled plots, leats, terraces. Bend it to our needs: as gentle, and draining marsh, dams, adits for homes and turning the river. **Ditches** (q7): a field that wilted in a drought though water was carried wants a ditch from the nearest stream or river along the shortest downhill run; each spring a ditch silts by its length and needs clearing, else it stops feeding. **Mill pond and leat** (t5): a mill that stood for low water wants a dam on its stream and a cut channel to the wheel.
-- **Lever reused:** a law (Laws sheet) and the Build sheet's rows.
-- **Fact home:** each ditch's state in its row; the law in the law table.
-- **Fails:** under Leave it be the field withers, with a line naming the law.
-- **Test:** a ditch's want cites the parched field and the water carried; under Leave it be none is wanted.
+Mock-up form https://claude.ai/artifact/AKrF7fbwUAT47D6dV1QFFb (collection `answers`), every recommendation (V-291); source and runs `/mnt/project-files/vulcan/6f-s4-mockup/`.
+
+- **Owns:** law `land` (`leave`, `gentle`, `bend`), table `ditch` (from, to, tiles, silt, line), the pond and leat parts.
+- **The law:** Leave it be: wells, stepping stones, bridges. Work it gently: ditches, banks, levelled plots, terraces, a leat. Bend it: as gentle, and draining marsh, dams, homes cut in the hill, turning the river. The custom (start) is the founders' larger people's (first founder's on a tie): Bend for Dvergar, Ushani, Redcap; Leave for Tylwyth, Gwyllion, Tarqai, Cewri; the rest Work it gently (q1). Founders of another people answer the custom too, leaning to their own. A refuser digs nothing beyond their people's custom. Wells and River Mothers faithful lean against Bend and will not work on a dam or draining, but dig ditches and leats (q3).
+- **Ditches:** measured, nobody's field withered in 12 valley-years; carrying was the cost (Ledger 201 to 1,011 hours a year, Smoke 453 and 1,540). When a year's carrying passes 200 hours a ditch is wanted to the field that took most, at most one a year (q2, replaces V-271 q7's "after a field withers"), dug by farmers under the Fields row from water at least as high, along the shortest run that never climbs; rows within 2 tiles never dry. People and flocks step over it. Each Thawmonth it silts; an hour clears 5 tiles; uncleared a year, it stops feeding, with a line. Under Leave it be, no ditch, with a line naming the law.
+- **Memory (q5):** carrying water all summer, or a withered field, is a memory weighing against Leave it be (toward digging under the others).
+- **Mill (q4):** a stream mill stands while its stream is down to pools (V-289), with a line; once it has, it wants a dam (pond) and a leat; a river mill never does.
+- **Test:** a ditch's want cites the field and the hours carried; under Leave it be none is wanted.
 
 ## Shaping the land (Slice 5)
 
-- **Owns:** the works `drain-marsh`, `level-plot`, `terrace` (Build wants), terrain changes through map `setTile` with the work's line.
-- **Reads:** marsh tiles, the land law, the town's free plots (build `site.ts`), slope, good land short (fields).
-- **Gives:** **draining** (t1, Bend it): when good land runs short, ditches across the marsh turn it to rich earth over a season or two; the reeds and the marsh birds go. **Levelled plots** (t3): rough or sloping ground near the green is cut and filled when the town has no free plot. **Terraces** (t4): in a steep or narrow valley, hillside tiles are stepped into fields with drystone walls, slow work.
-- **Lever reused:** the Build sheet's rows.
-- **Fact home:** a changed tile's cause in `map.tileCauses`.
-- **Fails:** no stone for walls: the terrace waits with a line.
-- **Test:** a drained tile cites its ditches; marsh reeds are gone from it.
+Draining marsh (Bend it), levelled plots and terraces (Work it gently or Bend it), each from a felt need with a line: detail and the mock-up answers (V-292) in `docs/SHAPING_THE_LAND.md`.
 
 ## Into the mountains (Slice 6)
 
