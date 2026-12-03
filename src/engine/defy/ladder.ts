@@ -30,13 +30,19 @@ function barOf(world: WorldState, step: DefyStep, person: number): number {
 
 /** Days under its bar an act step takes to cool for `p`: defy.json `cool`, or the quickest
  * `cool` push of a calling held by a friend (colony `talkersOf`: told them a tale or heard one
- * from them lately). */
+ * from them lately); with none, the slowest `stir` push of a friend's (the troublemaker, 6U
+ * Slice 5). */
 export function coolOf(world: WorldState, content: EngineContent, p: number): number {
-  let days = content.defy.cool;
-  for (const h of pushers(world, content))
-    if (h.push.cool && h.person.id !== p && talkersOf(world, content, h.person).includes(p))
-      days = Math.min(days, h.push.cool);
-  return days;
+  let cool = 0;
+  let stir = 0;
+  for (const h of pushers(world, content)) {
+    if ((!h.push.cool && !h.push.stir) || h.person.id === p) continue;
+    if (!talkersOf(world, content, h.person).includes(p)) continue;
+    if (h.push.cool) cool = cool ? Math.min(cool, h.push.cool) : h.push.cool;
+    if (h.push.stir) stir = Math.max(stir, h.push.stir);
+  }
+  const days = content.defy.cool;
+  return cool ? Math.min(days, cool) : Math.max(days, stir);
 }
 
 /** Whether the grievance `g` (with its `why`) holds `p` on step `k` (1-based). */

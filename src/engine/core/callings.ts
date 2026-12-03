@@ -36,7 +36,11 @@ export type CallingTestKind =
   | 'scar'
   | 'followers'
   | 'magic'
-  | 'misfortune';
+  | 'misfortune'
+  // 6U Slice 5: the most hours on long walks over the last year, `times` the next walker's and
+  // `from` at least (`walked`, the wanderer); walks a dark path now (`path`, `not` for none).
+  | 'walked'
+  | 'path';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -67,6 +71,14 @@ export interface CallingTest {
   not?: boolean;
   /** 6E: the history or the means of a dark path's opening: luck and the nudge never waive it. */
   must?: boolean;
+  /** 6U Slice 5, `lines`: more events counted with `event` (the healer's dressings, herbs and
+   * stitches); only those within the last `within` days; `from` lowered to `easier.from` while
+   * the valley is known for lean `easier.lean` (the hunter in a valley known for game). */
+  events?: readonly string[];
+  within?: number;
+  easier?: { lean: string; from: number };
+  /** 6U Slice 5, `walked`: how many times the next walker's hours. */
+  times?: number;
 }
 
 /** What a dark path's stage changes in what its holder does, read where it bites (engine
@@ -152,6 +164,16 @@ export interface CallingPush {
   watch?: boolean;
   /** Others' `belief` fades in `by` per cent of tales.json `beliefFadeDays`. */
   fade?: { belief: string; by: number };
+  /** 6U Slice 5, the hunter: game they kill lays `more` per cent meat and hide, and they leave
+   * a herd under `spare` per cent of its first size alone (engine wild, herding). */
+  hunt?: { more: number; spare: number };
+  /** The healer: wounds they tended fester in this per cent of the chance (engine health). */
+  tend?: number;
+  /** The wanderer: their long walks go this per cent as far (engine pastime). */
+  walk?: number;
+  /** The troublemaker: a friend's act step takes this many days to cool, unless a calling that
+   * cools it quicker is a friend's too (engine defy). */
+  stir?: number;
 }
 
 /** One stage of a calling: the bar that opens it and its sign. Only the first is used now; 6E's
@@ -190,6 +212,8 @@ export interface CallingDef {
   /** The index in the first stage's bar whose measure picks the best of those who pass. */
   best: number;
   push: CallingPush;
+  /** 6U Slice 5: given up, with no line, once its holder walks a dark path (the troublemaker). */
+  quits?: 'path';
   /** Dark paths: what steps them back or ends it, and the endings by id. Endings the engine
    * gives: `dry` (stepped back past the first stage), `caught`, `snow`, `rich`. */
   turns?: readonly DarkTurn[];

@@ -3,7 +3,7 @@
 // or, once a butcher's yard is sited (6D Slice 2), whole, as one carcass dressed at the yard.
 import type { EntityRow } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
-import { addEntity, removeEntity } from '../entity/index.ts';
+import { addEntity, pushOf, removeEntity } from '../entity/index.ts';
 import { freeTile, itemsOf, layItem, stackSize } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { checkLow } from './daily.ts';
@@ -32,6 +32,38 @@ function layStacks(
     }
     layItem(world, { kind, count: Math.min(size, left), x, y, z: 0, made });
   }
+}
+
+/** The hunter (6U Slice 5): per cent more meat and hide from game `by` kills, 0 for none. */
+const huntMore = (ctx: SystemContext, by: number): number =>
+  pushOf(ctx.world, ctx.content, by)?.hunt?.more ?? 0;
+
+/** What an animal leaves, `more` per cent richer. */
+function richer<D extends { meat: number; leftovers: readonly { item: string; count: number }[] }>(
+  def: D,
+  more: number,
+): D {
+  const up = (n: number) => Math.floor((n * (100 + more)) / 100);
+  if (!more) return def;
+  return {
+    ...def,
+    meat: up(def.meat),
+    leftovers: def.leftovers.map((l) => ({ ...l, count: up(l.count) })),
+  };
+}
+
+/** What a dead animal leaves (its herd's species, else the predator), and the hunter's `more`. */
+function leavingsOf(
+  ctx: SystemContext,
+  herd: EntityRow | undefined,
+  animal: EntityRow,
+  byPerson: number,
+) {
+  const { content } = ctx;
+  if (!herd)
+    return { def: content.wild.predators.find((p) => p.kind === animal['kind'])!, more: 0 };
+  const more = !herd['kept'] && byPerson ? huntMore(ctx, byPerson) : 0;
+  return { def: richer(speciesOf(content, herd['species'] as string), more), more };
 }
 
 const ringTiles = ([x, y]: [number, number], r: number): [number, number][] => {
@@ -75,9 +107,7 @@ export function killAnimal(
 ): number {
   const { world, content } = ctx;
   const herd = herdOf(world, animal['herd'] as number);
-  const def = herd
-    ? speciesOf(content, herd['species'] as string)
-    : content.wild.predators.find((p) => p.kind === animal['kind'])!;
+  const { def, more } = leavingsOf(ctx, herd, animal, byPerson);
   const [x, y] = [animal['x'] as number, animal['y'] as number];
   const person = byPerson ? world.entities['person']?.find((p) => p.id === byPerson) : undefined;
   const causes = [cause, herd?.['line'] as number | undefined].filter((c): c is number => !!c);
@@ -98,7 +128,7 @@ export function killAnimal(
   if (whole && herd && !herd['kept'] && def.meat) {
     const kind = content.town.butcher.item;
     const id = layItem(world, { kind, count: 1, x, y, z: 0, made: line });
-    addEntity(world, 'carcass', { item: id, species: herd['species'] as string, line });
+    addEntity(world, 'carcass', { item: id, species: herd['species'] as string, line, more });
   } else layLeftovers(ctx, def, [x, y], line, item);
   if (herd) {
     if (byPerson && !herd['kept']) herd['taken'] = (herd['taken'] as number) + 1;
@@ -144,7 +174,7 @@ export function dressCarcass(ctx: SystemContext, item: EntityRow, by: number, at
   for (const c of [...(world.entities['carcass'] ?? [])])
     if (c.id !== row.id && !left.has(c['item'] as number)) removeEntity(world, 'carcass', c.id);
   removeEntity(world, 'carcass', row.id);
-  const def = speciesOf(content, row['species'] as string);
+  const def = richer(speciesOf(content, row['species'] as string), (row['more'] as number) || 0);
   const person = world.entities['person']?.find((p) => p.id === by);
   const line = ctx.emit('wild.dressed', {
     actors: by ? [by] : [],

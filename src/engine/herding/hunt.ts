@@ -102,7 +102,7 @@ function chooseHerd(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   // Only game seen on known ground is hunted (V-205), and not in the lord's forest unless they
   // would poach (6C Slice 2).
   const out = keepsOut(ctx, p);
-  const all = huntable(world, content).filter(
+  const all = huntable(world, content, p.id).filter(
     (h) =>
       isKnown(world.map, (h['y'] as number) * world.map.width + (h['x'] as number)) &&
       !out(h['x'] as number, h['y'] as number),

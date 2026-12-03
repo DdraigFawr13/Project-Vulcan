@@ -35,6 +35,9 @@ const testFields = {
     'followers',
     'magic',
     'misfortune',
+    // 6U Slice 5: the wanderer's long walks; a dark path walked now.
+    'walked',
+    'path',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -51,6 +54,11 @@ const testFields = {
   fresh: opt(bool()),
   not: opt(bool()),
   must: opt(bool()),
+  // 6U Slice 5: more events for a `lines` test, within `within` days, `easier` in a known lean.
+  events: opt(list(str())),
+  within: opt(num({ min: 1 })),
+  easier: opt(obj({ lean: str(), from: count })),
+  times: opt(num({ min: 1 })),
 };
 const test = obj({ ...testFields, or: opt(list(obj(testFields))) });
 
@@ -108,11 +116,17 @@ export const CALLINGS_SCHEMAS = {
         name: text,
         titles: opt(map(text, 'abilities')),
         kind: opt(oneOf('bright', 'dark')),
+        quits: opt(oneOf('path')),
         // Stages: a bright calling reads the first; a dark path (6E) reads every one.
         stages: list(stage),
         best: count,
         push: obj({
           cool: opt(num({ min: 1 })),
+          // 6U Slice 5: the hunter, the healer, the wanderer and the troublemaker.
+          hunt: opt(obj({ more: count, spare: percent })),
+          tend: opt(percent),
+          walk: opt(percent),
+          stir: opt(num({ min: 1 })),
           told: opt(num({ min: 1 })),
           keep: opt(percent),
           apprentice: opt(percent),

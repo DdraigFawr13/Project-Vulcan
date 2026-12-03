@@ -107,6 +107,69 @@
       "push": { "watch": true, "fade": { "belief": "woods-dangerous", "by": 50 } }
     },
     {
+      "id": "hunter",
+      "name": "the hunter",
+      "stages": [
+        {
+          "id": "held",
+          "sign": "The valley's hunter: brings home a quarter more meat and hide, and leaves a herd under half its size alone.",
+          "bar": [
+            { "test": "lines", "event": "wild.killed", "actor": 0, "from": 30, "easier": { "lean": "game", "from": 15 }, "word": "killed {n} head of game" }
+          ]
+        }
+      ],
+      "best": 0,
+      "push": { "hunt": { "more": 25, "spare": 50 } }
+    },
+    {
+      "id": "healer",
+      "name": "the healer",
+      "stages": [
+        {
+          "id": "held",
+          "sign": "The valley's healer: the wounds they dress fester half as often.",
+          "bar": [
+            { "test": "skill", "skills": ["herbalism"], "from": 6, "word": "herb-lore {n}" },
+            { "test": "lines", "event": "health.bound", "events": ["health.herbed", "health.stitched"], "actor": 0, "from": 5, "word": "tended the hurt {n} times" }
+          ]
+        }
+      ],
+      "best": 1,
+      "push": { "tend": 50 }
+    },
+    {
+      "id": "wanderer",
+      "name": "the wanderer",
+      "stages": [
+        {
+          "id": "held",
+          "sign": "Always off over the hills: their long walks go twice as far, and what they see becomes known.",
+          "bar": [
+            { "test": "walked", "from": 50, "times": 2, "word": "walked {n} hours in the hills this year, twice anyone else" }
+          ]
+        }
+      ],
+      "best": 0,
+      "push": { "walk": 200 }
+    },
+    {
+      "id": "troublemaker",
+      "name": "the troublemaker",
+      "quits": "path",
+      "stages": [
+        {
+          "id": "held",
+          "sign": "Stirs things up: a friend's grievance takes ten days to cool, not seven.",
+          "bar": [
+            { "test": "lines", "event": "defy.brawled", "events": ["tavern.brawled"], "actor": 0, "from": 2, "within": 336, "word": "came to blows {n} times this year" },
+            { "test": "path", "not": true, "word": "" }
+          ]
+        }
+      ],
+      "best": 0,
+      "push": { "stir": 10 }
+    },
+    {
       "id": "drunkard",
       "kind": "dark",
       "name": "the drunkard",

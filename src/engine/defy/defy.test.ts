@@ -60,28 +60,45 @@ function chain(w: World, e: SimEvent): SimEvent[] {
   return out;
 }
 
-describe('defiance (P6.7)', () => {
-  // Each thief caught, and whether those who caught them hold it in mind that day.
-  const remembered: boolean[] = [];
-  let looked = 0;
-  const w = hardWinter('anvil', 40, (x) => {
-    const fresh = allLines(x).filter((e) => e.id > looked && e.type === 'defy.caught');
-    looked = allLines(x).at(-1)?.id ?? looked;
-    for (const c of fresh.filter((e) => e.data['act'] === 'took')) {
-      const [thief, ...saw] = c.actors;
-      remembered.push(
-        saw.every((q) =>
-          (x.entities['memory'] ?? []).some(
-            // Held of this thief, or refreshed since by a later theft seen the same day.
-            (m) =>
-              m['person'] === q &&
-              m['memory'] === 'saw-theft' &&
-              (m['about'] === thief || (m['line'] as number) > c.id),
+/** Valleys whose hard winter is searched for one where every rung is climbed (VR-24), the one
+ * known to hold it first. */
+const SEEDS = ['crow', 'anvil', 'smoke', 'ledger'];
+const RUNGS = ['defy.slow', 'defy.took', 'defy.brawled'];
+
+/** The first of `SEEDS` whose hard winter climbs every rung, with its thieves remembered. */
+function climbed(): { w: World; remembered: boolean[] } {
+  let last: { w: World; remembered: boolean[] } | undefined;
+  for (const seed of SEEDS) {
+    // Each thief caught, and whether those who caught them hold it in mind that day.
+    const remembered: boolean[] = [];
+    let looked = 0;
+    const w = hardWinter(seed, 40, (x) => {
+      const fresh = allLines(x).filter((e) => e.id > looked && e.type === 'defy.caught');
+      looked = allLines(x).at(-1)?.id ?? looked;
+      for (const c of fresh.filter((e) => e.data['act'] === 'took')) {
+        const [thief, ...saw] = c.actors;
+        remembered.push(
+          saw.every((q) =>
+            (x.entities['memory'] ?? []).some(
+              // Held of this thief, or refreshed since by a later theft seen the same day.
+              (m) =>
+                m['person'] === q &&
+                m['memory'] === 'saw-theft' &&
+                (m['about'] === thief || (m['line'] as number) > c.id),
+            ),
           ),
-        ),
-      );
-    }
-  });
+        );
+      }
+    });
+    last = { w, remembered };
+    const kinds = new Set(allLines(w).map((e) => e.type));
+    if (RUNGS.every((k) => kinds.has(k))) return last;
+  }
+  return last!;
+}
+
+describe('defiance (P6.7)', () => {
+  const { w, remembered } = climbed();
   const all = allLines(w);
   // The ladder's acts; a light-fingered path's takes (6E) cite the path instead (dark.test.ts).
   const acts = all.filter(

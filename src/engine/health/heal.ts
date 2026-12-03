@@ -6,7 +6,8 @@
 // often with daily dressing); a fever puts them to bed and may kill them. On healing, a lasting
 // mark may stay (more often without a healer's care).
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity, lessMinutes, wayEffect } from '../entity/index.ts';
+import { addEntity, lessMinutes, pushOf, wayEffect } from '../entity/index.ts';
+import { findEvent } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { die } from './death.ts';
 import { abedSick } from './sick.ts';
@@ -120,9 +121,13 @@ export function festerChance(ctx: Pick<SystemContext, 'world' | 'content'>, w: E
     ? Math.floor((herbed * content.lamp.chandler.soap.fester) / 100)
     : herbed;
   // Stitched (P5.7): the healer's skill and kit take their share off.
-  return content.health.kit.stitch.includes(w['kind'] as string)
+  const sewn = content.health.kit.stitch.includes(w['kind'] as string)
     ? Math.floor((washed * (100 - ((w['sewn'] as number) || 0))) / 100)
     : washed;
+  // 6U Slice 5: a wound the healer (the calling) dressed or stitched festers less.
+  const by = findEvent(world.log, w['care'] as number)?.actors[0] ?? 0;
+  const tend = by ? pushOf(world, content, by)?.tend : undefined;
+  return tend ? Math.floor((sewn * tend) / 100) : sewn;
 }
 
 /** Festering in a wound's first days, and the fever it brings; true when the fever killed. */
