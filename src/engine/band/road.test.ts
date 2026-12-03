@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import { addEntity, allLines, createSim, createWorld, step, TICKS_PER_DAY } from '../index.ts';
+import { clockAt } from '../core/index.ts';
 import { neighboursOf } from '../region/index.ts';
 
 const d = game.strangers.draw;
@@ -26,10 +27,17 @@ const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === t
 describe('the songs draw newcomers', () => {
   // Two tests, not one: the quiet month and the sung month together passed 15 s under a loaded
   // check:all once pastimes came in (6U Slice 2; 11.7 s alone, was 8.7 s).
+  // The road is asked once a month, on its first day at `draw.hour` (strangers.ts drawMonth), and
+  // the world opens that same day before the hour, so one day reaches the month's one draw: the same
+  // draw that brings someone within that day in the two tests below. Was a 30-day run (8.6 s alone,
+  // 16.7 s under CI load against the 15 s limit, #291) that only reached a second draw.
   it('draws nobody by the road while no song is made', () => {
     expect(neighboursOf(SEED, content)).toHaveLength(0);
     const quiet = createWorld(sim, SEED);
-    step(quiet, sim, 30 * TICKS_PER_DAY);
+    const start = clockAt(quiet.tick, content.calendar);
+    expect([start.day, start.hour < d.hour]).toEqual([1, true]);
+    step(quiet, sim, TICKS_PER_DAY);
+    expect(quiet.entities['song'] ?? []).toHaveLength(0);
     expect(lines(quiet, 'people.drawn')).toHaveLength(0);
   });
 
