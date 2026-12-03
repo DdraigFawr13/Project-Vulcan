@@ -103,6 +103,19 @@ Form https://claude.ai/artifact/VAE1XWxqWHCXMHJdD13Pss (collection `amb5`, q1 to
 - **Fails:** nothing to weigh, nothing happens: no turning point is made up.
 - **Test:** a trouble faction cites its trouble and share; a turning point cites a line already in the ledger.
 
+#### Slice 6 mock-up (2026-12-03)
+
+Form https://claude.ai/artifact/QrbTKBZmSovyLcC4KQ8yZh (collection `turn6`, q1 to q7 and `else`; every recommendation, by Morgan's 2026-12-03 "finish off phase 6 as you recommend for all", V-285). Source and scripts: `/mnt/project-files/vulcan/6u-s6/`. Runs on main `4376651`: Anvil 1 for 6 years, Smoke 2 for 7, Tallow 1 for 3, Crow 1 for 2 (18 valley-years).
+
+- **Today (measured):** cold passed V-159's bar (3 people and a fifth) two weeks or more in 8 valley-years (5 of Smoke's 7, all 3 of Tallow's) at Hearths: steady, hunger 11 weeks in Smoke's year 3 at full plates, grief 3, fear 3, theft and brawls 1; nobody organised. All 18 factions formed were against a law already off its custom. The push started 10 of 35 dark paths.
+- **Troubles (q1 to q3):** five, each asking the step its own memories already favour in the laws' weights (laws.json), so members keep what they ask: hunger (went hungry, short meals) asks Feasts: few, or Strangers one step shut if feasts are already few; cold (cold night, slept rough) asks Hearths: roaring; theft and brawls (saw theft, saw a brawl) ask Punishment one step harder; grief and fear of the wild move no law, so they ask nothing and stand as troubles. A trouble starts a faction at today's bar held 14 days running; new faction names (The Frost Benches, The Lean Mouths, The Locked Doors). A trouble whose law has no step left, or no law, stands unanswered in the ledger for turning points to draw on.
+- **Turning points (q4):** seven kinds, each drawn only from a cause line in the last year's ledger and cited: the feud (blows, a rival, the band split over a newcomer; mark a grudge between two households), the lean fails (its work place stands empty as a ruin, and a tale), the elder dies (a tale told at the next moot), the newcomer family (a couple or family stays; their kin follow within a year if the Strangers law lets them), the hard season (a trouble over the bar two weeks or more, unanswered; a tale and a lasting memory), the lord's hard year (the lord's burden over the bar two weeks or more; a faction against the Lord law that holds a year), someone steps onto a path (one test short of an opening; the path).
+- **Rate (q5):** at a season's turn, three seasons after the last; at most two a year; the elder's death or a killing brings one at once.
+- **The push (q6):** no longer fires after 84 quiet days; it is the 'someone steps onto a path' kind, weighed with the rest, never skipping a `must` test.
+- **Order (q7):** build now, before 6E Slice 6 (amends V-267 q7).
+- **Estimate:** 15 of 18 valley-years held a cause besides a path, so about 1 to 1.3 turning points a year per valley; about 10 trouble factions in 18 valley-years, most of them cold in winter on Smoke and Tallow.
+- **For the builder:** measure turning points a year and trouble factions over ten years with `npm run same` (add the turning point id to `MOMENT_KINDS.turning` in `tools/same-run.mjs`); theft memories are rare (Smoke had 27 takes, almost none seen), so check the Locked Doors can form at all; the valleys are small (3 to 11 grown-ups), so the bar is often 3 of 4.
+
 ### Big works (Slice 7)
 
 - **Owns:** one big work at a time (form q8): kind, site, stage, fed, since, line. Kinds from leans and troubles: a weir (fish), a fulling mill (wool), a great barn (timber), a standing stone or bridge (stone), a great forge (ore), a well-house (spring), a wall (fear), a granary (hunger).
