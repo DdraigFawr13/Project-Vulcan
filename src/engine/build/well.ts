@@ -15,7 +15,8 @@ import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { isFrozen } from '../weather/index.ts';
+import { isFrozen, streamsLow } from '../weather/index.ts';
+import { WATER } from '../core/index.ts';
 import { furnitureOf, piecesOf } from './furniture.ts';
 import { HEARTH, openGround } from './hearths.ts';
 
@@ -25,6 +26,8 @@ export const WELL_TABLES: Schemas = {
   /** One row a game day (`day`) and surface tile (`tile`, an index) drunk from: how many drinks
    * and the minutes walked to them. Rows older than `well.days` days are dropped. */
   drink: { day: 'int', tile: 'int', drinks: 'count', minutes: 'count' },
+  /** A well run dry in a drought (`welldry.ts`) and the line that said so, until it rains. */
+  dryWell: { well: 'entity', line: 'event' },
 };
 
 const rowsOf = (world: WorldState): EntityRow[] => world.entities['drink'] ?? [];
@@ -48,14 +51,18 @@ function drinkable(world: WorldState, content: EngineContent): number[] {
   return tiles;
 }
 
-/** Where a person can drink now: the drinkable surface tiles that are not frozen, then the wells. */
+/** Where a person can drink now: the drinkable surface tiles that are not frozen, then the wells;
+ * in a long drought not the streams (shrunk to pools), nor a well run dry (`dryWell`). */
 export function waterSpots(world: WorldState, content: EngineContent): Spot[] {
   const map = world.map;
   const tiles = drinkable(world, content);
   const at = (i: number): Spot => ({ x: i % map.width, y: Math.floor(i / map.width), z: 0 });
+  const low = streamsLow(world) ? WATER.indexOf('stream') : -1;
+  const dry = new Set((world.entities['dryWell'] ?? []).map((r) => r['well']));
+  const wells = wellsOf(world).filter((w) => !dry.has(w.id));
   return [
-    ...tiles.filter((i) => !isFrozen(map, i)).map(at),
-    ...wellsOf(world).map((w) => ({ x: w['x'] as number, y: w['y'] as number, z: 0 })),
+    ...tiles.filter((i) => !isFrozen(map, i) && map.water[i] !== low).map(at),
+    ...wells.map((w) => ({ x: w['x'] as number, y: w['y'] as number, z: 0 })),
   ];
 }
 

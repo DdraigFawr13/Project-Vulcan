@@ -63,7 +63,15 @@ export interface SeasonsDef {
   };
   /** Hard weather (6F Slice 2, V-283): content schemas-climate.ts. */
   storms: {
-    drought: { days: number; from: string; to: string; wither: number; witherTo: string };
+    drought: {
+      days: number;
+      from: string;
+      to: string;
+      wither: number;
+      witherTo: string;
+      streams: number;
+      well: number;
+    };
     gale: {
       weather: string;
       warm: number;

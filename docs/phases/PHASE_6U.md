@@ -15,7 +15,7 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 - [ ] Slice 5, ambitions through life and new callings (engine): mock-up 2026-12-03, every rec (V-282)
 - [ ] Slice 6, troubles and turning points (engine): mock-up 2026-12-03, every rec (V-285)
 - [ ] Slice 7, big works (engine): mock-up, every rec (V-288)
-- [ ] Slice 8, every valley on screen (screens): every rec (V-289)
+- [ ] Slice 8, every valley on screen (screens): every rec (V-290)
 - [ ] 6U balance and review
 
 ## The rule all of this keeps (V-041, V-049)

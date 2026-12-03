@@ -23,7 +23,7 @@
     "spoil": ["food", "seed", "flour", "cloth", "fleece", "flax", "clothes", "candles", "salt"]
   },
   "storms": {
-    "drought": { "days": 21, "from": "Seedmonth", "to": "Leaffall", "wither": 14, "witherTo": "Harvestmonth" },
+    "drought": { "days": 21, "from": "Seedmonth", "to": "Leaffall", "wither": 14, "witherTo": "Harvestmonth", "streams": 5, "well": 14 },
     "gale": { "weather": "harsh", "warm": 1, "chance": 0.3, "trees": 0.003, "thatch": 0.1, "hurdles": 0.1, "parts": ["hurdle", "gate-hurdle"] },
     "thunder": { "from": "Highsun", "to": "Harvestmonth", "heat": 20, "hail": 0.05, "flatten": 33, "bolt": 0.1, "roof": 0.1, "burn": 0.5 },
     "snowedIn": { "share": 0.7, "days": 42 },
