@@ -90,13 +90,7 @@ Mock-up form https://claude.ai/artifact/AKrF7fbwUAT47D6dV1QFFb (collection `answ
 
 ## Shaping the land (Slice 5)
 
-- **Owns:** the works `drain-marsh`, `level-plot`, `terrace` (Build wants), terrain changes through map `setTile` with the work's line.
-- **Reads:** marsh tiles, the land law, the town's free plots (build `site.ts`), slope, good land short (fields).
-- **Gives:** **draining** (t1, Bend it): when good land runs short, ditches across the marsh turn it to rich earth over a season or two; the reeds and the marsh birds go. **Levelled plots** (t3): rough or sloping ground near the green is cut and filled when the town has no free plot. **Terraces** (t4): in a steep or narrow valley, hillside tiles are stepped into fields with drystone walls, slow work.
-- **Lever reused:** the Build sheet's rows.
-- **Fact home:** a changed tile's cause in `map.tileCauses`.
-- **Fails:** no stone for walls: the terrace waits with a line.
-- **Test:** a drained tile cites its ditches; marsh reeds are gone from it.
+Draining marsh (Bend it), levelled plots and terraces (Work it gently or Bend it), each from a felt need with a line: detail and the mock-up answers (V-292) in `docs/SHAPING_THE_LAND.md`.
 
 ## Into the mountains (Slice 6)
 
