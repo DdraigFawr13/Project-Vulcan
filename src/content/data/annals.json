@@ -127,6 +127,7 @@
       { "event": "build.homeFlooded", "weight": 4, "title": "water stood in {house}", "many": "Water stood in {count} homes: {list}.", "item": "{house}" },
       { "event": "field.drowned", "weight": 5, "title": "the flood drowned the {crop}", "many": "Floods drowned {count} crops: {list}.", "item": "the {crop}" },
       { "event": "weather.drought", "weight": 7, "title": "a drought", "one": "A drought: {days} days without rain.", "many": "{Times} drought held the valley.", "item": "one" },
+      { "event": "weather.wellDry", "weight": 6, "title": "the well ran dry", "one": "The well ran dry after {days} days without rain.", "many": "{Times} the well ran dry.", "item": "one" },
       { "event": "field.withered", "weight": 5, "title": "the drought withered the {crop}", "many": "Drought withered {count} crops: {list}.", "item": "the {crop}" },
       { "event": "weather.gale", "weight": 6, "title": "a gale", "one": "A gale blew down {trees} trees.", "many": "{Times} gales blew through the valley.", "item": "one" },
       { "event": "build.roofStripped", "weight": 4, "title": "the gale took the thatch off {house}", "many": "Gales took the thatch off {count} homes: {list}.", "item": "{house}" },

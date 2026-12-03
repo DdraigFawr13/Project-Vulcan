@@ -2,12 +2,13 @@
 // in its own weather (a drought in the growing months after three dry weeks, a gale on a harsh
 // spell's warm wet day, once a spell); the pass shuts after weeks of snow and opens after; built
 // things and fields answer the lines (thatch torn off, a strip of a field flattened, rows withered
-// in a long drought); a rockfall leaves its stone below the crag.
+// in a long drought; streams, then the well, fail in a longer one); a rockfall leaves its stone below the crag.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
-import { clockAt, TICKS_PER_DAY, TICKS_PER_HOUR, type WorldState } from '../core/index.ts';
+import { clockAt, TICKS_PER_DAY, TICKS_PER_HOUR, WATER, type WorldState } from '../core/index.ts';
+import type { Spot } from '../paths/index.ts';
 import { addEntity } from '../entity/index.ts';
-import { buildSystem, housesOf } from '../build/index.ts';
+import { buildSystem, housesOf, waterSpots, WELL } from '../build/index.ts';
 import { clearBlight, tickBlight } from '../build/blight.ts';
 import { stormDamage } from '../build/storms.ts';
 import { placeHouse } from '../build/houses.ts';
@@ -79,6 +80,29 @@ describe('hard weather (6F Slice 2)', () => {
     expect(drought!.data['days']).toBe(d.days);
     night(w, { kind: 'wet', wet: 1, temp: 15 });
     expect(lines(w, 'weather.droughtEnded')[0]!.causes).toContain(drought!.id);
+  });
+
+  it('a long drought shrinks the streams to pools, then runs the well dry, until rain', () => {
+    const d = game.seasons.storms.drought;
+    const w = fresh(d.from);
+    const stream = WATER.indexOf('stream');
+    const streams = (spots: Spot[]) =>
+      spots.filter((s) => w.map.water[s.y * w.map.width + s.x] === stream);
+    addEntity(w, 'furniture', { kind: WELL, state: 'built', x: 3, y: 3, z: 0 });
+    const well = (spots: Spot[]) => spots.some((s) => s.x === 3 && s.y === 3);
+    expect(streams(waterSpots(w, game)).length).toBeGreaterThan(0);
+    for (let k = 0; k < d.days + d.streams; k += 1) night(w, { kind: 'dry', wet: 0, temp: 20 });
+    const [drought] = lines(w, 'weather.drought');
+    const [low] = lines(w, 'weather.streamsLow');
+    expect(low!.causes).toEqual([drought!.id]);
+    expect(streams(waterSpots(w, game))).toHaveLength(0);
+    expect(well(waterSpots(w, game))).toBe(true);
+    for (let k = d.streams; k < d.well; k += 1) night(w, { kind: 'dry', wet: 0, temp: 20 });
+    expect(lines(w, 'weather.wellDry')[0]!.causes).toEqual([low!.id]);
+    expect(well(waterSpots(w, game))).toBe(false);
+    night(w, { kind: 'wet', wet: 1, temp: 15 });
+    expect(well(waterSpots(w, game))).toBe(true);
+    expect(streams(waterSpots(w, game)).length).toBeGreaterThan(0);
   });
 
   it('a gale blows only on a harsh spell warm enough for rain, once a spell, felling trees', () => {

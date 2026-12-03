@@ -77,7 +77,11 @@ export const CLIMATE_SCHEMAS = {
     // rolling `roll` tiles. Someone beside a falling tree or rock is hurt at `chance`, `deep` of
     // them badly.
     storms: obj({
-      drought: obj({ days: count, from: text, to: text, wither: count, witherTo: text }),
+      drought: obj({
+        ...{ days: count, from: text, to: text, wither: count, witherTo: text },
+        // Days into a drought that streams shrink to pools and the well runs dry (part 3).
+        ...{ streams: count, well: count },
+      }),
       gale: obj({
         ...{ weather: ref('weather'), warm: num(), chance: share },
         ...{ trees: share, thatch: share, hurdles: share, parts: list(text) },
