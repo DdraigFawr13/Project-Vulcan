@@ -11,10 +11,10 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 - [x] Slice 1, the sameness check (tool): `npm run same`, built 2026-12-02 (baseline in its PR)
 - [x] Slice 2, pastimes and home projects (engine): mock-up form 2026-12-02, https://claude.ai/artifact/EHVUGsowci41TANxX2kVSs answered 2026-12-02, every recommendation (V-273); built 2026-12-02, nothing to do 2 to 8% of work hours (V-274)
 - [x] Slice 3, valley leans, part 1 (engine): mock-up form 2026-12-02, https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD answered 2026-12-02, every recommendation (V-276); built 2026-12-03, three leans known across four valleys in four years (V-280)
-- [ ] Slice 4, valley leans, part 2 (engine): mock-up 2026-12-03, every recommendation (V-279)
-- [ ] Slice 5, ambitions through life and new callings (engine): mock-up 2026-12-03, every recommendation (V-282)
+- [ ] Slice 4, valley leans, part 2 (engine): mock-up 2026-12-03, every rec (V-279)
+- [ ] Slice 5, ambitions through life and new callings (engine): mock-up 2026-12-03, every rec (V-282)
 - [ ] Slice 6, troubles and turning points (engine): mock-up 2026-12-03, every rec (V-285)
-- [ ] Slice 7, big works (engine)
+- [ ] Slice 7, big works (engine): mock-up, every rec (V-288)
 - [ ] Slice 8, every valley on screen (screens)
 - [ ] 6U balance and review
 
@@ -79,7 +79,7 @@ Mock-up: Engine (ten years on four valleys: troubles felt, factions they started
 Mock-up: Engine (ten years on four valleys: which work each chose, when, why, how far it got, abandoned and ruined). Done when: a big work's choice line names its lean or trouble; it appears as a Build sheet row the player can raise or lower; one left unfed `abandon` days becomes a ruin with a line.
 
 - Waits for: Slices 3, 4 and 6.
-- Reading list: `docs/DECISIONS.md` V-049 V-259; `src/engine/build/MODULE.md`; `src/engine/town/MODULE.md`; `docs/EVERY_VALLEY.md`
+- Reading list: `docs/DECISIONS.md` V-049 V-259; `src/engine/build/MODULE.md`; `src/engine/town/MODULE.md`; `docs/BIG_WORKS.md`
 
 ### Slice 8: every valley on screen
 
