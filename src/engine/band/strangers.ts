@@ -223,7 +223,7 @@ function tradesman(ctx: SystemContext): void {
   state['trade'] = r['known'] as number;
   const def = content.leans.kinds.find((k) => k.id === r['kind']);
   const n = [...neighboursOf(world.seed, content)].sort((a, b) => a.days - b.days)[0];
-  if (def && n) come(ctx, ctx.rng(), [n], r['known'] as number, def.trade);
+  if (def?.trade && n) come(ctx, ctx.rng(), [n], r['known'] as number, def.trade);
 }
 
 /** A stranger at the green (the first of a couple speaks for both): one line, then they wait. */

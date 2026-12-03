@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { phoneRules, settle } from './helpers';
 
-// New ways on screen (6C Slice 6, V-221), at 390 px. On smoke's third valley a farmer begins to
-// puzzle over a way of farming in the second month and gets a first hint in the fourth (days 47
-// and 102 in the engine runs), so month jumps (every stop kind on Note, so each runs to its end)
-// reach a puzzle with a hint. The Laws sheet's New Ways law lists what is being puzzled over and
+// New ways on screen (6C Slice 6, V-221), at 390 px. On smoke's third valley someone puzzles over
+// a new way and gets a first hint within the first seven months (day 182 in the engine run after
+// 6U Slice 4's leans; days 47 and 102 before), so up to eight month jumps (every stop kind on
+// Note, so each runs to its end) reach a puzzle with a hint. The Laws sheet's New Ways law lists what is being puzzled over and
 // by whom; that person's Skills tab shows "New ways" with the puzzle and each hint, whose why?
 // opens its chain (the line kept whole past the sealed week, V-223). Who puzzles over what, and when the hint comes, is read from the sheet, not
 // pinned. The jumps run months of game, so this runs in the `alone` lane (playwright.config.ts).
@@ -26,7 +26,7 @@ test("the Skills tab shows a puzzle's hints with why?, and the Laws sheet the co
   await settle(page, 'smoke', 3, true, 'note');
   const hinted = /(?:\(|; )(\S+), [1-9] of \d hints/;
   let note = '';
-  for (let months = 0; months < 6 && !hinted.test(note); months++) {
+  for (let months = 0; months < 8 && !hinted.test(note); months++) {
     await page.getByTestId('jump-open').click();
     await page.getByTestId('jump-month').click();
     // Paused before and after. The line is seen first, as in time.spec.ts: checked at once, it

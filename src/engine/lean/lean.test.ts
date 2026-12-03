@@ -65,7 +65,7 @@ describe('valley leans', () => {
     expect(leanRow(w, 'fish')!['state']).toBe('known');
     expect(knownFor(w, content)).toBe('fish');
     // The lord asks for it once a year, not twice.
-    expect(leanAsk(ctxOf(w))?.good).toBe(def.ask.good);
+    expect(leanAsk(ctxOf(w))?.good).toBe(def.ask!.good);
     expect(leanAsk(ctxOf(w))).toBeUndefined();
   });
 

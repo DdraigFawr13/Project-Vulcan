@@ -5,6 +5,7 @@ import { content } from '../content/index.ts';
 import {
   causesOf,
   knownFor,
+  onceKnown,
   townNamed,
   colonyMood,
   colonyRow,
@@ -96,6 +97,7 @@ export function colonyView(world: WorldState): ColonyView {
   const elder = elderView(world);
   const charter = townNamed(world);
   const known = knownFor(world, content);
+  const once = onceKnown(world, content);
   return {
     standing,
     word: standingWord(content, standing),
@@ -105,6 +107,7 @@ export function colonyView(world: WorldState): ColonyView {
     mood: moodView(world),
     ...(charter && { charter: { name: charter.name, why: charter.line } }),
     ...(known && { known }),
+    ...(once && { once }),
     factions: factionsOf(world)
       .filter((f) => settingOf(world, content, f['law'] as string).id === f['setting'])
       .map((f) => factionView(world, f)),

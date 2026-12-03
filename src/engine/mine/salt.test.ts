@@ -11,10 +11,12 @@ import { makeLevel } from '../map/underground.ts';
 import { plantSeam, shaftsOf } from './index.ts';
 
 // No pasture, no accidents, no cooking, and a smokehouse that wants more firewood than anyone has
-// (`cure.fuel`, set back to 2 where a test lets the curer work).
+// (`cure.fuel`, set back to 2 where a test lets the curer work). No salt lean, so the curer's want
+// alone sets the dig (a found seam would open one, V-279, and keep the miners at it).
 const cure = { ...game.work.cure, fuel: 9999 };
 const content = withoutAccidents({
   ...game,
+  leans: { ...game.leans, kinds: game.leans.kinds.filter((k) => k.id !== 'salt') },
   flock: { ...game.flock, tame: { ...game.flock.tame, species: [] } },
   work: { ...game.work, cook: { ...game.work.cook, perPerson: 0 }, cure },
 });

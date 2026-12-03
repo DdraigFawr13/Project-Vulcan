@@ -6,7 +6,7 @@
 import { stationsOf } from '../build/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { haveOf, inStore, itemsOf } from '../goods/index.ts';
-import { fill, shaftFor } from './shafts.ts';
+import { fill, leanDig, shaftFor } from './shafts.ts';
 import type { ShaftSite } from './site.ts';
 
 /** The built smokehouse, if there is one. */
@@ -29,6 +29,9 @@ export const saltOf = (content: EngineContent): string => content.work.cure.salt
 export function saltShort(world: WorldState, content: EngineContent): number {
   const { from, salt } = content.work.cure;
   const def = content.features.find((f) => f.id === salt.item);
+  // A salt lean keeps the miners digging while less than its `dig` is held (6U Slice 4, V-279).
+  const dig = leanDig(world, salt.item);
+  if (def && dig) return haveOf(world, content, salt.item) < dig ? def.amount : 0;
   if (!def || !smokehouseOf(world) || stored(world, [salt.item]) > 0) return 0;
   if (haveOf(world, content, salt.item) > 0) return 0;
   return stored(world, from) >= salt.want || shaftFor(world, salt.item) ? def.amount : 0;

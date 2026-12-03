@@ -1,6 +1,15 @@
 // Public surface of the mine system.
 export { mineSystem } from './system.ts';
-export { metalsOf, MINE_TABLES, oreShort, SHAFT_STATES, shaftFor, shaftsOf } from './shafts.ts';
+export {
+  fill,
+  leanDig,
+  metalsOf,
+  MINE_TABLES,
+  oreShort,
+  SHAFT_STATES,
+  shaftFor,
+  shaftsOf,
+} from './shafts.ts';
 export { nextDig } from './tunnel.ts';
 export { liveSeams, openVein, seamsOf, siteShaft, veinOpen } from './site.ts';
 export { beginSearch, searchDig, type SearchBegin } from './search.ts';

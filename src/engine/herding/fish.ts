@@ -9,7 +9,7 @@ import { foundAreas, inAreas, isKnown } from '../map/index.ts';
 import { besideReachable, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isFrozen } from '../weather/index.ts';
-import { fishCaught, fishShare } from '../lean/index.ts';
+import { fishCaught, fishShare, lakePull } from '../lean/index.ts';
 import { able, busy, goBeside, layAround, outranked, people, practise } from '../band/index.ts';
 import { priorityLine, scaled, skillOf, spotOf, worked } from '../band/index.ts';
 
@@ -42,12 +42,14 @@ function chooseWater(ctx: SystemContext, p: EntityRow): number | undefined {
   const near: [number, number][] = [];
   // A found fishing pool is fished however far off (V-206).
   const pools = foundAreas(content, map, 'fish', 3);
+  // A valley leaning to fishing sends its anglers to the lakes while they hold fish (V-279).
+  const pull = lakePull(world, content);
   for (const i of watersOf(world, content)) {
     const [x, y] = [i % map.width, Math.floor(i / map.width)];
     const far = Math.max(Math.abs(x - ox), Math.abs(y - oy)) > content.work.fish.reach;
     if (far && !inAreas(pools, x, y)) continue;
     if (isFrozen(map, i) || taken.has(i) || !isKnown(map, i)) continue;
-    near.push([Math.max(Math.abs(x - here.x), Math.abs(y - here.y)), i]);
+    near.push([Math.max(Math.abs(x - here.x), Math.abs(y - here.y)) - pull(i), i]);
   }
   near.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const from = reachFrom(content, map, here);
