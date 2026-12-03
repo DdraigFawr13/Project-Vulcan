@@ -13,11 +13,36 @@ export interface RoleDef {
   refused?: number;
 }
 
+/** The turns of life an ambition is taken at (6U Slice 5, V-282 q1). */
+export type LifeTurn = 'grown' | 'married' | 'child' | 'widowed' | 'old';
+
+export type AmbitionKind =
+  | 'master'
+  | 'learn'
+  | 'house'
+  | 'marry'
+  | 'child'
+  | 'larder'
+  | 'childWed'
+  | 'elder'
+  | 'title'
+  | 'outlive'
+  | 'tale'
+  | 'lord';
+
 export interface AmbitionDef {
   id: string;
-  /** "to make a masterwork in {skill}" */
+  /** "to make a masterwork in {skill}" ({skill}, {their}, {about}) */
   text: string;
-  kind: 'master' | 'learn' | 'house';
+  kind: AmbitionKind;
+  /** The turn of life it belongs to. */
+  when: LifeTurn;
+  /** Waits on others or on time, so it is never given up (only death or the one it needs ends it). */
+  patient?: boolean;
+  /** What was missing, for the line when it is given up ({skill}, {their}, {them}). */
+  missing: string;
+  /** How it was lost to another, for the clash line ({winner}, {about}, {them}). */
+  lost?: string;
   skills?: readonly string[];
   from?: number;
   under?: number;
@@ -31,7 +56,32 @@ export interface SelfDef {
   skillStep: number;
   hour: number;
   roles: readonly RoleDef[];
-  ambition: { checkDays: number; chance: number; every: number; memory: string };
+  ambition: {
+    checkDays: number;
+    chance: number;
+    every: number;
+    memory: string;
+    /** Given up after this many days with no step closer, with memory `gaveUp` (V-282 q2). */
+    giveUpDays: number;
+    /** Days after one ends before another is taken (V-282 q3). */
+    waitDays: number;
+    gaveUp: string;
+    /** The loser's memory in a clash, and both rivals' (V-282 q4). */
+    lost: string;
+    rival: string;
+    /** Losses to the same person that end the elder's seat. */
+    losses: number;
+    /** Days of food in the store that make a full larder. */
+    larder: number;
+    /** Others holding a tale about them that make them remembered. */
+    tale: number;
+    /** Days after a holder left or died unburied before the ambition is closed quietly. */
+    goneDays: number;
+  };
+  /** The words a turn of life puts before "wants" ("Now wed, "). */
+  turns: Readonly<Record<LifeTurn, string>>;
+  /** What was missing when the one an ambition needed is gone ("{about} is gone"). */
+  gone: string;
   ambitions: readonly AmbitionDef[];
 }
 

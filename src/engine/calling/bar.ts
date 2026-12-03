@@ -8,8 +8,8 @@ import { alive, cellOf, kinOf, personName, pushers, tableOf as rows } from '../e
 import { grown } from '../family/index.ts';
 import { boutOf } from '../health/index.ts';
 import { heldMemoriesOf, memoriesOf } from '../needs/index.ts';
-import { ambitionOf, rolesOf } from '../self/index.ts';
-import { countOf } from './tally.ts';
+import { ambitionsOf, rolesOf } from '../self/index.ts';
+import { linesTest, pathTest, walkedTest } from './bright.ts';
 
 export interface Measure {
   pass: boolean;
@@ -75,15 +75,15 @@ function skillTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
 }
 
 function ambitionTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
-  const a = ambitionOf(s.world, p.id);
-  const pass = !!a && a['ambition'] === t.id && !!a['done'];
+  const a = ambitionsOf(s.world, p.id).findLast((r) => r['ambition'] === t.id && r['done']);
+  const pass = !!a;
   const skill = pass ? (a['skill'] as string) : '';
   const level = rows(s.world, 'skill').find((r) => r['person'] === p.id && r['skill'] === skill);
   const score = (level?.['level'] as number) ?? 0;
   // With `from`, the ambition's skill must stand there too (the masterwork path, V-207).
   const ok = pass && score >= (t.from ?? 0);
   const word = fill(t.word, score, 0, skillName(s.content, skill));
-  return { pass: ok, score, word, skill, cite: ok ? (a['line'] as number) : 0 };
+  return { pass: ok, score, word, skill, cite: ok ? (a!['line'] as number) : 0 };
 }
 
 /** The memory a `memory` test reads: held (or only `fresh`), about close kin with `kin`, newest. */
@@ -131,12 +131,11 @@ function darkCount(s: Seen, p: EntityRow, t: CallingTest): Measure {
 }
 
 function countTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  if (t.test === 'lines') return linesTest(s, p, t);
   const { n, last } =
-    t.test === 'lines'
-      ? countOf(s.state, t.event ?? '', t.actor ?? 0, p.id)
-      : t.test === 'tales'
-        ? { n: rows(s.world, 'tale').filter((r) => r['person'] === p.id).length, last: 0 }
-        : { n: (p[t.attr ?? ''] as number) ?? 0, last: 0 };
+    t.test === 'tales'
+      ? { n: rows(s.world, 'tale').filter((r) => r['person'] === p.id).length, last: 0 }
+      : { n: (p[t.attr ?? ''] as number) ?? 0, last: 0 };
   return { pass: n >= (t.from ?? 0), score: n, word: fill(t.word, n), skill: '', cite: last };
 }
 
@@ -293,6 +292,10 @@ function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
     case 'memory':
     case 'role':
       return heldTest(s, p, t);
+    case 'walked':
+      return walkedTest(s, p, t);
+    case 'path':
+      return pathTest(s, p, t);
     case 'either': {
       const all = (t.or ?? []).map((o) => measure(s, p, o));
       return (
