@@ -33,7 +33,7 @@ export function quietDaily(ctx: SystemContext, r: EntityRow, def: LeanKindDef): 
     const out = !workable(ctx, def.fails === 'seam' ? content.work.cure.salt.item : what);
     const year = def.fails === 'seams' ? content.leans.goneAfter : 0;
     if (lowFor(ctx, r, out, year)) setFailing(ctx, r, true, fill(words[def.fails], { what }));
-    else if (!out) setFailing(ctx, r, false, `a ${what} seam is there to work again`);
+    else if (!out) setFailing(ctx, r, false, `a seam of ${what} is there to work again`);
   } else if (def.fails === 'hunted') {
     const [n, at] = [gameNow(world, content), r['at'] as number];
     const low = n * 2 < at;

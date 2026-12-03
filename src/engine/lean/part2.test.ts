@@ -53,7 +53,7 @@ describe('valley leans, part 2', () => {
     const r = leanRow(rich, 'ore')!;
     expect(r['what']).toBe('iron');
     const line = linesOf(rich, 'lean.opened').find((l) => l.id === r['line'])!;
-    expect(String(line.data['land'])).toContain('rich in ore, with a iron seam');
+    expect(String(line.data['land'])).toContain('rich in ore, with a seam of iron');
     // While it holds, the miners dig 60 ore past what the smiths want.
     expect(oreShort(rich, content, 'iron')).toBeGreaterThanOrEqual(60);
     // Known, its word is the metal, and it offers the naming moot a name after it.

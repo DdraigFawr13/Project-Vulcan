@@ -85,7 +85,7 @@
       "id": "ore",
       "name": "ore",
       "word": "{what}",
-      "opens": { "land": "ore", "reach": 0, "least": 140, "words": "land rich in ore, with a {what} seam found" },
+      "opens": { "land": "ore", "reach": 0, "least": 140, "words": "land rich in ore, with a seam of {what} found" },
       "known": { "count": "made:ore", "bar": 200, "words": "{n} ore dug this year", "from": 2 },
       "work": { "kind": "ore-floor", "by": "shaft", "near": 3, "quick": 20, "jobs": ["mine", "smelt"] },
       "trade": { "kind": "smith", "skill": "smithing" },
