@@ -61,6 +61,39 @@ export interface SeasonsDef {
     silt: { years: number; gain: number };
     spoil: readonly string[];
   };
+  /** Hard weather (6F Slice 2, V-283): content schemas-climate.ts. */
+  storms: {
+    drought: { days: number; from: string; to: string; wither: number; witherTo: string };
+    gale: {
+      weather: string;
+      warm: number;
+      chance: number;
+      trees: number;
+      thatch: number;
+      hurdles: number;
+      parts: readonly string[];
+    };
+    thunder: {
+      from: string;
+      to: string;
+      heat: number;
+      hail: number;
+      flatten: number;
+      bolt: number;
+      roof: number;
+      burn: number;
+    };
+    snowedIn: { share: number; days: number };
+    rockfall: {
+      cold: number;
+      warm: number;
+      rainDays: number;
+      perThousand: number;
+      most: number;
+      roll: number;
+    };
+    hurt: { chance: number; deep: number };
+  };
 }
 
 export type AuraSite = 'peak' | 'spring' | 'wood' | 'lake' | 'cavern' | 'obsidian';

@@ -2,3 +2,4 @@
 export { isFrozen, weatherSystem, weatherWords } from './weather.ts';
 export { tileTemperature } from './temperature.ts';
 export { corridorOf } from './corridor.ts';
+export { passShut, witherLine } from './events.ts';

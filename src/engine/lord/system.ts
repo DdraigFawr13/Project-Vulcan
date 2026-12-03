@@ -2,6 +2,7 @@
 // comes; the first time, the lord is copied from the Story Generator world into the save. A plain
 // seed (no region) has no lord.
 import { TICKS_PER_DAY, TICKS_PER_HOUR, today } from '../core/index.ts';
+import { passShut } from '../weather/index.ts';
 import type { EngineContent, EntityRow } from '../core/index.ts';
 import { addEntity, people } from '../entity/index.ts';
 import { edgeSpot, nameFrom } from '../band/index.ts';
@@ -110,6 +111,8 @@ export const lordSystem: System = {
     const r = reeveRow(ctx.world);
     if (r) reeveMinute(ctx, r);
     else if (ctx.state['none']) return;
+    // The pass snowed shut (6F Slice 2): neither lord nor reeve sets out.
+    else if (passShut(ctx.world)) return;
     else if (
       !lordComes(
         ctx,

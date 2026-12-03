@@ -13,6 +13,7 @@ import {
 import type { Schemas } from '../entity/index.ts';
 import { valleyOf } from '../region/index.ts';
 import type { System } from '../sim/index.ts';
+import { stormHurt } from './storms.ts';
 import { addPerson, ATTRIBUTES, drawBand, drawSmithing, type Home } from '../band/index.ts';
 import { NEWCOMER_FIELDS, PRIORITY_TABLES, rollTally, setPriority } from '../band/index.ts';
 import { KNAP_TABLES, TALLY_START, TOOL_TABLES, walkOrWade } from '../band/index.ts';
@@ -269,6 +270,8 @@ export const peopleSystem: System = {
     // P6.5: the catching-sick kept apart, before care finds them a bed this hour.
     if (ctx.world.tick % 60 === 0) apartHour(ctx);
     careMinute(ctx);
+    // 6F Slice 2: struck by a tree in a gale or a falling rock.
+    stormHurt(ctx);
     herdWatch(ctx);
     for (const p of ctx.world.entities['person'] ?? []) {
       if (p['status'] !== 'alive') continue;
