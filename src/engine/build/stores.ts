@@ -37,7 +37,8 @@ import {
   withinReach,
   type Rect,
 } from './site.ts';
-import { inRect, isTreeAt, wayFrom, wayTo, type Way } from './way.ts';
+import { inRect, isTreeAt, wayFrom, wayTo, type FloodNote, type Way } from './way.ts';
+import { floodNote, keptAbove } from './floodline.ts';
 
 type Point = { x: number; y: number; n: number };
 const cheb = (a: { x: number; y: number }, b: { x: number; y: number }) =>
@@ -101,10 +102,13 @@ function siteStore(
   score: (c: { x: number; y: number }) => number,
   away: readonly { x: number; y: number }[],
   enough: (walk: number) => boolean,
-): { rect: Rect; door: Spot; trees: number[]; walk: number } | undefined {
+): StoreSite | undefined {
   const { world, content } = ctx;
   const def = content.buildings.stores;
   const map = world.map;
+  // 6F Slice 3: a spot under a remembered flood is kept only for when no other fits.
+  const kept = keptAbove(world, content);
+  let low: StoreSite | undefined;
   const spots: { x: number; y: number; walk: number }[] = [];
   for (let y = green.y - near; y <= green.y + near; y += 1)
     for (let x = green.x - near; x <= green.x + near; x += 1) {
@@ -119,7 +123,7 @@ function siteStore(
   // The way from the green is worked out only once a footprint fits (it reads the whole map).
   let way: Way | undefined;
   for (const s of spots.slice(0, def.tries)) {
-    if (!enough(s.walk)) return undefined;
+    if (!enough(s.walk)) break;
     const rect = { x: s.x - (w >> 1), y: s.y - (h >> 1), w, h };
     // Not on the green nor right beside it: the green stays open.
     if (cheb(green, s) < Math.max(w, h)) continue;
@@ -134,10 +138,14 @@ function siteStore(
     const tiles = wayTo(way, out.y * map.width + out.x);
     if (tiles.some((i) => inRect(rect, i % map.width, Math.floor(i / map.width)))) continue;
     const extra = tiles.filter((i) => isTreeAt(world, content, i) && !fit.trees.includes(i));
-    return { rect, door, trees: [...fit.trees, ...extra], walk: s.walk };
+    const site = { rect, door, trees: [...fit.trees, ...extra], walk: s.walk };
+    if (!kept.below(rect)) return low ? { ...site, flood: kept.note! } : site;
+    low ??= { ...site, flood: { ...kept.note!, below: true } };
   }
-  return undefined;
+  return low;
 }
+
+type StoreSite = { rect: Rect; door: Spot; trees: number[]; walk: number; flood?: FloodNote };
 
 /** Once a day: the first store kind whose store would save enough walking, or whose goods fill a
  * full home store, gets one sited (`build.storeSited`), its edge planned. */
@@ -195,6 +203,7 @@ export function planStores(ctx: SystemContext, green: Spot): void {
       causes: [home['made'] as number].filter((l) => l > 0),
       data: { store: kind.name, dir: dirFrom(green, site.rect), from: kind.from, to: kind.to, why },
     });
+    if (site.flood) floodNote(ctx, site.flood, `the ${kind.name}`, line);
     const id = addEntity(world, 'depot', {
       ...{ store: kind.id, ...site.rect, z: 0, state: 'plan', line, built: 0, builtTick: 0 },
     });

@@ -14,7 +14,7 @@ import type { System, SystemContext } from '../sim/index.ts';
 import { greenOf } from './ring.ts';
 import { FURNITURE_TABLES } from './furniture.ts';
 import { tickFields, markLeaving } from './fieldlife.ts';
-import { FLOOD_TABLES } from './floodhomes.ts';
+import { FLOOD_LINES, FLOOD_TABLES } from './floodrows.ts';
 import { STORM_SEEN, weatherDamage } from './storms.ts';
 import { finishStores, planStores } from './stores.ts';
 import { FIELD_TABLES, planFields, sendBackField } from './fields.ts';
@@ -188,6 +188,7 @@ export const buildSystem: System = {
     ],
     ...['field.ripe', 'field.frostKilled', 'field.noSeed', 'field.sown', 'field.leftToGrass'],
     ...['field.drowned', 'build.homeFlooded', 'build.wallsFell', 'build.wellDry', 'field.withered'],
+    ...FLOOD_LINES,
     ...['build.roofStripped', 'build.roofBurned', 'build.hurdlesDown', 'field.hailed'],
     ...['field.rests', 'field.soil', 'field.muckReady', 'field.blight'],
     ...['build.storeSited', 'build.storeBuilt'],
