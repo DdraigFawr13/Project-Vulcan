@@ -6,6 +6,7 @@
 import { clockAt, TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
 import { addAsk, settleAsk, wantsOf } from '../asks/index.ts';
 import { liveAsks } from '../goods/index.ts';
+import { leanAsk } from '../lean/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { addFavour } from './favour.ts';
 import { lordName, lordRow, pronounsOf } from './tables.ts';
@@ -48,7 +49,11 @@ export function askAtVisit(ctx: SystemContext, cause: number): void {
     if (!(a['due'] as number)) settle(ctx, a, cause, lord['reeve'] as string);
   lord['visits'] = ((lord['visits'] as number) || 0) + 1;
   if ((lord['visits'] as number) < content.asks.from - 1) return;
-  const found = content.asks.lord.asks.find((d) => d.temper === lord['temper']);
+  // 6U Slice 3: once a year he asks for what the valley is known for, in place of his own ask.
+  const lean = leanAsk(ctx);
+  const found = lean
+    ? { ...lean, temper: '', due: 'visit' }
+    : content.asks.lord.asks.find((d) => d.temper === lord['temper']);
   if (!found) return;
   const words = pronounsOf(lord);
   const def = { ...found, what: found.what.replace('{his}', words.his) };

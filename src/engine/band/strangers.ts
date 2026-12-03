@@ -102,19 +102,34 @@ function drawGroup(
   return [a, drawStranger(rng, content, home, [...taken, a.name], a.sex === 'f' ? 'm' : 'f')];
 }
 
-/** Why someone comes: the market (6D Slice 6), else one of the place's reasons or a quiet one. */
-function reasonOf(ctx: SystemContext, rng: RngStream, n: Neighbour, market: number) {
+/** Why someone comes: a lean's trade (6U Slice 3), the market (6D Slice 6), else one of the
+ * place's reasons or a quiet one. */
+function reasonOf(ctx: SystemContext, rng: RngStream, n: Neighbour, market: number, trade?: Trade) {
+  if (trade) return { kind: trade.kind, line: '' };
   if (market) return { kind: ctx.content.strangers.market, line: '' };
   return n.reasons.length ? rng.pick(n.reasons) : quietReason(ctx.world);
 }
 
+/** A lean's tradesman: the strangers kind they come as and the skill they bring. */
+interface Trade {
+  kind: string;
+  skill: string;
+}
+
 /** Someone comes from a neighbour: one or a couple, drawn as the band was, walking in. A traveller
- * from a market day (`market`, its line, 6D Slice 6) comes for the market, drawn by it. */
-function come(ctx: SystemContext, rng: RngStream, near: readonly Neighbour[], market = 0): void {
+ * from a market day (`market`, its line, 6D Slice 6) comes for the market, drawn by it; a lean's
+ * tradesman (`trade`, 6U Slice 3) for its trade, drawn by its known line (`market`). */
+function come(
+  ctx: SystemContext,
+  rng: RngStream,
+  near: readonly Neighbour[],
+  market = 0,
+  trade?: Trade,
+): void {
   const { world, content } = ctx;
   const s = content.strangers;
   const n = rng.weighted(near.map((h) => [h, Math.max(1, Math.floor(60 / h.days))] as const));
-  const reason = reasonOf(ctx, rng, n, market);
+  const reason = reasonOf(ctx, rng, n, market, trade);
   const settled = (world.entities['colony'] ?? [])[0]?.['settled'] as number | undefined;
   const from = [settled || world.begunEvent];
   const record =
@@ -125,7 +140,9 @@ function come(ctx: SystemContext, rng: RngStream, near: readonly Neighbour[], ma
   const home = { name: n.name, culture: n.culture, days: n.days, dir: n.dir };
   const taken = people(world).map((p) => p['name'] as string);
   const group = drawGroup(rng, content, home, taken);
-  const known = knownOf(content, n.kind, n.culture);
+  const known = trade
+    ? { skill: trade.skill, key: trade.kind }
+    : knownOf(content, n.kind, n.culture);
   if (known) for (const p of group) bringKnown(rng, content, p, known.skill);
   const brings = rng.int(100) < s.animal ? rng.pick(s.animals) : '';
   const smith = drawSmithing(rng, content, group);
@@ -191,6 +208,21 @@ function traveller(ctx: SystemContext): void {
   state['market'] = line;
   const n = neighboursOf(world.seed, content)[(m?.['from'] ?? 0) - 1];
   if (n) come(ctx, ctx.rng(), [n], line);
+}
+
+/** A lean's tradesman (6U Slice 3, V-276 q6): once for each lean the valley becomes known for
+ * (the lean rows, read as data), from the nearest neighbour, when no other stranger is on the way
+ * or waiting; the Strangers law answers as for anyone. State `trade`: the known line answered. */
+function tradesman(ctx: SystemContext): void {
+  const { world, content, state } = ctx;
+  const r = (world.entities['lean'] ?? [])
+    .filter((l) => (l['known'] as number) > (state['trade'] ?? 0))
+    .sort((a, b) => (a['known'] as number) - (b['known'] as number))[0];
+  if (!r || strangersOf(world).some((p) => (p['waits'] as number) >= 0)) return;
+  state['trade'] = r['known'] as number;
+  const def = content.leans.kinds.find((k) => k.id === r['kind']);
+  const n = [...neighboursOf(world.seed, content)].sort((a, b) => a.days - b.days)[0];
+  if (def && n) come(ctx, ctx.rng(), [n], r['known'] as number, def.trade);
 }
 
 /** A stranger at the green (the first of a couple speaks for both): one line, then they wait. */
@@ -265,11 +297,13 @@ export const strangersSystem: System = {
     ],
   ],
   // `first` 1 once the first stranger came; `stayed` how many stayed, the colony's name; `last`
-  // the line of the band's last word on a stranger; `market` the market day's traveller answered.
-  initialState: { first: 0, stayed: 0, last: 0, market: 0 },
+  // the line of the band's last word on a stranger; `market` the market day's traveller answered;
+  // `trade` the last lean's known line whose tradesman came (6U Slice 3).
+  initialState: { first: 0, stayed: 0, last: 0, market: 0, trade: 0 },
   run(ctx) {
     drawMonth(ctx);
     traveller(ctx);
+    tradesman(ctx);
     strangersMinute(ctx);
   },
 };

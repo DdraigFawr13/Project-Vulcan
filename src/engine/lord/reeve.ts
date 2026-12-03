@@ -16,6 +16,7 @@ import { lordName, lordRow, reeveRow } from './tables.ts';
 import { markForest } from './forest.ts';
 import { swear, takeTithe } from './tithe.ts';
 import { askAtVisit } from './asks.ts';
+import { carryWord } from '../lean/index.ts';
 import { climb } from './favour.ts';
 import { plead } from './petition.ts';
 import { rideOut, stayMinute } from './visit.ts';
@@ -134,6 +135,8 @@ function countTheStore(ctx: SystemContext, r: EntityRow, to: EntityRow): void {
   const { line: tithed, owed } = takeTithe(ctx, cites, to, plead(ctx, r, r['came'] as number));
   // 6C Slice 3: the asks due at this visit are settled, and he brings the next.
   askAtVisit(ctx, tithed);
+  // 6U Slice 3: he carries the word of a lean that passed its bar back to his lord's hall.
+  carryWord(ctx, tithed, lord['reeve'] as string);
   // Then the ladder, so an ask given at this visit counts at it (6C review).
   climb(ctx, tithed, owed);
 }

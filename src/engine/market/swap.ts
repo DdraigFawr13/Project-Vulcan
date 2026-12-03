@@ -156,3 +156,36 @@ export function takeSide(world: WorldState, content: EngineContent, s: Side): vo
   let left = s.n;
   for (const [kind] of counts) if (left > 0) left -= fromStore(world, kind, left);
 }
+
+/** What a buyer (6U Slice 3) may take of the goods it `buys`: an item of a stock good only above
+ * that good's level (food beyond a year's eating), any other every one in the store. */
+export function buyerSpares(world: WorldState, content: EngineContent, buys: readonly string[]) {
+  const { values } = content.town.market;
+  const spare = new Map(sparesOf(world, content).map((s) => [s.good, s]));
+  const out: Side[] = [];
+  for (const kind of buys) {
+    const def = content.items.find((d) => d.id === kind);
+    const stock = content.work.stock.find((s) => s.good === kind || s.good === def?.good);
+    const stored = [...storeCounts(world, [kind]).values()].reduce((a, b) => a + b, 0);
+    const above = stock ? Math.min(stored, spare.get(stock.good)?.n ?? 0) : stored;
+    if (above <= 0 || !values[kind]) continue;
+    const held = `${stored} ${nameOf(content, kind)}`;
+    out.push({ good: kind, n: above, value: values[kind], held });
+    if (stock)
+      spare.set(stock.good, {
+        ...spare.get(stock.good)!,
+        n: (spare.get(stock.good)?.n ?? 0) - above,
+      });
+  }
+  return out;
+}
+
+/** What a buyer leaves: its wares the valley is short of, else its first ware, a stack of it. */
+export function buyerWants(world: WorldState, content: EngineContent, wares: readonly string[]) {
+  const short = wantsOf(world, content, wares);
+  if (short.length) return short;
+  const kind = wares.find((k) => content.town.market.values[k]);
+  return kind
+    ? [{ good: kind, n: stackSize(content, kind), value: content.town.market.values[kind]! }]
+    : [];
+}

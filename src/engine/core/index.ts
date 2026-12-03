@@ -31,6 +31,7 @@ export * from './mill.ts';
 export * from './clothes.ts';
 export * from './tales.ts';
 export * from './pastimes.ts';
+export * from './leans.ts';
 export * from './annals.ts';
 export * from './self.ts';
 export * from './colony.ts';

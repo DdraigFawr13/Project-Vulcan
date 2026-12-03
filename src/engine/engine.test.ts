@@ -34,6 +34,7 @@ const fixtureContent: EngineContent = {
   calendar: { ...content.calendar, seasons: content.calendar.monthNames },
   lamp: content.lamp,
   pastimes: content.pastimes,
+  leans: content.leans,
   town: content.town,
   terrain: content.terrain,
   biomes: content.biomes,

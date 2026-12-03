@@ -39,6 +39,7 @@ import strangers from './data/strangers.json';
 import stops from './data/stops.json';
 import tales from './data/tales.json';
 import pastimes from './data/pastimes.json';
+import leans from './data/leans.json';
 import teach from './data/teach.json';
 import callings from './data/callings.json';
 import self from './data/self.json';
@@ -109,6 +110,7 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
   strangers,
   tales,
   pastimes,
+  leans,
   teach,
   callings,
   self,

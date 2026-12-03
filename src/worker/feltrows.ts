@@ -61,6 +61,8 @@ const WORK_ROW: ReadonlyMap<string, string> = new Map([
   ...content.town.strains.list.map((s): [string, string] => [s.want, s.row]),
   ['stall', 'market'],
   ['market-cross', 'market'],
+  // A lean's small work place (6U Slice 3) under the Houses row that ranks it.
+  ...content.leans.kinds.map((k): [string, string] => [k.work.kind, 'house']),
 ]);
 
 /** "planned, not begun", "being built", or built with what it does. */
