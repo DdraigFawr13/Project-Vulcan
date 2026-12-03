@@ -92,6 +92,15 @@ export const CLIMATE_SCHEMAS = {
         ...{ most: share, roll: count },
       }),
       hurt: obj({ chance: share, deep: share }),
+      // Gales and thunder break at `hour` (sky.ts). Weather lore (part 2, V-283 q4): at `lore.hour`
+      // the best sky-reader is right `base` per cent of the time, `decade` more a ten years of age
+      // past 20, `level` a farming level and `year` a year lived here, at most `most`; on a storm
+      // sky that breaks nowhere they warn falsely as often as they are wrong.
+      hour: num({ min: 1, max: 23 }),
+      lore: obj({
+        ...{ hour: num({ min: 1, max: 22 }), base: count, decade: count, level: count },
+        ...{ year: count, most: num({ min: 0, max: 100 }) },
+      }),
     }),
   }),
 };

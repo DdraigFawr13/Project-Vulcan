@@ -2,7 +2,7 @@
 // comes down (weather `events.ts`, which marks each tile it changed with its line), someone
 // outdoors beside a fallen tree or where the stone came to rest is struck at `hurt.chance`:
 // a bruise, or `hurt.deep` of the time a break; never worse, and never lightning on a person.
-import { streamFor, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
+import { streamFor, TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
 import { houseAt } from '../build/index.ts';
 import { wound } from '../health/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -24,9 +24,12 @@ function struckBy(ctx: SystemContext, p: EntityRow, lines: readonly number[]): n
 /** Once a day, the minute after midnight: the people a falling tree or rock struck. */
 export function stormHurt(ctx: SystemContext): void {
   const { world, content } = ctx;
-  if (world.tick % TICKS_PER_DAY !== 1) return;
+  // A rockfall comes at midnight, a gale at the storm hour (weather sky.ts).
+  const minute = world.tick % TICKS_PER_DAY;
+  if (minute !== 1 && minute !== content.seasons.storms.hour * TICKS_PER_HOUR + 1) return;
   const w = world.systems['weather'];
-  const lines = [w?.['gale'] ?? 0, w?.['rock'] ?? 0].filter((l) => l > 0);
+  // Each fall is answered once: the midnight's rockfall, then the afternoon's gale.
+  const lines = [(minute === 1 ? w?.['rock'] : w?.['gale']) ?? 0].filter((l) => l > 0);
   if (!lines.length) return;
   const rng = streamFor(world, 'storms');
   const { chance, deep } = content.seasons.storms.hurt;

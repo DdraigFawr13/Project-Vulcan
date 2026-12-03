@@ -5,7 +5,7 @@ The people's side of the wild valley and the flock (P5.4, V-109, V-111): hunting
 - **Public API:** `index.ts`: `attacksMinute`, `endHunt`, `fishing`, `herdWatch`, `herding`, `hunting`, `isWatchFire`, `lateUntil`, `predatorRung`, `syncLures`, `takeUpFishing`, `takeUpHerding`, `takeUpHunting`, `tracksMinute`, `watching`.
 - **The wild valley, the people's side (P5.4a):** hunting, fishing, tracks and the midden's draw: see `docs/WILD_AND_FLOCK.md`.
 - **Fight or flee (V-109, V-111):** see `docs/WILD_AND_FLOCK.md`.
-- **Herding (Phase 5 Bundle 3, V-041):** `herd.ts`, `herdtask.ts`, the Herding row: `docs/HERDING.md`.
+- **Herding (Phase 5 Bundle 3, V-041):** `herd.ts`, `herdtask.ts`, the Herding row: `docs/HERDING.md`; while a sky warning stands (band `warnedNow`, V-286) the flock stays folded.
 - **The watch fire (Bundle 6):** `watch.ts`, from `herd.ts` `herdWatch`: within `flock.watch.nights` of a pack sign a fit holder of a calling with a `watch` push (the champion, engine calling), else the best-placed fit herder, sits up by a fire at the fold (`flock.watchLit`, wild `setWards`), sleeping late after (`lateUntil` in `mind.ts`); too little firewood or nobody gives `flock.noWatch`.
 - **Events:** `work.tookUp*` for hunting, fishing and herding; the hunt, fight, flee and watch lines in content `events.json` (see the docs above).
 - **State owned:** the person fields its jobs use (`job` `hunt`, `fish`, `herd`, `task`, `target`); no tables of its own.

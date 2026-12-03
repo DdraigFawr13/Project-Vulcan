@@ -17,7 +17,7 @@ import { stormHurt } from './storms.ts';
 import { addPerson, ATTRIBUTES, drawBand, drawSmithing, type Home } from '../band/index.ts';
 import { NEWCOMER_FIELDS, PRIORITY_TABLES, rollTally, setPriority } from '../band/index.ts';
 import { KNAP_TABLES, TALLY_START, TOOL_TABLES, walkOrWade } from '../band/index.ts';
-import { toolsDaily, WALK_FIELDS } from '../band/index.ts';
+import { readSky, toolsDaily, WALK_FIELDS } from '../band/index.ts';
 import { FORAGE_TABLES, findsMinute, regrowWoods, tripHour } from '../land/index.ts';
 import { JOB_FIELDS } from './jobfields.ts';
 import { PASTIME_FIELDS } from '../pastime/index.ts';
@@ -211,9 +211,10 @@ export const peopleSystem: System = {
     ...['wild.predatorWounded', 'wild.predatorKilled', 'wild.packDrewOff'],
     ...['flock.watchLit', 'flock.watchEnded', 'flock.noWatch'],
     ...['pastime.tookUp', 'pastime.firstCatch', 'pastime.gift', 'pastime.metAnimal'],
+    'weather.warning',
   ],
   tables: PEOPLE_TABLES,
-  refs: ['noIngots', 'noCharcoal', 'tracksLine', 'sighted', 'signLine', 'fCry'],
+  refs: ['noIngots', 'noCharcoal', 'tracksLine', 'sighted', 'signLine', 'fCry', 'skyWarn'],
   // Yesterday's tally (tally.ts) lives in the state too, and `idle`: the signature of the rooms
   // when carpentry last found nothing to make (carpentry.ts).
   // P5.4a: `tracksDay` the game day of the last `wild.tracksFound` and `tracksLine` it; `sighted`
@@ -225,6 +226,8 @@ export const peopleSystem: System = {
     ...{ tracksDay: 0, tracksLine: 0, sighted: 0, sightedAt: 0, lured: 0, fished: 0, taken: 0 },
     ...{ fWolf: 0, fTarget: 0, fUntil: 0, fCry: 0, fFled: 0, fX: 0, fY: 0, fWx: 0, fWy: 0 },
     lakeYear: 0,
+    // 6F Slice 2: the dawn's sky warning and its day + 1 (band sky.ts).
+    ...{ skyWarn: 0, skyDay: 0 },
   },
   commands: {
     setPriority: (ctx, command, cause) => setPriority(ctx, command.data, cause),
@@ -272,6 +275,7 @@ export const peopleSystem: System = {
     careMinute(ctx);
     // 6F Slice 2: struck by a tree in a gale or a falling rock.
     stormHurt(ctx);
+    readSky(ctx);
     herdWatch(ctx);
     for (const p of ctx.world.entities['person'] ?? []) {
       if (p['status'] !== 'alive') continue;

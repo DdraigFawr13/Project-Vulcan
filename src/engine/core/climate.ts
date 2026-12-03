@@ -93,6 +93,15 @@ export interface SeasonsDef {
       roll: number;
     };
     hurt: { chance: number; deep: number };
+    hour: number;
+    lore: {
+      hour: number;
+      base: number;
+      decade: number;
+      level: number;
+      year: number;
+      most: number;
+    };
   };
 }
 

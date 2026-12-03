@@ -27,7 +27,7 @@ import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { flockById, pickTask, skillName, strokeMinutes, tameStep, type Pick } from './herdtask.ts';
 import { able, canStandBeside, declineIfUnable, goBeside, levelOf } from '../band/index.ts';
-import { outranked, people, practise, scaled } from '../band/index.ts';
+import { outranked, people, practise, scaled, warnedNow } from '../band/index.ts';
 import { watchMinute } from './watch.ts';
 
 type Duty = 'fold' | 'unfold';
@@ -58,13 +58,13 @@ const near = (p: EntityRow, x: number, y: number): boolean =>
   Math.abs((p['x'] as number) - x) + Math.abs((p['y'] as number) - y) <= 1 && p['z'] === 0;
 
 /** Which of the day's two jobs the flock needs now: fold from `fold.before` minutes ahead of
- * `night.from` until `night.to` + `fold.open`, else let out. */
+ * `night.from` until `night.to` + `fold.open`, or while a sky warning stands (6F), else let out. */
 function dutyOf(ctx: SystemContext, flock: EntityRow): Duty | undefined {
   const { world, content } = ctx;
   const { night } = content.wild.pack;
   const { before, open } = content.flock.fold;
   const now = world.tick % 1440;
-  if (now >= night.from * 60 - before || now < night.to * 60 + open) {
+  if (now >= night.from * 60 - before || now < night.to * 60 + open || warnedNow(world, content)) {
     if (flock['folded'] || !headOf(world, flock)) return undefined;
     const fold = new Set(foldTiles(world.map.width, pastureOf(world, flock)));
     const w = world.map.width;
