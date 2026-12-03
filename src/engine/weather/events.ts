@@ -20,13 +20,15 @@ import { weatherWords } from './words.ts';
 
 export const STORM_STATE = {
   ...{ dryRun: 0, wetRun: 0, lastTemp: 0, drought: 0, droughtDays: 0, galeSpell: 0, gale: 0 },
+  // The line that shrank the streams to pools in a long drought.
+  low: 0,
   ...{ hail: 0, bolt: 0, roof: 0, rock: 0, snowLand: 0, snowRun: 0, shut: 0, shutDay: 0 },
   // Due today, breaking at the storm hour (sky.ts): 1, or for lightning 2 on a roof; `hot` yesterday;
   // `dark` 1 on a storm sky (a gale's or thunder's day, whether or not one comes).
   ...{ galeDue: 0, hailDue: 0, boltDue: 0, hot: 0, dark: 0 },
 };
 /** The keys of `STORM_STATE` that hold ledger lines. */
-export const STORM_REFS = ['drought', 'galeSpell', 'gale', 'hail', 'bolt', 'rock', 'shut'];
+export const STORM_REFS = ['drought', 'galeSpell', 'gale', 'hail', 'bolt', 'rock', 'shut', 'low'];
 
 /** The month named, or -1 (a test calendar may name others: then never in season). */
 const monthOf = (content: EngineContent, name: string): number =>
@@ -36,6 +38,15 @@ const within = (content: EngineContent, month: number, from: string, to: string)
 
 /** Whether the pass into the valley is snowed shut: no reeve, cart or stranger comes. */
 export const passShut = (world: WorldState): boolean => !!world.systems['weather']?.['shut'];
+
+/** In a long drought: the line that shrank the streams to pools, else 0. */
+export const streamsLow = (world: WorldState): number => world.systems['weather']?.['low'] ?? 0;
+
+/** Days a drought has run past its start (0 its first day), else -1 (build `welldry.ts`). */
+export function droughtInto(world: WorldState, content: EngineContent): number {
+  const w = world.systems['weather'];
+  return w?.['drought'] ? w['droughtDays']! - content.seasons.storms.drought.days : -1;
+}
 
 /** Whether a drought has gone on long enough, in a month early enough, for rows nobody waters
  * to wither (V-283 q2); the drought's line, else 0. */
@@ -120,20 +131,30 @@ export const treeTiles = (ctx: SystemContext): number[] => {
   return out;
 };
 
+/** Another dry day of a drought: `streams` days in the streams shrink to pools, citing it (the
+ * wells run dry later, build `welldry.ts`). */
+function runsDry(ctx: SystemContext): void {
+  const { content, state } = ctx;
+  const d = content.seasons.storms.drought;
+  state['droughtDays'] = state['dryRun']!;
+  if (!state['low'] && state['droughtDays']! - d.days >= d.streams)
+    state['low'] = ctx.emit('weather.streamsLow', {
+      causes: [state['drought']!],
+      data: { days: state['droughtDays']! },
+    });
+}
+
 /** A drought begins after `days` without rain in the growing months, and ends on rain. */
 function drought(ctx: SystemContext, month: number): void {
   const { content, state } = ctx;
   const d = content.seasons.storms.drought;
   if (state['drought']) {
-    if (!state['wet']) {
-      state['droughtDays'] = state['dryRun']!;
-      return;
-    }
+    if (!state['wet']) return runsDry(ctx);
     ctx.emit('weather.droughtEnded', {
       causes: [state['spell']!, state['drought']],
       data: { days: state['droughtDays']! },
     });
-    state['drought'] = 0;
+    Object.assign(state, { drought: 0, low: 0 });
     return;
   }
   if (state['dryRun'] !== d.days || !within(content, month, d.from, d.to)) return;
