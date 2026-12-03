@@ -10,6 +10,8 @@ export const STRANGERS_SCHEMAS = {
   strangers: obj({
     // The `kinds` id a traveller from a market day comes with (6D Slice 6, V-257).
     market: str(),
+    // The `kinds` id of kin following a newcomer family (6U Slice 6).
+    kin: str(),
     // A founder wants a home `after` days in the colony, a newcomer from the day they stay; a home
     // is sited leaning toward their work: every `toward` tiles nearer it count as one tile nearer
     // the green. `work` names the table whose first row is the work of each trade (skill).

@@ -198,6 +198,8 @@
     ] },
     { "id": "leads", "max": 3, "lines": [
       { "event": "colony.elder", "weight": 4, "title": "{name} became the one the others listen to" },
+      { "event": "turning.point", "weight": 8, "title": "a turning point: {what}" },
+      { "event": "colony.trouble", "weight": 5, "title": "{share} felt {trouble}" },
       { "event": "colony.faction", "weight": 6, "title": "{faction} stood together", "many": "{Count} factions formed: {list}.", "item": "{faction}" },
       { "event": "colony.petition", "weight": 5, "many": "{Count} petitions were made: {list}.", "item": "{faction} on the {law}" },
       { "event": "colony.disbanded", "weight": 3, "many": "{Count} factions broke up: {list}.", "item": "{faction}" },

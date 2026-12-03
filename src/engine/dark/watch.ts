@@ -1,7 +1,6 @@
 // What the dark system reads as it happens (6E Slice 1, V-250 q4, V-253): the new ledger lines
 // (takes nobody caught, for the `unseen` test; a stage's `event` feed; a light-fingered holder
-// caught, which ends the path when a sentence follows and steps them back when none does; any
-// theft or brawl keeps the valley from being quiet), signs seen, the valley coming to know, and
+// caught, which ends the path when a sentence follows and steps them back when none does), signs seen, the valley coming to know, and
 // a winter night's walk home from the tavern.
 import { clockAt, TICKS_PER_DAY, today, type EntityRow, type SimEvent } from '../core/index.ts';
 import { houseAt, mainOf } from '../build/index.ts';
@@ -24,9 +23,6 @@ import { wordOf } from './news.ts';
 import { defOf, openPaths, roundKey } from './tables.ts';
 
 const sawKey = (row: EntityRow, q: EntityRow) => `saw#${row.id}#${q.id}`;
-
-/** Lines that keep the valley from being quiet (V-251 q6: a crime or a dark line). */
-const STIR = new Set(['defy.took', 'defy.hidTithe', 'defy.brawled', 'tavern.brawled']);
 
 /** A light-fingered holder caught taking: to be heard at the moot, they wait (6E Slice 2);
  * sentenced, the path ends; let off, a stage back. */
@@ -66,7 +62,6 @@ export function watchLines(ctx: SystemContext, fresh: readonly SimEvent[]): void
       .map((e) => e.causes[0]),
   );
   for (const e of fresh) {
-    if (STIR.has(e.type)) state['quiet'] = e.tick;
     hear(ctx, e);
     misfortune(ctx, e);
     foretold(ctx, e);

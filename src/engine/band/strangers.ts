@@ -141,7 +141,7 @@ function come(
   const home = { name: n.name, culture: n.culture, days: n.days, dir: n.dir };
   const taken = people(world).map((p) => p['name'] as string);
   const group = drawGroup(rng, content, home, taken);
-  const known = trade
+  const known = trade?.skill
     ? { skill: trade.skill, key: trade.kind }
     : knownOf(content, n.kind, n.culture);
   if (known) for (const p of group) bringKnown(rng, content, p, known.skill);
@@ -226,6 +226,21 @@ function tradesman(ctx: SystemContext): void {
   if (def?.trade && n) come(ctx, ctx.rng(), [n], r['known'] as number, def.trade);
 }
 
+/** Kin following a newcomer family (6U Slice 6, a turning point: the turning system's state
+ * `kin`, `kinAt`, `kinFrom`, read as data), from the family's old home, once its day has come and
+ * no other stranger is on the way or waiting; the Strangers law answers. State `kin`: the turning
+ * point answered. */
+function kinFollow(ctx: SystemContext): void {
+  const { world, content, state } = ctx;
+  const t = world.systems['turning'];
+  const line = t?.['kin'] ?? 0;
+  if (line <= (state['kin'] ?? 0) || world.tick < (t?.['kinAt'] ?? 0)) return;
+  if (strangersOf(world).some((p) => (p['waits'] as number) >= 0)) return;
+  state['kin'] = line;
+  const n = neighboursOf(world.seed, content)[(t?.['kinFrom'] ?? 0) - 1];
+  if (n) come(ctx, ctx.rng(), [n], line, { kind: content.strangers.kin, skill: '' });
+}
+
 /** A stranger at the green (the first of a couple speaks for both): one line, then they wait. */
 function arrive(ctx: SystemContext, lead: EntityRow, group: EntityRow[]): void {
   const { world, content, state } = ctx;
@@ -299,8 +314,9 @@ export const strangersSystem: System = {
   ],
   // `first` 1 once the first stranger came; `stayed` how many stayed, the colony's name; `last`
   // the line of the band's last word on a stranger; `market` the market day's traveller answered;
-  // `trade` the last lean's known line whose tradesman came (6U Slice 3).
-  initialState: { first: 0, stayed: 0, last: 0, market: 0, trade: 0 },
+  // `trade` the last lean's known line whose tradesman came (6U Slice 3); `kin` the turning
+  // point whose kin came (6U Slice 6).
+  initialState: { first: 0, stayed: 0, last: 0, market: 0, trade: 0, kin: 0 },
   run(ctx) {
     // The pass snowed shut (6F Slice 2): nobody new sets out for the valley this month; those
     // already on the road were through the pass before it shut.
@@ -308,6 +324,7 @@ export const strangersSystem: System = {
       drawMonth(ctx);
       traveller(ctx);
       tradesman(ctx);
+      kinFollow(ctx);
     }
     strangersMinute(ctx);
   },

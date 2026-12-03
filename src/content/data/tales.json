@@ -34,7 +34,9 @@
     { "id": "drink-holds", "about": "colony", "text": "drink has a hold on some of us" },
     { "id": "two-faced", "about": "colony", "text": "some here are not what they seem" },
     { "id": "seer-true", "about": "colony", "text": "some among us see what is to come" },
-    { "id": "witchcraft", "about": "colony", "text": "someone here has brought ill luck on the valley" }
+    { "id": "witchcraft", "about": "colony", "text": "someone here has brought ill luck on the valley" },
+    { "id": "elders-wise", "about": "colony", "text": "the old ones knew best" },
+    { "id": "valley-hard", "about": "colony", "text": "this valley has known hard times" }
   ],
   "tales": [
     { "id": "beast", "event": "wild.attacked", "truth": 1, "belief": "woods-dangerous", "from": 1, "song": ["The Lay of {name} and the {species}", "When the {Species} Came for {name}", "{name} and the {Species} of {Month}"], "bynames": ["", "", "Lucky", "Wolfbait"], "spares": [[], [], ["Twice-spared", "Wolf-dodger"], ["Wolf-bitten", "Torn-coat"]], "levels": [
@@ -231,6 +233,26 @@
       "{name} has been generous lately.",
       "{name} was seen {seen}.",
       "{name} buys friends to sit in the elder's seat."
+    ] },
+    { "id": "turning-elder", "event": "turning.point", "only": { "kind": "elder" }, "truth": 1, "belief": "elders-wise", "from": 1, "word": true, "levels": [
+      "{name}, the elder, is gone.",
+      "{name}, the elder, is gone, and nobody is listened to as they were.",
+      "Since {name} died, nothing in the valley has gone right."
+    ] },
+    { "id": "turning-lean", "event": "turning.point", "only": { "kind": "lean" }, "truth": 1, "belief": "valley-leaving", "from": 2, "word": true, "levels": [
+      "The valley's {lean} is gone.",
+      "The valley's {lean} is gone, and its work place stands empty.",
+      "The {lean} is gone for good, and the valley will follow it."
+    ] },
+    { "id": "turning-hard", "event": "turning.point", "only": { "kind": "hard" }, "truth": 1, "belief": "valley-hard", "from": 1, "word": true, "levels": [
+      "It was a hard {season}.",
+      "Nobody will forget the {season} of {trouble}.",
+      "The {season} of {trouble} all but finished us."
+    ] },
+    { "id": "turning-feud", "event": "turning.point", "only": { "kind": "feud" }, "truth": 1, "belief": "valley-blows", "from": 1, "word": true, "levels": [
+      "{a}'s house and {b}'s house do not speak.",
+      "There is a feud between {a}'s house and {b}'s house.",
+      "{a}'s house and {b}'s house will have blood before it is done."
     ] }
   ]
 }

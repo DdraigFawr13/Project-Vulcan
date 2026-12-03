@@ -1,5 +1,4 @@
-// A dark path stepping back or ending (6E Slice 1, V-253): its line, its memory, and the
-// valley no longer quiet.
+// A dark path stepping back or ending (6E Slice 1, V-253): its line and its memory.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { personOf, removeEntity } from '../entity/index.ts';
 import { itemsOf } from '../goods/index.ts';
@@ -36,7 +35,6 @@ export function endPath(
   if (e.byname && p['status'] === 'alive')
     nameThem(ctx, p, e.byname, `${p['name'] as string} ${e.text}.`, line);
   if (e.breaks) forget(ctx, e.breaks, p.id);
-  ctx.state['quiet'] = world.tick;
 }
 
 /** The path's own state keys (`prophecy#<id>…`, `blame#<id>…`, `gift#<id>`) go with it. */
@@ -94,5 +92,4 @@ export function stepBack(ctx: SystemContext, row: EntityRow, why: string, cause:
     },
   });
   Object.assign(row, { stage: stage - 1, since: world.tick, line, fed: world.tick });
-  ctx.state['quiet'] = world.tick;
 }

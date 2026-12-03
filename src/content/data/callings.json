@@ -918,7 +918,7 @@
     }
   ],
   "dark": {
-    "began": { "history": "Out of what they remember and have done.", "luck": "Half of it was there, and luck did the rest.", "nudge": "After a quiet spell in the valley: most of it was there." },
+    "began": { "history": "Out of what they remember and have done.", "luck": "Half of it was there, and luck did the rest.", "nudge": "At a turning point for the valley: most of it was there." },
     "strange": ["strange-one", "prophet", "zealot"],
     "marks": {
       "camp": "Camp smoke: outlaws live here, in the {where}.",
@@ -929,8 +929,6 @@
       "known": "The valley knows."
     },
     "luck": 2,
-    "quiet": 84,
-    "season": 84,
     "hold": 14,
     "starve": 28,
     "known": 34,
