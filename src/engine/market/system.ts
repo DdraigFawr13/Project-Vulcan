@@ -5,6 +5,7 @@
 // `traveller` and `from` (a traveller who asks to stay, read by the strangers).
 import { marketOf } from '../lord/index.ts';
 import type { System } from '../sim/index.ts';
+import { passShut } from '../weather/index.ts';
 import { CART_TABLES, cartComes, cartDue, nextSource } from './cart.ts';
 import { holdMarketDay, marketDayDue } from './days.ts';
 import { buyersCome, buyersDue } from './buyers.ts';
@@ -18,6 +19,8 @@ export const marketSystem: System = {
   tables: CART_TABLES,
   refs: ['dayLine', 'traveller'],
   run(ctx) {
+    // The pass snowed shut (6F Slice 2): no cart comes until it opens.
+    if (passShut(ctx.world)) return;
     if (marketDayDue(ctx)) holdMarketDay(ctx);
     else if (!marketOf(ctx.world) && cartDue(ctx) >= 0)
       cartComes(ctx, nextSource(ctx, ctx.content.town.market.pedlar.reach));

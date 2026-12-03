@@ -66,5 +66,32 @@ export const CLIMATE_SCHEMAS = {
       silt: obj({ years: num({ min: 0, max: 255 }), gain: count }),
       spoil: list(text),
     }),
+    // Hard weather (6F Slice 2, V-283; weather events.ts): a drought after `days` without rain
+    // between the months `from` and `to`, unwatered rows withering `wither` days in until
+    // `witherTo`; a gale on the first wet day at `warm` or over of a `weather` spell (`chance`),
+    // felling `trees`, stripping `thatch` and throwing `hurdles` of each; thunder on a wet day after
+    // one at `heat` or over in `from` to `to`: `hail` flattens `flatten` per cent of a field,
+    // `bolt` strikes, `roof` of strikes a thatched roof, which burns `burn` of the goods inside;
+    // the pass shuts after `days` with snow on `share` of the land; a rockfall after a thaw from
+    // `cold` to `warm` or the `rainDays`th wet day, `perThousand` scree tiles (at most `most`),
+    // rolling `roll` tiles. Someone beside a falling tree or rock is hurt at `chance`, `deep` of
+    // them badly.
+    storms: obj({
+      drought: obj({ days: count, from: text, to: text, wither: count, witherTo: text }),
+      gale: obj({
+        ...{ weather: ref('weather'), warm: num(), chance: share },
+        ...{ trees: share, thatch: share, hurdles: share, parts: list(text) },
+      }),
+      thunder: obj({
+        ...{ from: text, to: text, heat: num(), hail: share, flatten: num({ min: 0, max: 100 }) },
+        ...{ bolt: share, roof: share, burn: share },
+      }),
+      snowedIn: obj({ share, days: count }),
+      rockfall: obj({
+        ...{ cold: num(), warm: num(), rainDays: count, perThousand: num({ min: 0 }) },
+        ...{ most: share, roll: count },
+      }),
+      hurt: obj({ chance: share, deep: share }),
+    }),
   }),
 };
