@@ -96,7 +96,10 @@
       { "event": "map.levelReached", "weight": 4, "many": "{Count} levels below ground were reached: {list}.", "item": "level {level}" },
       { "event": "food.firstFine", "weight": 3, "title": "{name} cooked a fine meal", "many": "{Count} fine meals were cooked for the first time: {list}.", "item": "{what} by {name}" },
       { "event": "craft.firstFine", "weight": 3, "many": "{Count} pieces were made finer than ever before: {list}.", "item": "{what} by {name}", "title": "{name} made a {word} piece" },
-      { "event": "self.fulfilled", "weight": 5, "many": "{Count} did what they set out to: {list}.", "item": "{name}", "title": "{name} did what {they} set out to" }
+      { "event": "self.fulfilled", "weight": 5, "many": "{Count} did what they set out to: {list}.", "item": "{name}", "title": "{name} did what {they} set out to" },
+      { "event": "self.gaveUp", "weight": 3, "many": "{Count} gave up what they wanted: {list}.", "item": "{name}", "title": "{name} gave up {text}" },
+      { "event": "self.lost", "weight": 4, "many": "{Count} lost what they wanted to another: {list}.", "item": "{name} to {winner}", "title": "{name} lost out to {winner}" },
+      { "event": "self.diedWanting", "weight": 2, "many": "{Count} died still wanting something: {list}.", "item": "{name}" }
     ] },
     { "id": "ways", "max": 4, "lines": [
       { "event": "discover.found", "weight": 6, "title": "{name} found {method}", "many": "{Count} new ways were found: {list}.", "item": "{method}, by {name}", "year": "New ways found this year: {list}." },

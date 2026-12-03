@@ -2,7 +2,7 @@
 // herds, the one predator pack, and the animals of both as rows. Nothing here targets an animal:
 // people meet them only by sight (flight) and through the hunting the Food plate pulls (V-041).
 import type { EngineContent, EntityRow, SpeciesDef, WorldState } from '../core/index.ts';
-import { entityOf, type Schemas } from '../entity/index.ts';
+import { entityOf, pushOf, type Schemas } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 export const WILD_TABLES: Schemas = {
@@ -55,7 +55,7 @@ export const WILD_TABLES: Schemas = {
   },
   /** A kill lying whole (6D Slice 2): its `item` row (a `town.butcher.item`), the `species` id
    * and the `wild.killed` line. Dressed at the butcher's yard (kill.ts `dressCarcass`). */
-  carcass: { item: 'entity', species: 'text', line: 'event' },
+  carcass: { item: 'entity', species: 'text', line: 'event', more: 'count' },
   /** The valley's one pack (`size` 0 once it has left). `hunger` is days since its last meal,
    * `lastKill` the tick of it, `line` its latest line, `attacked` the line of its last attack on a
    * person (0 for none) and `attacks` how many; `visits` the nights at the town's edge, `visitAt`
@@ -118,12 +118,15 @@ export const wildHerdsOf = (world: WorldState): EntityRow[] =>
   herdsOf(world).filter((h) => !h['kept']);
 
 /** Herds with more animals than hunters spare, the largest first (ties by id); never a kept one. */
-export function huntable(world: WorldState, content: EngineContent): EntityRow[] {
+export function huntable(world: WorldState, content: EngineContent, by = 0): EntityRow[] {
   const size = new Map<number, number>();
   for (const a of animalsOf(world))
     size.set(a['herd'] as number, (size.get(a['herd'] as number) ?? 0) + 1);
+  // The hunter `by` (6U Slice 5) leaves a herd under `spare` per cent of its first size alone.
+  const spare = by ? (pushOf(world, content, by)?.hunt?.spare ?? 0) : 0;
   return wildHerdsOf(world)
     .filter((h) => (size.get(h.id) ?? 0) > spareCount(content))
+    .filter((h) => (size.get(h.id) ?? 0) * 100 >= spare * ((h['start'] as number) || 0))
     .sort((a, b) => (size.get(b.id) ?? 0) - (size.get(a.id) ?? 0) || a.id - b.id);
 }
 

@@ -9,10 +9,10 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 - [x] Runs-same review answered, 2026-11-23, every recommendation (V-266)
 - [x] Spec form answered, 2026-11-30, every rec (V-267, https://claude.ai/artifact/4aRrTzKkzXYRuojjaKMajs)
 - [x] Slice 1, the sameness check (tool): `npm run same`, built 2026-12-02
-- [x] Slice 2, pastimes and home projects (engine): mock-up form 2026-12-02, https://claude.ai/artifact/EHVUGsowci41TANxX2kVSs answered 2026-12-02, every rec (V-273); built 2026-12-02, nothing to do 2 to 8% of work hours (V-274)
-- [x] Slice 3, valley leans, part 1 (engine): mock-up form 2026-12-02, https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD answered 2026-12-02, every rec (V-276); built 2026-12-03, 3 known on four valleys in 4 years (V-280)
+- [x] Slice 2, pastimes and home projects (engine): mock-up form 2026-12-02, https://claude.ai/artifact/EHVUGsowci41TANxX2kVSs answered 2026-12-02, every rec (V-273); built 2026-12-02, idle 2 to 8% (V-274)
+- [x] Slice 3, valley leans, part 1 (engine): mock-up form 2026-12-02, https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD answered 2026-12-02, every rec (V-276); built 2026-12-03, 3 known (V-280)
 - [x] Slice 4, valley leans, part 2 (engine): mock-up 2026-12-03, every rec (V-279); built 2026-12-03, 12 known (V-281)
-- [ ] Slice 5, ambitions through life and new callings (engine): mock-up 2026-12-03, every rec (V-282)
+- [x] Slice 5, ambitions through life and new callings (engine): mock-up 2026-12-03, every rec (V-282); built 2026-12-03, 35% fail (V-293)
 - [ ] Slice 6, troubles and turning points (engine): mock-up 2026-12-03, every rec (V-285)
 - [ ] Slice 7, big works (engine): mock-up, every rec (V-288)
 - [ ] Slice 8, every valley on screen (screens): every rec (V-290)

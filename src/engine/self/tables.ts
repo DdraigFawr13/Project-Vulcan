@@ -14,15 +14,24 @@ export const SELF_TABLES: Schemas = {
     line: 'event',
     since: 'int',
   },
-  /** A life ambition: its id, the skill it is about ('' for none), the line that set it, when,
-   * and 1 once done. */
+  /** An ambition (one at a time, many in a life, 6U Slice 5): its id, the skill it is about ('' for
+   * none), whom it is about (a child, a rival, the one courted; 0 for none), the line that set it,
+   * when, 1 once done; `ended` the tick it ended either way (0 while open), `failed` how it failed
+   * ('' met or open: `gave-up`, `lost`, `died`, `gone`), its `best` step and when it was `moved`,
+   * and `losses` to `about` (the elder's seat). */
   ambition: {
     person: 'entity',
     ambition: 'text',
     skill: 'text',
+    about: 'entity',
     line: 'event',
     since: 'int',
     done: 'count',
+    ended: 'int',
+    failed: 'text',
+    best: 'int',
+    moved: 'int',
+    losses: 'count',
   },
 };
 
@@ -32,19 +41,38 @@ export const rolesOf = (world: WorldState, person: number): EntityRow[] =>
     .filter((r) => r['person'] === person)
     .sort((a, b) => (b['points'] as number) - (a['points'] as number) || a.id - b.id);
 
-/** The ambition `person` holds or held, if any. */
-export const ambitionOf = (world: WorldState, person: number): EntityRow | undefined =>
-  (world.entities['ambition'] ?? []).find((a) => a['person'] === person);
+/** Every ambition `person` has held, oldest first. */
+export const ambitionsOf = (world: WorldState, person: number): EntityRow[] =>
+  (world.entities['ambition'] ?? []).filter((a) => a['person'] === person);
 
-const skillName = (content: EngineContent, skill: string): string =>
+/** Whether ambition row `a` is still open. */
+export const openAmbition = (a: EntityRow): boolean => !a['done'] && !a['ended'];
+
+/** The ambition `person` holds now, else the last they held, if any. */
+export function ambitionOf(world: WorldState, person: number): EntityRow | undefined {
+  const all = ambitionsOf(world, person);
+  return all.find(openAmbition) ?? all.at(-1);
+}
+
+/** The kinds a person practises a skill for in free time. */
+const PRACTISED = new Set(['master', 'learn', 'title']);
+
+export const skillName = (content: EngineContent, skill: string): string =>
   (content.abilities.find((a) => a.id === skill)?.name ?? skill).toLowerCase();
 
-/** An ambition in words: "to make a masterwork in smithing". */
-export function ambitionText(content: EngineContent, row: EntityRow, their = 'their'): string {
+/** An ambition in words: "to make a masterwork in smithing", "to see Aldith wed". */
+export function ambitionText(
+  content: EngineContent,
+  row: EntityRow,
+  their = 'their',
+  world?: WorldState,
+): string {
   const def = content.self.ambitions.find((a) => a.id === row['ambition']);
+  const about = world?.entities['person']?.find((p) => p.id === row['about']);
   return (def?.text ?? '')
     .replace('{skill}', skillName(content, row['skill'] as string))
-    .replace('{their}', their);
+    .replace('{their}', their)
+    .replace('{about}', (about?.['name'] as string | undefined) ?? 'someone');
 }
 
 /** The skill `person` practises in free time for their ambition, and the line that set it. */
@@ -55,6 +83,6 @@ export function practiceOf(
 ): { skill: string; line: number } | undefined {
   const a = ambitionOf(world, person);
   const def = a && content.self.ambitions.find((d) => d.id === a['ambition']);
-  if (!a || !def || a['done'] || def.kind === 'house') return undefined;
+  if (!a || !def || !openAmbition(a) || !PRACTISED.has(def.kind) || !a['skill']) return undefined;
   return { skill: a['skill'] as string, line: a['line'] as number };
 }

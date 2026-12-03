@@ -6,6 +6,7 @@ import { cheb, WATER, type EntityRow, type WorldState } from '../core/index.ts';
 import { butcherYard, greenOf } from '../build/index.ts';
 import { haveOf, wantOf } from '../goods/index.ts';
 import { isKnown } from '../map/index.ts';
+import { pushOf } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { besideReachable, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -20,11 +21,14 @@ import { firstOf, skillFor } from './pick.ts';
 export const foodShort = (world: WorldState, ctx: SystemContext): boolean =>
   haveOf(world, ctx.content, 'food') < wantOf(world, ctx.content, 'food');
 
-/** Sets off for a walkable surface tile between `near` and `far` tiles from the green, or for
- * the holy spring. */
+/** Sets off for a walkable surface tile between `near` and `far` tiles from the green (twice as
+ * far for the wanderer), or for the holy spring. */
 export function startWalk(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
-  const { far, near } = content.pastimes.walk;
+  // The wanderer's walks go `walk` per cent as far (6U Slice 5); what they see becomes known.
+  const by = pushOf(world, content, p.id)?.walk ?? 100;
+  const far = Math.floor((content.pastimes.walk.far * by) / 100);
+  const near = Math.floor((content.pastimes.walk.near * by) / 100);
   const green = greenOf(world);
   const rng = ctx.rng();
   // Half the walks of a valley with a holy spring near go to it (6U Slice 4, V-279).
