@@ -10,10 +10,10 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Spec form answered, 2026-11-30, every recommendation (V-272)
 - [x] Slice 1, the river's level and floods (engine), 2026-12-02 (V-275)
 - [x] Slice 2, weather events, 2026-12-03 (V-283, V-284, V-286, V-289)
-- [ ] Slice 3, living with the river; V-287
+- [ ] Slice 3, living with the river; V-287, V-294
 - [ ] Slice 4, the land law, ditches and the mill leat; V-291
 - [ ] Slice 5, shaping the land; V-292
-- [ ] Slice 6, into the mountains (engine); V-294
+- [ ] Slice 6, into the mountains; V-295
 - [ ] Slice 7, rivers that move (engine)
 - [ ] Slice 8, water and weather on screen (screens and art)
 - [ ] 6F balance and review

@@ -158,5 +158,6 @@
   {"id":"passed-over","mood":-8,"decayDays":56,"text":"Passed over at the moot for {about}","weight":3,"thoughts":["They chose {about}. It should have been me."]},
   {"id":"gift-from","mood":3,"decayDays":28,"text":"A gift from {about}","thoughts":["{about} has been good to me."]},
   {"id":"shunned","mood":-10,"decayDays":56,"text":"Shunned at the moot, called a witch by {about}","weight":4,"thoughts":["They look away when I pass."]},
-  {"id":"beside-ruin","mood":-1,"decayDays":2,"text":"Lives beside a ruin","thoughts":["That roofless house next door gives me a chill."]}
+  {"id":"beside-ruin","mood":-1,"decayDays":2,"text":"Lives beside a ruin","thoughts":["That roofless house next door gives me a chill."]},
+  {"id":"flood","mood":-2,"decayDays":14,"text":"Saw the river flood","weight":8,"thoughts":["The water came right up the flats. I know where it reached."],"heavyThoughts":["I remember how high the river came. Nobody should build below that."]}
 ]

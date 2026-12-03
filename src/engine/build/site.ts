@@ -3,12 +3,15 @@
 // tiles from the green, trees to fell); the lowest wins, ties in tile order.
 import type { EngineContent, EntityRow, PartDef, SizeDef, WorldState } from '../core/index.ts';
 import { depotsOf, haveOf, itemsOf, storeOf } from '../goods/index.ts';
-import { eachKnown, isKnown, withBuiltAll, workAreas } from '../map/index.ts';
+import { eachKnown, isKnown, workAreas } from '../map/index.ts';
 import { reachFrom, type Spot } from '../paths/index.ts';
 import { DUG_LEVEL, bankClay, digsFor } from './dug.ts';
-import { inRect, isTreeAt, wayFrom, wayTo, type Rect, type Site, type Way } from './way.ts';
+import { inRect, isTreeAt, onEdge, wayFrom, wayTo, type Rect, type Site, type Way } from './way.ts';
 
-export { inRect, type Rect, type Site } from './way.ts';
+export { inRect, onEdge, type Rect, type Site } from './way.ts';
+export { shutsOff } from './shut.ts';
+import { shutsOff } from './shut.ts';
+import { keptAbove, noteFor } from './floodline.ts';
 import { furnitureOf } from './furniture.ts';
 import { partOf, plansOf } from './plans.ts';
 import { clayBricks } from './brick.ts';
@@ -16,10 +19,6 @@ import { stationTiles } from './station.ts';
 import { ringOf } from './ring.ts';
 import { pastureTiles } from './pasturerows.ts';
 import type { Fit } from './streets.ts';
-
-/** Whether (x, y) is on the rectangle's edge, where its walls and door stand. */
-export const onEdge = (r: Rect, x: number, y: number): boolean =>
-  inRect(r, x, y) && (x === r.x || y === r.y || x === r.x + r.w - 1 || y === r.y + r.h - 1);
 
 const tilesOf = (r: Rect): [number, number][] =>
   Array.from({ length: r.w * r.h }, (_, i) => [r.x + (i % r.w), r.y + Math.floor(i / r.w)]);
@@ -197,7 +196,10 @@ export function siteFor(
 ): Site | undefined {
   const near = Math.max(content.buildings.house.near, ringOf(world, content));
   const width = world.map.width;
-  const found: { site: Site; score: number }[] = [];
+  // 6F Slice 3: ground under a remembered flood costs `living.below`, so it is built on last.
+  const kept = keptAbove(world, content);
+  const penalty = content.seasons.living.below;
+  const found: { site: Site; score: number; below: boolean }[] = [];
   for (let y = green.y - near - size.h + 1; y <= green.y + near; y += 1)
     for (let x = green.x - near - size.w + 1; x <= green.x + near; x += 1) {
       const r = { x, y, w: size.w, h: size.h };
@@ -216,19 +218,25 @@ export function siteFor(
       // sick-house away from the homes (P6.5).
       const lean = toward ? Math.floor(far(toward, r) / content.strangers.home.toward) : 0;
       const gap = Math.min(...apart.map((a) => far(a, r)), near);
+      const below = kept.below(r);
       const score =
         s.rise + d + s.trees.length + path + lean + street.score - (apart.length ? 2 * gap : 0);
-      found.push({ site: { ...r, ...s, far: d, door }, score });
+      found.push({
+        site: { ...r, ...s, far: d, door },
+        score: score + penalty * Number(below),
+        below,
+      });
     }
   // Lowest score first, ties in tile order; the way in must not cross the site itself.
   found.sort((a, b) => a.score - b.score || a.site.y - b.site.y || a.site.x - b.site.x);
-  for (const { site } of found) {
+  for (const f of found) {
+    const site = f.site;
     const out = outsideOf(site, site.door);
     const tiles = wayTo(way, out.y * width + out.x);
     if (tiles.some((i) => inRect(site, i % width, Math.floor(i / width)))) continue;
     if (shutsOff(world, content, site, site.door, green)) continue;
     const extra = tiles.filter((i) => isTreeAt(world, content, i) && !site.trees.includes(i));
-    return { ...site, trees: [...site.trees, ...extra] };
+    return { ...site, trees: [...site.trees, ...extra], ...noteFor(kept, found, f, penalty) };
   }
   return undefined;
 }
@@ -365,36 +373,4 @@ export function chooseHouse(
     wall,
     why: `${word(wall)} walls, as ${good} is most plentiful and enough to finish it`,
   };
-}
-
-/** Whether a building's edge would cut the green off from ground beside it that it reaches now: a
- * narrow gap between the edge and another fence or a boulder (ledger: a wood yard sealed the
- * pasture's only gate, and the flock was never folded again; a house built across the granary's
- * way in walled its door into a pocket, 5B Bundle 3). */
-export function shutsOff(
-  world: WorldState,
-  content: EngineContent,
-  rect: Rect,
-  door: Spot,
-  green: Spot,
-): boolean {
-  const map = world.map;
-  const ring = { x: rect.x - 1, y: rect.y - 1, w: rect.w + 2, h: rect.h + 2 };
-  const edge: number[] = [];
-  const beside: Spot[] = [];
-  for (let y = ring.y; y < ring.y + ring.h; y += 1)
-    for (let x = ring.x; x < ring.x + ring.w; x += 1) {
-      if (x < 0 || y < 0 || x >= map.width || y >= map.height) continue;
-      if (inRect(rect, x, y)) {
-        if (onEdge(rect, x, y) && !(x === door.x && y === door.y)) edge.push(y * map.width + x);
-      } else beside.push({ x, y, z: 0 });
-    }
-  const now = reachFrom(content, map, green);
-  const reached = beside.filter(now);
-  if (!reached.length) return false;
-  const wall = content.buildings.parts.findIndex((p) => p.kind === 'wall') + 1;
-  return withBuiltAll(map, edge, wall, () => {
-    const after = reachFrom(content, map, green);
-    return reached.some((s) => !after(s));
-  });
 }

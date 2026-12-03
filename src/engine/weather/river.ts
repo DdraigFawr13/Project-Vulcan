@@ -92,6 +92,15 @@ export function riverDay(ctx: SystemContext, melted: number): void {
   fadeSilt(ctx);
 }
 
+/** Tiles of standing flood banks (build's `bank` rows, read as data) and the cm each holds to. */
+function heldBy(world: SystemContext['world']): Map<number, number> {
+  const held = new Map<number, number>();
+  for (const b of world.entities['bank'] ?? [])
+    if (b['state'] === 'built')
+      for (const i of b['tiles'] as number[]) held.set(i, b['height'] as number);
+  return held;
+}
+
 /** The corridor under water today: newly wet tiles cite the flood's line, tiles the water left
  * count down and leave silt; the flood's lines as it comes, tops and goes. */
 function flood(ctx: SystemContext, corridor: Corridor): void {
@@ -99,7 +108,7 @@ function flood(ctx: SystemContext, corridor: Corridor): void {
   const map = world.map;
   const dials = content.seasons.river;
   const above = state['river']! - dials.bank;
-  const under = above > 0 ? underWater(map, corridor, above) : [];
+  const under = above > 0 ? underWater(map, corridor, above, heldBy(world)) : [];
   const today = new Set(under);
   if (under.length && !state['flooding']) startFlood(ctx);
   const changed: number[] = [];
@@ -151,7 +160,8 @@ function floodLines(ctx: SystemContext, under: number, wet: number): void {
       causes: [state['floodLine']!],
       data: { rise: metres(state['peak']!), tiles: state['peakTiles']! },
     });
-    // The highest line the river has reached, and the line that says so (kept for Slice 3).
+    // The last top (who saw it, Slice 3); the highest line reached, and the line that says so.
+    state['top'] = line;
     if (state['peak']! > state['line']!)
       Object.assign(state, { line: state['peak'], lineAt: line });
   }
