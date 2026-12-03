@@ -1,6 +1,6 @@
 {
   "keep": 2,
-  "lake": { "per": 1, "spring": 50, "out": 25, "years": 2, "prefer": 12 },
+  "lake": { "per": 1, "spring": 50, "out": 25, "years": 2, "prefer": 25 },
   "season": 168,
   "goneAfter": 336,
   "strain": "the valley's lean",
