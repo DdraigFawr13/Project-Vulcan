@@ -53,6 +53,19 @@ export function layPlaces(
   return places.filter((p) => cheb(p.x, p.y, map.startX, map.startY) >= from);
 }
 
+/** The holy spring (6U Slice 4, V-279 q1): the water aura's spring always has a spring find to be
+ * found, so its finding is a tale; laid on the spot itself when no spring find lies within
+ * `places.magic` of it. */
+export function holyPlace(content: EngineContent, map: MapState): void {
+  const spot = map.auraSpots.find((s) => s.z === 0 && s.site === 'spring' && s.school === 'water');
+  if (!spot) return;
+  const magic = content.work.scout.places.magic;
+  const near = map.places.some(
+    (p) => p.kind === 'spring' && cheb(p.x, p.y, spot.x, spot.y) <= magic,
+  );
+  if (!near) map.places.push({ kind: 'spring', x: spot.x, y: spot.y, by: 0, line: 0, tick: 0 });
+}
+
 /** The tiles `kind`'s rule allows, each with its score (higher is better), none near `away`: a
  * clay bank stays clear of every green the band might choose and the trees thinned round it, so
  * the land is the same whichever they chose. */

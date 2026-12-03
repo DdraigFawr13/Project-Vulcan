@@ -6,7 +6,7 @@ import { layAura, placesOf } from './aura.ts';
 import { placeFeatures, reachableAround } from './features.ts';
 import { findGreens, greenWords } from './green.ts';
 import { knownOnArrival } from './known.ts';
-import { layPlaces } from './places.ts';
+import { holyPlace, layPlaces } from './places.ts';
 import { digCommands } from './levels.ts';
 import { chunksAcross, chunksDown } from './tiles.ts';
 import { drawRiches, richesWords, thinNearGreen } from './riches.ts';
@@ -147,6 +147,7 @@ export const mapSystem: System = {
     const aura = layAura(rng, ctx.content, map);
     map.aura = aura.aura;
     map.auraSpots = aura.spots;
+    holyPlace(ctx.content, map);
     // Like the valley's forming, the spots are part of the world as it began: no "why?" to offer.
     if (aura.spots.length)
       ctx.emit('map.aura', {
