@@ -49,7 +49,7 @@ function offer(ctx: SystemContext, creed: EntityRow, month: string): void {
   const year = yearNow(world, content);
   let line: number;
   if (priest && item) {
-    const gift = `a ${itemDef(content, item['kind'] as string)?.name ?? item['kind']}`;
+    const gift = `some ${itemDef(content, item['kind'] as string)?.name ?? item['kind']}`;
     takeFrom(world, item, 1);
     line = ctx.emit('faith.riverOffering', {
       actors: [priest.id],

@@ -11,6 +11,7 @@ import {
   TICKS_PER_DAY,
   TICKS_PER_HOUR,
 } from '../index.ts';
+import { layItem, storeOf } from '../goods/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { weatherSystem } from '../weather/index.ts';
 import { riverHour } from './river.ts';
@@ -57,10 +58,23 @@ describe('the river kept holy (6F Slice 3)', () => {
   it('the priest gives food from the store, and a faith that does not keep the river gives none', () => {
     const { w } = withCreed('wells', true);
     riverHour(contextFor(w, sim, faithSystem));
-    const given = lines(w, 'faith.riverOffering');
-    const skipped = lines(w, 'faith.offeringSkipped');
-    expect(given.length + skipped.length).toBe(1);
-    if (skipped.length) expect(skipped[0]!.data['why']).toBe(content.worship.river.why.food);
+    // With nothing to eat in store, the priest has nothing to give.
+    expect(lines(w, 'faith.riverOffering')).toHaveLength(0);
+    expect(lines(w, 'faith.offeringSkipped')[0]!.data['why']).toBe(content.worship.river.why.food);
+    const fed = withCreed('wells', true).w;
+    const at = storeOf(fed)[0]!;
+    layItem(fed, {
+      kind: 'berries',
+      count: 3,
+      x: at['x'] as number,
+      y: at['y'] as number,
+      z: 0,
+      made: 1,
+    });
+    riverHour(contextFor(fed, sim, faithSystem));
+    const [given] = lines(fed, 'faith.riverOffering');
+    // Food kinds are plural or mass words: 'some berries', never 'a berries'.
+    expect(given!.data['gift']).toBe('some berries');
     const other = withCreed('hall', false).w;
     riverHour(contextFor(other, sim, faithSystem));
     expect(lines(other, 'faith.offeringSkipped')).toHaveLength(0);
