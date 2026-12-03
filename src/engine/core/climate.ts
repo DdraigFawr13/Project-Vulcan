@@ -116,6 +116,7 @@ export interface SeasonsDef {
     memory: string;
     seen: number;
     below: number;
+    bank: { over: number; most: number };
     lose: readonly { part: string; over: number; chance: number }[];
   };
 }

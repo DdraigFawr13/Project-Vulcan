@@ -112,6 +112,8 @@ export const CLIMATE_SCHEMAS = {
     // (build floodline.ts). A flood `over` cm past the banks carries off a `part` at `chance`.
     living: obj({
       ...{ memory: ref('memories'), seen: count, below: count },
+      // A flood bank (q3) of at most `most` tiles stands `over` cm higher than the flood it answers.
+      bank: obj({ over: count, most: count }),
       lose: list(obj({ part: text, over: count, chance: share })),
     }),
   }),

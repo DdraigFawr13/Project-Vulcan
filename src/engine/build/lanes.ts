@@ -5,6 +5,7 @@
 // most walked road is planned wider. Both are `road` rows (`kind` lane, high) whose plans wait for
 // stone like any part; builders take them under the Roads row, lanes under the Lanes row (6D
 // Slice 4, `planRank`). No Send back (V-124).
+import { BANK } from './banks.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -34,9 +35,9 @@ export function planRank(world: WorldState, content: EngineContent): (r: EntityR
   const kindOf = new Map(roadsOf(world).map((r) => [r['line'] as number, r['kind'] as string]));
   const hall = new Set(hallWork(world).map((h) => h.id));
   const hallRow = wantOf(world, content, HALL_KIND).level;
-  // Stepping stones and bridges go under the Roads row too (6D Slice 5).
+  // Stepping stones, bridges (6D Slice 5) and flood banks (6F Slice 3) go under the Roads row too.
   return (r) =>
-    FORD_PARTS.has(r['part'] as string)
+    FORD_PARTS.has(r['part'] as string) || r['part'] === BANK
       ? roads
       : r['part'] !== roadPart
         ? hall.has(r['house'] as number)

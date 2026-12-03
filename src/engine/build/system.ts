@@ -15,7 +15,7 @@ import { greenOf } from './ring.ts';
 import { FURNITURE_TABLES } from './furniture.ts';
 import { tickFields, markLeaving } from './fieldlife.ts';
 import { FLOOD_TABLES } from './floodhomes.ts';
-import { STORM_SEEN, weatherDamage } from './storms.ts';
+import { BANK_LINES, STORM_SEEN, weatherDamage } from './storms.ts';
 import { finishStores, planStores } from './stores.ts';
 import { FIELD_TABLES, planFields, sendBackField } from './fields.ts';
 import { hungryWinter } from './hungry.ts';
@@ -188,7 +188,7 @@ export const buildSystem: System = {
     ],
     ...['field.ripe', 'field.frostKilled', 'field.noSeed', 'field.sown', 'field.leftToGrass'],
     ...['field.drowned', 'build.homeFlooded', 'build.wallsFell', 'build.wellDry', 'field.withered'],
-    ...['build.floodAbove', 'build.floodBelow', 'build.bridgeLost'],
+    ...['build.floodAbove', 'build.floodBelow', 'build.bridgeLost', ...BANK_LINES],
     ...['build.roofStripped', 'build.roofBurned', 'build.hurdlesDown', 'field.hailed'],
     ...['field.rests', 'field.soil', 'field.muckReady', 'field.blight'],
     ...['build.storeSited', 'build.storeBuilt'],

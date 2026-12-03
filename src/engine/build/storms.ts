@@ -20,8 +20,11 @@ import { drownFields, loseRows, standing } from './flooded.ts';
 import { floodHomes, named } from './floodhomes.ts';
 import { wellsDry } from './welldry.ts';
 import { seeFlood } from './floodline.ts';
+import { tendBanks, wantBanks } from './banks.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
+
+export const BANK_LINES = ['build.bankWanted', 'build.bankLaid', 'build.bankBroke'];
 
 export const STORM_SEEN = { galeSeen: 0, hailSeen: 0, boltSeen: 0, topSeen: 0 };
 
@@ -92,6 +95,8 @@ export function weatherDamage(ctx: SystemContext): void {
   if (ctx.world.tick % TICKS_PER_DAY === 0) {
     drownFields(ctx);
     floodHomes(ctx);
+    wantBanks(ctx);
+    tendBanks(ctx);
   }
   wellsDry(ctx);
   stormDamage(ctx);
