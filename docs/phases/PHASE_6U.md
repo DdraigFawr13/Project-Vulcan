@@ -13,7 +13,7 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 - [x] Slice 3, valley leans, part 1 (engine): mock-up form 2026-12-02, https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD answered 2026-12-02, every recommendation (V-276); built 2026-12-03, three leans known across four valleys in four years (V-280)
 - [ ] Slice 4, valley leans, part 2 (engine): mock-up 2026-12-03, every recommendation (V-279)
 - [ ] Slice 5, ambitions through life and new callings (engine): mock-up 2026-12-03, every recommendation (V-282)
-- [ ] Slice 6, troubles and turning points (engine)
+- [ ] Slice 6, troubles and turning points (engine): mock-up 2026-12-03, every rec (V-284)
 - [ ] Slice 7, big works (engine)
 - [ ] Slice 8, every valley on screen (screens)
 - [ ] 6U balance and review
@@ -71,7 +71,7 @@ Mock-up: Engine (ten years on four valleys: ambitions by kind and life stage, me
 
 Mock-up: Engine (ten years on four valleys: troubles felt, factions they started and what they asked, turning points a year and the mark each left). Done when: a faction from a trouble cites it and the share who feel it; at most two turning points a year, none without a cause in the ledger; 6E's 84-day push no longer fires on its own.
 
-- Waits for: 6E Slice 6 (town paths), per the spec form's q7.
+- Waits for: nothing (V-284 q7: town paths join later).
 - Reading list: `docs/DECISIONS.md` V-159 V-250 V-264; `src/engine/colony/MODULE.md`; `src/engine/dark/MODULE.md`; `docs/DARK_PATHS.md`; `docs/EVERY_VALLEY.md`
 
 ### Slice 7: big works
