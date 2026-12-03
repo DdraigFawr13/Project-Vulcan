@@ -122,9 +122,7 @@ Form https://claude.ai/artifact/QrbTKBZmSovyLcC4KQ8yZh (collection `turn6`, q1 t
 
 ### Big works (Slice 7)
 
-- **Owns:** one big work at a time (form q8): kind, site, stage, fed, since, line. Kinds from leans and troubles: a weir (fish), a fulling mill (wool), a great barn (timber), a standing stone or bridge (stone), a great forge (ore), a well-house (spring), a wall (fear), a granary (hunger).
-- **How:** chosen at a moot once the valley has had a fed year, by weight from its leans and troubles, with a line naming why. It appears as a Build sheet row (V-049) the player can raise or lower but not remove; colonists site it. Left unfed `abandon` days, it is abandoned and becomes a ruin (6D ruins).
-- **Test:** the choice line names its lean or trouble; an abandoned work is a ruin with a line.
+In `docs/BIG_WORKS.md`.
 
 ## Sameness check (Slice 1)
 
