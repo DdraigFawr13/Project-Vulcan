@@ -10,7 +10,7 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 - [x] Spec form answered, 2026-11-30, every recommendation (V-267, https://claude.ai/artifact/4aRrTzKkzXYRuojjaKMajs)
 - [x] Slice 1, the sameness check (tool): `npm run same`, built 2026-12-02 (baseline in its PR)
 - [x] Slice 2, pastimes and home projects (engine): mock-up form 2026-12-02, https://claude.ai/artifact/EHVUGsowci41TANxX2kVSs answered 2026-12-02, every recommendation (V-273); built 2026-12-02, nothing to do 2 to 8% of work hours (V-274)
-- [ ] Slice 3, valley leans, part 1 (engine): mock-up form 2026-12-02, https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD answered 2026-12-02, every recommendation (V-276)
+- [x] Slice 3, valley leans, part 1 (engine): mock-up form 2026-12-02, https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD answered 2026-12-02, every recommendation (V-276); built 2026-12-03, three leans known across four valleys in four years (V-280)
 - [ ] Slice 4, valley leans, part 2 (engine): mock-up form 2026-12-03, https://claude.ai/artifact/GBk9LoSv7MqSJc37DzitJu, every recommendation by Morgan's 2026-12-03 rule (V-279)
 - [ ] Slice 5, ambitions through life and new callings (engine)
 - [ ] Slice 6, troubles and turning points (engine)
