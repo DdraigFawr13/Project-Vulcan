@@ -188,7 +188,11 @@
       { "id": "smoke-rack", "done": "fishing goes a fifth quicker" },
       { "id": "fulling-floor", "done": "herding and tailoring go a fifth quicker" },
       { "id": "saw-pit", "done": "felling and carpentry go a fifth quicker" },
-      { "id": "stone-yard", "done": "quarrying and dressing stone go a fifth quicker" }
+      { "id": "stone-yard", "done": "quarrying and dressing stone go a fifth quicker" },
+      { "id": "ore-floor", "done": "mining and smelting go a fifth quicker" },
+      { "id": "salt-shed", "done": "mining and curing go a fifth quicker" },
+      { "id": "drying-rack", "done": "hunting and tanning go a fifth quicker" },
+      { "id": "ring-stones", "done": "pilgrims leave their offerings on its ledge" }
     ]
   },
   "market": {
@@ -227,7 +231,13 @@
       "bronze-ingot": 8, "salt": 3, "linen": 6, "wool": 6, "pot": 3, "candle": 2, "fish": 1,
       "carving": 2,
       "fleece": 4,
-      "smoked": 2
+      "smoked": 2,
+      "iron-ore": 2,
+      "copper-ore": 2,
+      "tin-ore": 2,
+      "hide": 2,
+      "fur": 3,
+      "leather": 4
     },
     "loose": ["carving"],
     "wares": [

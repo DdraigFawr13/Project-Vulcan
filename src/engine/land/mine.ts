@@ -21,6 +21,7 @@ import {
 import { pack, reachFrom, unpack, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { noteFarDig } from '../build/index.ts';
+import { leanTook } from '../lean/index.ts';
 import { cellarWork, dugCellar } from './cellar.ts';
 import { clayWork } from './clay.ts';
 import { ladderOf, laddered, sinking } from './shaft.ts';
@@ -304,6 +305,8 @@ function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
   let count = 0;
   if (feature?.yields) {
     [item, count] = [feature.yields, feature.amount];
+    // Ore and salt dug count for the valley's leans (6U Slice 4, V-279 q2).
+    leanTook(world, content, feature.id, count);
     line = ctx.emit('mine.veinMined', {
       causes: [p['took'] as number],
       actors: [p.id],

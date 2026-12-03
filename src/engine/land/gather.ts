@@ -13,6 +13,7 @@ import { able, busy, declineIfUnable, goBeside, layAround, outranked } from '../
 import { people, practise, priorityLine, scaled, SIDES, skillOf, spotOf } from '../band/index.ts';
 import { couldHave, readyFor, tallyAdd, worked } from '../band/index.ts';
 import { keepsOut, poached } from '../defy/index.ts';
+import { leanDig } from '../mine/index.ts';
 
 /** `kinds` are the feature kinds worked, preferred in that order. */
 interface Gather {
@@ -121,14 +122,15 @@ function fell(ctx: SystemContext, p: EntityRow, i: number, g: Gather): void {
 }
 
 /** Felling (quarrying) is wanted when the colony has less wood (stone) than its stock level
- * asks, counting what others are already working on, so no more take it up than are needed. */
+ * asks (and a stone lean's `dig`), counting what others are already working on, so no more take it up than are needed. */
 function shortOf(
   ctx: SystemContext,
   p: EntityRow,
   g: Gather,
 ): { have: number; want: number } | undefined {
   const { world, content } = ctx;
-  const want = wantOf(world, content, g.good);
+  // A stone lean keeps the quarrymen at it past the stock level, for the carts (6U Slice 4, V-281).
+  const want = wantOf(world, content, g.good) + leanDig(world, g.good);
   if (want <= 0) return undefined;
   const have = haveOf(world, content, g.good);
   let coming = 0;

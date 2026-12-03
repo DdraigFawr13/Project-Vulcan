@@ -42,6 +42,6 @@ function buyerFrom(ctx: SystemContext, word: string, buys: readonly string[]): S
 
 /** The day's buyers, one for each lean known. */
 export function buyersCome(ctx: SystemContext): void {
-  for (const { def, line } of buyersOf(ctx.world, ctx.content))
-    cartComes(ctx, buyerFrom(ctx, def.word, def.buys), line, def);
+  for (const { def, word, line } of buyersOf(ctx.world, ctx.content))
+    cartComes(ctx, buyerFrom(ctx, word, def.buys), line, def);
 }

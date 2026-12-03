@@ -10,7 +10,7 @@ import { addMemory } from '../needs/index.ts';
 import { besideReachable, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isFrozen } from '../weather/index.ts';
-import { fishCaught, fishShare } from '../lean/index.ts';
+import { fishCaught, fishShare, springWalk } from '../lean/index.ts';
 import { animalsOf, herdOf, huntable, killAnimal, membersOf, packOf } from '../wild/index.ts';
 import { speciesOf } from '../wild/index.ts';
 import { goBeside, layAround, practise, skillOf, spotOf, walkTo } from '../band/index.ts';
@@ -20,12 +20,16 @@ import { firstOf, skillFor } from './pick.ts';
 export const foodShort = (world: WorldState, ctx: SystemContext): boolean =>
   haveOf(world, ctx.content, 'food') < wantOf(world, ctx.content, 'food');
 
-/** Sets off for a walkable surface tile between `near` and `far` tiles from the green. */
+/** Sets off for a walkable surface tile between `near` and `far` tiles from the green, or for
+ * the holy spring. */
 export function startWalk(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const { far, near } = content.pastimes.walk;
   const green = greenOf(world);
   const rng = ctx.rng();
+  // Half the walks of a valley with a holy spring near go to it (6U Slice 4, V-279).
+  const spring = springWalk(world, content);
+  if (spring && rng.int(2) === 0 && goBeside(ctx, p, spring.x, spring.y)) return true;
   for (let tries = 0; tries < 4; tries += 1) {
     const d = rng.between(near, far);
     const side = rng.int(4);
