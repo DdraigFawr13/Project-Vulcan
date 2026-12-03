@@ -14,7 +14,7 @@ import { keepsOut, poached } from '../defy/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { darkActs } from '../entity/index.ts';
 import { isKnown } from '../map/index.ts';
-import { gameKilled } from '../lean/index.ts';
+import { leanTook } from '../lean/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import {
@@ -294,7 +294,7 @@ export function hunting(ctx: SystemContext, p: EntityRow): boolean {
   }
   killAnimal(ctx, prey, p.id, p['took'] as number, 'wild.killed', 'game', whole);
   // 6U Slice 4: a deer, boar or goat counts for the game lean (V-279).
-  gameKilled(world, content, herdOf(world, prey['herd'] as number)?.['species'] as string);
+  leanTook(world, content, herdOf(world, prey['herd'] as number)?.['species'] as string, 1);
   if (snare) p['work'] = 0;
   else endHunt(p);
   return true;

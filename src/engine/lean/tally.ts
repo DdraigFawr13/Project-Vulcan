@@ -28,16 +28,13 @@ export function leanTally(world: WorldState, key: string, n: number): void {
 /** A tally now. */
 export const tallyOf = (world: WorldState, key: string): number => stateOf(world)[key] ?? 0;
 
-/** A deer, boar or goat killed by someone (`leans.game`): counted for the game lean. */
-export function gameKilled(world: WorldState, content: EngineContent, species: string): void {
-  if (content.leans.game.includes(species)) leanTally(world, 'made:game', 1);
-}
-
-/** Vein `what` dug, `n` of it: salt counts for the salt lean, a metal its buyers take for ore. */
-export function leanDug(world: WorldState, content: EngineContent, what: string, n: number): void {
+/** `n` of `what` taken from the land, counted for its lean: salt dug for salt, a metal the ore
+ * lean's buyers take for ore, a deer, boar or goat (`leans.game`) killed for game. */
+export function leanTook(world: WorldState, content: EngineContent, what: string, n: number): void {
   const ore = leanDef(content, 'ore');
   if (what === content.work.cure.salt.item) leanTally(world, 'made:salt', n);
   else if (ore && oreMetal(ore, what)) leanTally(world, 'made:ore', n);
+  else if (content.leans.game.includes(what)) leanTally(world, 'made:game', n);
 }
 
 /** Lean `r`'s count this year: its tally since the year's start, or for the holy spring the per

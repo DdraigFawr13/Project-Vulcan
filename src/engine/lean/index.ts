@@ -7,11 +7,10 @@ export {
   carryWord,
   fishCaught,
   fishShare,
-  gameKilled,
   knownFor,
   lakePull,
   leanAsk,
-  leanDug,
   leanTally,
+  leanTook,
   onceKnown,
 } from './tally.ts';
