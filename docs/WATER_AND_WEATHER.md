@@ -76,7 +76,7 @@ Form https://claude.ai/artifact/9crATLWQ5UR1p9Xn3pZc9i (collection `answers`, q1
 - **Numbers:** floods in ten years Smoke 26, Tallow 12, Crow 4, Anvil 2, Ledger and Glen 0; highest 2.9 m (Smoke year 9); half a metre over the banks Smoke 5, Tallow 1, Crow 1. Smoke's three riverside homes (built in year 1, before any flood) flooded 15 times in 7 years; its longest bank wanted is 14 tiles of riverbank. Homes built after a flood (Tallow, Anvil) stood well above it. No wooden bridge over a river in the years played.
 - **Answers:** (q1) a child who saw a flood at 6 or older remembers it and counts once grown; (q2) homes and stores keep off ground under the line, but if nothing above it is free within reach they build below with a line saying so; (q3) a bank is wanted after a flood reaches a home or a field; (q4) a flood half a metre over the banks carries off a wooden bridge one time in two (stone only past a metre, one in twenty); (q5) only the Wells and the River Mothers keep the river holy.
 - **Defaults on the page:** everyone in the valley that day remembers, for life; standing homes stay; fields may use the flats; a bank is earth, built under the Roads row, 30 cm over its flood, broken when topped; stone wanted once a wooden bridge has stood a year and a mason lives here; a flooded well is foul until an hour's cleaning; a flood over 1,000 tiles leaves a find one time in four; in the first five days of a thaw river ice fails at the wading odds; offerings never change the weather.
-- **Built, part 1 (2026-12-03, V-292):** build `floodline.ts` (memory `flood`, siting above the highest remembered mark, `build.floodAbove`/`floodBelow`), `bridgelost.ts`, `banks.ts` (weather `underWater` holds a built bank's tiles), faith `river.ts` (offerings in Mistmonth; a flood after a skipped one, `faith.riverAngry`). Not yet: stone bridge, foul wells, finds, the frozen road.
+- **Built, part 1 (2026-12-03, V-293):** build `floodline.ts` (memory `flood`, siting above the highest remembered mark, `build.floodAbove`/`floodBelow`), `bridgelost.ts`, `banks.ts` (weather `underWater` holds a built bank's tiles), faith `river.ts` (offerings in Mistmonth; a flood after a skipped one, `faith.riverAngry`). Not yet: stone bridge, foul wells, finds, the frozen road.
 
 ## The land law, ditches and the mill leat (Slice 4)
 
@@ -91,13 +91,7 @@ Mock-up form https://claude.ai/artifact/AKrF7fbwUAT47D6dV1QFFb (collection `answ
 
 ## Shaping the land (Slice 5)
 
-- **Owns:** the works `drain-marsh`, `level-plot`, `terrace` (Build wants), terrain changes through map `setTile` with the work's line.
-- **Reads:** marsh tiles, the land law, the town's free plots (build `site.ts`), slope, good land short (fields).
-- **Gives:** **draining** (t1, Bend it): when good land runs short, ditches across the marsh turn it to rich earth over a season or two; the reeds and the marsh birds go. **Levelled plots** (t3): rough or sloping ground near the green is cut and filled when the town has no free plot. **Terraces** (t4): in a steep or narrow valley, hillside tiles are stepped into fields with drystone walls, slow work.
-- **Lever reused:** the Build sheet's rows.
-- **Fact home:** a changed tile's cause in `map.tileCauses`.
-- **Fails:** no stone for walls: the terrace waits with a line.
-- **Test:** a drained tile cites its ditches; marsh reeds are gone from it.
+Draining marsh (Bend it), levelled plots and terraces (Work it gently or Bend it), each from a felt need with a line: detail and the mock-up answers (V-292) in `docs/SHAPING_THE_LAND.md`.
 
 ## Into the mountains (Slice 6)
 
