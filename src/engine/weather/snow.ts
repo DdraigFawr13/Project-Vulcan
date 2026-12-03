@@ -18,6 +18,7 @@ export function settleSnow(ctx: SystemContext): void {
   const changed = new Set<number>();
   let open = 0;
   let snowed = 0;
+  let land = 0;
   for (let i = 0; i < map.tiles.length; i += 1) {
     const kind = kinds[map.tiles[i]!]!;
     if (kind.water) continue;
@@ -35,9 +36,12 @@ export function settleSnow(ctx: SystemContext): void {
       changed.add(Math.floor(y / CHUNK) * across + Math.floor(x / CHUNK));
     }
     if (now && ground) snowed += 1;
+    if (now) land += 1;
   }
   for (const c of changed) raiseChunk(map, (c % across) * CHUNK, Math.floor(c / across) * CHUNK);
   state['snowTiles'] = snowed;
+  // All the land under snow, rock too: what shuts the pass (events.ts).
+  state['snowLand'] = land;
   const settled = open > 0 && snowed >= open * snowShare;
   if (settled && !state['snowing']) {
     state['snowLine'] = ctx.emit('weather.snowSettled', {

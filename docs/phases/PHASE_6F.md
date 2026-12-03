@@ -9,8 +9,8 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Design form answered, 2026-11-20, every recommendation (V-271)
 - [x] Spec form answered, 2026-11-30, every recommendation (V-272)
 - [x] Slice 1, the river's level and floods (engine), 2026-12-02 (V-275)
-- [ ] Slice 2, weather events (engine)
-- [ ] Slice 3, living with the river (engine)
+- [ ] Slice 2, weather events; V-283; V-284, V-286, wells next
+- [ ] Slice 3, living with the river; V-287
 - [ ] Slice 4, the land law, ditches and the mill leat (engine)
 - [ ] Slice 5, shaping the land (engine)
 - [ ] Slice 6, into the mountains (engine)
@@ -31,7 +31,7 @@ Detail, with what each system owns, reads, gives, fails on and tests: `docs/WATE
 - **The mountains (q11, q12).** Adits into a mountain face from a seam, stone wanted, a cool store or a home in the rock; rare cave-ins where tunnels lack props, mine floods from groundwater.
 - **Extras (x1 to x7).** Weather lore, the river spirit, floods turning things up, foul water after a flood, the frozen river road, snowed in. Downstream anger is Later.
 
-Left out on purpose: a lever that names a tile, bridge, ditch or tunnel; flowing water on every tile (q4 C, too slow).
+Left out on purpose: a lever naming a tile, bridge, ditch or tunnel; flowing water on every tile (q4 C, too slow).
 
 ## How 6F fits beside 6U
 

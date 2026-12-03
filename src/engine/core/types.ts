@@ -46,6 +46,7 @@ export const STREAMS = [
   'town',
   'outlaw',
   'river',
+  'storms',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 
@@ -140,8 +141,7 @@ export interface MapState {
   /** Index into `EngineContent.terrain.kinds`, at `y * width + x` (bytes: content allows at most
    * 256 kinds). */
   tiles: Uint8Array;
-  /** The id of the ledger line that last changed each tile, at `y * width + x` (the inspector's
-   * "last changed"). */
+  /** The ledger line that last changed each tile, at `y * width + x` (inspector "last changed"). */
   tileCauses: Int32Array;
   /** One counter per 16 by 16 chunk, row by row; it goes up whenever a tile in the chunk changes. */
   chunkVersions: number[];

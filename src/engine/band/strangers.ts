@@ -26,6 +26,7 @@ import { decide, namesOf } from './verdict.ts';
 import { famePercent, fameWords, quietReason, roadOf } from './road.ts';
 import { edgeSpot, toGreen } from './edge.ts';
 import { people, alive } from '../entity/index.ts';
+import { passShut } from '../weather/index.ts';
 
 const strangersOf = (world: WorldState) => people(world).filter((p) => p['status'] === 'stranger');
 
@@ -301,9 +302,13 @@ export const strangersSystem: System = {
   // `trade` the last lean's known line whose tradesman came (6U Slice 3).
   initialState: { first: 0, stayed: 0, last: 0, market: 0, trade: 0 },
   run(ctx) {
-    drawMonth(ctx);
-    traveller(ctx);
-    tradesman(ctx);
+    // The pass snowed shut (6F Slice 2): nobody new sets out for the valley this month; those
+    // already on the road were through the pass before it shut.
+    if (!passShut(ctx.world)) {
+      drawMonth(ctx);
+      traveller(ctx);
+      tradesman(ctx);
+    }
     strangersMinute(ctx);
   },
 };

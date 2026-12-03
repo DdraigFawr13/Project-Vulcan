@@ -4,12 +4,17 @@
 // colder with height above the valley floor. Water counts freezing degree-days and freezes: lakes,
 // shallow before deep, then streams and the river after a long hard frost (V-150, replacing
 // "running water never freezes"); springs never freeze.
-import { clockAt, WATER, type EngineContent, type MapState } from '../core/index.ts';
+import { clockAt, TICKS_PER_DAY, WATER, type EngineContent, type MapState } from '../core/index.ts';
 import { raiseChunk } from '../map/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { riverDay } from './river.ts';
 import { settleSnow } from './snow.ts';
 import { tileTemperature } from './temperature.ts';
+import { STORM_REFS, STORM_STATE, stormDay } from './events.ts';
+import { stormHour } from './sky.ts';
+import { seasonal, weatherWords } from './words.ts';
+
+export { weatherWords };
 
 const LAKE = WATER.indexOf('lake');
 const STREAM = WATER.indexOf('stream');
@@ -21,19 +26,6 @@ const COUNT = 0x7f;
 
 /** Whether surface tile `i` is frozen over. */
 export const isFrozen = (map: MapState, i: number): boolean => (map.ice[i]! & FROZEN) !== 0;
-
-/** The words for a spell of weather kind `kind` (an index into content.weather) at `temp`. */
-export function weatherWords(content: EngineContent, kind: number, temp: number): string {
-  const def = seasonal(content, kind);
-  return (def.words.find((w) => temp < w.below) ?? def.words.at(-1)!).words;
-}
-
-const seasonal = (content: EngineContent, kind: number) => {
-  const id = content.weather[kind]!.id;
-  const def = content.seasons.kinds.find((k) => k.weather === id);
-  if (!def) throw new Error(`seasons.json has no entry for the weather "${id}".`);
-  return def;
-};
 
 /** The latest calendar line, written earlier in this tick: what a weather line cites. */
 function today(ctx: SystemContext): number {
@@ -127,7 +119,8 @@ function freeze(ctx: SystemContext): {
 
 export const weatherSystem: System = {
   id: 'weather',
-  every: 'day',
+  // Hourly for the storm hour (sky.ts); the day's weather is drawn at midnight.
+  every: 'hour',
   stream: 'weather',
   emits: [
     'weather.changed',
@@ -142,6 +135,8 @@ export const weatherSystem: System = {
     'weather.snowMelted',
     ...['weather.spate', 'weather.spateOver', 'weather.flood', 'weather.floodTop'],
     'weather.floodFell',
+    ...['weather.drought', 'weather.droughtEnded', 'weather.gale', 'weather.hail'],
+    ...['weather.lightning', 'weather.snowedIn', 'weather.passOpen', 'weather.rockfall'],
   ],
   initialState: {
     ...{ kind: 0, temp: 0, wet: 0, spell: 0, frozen: 0, over: 0, running: 0, riverOver: 0 },
@@ -151,18 +146,23 @@ export const weatherSystem: System = {
     ...{ river: 0, spate: 0, rainDays: 0, meltDays: 0, wetTiles: 0, spateLine: 0 },
     ...{ flooding: 0, floodLine: 0, peak: 0, peakTiles: 0, topped: 0, silted: 0 },
     ...{ line: 0, lineAt: 0 },
+    // Hard weather (6F Slice 2, events.ts).
+    ...STORM_STATE,
   },
-  refs: ['spell', 'snowLine', 'spateLine', 'floodLine', 'lineAt'],
+  refs: ['spell', 'snowLine', 'spateLine', 'floodLine', 'lineAt', ...STORM_REFS],
   init(ctx) {
     drawDay(ctx, true);
     spellLine(ctx);
+    ctx.state['lastTemp'] = ctx.state['temp']!;
   },
   run(ctx) {
+    if (ctx.world.tick % TICKS_PER_DAY) return stormHour(ctx);
     if (drawDay(ctx, false)) spellLine(ctx);
     const { state } = ctx;
     const snowBefore = state['snowTiles']!;
     settleSnow(ctx);
     riverDay(ctx, Math.max(0, snowBefore - state['snowTiles']!));
+    stormDay(ctx);
     const before = state['frozen']!;
     const ranBefore = state['running']!;
     const { frozen, lakes, running, river, rivers, flips } = freeze(ctx);

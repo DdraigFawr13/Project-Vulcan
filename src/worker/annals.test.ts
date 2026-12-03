@@ -33,7 +33,18 @@ const calendar = {
   seasons: ['spring', 'summer', 'autumn', 'winter'],
   monthNames: ['Thaw', 'Sun', 'Leaf', 'Frost'],
 };
-const shortYear: EngineContent = { ...content, calendar };
+// No hard weather (6F Slice 2): the recaps tell only the planted lines.
+const { storms } = content.seasons;
+const calm = {
+  ...storms,
+  gale: { ...storms.gale, chance: 0 },
+  rockfall: { ...storms.rockfall, perThousand: 0 },
+};
+const shortYear: EngineContent = {
+  ...content,
+  calendar,
+  seasons: { ...content.seasons, storms: calm },
+};
 
 // Lines a recap tells, on set days: two tools break, the food runs out and Bran dies in spring, the
 // lakes freeze in autumn twice and a third tool breaks; summer and winter keep nothing.
