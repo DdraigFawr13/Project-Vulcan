@@ -17,6 +17,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { fieldsOf } from './fields.ts';
 import { drownFields, loseRows, standing } from './flooded.ts';
 import { floodHomes, named } from './floodhomes.ts';
+import { wellsDry } from './welldry.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
 
@@ -83,12 +84,14 @@ function burnRoof(ctx: SystemContext, rng: RngStream, line: number): void {
   });
 }
 
-/** What the weather did to built things and fields: floods daily (6F Slice 1), storms hourly. */
+/** What the weather did to built things and fields: floods daily (6F Slice 1), wells in a drought,
+ * storms hourly. */
 export function weatherDamage(ctx: SystemContext): void {
   if (ctx.world.tick % TICKS_PER_DAY === 0) {
     drownFields(ctx);
     floodHomes(ctx);
   }
+  wellsDry(ctx);
   stormDamage(ctx);
 }
 
