@@ -14,8 +14,8 @@ import type { System, SystemContext } from '../sim/index.ts';
 import { greenOf } from './ring.ts';
 import { FURNITURE_TABLES } from './furniture.ts';
 import { tickFields, markLeaving } from './fieldlife.ts';
-import { drownFields } from './flooded.ts';
-import { FLOOD_TABLES, floodHomes } from './floodhomes.ts';
+import { FLOOD_TABLES } from './floodhomes.ts';
+import { STORM_SEEN, weatherDamage } from './storms.ts';
 import { finishStores, planStores } from './stores.ts';
 import { FIELD_TABLES, planFields, sendBackField } from './fields.ts';
 import { hungryWinter } from './hungry.ts';
@@ -188,6 +188,8 @@ export const buildSystem: System = {
     ],
     ...['field.ripe', 'field.frostKilled', 'field.noSeed', 'field.sown', 'field.leftToGrass'],
     ...['field.drowned', 'build.homeFlooded', 'build.wallsFell'],
+    ...['build.roofStripped', 'build.roofBurned', 'build.hurdlesDown', 'field.hailed'],
+    'field.withered',
     ...['field.rests', 'field.soil', 'field.muckReady', 'field.blight'],
     ...['build.storeSited', 'build.storeBuilt'],
     ...['pasture.needed', 'pasture.sited', 'pasture.sentBack', 'pasture.noGround', 'pasture.built'],
@@ -252,6 +254,7 @@ export const buildSystem: System = {
     ...{ soilDay: 0, muck: 0 },
     // Blight: the game day it was last worked, the wet days of the last window as bits, and 1 if yesterday was dry.
     ...{ blightDay: 0, wetBits: 0, wasDry: 0 },
+    ...STORM_SEEN,
   },
   refs: [
     ...[
@@ -324,8 +327,7 @@ export const buildSystem: System = {
     if (world.tick % TICKS_PER_DAY === 0) tendHomes(ctx);
     planHomes(ctx, green);
     tickFields(ctx);
-    if (world.tick % TICKS_PER_DAY === 0) drownFields(ctx);
-    if (world.tick % TICKS_PER_DAY === 0) floodHomes(ctx);
+    weatherDamage(ctx);
     hungryWinter(ctx);
     planFields(ctx, green, []);
     // 5B Bundle 1: stores by kind from need.

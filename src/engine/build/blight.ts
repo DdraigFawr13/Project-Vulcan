@@ -14,6 +14,8 @@ import {
 import type { SystemContext } from '../sim/index.ts';
 import { cropOf, placeOf, tilesOf } from './fields.ts';
 import { yieldAt } from './fieldsoil.ts';
+import { loseRows } from './flooded.ts';
+import { witherLine } from '../weather/index.ts';
 
 const ints = (f: EntityRow, key: string): number[] => f[key] as number[];
 
@@ -25,10 +27,11 @@ export function wetDays(world: WorldState): number {
   return n;
 }
 
-/** Whether today's weather is the dry kind that costs yield. */
+/** Whether today's weather is the dry kind that costs yield, or a drought (6F Slice 2). */
 export const dryToday = (world: WorldState, content: EngineContent): boolean =>
+  !!world.systems['weather']?.['drought'] ||
   content.weather[world.systems['weather']?.['kind'] ?? 0]?.id ===
-  content.buildings.field.dry.weather;
+    content.buildings.field.dry.weather;
 
 /** Whether surface tile `tile` is more than `dry.near` tiles from drinkable water (frozen or not). */
 export function farFromWater(world: WorldState, content: EngineContent, tile: number): boolean {
@@ -127,6 +130,23 @@ function spreadBlight(ctx: SystemContext, f: EntityRow): void {
   }
 }
 
+/** A dry day's loss on sown field `f`: each far tile nobody watered loses a day's yield; once the
+ * drought is long enough they wither instead, with one line. */
+function dryLoss(ctx: SystemContext, f: EntityRow): void {
+  const { world, content } = ctx;
+  const watered = ints(f, 'watered');
+  const lost = ints(f, 'drowned');
+  const parched = tilesOf(f).filter(
+    (i) => !watered.includes(i) && !lost.includes(i) && farFromWater(world, content, i),
+  );
+  const wither = witherLine(world, content);
+  if (wither && parched.length) return loseRows(ctx, f, parched, 'field.withered', wither);
+  for (const i of parched) {
+    const k = tilesOf(f).indexOf(i);
+    ints(f, 'dry')[k] = (ints(f, 'dry')[k] ?? 0) + 1;
+  }
+}
+
 /** Once a day, from the hourly field tick: yesterday's dry losses, the wet-day count, then blight. */
 export function tickBlight(ctx: SystemContext, fields: EntityRow[]): void {
   const { world, content, state } = ctx;
@@ -134,15 +154,9 @@ export function tickBlight(ctx: SystemContext, fields: EntityRow[]): void {
   if (state['blightDay'] === day) return;
   state['blightDay'] = day;
   const sown = fields.filter((f) => f['state'] === 'sown');
-  // Yesterday was dry: the far tiles nobody watered lost a day's yield.
-  if (state['wasDry'])
-    for (const f of sown) {
-      const watered = ints(f, 'watered');
-      tilesOf(f).forEach((i, k) => {
-        if (!watered.includes(i) && farFromWater(world, content, i))
-          ints(f, 'dry')[k] = (ints(f, 'dry')[k] ?? 0) + 1;
-      });
-    }
+  // Yesterday was dry: the far tiles nobody watered lost a day's yield, or in a long drought
+  // withered (6F Slice 2, V-283 q2).
+  if (state['wasDry']) for (const f of sown) dryLoss(ctx, f);
   for (const f of fields) f['watered'] = [];
   state['wasDry'] = dryToday(world, content) ? 1 : 0;
   // A dry spell's watering is said once a field (`wline`); the next spell says it again.

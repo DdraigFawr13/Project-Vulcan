@@ -29,7 +29,7 @@ function wetIn(ctx: SystemContext, h: EntityRow): number[] {
 }
 
 /** "Vigvald's cottage", or "the cottage" for a house nobody owns. */
-function named(ctx: SystemContext, h: EntityRow): string {
+export function named(ctx: SystemContext, h: EntityRow): string {
   const main = mainOf(ctx.world, h);
   const owner = main['owner'] ? entityOf(ctx.world, 'person', main['owner'] as number) : undefined;
   const size = sizeOf(ctx.content, main).name.toLowerCase();
