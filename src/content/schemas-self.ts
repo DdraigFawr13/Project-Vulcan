@@ -1,6 +1,6 @@
 // Shape of Vulcan's self file (src/content/data/self.json, P6.4, V-146, V-156): the roles a person
 // can see themself in, what makes each, and the life ambitions some hold.
-import { list, map, num, obj, oneOf, opt, ref, str } from './schema';
+import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, id, text } from './schema-fields';
 
 export const SELF_SCHEMAS = {
@@ -33,15 +33,43 @@ export const SELF_SCHEMAS = {
       chance: num({ min: 0, max: 100 }),
       every: num({ min: 1 }),
       memory: ref('memories'),
+      giveUpDays: num({ min: 1 }),
+      waitDays: count,
+      gaveUp: ref('memories'),
+      lost: ref('memories'),
+      rival: ref('memories'),
+      losses: num({ min: 1 }),
+      larder: num({ min: 1 }),
+      tale: num({ min: 1 }),
+      goneDays: num({ min: 1 }),
     }),
     // `master`: best of `skills` at `from` or more, with potential for `to`, done at `to`;
     // `learn`: a skill of `skills` with potential `from` or more and level under `under`, done at `to`;
     // `house`: no house of their own yet, done when one stands.
+    turns: obj({ grown: str(), married: str(), child: str(), widowed: str(), old: str() }),
+    gone: str(),
     ambitions: list(
       obj({
         id,
         text,
-        kind: oneOf('master', 'learn', 'house'),
+        kind: oneOf(
+          'master',
+          'learn',
+          'house',
+          'marry',
+          'child',
+          'larder',
+          'childWed',
+          'elder',
+          'title',
+          'outlive',
+          'tale',
+          'lord',
+        ),
+        when: oneOf('grown', 'married', 'child', 'widowed', 'old'),
+        patient: opt(bool()),
+        missing: str(),
+        lost: opt(str()),
         skills: opt(list(str())),
         from: opt(count),
         under: opt(count),

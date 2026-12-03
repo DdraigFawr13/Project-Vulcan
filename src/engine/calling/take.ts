@@ -3,7 +3,7 @@
 // highest on its `best` test (ties to the lower id), one calling a person. The line says why,
 // citing what lay behind it; it is held for life, then passed on the same way.
 import type { CallingDef, EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { addEntity, alive } from '../entity/index.ts';
+import { addEntity, alive, pathOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { findEvent } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -16,11 +16,18 @@ const MOST_CAUSES = 3;
 const joined = (words: string[]): string =>
   words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)!}`;
 
-/** Holders who died or left give their calling up (no line: their going is one). */
+/** Holders who died or left give their calling up (no line: their going is one), and so does one
+ * whose calling `quits` once they walk a dark path (the troublemaker, 6U Slice 5: the path's
+ * opening line is the story). */
 function release(ctx: SystemContext): void {
-  const living = new Set(alive(ctx.world).map((p) => p.id));
-  for (const row of callingsOf(ctx.world))
-    if (!row['ended'] && !living.has(row['person'] as number)) row['ended'] = ctx.world.tick;
+  const { world, content } = ctx;
+  const living = new Set(alive(world).map((p) => p.id));
+  for (const row of callingsOf(world)) {
+    if (row['ended']) continue;
+    const quits = content.callings.callings.find((c) => c.id === row['calling'])?.quits;
+    const onPath = quits === 'path' && !!pathOf(world, row['person'] as number);
+    if (!living.has(row['person'] as number) || onPath) row['ended'] = world.tick;
+  }
 }
 
 /** The best who passes `def`'s bar, with their measures. */

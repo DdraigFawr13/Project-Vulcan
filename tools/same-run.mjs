@@ -69,13 +69,24 @@ function sample() {
   }
 }
 
-/** Ambitions set, met, failed (the holder died or left first) and still open. */
+/** Ambitions set, met, failed (given up, lost, or the holder died or left first) and still open,
+ * with the failures by how (6U Slice 5). */
 function ambitions() {
   const rows = w.entities.ambition ?? [];
   const living = new Set(w.entities.person.filter((p) => p.status === 'alive').map((p) => p.id));
   const met = rows.filter((a) => a.done).length;
-  const failed = rows.filter((a) => !a.done && !living.has(a.person)).length;
-  return { set: rows.length, met, failed, open: rows.length - met - failed };
+  const fails = rows.filter((a) => !a.done && (a.ended || !living.has(a.person)));
+  const how = {};
+  for (const a of fails) how[a.failed || 'died'] = (how[a.failed || 'died'] ?? 0) + 1;
+  const kinds = {};
+  for (const a of rows) {
+    const k = (kinds[a.ambition] ??= { set: 0, met: 0, failed: 0 });
+    k.set += 1;
+    if (a.done) k.met += 1;
+    else if (fails.includes(a)) k.failed += 1;
+  }
+  const failed = fails.length;
+  return { set: rows.length, met, failed, open: rows.length - met - failed, how, kinds };
 }
 
 /** Leans the valley holds: none exist before Slice 3, which adds the `lean` table. */
@@ -88,6 +99,7 @@ function save(yearsDone) {
     state: standing.get(id) ?? 'broke up',
   }));
   const run = { valley, years: yearsDone, alive, first, moments, ambitions: ambitions() };
+  run.callings = (w.entities.calling ?? []).map((c) => ({ calling: c.calling, ended: c.ended }));
   writeFileSync(out, JSON.stringify({ ...run, factions: fs, leans: leans(), time }, null, 1));
 }
 

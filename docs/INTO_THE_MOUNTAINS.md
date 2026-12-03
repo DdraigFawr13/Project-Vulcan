@@ -12,7 +12,7 @@ Detail for Slice 6 of `docs/phases/PHASE_6F.md`, moved out of `docs/WATER_AND_WE
 - **Fails:** no logs: no props, and the risk with it; miners dig on.
 - **Tests:** a cave-in only where a tunnel stood unpropped, its line naming the missing props; a mine flood names the groundwater or the days of rain; under Leave it be or Work it gently no home is cut in the rock.
 
-## Mock-up answers (2026-12-03, V-293)
+## Mock-up answers (2026-12-03, V-294)
 
 Form https://claude.ai/artifact/2ELAYCc14KdKYpjyem8Pd4 (collection `answers`, q1 to q7 and `else`; every recommendation, by Morgan's 2026-12-03 "finish off phase 6 as you recommend for all"). Source and scripts `/mnt/project-files/vulcan/6f-s6-mockup/` (`python3 -I gen.py . > form.html`; probes `probe.mjs`, `probe2.mjs` at world creation, `run.mjs` full games). Runs on main `b78fac3`.
 

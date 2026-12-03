@@ -13,7 +13,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [ ] Slice 3, living with the river; V-287
 - [ ] Slice 4, the land law, ditches and the mill leat; V-291
 - [ ] Slice 5, shaping the land; V-292
-- [ ] Slice 6, into the mountains (engine); V-293
+- [ ] Slice 6, into the mountains (engine); V-294
 - [ ] Slice 7, rivers that move (engine)
 - [ ] Slice 8, water and weather on screen (screens and art)
 - [ ] 6F balance and review

@@ -12,10 +12,22 @@
     { "id": "guard", "name": "the guard", "traits": { "hardy": 2, "hot-tempered": 1 }, "memories": { "fought-off": 3, "stood-together": 2, "saw-attack": 1 }, "skills": ["hunting"], "beliefs": { "woods-dangerous": 1 } },
     { "id": "rebel", "name": "the rebel", "traits": { "restless": 3, "hot-tempered": 2 }, "memories": { "vented": 1, "grumbled-long": 1, "grumbled-short": 1 }, "beliefs": { "law-flouted": 1 } }
   ],
-  "ambition": { "checkDays": 28, "chance": 40, "every": 3, "memory": "fulfilled" },
+  "ambition": { "checkDays": 28, "chance": 40, "every": 3, "memory": "fulfilled", "giveUpDays": 672, "waitDays": 84, "gaveUp": "gave-up", "lost": "lost-hope", "rival": "ambition-rival", "losses": 2, "larder": 180, "tale": 3, "goneDays": 14 },
+  "turns": { "grown": "", "married": "Now wed, ", "child": "With a child born, ", "widowed": "Widowed, ", "old": "Grown old, " },
+  "gone": "{about} is gone",
   "ambitions": [
-    { "id": "masterwork", "text": "to make a masterwork in {skill}", "kind": "master", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 4, "to": 8 },
-    { "id": "trade", "text": "to learn {skill}", "kind": "learn", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking", "herbalism", "farming"], "from": 6, "under": 2, "to": 4 },
-    { "id": "house", "text": "to have a house of {their} own", "kind": "house" }
+    { "id": "trade", "when": "grown", "text": "to learn {skill}", "kind": "learn", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking", "herbalism", "farming"], "from": 6, "under": 2, "to": 4, "missing": "{skill} never came to {them}" },
+    { "id": "masterwork", "when": "grown", "text": "to make a masterwork in {skill}", "kind": "master", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 4, "to": 8, "missing": "{their} hands never got there" },
+    { "id": "house", "when": "grown", "text": "to have a house of {their} own", "kind": "house", "missing": "no house rose for {them}" },
+    { "id": "marry", "when": "grown", "text": "to marry", "kind": "marry", "missing": "nobody came courting", "lost": "{winner} wed {about}" },
+    { "id": "title", "when": "grown", "text": "to be named the master of {their} trade", "kind": "title", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 6, "missing": "{their} {skill} stood still", "lost": "{winner} was named the master first" },
+    { "id": "child", "when": "married", "text": "to have a child", "kind": "child", "missing": "no child came" },
+    { "id": "larder", "when": "married", "text": "to see a full larder", "kind": "larder", "missing": "the store never filled" },
+    { "id": "child-wed", "when": "child", "text": "to see {about} wed", "kind": "childWed", "patient": true, "missing": "" },
+    { "id": "elder", "when": "child", "text": "to sit in the elder's seat", "kind": "elder", "missing": "the valley never looked to {them}", "lost": "the valley chose {winner} over {them} again" },
+    { "id": "marry-again", "when": "widowed", "text": "to marry again", "kind": "marry", "missing": "nobody came courting", "lost": "{winner} wed {about}" },
+    { "id": "outlive", "when": "widowed", "text": "to outlive {about}", "kind": "outlive", "patient": true, "missing": "" },
+    { "id": "tale", "when": "old", "text": "to be remembered in a tale", "kind": "tale", "missing": "no tale about {them} took hold" },
+    { "id": "lord", "when": "old", "text": "to see the lord", "kind": "lord", "patient": true, "missing": "" }
   ]
 }

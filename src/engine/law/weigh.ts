@@ -4,7 +4,7 @@
 import type { EngineContent, LawSettingDef, WorldState } from '../core/index.ts';
 import { storeLasts } from '../goods/index.ts';
 import { memoriesOf, moodOf, needOf } from '../needs/index.ts';
-import { ambitionOf, ambitionText, rolesOf } from '../self/index.ts';
+import { ambitionOf, ambitionText, openAmbition, rolesOf } from '../self/index.ts';
 import { isWinter } from './hours.ts';
 import { colonyLeans } from './leans.ts';
 import { faithLeans } from './faith.ts';
@@ -56,10 +56,10 @@ function selfParts(
     add(t, by, `sees themselves as ${name}`, `role.${r['role'] as string}:${r['line'] as number}`);
   }
   const goal = ambitionOf(world, person);
-  const byGoal = goal && !goal['done'] ? (s.ambitions?.[goal['ambition'] as string] ?? 0) : 0;
+  const byGoal = goal && openAmbition(goal) ? (s.ambitions?.[goal['ambition'] as string] ?? 0) : 0;
   if (goal && byGoal) {
     const key = `ambition.${goal['ambition'] as string}:${goal['line'] as number}`;
-    add(t, byGoal, `wants ${ambitionText(content, goal)}`, key);
+    add(t, byGoal, `wants ${ambitionText(content, goal, 'their', world)}`, key);
   }
 }
 

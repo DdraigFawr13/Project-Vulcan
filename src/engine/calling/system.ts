@@ -10,6 +10,7 @@ import { masterworks } from './masterwork.ts';
 import { CALLING_TABLES } from './tables.ts';
 import { callingDay } from './take.ts';
 import { tally } from './tally.ts';
+import { tallyWalks } from './bright.ts';
 
 export const callingSystem: System = {
   id: 'calling',
@@ -24,6 +25,7 @@ export const callingSystem: System = {
       tally(content, state, fresh);
       masterworks(ctx, fresh);
     }
+    tallyWalks(world, content, state);
     const day = Math.floor(world.tick / TICKS_PER_DAY);
     const c = content.callings;
     if (day % c.every === 0 && clockAt(world.tick, content.calendar).hour === c.hour)

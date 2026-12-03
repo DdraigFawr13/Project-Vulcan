@@ -22,7 +22,7 @@ function dreamsAsk(ctx: SystemContext): void {
   const d = content.asks.dreams;
   const asked = new Set(asksOf(world).map((a) => a['of'] as string));
   for (const row of world.entities['ambition'] ?? []) {
-    if (row['done'] || asked.has(`dream:${row.id}`)) continue;
+    if (row['done'] || row['ended'] || asked.has(`dream:${row.id}`)) continue;
     if (world.tick - (row['since'] as number) < d.days * TICKS_PER_DAY) continue;
     const p = alive(world).find((q) => q.id === row['person']);
     const def = content.self.ambitions.find((x) => x.id === row['ambition']);
@@ -67,7 +67,7 @@ export function dreamsHour(ctx: SystemContext): void {
   for (const a of liveAsks(ctx.world)) {
     if (a['source'] !== 'dream') continue;
     const row = dreamOf(ctx, a);
-    if (!row || row['done']) {
+    if (!row || row['done'] || row['ended']) {
       // Fulfilled (or gone) first: what was set apart goes back, quietly.
       giveBack(ctx, a, a['line'] as number);
       Object.assign(a, { state: 'done', settled: a['line'], going: [] });

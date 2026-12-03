@@ -94,7 +94,7 @@ Draining marsh (Bend it), levelled plots and terraces (Work it gently or Bend it
 
 ## Into the mountains (Slice 6)
 
-Adits, rooms cut in the rock, props, cave-ins and mine floods, each from a felt need with a line: detail and the mock-up answers (V-293) in `docs/INTO_THE_MOUNTAINS.md`.
+Adits, rooms cut in the rock, props, cave-ins and mine floods, each from a felt need with a line: detail and the mock-up answers (V-294) in `docs/INTO_THE_MOUNTAINS.md`.
 
 ## Rivers that move (Slice 7)
 

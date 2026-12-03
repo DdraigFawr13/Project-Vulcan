@@ -68,8 +68,10 @@ export function selfView(world: WorldState, p: EntityRow): { self: SelfView } {
   const ambition = a
     ? {
         text: a['done']
-          ? `Set out ${ambitionText(content, a)}, and did.`
-          : `Wants ${ambitionText(content, a)}.`,
+          ? `Set out ${ambitionText(content, a, 'their', world)}, and did.`
+          : a['ended']
+            ? `Wanted ${ambitionText(content, a, 'their', world)}, and never got it.`
+            : `Wants ${ambitionText(content, a, 'their', world)}.`,
         why: a['line'] as number,
       }
     : undefined;
