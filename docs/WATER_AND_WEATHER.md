@@ -54,7 +54,7 @@ Form unanswered, so every recommendation. Built: weather `river.ts` and `corrido
 - **Fails:** a drought nobody waters through is a lost harvest and maybe a hungry winter, with no relief added.
 - **Test:** no event outside its spell; every event line cites its spell and days.
 
-## Slice 2 mock-up (2026-12-03, V-280)
+## Slice 2 mock-up (2026-12-03, V-283)
 
 Form https://claude.ai/artifact/W2p172rd2WuxieyC9CV5Tm (collection `answers`, q1 to q5 and `else`). Taken as every recommendation by Morgan's 2026-12-03 "finish off phase 6 as you recommend for all". Source, pictures and scripts: `/mnt/project-files/vulcan/6f-s2-mockup/` (`model.py`, `gen.py`, `pics.py`, `wx2.mjs`, `town.mjs`; data in `data/`). Every number but the floods is an estimate: ten years of each valley's real daily weather on main `765491f` (a world running only region, map, calendar and weather: the same days as a full game, about 30 s for ten years) put through the rules below. Floods are the built Slice 1 river. What storms hit: Anvil's town after three game years (10 homes, every roof thatch, 79 hurdles, one 30-tile field).
 

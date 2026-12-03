@@ -1,0 +1,75 @@
+{
+  "keep": 2,
+  "lake": { "per": 1, "spring": 50, "out": 25, "years": 2 },
+  "season": 168,
+  "goneAfter": 336,
+  "strain": "the valley's lean",
+  "buyer": {
+    "come": [
+      { "month": "Seedmonth", "day": 10 },
+      { "month": "Goldmonth", "day": 10 },
+      { "month": "Leaffall", "day": 10 },
+      { "month": "Frostmonth", "day": 10 }
+    ],
+    "from": "from {place}, a buyer for the valley's {word}, {days} days {dir},",
+    "road": "from down the road, a buyer for the valley's {word},"
+  },
+  "kinds": [
+    {
+      "id": "fish",
+      "name": "fishing",
+      "word": "fish",
+      "opens": { "land": "lake", "reach": 40, "least": 450, "words": "{n} tiles of lake within {reach} steps of the green" },
+      "known": { "count": "made:fish", "bar": 300, "words": "{n} fish caught this year" },
+      "work": { "kind": "smoke-rack", "by": "water", "near": 3, "quick": 20, "jobs": ["fish"] },
+      "trade": { "kind": "net-maker", "skill": "fishing" },
+      "ask": { "what": "thirty fish, fresh or smoked", "good": "fish|smoked", "count": 30 },
+      "buys": ["fish", "smoked"],
+      "fails": "fished"
+    },
+    {
+      "id": "wool",
+      "name": "wool",
+      "word": "wool",
+      "opens": { "land": "flock", "reach": 0, "least": 8, "words": "a flock of {n}" },
+      "known": { "count": "made:fleece", "bar": 15, "words": "{n} fleeces shorn this year" },
+      "work": { "kind": "fulling-floor", "by": "pasture", "near": 4, "quick": 20, "jobs": ["herd", "tailor"] },
+      "trade": { "kind": "dyer", "skill": "crafting" },
+      "ask": { "what": "ten fleeces", "good": "fleece", "count": 10 },
+      "buys": ["fleece"],
+      "keep": 10,
+      "fails": "flock"
+    },
+    {
+      "id": "timber",
+      "name": "timber",
+      "word": "timber",
+      "opens": { "land": "trees", "reach": 80, "least": 1500, "words": "{n} trees within {reach} steps of the green" },
+      "known": { "count": "sold:logs", "bar": 30, "words": "{n} logs carted away this year" },
+      "work": { "kind": "saw-pit", "by": "trees", "near": 4, "quick": 20, "jobs": ["fell", "carpentry"] },
+      "trade": { "kind": "carpenter", "skill": "woodcutting" },
+      "ask": { "what": "forty logs for his hall", "good": "logs", "count": 40 },
+      "buys": ["logs"],
+      "fails": "felled",
+      "third": 33
+    },
+    {
+      "id": "stone",
+      "name": "stone",
+      "word": "stone",
+      "opens": { "land": "rock", "reach": 80, "least": 1000, "words": "{n} tiles of rock face within {reach} steps of the green" },
+      "known": { "count": "sold:stone", "bar": 50, "words": "{n} stone carted away this year" },
+      "work": { "kind": "stone-yard", "by": "rock", "near": 4, "quick": 20, "jobs": ["quarry", "dress"] },
+      "trade": { "kind": "mason", "skill": "stoneworking" },
+      "ask": { "what": "sixty dressed stones", "good": "stone", "count": 60 },
+      "buys": ["stone"],
+      "fails": "never"
+    }
+  ],
+  "rock": ["rock-wall", "slate", "limestone", "sandstone"],
+  "failWords": {
+    "fished": "the lakes were fished out two years running: {n} fish left in them of {full}",
+    "flock": "the flock has been under {least} head for a season: {n} left",
+    "felled": "the wood within {reach} steps is cut back to {n} trees, under a third of the {at} it had"
+  }
+}

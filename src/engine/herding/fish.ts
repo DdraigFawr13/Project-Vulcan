@@ -9,6 +9,7 @@ import { foundAreas, inAreas, isKnown } from '../map/index.ts';
 import { besideReachable, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isFrozen } from '../weather/index.ts';
+import { fishCaught, fishShare } from '../lean/index.ts';
 import { able, busy, goBeside, layAround, outranked, people, practise } from '../band/index.ts';
 import { priorityLine, scaled, skillOf, spotOf, worked } from '../band/index.ts';
 
@@ -120,10 +121,13 @@ export function fishing(ctx: SystemContext, p: EntityRow): boolean {
   p['work'] = scaled(ctx, p, def.job, def.every);
   if (!foodShort(ctx, true)) return endFishing(p);
   const level = skillOf(world, p, skillName(content));
-  const chance = Math.min(def.most, def.chance + def.perLevel * level);
+  // A lake gives what fish it still holds (6U Slice 3, V-276 q5).
+  const best = Math.min(def.most, def.chance + def.perLevel * level);
+  const chance = Math.floor((best * fishShare(world, target)) / 100);
   if (ctx.rng().int(100) < chance) {
     const laid = layAround(ctx, 'fish', def.count, here, p['took'] as number);
     ctx.state['fished'] = (ctx.state['fished'] ?? 0) + laid;
+    fishCaught(world, target, laid);
   }
   return true;
 }

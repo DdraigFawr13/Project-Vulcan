@@ -156,3 +156,46 @@ export function takeSide(world: WorldState, content: EngineContent, s: Side): vo
   let left = s.n;
   for (const [kind] of counts) if (left > 0) left -= fromStore(world, kind, left);
 }
+
+/** What a buyer (6U Slice 3) may take of the goods it `buys`: an item of a stock good only above
+ * that good's stock level (the Stock sheet's row, plans' needs counted for logs and stone), any
+ * other above the lean's `keep`. */
+export function buyerSpares(
+  world: WorldState,
+  content: EngineContent,
+  buyer: { buys: readonly string[]; keep?: number },
+) {
+  const { values } = content.town.market;
+  const room = new Map<string, number>();
+  const out: Side[] = [];
+  for (const kind of buyer.buys) {
+    const def = content.items.find((d) => d.id === kind);
+    const stock = content.work.stock.find((s) => s.good === kind || s.good === def?.good);
+    const stored = [...storeCounts(world, [kind]).values()].reduce((a, b) => a + b, 0);
+    if (stock && !room.has(stock.good)) {
+      const keep =
+        stock.good === 'food' ? wantOf(world, content, 'food') : keepOf(world, content, stock.good);
+      room.set(stock.good, haveOf(world, content, stock.good) - keep);
+    }
+    const above = stock ? Math.min(stored, room.get(stock.good)!) : stored - (buyer.keep ?? 0);
+    if (above <= 0 || !values[kind]) continue;
+    if (stock) room.set(stock.good, room.get(stock.good)! - above);
+    out.push({
+      good: kind,
+      n: above,
+      value: values[kind],
+      held: `${stored} ${nameOf(content, kind)}`,
+    });
+  }
+  return out;
+}
+
+/** What a buyer leaves: its wares the valley is short of, else its first ware, a stack of it. */
+export function buyerWants(world: WorldState, content: EngineContent, wares: readonly string[]) {
+  const short = wantsOf(world, content, wares);
+  if (short.length) return short;
+  const kind = wares.find((k) => content.town.market.values[k]);
+  return kind
+    ? [{ good: kind, n: stackSize(content, kind), value: content.town.market.values[kind]! }]
+    : [];
+}

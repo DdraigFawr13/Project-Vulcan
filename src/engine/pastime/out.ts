@@ -10,6 +10,7 @@ import { addMemory } from '../needs/index.ts';
 import { besideReachable, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isFrozen } from '../weather/index.ts';
+import { fishCaught, fishShare } from '../lean/index.ts';
 import { animalsOf, herdOf, huntable, killAnimal, membersOf, packOf } from '../wild/index.ts';
 import { speciesOf } from '../wild/index.ts';
 import { goBeside, layAround, practise, skillOf, spotOf, walkTo } from '../band/index.ts';
@@ -164,12 +165,13 @@ export function fishing(ctx: SystemContext, p: EntityRow, line: number): boolean
   if ((p['pastWork'] as number) > 0) return true;
   p['pastWork'] = def.every * content.pastimes.slower;
   if (!foodShort(world, ctx)) return false;
-  const chance = Math.min(
+  const best = Math.min(
     def.most,
     def.chance + def.perLevel * skillOf(world, p, skillFor(ctx, 'fish')),
   );
-  if (ctx.rng().int(100) >= chance) return true;
-  layAround(ctx, 'fish', def.count, spotOf(p), line);
+  // A lake gives what fish it still holds (6U Slice 3).
+  if (ctx.rng().int(100) >= Math.floor((best * fishShare(world, water)) / 100)) return true;
+  fishCaught(world, water, layAround(ctx, 'fish', def.count, spotOf(p), line));
   caught(ctx, p, 'fish', line);
   return true;
 }

@@ -165,7 +165,10 @@ export function equip(ctx: SystemContext, p: EntityRow, use: string): void {
 export function scaled(ctx: SystemContext, p: EntityRow, use: string, minutes: number): number {
   equip(ctx, p, use);
   const marked = markPercent(ctx.world, ctx.content, p.id, 'work');
-  return Math.max(1, Math.ceil((minutes * 100 * 100) / (toolPercent(ctx, p.id, use) * marked)));
+  // A lean's built work place makes its jobs quicker (6U Slice 3: lean state, read as data).
+  const quick = 100 - (ctx.world.systems['lean']?.[`quick:${use}`] ?? 0);
+  const at = Math.ceil((minutes * quick) / 100);
+  return Math.max(1, Math.ceil((at * 100 * 100) / (toolPercent(ctx, p.id, use) * marked)));
 }
 
 /** Whether the best tool `person` holds for this work is worn (P5.6: a worn tool is riskier). */
