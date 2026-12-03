@@ -9,12 +9,17 @@ import {
   createSim,
   createWorld,
   emit,
+  findEvent,
   step,
   templatesOf,
   TICKS_PER_DAY,
   TICKS_PER_HOUR,
   type EntityRow,
 } from '../index.ts';
+import { addMemory } from '../needs/index.ts';
+import { contextFor } from '../sim/system.ts';
+import { settleLines } from './lines.ts';
+import { selfSystem } from './system.ts';
 
 const sim = createSim(content);
 type World = ReturnType<typeof createWorld>;
@@ -109,5 +114,20 @@ describe('ambitions through life', () => {
     expect(at.causes).toEqual([buried, p['arrived']]);
     expect(at.data['text']).toMatch(/^to have a house of (his|her) own$/);
     expect(row['failed']).toBe('died');
+  });
+});
+
+describe('the elder seat', () => {
+  it('counts one vote once, though the chosen line and the runner-up memory both name it', () => {
+    const w = createWorld(sim, 'anvil');
+    const [p, q] = alive(w) as [EntityRow, EntityRow];
+    const row = wants(w, p, 'elder');
+    const ctx = contextFor(w, sim, selfSystem);
+    const moot = line(w, 'colony.elder', { actors: [q.id], data: { name: 'x', why: 'y' } });
+    addMemory(ctx, p.id, content.colony.elder.vote.passed, moot, q.id);
+    const chosen = line(w, 'colony.elder', { actors: [q.id], data: { name: 'x', why: 'y' } });
+    settleLines(ctx, [findEvent(w.log, chosen)!]);
+    toSelfHour(w);
+    expect([row['losses'], row['about'], lines(w, 'self.lost')]).toEqual([1, q.id, []]);
   });
 });

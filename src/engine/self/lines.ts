@@ -7,19 +7,22 @@
 import { TICKS_PER_DAY, type EntityRow, type SimEvent } from '../core/index.ts';
 import { personOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { countLoss } from './ambitions.ts';
+import { countOnce } from './ambitions.ts';
 import { defOf, diedWanting, endQuietly, giveUp, lose, meet } from './ends.ts';
 import { nextChild } from './goals.ts';
 import { openAmbition } from './tables.ts';
 
 type Handler = (ctx: SystemContext, e: SimEvent) => void;
 
-/** Each open ambition of `kind`, with its holder. */
+const STAYING = new Set(['alive', 'outlaw', 'away']);
+const DEAD = new Set(['dead', 'buried']);
+
+/** Each open ambition of `kind`, with its holder still of the valley (away or outlaw too). */
 function* openOf(ctx: SystemContext, kind: string): Generator<[EntityRow, EntityRow]> {
   for (const a of ctx.world.entities['ambition'] ?? []) {
     if (!openAmbition(a) || defOf(ctx, a)?.kind !== kind) continue;
     const p = personOf(ctx.world, a['person']);
-    if (p?.['status'] === 'alive') yield [a, p];
+    if (STAYING.has(p?.['status'] as string)) yield [a, p!];
   }
 }
 
@@ -38,7 +41,8 @@ function wed(ctx: SystemContext, e: SimEvent): void {
     }
   }
   for (const [a, p] of [...openOf(ctx, 'childWed')])
-    if (parentOf(ctx, x, p) || parentOf(ctx, y, p)) meet(ctx, a, p, e.id);
+    if ((a['about'] === x || a['about'] === y) && parentOf(ctx, a['about'] as number, p))
+      meet(ctx, a, p, e.id);
 }
 
 function born(ctx: SystemContext, e: SimEvent): void {
@@ -50,7 +54,7 @@ function elder(ctx: SystemContext, e: SimEvent): void {
   const chosen = e.actors[0] ?? 0;
   for (const [a, p] of [...openOf(ctx, 'elder')])
     if (p.id === chosen) meet(ctx, a, p, e.id);
-    else countLoss(ctx, a, p, chosen, e.id);
+    else countOnce(ctx, a, p, chosen, e.id);
 }
 
 function calling(ctx: SystemContext, e: SimEvent): void {
@@ -73,6 +77,7 @@ function died(ctx: SystemContext, e: SimEvent): void {
   }
   for (const a of ctx.world.entities['ambition'] ?? [])
     if (a['person'] === dead && openAmbition(a)) ctx.state[`died#${a.id}`] = ctx.world.tick;
+  delete ctx.state[`life#${dead}`];
 }
 
 function buried(ctx: SystemContext, e: SimEvent): void {
@@ -83,7 +88,7 @@ function buried(ctx: SystemContext, e: SimEvent): void {
 }
 
 function lord(ctx: SystemContext, e: SimEvent): void {
-  for (const [a, p] of [...openOf(ctx, 'lord')]) if (p['status'] === 'alive') meet(ctx, a, p, e.id);
+  for (const [a, p] of [...openOf(ctx, 'lord')]) meet(ctx, a, p, e.id);
 }
 
 const HANDLERS: Readonly<Record<string, Handler>> = {
@@ -101,9 +106,6 @@ export function settleLines(ctx: SystemContext, fresh: readonly SimEvent[]): voi
   for (const e of fresh) HANDLERS[e.type]?.(ctx, e);
 }
 
-const STAYING = new Set(['alive', 'outlaw', 'away']);
-const DEAD = new Set(['dead', 'buried']);
-
 /** Daily: an open ambition whose holder left is closed quietly, and one whose holder died and
  * lies unburied `goneDays` after (q5 asks a burial line, which never came). */
 export function sweep(ctx: SystemContext): void {
@@ -116,6 +118,5 @@ export function sweep(ctx: SystemContext): void {
     if (!status || !DEAD.has(status)) endQuietly(ctx, a, 'left');
     else if (world.tick - (died ?? 0) >= content.self.ambition.goneDays * TICKS_PER_DAY)
       endQuietly(ctx, a, 'died');
-    if (!openAmbition(a)) delete state[`died#${a.id}`];
   }
 }

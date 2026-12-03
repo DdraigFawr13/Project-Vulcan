@@ -99,6 +99,15 @@ Form https://claude.ai/artifact/VAE1XWxqWHCXMHJdD13Pss (collection `amb5`, q1 to
 - **Estimate:** about 30 per cent of ended ambitions fail with giving up, about 20 without; on paper the hunter comes on 3 of 4 valleys, the healer on 1, the wanderer and the troublemaker on none in these short runs.
 - **For the builder:** measure the fail share and that the wanderer and the troublemaker come at all over ten years; the hunter's 15 bar waits for the game lean (Slice 4 build); count only game, not sheep or wolves; nobody old and two widowed in the runs, so the later ambitions have no measured basis yet.
 
+#### Slice 5 as built (V-292)
+
+Module `src/engine/self` (`life.ts` turns, `goals.ts` each kind's fit and step, `ends.ts` met, given up, lost and died wanting, `lines.ts` the ledger lines that settle them) and `src/engine/calling/bright.ts` (the new tests). Run data in `/mnt/project-files/vulcan/6u-s5/build/` (commit 9445179, before the review fixes): Anvil 1 for 5 years, Smoke 2, Tallow 1 and Crow 1 for 3 (the time-box).
+
+- **Ambitions (measured):** 110 taken, 41 met, 22 failed, 47 open; failed is 35% of those ended (gave up 10, lost a prize 8, died wanting 3, left 1). Per valley set/met/failed: Anvil 20/7/6, Crow 30/9/6, Smoke 20/6/6, Tallow 40/19/4. The master's title was never met (19 taken, 6 lost): one master at a time, and it waits for one.
+- **Callings (measured):** the wanderer on all four (Crow's let go in year 2), the troublemaker on Anvil and Tallow (Tallow's given up for a dark path), the hunter and the healer on Tallow only. On Anvil the top hunter (42 head in 4 years) is the wanderer already, so the next (24) waits; the most anyone tended was 4.
+- **Differences from the mock-up:** the larder bar is 180 days of food, not 300 (never met at 300); "to marry" names only one being courted; an elder vote counts once though the runner-up memory names it too; a patient ambition about one who left the valley is given up ("{about} is gone"); hunter kills and dressings say they are richer.
+- **For Slice 9:** the wanderer came on every valley within two years; if sameness asks, raise its `from` (50 hours a year now).
+
 ### Troubles and turning points (Slice 6)
 
 - **Troubles (form q6):** a trouble is a strain many feel with no law behind it: a hungry winter, theft, cold homes, a devout valley with no feast. When the share who feel it passes V-159's bar, a faction forms at the law's custom and asks for the law that answers it (Rations or hunting, the Strangers law, Feasts, Hearths), through the Laws sheet's petition as today.

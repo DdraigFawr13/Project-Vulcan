@@ -14,6 +14,7 @@ export const defOf = (ctx: SystemContext, a: EntityRow): AmbitionDef | undefined
 const close = (ctx: SystemContext, a: EntityRow, failed: string): void => {
   a['ended'] = ctx.world.tick;
   a['failed'] = failed;
+  for (const key of [`died#${a.id}`, `loss#${a.id}`, `loss#${a.id}@`]) delete ctx.state[key];
 };
 
 const textOf = (ctx: SystemContext, a: EntityRow, p: EntityRow): string =>

@@ -13,7 +13,7 @@ import {
   type EntityRow,
   type LifeTurn,
 } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, personOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { defOf, giveUp, lose, meet } from './ends.ts';
 import { GOALS } from './goals.ts';
@@ -66,24 +66,36 @@ export function takeUp(
   addEntity(world, 'ambition', { ...row, best, line });
 }
 
-/** The elder's seat: a `passed-over` memory refreshed since the last loss counts one, a season
- * or more after it; the `losses`-th to the same person loses it (V-282 q4). */
+/** The elder's seat: a `passed-over` memory refreshed since the last loss counts one. */
 function elderLoss(ctx: SystemContext, a: EntityRow, p: EntityRow): void {
-  const { world, content, state } = ctx;
-  const m = (world.entities['memory'] ?? []).find(
-    (r) => r['person'] === p.id && r['memory'] === content.colony.elder.vote.passed,
+  const m = (ctx.world.entities['memory'] ?? []).find(
+    (r) => r['person'] === p.id && r['memory'] === ctx.content.colony.elder.vote.passed,
   );
+  if (m) countOnce(ctx, a, p, m['about'] as number, m['line'] as number);
+}
+
+/** One vote (line `line`) that went to `winner`, counted once (the elder chosen and the runner-up's
+ * memory are the same vote) and a season or more after the last counted (V-282 q4). */
+export function countOnce(
+  ctx: SystemContext,
+  a: EntityRow,
+  p: EntityRow,
+  winner: number,
+  line: number,
+): void {
+  const { world, content, state } = ctx;
   const key = `loss#${a.id}`;
-  const line = (m?.['line'] as number | undefined) ?? 0;
-  if (!m || line <= (state[key] ?? (a['line'] as number))) return;
-  if (world.tick - (state[`${key}@`] ?? 0) < content.self.ambition.waitDays * TICKS_PER_DAY) return;
+  if (line <= Math.max(state[key] ?? 0, a['line'] as number)) return;
   state[key] = line;
+  const last = state[`${key}@`];
+  if (last !== undefined && world.tick - last < content.self.ambition.waitDays * TICKS_PER_DAY)
+    return;
   state[`${key}@`] = world.tick;
-  countLoss(ctx, a, p, m['about'] as number, line);
+  countLoss(ctx, a, p, winner, line);
 }
 
 /** One more time `winner` was preferred for the elder's seat. */
-export function countLoss(
+function countLoss(
   ctx: SystemContext,
   a: EntityRow,
   p: EntityRow,
@@ -94,6 +106,14 @@ export function countLoss(
   a['about'] = winner;
   if ((a['losses'] as number) >= ctx.content.self.ambition.losses)
     lose(ctx, a, p, winner, cause, defOf(ctx, a)?.lost ?? '');
+}
+
+/** A patient ambition about one who left the valley (not dead: that line settles it) is given up. */
+function goneFrom(ctx: SystemContext, a: EntityRow, p: EntityRow): void {
+  if (!a['about']) return;
+  const status = personOf(ctx.world, a['about'])?.['status'] as string | undefined;
+  if (!status || !['alive', 'outlaw', 'away', 'dead', 'buried'].includes(status))
+    giveUp(ctx, a, p, 0, ctx.content.self.gone);
 }
 
 /** The day's look at `p`'s open ambition: reached, a step closer, or given up. */
@@ -108,7 +128,8 @@ export function tend(ctx: SystemContext, p: EntityRow): void {
   const step = goal.step?.(world, content, a, p) ?? 0;
   if (step > (a['best'] as number)) Object.assign(a, { best: step, moved: world.tick });
   if (def.kind === 'elder') elderLoss(ctx, a, p);
-  if (!openAmbition(a) || def.patient) return;
+  if (!openAmbition(a)) return;
+  if (def.patient) return goneFrom(ctx, a, p);
   if (world.tick - (a['moved'] as number) >= content.self.ambition.giveUpDays * TICKS_PER_DAY)
     giveUp(ctx, a, p, 0);
 }

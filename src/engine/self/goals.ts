@@ -128,9 +128,9 @@ export const GOALS: Record<AmbitionDef['kind'], Goal> = {
     fit: (w, c, _d, p) =>
       unwed(w, c, p) && courts(c, p) ? { skill: '', about: closest(w, p).id } : undefined,
     step: (w, _c, a, p) => {
-      const near = closest(w, p);
-      if (near.id) a['about'] = near.id;
-      return near.close;
+      const courting = courtingOf(w, p.id);
+      if (courting) a['about'] = courting;
+      return closest(w, p).close;
     },
   },
   child: {

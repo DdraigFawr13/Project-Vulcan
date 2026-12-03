@@ -119,7 +119,7 @@
         }
       ],
       "best": 0,
-      "push": { "hunt": { "more": 25, "spare": 50 } }
+      "push": { "hunt": { "more": 25, "spare": 50, "word": " A hunter's kill, richer in meat and hide." } }
     },
     {
       "id": "healer",

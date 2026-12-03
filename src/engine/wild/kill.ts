@@ -1,7 +1,7 @@
 // An animal killed by a person (or, later, by a fight): it is removed and lies where it fell as
 // game, its species' leftovers and a piece of offal, owned by nobody, each citing the kill's line;
 // or, once a butcher's yard is sited (6D Slice 2), whole, as one carcass dressed at the yard.
-import type { EntityRow } from '../core/index.ts';
+import type { EngineContent, EntityRow } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import { addEntity, pushOf, removeEntity } from '../entity/index.ts';
 import { freeTile, itemsOf, layItem, stackSize } from '../goods/index.ts';
@@ -37,6 +37,10 @@ function layStacks(
 /** The hunter (6U Slice 5): per cent more meat and hide from game `by` kills, 0 for none. */
 const huntMore = (ctx: SystemContext, by: number): number =>
   pushOf(ctx.world, ctx.content, by)?.hunt?.more ?? 0;
+
+/** The words a kill `more` per cent richer adds to its lines (GAME-04). */
+const richerWord = (content: EngineContent, more: number): string =>
+  more ? (content.callings.callings.find((c) => c.push?.hunt)?.push?.hunt?.word ?? '') : '';
 
 /** What an animal leaves, `more` per cent richer. */
 function richer<D extends { meat: number; leftovers: readonly { item: string; count: number }[] }>(
@@ -121,6 +125,7 @@ export function killAnimal(
           a: 'a',
           species: def.name,
           where: whereWords(world, content, x, y),
+          richer: richerWord(content, more),
         },
       });
   removeEntity(world, 'animal', animal.id);
@@ -179,7 +184,11 @@ export function dressCarcass(ctx: SystemContext, item: EntityRow, by: number, at
   const line = ctx.emit('wild.dressed', {
     actors: by ? [by] : [],
     causes: [row['line'] as number].filter((c) => c > 0),
-    data: { who: (person?.['name'] as string | undefined) ?? 'Someone', species: def.name },
+    data: {
+      who: (person?.['name'] as string | undefined) ?? 'Someone',
+      species: def.name,
+      richer: richerWord(content, (row['more'] as number) || 0),
+    },
   });
   layLeftovers(ctx, def, [at.x, at.y], line, 'game');
   return line;

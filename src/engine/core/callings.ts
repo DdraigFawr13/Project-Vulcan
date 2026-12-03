@@ -166,7 +166,7 @@ export interface CallingPush {
   fade?: { belief: string; by: number };
   /** 6U Slice 5, the hunter: game they kill lays `more` per cent meat and hide, and they leave
    * a herd under `spare` per cent of its first size alone (engine wild, herding). */
-  hunt?: { more: number; spare: number };
+  hunt?: { more: number; spare: number; word: string };
   /** The healer: wounds they tended fester in this per cent of the chance (engine health). */
   tend?: number;
   /** The wanderer: their long walks go this per cent as far (engine pastime). */

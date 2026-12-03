@@ -22,10 +22,19 @@ export function tallyWalks(
   state: Record<string, number>,
 ) {
   const season = seasonOf(world, content);
+  if (state['walk@'] !== season) forget(state, season);
   for (const p of alive(world)) {
     if (p['doing'] !== 'pastime' || p['pastime'] !== 'walk') continue;
     state[`walk#${p.id}@${season}`] = (state[`walk#${p.id}@${season}`] ?? 0) + 1;
-    delete state[`walk#${p.id}@${season - 4}`];
+  }
+}
+
+/** A new season: every walker's hours of four seasons ago and before are let go. */
+function forget(state: Record<string, number>, season: number): void {
+  state['walk@'] = season;
+  for (const key of Object.keys(state)) {
+    const at = key.startsWith('walk#') ? Number(key.slice(key.indexOf('@') + 1)) : season;
+    if (at <= season - 4) delete state[key];
   }
 }
 

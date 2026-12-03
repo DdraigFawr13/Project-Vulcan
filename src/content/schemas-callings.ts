@@ -123,7 +123,7 @@ export const CALLINGS_SCHEMAS = {
         push: obj({
           cool: opt(num({ min: 1 })),
           // 6U Slice 5: the hunter, the healer, the wanderer and the troublemaker.
-          hunt: opt(obj({ more: count, spare: percent })),
+          hunt: opt(obj({ more: count, spare: percent, word: str() })),
           tend: opt(percent),
           walk: opt(percent),
           stir: opt(num({ min: 1 })),
