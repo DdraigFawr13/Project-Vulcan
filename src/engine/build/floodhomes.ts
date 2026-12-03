@@ -8,6 +8,7 @@ import type { EntityRow } from '../core/index.ts';
 import { addEntity, entityOf, removeEntity, tableOf, type Schemas } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { mainOf } from './beds.ts';
+import { FLOODLINE_TABLES } from './floodline.ts';
 import { sizeOf } from './houses.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
@@ -15,6 +16,7 @@ import { housesOf, rectOf } from './site.ts';
 export const FLOOD_TABLES: Schemas = {
   /** A house row water stands in: the days it has, and the line saying so. */
   flooded: { house: 'entity', days: 'count', line: 'event' },
+  ...FLOODLINE_TABLES,
 };
 
 /** The wet tiles of house row `h`, walls included. */

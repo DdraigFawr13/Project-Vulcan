@@ -31,5 +31,9 @@
     "hurt": { "chance": 0.5, "deep": 0.25 },
     "hour": 15,
     "lore": { "hour": 5, "base": 50, "decade": 5, "level": 2, "year": 2, "most": 80 }
+  },
+  "living": {
+    "memory": "flood", "seen": 6, "below": 1000,
+    "lose": [{ "part": "bridge-wood", "over": 50, "chance": 0.5 }, { "part": "bridge-stone", "over": 100, "chance": 0.05 }]
   }
 }

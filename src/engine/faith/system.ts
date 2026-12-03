@@ -8,6 +8,7 @@ import { believeHour } from './believe.ts';
 import { askDays, feastDayHour, noteDays } from './days.ts';
 import { namePriests, raiseShrines } from './shrine.ts';
 import { FAITH_TABLES } from './tables.ts';
+import { RIVER_TABLES, riverHour } from './river.ts';
 
 export const faithSystem: System = {
   id: 'faith',
@@ -15,9 +16,12 @@ export const faithSystem: System = {
   emits: [
     ...['faith.shrine', 'faith.priest', 'faith.dayAsked', 'faith.feastDay'],
     ...['faith.noFeast', 'faith.leanDay', 'faith.dayHeld'],
+    ...['faith.riverOffering', 'faith.offeringSkipped', 'faith.riverAngry'],
   ],
+  // 6F Slice 3: the last flood top looked at (river.ts).
+  initialState: { floodSeen: 0 },
   stream: 'faith',
-  tables: FAITH_TABLES,
+  tables: { ...FAITH_TABLES, ...RIVER_TABLES },
   run(ctx) {
     believeHour(ctx);
     raiseShrines(ctx, greenOf(ctx.world));
@@ -25,5 +29,6 @@ export const faithSystem: System = {
     noteDays(ctx);
     askDays(ctx);
     feastDayHour(ctx);
+    riverHour(ctx);
   },
 };

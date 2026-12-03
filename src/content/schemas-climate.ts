@@ -106,5 +106,13 @@ export const CLIMATE_SCHEMAS = {
         ...{ year: count, most: num({ min: 0, max: 100 }) },
       }),
     }),
+    // Living with the river (6F Slice 3, V-287): someone `seen` years or older in the valley when a
+    // flood tops gets `memory`, citing it (a higher flood replaces it); homes and stores keep off
+    // ground under the highest flood a living grown-up remembers, paying `below` to stand there
+    // (build floodline.ts). A flood `over` cm past the banks carries off a `part` at `chance`.
+    living: obj({
+      ...{ memory: ref('memories'), seen: count, below: count },
+      lose: list(obj({ part: text, over: count, chance: share })),
+    }),
   }),
 };

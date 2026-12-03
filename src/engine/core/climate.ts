@@ -111,6 +111,13 @@ export interface SeasonsDef {
       most: number;
     };
   };
+  /** Living with the river (6F Slice 3, V-287): content schemas-climate.ts. */
+  living: {
+    memory: string;
+    seen: number;
+    below: number;
+    lose: readonly { part: string; over: number; chance: number }[];
+  };
 }
 
 export type AuraSite = 'peak' | 'spring' | 'wood' | 'lake' | 'cavern' | 'obsidian';

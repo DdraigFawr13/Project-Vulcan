@@ -4,7 +4,8 @@
 // a strip of `thunder.flatten` per cent of one ripening or ripe field; lightning on a roof burns
 // one thatched house's roof, and `thunder.burn` of what lies inside that would burn. The thatcher
 // and the builders put them back as they would anything wanted (roofs.ts, plans). Build state
-// `galeSeen`, `hailSeen` and `boltSeen` (`STORM_SEEN`) keep the lines answered.
+// `galeSeen`, `hailSeen` and `boltSeen` (`STORM_SEEN`) keep the lines answered; `topSeen` a
+// flood's top (floodline.ts, 6F Slice 3).
 import {
   streamFor,
   TICKS_PER_DAY,
@@ -18,10 +19,11 @@ import { fieldsOf } from './fields.ts';
 import { drownFields, loseRows, standing } from './flooded.ts';
 import { floodHomes, named } from './floodhomes.ts';
 import { wellsDry } from './welldry.ts';
+import { seeFlood } from './floodline.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
 
-export const STORM_SEEN = { galeSeen: 0, hailSeen: 0, boltSeen: 0 };
+export const STORM_SEEN = { galeSeen: 0, hailSeen: 0, boltSeen: 0, topSeen: 0 };
 
 const thatchedOf = (ctx: SystemContext): EntityRow[] =>
   housesOf(ctx.world).filter((h) => h['state'] === 'built' && h['roof'] === 'thatch');
@@ -93,6 +95,7 @@ export function weatherDamage(ctx: SystemContext): void {
   }
   wellsDry(ctx);
   stormDamage(ctx);
+  seeFlood(ctx);
 }
 
 /** Each hour: answers a gale, hail or lightning line the weather has not had answered yet. */

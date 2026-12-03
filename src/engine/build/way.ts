@@ -19,10 +19,26 @@ export interface Site extends Rect {
   rise: number;
   far: number;
   trees: number[];
+  /** Sited by a remembered flood (floodline.ts): above its line, or below with nothing free. */
+  flood?: FloodNote;
+}
+
+/** A remembered flood: its top line, cm over the banks, year, the eldest who saw it, and whether
+ * a site stands below it. */
+export interface FloodNote {
+  below: boolean;
+  line: number;
+  over: number;
+  who: string;
+  year: number;
 }
 
 export const inRect = (r: Rect, x: number, y: number): boolean =>
   x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+
+/** Whether (x, y) is on the rectangle's edge, where its walls and door stand. */
+export const onEdge = (r: Rect, x: number, y: number): boolean =>
+  inRect(r, x, y) && (x === r.x || y === r.y || x === r.x + r.w - 1 || y === r.y + r.h - 1);
 
 export interface Way {
   /** Trees to fell to reach each surface tile from the green, -1 where none would do. */

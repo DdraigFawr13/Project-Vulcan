@@ -151,7 +151,8 @@ function floodLines(ctx: SystemContext, under: number, wet: number): void {
       causes: [state['floodLine']!],
       data: { rise: metres(state['peak']!), tiles: state['peakTiles']! },
     });
-    // The highest line the river has reached, and the line that says so (kept for Slice 3).
+    // The last top (who saw it, Slice 3); the highest line reached, and the line that says so.
+    state['top'] = line;
     if (state['peak']! > state['line']!)
       Object.assign(state, { line: state['peak'], lineAt: line });
   }

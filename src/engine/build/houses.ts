@@ -22,6 +22,7 @@ import { bedSpot, houseAt, mainOf, rowsOf } from './beds.ts';
 import { chooseHouse, costOf, housesOf, partsOf, type Rect, type Site } from './site.ts';
 
 export { houseAt, mainOf, rowsOf };
+import { floodNote } from './floodline.ts';
 import { sayGoodsAside } from './clearing.ts';
 import {
   BUILD_KINDS,
@@ -266,15 +267,8 @@ export function placeHouse(
       sick: 0,
       inn: 0,
       owner: extra.owner ?? 0,
-      ...{
-        roof: '',
-        roofed: 0,
-        roofLine: 0,
-        noThatch: 0,
-        thatcher: 0,
-        thatchTook: 0,
-        thatchWith: '',
-      },
+      ...{ roof: '', roofed: 0, roofLine: 0, noThatch: 0 },
+      ...{ thatcher: 0, thatchTook: 0, thatchWith: '' },
       ...{ stage: '', stageLine: 0, stageWait: 0, waitedAt: 0, burned: 0, burnYear: -1 },
       ...{ mortar: '', mason: 0, masonTook: 0, burnLine: 0 },
       ...{ hall: 0, outgrown: 0 },
@@ -292,6 +286,7 @@ export function placeHouse(
   const main = housesOf(world).find((h) => h.id === extra.of);
   const where = main ? `the ${sizeOf(content, main).name}'s new room` : `the new ${size.name}`;
   sayGoodsAside(ctx, parts, line, where);
+  if (site.flood) floodNote(ctx, site.flood, where, line);
   return id;
 }
 

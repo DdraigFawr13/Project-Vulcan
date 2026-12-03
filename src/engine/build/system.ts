@@ -188,6 +188,7 @@ export const buildSystem: System = {
     ],
     ...['field.ripe', 'field.frostKilled', 'field.noSeed', 'field.sown', 'field.leftToGrass'],
     ...['field.drowned', 'build.homeFlooded', 'build.wallsFell', 'build.wellDry', 'field.withered'],
+    ...['build.floodAbove', 'build.floodBelow', 'build.bridgeLost'],
     ...['build.roofStripped', 'build.roofBurned', 'build.hurdlesDown', 'field.hailed'],
     ...['field.rests', 'field.soil', 'field.muckReady', 'field.blight'],
     ...['build.storeSited', 'build.storeBuilt'],
