@@ -4,6 +4,7 @@
 import { WATER, type EngineContent, type LeanKindDef, type WorldState } from '../core/index.ts';
 import { greenOf } from '../build/index.ts';
 import { flocksOf, headOf } from '../flock/index.ts';
+import { findsOf } from './finds.ts';
 
 const LAKE = (WATER as readonly string[]).indexOf('lake');
 
@@ -73,8 +74,10 @@ export const isStanding = (world: WorldState, content: EngineContent, i: number)
 };
 
 /** What the land offers a lean now: lake tiles, standing trees or rock tiles within its reach of
- * the green, or the head in the flock. */
+ * the green, or the head in the flock; part 2's finds (finds.ts). */
 export function landOf(world: WorldState, content: EngineContent, def: LeanKindDef): number {
+  const found = findsOf(world, content, def);
+  if (found !== undefined) return found;
   const { land, reach } = def.opens;
   if (land === 'flock') return flocksOf(world).reduce((n, f) => n + headOf(world, f), 0);
   let n = 0;

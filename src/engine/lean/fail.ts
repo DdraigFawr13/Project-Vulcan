@@ -7,14 +7,18 @@
 import { TICKS_PER_DAY, type EntityRow, type LeanKindDef } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { landOf, lakesNear } from './land.ts';
-import { heldLeans, lakesOf, leanDef, leanRow } from './tables.ts';
+import { quietDaily } from './quiet.ts';
+import { fill, heldLeans, lakesOf, leanDef, leanRow, wordOf } from './tables.ts';
 
-/** Fills the words of a failing line. */
-const fill = (text: string, data: Readonly<Record<string, number>>) =>
-  text.replace(/\{(\w+)\}/g, (_, k: string) => String(data[k] ?? ''));
-
-/** Starts or ends `r` failing, `why` the words; nothing if it already stands so. */
-function setFailing(ctx: SystemContext, r: EntityRow, failing: boolean, why: string): void {
+/** Starts or ends `r` failing, `why` the words, `cause` the way it fails (its kind's `fails`, or
+ * `under` for making under half its bar); it comes back only from the way it failed. */
+export function setFailing(
+  ctx: SystemContext,
+  r: EntityRow,
+  failing: boolean,
+  why: string,
+  cause = leanDef(ctx.content, r['kind'] as string)!.fails as string,
+): void {
   const def = leanDef(ctx.content, r['kind'] as string)!;
   if (failing === (r['state'] === 'failing')) return;
   if (failing) {
@@ -22,11 +26,12 @@ function setFailing(ctx: SystemContext, r: EntityRow, failing: boolean, why: str
       causes: [(r['known'] as number) || (r['line'] as number)],
       data: { name: def.name, why },
     });
-    Object.assign(r, { was: r['state'], state: 'failing', fail, since: ctx.world.tick });
+    Object.assign(r, { was: r['state'], state: 'failing', fail, since: ctx.world.tick, cause });
     return;
   }
+  if (r['cause'] !== cause) return;
   ctx.emit('lean.recovered', { causes: [r['fail'] as number], data: { name: def.name, why } });
-  Object.assign(r, { state: (r['was'] as string) || 'open', since: ctx.world.tick });
+  Object.assign(r, { state: (r['was'] as string) || 'open', since: ctx.world.tick, cause: '' });
 }
 
 /** Each spring: the lakes near the green counted (fished out under `out` per cent), then each
@@ -91,12 +96,15 @@ export function failDaily(ctx: SystemContext): void {
   for (const r of heldLeans(world)) {
     const def = leanDef(content, r['kind'] as string)!;
     if (def.fails === 'flock') flockCheck(ctx, r, def);
+    quietDaily(ctx, r, def);
     if (r['state'] !== 'failing') continue;
     if (world.tick - (r['since'] as number) < content.leans.goneAfter * TICKS_PER_DAY) continue;
     const gone = ctx.emit('lean.gone', {
       causes: [r['fail'] as number],
-      data: { name: def.name, word: def.word },
+      data: { name: def.name, word: wordOf(def, r) },
     });
-    Object.assign(r, { state: 'gone', gone, known: 0, due: 0, since: world.tick });
+    // A lean lost while known leaves "once known for" a while (V-279 q5).
+    const once = r['known'] ? world.tick : 0;
+    Object.assign(r, { state: 'gone', gone, known: 0, due: 0, since: world.tick, once });
   }
 }

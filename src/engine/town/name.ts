@@ -16,6 +16,7 @@ import { elderOf, cameTo, mootsOf, talkersOf } from '../colony/index.ts';
 import { addEntity, alive, entityOf, people, tableOf } from '../entity/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import { bondsOf } from '../family/index.ts';
+import { knownLeans } from '../lean/index.ts';
 import { charterOf } from '../lord/index.ts';
 import { valleyOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -23,7 +24,7 @@ import { storiesOf } from '../tales/index.ts';
 
 export const NAME_TABLES: Schemas = {
   /** The town's own name (one row): the name, the line it was chosen on, the tick, and what it is
-   * after (`tale`, `founder`, `wedding`, `land` or `trade`). */
+   * after (`tale`, `founder`, `wedding`, `lean`, `land` or `trade`). */
   town: { name: 'text', line: 'event', at: 'int', from: 'text' },
 };
 
@@ -183,6 +184,27 @@ function tradeOffer(world: WorldState, content: EngineContent): Offer | undefine
   };
 }
 
+/** A name from the lean the valley was first known for (6U Slice 4, V-279 q7): those whose trade
+ * works it speak for it as kin speak for a founder. */
+function leanOffer(world: WorldState, content: EngineContent): Offer | undefined {
+  const r = [...knownLeans(world)].sort(
+    (a, b) => (a['known'] as number) - (b['known'] as number),
+  )[0];
+  const def = r && content.leans.kinds.find((k) => k.id === r['kind']);
+  if (!r || !def) return undefined;
+  const what = (r['what'] as string) || '';
+  const What = what.charAt(0).toUpperCase() + what.slice(1);
+  const name = def.town.names[valleyKey(world) % def.town.names.length]!.replace('{What}', What);
+  const word = def.word.replace('{what}', what);
+  return {
+    name,
+    why: fill(content.leans.townWhy, { word }),
+    from: 'lean',
+    line: r['known'] as number,
+    pull: (p) => (p['trade'] === def.town.by ? content.town.names.pull.kin : 0),
+  };
+}
+
 /** The names a neighbour already has: the region's places and its other valleys. */
 function neighbourNames(world: WorldState, content: EngineContent): Set<string> {
   const v = valleyOf(world.seed, content);
@@ -193,11 +215,11 @@ function neighbourNames(world: WorldState, content: EngineContent): Set<string> 
 }
 
 /** The names offered, distinct and none a neighbour's, in the order tale, founder, wedding, the
- * range, the trade. */
+ * lean the valley is known for, the range, the trade. */
 export function offersOf(world: WorldState, content: EngineContent): Offer[] {
   const taken = neighbourNames(world, content);
   const out: Offer[] = [];
-  const from = [taleOffer, founderOffer, weddingOffer, rangeOffer, tradeOffer];
+  const from = [taleOffer, founderOffer, weddingOffer, leanOffer, rangeOffer, tradeOffer];
   for (const o of from.map((f) => f(world, content)))
     if (o && !taken.has(o.name) && !out.some((x) => x.name === o.name)) out.push(o);
   return out;

@@ -188,7 +188,11 @@
       { "id": "smoke-rack", "done": "fishing goes a fifth quicker" },
       { "id": "fulling-floor", "done": "herding and tailoring go a fifth quicker" },
       { "id": "saw-pit", "done": "felling and carpentry go a fifth quicker" },
-      { "id": "stone-yard", "done": "quarrying and dressing stone go a fifth quicker" }
+      { "id": "stone-yard", "done": "quarrying and dressing stone go a fifth quicker" },
+      { "id": "ore-floor", "done": "mining and smelting go a fifth quicker" },
+      { "id": "salt-shed", "done": "mining and curing go a fifth quicker" },
+      { "id": "drying-rack", "done": "hunting and tanning go a fifth quicker" },
+      { "id": "ring-stones", "done": "pilgrims leave their offerings on its ledge" }
     ]
   },
   "market": {

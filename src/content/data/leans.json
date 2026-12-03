@@ -1,9 +1,20 @@
 {
   "keep": 2,
-  "lake": { "per": 1, "spring": 50, "out": 25, "years": 2 },
+  "lake": { "per": 1, "spring": 50, "out": 25, "years": 2, "prefer": 12 },
   "season": 168,
   "goneAfter": 336,
   "strain": "the valley's lean",
+  "under": 50,
+  "once": 336,
+  "game": ["deer", "boar", "goat"],
+  "visit": { "near": 3, "walk": 40 },
+  "pilgrim": {
+    "offering": { "item": "candle", "count": 2, "words": "two candles" },
+    "from": "A pilgrim from {place}, {days} days {dir},",
+    "road": "A pilgrim from down the road",
+    "sleep": { "tavern": "in the tavern", "hall": "in the hall", "none": "by a fire on the green" },
+    "at": { "ring": "on the ledge of the ring of stones", "none": "beside the spring" }
+  },
   "buyer": {
     "come": [
       { "month": "Seedmonth", "day": 10 },
@@ -25,6 +36,7 @@
       "trade": { "kind": "net-maker", "skill": "fishing" },
       "ask": { "what": "thirty fish, fresh or smoked", "good": "fish|smoked", "count": 30 },
       "buys": ["fish", "smoked"],
+      "town": { "names": ["Pikesmere", "Fishgate", "Netherwater"], "by": "fishing" },
       "fails": "fished"
     },
     {
@@ -38,6 +50,7 @@
       "ask": { "what": "ten fleeces", "good": "fleece", "count": 10 },
       "buys": ["fleece"],
       "keep": 10,
+      "town": { "names": ["Woolcombe", "Fleeceby", "Shearwell"], "by": "crafting" },
       "fails": "flock"
     },
     {
@@ -50,6 +63,7 @@
       "trade": { "kind": "carpenter", "skill": "woodcutting" },
       "ask": { "what": "forty logs for his hall", "good": "logs", "count": 40 },
       "buys": ["logs"],
+      "town": { "names": ["Timberhurst", "Sawley", "Plankford"], "by": "woodcutting" },
       "fails": "felled",
       "third": 33
     },
@@ -63,13 +77,77 @@
       "trade": { "kind": "mason", "skill": "stoneworking" },
       "ask": { "what": "sixty dressed stones", "good": "stone", "count": 60 },
       "buys": ["stone"],
+      "dig": 40,
+      "town": { "names": ["Stonecross", "Quarrhill", "Masonby"], "by": "stoneworking" },
       "fails": "never"
+    },
+    {
+      "id": "ore",
+      "name": "ore",
+      "word": "{what}",
+      "opens": { "land": "ore", "reach": 0, "least": 140, "words": "land rich in ore, with a {what} seam found" },
+      "known": { "count": "made:ore", "bar": 200, "words": "{n} ore dug this year", "from": 2 },
+      "work": { "kind": "ore-floor", "by": "shaft", "near": 3, "quick": 20, "jobs": ["mine", "smelt"] },
+      "trade": { "kind": "smith", "skill": "smithing" },
+      "ask": { "what": "forty {what} ore", "good": "{what}-ore", "count": 40 },
+      "buys": ["iron-ore", "copper-ore", "tin-ore"],
+      "keep": 30,
+      "dig": 60,
+      "town": { "names": ["{What}gate", "{What}ridge", "{What}stead"], "by": "mining" },
+      "fails": "seams"
+    },
+    {
+      "id": "salt",
+      "name": "salt",
+      "word": "salt",
+      "opens": { "land": "salt", "reach": 0, "least": 1, "words": "a salt seam found" },
+      "known": { "count": "made:salt", "bar": 60, "words": "{n} salt dug this year", "from": 2 },
+      "work": { "kind": "salt-shed", "by": "shaft", "near": 3, "quick": 20, "jobs": ["mine", "cure"] },
+      "trade": { "kind": "salter", "skill": "cooking" },
+      "ask": { "what": "twenty salt", "good": "salt", "count": 20 },
+      "buys": ["salt"],
+      "keep": 20,
+      "dig": 40,
+      "town": { "names": ["Saltwich", "Saltcote", "Brinewell"], "by": "mining" },
+      "fails": "seam"
+    },
+    {
+      "id": "game",
+      "name": "game",
+      "word": "furs",
+      "opens": { "land": "game", "reach": 0, "least": 60, "words": "{n} deer, boar and goats in the woods" },
+      "known": { "count": "made:game", "bar": 40, "words": "{n} deer, boar and goats taken this year", "from": 2 },
+      "work": { "kind": "drying-rack", "by": "green", "near": 6, "quick": 20, "jobs": ["hunt", "tan"] },
+      "trade": { "kind": "trapper", "skill": "hunting" },
+      "ask": { "what": "twenty hides", "good": "hide", "count": 20 },
+      "buys": ["hide", "fur", "leather"],
+      "keep": 5,
+      "town": { "names": ["Hartwood", "Furholt", "Antlerby"], "by": "hunting" },
+      "fails": "hunted"
+    },
+    {
+      "id": "spring",
+      "name": "holy spring",
+      "word": "holy spring",
+      "opens": { "land": "spring", "reach": 0, "least": 1, "words": "the spring {far} steps {dir}, where the air hums with something old" },
+      "known": { "count": "tale:spring", "bar": 50, "least": 8, "words": "{n} of the {living} living know the tale of the spring" },
+      "work": { "kind": "ring-stones", "by": "spring", "near": 2, "quick": 0, "jobs": [] },
+      "buys": [],
+      "town": { "names": ["Holywell", "Halliwell", "Wellspring"], "by": "herbalism" },
+      "fails": "unvisited"
     }
   ],
   "rock": ["rock-wall", "slate", "limestone", "sandstone"],
   "failWords": {
     "fished": "the lakes were fished out two years running: {n} fish left in them of {full}",
     "flock": "the flock has been under {least} head for a season: {n} left",
-    "felled": "the wood within {reach} steps is cut back to {n} trees, under a third of the {at} it had"
-  }
+    "felled": "the wood within {reach} steps is cut back to {n} trees, under a third of the {at} it had",
+    "seams": "every {what} seam they knew is dug out, and none new found in a year",
+    "seam": "its salt seam is dug out",
+    "hunted": "the deer, boar and goats are down to {n}, under half the {at} there were",
+    "unvisited": "nobody has been to the spring in a year",
+    "under": "only {n} this year, under half the {bar} it was known for"
+  },
+  "townWhy": "after the {word} the valley is known for down the road",
+  "turn": " It takes the place of the valley's {old}, once known down the road."
 }

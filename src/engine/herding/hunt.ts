@@ -14,6 +14,7 @@ import { keepsOut, poached } from '../defy/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { darkActs } from '../entity/index.ts';
 import { isKnown } from '../map/index.ts';
+import { gameKilled } from '../lean/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import {
@@ -286,11 +287,15 @@ export function hunting(ctx: SystemContext, p: EntityRow): boolean {
   if (!foodShort(ctx, p, true)) return endHunt(p);
   // 6D Slice 2: with a butcher's yard sited, the kill lies whole to be dragged there.
   const whole = !!butcherYard(world);
+  // 6U Slice 4: a deer, boar or goat counts for the game lean (V-279).
+  const species = herdOf(world, prey['herd'] as number)?.['species'] as string;
   if (snare) {
     killAnimal(ctx, prey, p.id, p['took'] as number, 'wild.killed', 'game', whole);
+    gameKilled(world, content, species);
     p['work'] = 0;
   } else if (streamFor(world, 'wild').int(100) < chanceOf(ctx, p)) {
     killAnimal(ctx, prey, p.id, p['took'] as number, 'wild.killed', 'game', whole);
+    gameKilled(world, content, species);
     endHunt(p);
     return true;
   } else {

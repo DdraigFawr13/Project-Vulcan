@@ -3120,9 +3120,29 @@
         "h": 32
       }
     },
-    "furn.forge": {
+    "furn.drying-rack": {
       "frame": {
         "x": 205,
+        "y": 341,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "furn.forge": {
+      "frame": {
+        "x": 239,
         "y": 341,
         "w": 32,
         "h": 32
@@ -3142,7 +3162,7 @@
     },
     "furn.fulling-floor": {
       "frame": {
-        "x": 239,
+        "x": 273,
         "y": 341,
         "w": 32,
         "h": 32
@@ -3162,7 +3182,7 @@
     },
     "furn.hearth": {
       "frame": {
-        "x": 273,
+        "x": 307,
         "y": 341,
         "w": 32,
         "h": 32
@@ -3182,7 +3202,7 @@
     },
     "furn.hearth.banked": {
       "frame": {
-        "x": 307,
+        "x": 341,
         "y": 341,
         "w": 32,
         "h": 32
@@ -3202,7 +3222,7 @@
     },
     "furn.hearth.lit.1": {
       "frame": {
-        "x": 341,
+        "x": 375,
         "y": 341,
         "w": 32,
         "h": 32
@@ -3222,7 +3242,7 @@
     },
     "furn.hearth.lit.2": {
       "frame": {
-        "x": 375,
+        "x": 409,
         "y": 341,
         "w": 32,
         "h": 32
@@ -3242,7 +3262,7 @@
     },
     "furn.hearth.lit.3": {
       "frame": {
-        "x": 409,
+        "x": 443,
         "y": 341,
         "w": 32,
         "h": 32
@@ -3262,7 +3282,7 @@
     },
     "furn.lamp-post": {
       "frame": {
-        "x": 443,
+        "x": 477,
         "y": 341,
         "w": 32,
         "h": 32
@@ -3282,8 +3302,8 @@
     },
     "furn.loom": {
       "frame": {
-        "x": 477,
-        "y": 341,
+        "x": 1,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -3302,7 +3322,7 @@
     },
     "furn.market-cross": {
       "frame": {
-        "x": 1,
+        "x": 35,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3322,7 +3342,27 @@
     },
     "furn.millstones": {
       "frame": {
-        "x": 35,
+        "x": 69,
+        "y": 375,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "furn.ore-floor": {
+      "frame": {
+        "x": 103,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3342,7 +3382,7 @@
     },
     "furn.oven": {
       "frame": {
-        "x": 69,
+        "x": 137,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3362,7 +3402,7 @@
     },
     "furn.pits": {
       "frame": {
-        "x": 103,
+        "x": 171,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3382,7 +3422,7 @@
     },
     "furn.pound": {
       "frame": {
-        "x": 137,
+        "x": 205,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3402,7 +3442,47 @@
     },
     "furn.quern": {
       "frame": {
-        "x": 171,
+        "x": 239,
+        "y": 375,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "furn.ring-stones": {
+      "frame": {
+        "x": 273,
+        "y": 375,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "furn.salt-shed": {
+      "frame": {
+        "x": 307,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3422,7 +3502,7 @@
     },
     "furn.saw-pit": {
       "frame": {
-        "x": 205,
+        "x": 341,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3442,7 +3522,7 @@
     },
     "furn.shelf.e": {
       "frame": {
-        "x": 239,
+        "x": 375,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3462,7 +3542,7 @@
     },
     "furn.shelf.n": {
       "frame": {
-        "x": 273,
+        "x": 409,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3482,7 +3562,7 @@
     },
     "furn.shelf.s": {
       "frame": {
-        "x": 307,
+        "x": 443,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3502,7 +3582,7 @@
     },
     "furn.shelf.w": {
       "frame": {
-        "x": 341,
+        "x": 477,
         "y": 375,
         "w": 32,
         "h": 32
@@ -3522,86 +3602,6 @@
     },
     "furn.shrine": {
       "frame": {
-        "x": 375,
-        "y": 375,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "furn.shrine-stone": {
-      "frame": {
-        "x": 409,
-        "y": 375,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "furn.sign": {
-      "frame": {
-        "x": 443,
-        "y": 375,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "furn.smelter": {
-      "frame": {
-        "x": 477,
-        "y": 375,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "furn.smoke-rack": {
-      "frame": {
         "x": 1,
         "y": 409,
         "w": 32,
@@ -3620,7 +3620,7 @@
         "h": 32
       }
     },
-    "furn.stall": {
+    "furn.shrine-stone": {
       "frame": {
         "x": 35,
         "y": 409,
@@ -3640,7 +3640,7 @@
         "h": 32
       }
     },
-    "furn.stone-yard": {
+    "furn.sign": {
       "frame": {
         "x": 69,
         "y": 409,
@@ -3660,7 +3660,7 @@
         "h": 32
       }
     },
-    "furn.table": {
+    "furn.smelter": {
       "frame": {
         "x": 103,
         "y": 409,
@@ -3680,7 +3680,7 @@
         "h": 32
       }
     },
-    "furn.tub": {
+    "furn.smoke-rack": {
       "frame": {
         "x": 137,
         "y": 409,
@@ -3700,7 +3700,7 @@
         "h": 32
       }
     },
-    "furn.well": {
+    "furn.stall": {
       "frame": {
         "x": 171,
         "y": 409,
@@ -3720,7 +3720,7 @@
         "h": 32
       }
     },
-    "furn.wheel.1": {
+    "furn.stone-yard": {
       "frame": {
         "x": 205,
         "y": 409,
@@ -3740,7 +3740,7 @@
         "h": 32
       }
     },
-    "furn.wheel.2": {
+    "furn.table": {
       "frame": {
         "x": 239,
         "y": 409,
@@ -3760,7 +3760,7 @@
         "h": 32
       }
     },
-    "furn.wheel.3": {
+    "furn.tub": {
       "frame": {
         "x": 273,
         "y": 409,
@@ -3780,7 +3780,7 @@
         "h": 32
       }
     },
-    "furn.wheel.ice": {
+    "furn.well": {
       "frame": {
         "x": 307,
         "y": 409,
@@ -3800,7 +3800,7 @@
         "h": 32
       }
     },
-    "pasture.cocks": {
+    "furn.wheel.1": {
       "frame": {
         "x": 341,
         "y": 409,
@@ -3820,7 +3820,7 @@
         "h": 32
       }
     },
-    "pasture.meadow": {
+    "furn.wheel.2": {
       "frame": {
         "x": 375,
         "y": 409,
@@ -3840,7 +3840,7 @@
         "h": 32
       }
     },
-    "pasture.rick.1": {
+    "furn.wheel.3": {
       "frame": {
         "x": 409,
         "y": 409,
@@ -3860,7 +3860,7 @@
         "h": 32
       }
     },
-    "pasture.rick.2": {
+    "furn.wheel.ice": {
       "frame": {
         "x": 443,
         "y": 409,
@@ -3880,7 +3880,7 @@
         "h": 32
       }
     },
-    "pasture.rick.3": {
+    "pasture.cocks": {
       "frame": {
         "x": 477,
         "y": 409,
@@ -3900,7 +3900,7 @@
         "h": 32
       }
     },
-    "pasture.stubble": {
+    "pasture.meadow": {
       "frame": {
         "x": 1,
         "y": 443,
@@ -3920,7 +3920,7 @@
         "h": 32
       }
     },
-    "pasture.swath": {
+    "pasture.rick.1": {
       "frame": {
         "x": 35,
         "y": 443,
@@ -3940,9 +3940,89 @@
         "h": 32
       }
     },
-    "pasture.tuft": {
+    "pasture.rick.2": {
       "frame": {
         "x": 69,
+        "y": 443,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "pasture.rick.3": {
+      "frame": {
+        "x": 103,
+        "y": 443,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "pasture.stubble": {
+      "frame": {
+        "x": 137,
+        "y": 443,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "pasture.swath": {
+      "frame": {
+        "x": 171,
+        "y": 443,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "pasture.tuft": {
+      "frame": {
+        "x": 205,
         "y": 443,
         "w": 32,
         "h": 32
@@ -4123,6 +4203,7 @@
       "furn.clamp.sw",
       "furn.counter",
       "furn.drain",
+      "furn.drying-rack",
       "furn.forge",
       "furn.fulling-floor",
       "furn.hearth",
@@ -4134,10 +4215,13 @@
       "furn.loom",
       "furn.market-cross",
       "furn.millstones",
+      "furn.ore-floor",
       "furn.oven",
       "furn.pits",
       "furn.pound",
       "furn.quern",
+      "furn.ring-stones",
+      "furn.salt-shed",
       "furn.saw-pit",
       "furn.shelf.e",
       "furn.shelf.n",

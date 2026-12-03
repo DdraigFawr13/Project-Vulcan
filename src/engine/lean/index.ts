@@ -1,12 +1,16 @@
-// Public surface of valley leans (6U Slice 3, V-276).
+// Public surface of valley leans (6U Slices 3 and 4, V-276, V-279).
 export { leanSystem } from './system.ts';
 export { knownLeans } from './tables.ts';
+export { springWalk } from './finds.ts';
 export {
   buyersOf,
   carryWord,
   fishCaught,
   fishShare,
+  gameKilled,
   knownFor,
+  lakePull,
   leanAsk,
   leanTally,
+  onceKnown,
 } from './tally.ts';

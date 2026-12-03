@@ -18,6 +18,8 @@ export interface ColonyView {
   charter?: { name: string; why: number };
   /** What the valley is known for, for the top bar (6U Slice 3): "fish and wool". */
   known?: string;
+  /** What it was once known for, lost within a year (6U Slice 4, V-279 q5): "wool". */
+  once?: string;
 }
 
 /** A faction and its petition. */
