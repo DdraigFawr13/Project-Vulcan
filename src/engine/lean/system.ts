@@ -54,7 +54,7 @@ function openLeans(ctx: SystemContext): void {
     const base = tallyOf(world, def.known.count);
     addEntity(world, 'lean', {
       ...{ kind: def.id, state: 'open', was: '', line, at: n, base, last: 0, due: 0 },
-      ...{ what: find.what, seen: world.tick },
+      ...{ what: find.what, seen: world.tick, of: 0, once: 0, cause: '', quiet: 0 },
       ...{
         known: 0,
         fail: 0,
