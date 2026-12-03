@@ -33,12 +33,7 @@ What the game has today (main `12ccd16`): daily spells (mild, wet, dry, harsh) w
 
 ## Slice 1 mock-up (2026-12-02)
 
-Form https://claude.ai/artifact/HAuBpdKudzEtJ5N3i69p2k (collection `answers`, q1 to q6 and `else`; an unanswered question takes its recommendation). Source, pictures and scripts: `/mnt/project-files/vulcan/6f-s1-mockup/` (`gen.py`, `pics.py`, `data/model.mjs`, `data/final.mjs`). Every number is an estimate: the real daily weather of five-year runs on main `b4ab2e6` (anvil/1, smoke/2, ledger/1, glen/1; tallow/1 and crow/1 cut at the time box) put through the proposed model below. The weather draws do not depend on the colony (a run with nobody in it gave the same spells and wet days, checked on three valleys).
-
-- **Proposed model (the build sets its dials in content):** level in cm over the river's usual height; each day keep 8 tenths of yesterday's, add 44 cm on a wet day of a wet spell (22 on another spell's wet day), scaled halfway to the valley's rainfall (`(700 + rainfall) / 1400`), and 8 cm for each tenth of the valley whose snow melted that day. In spate from 140 cm; over the banks past 210 cm. Height is whole metres on the map, and most land beside the river (3,157 to 5,874 tiles a valley) sits within a metre of it, so the proposal (q2) treats the flats as rising 10 cm a tile from the water: a tile goes under when the level passes 210 + 100 x (its metres over the river) + 10 x (tiles from the river), joined to the river by such tiles, within 15 tiles. A rise over 210 that wets no tile is not a flood.
-- **Middle setting, five years:** fords shut 55 / 69 / 24 / 24 days a year (anvil, smoke, ledger, glen); floods 1 / 10 / 0 / 0; Smoke's biggest 2.8 m on Lastsnow 5, year 3, 2,866 tiles, 2 homes, 28 field tiles; 9 of Smoke's 10 floods fell between harvest and sowing. Homes on the low flats (year 5): 1 of 11, 5 of 17, 4 of 9, 4 of 10. Gentle (40 cm, spate 140, bank 220): floods 0 / 5 / 0 / 0. Wild (48 cm, spate 130, bank 200): 14 / 23 / 1 / 4.
-- **For the build:** middle reaches homes in 1 of 4 valleys in five years, short of V-272 q2's 2 of 6 in ten; the 6F balance pass re-checks it. Snow in this game melts valley-wide in a day (44,100 tiles in one day on Ledger), so melt must be capped per tenth of the valley, not per tile. Ledger's green sits at the river's height but its river never left the banks in five years.
-- **Questions (recommendation):** q1 how often (middle); q2 spread with height above the banks, 10 cm a tile (yes); q3 a grown-up wades in spate only for a reason that cannot wait, cut off at dusk or fetching help (yes); q4 only rows under water lose their crop (yes); q5 clay or wattle walls under water 3 days may fall in this slice (now); q6 silt richer for three years, fading (three years). Defaults on the page: the level changes at midnight; a tile drains a day for each 30 cm it stood under; the highest line and its day are kept for Slice 3; every line names its days of rain and any thaw.
+Form https://claude.ai/artifact/HAuBpdKudzEtJ5N3i69p2k; model, numbers and scripts in `/mnt/project-files/vulcan/6f-s1-mockup/` and V-275. What was built is below.
 
 ## Slice 1 build (2026-12-02, V-275)
 
@@ -73,6 +68,14 @@ Form https://claude.ai/artifact/W2p172rd2WuxieyC9CV5Tm (collection `answers`, q1
 - **Fact home:** the flood line in weather state; who remembers it in memories.
 - **Fails:** no stone, no mason: the wooden bridge stays; a bank with no diggers waits with a line.
 - **Test:** once the last adult who saw a flood dies, a new home may be sited below its line, with no special case.
+
+## Slice 3 mock-up (2026-12-03, V-285)
+
+Form https://claude.ai/artifact/9crATLWQ5UR1p9Xn3pZc9i (collection `answers`, q1 to q5 and `else`), taken as every recommendation by Morgan's 2026-12-03 "finish off phase 6 as you recommend for all". Source and data: `/mnt/project-files/vulcan/6f-s3-mockup/`. Floods are the built river, ten years of real weather; towns are full games on main `d09f7a0` for 2 to 7 years; the rest is an estimate.
+
+- **Numbers:** floods in ten years Smoke 26, Tallow 12, Crow 4, Anvil 2, Ledger and Glen 0; highest 2.9 m (Smoke year 9); half a metre over the banks Smoke 5, Tallow 1, Crow 1. Smoke's three riverside homes (built in year 1, before any flood) flooded 15 times in 7 years; its longest bank wanted is 14 tiles of riverbank. Homes built after a flood (Tallow, Anvil) stood well above it. No wooden bridge over a river in the years played.
+- **Answers:** (q1) a child who saw a flood at 6 or older remembers it and counts once grown; (q2) homes and stores keep off ground under the line, but if nothing above it is free within reach they build below with a line saying so; (q3) a bank is wanted after a flood reaches a home or a field; (q4) a flood half a metre over the banks carries off a wooden bridge one time in two (stone only past a metre, one in twenty); (q5) only the Wells and the River Mothers keep the river holy.
+- **Defaults on the page:** everyone in the valley that day remembers, for life; standing homes stay; fields may use the flats; a bank is earth, built under the Roads row, 30 cm over its flood, broken when topped; stone wanted once a wooden bridge has stood a year and a mason lives here; a flooded well is foul until an hour's cleaning; a flood over 1,000 tiles leaves a find one time in four; in the first five days of a thaw river ice fails at the wading odds; offerings never change the weather.
 
 ## The land law, ditches and the mill leat (Slice 4)
 
