@@ -158,24 +158,34 @@ export function takeSide(world: WorldState, content: EngineContent, s: Side): vo
 }
 
 /** What a buyer (6U Slice 3) may take of the goods it `buys`: an item of a stock good only above
- * that good's level (food beyond a year's eating), any other every one in the store. */
-export function buyerSpares(world: WorldState, content: EngineContent, buys: readonly string[]) {
+ * that good's stock level (the Stock sheet's row, plans' needs counted for logs and stone), any
+ * other above the lean's `keep`. */
+export function buyerSpares(
+  world: WorldState,
+  content: EngineContent,
+  buyer: { buys: readonly string[]; keep?: number },
+) {
   const { values } = content.town.market;
-  const spare = new Map(sparesOf(world, content).map((s) => [s.good, s]));
+  const room = new Map<string, number>();
   const out: Side[] = [];
-  for (const kind of buys) {
+  for (const kind of buyer.buys) {
     const def = content.items.find((d) => d.id === kind);
     const stock = content.work.stock.find((s) => s.good === kind || s.good === def?.good);
     const stored = [...storeCounts(world, [kind]).values()].reduce((a, b) => a + b, 0);
-    const above = stock ? Math.min(stored, spare.get(stock.good)?.n ?? 0) : stored;
+    if (stock && !room.has(stock.good)) {
+      const keep =
+        stock.good === 'food' ? wantOf(world, content, 'food') : keepOf(world, content, stock.good);
+      room.set(stock.good, haveOf(world, content, stock.good) - keep);
+    }
+    const above = stock ? Math.min(stored, room.get(stock.good)!) : stored - (buyer.keep ?? 0);
     if (above <= 0 || !values[kind]) continue;
-    const held = `${stored} ${nameOf(content, kind)}`;
-    out.push({ good: kind, n: above, value: values[kind], held });
-    if (stock)
-      spare.set(stock.good, {
-        ...spare.get(stock.good)!,
-        n: (spare.get(stock.good)?.n ?? 0) - above,
-      });
+    if (stock) room.set(stock.good, room.get(stock.good)! - above);
+    out.push({
+      good: kind,
+      n: above,
+      value: values[kind],
+      held: `${stored} ${nameOf(content, kind)}`,
+    });
   }
   return out;
 }

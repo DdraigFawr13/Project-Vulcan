@@ -2,7 +2,7 @@
 // and tables: what was made or carted away (`made:<item>`, `sold:<good>`, for the known bar), a
 // lake's fish caught and the share it still holds (for the catch), and a cart or the reeve
 // carrying the word that makes a lean known.
-import { clockAt, type EngineContent, type WorldState } from '../core/index.ts';
+import { clockAt, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { lakeIndex } from './land.ts';
 import { heldLeans, knownLeans, lakesOf, leanDef, leanRow } from './tables.ts';
@@ -43,24 +43,31 @@ export function carryWord(ctx: SystemContext, line: number, by: string): void {
   for (const r of heldLeans(world)) {
     if (!(r['due'] as number) || r['state'] !== 'open' || !line) continue;
     const def = leanDef(content, r['kind'] as string)!;
-    const n = tallyOf(world, def.known.count) - (r['base'] as number);
+    const n = r['got'] as number;
     const known = ctx.emit('lean.known', {
       causes: [line, r['line'] as number],
       data: { by, word: def.word, made: def.known.words.replace('{n}', String(n)) },
     });
     Object.assign(r, { state: 'known', known, due: 0, since: world.tick });
-    forgetWeakest(ctx, known);
+    forgetWeakest(ctx, known, r);
   }
 }
 
-/** Past `keep` known leans, the one furthest under its bar last year is forgotten. */
-function forgetWeakest(ctx: SystemContext, cause: number): void {
+/** Past `keep` known leans, the one furthest under its bar (last year or this, whichever is
+ * more) is forgotten, never the one just made known; its tally starts again from now, so it must
+ * pass its bar anew before the word goes out again. */
+function forgetWeakest(ctx: SystemContext, cause: number, just: EntityRow): void {
   const { world, content } = ctx;
   const known = knownLeans(world);
   if (known.length <= content.leans.keep) return;
-  const share = (r: (typeof known)[number]) =>
-    ((r['last'] as number) * 100) / leanDef(content, r['kind'] as string)!.known.bar;
-  const weak = [...known].sort((a, b) => share(a) - share(b) || a.id - b.id)[0]!;
+  const share = (r: EntityRow) => {
+    const def = leanDef(content, r['kind'] as string)!;
+    const now = tallyOf(world, def.known.count) - (r['base'] as number);
+    return (Math.max(r['last'] as number, now) * 100) / def.known.bar;
+  };
+  const weak = known
+    .filter((r) => r !== just)
+    .sort((a, b) => share(a) - share(b) || a.id - b.id)[0]!;
   const def = leanDef(content, weak['kind'] as string)!;
   ctx.emit('lean.forgotten', {
     causes: [cause, weak['known'] as number],
@@ -68,6 +75,7 @@ function forgetWeakest(ctx: SystemContext, cause: number): void {
   });
   Object.assign(weak, { state: weak['state'] === 'failing' ? 'failing' : 'open', was: 'open' });
   weak['known'] = 0;
+  weak['base'] = tallyOf(world, def.known.count);
 }
 
 /** "fish and wool": the words the valley is known for, or ''. */

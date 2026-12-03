@@ -1,7 +1,7 @@
 {
   "keep": 2,
   "lake": { "per": 1, "spring": 50, "out": 25, "years": 2 },
-  "season": 84,
+  "season": 168,
   "goneAfter": 336,
   "strain": "the valley's lean",
   "buyer": {
@@ -21,7 +21,7 @@
       "word": "fish",
       "opens": { "land": "lake", "reach": 40, "least": 450, "words": "{n} tiles of lake within {reach} steps of the green" },
       "known": { "count": "made:fish", "bar": 300, "words": "{n} fish caught this year" },
-      "work": { "kind": "smoke-rack", "by": "water", "near": 3, "quick": 20, "jobs": ["fish", "cure"] },
+      "work": { "kind": "smoke-rack", "by": "water", "near": 3, "quick": 20, "jobs": ["fish"] },
       "trade": { "kind": "net-maker", "skill": "fishing" },
       "ask": { "what": "thirty fish, fresh or smoked", "good": "fish|smoked", "count": 30 },
       "buys": ["fish", "smoked"],
@@ -33,10 +33,11 @@
       "word": "wool",
       "opens": { "land": "flock", "reach": 0, "least": 8, "words": "a flock of {n}" },
       "known": { "count": "made:fleece", "bar": 15, "words": "{n} fleeces shorn this year" },
-      "work": { "kind": "fulling-floor", "by": "pasture", "near": 4, "quick": 20, "jobs": ["herd", "weave"] },
+      "work": { "kind": "fulling-floor", "by": "pasture", "near": 4, "quick": 20, "jobs": ["herd", "tailor"] },
       "trade": { "kind": "dyer", "skill": "crafting" },
-      "ask": { "what": "ten fleeces or bolts of wool", "good": "fleece|wool", "count": 10 },
-      "buys": ["fleece", "wool"],
+      "ask": { "what": "ten fleeces", "good": "fleece", "count": 10 },
+      "buys": ["fleece"],
+      "keep": 10,
       "fails": "flock"
     },
     {
@@ -58,7 +59,7 @@
       "word": "stone",
       "opens": { "land": "rock", "reach": 80, "least": 1000, "words": "{n} tiles of rock face within {reach} steps of the green" },
       "known": { "count": "sold:stone", "bar": 50, "words": "{n} stone carted away this year" },
-      "work": { "kind": "stone-yard", "by": "rock", "near": 4, "quick": 20, "jobs": ["quarry", "mason"] },
+      "work": { "kind": "stone-yard", "by": "rock", "near": 4, "quick": 20, "jobs": ["quarry", "dress"] },
       "trade": { "kind": "mason", "skill": "stoneworking" },
       "ask": { "what": "sixty dressed stones", "good": "stone", "count": 60 },
       "buys": ["stone"],

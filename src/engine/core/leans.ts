@@ -29,6 +29,8 @@ export interface LeanKindDef {
   fails: 'fished' | 'flock' | 'felled' | 'never';
   /** Felled: failing under this per cent of the trees it opened with. */
   third?: number;
+  /** A buyer leaves this many of a `buys` good with no stock level. */
+  keep?: number;
 }
 
 export interface LeansDef {

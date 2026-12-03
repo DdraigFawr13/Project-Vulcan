@@ -49,12 +49,28 @@ export function askAtVisit(ctx: SystemContext, cause: number): void {
     if (!(a['due'] as number)) settle(ctx, a, cause, lord['reeve'] as string);
   lord['visits'] = ((lord['visits'] as number) || 0) + 1;
   if ((lord['visits'] as number) < content.asks.from - 1) return;
-  // 6U Slice 3: once a year he asks for what the valley is known for, in place of his own ask.
+  const found = content.asks.lord.asks.find((d) => d.temper === lord['temper']);
+  if (found) newAsk(ctx, lord, found, cause);
+  // 6U Slice 3: once a year he also asks for what the valley is known for.
   const lean = leanAsk(ctx);
-  const found = lean
-    ? { ...lean, temper: '', due: 'visit' }
-    : content.asks.lord.asks.find((d) => d.temper === lord['temper']);
-  if (!found) return;
+  if (lean) newAsk(ctx, lord, { ...lean, due: 'visit' }, cause);
+}
+
+/** Lord's ask `found` (his temper's, or a lean's) given at this visit. */
+function newAsk(
+  ctx: SystemContext,
+  lord: EntityRow,
+  found: {
+    what: string;
+    due: string;
+    good?: string;
+    tool?: string;
+    count?: number;
+    share?: number;
+    quality?: string;
+  },
+  cause: number,
+): void {
   const words = pronounsOf(lord);
   const def = { ...found, what: found.what.replace('{his}', words.his) };
   const wants = wantsOf(ctx, def);

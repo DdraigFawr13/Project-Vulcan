@@ -57,16 +57,22 @@ function planPiece(ctx: SystemContext, r: EntityRow): boolean {
 
 /** Daily: plans the work places of leans held once the town is a hamlet, and sets each built
  * one's quicker jobs. */
-export function leanWorks(ctx: SystemContext): void {
+export function leanWorks(ctx: SystemContext, month: boolean): void {
   const { world, content, state } = ctx;
   const hamlet = (world.systems['town']?.['stage'] ?? 0) >= 1;
   const quick: Record<string, number> = {};
   for (const r of heldLeans(world)) {
-    if (!(r['piece'] as number)) {
-      if (hamlet) planPiece(ctx, r);
+    const piece = furnitureOf(world).find((f) => f.id === r['piece']);
+    // Planned once the town is a hamlet, looked for again monthly if no ground was found or the
+    // piece is gone; never for a failing lean.
+    if (!piece) {
+      r['piece'] = 0;
+      if (hamlet && r['state'] !== 'failing' && (month || !r['tried'])) {
+        r['tried'] = 1;
+        planPiece(ctx, r);
+      }
       continue;
     }
-    const piece = furnitureOf(world).find((f) => f.id === r['piece']);
     const def = leanDef(content, r['kind'] as string)!;
     if (piece?.['state'] === 'built' && r['state'] !== 'failing')
       for (const job of def.work.jobs) quick[`quick:${job}`] = def.work.quick;

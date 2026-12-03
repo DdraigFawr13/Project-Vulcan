@@ -48,6 +48,8 @@ export const LEANS_SCHEMAS = {
         buys: list(ref('items')),
         fails: oneOf('fished', 'flock', 'felled', 'never'),
         third: opt(percent),
+        // A buyer leaves this many of a good with no stock level in the store.
+        keep: opt(count),
       }),
     ),
     rock: list(str()),

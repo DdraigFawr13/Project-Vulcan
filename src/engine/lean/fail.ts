@@ -2,8 +2,8 @@
 // at the spring `lake.years` springs running (each lake's fish fall with each catch and come back
 // `lake.spring` per cent each spring); wool when the flock is under its line for `season` days;
 // timber when the standing trees within its reach fall under `third` per cent of what it opened
-// with; stone never in part 1. Failing `goneAfter` days, the lean is gone; its ground back, it
-// comes back.
+// with; stone never in part 1. Its ground back, a failing lean comes back; failing `goneAfter`
+// days, it is gone for good (a valley turning to another lean is part 2).
 import { TICKS_PER_DAY, type EntityRow, type LeanKindDef } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { landOf, lakesNear } from './land.ts';

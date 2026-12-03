@@ -118,11 +118,11 @@ export function cartComes(
   ctx: SystemContext,
   src: Source,
   cause = 0,
-  buys?: readonly string[],
+  buyer?: { buys: readonly string[]; keep?: number },
 ): number {
   const { world, content } = ctx;
-  const spares = buys ? buyerSpares(world, content, buys) : sparesOf(world, content);
-  const wants = buys ? buyerWants(world, content, src.items) : wantsOf(world, content, src.items);
+  const spares = buyer ? buyerSpares(world, content, buyer) : sparesOf(world, content);
+  const wants = buyer ? buyerWants(world, content, src.items) : wantsOf(world, content, src.items);
   const { took, left } = strike(content, spares, wants);
   const line =
     took.length && left.length

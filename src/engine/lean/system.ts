@@ -2,7 +2,7 @@
 // passing the bar makes it due, and the next cart or the reeve carries the word that makes it known
 // (tally.ts `carryWord`); each fails its own way (fail.ts); each held plans its small work place
 // (works.ts). Owns tables `lean` and `lake`; state holds the tallies (`made:<item>`,
-// `sold:<good>`), `quick:<job>` and `lakes` (1 once the lakes are filled).
+// `sold:<good>`), `quick:<job>`, `lakes` (1 once the lakes are filled) and `looked` (1 once the land was first looked at).
 import { clockAt, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
 import { flocksOf } from '../flock/index.ts';
@@ -51,7 +51,17 @@ function openLeans(ctx: SystemContext): void {
     const base = tallyOf(world, def.known.count);
     addEntity(world, 'lean', {
       ...{ kind: def.id, state: 'open', was: '', line, at: n, base, last: 0, due: 0 },
-      ...{ known: 0, fail: 0, gone: 0, since: world.tick, low: 0, piece: 0, asked: 0 },
+      ...{
+        known: 0,
+        fail: 0,
+        gone: 0,
+        since: world.tick,
+        low: 0,
+        piece: 0,
+        asked: 0,
+        got: 0,
+        tried: 0,
+      },
     });
   }
 }
@@ -69,8 +79,8 @@ function barsPassed(ctx: SystemContext, rows: readonly EntityRow[]): void {
   for (const r of rows) {
     if (r['state'] !== 'open' || (r['due'] as number)) continue;
     const def = leanDef(ctx.content, r['kind'] as string)!;
-    if (tallyOf(ctx.world, def.known.count) - (r['base'] as number) >= def.known.bar)
-      r['due'] = Math.max(1, ctx.world.tick);
+    const got = tallyOf(ctx.world, def.known.count) - (r['base'] as number);
+    if (got >= def.known.bar) Object.assign(r, { due: Math.max(1, ctx.world.tick), got });
   }
 }
 
@@ -85,7 +95,7 @@ export const leanSystem: System = {
     'lean.recovered',
     'lean.gone',
   ],
-  initialState: { lakes: 0 },
+  initialState: { lakes: 0, looked: 0 },
   tables: LEAN_TABLES,
   run(ctx) {
     const { world, content, state } = ctx;
@@ -98,12 +108,14 @@ export const leanSystem: System = {
       newYear(ctx, rows);
       springFish(ctx);
     }
-    if (clockAt(world.tick, content.calendar).day === 1 || !rows.length) {
+    const month = clockAt(world.tick, content.calendar).day === 1;
+    if (month || !state['looked']) {
+      state['looked'] = 1;
       openLeans(ctx);
       woodCheck(ctx);
     }
     barsPassed(ctx, world.entities['lean'] ?? []);
     failDaily(ctx);
-    leanWorks(ctx);
+    leanWorks(ctx, month);
   },
 };

@@ -69,6 +69,22 @@ describe('valley leans', () => {
     expect(leanAsk(ctxOf(w))).toBeUndefined();
   });
 
+  it('past its keep, forgets the weakest other lean, which must pass its bar anew', () => {
+    const v = createWorld(sim, 'anvil/1');
+    step(v, sim, TICKS_PER_DAY);
+    const one = { ...content, leans: { ...content.leans, keep: 1 } };
+    const ctx = { ...ctxOf(v), content: one };
+    for (const def of content.leans.kinds.filter((k) => leanRow(v, k.id)))
+      leanTally(v, def.known.count, def.known.bar * (def.id === 'fish' ? 1 : 3));
+    step(v, sim, TICKS_PER_DAY);
+    carryWord(ctx, v.begunEvent, 'A cart');
+    expect(leanRow(v, 'fish')!['state']).toBe('open');
+    expect(leanRow(v, 'timber')!['state']).toBe('known');
+    expect(linesOf(v, 'lean.forgotten')).toHaveLength(1);
+    step(v, sim, TICKS_PER_DAY);
+    expect(leanRow(v, 'fish')!['due']).toBe(0);
+  });
+
   it('gives fewer fish as a lake empties', () => {
     const [k] = [...lakesNear(w, 40)];
     const lake = lakesOf(w)[k!]!;

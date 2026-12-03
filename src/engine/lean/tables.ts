@@ -8,11 +8,12 @@ export const LEAN_TABLES: Schemas = {
    * (`base`) and last year's (`last`); the tick its bar was passed (`due`, 0 none); the known,
    * failing and gone lines; `since` the tick of its last change; `low` a flock's first day under
    * its line or a lake's fished-out springs; `piece` its work place (furniture id); `asked` the
-   * year the lord last asked for it. */
+   * year the lord last asked for it; `got` the tally when its bar was passed; `tried` 1 once its
+   * work place was first looked for. */
   lean: {
     ...{ kind: 'text', state: 'text', was: 'text', line: 'event', at: 'int', base: 'int' },
     ...{ last: 'int', due: 'int', known: 'event', fail: 'event', gone: 'event', since: 'int' },
-    ...{ low: 'int', piece: 'entity', asked: 'int' },
+    ...{ low: 'int', piece: 'entity', asked: 'int', got: 'int', tried: 'count' },
   },
   /** A lake (joined lake tiles): its tiles, the fish it holds full and now. */
   lake: { tiles: 'count', full: 'count', fish: 'count' },
