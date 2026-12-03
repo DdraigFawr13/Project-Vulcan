@@ -69,7 +69,7 @@ Form https://claude.ai/artifact/W2p172rd2WuxieyC9CV5Tm (collection `answers`, q1
 - **Fails:** no stone, no mason: the wooden bridge stays; a bank with no diggers waits with a line.
 - **Test:** once the last adult who saw a flood dies, a new home may be sited below its line, with no special case.
 
-## Slice 3 mock-up (2026-12-03, V-285)
+## Slice 3 mock-up (2026-12-03, V-287)
 
 Form https://claude.ai/artifact/9crATLWQ5UR1p9Xn3pZc9i (collection `answers`, q1 to q5 and `else`), taken as every recommendation by Morgan's 2026-12-03 "finish off phase 6 as you recommend for all". Source and data: `/mnt/project-files/vulcan/6f-s3-mockup/`. Floods are the built river, ten years of real weather; towns are full games on main `d09f7a0` for 2 to 7 years; the rest is an estimate.
 
