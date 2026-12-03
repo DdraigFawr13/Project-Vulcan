@@ -82,32 +82,23 @@ function around(map: MapState, i: number): number[] {
   return out;
 }
 
-/** Scree tiles, and those of them under a crag (beside rock), worked out once a map. */
-const LOOSE = new WeakMap<object, { scree: number; under: number[] }>();
+/** Scree tiles, and those of them under a crag (beside rock), counted afresh each time it is
+ * asked (only on a thaw or a third wet day), so a loaded world counts the same tiles. */
 function looseOf(content: EngineContent, map: MapState) {
-  let l = LOOSE.get(map);
-  if (!l) {
-    const kind = kindsOf(content).scree;
-    l = { scree: 0, under: [] };
-    for (let i = 0; i < map.tiles.length; i += 1) {
-      if (map.tiles[i] !== kind) continue;
-      l.scree += 1;
-      if (around(map, i).some((j) => isRock(content, map, j))) l.under.push(i);
-    }
-    LOOSE.set(map, l);
+  const kind = kindsOf(content).scree;
+  const l = { scree: 0, under: [] as number[] };
+  for (let i = 0; i < map.tiles.length; i += 1) {
+    if (map.tiles[i] !== kind) continue;
+    l.scree += 1;
+    if (around(map, i).some((j) => isRock(content, map, j))) l.under.push(i);
   }
   return l;
 }
 
-const LAND = new WeakMap<object, number>();
 /** Surface tiles that are not water: what "the land" the snow lies on counts. */
 function landOf(content: EngineContent, map: MapState): number {
-  let n = LAND.get(map);
-  if (n === undefined) {
-    n = 0;
-    for (const t of map.tiles) if (!content.terrain.kinds[t]!.water) n += 1;
-    LAND.set(map, n);
-  }
+  let n = 0;
+  for (const t of map.tiles) if (!content.terrain.kinds[t]!.water) n += 1;
   return n;
 }
 
@@ -222,7 +213,7 @@ function snowedIn(ctx: SystemContext): void {
   if (state['snowRun'] !== s.days) return;
   state['shutDay'] = day;
   state['shut'] = ctx.emit('weather.snowedIn', {
-    causes: [state['snowLine'] || state['spell']!],
+    causes: [(state['snowing'] && state['snowLine']) || state['spell']!],
     data: { days: s.days },
   });
 }
@@ -267,7 +258,9 @@ function rockfall(ctx: SystemContext, rng: RngStream, cold: number): void {
   if (!rng.chance(Math.min(r.most, (r.perThousand * loose.scree) / 1000))) return;
   const from = rng.pick(loose.under);
   const path = rollFrom(ctx, from, r.roll);
-  const rest = path.at(-1) ?? from;
+  // A stone with nowhere to roll stays in the scree.
+  const rest = path.at(-1);
+  if (rest === undefined) return;
   const map = world.map;
   state['rock'] = ctx.emit('weather.rockfall', {
     causes: [state['spell']!],
@@ -276,11 +269,9 @@ function rockfall(ctx: SystemContext, rng: RngStream, cold: number): void {
       ...{ x: rest % map.width, y: Math.floor(rest / map.width) },
     },
   });
-  if (!map.features[rest] && !map.built[rest]) map.features[rest] = kindsOf(content).boulder;
-  for (const i of [from, ...path]) {
-    map.tileCauses[i] = state['rock'];
-    raiseChunk(map, i % map.width, Math.floor(i / map.width));
-  }
+  map.features[rest] = kindsOf(content).boulder;
+  map.tileCauses[rest] = state['rock'];
+  raiseChunk(map, rest % map.width, Math.floor(rest / map.width));
 }
 
 /** One midnight of hard weather, after the day, the snow and the river. */

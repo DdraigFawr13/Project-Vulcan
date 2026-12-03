@@ -221,7 +221,7 @@
 {"id":"people.sweptDown","importance":3,"template":"{name} waded the river in spate, {why}, and the water took them down to a bar; they crawled out cold and bruised.","stop":"danger","notable":{}},
 {"id":"people.sweptAway","importance":3,"template":"{name} waded the river in spate, {why}, and the water took them.","stop":"death","notable":{}},
 {"id":"weather.floodFell","importance":2,"template":"The water has gone down off the flats, leaving silt on {tiles} tiles: what grows there will grow better for it."},
-{"id":"weather.drought","importance":3,"template":"Drought: {days} days without rain ({words}). The streams run low, and rows nobody waters will wither.","stop":"danger","notable":{}},
+{"id":"weather.drought","importance":3,"template":"Drought: {days} days without rain ({words}). Rows nobody waters will wither.","stop":"danger","notable":{}},
 {"id":"weather.droughtEnded","importance":2,"template":"Rain at last, after {days} days of drought."},
 {"id":"weather.gale","importance":3,"template":"A gale blew through ({words}): {trees} trees came down across the valley.","stop":"danger","notable":{}},
 {"id":"weather.hail","importance":2,"template":"Hail fell out of a thunderstorm after a day of {hot} °C."},

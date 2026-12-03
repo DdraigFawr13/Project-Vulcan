@@ -1,6 +1,6 @@
 // Hurt by the weather (6F Slice 2, V-283 q5): the minute after a gale fells trees or a rockfall
 // comes down (weather `events.ts`, which marks each tile it changed with its line), someone
-// outdoors beside a fallen tree, or on or beside the stone's path, is struck at `storms.hurt.chance`:
+// outdoors beside a fallen tree or where the stone came to rest is struck at `hurt.chance`:
 // a bruise, or `hurt.deep` of the time a break; never worse, and never lightning on a person.
 import { streamFor, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { houseAt } from '../build/index.ts';
