@@ -97,16 +97,10 @@ Form https://claude.ai/artifact/VAE1XWxqWHCXMHJdD13Pss (collection `amb5`, q1 to
 - **Today (measured):** 41 ambitions taken, 39 met, none can fail; all 14 courtships led to a wedding; the elder's seat changed hands 3, 0, 3 and 4 times (Crow's between Donnchad and Sigeburh); turns of life: grown or arrived 6, 19, 20, 13; married (spouses) 2, 6, 14, 6; children 2, 0, 3, 1; widowed 0, 0, 2, 0; nobody grew old.
 - **Callings (measured):** most game killed Throkk 51 (Anvil), Gorin 23 (Smoke), Ketvald 36 (Tallow, outlawed), Donnchad 11 (Crow); hunting skill only 4 to 8, so game killed makes the hunter; herb-lore at most 9, Gormlaith 7 with 5 wounds tended; every valley's top walker passed 1,000 spare hours walking last year, so the wanderer needs twice the next walker (only Crow's Gormlaith, 1,168 to 312); every brawler (all on Tallow in year 3) had already taken a dark path.
 - **Estimate:** about 30 per cent of ended ambitions fail with giving up, about 20 without; on paper the hunter comes on 3 of 4 valleys, the healer on 1, the wanderer and the troublemaker on none in these short runs.
-- **For the builder:** measure the fail share and that the wanderer and the troublemaker come at all over ten years; the hunter's 15 bar waits for the game lean (Slice 4 build); count only game, not sheep or wolves; nobody old and two widowed in the runs, so the later ambitions have no measured basis yet.
 
-#### Slice 5 as built (V-292)
+#### Slice 5 as built (V-293)
 
-Module `src/engine/self` (`life.ts` turns, `goals.ts` each kind's fit and step, `ends.ts` met, given up, lost and died wanting, `lines.ts` the ledger lines that settle them) and `src/engine/calling/bright.ts` (the new tests). Run data in `/mnt/project-files/vulcan/6u-s5/build/` (commit 9445179, before the review fixes): Anvil 1 for 5 years, Smoke 2, Tallow 1 and Crow 1 for 3 (the time-box).
-
-- **Ambitions (measured):** 110 taken, 41 met, 22 failed, 47 open; failed is 35% of those ended (gave up 10, lost a prize 8, died wanting 3, left 1). Per valley set/met/failed: Anvil 20/7/6, Crow 30/9/6, Smoke 20/6/6, Tallow 40/19/4. The master's title was never met (19 taken, 6 lost): one master at a time, and it waits for one.
-- **Callings (measured):** the wanderer on all four (Crow's let go in year 2), the troublemaker on Anvil and Tallow (Tallow's given up for a dark path), the hunter and the healer on Tallow only. On Anvil the top hunter (42 head in 4 years) is the wanderer already, so the next (24) waits; the most anyone tended was 4.
-- **Differences from the mock-up:** the larder bar is 180 days of food, not 300 (never met at 300); "to marry" names only one being courted; an elder vote counts once though the runner-up memory names it too; a patient ambition about one who left the valley is given up ("{about} is gone"); hunter kills and dressings say they are richer.
-- **For Slice 9:** the wanderer came on every valley within two years; if sameness asks, raise its `from` (50 hours a year now).
+Code in `src/engine/self` and `calling/bright.ts`; runs in `/mnt/project-files/vulcan/6u-s5/build/` (Anvil 1 five years, the rest three). 110 ambitions taken, 41 met, 22 failed (35% of those ended: gave up 10, lost a prize 8, died wanting 3, left 1); the master's title never met. Wanderer on all four valleys, troublemaker on 2, hunter and healer on Tallow only (Anvil's top hunter is its wanderer). Changed: larder bar 180 days; "to marry" names only one courted. Slice 9: if sameness asks, raise the wanderer's `from` (50).
 
 ### Troubles and turning points (Slice 6)
 
