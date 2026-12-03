@@ -20,7 +20,7 @@ import {
 import { oreShort, plantSeam } from '../mine/index.ts';
 import { offersOf } from '../town/name.ts';
 import { failDaily } from './fail.ts';
-import { gameAtStart, holySpring } from './finds.ts';
+import { findsOf, gameAtStart, holySpring } from './finds.ts';
 import { pilgrims } from './pilgrim.ts';
 import { underBar } from './quiet.ts';
 import { leanRow } from './tables.ts';
@@ -44,14 +44,12 @@ describe('valley leans, part 2', () => {
     // Anvil 1 is rich in ore; Smoke 2 below middling (V-279's table).
     const rich = createWorld(sim, 'anvil/1');
     const poor = createWorld(sim, 'smoke/2');
-    for (const w of [rich, poor]) {
-      day(w);
-      expect(leanRow(w, 'ore')).toBeUndefined();
-      plantSeam(w, content, 'iron', w.begunEvent);
-      w.systems['lean']!['looked'] = 0;
-      day(w);
-    }
-    expect(leanRow(poor, 'ore')).toBeUndefined();
+    const ore = content.leans.kinds.find((k) => k.id === 'ore')!;
+    // No seam found, the rich land offers no ore; the poor land's riches stay under the bar with one.
+    expect(findsOf(rich, content, ore)).toBe(0);
+    for (const w of [rich, poor]) plantSeam(w, content, 'iron', w.begunEvent);
+    expect(findsOf(poor, content, ore)).toBeLessThan(ore.opens.least);
+    day(rich);
     const r = leanRow(rich, 'ore')!;
     expect(r['what']).toBe('iron');
     const line = linesOf(rich, 'lean.opened').find((l) => l.id === r['line'])!;

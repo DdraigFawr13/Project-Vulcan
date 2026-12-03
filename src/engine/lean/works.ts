@@ -11,6 +11,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { holySpring } from './finds.ts';
 import { nearestOf } from './land.ts';
 import { heldLeans, leanDef } from './tables.ts';
+import { yearCount } from './tally.ts';
 
 const WHERE = {
   water: 'by the water',
@@ -21,6 +22,17 @@ const WHERE = {
   green: 'by the green',
   spring: 'at the holy spring',
 };
+
+/** How far past what is wanted the miners dig for held lean `r` (V-279; state `dig:<vein>`, read
+ * by mine `oreShort` and `saltShort` and land's quarrying): its `dig`, and while this year's count
+ * of a dug lean is under its bar, the bar besides, so the stock alone never stops the digging.
+ * Kept while failing for making too little (`under`): the digging is how it comes back. */
+function digOf(ctx: SystemContext, r: EntityRow, def: LeanKindDef): number {
+  if (!def.dig || (r['state'] === 'failing' && r['cause'] !== 'under')) return 0;
+  const short =
+    def.known.count.startsWith('made:') && yearCount(ctx.world, ctx.content, r).got < def.known.bar;
+  return def.dig + (short ? def.known.bar : 0);
+}
 
 /** The live shaft (not sent back or spent) of `metal`, the mine's rows read as data. */
 const shaftOf = (ctx: SystemContext, metal: string): EntityRow | undefined =>
@@ -100,13 +112,10 @@ export function leanWorks(ctx: SystemContext, month: boolean): void {
     if (piece['state'] === 'built' && r['state'] !== 'failing')
       for (const job of def.work.jobs) quick[`quick:${job}`] = def.work.quick;
   }
-  // While an ore or salt lean holds, the miners keep digging `dig` beyond what is wanted (V-279;
-  // state `dig:<vein>`, read by mine `oreShort` and `saltShort` and land's quarrying).
   for (const r of heldLeans(world)) {
     const def = leanDef(content, r['kind'] as string)!;
-    // Kept while failing for making too little (`under`): the digging is how it comes back.
-    if (def.dig && (r['state'] !== 'failing' || r['cause'] === 'under'))
-      quick[`dig:${(r['what'] as string) || def.id}`] = def.dig;
+    const dig = digOf(ctx, r, def);
+    if (dig) quick[`dig:${(r['what'] as string) || def.id}`] = dig;
   }
   for (const key of Object.keys(state))
     if (key.startsWith('quick:') || key.startsWith('dig:')) delete state[key];
