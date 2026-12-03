@@ -28,6 +28,8 @@
     "thunder": { "from": "Highsun", "to": "Harvestmonth", "heat": 20, "hail": 0.05, "flatten": 33, "bolt": 0.1, "roof": 0.1, "burn": 0.5 },
     "snowedIn": { "share": 0.7, "days": 42 },
     "rockfall": { "cold": -2, "warm": 2, "rainDays": 3, "perThousand": 0.015, "most": 0.5, "roll": 4 },
-    "hurt": { "chance": 0.5, "deep": 0.25 }
+    "hurt": { "chance": 0.5, "deep": 0.25 },
+    "hour": 15,
+    "lore": { "hour": 5, "base": 50, "decade": 5, "level": 2, "year": 2, "most": 80 }
   }
 }

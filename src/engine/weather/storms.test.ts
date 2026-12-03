@@ -15,6 +15,7 @@ import { roofsWanted } from '../build/roofs.ts';
 import { createSim, createWorld, SYSTEMS } from '../index.ts';
 import { contextFor } from '../sim/system.ts';
 import { stormDay } from './events.ts';
+import { stormHour } from './sky.ts';
 import { passShut, weatherSystem } from './index.ts';
 
 const kindOf = (id: string) => game.weather.findIndex((k) => k.id === id);
@@ -29,12 +30,15 @@ function inMonth(name: string, from = 0): number {
   return t;
 }
 
-/** A weather midnight of hard weather alone, with the day set. */
+/** A day of hard weather alone, with the day set: midnight, then the storm hour. */
 function night(w: WorldState, day: { kind: string; wet: 0 | 1; temp: number }) {
   const ctx = contextFor(w, sim, weatherSystem);
   Object.assign(ctx.state, { kind: kindOf(day.kind), wet: day.wet, temp: day.temp });
   stormDay(ctx);
-  w.tick += TICKS_PER_DAY;
+  const hour = game.seasons.storms.hour * TICKS_PER_HOUR;
+  w.tick += hour;
+  stormHour(ctx);
+  w.tick += TICKS_PER_DAY - hour;
   return ctx;
 }
 

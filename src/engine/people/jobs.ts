@@ -15,6 +15,7 @@ import {
   lineOf,
   LOOK_AGAIN,
   spotOf,
+  stormFirst,
   takeUpHauling,
 } from '../band/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -117,7 +118,7 @@ function kindsFor(
   p: EntityRow,
   small: readonly string[] | undefined,
 ): string[] {
-  const kinds = hearthFirst(ctx, p, jobsInOrder(ctx.world, ctx.content, p));
+  const kinds = stormFirst(ctx, p, hearthFirst(ctx, p, jobsInOrder(ctx.world, ctx.content, p)));
   return withAsks(ctx, p, kinds).filter((k) => mayDo(small, k));
 }
 

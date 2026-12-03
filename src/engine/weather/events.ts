@@ -1,10 +1,10 @@
 // Hard weather (6F Slice 2, V-283): each midnight, after the day, the snow and the river are
-// drawn, droughts, gales, thunder (hail and lightning), the pass snowed shut and rockfalls grow
-// out of that day and the one before, by `seasons.storms`, from the `storms` stream (the spells
-// themselves stay on `weather`'s). Each line cites the spell in force. The weather fells trees
-// and drops rock itself; built things answer its lines (build `storms.ts`), as do the fields
-// (build `blight.ts`), the people beside a falling tree or rock (people `storms.ts`) and the
-// roads in (`passShut`).
+// drawn, droughts, the pass snowed shut and rockfalls grow out of that day and the one before, by
+// `seasons.storms`, from the `storms` stream (the spells stay on `weather`'s); gales and thunder
+// are decided then and break at the storm hour (sky.ts). Each line cites the spell in force. The
+// weather fells trees and drops rock itself; built things answer its lines (build `storms.ts`),
+// as do the fields (build `blight.ts`), the people beside a falling tree or rock (people
+// `storms.ts`) and the roads in (`passShut`).
 import {
   clockAt,
   streamFor,
@@ -21,6 +21,9 @@ import { weatherWords } from './words.ts';
 export const STORM_STATE = {
   ...{ dryRun: 0, wetRun: 0, lastTemp: 0, drought: 0, droughtDays: 0, galeSpell: 0, gale: 0 },
   ...{ hail: 0, bolt: 0, roof: 0, rock: 0, snowLand: 0, snowRun: 0, shut: 0, shutDay: 0 },
+  // Due today, breaking at the storm hour (sky.ts): 1, or for lightning 2 on a roof; `hot` yesterday;
+  // `dark` 1 on a storm sky (a gale's or thunder's day, whether or not one comes).
+  ...{ galeDue: 0, hailDue: 0, boltDue: 0, hot: 0, dark: 0 },
 };
 /** The keys of `STORM_STATE` that hold ledger lines. */
 export const STORM_REFS = ['drought', 'galeSpell', 'gale', 'hail', 'bolt', 'rock', 'shut'];
@@ -51,7 +54,7 @@ interface Kinds {
   scree: number;
 }
 const KINDS = new WeakMap<object, Kinds>();
-function kindsOf(content: EngineContent): Kinds {
+export function kindsOf(content: EngineContent): Kinds {
   let k = KINDS.get(content);
   if (!k) {
     const at = (kind: string) => content.features.findIndex((f) => f.kind === kind) + 1;
@@ -70,7 +73,7 @@ const isRock = (content: EngineContent, map: MapState, i: number): boolean =>
   !!content.terrain.kinds[map.tiles[i]!]!.stone;
 
 /** The 8 neighbours of surface tile `i` on the map. */
-function around(map: MapState, i: number): number[] {
+export function around(map: MapState, i: number): number[] {
   const [x, y] = [i % map.width, Math.floor(i / map.width)];
   const out: number[] = [];
   for (let dy = -1; dy <= 1; dy += 1)
@@ -103,14 +106,14 @@ function landOf(content: EngineContent, map: MapState): number {
 }
 
 /** Tree tile `i` comes down as a fallen log, citing `line`. */
-function fell(ctx: SystemContext, i: number, line: number): void {
+export function fell(ctx: SystemContext, i: number, line: number): void {
   const map = ctx.world.map;
   map.features[i] = kindsOf(ctx.content).log;
   map.tileCauses[i] = line;
   raiseChunk(map, i % map.width, Math.floor(i / map.width));
 }
 
-const treeTiles = (ctx: SystemContext): number[] => {
+export const treeTiles = (ctx: SystemContext): number[] => {
   const { tree } = kindsOf(ctx.content);
   const out: number[] = [];
   ctx.world.map.features.forEach((f, i) => tree.has(f) && out.push(i));
@@ -141,57 +144,29 @@ function drought(ctx: SystemContext, month: number): void {
   });
 }
 
-/** A gale on a harsh spell's first wet day warm enough for rain, once a spell: trees come down. */
+/** A gale on a harsh spell's first wet day warm enough for rain, once a spell: due today, it
+ * breaks at the storm hour (sky.ts). */
 function gale(ctx: SystemContext, rng: RngStream): void {
   const { content, state } = ctx;
   const g = content.seasons.storms.gale;
   if (content.weather[state['kind']!]!.id !== g.weather || !state['wet']) return;
   if (state['temp']! < g.warm || state['galeSpell'] === state['spell']) return;
+  state['dark'] = 1;
   if (!rng.chance(g.chance)) return;
   state['galeSpell'] = state['spell']!;
-  const down = treeTiles(ctx).filter(() => rng.chance(g.trees));
-  state['gale'] = ctx.emit('weather.gale', {
-    causes: [state['spell']!],
-    data: { words: weatherWords(content, state['kind']!, state['temp']!), trees: down.length },
-  });
-  for (const i of down) fell(ctx, i, state['gale']);
+  state['galeDue'] = 1;
 }
 
-/** The tallest thing for lightning: the highest tree with no tree beside it, else the highest tree. */
-function tallest(ctx: SystemContext): number | undefined {
-  const map = ctx.world.map;
-  const { tree } = kindsOf(ctx.content);
-  const trees = treeTiles(ctx);
-  const lone = trees.filter((i) => !around(map, i).some((j) => tree.has(map.features[j]!)));
-  const pool = lone.length ? lone : trees;
-  let best: number | undefined;
-  for (const i of pool)
-    if (best === undefined || map.elevation[i]! > map.elevation[best]!) best = i;
-  return best;
-}
-
-const thatched = (world: WorldState): boolean =>
-  (world.entities['house'] ?? []).some((h) => h['state'] === 'built' && h['roof'] === 'thatch');
-
-/** Thunder on a wet day after a hot one in high summer: hail on the fields, lightning on the
- * tallest thing (a lone tree, or now and then a thatched roof, which the builders answer). */
+/** Thunder on a wet day after a hot one in high summer: hail on the fields and lightning on the
+ * tallest thing are due today, and break at the storm hour (sky.ts). */
 function thunder(ctx: SystemContext, rng: RngStream, month: number, hot: number): void {
-  const { content, world, state } = ctx;
+  const { content, state } = ctx;
   const t = content.seasons.storms.thunder;
   if (!state['wet'] || hot < t.heat || !within(content, month, t.from, t.to)) return;
+  state['dark'] = 1;
   const [hail, bolt] = [rng.chance(t.hail), rng.chance(t.bolt)];
-  const roof = bolt && rng.chance(t.roof) && thatched(world);
-  if (hail) state['hail'] = ctx.emit('weather.hail', { causes: [state['spell']!], data: { hot } });
-  if (!bolt) return;
-  const tree = roof ? undefined : tallest(ctx);
-  if (!roof && tree === undefined) return;
-  const name = tree === undefined ? '' : content.features[world.map.features[tree]! - 1]!.name;
-  state['roof'] = roof ? 1 : 0;
-  state['bolt'] = ctx.emit('weather.lightning', {
-    causes: [state['spell']!],
-    data: { hot, what: roof ? 'a thatched roof in the town' : `a lone ${name}` },
-  });
-  if (tree !== undefined) fell(ctx, tree, state['bolt']);
+  const roof = bolt && rng.chance(t.roof);
+  Object.assign(state, { hailDue: hail ? 1 : 0, boltDue: bolt ? (roof ? 2 : 1) : 0, hot });
 }
 
 /** The pass shuts after `days` with snow over `share` of the land, and opens when it falls below. */
@@ -280,7 +255,8 @@ export function stormDay(ctx: SystemContext): void {
   const rng = streamFor(world, 'storms');
   const month = clockAt(world.tick, content.calendar).month;
   const hot = state['lastTemp']!;
-  for (const k of ['gale', 'hail', 'bolt', 'roof', 'rock']) state[k] = 0;
+  for (const k of ['gale', 'hail', 'bolt', 'roof', 'rock', 'galeDue', 'hailDue', 'boltDue', 'dark'])
+    state[k] = 0;
   state['dryRun'] = state['wet'] ? 0 : state['dryRun']! + 1;
   state['wetRun'] = state['wet'] ? state['wetRun']! + 1 : 0;
   drought(ctx, month);

@@ -4,13 +4,14 @@
 // colder with height above the valley floor. Water counts freezing degree-days and freezes: lakes,
 // shallow before deep, then streams and the river after a long hard frost (V-150, replacing
 // "running water never freezes"); springs never freeze.
-import { clockAt, WATER, type EngineContent, type MapState } from '../core/index.ts';
+import { clockAt, TICKS_PER_DAY, WATER, type EngineContent, type MapState } from '../core/index.ts';
 import { raiseChunk } from '../map/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { riverDay } from './river.ts';
 import { settleSnow } from './snow.ts';
 import { tileTemperature } from './temperature.ts';
 import { STORM_REFS, STORM_STATE, stormDay } from './events.ts';
+import { stormHour } from './sky.ts';
 import { seasonal, weatherWords } from './words.ts';
 
 export { weatherWords };
@@ -118,7 +119,8 @@ function freeze(ctx: SystemContext): {
 
 export const weatherSystem: System = {
   id: 'weather',
-  every: 'day',
+  // Hourly for the storm hour (sky.ts); the day's weather is drawn at midnight.
+  every: 'hour',
   stream: 'weather',
   emits: [
     'weather.changed',
@@ -154,6 +156,7 @@ export const weatherSystem: System = {
     ctx.state['lastTemp'] = ctx.state['temp']!;
   },
   run(ctx) {
+    if (ctx.world.tick % TICKS_PER_DAY) return stormHour(ctx);
     if (drawDay(ctx, false)) spellLine(ctx);
     const { state } = ctx;
     const snowBefore = state['snowTiles']!;
