@@ -46,6 +46,5 @@ export const heldLeans = (world: WorldState): EntityRow[] =>
 export const knownLeans = (world: WorldState): EntityRow[] =>
   leansOf(world).filter((r) => r['known'] && r['state'] !== 'gone' && r['state'] !== 'open');
 
-/** A content sentence with its `{slot}`s filled from `data` (a missing slot is left empty). */
-export const fill = (text: string, data: Readonly<Record<string, string | number>>): string =>
-  text.replace(/\{(\w+)\}/g, (_, k: string) => String(data[k] ?? ''));
+/** A content sentence with its `{slot}`s filled (the mine's helper, one home). */
+export { fill } from '../mine/index.ts';

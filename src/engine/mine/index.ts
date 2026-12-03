@@ -1,6 +1,7 @@
 // Public surface of the mine system.
 export { mineSystem } from './system.ts';
 export {
+  fill,
   leanDig,
   metalsOf,
   MINE_TABLES,

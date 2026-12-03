@@ -34,6 +34,17 @@ function digOf(ctx: SystemContext, r: EntityRow, def: LeanKindDef): number {
   return def.dig + (short ? def.known.bar : 0);
 }
 
+/** The `dig:<vein>` state of every held lean that digs. */
+function digsOf(ctx: SystemContext): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of heldLeans(ctx.world)) {
+    const def = leanDef(ctx.content, r['kind'] as string)!;
+    const dig = digOf(ctx, r, def);
+    if (dig) out[`dig:${(r['what'] as string) || def.id}`] = dig;
+  }
+  return out;
+}
+
 /** The live shaft (not sent back or spent) of `metal`, the mine's rows read as data. */
 const shaftOf = (ctx: SystemContext, metal: string): EntityRow | undefined =>
   (ctx.world.entities['shaft'] ?? []).find(
@@ -112,11 +123,7 @@ export function leanWorks(ctx: SystemContext, month: boolean): void {
     if (piece['state'] === 'built' && r['state'] !== 'failing')
       for (const job of def.work.jobs) quick[`quick:${job}`] = def.work.quick;
   }
-  for (const r of heldLeans(world)) {
-    const def = leanDef(content, r['kind'] as string)!;
-    const dig = digOf(ctx, r, def);
-    if (dig) quick[`dig:${(r['what'] as string) || def.id}`] = dig;
-  }
+  Object.assign(quick, digsOf(ctx));
   for (const key of Object.keys(state))
     if (key.startsWith('quick:') || key.startsWith('dig:')) delete state[key];
   Object.assign(state, quick);

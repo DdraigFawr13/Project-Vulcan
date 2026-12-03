@@ -11,6 +11,7 @@ export {
   knownFor,
   lakePull,
   leanAsk,
+  leanDug,
   leanTally,
   onceKnown,
 } from './tally.ts';

@@ -287,21 +287,16 @@ export function hunting(ctx: SystemContext, p: EntityRow): boolean {
   if (!foodShort(ctx, p, true)) return endHunt(p);
   // 6D Slice 2: with a butcher's yard sited, the kill lies whole to be dragged there.
   const whole = !!butcherYard(world);
-  // 6U Slice 4: a deer, boar or goat counts for the game lean (V-279).
-  const species = herdOf(world, prey['herd'] as number)?.['species'] as string;
-  if (snare) {
-    killAnimal(ctx, prey, p.id, p['took'] as number, 'wild.killed', 'game', whole);
-    gameKilled(world, content, species);
-    p['work'] = 0;
-  } else if (streamFor(world, 'wild').int(100) < chanceOf(ctx, p)) {
-    killAnimal(ctx, prey, p.id, p['took'] as number, 'wild.killed', 'game', whole);
-    gameKilled(world, content, species);
-    endHunt(p);
-    return true;
-  } else {
+  if (!snare && streamFor(world, 'wild').int(100) >= chanceOf(ctx, p)) {
     scareHerd(ctx, herd.id);
     Object.assign(p, { task: 'walk', work: 0 });
+    return true;
   }
+  killAnimal(ctx, prey, p.id, p['took'] as number, 'wild.killed', 'game', whole);
+  // 6U Slice 4: a deer, boar or goat counts for the game lean (V-279).
+  gameKilled(world, content, herdOf(world, prey['herd'] as number)?.['species'] as string);
+  if (snare) p['work'] = 0;
+  else endHunt(p);
   return true;
 }
 

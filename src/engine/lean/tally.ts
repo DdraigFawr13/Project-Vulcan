@@ -11,7 +11,7 @@ import {
 } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { lakeIndex } from './land.ts';
-import { springTale } from './finds.ts';
+import { oreMetal, springTale } from './finds.ts';
 import { fill, heldLeans, knownLeans, lakesOf, leanDef, leanRow, leanWord } from './tables.ts';
 
 /** The lean system's state, as other systems reach it. */
@@ -31,6 +31,13 @@ export const tallyOf = (world: WorldState, key: string): number => stateOf(world
 /** A deer, boar or goat killed by someone (`leans.game`): counted for the game lean. */
 export function gameKilled(world: WorldState, content: EngineContent, species: string): void {
   if (content.leans.game.includes(species)) leanTally(world, 'made:game', 1);
+}
+
+/** Vein `what` dug, `n` of it: salt counts for the salt lean, a metal its buyers take for ore. */
+export function leanDug(world: WorldState, content: EngineContent, what: string, n: number): void {
+  const ore = leanDef(content, 'ore');
+  if (what === content.work.cure.salt.item) leanTally(world, 'made:salt', n);
+  else if (ore && oreMetal(ore, what)) leanTally(world, 'made:ore', n);
 }
 
 /** Lean `r`'s count this year: its tally since the year's start, or for the holy spring the per
