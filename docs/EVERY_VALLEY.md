@@ -86,6 +86,15 @@ Form https://claude.ai/artifact/GBk9LoSv7MqSJc37DzitJu (collection `lean2`, q1 t
 - **New callings:** the hunter (game lean or many kills), the healer (herbalism and lives saved), the wanderer (many trips, restless), the troublemaker (brawls and grudges, short of a dark path). Content entries on the callings frame.
 - **Test:** a failed ambition's line names what ended it; an `only` goal has one winner.
 
+#### Slice 5 mock-up (2026-12-03)
+
+Form https://claude.ai/artifact/VAE1XWxqWHCXMHJdD13Pss (collection `amb5`, q1 to q7 and `else`; every recommendation, by Morgan's 2026-12-03 "finish off phase 6 as you recommend for all", V-282). Source, numbers and scripts: `/mnt/project-files/vulcan/6u-s5/` (`build.py`, `config.js`, `data/measure.mjs`, `data/sum.cjs`, `data/sum.json`). Runs on main `b2742a3`: Anvil 1 for 7 years, Smoke 2 and Tallow 1 for 3, Crow 1 for 2 (the bigger valleys ran 17 minutes or more a simulated year, so the ten the spec asks for were cut).
+
+- **Today (measured):** 41 ambitions taken, 39 met, none can fail; all 14 courtships led to a wedding; the elder's seat changed hands 3, 0, 3 and 4 times (Crow's between Donnchad and Sigeburh); turns of life: grown or arrived 6, 19, 20, 13; married (spouses) 2, 6, 14, 6; children 2, 0, 3, 1; widowed 0, 0, 2, 0; nobody grew old.
+- **Callings (measured):** most game killed Throkk 51 (Anvil), Gorin 23 (Smoke), Ketvald 36 (Tallow, outlawed), Donnchad 11 (Crow); hunting skill only 4 to 8, so game killed makes the hunter; herb-lore at most 9, Gormlaith 7 with 5 wounds tended; every valley's top walker passed 1,000 spare hours walking last year, so the wanderer needs twice the next walker (only Crow's Gormlaith, 1,168 to 312); every brawler (all on Tallow in year 3) had already taken a dark path.
+- **Estimate:** about 30 per cent of ended ambitions fail with giving up, about 20 without; on paper the hunter comes on 3 of 4 valleys, the healer on 1, the wanderer and the troublemaker on none in these short runs.
+- **For the builder:** measure the fail share and that the wanderer and the troublemaker come at all over ten years; the hunter's 15 bar waits for the game lean (Slice 4 build); count only game, not sheep or wolves; nobody old and two widowed in the runs, so the later ambitions have no measured basis yet.
+
 ### Troubles and turning points (Slice 6)
 
 - **Troubles (form q6):** a trouble is a strain many feel with no law behind it: a hungry winter, theft, cold homes, a devout valley with no feast. When the share who feel it passes V-159's bar, a faction forms at the law's custom and asks for the law that answers it (Rations or hunting, the Strangers law, Feasts, Hearths), through the Laws sheet's petition as today.
