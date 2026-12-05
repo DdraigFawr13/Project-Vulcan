@@ -33,6 +33,7 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
 #count, #save { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 main { max-width: 680px; margin: 0 auto; padding-block: 16px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
+nav.tabs[hidden] { display: none; }
 nav.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 nav.tabs button { flex: none; font: 500 .85rem var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 nav.tabs button[aria-current="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -90,7 +91,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid var(--brass); 
 /* ===== CONFIG: the only part to edit =====
   round:   database collection and storage key, e.g. "round1", "review1", "final".
   heading: header text. intro: trusted HTML strings shown first (recap, how to answer, what to say when done).
-  sections[]: { id, title, sub, notes (default true), items[] }. Every single, multi, priority and keep item gets its own
+  sections[]: { id?, title, sub, notes (default true), items[] }; a section with no id gets "s<index>", from 1. Every single, multi, priority and keep item gets its own
   notes box, saved as "note_<id>"; set note: false on an item to drop it. Section notes save as "n_<section id>",
   reply comments as "c_<id>". Item types:
     single   { id, q, why?, opts: ["a", { t: "b", rec: 1 }] }        one choice; rec marks your recommendation
@@ -103,6 +104,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid var(--brass); 
 */
 const CONFIG = %%CONFIG%%;
 
+/* A section with no id gets s<index>, from 1, so its notes save under their own key (D-090). */
+CONFIG.sections.forEach((s, i) => { if (!s.id) s.id = "s" + (i + 1); });
 const state = {}; let db = null, active = 0;
 const KEY = "pi-" + CONFIG.round;
 const $ = s => document.querySelector(s);
