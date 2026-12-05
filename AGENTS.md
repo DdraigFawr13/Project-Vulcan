@@ -30,6 +30,25 @@ Cloud sessions: the synced session hook installs Node 24.19.0 and npm 11.9.0 and
 
 `ci.yml`: `core` (`npm run check:all`) and `browser` (the browser tests on the production build, in Playwright's image), target under 5 minutes. It runs once, when a PR is marked ready, never on a draft or on `main` (VR-54): open PRs as drafts, push freely, check locally, mark ready only when done. A push to a ready PR re-runs CI. `prune-merged-branches.yml` deletes merged branches until GitHub's auto-delete setting is on.
 
+## Autonomous runs
+
+Approved by Morgan in <PR link>. Used by the `autonomous-run` skill.
+
+- Cap: 3 slices or 8 hours
+- Allowed: Bash(npm ci)
+- Allowed: Bash(npm run check)
+- Allowed: Bash(npm run check:full)
+- Allowed: Bash(npm run check:all)
+- Allowed: Bash(npm test:*)
+- Allowed: Bash(npm run test:related:*)
+- Allowed: Bash(npm run test:browser:*)
+- Allowed: Bash(npm run codemap)
+- Allowed: Bash(npm run shape:*)
+- Allowed: Bash(npm run map:stats)
+- Allowed: Bash(npm run map:render)
+
+GIT-07, GIT-08 override: in an autonomous run, a slice thread marks its PR ready and never merges or turns on auto-merge; the run's coordinator merges after its reviewer.
+
 ## Overrides
 
 Master rules this project deliberately changes; the same entries are in `.ai-master.json`.
