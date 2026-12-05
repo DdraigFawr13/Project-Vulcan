@@ -25,15 +25,18 @@ This skill is on trial until the pilot meets D-048's three measures.
 
 ## Before you start
 
-Two sessions start a new project, because the new repo is empty and has no rules of its own:
+Three sessions start a new project, because the new repo is empty and has no rules or hooks of its own:
 
 1. **Session A** (AI-Master-Instructions attached; Morgan says "brainstorm: <idea>"):
+   - First, before any other question or file write, ask the project's mode (WS-09): Rapid, Prototype or Full, one line each from the master's `core/skills/change-mode/SKILL.md` "The modes", with your recommendation marked.
    - Ask Morgan for a short repo name.
    - Get `<owner>` from the owner part of the master's `git remote get-url origin` (for example `https://github.com/<owner>/AI-Master-Instructions`). Don't write an account name from memory.
    - Give Morgan the link `https://github.com/new?owner=<owner>&name=<name>&visibility=private` to create the empty repo.
-   - End by giving Morgan, ready to paste, the first message for session B: `brainstorm: <idea>`.
-2. **Session B**: Morgan starts it with the new repo and AI-Master-Instructions attached, and its first message names the skill. Read this skill from the master (`core/skills/brainstorm/SKILL.md`), then run everything from "Open questions" on.
-3. Until the pick, the concepts and answers live in the session's scratchpad and on the published pages. The brief is the new repo's first commit, on its default branch: the repo is empty, so there is nothing to review.
+   - End by giving Morgan, ready to paste, the first message for session B: `brainstorm (<mode>): <idea>`.
+2. **Session B**: Morgan starts it with the new repo and AI-Master-Instructions attached, and its first message names the skill and the mode. Read this skill from the master (`core/skills/brainstorm/SKILL.md`), then run everything from "Open questions" on.
+3. **Session C**: Morgan starts it with the new repo alone attached, so the repo's hooks run (a session with more than one repo runs none, D-090). It continues from the new repo's HANDOFF with `planning-interview`.
+
+Until the pick, the concepts and answers live in the session's scratchpad and on the published pages. The brief is the new repo's first commit, on its default branch: the repo is empty, so there is nothing to review.
 
 **Parked idea:** still write and commit the brief, with `Parked: <reason>` as the first line of its Pitch section. Morgan may delete the repo later.
 
@@ -60,7 +63,7 @@ Ask, one card each:
 - the hard limits (time, money, platform, device)
 - how we'll know it worked
 
-Each `text` card is its own answer box (the template gives `text` items no separate notes box). Keep the section's notes box, and end the page with a free-text "anything else" section. Use collection `open`. Tell Morgan the phrase to say when done (`open done`).
+Each `text` card is its own answer box (the template gives `text` items no separate notes box). Keep the section's notes box, and end the page with one free-text "What did I miss?" question, as `planning-interview`'s round style does. Use collection `open`. Tell Morgan the phrase to say when done (`open done`).
 
 ## Research
 
@@ -122,14 +125,14 @@ Each later round only narrows: drop what Morgan cut, and offer nothing new unles
 ## Handover
 
 1. Commit the brief as the repo's first commit (or on the direction-change branch).
-2. Run `bootstrap-project` on a branch, as that skill says, choosing layers from the brief.
-3. Once bootstrap creates DECISIONS, record "Concept chosen" there, linking the brief, not copying it (SRC-01).
-4. HANDOFF gets the links to every brainstorm page.
-5. Then run `planning-interview`; it reads the brief first.
+2. For a new repo, run `bootstrap-project` on a branch, as that skill says, passing session A's mode to `--init <mode>`, and choosing layers from the brief. A direction change keeps the repo's mode (`.ai-master.json` `profile`, changed only with `change-mode`) and runs no `--init`.
+3. Once bootstrap creates DECISIONS, record "Concept chosen" there, linking the brief, not copying it (SRC-01). In Rapid, NOTES.md `## Decisions` holds it.
+4. HANDOFF (in Rapid, NOTES.md) gets the links to every brainstorm page, and its next step is `planning-interview`, which reads the brief first; in Rapid, the first build ask.
+5. Commit and push, then end session B by giving Morgan, ready to paste, the first message for session C, attached to the new repo alone: `continue: <name> — read HANDOFF and go on`. Session B doesn't start the planning itself.
 
 ## Measure
 
-During the trial, write one dated list entry (CTX-04) per brainstorm in the brief's Open questions, under `Brainstorm trial`. Each entry holds:
+During the trial, write one dated list entry (CTX-02) per brainstorm in the brief's Open questions, under `Brainstorm trial`. Each entry holds:
 - concepts made
 - dropped with reasons (yes/no)
 - kill criteria (yes/no)
