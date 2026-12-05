@@ -2,6 +2,7 @@
 "devotion":{"spread":2,"trait":"devout","devout":3,"words":[{"from":7,"word":"devout"},{"from":3,"word":"faithful"},{"from":0,"word":"lukewarm"}]},
 "shrine":{"kind":"shrine","faiths":{"wells":{"kind":"shrine-stone","water":true}},"near":6,"least":2},
 "pray":{"minutes":30,"memory":"worshipped","every":[{"from":7,"days":2},{"from":3,"days":7}]},
+"river":{"faiths":["wells","river-mothers"],"month":"Mistmonth","hour":9,"why":{"priest":"there is no {title} to make it","food":"the store has no food to give"}},
 "lean":12,
 "grieved":50,
 "feast":{"noon":12,"leanDays":7,"lean":"lean-feast"},

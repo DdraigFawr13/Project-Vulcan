@@ -60,15 +60,21 @@ export function corridorOf(content: EngineContent, map: MapState): Corridor {
 }
 
 /** The corridor tiles under water when the river stands `above` cm over its banks: those whose
- * `over` is under it and that are joined to the river side to side by such tiles. */
-export function underWater(map: MapState, corridor: Corridor, above: number): number[] {
+ * `over` is under it and that are joined to the river side to side by such tiles. A tile in
+ * `held` (a flood bank's, 6F Slice 3) holding to `above` or more keeps the water out. */
+export function underWater(
+  map: MapState,
+  corridor: Corridor,
+  above: number,
+  held: ReadonlyMap<number, number> = new Map(),
+): number[] {
   const { over, river } = corridor;
   const seen = new Uint8Array(map.width * map.height);
   const wet: number[] = [];
   const queue = Array.from(river);
   for (let k = 0; k < queue.length; k += 1)
     for (const j of sides(map.width, map.height, queue[k]!)) {
-      if (seen[j] || over[j]! < 0 || over[j]! >= above) continue;
+      if (seen[j] || over[j]! < 0 || over[j]! >= above || (held.get(j) ?? -1) >= above) continue;
       seen[j] = 1;
       wet.push(j);
       queue.push(j);

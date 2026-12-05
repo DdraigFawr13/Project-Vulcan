@@ -160,5 +160,6 @@
   {"id":"shunned","mood":-10,"decayDays":56,"text":"Shunned at the moot, called a witch by {about}","weight":4,"thoughts":["They look away when I pass."]},
   {"id":"beside-ruin","mood":-1,"decayDays":2,"text":"Lives beside a ruin","thoughts":["That roofless house next door gives me a chill."]},
   {"id":"feud","mood":-3,"decayDays":336,"weight":8,"text":"Feuding with {about}'s house","thoughts":["I'll not sit at their board."]},
-  {"id":"hard-season","mood":-2,"decayDays":56,"weight":8,"text":"Lived through a hard season","thoughts":["We came through it. Not all of us were sure we would."]}
+  {"id":"hard-season","mood":-2,"decayDays":56,"weight":8,"text":"Lived through a hard season","thoughts":["We came through it. Not all of us were sure we would."]},
+  {"id":"flood","mood":-2,"decayDays":14,"text":"Saw the river flood","weight":8,"thoughts":["The water came right up the flats. I know where it reached."],"heavyThoughts":["I remember how high the river came. Nobody should build below that."]}
 ]

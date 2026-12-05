@@ -36,7 +36,8 @@
     { "id": "seer-true", "about": "colony", "text": "some among us see what is to come" },
     { "id": "witchcraft", "about": "colony", "text": "someone here has brought ill luck on the valley" },
     { "id": "elders-wise", "about": "colony", "text": "the old ones knew best" },
-    { "id": "valley-hard", "about": "colony", "text": "this valley has known hard times" }
+    { "id": "valley-hard", "about": "colony", "text": "this valley has known hard times" },
+    { "id": "river-hungry", "about": "place", "text": "the river takes what it is not given" }
   ],
   "tales": [
     { "id": "beast", "event": "wild.attacked", "truth": 1, "belief": "woods-dangerous", "from": 1, "song": ["The Lay of {name} and the {species}", "When the {Species} Came for {name}", "{name} and the {Species} of {Month}"], "bynames": ["", "", "Lucky", "Wolfbait"], "spares": [[], [], ["Twice-spared", "Wolf-dodger"], ["Wolf-bitten", "Torn-coat"]], "levels": [
@@ -253,6 +254,11 @@
       "{a}'s house and {b}'s house do not speak.",
       "There is a feud between {a}'s house and {b}'s house.",
       "{a}'s house and {b}'s house will have blood before it is done."
+    ] },
+    { "id": "flood", "event": "faith.riverAngry", "truth": 1, "belief": "river-hungry", "from": 1, "word": true, "levels": [
+      "The river rose the year {faith} gave it nothing in {month}.",
+      "{faith} say the river came for what it was owed.",
+      "The river came up the flats to take what {faith} would not give it."
     ] }
   ]
 }

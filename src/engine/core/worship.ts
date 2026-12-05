@@ -29,6 +29,13 @@ export interface WorshipDef {
     least: number;
   };
   pray: { minutes: number; memory: string; every: readonly { from: number; days: number }[] };
+  /** The river kept holy (6F Slice 3, V-287 q5): content schemas-worship.ts. */
+  river: {
+    faiths: readonly string[];
+    month: string;
+    hour: number;
+    why: { priest: string; food: string };
+  };
   lean: number;
   grieved: number;
   feast: { noon: number; leanDays: number; lean: string };

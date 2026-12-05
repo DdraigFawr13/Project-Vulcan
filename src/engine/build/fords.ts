@@ -68,7 +68,12 @@ function fordAround(ctx: Ground, top: number, least: number, most: number): numb
 const waterAt = (world: WorldState, i: number): string => WATER[world.map.water[i] ?? 0] || 'water';
 
 /** Plans `kind` parts on `tiles` under the want `line`. */
-function layParts(ctx: SystemContext, kind: string, tiles: readonly number[], line: number): void {
+export function layParts(
+  ctx: SystemContext,
+  kind: string,
+  tiles: readonly number[],
+  line: number,
+): void {
   const w = ctx.world.map.width;
   for (const i of tiles)
     addEntity(ctx.world, 'plan', {

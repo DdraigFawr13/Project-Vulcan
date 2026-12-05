@@ -30,6 +30,13 @@ export const WORSHIP_SCHEMAS = {
       memory: ref('memories'),
       every: list(obj({ from: count, days: num({ min: 1 }) })),
     }),
+    // The river kept holy (6F Slice 3, V-287 q5): each `faiths` creed's priest gives the river one
+    // food from the store on the first day of `month` at `hour`, else a line says `why` not; a
+    // flood within the year after a skipped offering is a tale. Weather never reads them.
+    river: obj({
+      ...{ faiths: list(ref('faiths')), month: str(), hour: num({ min: 0, max: 23 }) },
+      why: obj({ priest: text, food: text }),
+    }),
     // A follower at devotion 10 leans this much towards a law setting that serves what their
     // faith holds sacred (against one that harms it; the reverse for what it abhors).
     lean: count,
