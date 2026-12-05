@@ -21,7 +21,7 @@ Run the script from the project root: `node .claude/skills/autonomous-run/script
    1. Read AGENTS.md `## Autonomous runs`. If it is missing, write it from `assets/agents-section.md` on a branch, open a draft PR for the owner's approval, and stop.
    2. `run.mjs queue <spec> --milestone P<n>.M<n>`. It prints the slices in dependency order, one `<slice> waits on <ids or -> [held: <need>]` line each. On exit 1 (`spec not approved: …`, `no slices for …`, a cycle or an unknown id), tell the owner its message and stop (stop 6).
    3. Cut the run branch `claude/run-<YYYY-MM-DD>-P<n>.M<n>` from the default branch and run `run.mjs init <spec> --milestone P<n>.M<n>` there (A6). `--slices <n>` and `--hours <n>` override the section's cap for this run; `--slices 0` means hours only. It writes `docs/runs/<date>-P<n>.M<n>.md` from `assets/run.md` (a taken path gets `-2`) and prints the path. List any `Held:` slices in the start line.
-   4. Rename the session `<project> · ★ P<n>.M<n> RUN · <milestone>` (`set_session_title` in cloud sessions).
+   4. Rename the session `★ <project> · P<n>.M<n> RUN · <milestone>` (`set_session_title` in cloud sessions).
    5. Send the owner one line: the cap, the queue and the record path.
    6. Update the `ledger` skill's Live box with the record link; the record is the run's state, the page links it (SRC-01).
 2. **Start threads.** Start one thread for each `queued` slice whose `Waits on` slices are all `merged`, at most 2 building at once. Title each `<project> · P<n>.M<n>.S<k> <slice title>` (the `ledger` skill's naming, D-097). Each brief holds:
