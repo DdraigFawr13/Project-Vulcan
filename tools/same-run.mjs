@@ -10,8 +10,8 @@ const years = Number(yearsArg);
 const EVERY = 10;
 const DAY = 1440;
 
-/** Story moments and the ledger kinds behind them. A kind the content does not have yet (turning
- * points come in Slice 6) is counted as null, shown "-". */
+/** Story moments and the ledger kinds behind them. A kind the content does not have is counted
+ * as null, shown "-". */
 const MOMENT_KINDS = {
   wed: ['family.wed'],
   calling: ['calling.taken'],
@@ -19,7 +19,7 @@ const MOMENT_KINDS = {
   met: ['self.fulfilled'],
   faction: ['colony.faction'],
   dark: ['dark.opened'],
-  turning: [], // Slice 6 adds the turning-point kind here
+  turning: ['turning.point'],
 };
 const known = new Set(content.events.map((e) => e.id));
 

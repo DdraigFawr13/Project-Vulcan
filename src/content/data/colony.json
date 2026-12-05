@@ -80,5 +80,37 @@
       "else": "busy elsewhere"
     }
   },
-  "mood": { "causes": 3 }
+  "mood": { "causes": 3 },
+  "troubles": {
+    "days": 14,
+    "ask": "They mean to ask that the {law} be {setting}.",
+    "none": "No law answers it, and it stands.",
+    "kinds": [
+      { "id": "hunger", "name": "hunger", "memories": ["went-hungry", "short-meals", "short-meals-hard"], "asks": [{ "law": "feasts", "to": "few" }, { "law": "strangers", "to": "closed" }], "names": ["The Lean Mouths", "The Empty Bowls"] },
+      { "id": "cold", "name": "the cold", "memories": ["cold-night", "slept-rough"], "asks": [{ "law": "hearths", "to": "roaring" }], "names": ["The Frost Benches", "The Cold Feet"] },
+      { "id": "theft", "name": "theft and blows", "memories": ["saw-theft", "robbed-by", "saw-brawl", "brawled"], "asks": [{ "law": "punishment", "to": "away" }], "names": ["The Locked Doors", "The Barred Gate"] },
+      { "id": "grief", "name": "grief", "memories": ["grief", "lost-spouse", "lost-child", "lost-parent", "lost-sibling", "lost-friend"], "asks": [], "names": [] },
+      { "id": "fear", "name": "fear of the wild", "memories": ["fear-attack", "saw-attack", "saw-tracks", "met-beast", "saw-body"], "asks": [], "names": [] },
+      { "id": "lord", "name": "the lord's burden", "memories": ["lord-bitter", "lean-tithe", "grumbled-lord"], "asks": [{ "law": "lord", "to": "defiant" }], "names": ["The Short Sack", "The Kept Harvest"], "turning": true }
+    ]
+  },
+  "turning": {
+    "hour": 7,
+    "gap": 3,
+    "most": 2,
+    "recall": 336,
+    "kinds": [
+      { "id": "feud", "weight": 3, "what": "the blows between {a}'s house and {b}'s house are not forgotten, and there is a feud between them now" },
+      { "id": "lean", "weight": 3, "what": "the valley's {lean} is gone, its work place stands empty, and the valley tells of what it lost" },
+      { "id": "elder", "weight": 3, "what": "{name}, the elder, is gone, and the moot will tell of them for years" },
+      { "id": "family", "weight": 2, "what": "{names} have stayed, and word goes back to their kin in {place}" },
+      { "id": "hard", "weight": 3, "what": "nobody will forget the {season} of {trouble}" },
+      { "id": "lord", "weight": 2, "what": "the lord's hard year: {names} will not carry his share as they did" },
+      { "id": "path", "weight": 2, "what": "{name} turns down a dark road" }
+    ],
+    "feud": "feud",
+    "hard": "hard-season",
+    "kin": 56,
+    "lordHold": 336
+  }
 }

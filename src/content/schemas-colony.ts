@@ -1,7 +1,7 @@
 // Shape of Vulcan's colony file (src/content/data/colony.json, P6.6, V-158, V-159): the colony's
 // standing and its causes, the elder, factions and their petitions, and the mood word's causes.
-import { list, map, num, obj, ref } from './schema';
-import { count, text } from './schema-fields';
+import { bool, list, map, num, obj, opt, ref } from './schema';
+import { count, id, text } from './schema-fields';
 
 // A cause of standing: `by` points for `days` days, in words.
 const cause = { by: num(), days: num({ min: 1 }), text };
@@ -108,5 +108,35 @@ export const COLONY_SCHEMAS = {
       away: map(text),
     }),
     mood: obj({ causes: num({ min: 1 }) }),
+    // Troubles (6U Slice 6, V-285): felt (a fresh memory of `memories`) at the faction bar `days`
+    // running, one asks the first law step of `asks` left (laws checked in content.test.ts).
+    troubles: obj({
+      days: num({ min: 1 }),
+      ask: text,
+      none: text,
+      kinds: list(
+        obj({
+          id,
+          name: text,
+          memories: list(ref('memories')),
+          asks: list(obj({ law: text, to: text })),
+          names: list(text),
+          turning: opt(bool()),
+        }),
+      ),
+    }),
+    // Turning points (V-285 q4 to q6): at a season's turn `gap` seasons after the last, `most` a
+    // year, from causes in the last `recall` days.
+    turning: obj({
+      hour: num({ min: 0, max: 23 }),
+      gap: num({ min: 1 }),
+      most: num({ min: 1 }),
+      recall: num({ min: 1 }),
+      kinds: list(obj({ id, weight: num({ min: 1 }), what: text })),
+      feud: ref('memories'),
+      hard: ref('memories'),
+      kin: num({ min: 1 }),
+      lordHold: num({ min: 1 }),
+    }),
   }),
 };

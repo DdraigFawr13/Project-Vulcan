@@ -15,12 +15,14 @@
 "migration":"move","notable_exiled":"move"
 },
 "market":"market",
+"kin":"kin",
 "kinds":[
 {"id":"hunger","name":"hunger","words":"has gone hungry","need":true},
 {"id":"sickness","name":"sickness","words":"is sick","need":true},
 {"id":"feud","name":"a feud","words":"is torn by a feud","need":true},
 {"id":"war","name":"war","words":"has seen war","need":true},
 {"id":"move","name":"a people on the move","words":"is on the move","need":false},
+{"id":"kin","name":"kin","words":"has kin who settled here, and has come after them","need":false},
 {"id":"wander","name":"wandering","words":"is quiet","need":false},
 {"id":"song","name":"the songs","words":"has heard the songs sung of this valley","need":false},
 {"id":"charter","name":"the charter","words":"has heard of the valley's charter","need":false},
