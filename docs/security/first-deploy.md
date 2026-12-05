@@ -39,4 +39,6 @@ Pen test: not run. The app has no sign-in and no backend, so there is no route t
 - **Severity:** low
 - **Evidence:** `vercel.json:1` "{" (the file has no `headers` key; `index.html` has no CSP meta tag)
 - **Reproduction:** `npm run build && npx vite preview --port 4179`, then `curl -sI http://localhost:4179/` prints `HTTP/1.1 200 OK` and no `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options` or `Referrer-Policy` line; `grep -ci Content-Security-Policy dist/index.html` prints `0`. Local preview only; Vercel may add its own headers, which were not checked (no request to production).
-- **Fix or Accepted:** proposed: accept for now, since no user or outside text reaches HTML and there is nothing to steal (no sign-in, no keys); add a `headers` block to `vercel.json` (a CSP of `default-src 'self'` plus the worker and Phaser's needs, and `X-Content-Type-Options: nosniff`) as a later fix slice, tested on the production build.
+- **Fix or Accepted:** Accepted (Morgan in chat, 2026-12-05: "All recommended", relayed option "approve, and accept the missing headers for now"; V-296): no player or outside text reaches HTML, and there is nothing to steal (no sign-in, no keys). A `headers` block in `vercel.json` comes later as a fix slice, tested on the production build.
+
+Status stays Pending until Morgan's answer is saved on the approval form: the form could not be published (artifact limit 1000 of 1000), and the guard reads only a form link.

@@ -32,7 +32,7 @@ Cloud sessions: the synced session hook installs Node 24.19.0 and npm 11.9.0 and
 
 ## Autonomous runs
 
-Approved by Morgan in <PR link>. Used by the `autonomous-run` skill.
+Approved by Morgan in https://github.com/DdraigFawr13/Project-Vulcan/pull/299 (2026-12-05, V-296). Used by the `autonomous-run` skill.
 
 - Cap: 3 slices or 8 hours
 - Allowed: Bash(npm ci)
