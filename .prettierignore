@@ -24,6 +24,7 @@ src/content/data/
 .claude/hooks/guards/checks/deploy.mjs
 .claude/hooks/guards/checks/design.mjs
 .claude/hooks/guards/checks/edits.mjs
+.claude/hooks/guards/checks/forms.mjs
 .claude/hooks/guards/checks/gates.mjs
 .claude/hooks/guards/checks/git.mjs
 .claude/hooks/guards/checks/secrets.mjs
@@ -32,6 +33,8 @@ src/content/data/
 .claude/hooks/guards/checks/tests.mjs
 .claude/hooks/guards/counts.mjs
 .claude/hooks/guards/design-session.mjs
+.claude/hooks/guards/forms/form-check.mjs
+.claude/hooks/guards/forms/form-types.json
 .claude/hooks/guards/glob.mjs
 .claude/hooks/guards/lib.mjs
 .claude/hooks/guards/modules.mjs
