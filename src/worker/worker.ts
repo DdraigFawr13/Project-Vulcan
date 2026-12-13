@@ -172,7 +172,7 @@ function changedChunks(w: WorldState): ChunkView[] {
 function snapshot(w: WorldState): void {
   const yesterday = yesterdayOf(w, content);
   // The Build view goes out only when it changes, like the chunks.
-  const now = buildView(w);
+  const now = buildView(w, line);
   const key = JSON.stringify(now);
   const build = key === sentBuild ? undefined : now;
   sentBuild = key;

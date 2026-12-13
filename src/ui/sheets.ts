@@ -105,6 +105,8 @@ export class Sheets {
     this.build = new BuildSheet({
       setBuild: (kind, level) => command('setBuild', { kind, level }),
       sendBack: (kind, id) => command('sendBack', { [kind]: id }),
+      sendBackWork: (work) => command('sendBackWork', { work }),
+      focus: (x, y) => deps.focus(x, y),
       refresh: () => this.refreshBuild(),
     });
     this.asks = new AsksSheet(command);

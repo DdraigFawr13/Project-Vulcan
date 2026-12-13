@@ -51,6 +51,7 @@ import { feltNotes, marketRow, slackNotes, workNotes } from './feltrows.ts';
 import { darkMarks } from './darkmarks.ts';
 import { cartSpots } from './marketview.ts';
 import { streetLabels } from './streetview.ts';
+import { greatWorkRow, workMarks } from './workview.ts';
 
 /** "cottage", "Gwallog's home" or "hall" (P5.14), or "cottage's second room" for a room added. */
 function nameOf(world: WorldState, h: EntityRow): string {
@@ -118,9 +119,10 @@ function smithyRow(world: WorldState): SmithyRow | undefined {
   };
 }
 
-/** The Build sheet and the map's green and house labels. */
-export function buildView(world: WorldState): BuildView {
+/** The Build sheet and the map's green and house labels; `line` words the great work's lines. */
+export function buildView(world: WorldState, line?: (e: SimEvent | Stub) => LedgerLine): BuildView {
   const green = greenOf(world);
+  const work = greatWorkRow(world, line);
   const level = buildWantOf(world, content).level;
   const state = world.systems['build'] ?? {};
   const smithy = smithyRow(world);
@@ -150,6 +152,8 @@ export function buildView(world: WorldState): BuildView {
     ...(hall && { hall }),
     ...(lanes && { lanes }),
     ...(market && { market }),
+    ...(work && { work }),
+    workMarks: workMarks(world),
     felt: feltNotes(world, shown),
     works: workNotes(world, shown),
     slack: slackNotes(world),

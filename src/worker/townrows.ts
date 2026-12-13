@@ -24,7 +24,7 @@ import type { PastureRow } from './protocol-flock.ts';
 import type { RoadsRow } from './protocol-build.ts';
 import { clockView } from './views.ts';
 
-const wantOf = (world: WorldState, kind: string) => {
+export const wantOf = (world: WorldState, kind: string) => {
   const { level } = buildWantOf(world, content, kind);
   return { level, word: content.work.priority.words[level - 1] ?? '' };
 };
