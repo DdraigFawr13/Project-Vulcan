@@ -3,7 +3,7 @@
     { "id": "walk", "name": "long walks", "doing": "Out on a long walk", "indoor": false, "spell": [90, 180], "left": "Walked the valley's far reaches; what they saw is known now." },
     { "id": "snare", "name": "setting snares", "doing": "Setting snares for hares", "indoor": false, "spell": [120, 240], "skill": "hunting", "left": "{n} hares snared for the pot.", "none": "No hare came to the snares." },
     { "id": "fish", "name": "fishing", "doing": "Fishing for the pot", "indoor": false, "spell": [120, 240], "skill": "fishing", "left": "{n} fish for the store.", "none": "Nothing bit." },
-    { "id": "whittle", "name": "whittling", "doing": "Whittling", "indoor": true, "spell": [60, 180], "skill": "crafting", "left": "{n} carvings, {gave} of them given away.", "none": "No carving finished." },
+    { "id": "whittle", "name": "whittling", "doing": "Whittling", "indoor": true, "spell": [60, 180], "skill": "crafting", "left": "{n} carvings made.", "gave": "{n} carvings made, {gave} of them given away.", "none": "No carving finished." },
     { "id": "visit", "name": "visiting friends", "doing": "Visiting {friend}", "indoor": true, "spell": [60, 120], "left": "Time with friends, and closer for it." },
     { "id": "hand", "name": "lending a hand", "doing": "Lending {friend} a hand", "indoor": false, "spell": [60, 120], "left": "A hand at a neighbour's felling or quarrying." },
     { "id": "mend", "name": "mending at home", "doing": "Mending at home", "indoor": true, "spell": [60, 120], "left": "Mended clothes at home." },

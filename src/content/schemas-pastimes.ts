@@ -12,8 +12,9 @@ export const PASTIMES_SCHEMAS = {
     kinds: list(
       obj({
         ...{ id, name: text, doing: text, indoor: bool(), spell: range(), skill: opt(str()) },
-        // What a season of it left, on the Spare time block (6U Slice 8): `{n}` brought in.
-        ...{ left: text, none: opt(text) },
+        // What a season of it left, on the Spare time block (6U Slice 8): `{n}` brought in,
+        // `gave` when any were given away.
+        ...{ left: text, none: opt(text), gave: opt(text) },
       }),
     ),
     // Two favourites are drawn from the kinds a person's traits name (`none` without traits).

@@ -112,10 +112,11 @@ export function spareRows(world: WorldState, p: EntityRow): SpareRowView[] | und
     const def = content.pastimes.kinds.find((k) => k.id === s.kind);
     if (!def) return [];
     const counted = def.left.includes('{n}');
+    const words = s.gave && def.gave ? def.gave : def.left;
     const left =
       counted && !s.got && def.none
         ? def.none
-        : def.left.replace('{n}', String(s.got)).replace('{gave}', String(s.gave));
+        : words.replace('{n}', String(s.got)).replace('{gave}', String(s.gave));
     return [{ hours: Math.round(s.minutes / 60), name: cap(def.name), left }];
   });
 }
