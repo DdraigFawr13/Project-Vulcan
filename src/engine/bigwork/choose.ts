@@ -53,7 +53,7 @@ function leanOffer(
   def: WorkKindDef,
   open: boolean,
 ): Offer | undefined {
-  if (def.lean === 'stone' && (def.by === 'bridge') !== woodBridge(world)) return undefined;
+  if (def.by === 'bridge' && !woodBridge(world)) return undefined;
   const r = leanRow(world, def.lean!);
   const ldef = content.leans.kinds.find((k) => k.id === def.lean);
   if (!r || !ldef || r['state'] === 'gone') return undefined;
@@ -80,7 +80,8 @@ function troubleOffer(ctx: SystemContext, def: WorkKindDef): Offer | undefined {
   return { def, why: t.name, line: said?.id ?? 0, open: false };
 }
 
-/** Every work the valley could choose now. */
+/** Every work the valley could choose now: one a lean, the first in works.json's order (a
+ * stone bridge before a standing stone while a wooden bridge stands). */
 export function offersOf(ctx: SystemContext, open: boolean): Offer[] {
   const { world, content } = ctx;
   const done = new Set(
@@ -88,9 +89,11 @@ export function offersOf(ctx: SystemContext, open: boolean): Offer[] {
       .filter((w) => w['state'] === 'done')
       .map((w) => w['kind']),
   );
+  const leans = new Set<string>();
   return content.works.kinds.flatMap((def) => {
-    if (done.has(def.id)) return [];
+    if (done.has(def.id) || leans.has(def.lean ?? '')) return [];
     const o = def.lean ? leanOffer(world, content, def, open) : troubleOffer(ctx, def);
+    if (o && def.lean) leans.add(def.lean);
     return o ? [o] : [];
   });
 }
@@ -190,7 +193,7 @@ function takeUp(
   return addEntity(world, 'bigwork', {
     ...{ kind: o.def.id, name, cause: o.def.lean ?? o.def.trouble!, why: o.why, state: 'chosen' },
     ...{ stage: 0, x: 0, y: 0, w: 0, h: 0, sx: 0, sy: 0, sw: 0, sh: 0, sent: 0, tried: 0 },
-    ...{ part: '', last: '' },
+    ...{ part: '', last: '', at: 0 },
     ...{ sited: 0, staged: 0, ...now },
   });
 }

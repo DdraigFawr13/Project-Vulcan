@@ -617,6 +617,7 @@
 {"id":"bigwork.chosen","importance":3,"template":"At the moot the valley chose a great work: {name}, for its {cause}.{again} {voices}.","stop":"works","notable":{}},
 {"id":"bigwork.sited","importance":2,"template":"The colony sites {name} {dir} of the green, by {by}: {where}."},
 {"id":"bigwork.noGround","importance":2,"template":"No ground by {by} will take {name}; the colony will look again in {days} days."},
+{"id":"bigwork.dropped","importance":3,"template":"No ground would take {name} in {days} days; the colony lets it go, with nothing laid.","stop":"works","notable":{}},
 {"id":"bigwork.sentBack","importance":2,"template":"The site of {name} is sent back; the colony chooses another."},
 {"id":"bigwork.stage","importance":2,"template":"{name}: the {stage} is laid, {parts} parts.{next}"},
 {"id":"bigwork.warned","importance":3,"template":"Nothing has been laid on {name} for {days} days. Left so {left} days more, it will be given up.","stop":"works","notable":{}},

@@ -4,7 +4,7 @@
 // mason). The wooden spans stay underfoot until each stone span is laid over them, as stepping
 // stones do under a wooden bridge (fords.ts). Builders lay them under the Roads row; when every
 // span stands, fords.ts says it is laid. No mason, no stone: the wooden bridge stays, unless a
-// stone-bridge big work stands finished (6U Slice 7), which wants it at once.
+// stone-bridge big work stands finished (6U Slice 7), which wants the bridges older than it.
 import { TICKS_PER_DAY, WATER, type EntityRow, type WorldState } from '../core/index.ts';
 import { addEntity, removeEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -26,9 +26,23 @@ function ageBridges(ctx: SystemContext, wood: readonly EntityRow[]): void {
   for (const k of Object.keys(state)) if (k.startsWith('bridgeAge') && !ids.has(k)) delete state[k];
 }
 
+/** The big works whose answer is a stone bridge (6U Slice 7, V-288 q5; rows read as data):
+ * `done` the finished one, `busy` whether one is chosen or building. */
+function bridgeWorks(ctx: SystemContext): { done: EntityRow | undefined; busy: boolean } {
+  const kinds = new Set(
+    ctx.content.works.kinds.filter((k) => k.answer.kind === 'bridge').map((k) => k.id),
+  );
+  const rows = (ctx.world.entities['bigwork'] ?? []).filter((b) => kinds.has(b['kind'] as string));
+  return {
+    done: rows.find((b) => b['state'] === 'done'),
+    busy: rows.some((b) => b['state'] === 'chosen' || b['state'] === 'building'),
+  };
+}
+
 /** Hourly, once a day: the oldest wooden bridge that has stood its years wants stone while a
- * mason lives here and no other ford work waits. A finished stone-bridge big work (6U Slice 7,
- * V-288 q5; its rows read as data) wants it at once, mason or none. */
+ * mason lives here and no other ford work waits. While a stone-bridge big work is chosen or
+ * building the mason leaves the bridge to it; finished, it wants at once every wooden bridge that
+ * stood before it was finished, mason or none. */
 export function planStoneBridge(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const day = Math.floor(world.tick / TICKS_PER_DAY);
@@ -37,22 +51,23 @@ export function planStoneBridge(ctx: SystemContext): void {
   const fords = fordsOf(world);
   const wood = fords.filter((f) => f['state'] === 'built' && f['kind'] === BRIDGE);
   ageBridges(ctx, wood);
-  if (fords.some((f) => f['state'] === 'plan')) return;
+  const { done, busy } = bridgeWorks(ctx);
+  if (busy || fords.some((f) => f['state'] === 'plan')) return;
   const dial = content.seasons.living.stone;
-  const work = (world.entities['bigwork'] ?? []).find(
-    (b) => b['kind'] === 'bridge' && b['state'] === 'done',
-  );
   const mason = masonOf(world, dial.trade);
   const { daysPerMonth, monthsPerYear } = content.calendar;
-  const year = work ? 0 : daysPerMonth * monthsPerYear * TICKS_PER_DAY;
-  const old = wood.find((f) => world.tick - state[`bridgeAge${f.id}`]! >= dial.years * year);
-  if ((mason || work) && old) wantStone(ctx, old, mason, work);
+  const year = daysPerMonth * monthsPerYear * TICKS_PER_DAY;
+  const age = (f: EntityRow): number => state[`bridgeAge${f.id}`]!;
+  const before = done && wood.find((f) => age(f) <= (done['at'] as number));
+  if (before) return wantStone(ctx, before, undefined, done);
+  const old = wood.find((f) => world.tick - age(f) >= dial.years * year);
+  if (mason && old) wantStone(ctx, old, mason);
 }
 
 /** Who sets bridge `old` in stone, in words: the mason, else the big work's builders. */
 function byWords(ctx: SystemContext, mason?: EntityRow, work?: EntityRow) {
   const dial = ctx.content.seasons.living.stone;
-  if (work) return { years: 'long enough', name: `${work['name'] as string}'s builders` };
+  if (work) return { years: 'long', name: `${work['name'] as string}'s builders` };
   return {
     years: dial.years === 1 ? 'a year' : `${dial.years} years`,
     name: `${mason!['name'] as string} the mason`,

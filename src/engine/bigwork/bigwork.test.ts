@@ -100,6 +100,43 @@ describe('big works', () => {
     expect(bitter.map((m) => m['person'])).toEqual([who[0]!.id, who[1]!.id]);
   });
 
+  it('sent back once, before anything stands; the send-back cites the choice', () => {
+    const { w, ctx } = readyValley();
+    bigworkSystem.run!(ctx);
+    bigworkSystem.run!(ctx);
+    const send = () =>
+      bigworkSystem.commands!['sendBackWork']!(
+        ctx,
+        { tick: w.tick, asked: w.tick, seq: 0, kind: 'sendBackWork', data: { work: work(w).id } },
+        w.begunEvent,
+      );
+    const first = { x: work(w)['x'], y: work(w)['y'] };
+    send();
+    const [back] = lines(w, 'bigwork.sentBack');
+    expect(back!.causes).toContain(work(w)['line']);
+    bigworkSystem.run!(ctx);
+    expect({ x: work(w)['x'], y: work(w)['y'] }).not.toEqual(first);
+    // A part laid at the new site, not yet counted by the day's look: refused all the same.
+    work(w)['sent'] = 0;
+    finishPlan(ctx, plansOf(w, work(w).id)[0]!, w.begunEvent);
+    send();
+    const refused = lines(w, 'command.refused').at(-1)!;
+    expect(refused.data['reason']).toBe('its building has begun');
+  });
+
+  it(`no ground for ${W.abandon} days, a chosen work is let go with nothing laid`, () => {
+    const { w, ctx: on } = readyValley();
+    // A footprint wider than the map: no ground anywhere.
+    const ctx = { ...on, content: { ...content, works: { ...W, size: { w: 260, h: 1 } } } };
+    bigworkSystem.run!(ctx);
+    bigworkSystem.run!(ctx);
+    expect(lines(w, 'bigwork.noGround')).toHaveLength(1);
+    days(w, ctx, W.abandon);
+    expect(lines(w, 'bigwork.dropped')).toHaveLength(1);
+    expect(work(w)['state']).toBe('dropped');
+    expect(lines(w, 'bigwork.ruined')).toEqual([]);
+  });
+
   it('finished stage by stage, it answers its cause', () => {
     const { w, ctx } = readyValley();
     bigworkSystem.run!(ctx);

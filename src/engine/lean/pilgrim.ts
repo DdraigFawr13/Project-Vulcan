@@ -31,23 +31,44 @@ function sleepOf(ctx: SystemContext): string {
 
 /** Daily: a pilgrim's coming on the season's day, for a valley known for its holy spring. */
 export function pilgrims(ctx: SystemContext): void {
-  const { world, content, state } = ctx;
+  const { world, content } = ctx;
   const r = knownLeans(world).find(
     (l) => leanDef(content, l['kind'] as string)?.fails === 'unvisited' && l['state'] === 'known',
   );
   const spring = r && holySpring(world, content);
   if (!r || !spring || !pilgrimDay(ctx)) return;
-  // A finished well-house (6U Slice 7, V-288 q5; bigwork state read as data) brings pilgrims more
-  // often: its share of a pilgrim each season, a second one coming when it adds up to one.
-  const more = world.systems['bigwork']?.['more:pilgrim'] ?? 0;
-  state['more'] = (state['more'] ?? 0) + more;
-  const extra = Math.floor(state['more'] / 100);
-  state['more'] -= extra * 100;
-  for (let k = 0; k <= extra; k += 1) onePilgrim(ctx, r, spring);
+  for (const cause of [0, ...wellHouse(ctx)]) onePilgrim(ctx, r, spring, cause);
 }
 
+/** A finished well-house (6U Slice 7, V-288 q5; bigwork rows and state read as data) brings
+ * pilgrims more often: its share of a pilgrim each season (state `morePilgrims`), a second one,
+ * citing its finished line, coming when it adds up to one. */
+function wellHouse(ctx: SystemContext): number[] {
+  const { world, content, state } = ctx;
+  const more = world.systems['bigwork']?.['more:pilgrim'] ?? 0;
+  if (!more) return [];
+  state['morePilgrims'] = (state['morePilgrims'] ?? 0) + more;
+  if (state['morePilgrims'] < 100) return [];
+  state['morePilgrims'] -= 100;
+  const kinds = new Set(
+    content.works.kinds.filter((k) => k.answer.kind === 'pilgrim').map((k) => k.id),
+  );
+  const w = (world.entities['bigwork'] ?? []).find(
+    (b) => b['state'] === 'done' && kinds.has(b['kind'] as string),
+  );
+  return [(w?.['ended'] as number) ?? 0];
+}
+
+const causesOf = (r: EntityRow, cause: number): number[] =>
+  [r['known'] as number, cause].filter((l) => l > 0);
+
 /** One pilgrim's coming to the holy spring of known lean `r`. */
-function onePilgrim(ctx: SystemContext, r: EntityRow, spring: { x: number; y: number }): void {
+function onePilgrim(
+  ctx: SystemContext,
+  r: EntityRow,
+  spring: { x: number; y: number },
+  cause = 0,
+): void {
   const { world, content, state } = ctx;
   const def = content.leans.pilgrim;
   const near = [...neighboursOf(world.seed, content)].sort((a, b) => a.days - b.days);
@@ -55,13 +76,13 @@ function onePilgrim(ctx: SystemContext, r: EntityRow, spring: { x: number; y: nu
   state['pilgrims'] = (state['pilgrims'] ?? 0) + 1;
   const who = n ? fill(def.from, { place: n.name, days: n.days, dir: n.dir }) : def.road;
   if (!settingOf(world, content, 'strangers').lets?.length) {
-    ctx.emit('lean.pilgrimTurned', { causes: [r['known'] as number], data: { who } });
+    ctx.emit('lean.pilgrimTurned', { causes: causesOf(r, cause), data: { who } });
     return;
   }
   const ring = furnitureOf(world).find((f) => f.id === r['piece'] && f['state'] === 'built');
   const { item, count, words } = def.offering;
   const line = ctx.emit('lean.pilgrim', {
-    causes: [r['known'] as number],
+    causes: causesOf(r, cause),
     data: { who, sleep: sleepOf(ctx), offering: words, at: ring ? def.at.ring : def.at.none },
   });
   const [x, y] = ring ? [ring['x'] as number, ring['y'] as number] : [spring.x, spring.y];

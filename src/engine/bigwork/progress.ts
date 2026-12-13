@@ -87,6 +87,7 @@ export function siteChosen(ctx: SystemContext, w: EntityRow): void {
     : undefined;
   const site = siteWork(world, content, at, content.works.size, avoid);
   if (!site) {
+    if (daysFrom(ctx, w['laid'] as number) >= content.works.abandon) return dropWork(ctx, w);
     if (!tried)
       ctx.emit('bigwork.noGround', {
         causes: [w['line'] as number],
@@ -104,6 +105,17 @@ export function siteChosen(ctx: SystemContext, w: EntityRow): void {
   Object.assign(w, { x: site.x, y: site.y, w: site.w, h: site.h, state: 'building', sited: line });
   Object.assign(w, { laid: world.tick, built: 0, warned: 0, tried: world.tick });
   layStage(ctx, w, line);
+}
+
+/** A chosen work no ground would take for `abandon` days is let go: nothing was laid, so no
+ * ruin and no fall in standing; the next may be chosen `after` days on. */
+function dropWork(ctx: SystemContext, w: EntityRow): void {
+  const line = ctx.emit('bigwork.dropped', {
+    causes: [w['line'] as number],
+    data: { name: cap(w['name'] as string), days: ctx.content.works.abandon },
+  });
+  Object.assign(w, { state: 'dropped', ended: line, at: ctx.world.tick });
+  Object.assign(ctx.state, { endedAt: ctx.world.tick, fed: 0 });
 }
 
 /** The work's parts of its stage standing, of all its tiles. */
@@ -163,7 +175,7 @@ function finishWork(ctx: SystemContext, w: EntityRow, all: number): void {
     actors: w['voices'] as number[],
     data: { name: cap(w['name'] as string), all, words: def.words },
   });
-  Object.assign(w, { state: 'done', ended: line });
+  Object.assign(w, { state: 'done', ended: line, at: ctx.world.tick });
   Object.assign(state, { endedAt: ctx.world.tick, fed: 0 });
   addCause(ctx, 'bigWork', content.works.finished, content.works.finished.text, [line]);
   answers(ctx);
@@ -189,7 +201,7 @@ function ruinWork(ctx: SystemContext, w: EntityRow): void {
     },
   });
   stopWork(ctx, w.id, n ? (w['last'] as string) : '', line);
-  Object.assign(w, { state: 'ruin', ended: line });
+  Object.assign(w, { state: 'ruin', ended: line, at: world.tick });
   Object.assign(state, { endedAt: world.tick, fed: 0 });
   addCause(ctx, 'bigWorkRuined', content.works.ruined, content.works.ruined.text, [line]);
   for (const p of alive) addMemory(ctx, p, content.works.memory, line);

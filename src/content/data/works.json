@@ -24,10 +24,10 @@
     { "id": "stone", "title": "Standing Stone", "lean": "stone", "by": "lean", "answer": { "kind": "none", "jobs": [] }, "words": "nothing but the valley's pride" },
     { "id": "forge", "title": "Great Forge", "lean": "ore", "by": "lean", "answer": { "kind": "quick", "jobs": ["smelt", "smith"] }, "words": "iron comes cheaper" },
     { "id": "salting", "title": "Salting House", "lean": "salt", "by": "lean", "answer": { "kind": "quick", "jobs": ["cure"] }, "words": "salting comes cheaper" },
-    { "id": "lodge", "title": "Hunting Lodge", "lean": "game", "by": "lean", "answer": { "kind": "meat", "jobs": [] }, "words": "more meat from each kill" },
+    { "id": "lodge", "title": "Hunting Lodge", "lean": "game", "by": "lean", "answer": { "kind": "meat", "jobs": [] }, "words": "more meat from each wild kill by a hunter's hand" },
     { "id": "wellhouse", "title": "Well-House", "lean": "spring", "by": "lean", "answer": { "kind": "pilgrim", "jobs": [] }, "words": "pilgrims come more often" },
     { "id": "granary", "title": "Great Granary", "trouble": "hunger", "by": "store", "answer": { "kind": "spoil", "jobs": [] }, "words": "food keeps longer" },
-    { "id": "wall", "title": "Wall", "trouble": "fear", "by": "green", "answer": { "kind": "fade", "jobs": [] }, "words": "fear of the wild fades sooner inside it" },
+    { "id": "wall", "title": "Wall", "trouble": "fear", "by": "green", "answer": { "kind": "fade", "jobs": [] }, "words": "fear of the wild fades sooner for all who live by it" },
     { "id": "barrow", "title": "Barrow", "trouble": "grief", "by": "burial", "answer": { "kind": "fade", "jobs": [] }, "words": "grief fades sooner" }
   ]
 }

@@ -6,7 +6,7 @@
 // `endedAt` (the tick the last work ended), `felt:<trouble>:<season>`, `day`, the answers'
 // keys (progress.ts `answers`) and `fade:<kind>`.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { stopWork } from '../build/index.ts';
+import { stopWork, workRows } from '../build/index.ts';
 import { mootsOf } from '../colony/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { chooseWork, offersOf, seasonNo } from './choose.ts';
@@ -59,12 +59,14 @@ function atMoot(ctx: SystemContext): void {
 }
 
 /** `sendBackWork {work}`: a sited work with nothing laid, once: its plans go and another site is
- * chosen, never the one sent back. */
+ * chosen, never the one sent back. The send-back cites the chosen line, which the row keeps. */
+const isBuilt = (r: EntityRow): boolean => r['state'] === 'built';
+
 function sendBack(ctx: SystemContext, data: Readonly<Record<string, unknown>>, cause: number) {
   const w = worksOf(ctx.world).find((r) => r.id === data['work']);
   const why = !w
     ? 'there is no such work'
-    : w['state'] !== 'building' || w['stage'] || w['built']
+    : w['state'] !== 'building' || w['stage'] || workRows(ctx.world, w.id).some(isBuilt)
       ? 'its building has begun'
       : w['sent']
         ? 'it was sent back once already'
@@ -74,12 +76,12 @@ function sendBack(ctx: SystemContext, data: Readonly<Record<string, unknown>>, c
     return;
   }
   const line = ctx.emit('bigwork.sentBack', {
-    causes: [cause],
+    causes: [cause, w['line'] as number],
     data: { name: w['name'] as string },
   });
   stopWork(ctx, w.id, '', line);
   Object.assign(w, { sx: w['x'], sy: w['y'], sw: w['w'], sh: w['h'], sent: 1 });
-  Object.assign(w, { x: 0, y: 0, w: 0, h: 0, state: 'chosen', tried: 0, line });
+  Object.assign(w, { x: 0, y: 0, w: 0, h: 0, state: 'chosen', tried: 0, laid: ctx.world.tick });
 }
 
 function run(ctx: SystemContext): void {
@@ -107,6 +109,7 @@ export const bigworkSystem: System = {
     'bigwork.chosen',
     'bigwork.sited',
     'bigwork.noGround',
+    'bigwork.dropped',
     'bigwork.sentBack',
     'bigwork.stage',
     'bigwork.warned',
