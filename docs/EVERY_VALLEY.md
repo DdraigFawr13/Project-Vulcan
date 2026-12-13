@@ -123,6 +123,10 @@ Form https://claude.ai/artifact/QrbTKBZmSovyLcC4KQ8yZh (collection `turn6`, q1 t
 - **Estimate:** 15 of 18 valley-years held a cause besides a path, so about 1 to 1.3 turning points a year per valley; about 10 trouble factions in 18 valley-years, most of them cold in winter on Smoke and Tallow.
 - **For the builder:** measure turning points a year and trouble factions over ten years with `npm run same` (add the turning point id to `MOMENT_KINDS.turning` in `tools/same-run.mjs`); theft memories are rare (Smoke had 27 takes, almost none seen), so check the Locked Doors can form at all; the valleys are small (3 to 11 grown-ups), so the bar is often 3 of 4.
 
+#### Slice 6 as built (V-298)
+
+Code: colony `trouble.ts`, module `turning` (its MODULE.md). 3 years on anvil/1, smoke/2, tallow/1, crow/1: 4 turning points each (elder, hard season, path, feud, family); trouble factions cold 4, hunger 4, theft 3; the lord's year never turned (a V-159 Lord faction always stood).
+
 ### Big works (Slice 7)
 
 In `docs/BIG_WORKS.md`.

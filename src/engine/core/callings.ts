@@ -242,9 +242,6 @@ export interface DarkDef {
   };
   /** Per cent each look that someone missing one test that is not `must` starts anyway. */
   luck: number;
-  /** Days with no dark line before the storyteller's nudge, at most once in `season` days. */
-  quiet: number;
-  season: number;
   /** Days on a stage before the next (a stage's `hold` overrides). */
   hold: number;
   /** Days with no feed before they step back a stage. */

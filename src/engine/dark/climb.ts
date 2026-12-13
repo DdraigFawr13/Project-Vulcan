@@ -99,7 +99,6 @@ function climb(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: 
     },
   });
   Object.assign(row, { stage: stage + 1, since: ctx.world.tick, line });
-  ctx.state['quiet'] = ctx.world.tick;
   teach(ctx, p, next.teach, line);
   reached(ctx, row, next, p, line);
 }

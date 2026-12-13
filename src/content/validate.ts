@@ -2,7 +2,7 @@
 import { check, type RefTarget, type RefUse } from './schema';
 import { SCHEMAS } from './schemas';
 import { checkBees } from './validate-lamp';
-import { checkPunish } from './validate-defy';
+import { checkPunish, checkTroubles } from './validate-defy';
 import { checkTales } from './validate-tales';
 import { checkAnnals } from './validate-annals';
 import { checkSeedWords } from './validate-seeds';
@@ -95,6 +95,7 @@ export function validateContent(files: Files): string[] {
       ...checkTales(files),
       ...checkAnnals(files),
       ...checkPunish(files),
+      ...checkTroubles(files),
       ...checkAsks(files),
     );
   errors.push(...checkBand(files), ...checkStops(files), ...checkSeedWords(files));

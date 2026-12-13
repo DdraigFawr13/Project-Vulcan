@@ -16,3 +16,4 @@ export {
   standingOf,
   standingWord,
 } from './tables.ts';
+export { askOf, troubleFaction } from './trouble.ts';

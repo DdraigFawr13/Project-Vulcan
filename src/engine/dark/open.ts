@@ -2,10 +2,16 @@
 // days at `hour`, each grown-up on no path is held against every dark path's opening (its first
 // stage's bar, the same tests as a calling's). Passing every test, they start. Missing one test
 // that is not `must` (the history, or the means), they may start on luck (`dark.luck` in 100, the
-// `paths` stream). After `dark.quiet` days with no dark line, at most once in `dark.season`
-// days, the storyteller nudges: whoever comes closest starts. Neither luck nor the nudge waives a
+// `paths` stream). The storyteller's nudge is a turning point now (6U Slice 6, V-285 q6): when
+// one is drawn, whoever comes closest starts (`pushPath`). Neither luck nor the nudge waives a
 // `must` test, and no child is ever looked at.
-import { list, TICKS_PER_DAY, type CallingDef, type EntityRow } from '../core/index.ts';
+import {
+  list,
+  type CallingDef,
+  type EngineContent,
+  type EntityRow,
+  type WorldState,
+} from '../core/index.ts';
 import { byTrust, measure, type Measure, type Seen } from '../calling/index.ts';
 import { addEntity, alive, pathOf, personOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
@@ -31,7 +37,7 @@ export function open(
   p: EntityRow,
   m: readonly Measure[],
   how: string,
-): void {
+): number {
   const { world } = ctx;
   const words = m.filter((x) => x.pass && x.word).map((x) => x.word);
   const line = ctx.emit('dark.opened', {
@@ -47,7 +53,7 @@ export function open(
     ...{ fed: world.tick, feedLine: line, known: 0, seen: 0, rich: 0, ended: 0, end: '' },
     about: aboutOf(ctx, m),
   });
-  ctx.state['quiet'] = world.tick;
+  return line;
 }
 
 /** Whom the opening's memory is about (the slanderer's victim), 0 for none. */
@@ -62,7 +68,7 @@ function aboutOf(ctx: SystemContext, m: readonly Measure[]): number {
 const walked = (world: SystemContext['world'], p: EntityRow, def: CallingDef): boolean =>
   pathsOf(world).some((r) => r['person'] === p.id && r['path'] === def.id);
 
-interface Near {
+export interface Near {
   def: CallingDef;
   p: EntityRow;
   m: Measure[];
@@ -82,38 +88,44 @@ function standing(s: Seen, def: CallingDef, p: EntityRow): { m: Measure[]; misse
   return { m, missed: one ? fails[0]! : -2 };
 }
 
-/** The day's look at the openings: history first, then luck, then the nudge. */
+/** The day's look at the openings: history first, then luck. */
 export function openDay(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const d = content.callings.dark;
   const s: Seen = { world, content, state, trust: byTrust(world, content) };
-  const near: Near[] = [];
-  let opened = false;
   for (const p of alive(world)) {
     if (!grown(world, content, p) || pathOf(world, p.id)) continue;
     for (const def of darkDefs(content)) {
       const { m, missed } = standing(s, def, p);
       if (missed === -1) open(ctx, def, p, m, 'history');
       else if (missed >= 0 && ctx.rng().int(100) < d.luck) open(ctx, def, p, m, 'luck');
-      else {
-        if (missed >= 0) near.push({ def, p, m });
-        continue;
-      }
-      opened = true;
+      else continue;
       break;
     }
   }
-  const quiet = world.tick - (state['quiet'] ?? 0) >= d.quiet * TICKS_PER_DAY;
-  const season = world.tick - (state['nudged'] ?? -Infinity) >= d.season * TICKS_PER_DAY;
-  if (opened || !quiet || !season) return;
-  // The nudge: whoever comes closest, the one whose passed tests weigh most (ties to the lower id).
-  const best = near
-    .filter((n) => !pathOf(world, n.p.id))
-    .sort(
-      (a, b) =>
-        b.m.filter((x) => x.pass).length - a.m.filter((x) => x.pass).length || a.p.id - b.p.id,
-    )[0];
-  if (!best) return;
-  open(ctx, best.def, best.p, best.m, 'nudge');
-  state['nudged'] = world.tick;
+}
+
+/** Whoever comes closest to a path's opening, one test short and that not `must`: the one whose
+ * passed tests weigh most, ties to the lower id. Reads the dark system's state as data. */
+export function nearestPath(world: WorldState, content: EngineContent): Near | undefined {
+  const s: Seen = {
+    ...{ world, content, state: world.systems['dark'] ?? {} },
+    trust: byTrust(world, content),
+  };
+  const near: Near[] = [];
+  for (const p of alive(world)) {
+    if (!grown(world, content, p) || pathOf(world, p.id)) continue;
+    for (const def of darkDefs(content)) {
+      const { m, missed } = standing(s, def, p);
+      if (missed >= 0) near.push({ def, p, m });
+    }
+  }
+  const passed = (n: Near) => n.m.filter((x) => x.pass).length;
+  return near.sort((a, b) => passed(b) - passed(a) || a.p.id - b.p.id)[0];
+}
+
+/** A turning point's push (V-285 q6): the nearest starts on their path; its line, else 0. */
+export function pushPath(ctx: SystemContext): number {
+  const best = nearestPath(ctx.world, ctx.content);
+  return best ? open(ctx, best.def, best.p, best.m, 'nudge') : 0;
 }

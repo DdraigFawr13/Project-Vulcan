@@ -1,0 +1,137 @@
+// 6U Slice 6 done-when (V-285 q4 to q6): every turning point cites a cause line already in the
+// ledger; with nothing to draw from, nothing turns; the elder's death brings one at once; at a
+// season's turn three seasons after the last, at most two a year; the feud marks two households;
+// the storyteller's push is a turning point and no longer fires on its own.
+import { describe, expect, it } from 'vitest';
+import { content } from '../../content/index.ts';
+import {
+  addEntity,
+  allLines,
+  clockAt,
+  createSim,
+  createWorld,
+  colonyRow,
+  emit,
+  grown,
+  householdOf,
+  nearestPath,
+  templatesOf,
+  TICKS_PER_DAY,
+  type EngineContent,
+  type EntityRow,
+} from '../index.ts';
+import { openDay } from '../dark/open.ts';
+import { darkSystem } from '../dark/system.ts';
+import { addMemory } from '../needs/index.ts';
+import { contextFor } from '../sim/system.ts';
+import { turningSystem } from './system.ts';
+
+type World = ReturnType<typeof createWorld>;
+const T = content.colony.turning;
+const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
+const adults = (w: World) =>
+  (w.entities['person'] ?? []).filter((p) => p['status'] === 'alive' && grown(w, content, p));
+
+/** Content whose only turning point is `kind`, so a draw is certain. */
+const only = (kind: string): EngineContent => ({
+  ...content,
+  colony: { ...content.colony, turning: { ...T, kinds: T.kinds.filter((k) => k.id === kind) } },
+});
+
+/** Ticks to the next season's first day at the turning hour. */
+function toSeasonTurn(w: World): void {
+  const season = 84 * TICKS_PER_DAY;
+  const next = (Math.floor(w.tick / season) + 1) * season + T.hour * 60;
+  w.tick = next;
+  expect(clockAt(w.tick, content.calendar).day).toBe(1);
+}
+
+/** Two grown-ups of different households who came to blows: a feud's cause line. */
+function blows(w: World, sim: ReturnType<typeof createSim>): [EntityRow, EntityRow, number] {
+  const [a, b] = adults(w);
+  const apart = adults(w).find((q) => !householdOf(w, a!.id).includes(q.id));
+  const other = apart ?? b!;
+  const line = emit(w, templatesOf(sim.content.events), 'defy.brawled', {
+    actors: [a!.id, other.id],
+    data: { name: 'a', other: 'b', days: 'x', why: 'y' },
+  });
+  return [a!, other, line];
+}
+
+describe('turning points', () => {
+  it('nothing to draw from, nothing turns', () => {
+    const sim = createSim(only('feud'));
+    const w = createWorld(sim, 'anvil');
+    const ctx = contextFor(w, sim, turningSystem);
+    toSeasonTurn(w);
+    turningSystem.run!(ctx);
+    expect(lines(w, 'turning.point')).toEqual([]);
+  });
+
+  it('a feud from blows in the last year marks both households, then waits three seasons', () => {
+    const sim = createSim(only('feud'));
+    const w = createWorld(sim, 'anvil');
+    const ctx = contextFor(w, sim, turningSystem);
+    const [a, b, cause] = blows(w, sim);
+    toSeasonTurn(w);
+    turningSystem.run!(ctx);
+    const [tp] = lines(w, 'turning.point');
+    expect([tp!.data['kind'], tp!.causes]).toEqual(['feud', [cause]]);
+    const feud = (p: EntityRow, about: EntityRow) =>
+      (w.entities['memory'] ?? []).some(
+        (m) => m['person'] === p.id && m['memory'] === T.feud && m['about'] === about.id,
+      );
+    expect([feud(a, b), feud(b, a)]).toEqual([true, true]);
+    // New blows the next season: too soon. Three seasons on: the next.
+    blows(w, sim);
+    toSeasonTurn(w);
+    turningSystem.run!(ctx);
+    expect(lines(w, 'turning.point')).toHaveLength(1);
+    toSeasonTurn(w);
+    toSeasonTurn(w);
+    blows(w, sim);
+    turningSystem.run!(ctx);
+    expect(lines(w, 'turning.point')).toHaveLength(2);
+  });
+
+  it("the elder's death brings one at once, citing it", () => {
+    const sim = createSim(content);
+    const w = createWorld(sim, 'anvil');
+    const elder = adults(w)[0]!.id;
+    colonyRow(w)!['elder'] = elder;
+    const ctx = contextFor(w, sim, turningSystem);
+    turningSystem.run!(ctx);
+    const died = emit(w, templatesOf(content.events), 'health.died', {
+      actors: [elder],
+      data: { name: 'x', where: 'here', cause: '' },
+    });
+    turningSystem.run!(ctx);
+    const [tp] = lines(w, 'turning.point');
+    expect([tp!.data['kind'], tp!.causes]).toEqual(['elder', [died]]);
+  });
+
+  it('the push waits for its turning point, then starts whoever comes closest', () => {
+    const quiet = { ...content.callings, dark: { ...content.callings.dark, luck: 0 } };
+    const sim = createSim({ ...only('path'), callings: quiet });
+    const w = createWorld(sim, 'anvil');
+    const [p, q] = adults(w);
+    // One test short of the jealous rival's opening: beaten twice, but steady.
+    addMemory(contextFor(w, sim, darkSystem), p!.id, 'contest-rival', w.begunEvent, q!.id);
+    addEntity(w, 'trait', { person: p!.id, trait: 'steady' });
+    const near = nearestPath(w, sim.content);
+    expect(near).toBeDefined();
+    // A hundred quiet days: the old push would have fired.
+    w.tick += 100 * TICKS_PER_DAY;
+    openDay(contextFor(w, sim, darkSystem));
+    expect(lines(w, 'dark.opened')).toEqual([]);
+    toSeasonTurn(w);
+    turningSystem.run!(contextFor(w, sim, turningSystem));
+    const [opened] = lines(w, 'dark.opened');
+    const [tp] = lines(w, 'turning.point');
+    expect([opened!.actors, tp!.data['kind'], tp!.causes]).toEqual([
+      [near!.p.id],
+      'path',
+      [opened!.id],
+    ]);
+  });
+});

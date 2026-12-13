@@ -25,3 +25,20 @@ export function checkPunish(files: Files): string[] {
       errors.push(`defy.punish.${id}: does nothing`);
   return errors;
 }
+
+/** Each trouble's asks (colony.json `troubles`, 6U Slice 6) name a law and one of its settings. */
+export function checkTroubles(files: Files): string[] {
+  const kinds = (files['colony'] as { troubles: { kinds: { id: string; asks: Ask[] }[] } }).troubles
+    .kinds;
+  const laws = (files['laws'] as { laws: { id: string; settings: { id: string }[] }[] }).laws;
+  return kinds.flatMap((t) =>
+    t.asks
+      .filter((a) => !laws.find((l) => l.id === a.law)?.settings.some((s) => s.id === a.to))
+      .map((a) => `colony.troubles.${t.id}: no setting "${a.to}" in law "${a.law}"`),
+  );
+}
+
+interface Ask {
+  law: string;
+  to: string;
+}

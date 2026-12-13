@@ -103,6 +103,53 @@ export interface ColonyDef {
     away: Readonly<Record<string, string>>;
   };
   mood: { causes: number };
+  /** Troubles (6U Slice 6, V-285 q1 to q3): a strain felt at the faction bar `days` running. */
+  troubles: {
+    days: number;
+    /** The trouble line's last words: the law it will ask for, or none. */
+    ask: string;
+    none: string;
+    kinds: readonly TroubleDef[];
+  };
+  /** Turning points (6U Slice 6, V-285 q4 to q6). */
+  turning: TurningDefs;
+}
+
+/** A trouble: its words, the memories that make someone feel it, the law steps it asks for in
+ * turn (`to`: the setting its memories favour, asked one step at a time), the names a faction
+ * from it takes; `turning`: it forms a faction only through a turning point (the lord's year). */
+export interface TroubleDef {
+  id: string;
+  name: string;
+  memories: readonly string[];
+  asks: readonly { law: string; to: string }[];
+  names: readonly string[];
+  turning?: boolean;
+}
+
+/** One kind of turning point: its weight in the draw and its words. */
+export interface TurningKind {
+  id: string;
+  weight: number;
+  what: string;
+}
+
+export interface TurningDefs {
+  /** The hour of the day turning points are looked at. */
+  hour: number;
+  /** Seasons after the last before the next; at most `most` a year; causes from the last
+   * `recall` days. */
+  gap: number;
+  most: number;
+  recall: number;
+  kinds: readonly TurningKind[];
+  /** The feud's memory, given each grown-up of one household about the other's head. */
+  feud: string;
+  /** The hard season's lasting memory. */
+  hard: string;
+  /** Days a newcomer family's kin take to follow; days the lord's faction holds. */
+  kin: number;
+  lordHold: number;
 }
 
 export interface ColonyDefs {

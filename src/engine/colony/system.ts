@@ -1,7 +1,7 @@
 // The colony system (P6.6, V-146, V-158, V-159): owns the colony's standing and its causes, the
 // elder and the factions. Each hour it sees whether a law moved under a faction or the elder is
 // gone; at colony.json `hour` each day it drops spent causes, tallies the winter, adds the weekly
-// causes, lets factions form, change and break up, and on its day calls and holds the moot and the
+// causes, lets factions form, change and break up (troubles too, 6U Slice 6), and on its day calls and holds the moot and the
 // elder's chair (6D, `moot.ts`, `chair.ts`), where the elder is voted.
 // The `letStand` lever turns down a petition; changing the law is the other answer.
 import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
@@ -13,6 +13,7 @@ import { callMoot, holdMoot, mootToday } from './moot.ts';
 import { factionsDay, lawsMoved, letStand } from './faction.ts';
 import { expire, weekly, winterTally } from './standing.ts';
 import { COLONY_TABLES } from './tables.ts';
+import { troublesDay } from './trouble.ts';
 
 function begin(ctx: SystemContext): void {
   addEntity(ctx.world, 'standing', {
@@ -46,6 +47,7 @@ export const colonySystem: System = {
     'colony.petition',
     'colony.joined',
     'colony.disbanded',
+    'colony.trouble',
     'colony.moot',
     'colony.mootProtest',
     'colony.mootQuiet',
@@ -79,5 +81,6 @@ export const colonySystem: System = {
     // The founding band's first choosing; after that the elder is voted at the moot (6D).
     if (day === 0) pickElder(ctx);
     factionsDay(ctx);
+    troublesDay(ctx);
   },
 };

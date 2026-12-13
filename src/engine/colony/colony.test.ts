@@ -131,12 +131,14 @@ describe('standing, the elder and factions', () => {
       days += 1;
     }
     expect(faded()).toBe(true);
-    const formed = lines(w, 'colony.faction').at(-1)!;
+    // Hunger under these rations may start a trouble's own faction (6U Slice 6): find this one.
+    const formed = lines(w, 'colony.faction').findLast((e) => e.data['faction'] === name)!;
     expect(days * TICKS_PER_DAY).toBeGreaterThanOrEqual(fd.hold * TICKS_PER_DAY - TICKS_PER_DAY);
     expect(w.tick - formed.tick).toBeGreaterThanOrEqual(fd.hold * TICKS_PER_DAY);
     // The grievance back within a season: the faction forms again under its old name.
-    for (let d = 0; d < 6 && !factionsOf(w).length; d++) toReckoning(w);
-    expect(factionsOf(w)[0]?.['name']).toBe(name);
+    const onRations = () => factionsOf(w).find((x) => x['law'] === 'rations');
+    for (let d = 0; d < 6 && !onRations(); d++) toReckoning(w);
+    expect(onRations()?.['name']).toBe(name);
     // 9 s alone on the 250-tile valley (V-202), over the 15 s default on CI's two cores.
   }, 40_000);
 
