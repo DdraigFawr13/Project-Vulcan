@@ -9,12 +9,10 @@ import { fieldsOf, fieldTiles, greenOf, landAllows, landSetting, planAt } from '
 import { recordOf } from '../log/index.ts';
 import { isKnown, setTile } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { sides } from './route.ts';
 import { addDitch } from './want.ts';
 
 const RUNNING = new Set(['stream', 'river', 'lake'].map((w) => WATER.indexOf(w as never)));
-
-const sides = (w: number, n: number, i: number): number[] =>
-  [i % w > 0 ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].filter((j) => j >= 0 && j < n);
 
 const kindOf = (ctx: SystemContext, id: string): number =>
   ctx.content.terrain.kinds.findIndex((k) => k.id === id);

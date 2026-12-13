@@ -23,6 +23,7 @@ import type { MethodsDefs } from './methods.ts';
 import type { AsksDefs } from './asks.ts';
 import type { PastimesDefs } from './pastimes.ts';
 import type { LeansDefs } from './leans.ts';
+import type { WorksDefs } from './works.ts';
 import type { BiomesDef, SeasonsDef, WeatherDef } from './climate.ts';
 import type { CalendarDef } from './clock.ts';
 import type { FeatureDef } from './ground.ts';
@@ -55,6 +56,7 @@ export interface EngineContent
     AsksDefs,
     PastimesDefs,
     LeansDefs,
+    WorksDefs,
     DefyDefs {
   calendar: CalendarDef;
   /** `notable`: when a line is an alert and a skip stop (P2.6, log/notable.ts); `importance` 1

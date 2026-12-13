@@ -9,12 +9,13 @@ import type { EntityRow, WorldState } from '../core/index.ts';
 import { addEntity, removeEntity } from '../entity/index.ts';
 import { layItem } from '../goods/index.ts';
 import { isKnown, raiseChunk, setBuilt } from '../map/index.ts';
+import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { layParts } from './fords.ts';
 import { landAllows, landSetting } from './landlaw.ts';
 import { plansOf } from './plans.ts';
-import { greenOf, ringOf } from './ring.ts';
-import { crowded, far, groundOf, tileFit, type Rect } from './site.ts';
+import { greenOf, ringOf, widenRing } from './ring.ts';
+import { chooseHouse, crowded, far, groundOf, tileFit, type Rect } from './site.ts';
 
 export const levelsOf = (world: WorldState): EntityRow[] => world.entities['level'] ?? [];
 
@@ -141,4 +142,14 @@ export function tendLevels(ctx: SystemContext): void {
       });
     Object.assign(l, { state: 'done', done: line });
   }
+}
+
+/** No ground fits a house (`build.noGround`, once while none does): a rough plot inside the ring
+ * is levelled first (6F Slice 5), else the town ring widens (P4.7) and the colony looks again. */
+export function noGround(ctx: SystemContext, green: Spot, sleepers: number) {
+  const { world, content, state } = ctx;
+  state['noGround'] ||= ctx.emit('build.noGround', { causes: [state['need']!] });
+  if (levelInstead(ctx, state['noGround']!) || !widenRing(ctx, state['noGround']!))
+    return undefined;
+  return chooseHouse(world, content, green, sleepers);
 }

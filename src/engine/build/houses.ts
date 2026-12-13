@@ -17,8 +17,7 @@ import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bedOwnedBy, piecesOf } from './furniture.ts';
 import { plansOf, refundOf } from './plans.ts';
-import { levelInstead } from './level.ts';
-import { widenRing } from './ring.ts';
+import { noGround } from './level.ts';
 import { bedSpot, houseAt, mainOf, rowsOf } from './beds.ts';
 import { chooseHouse, costOf, housesOf, partsOf, type Rect, type Site } from './site.ts';
 
@@ -124,16 +123,21 @@ const mainName = (content: EngineContent, main: EntityRow): string =>
 export function houseName(world: WorldState, content: EngineContent, id: number): string {
   const h = housesOf(world).find((r) => r.id === id);
   if (h) return mainName(content, mainOf(world, h));
-  // Trees on a field's site are cleared the same way (P4.7), and on a smithy's (P4.9).
-  if ((world.entities['smithy'] ?? []).some((f) => f.id === id)) return 'smithy';
-  if ((world.entities['pasture'] ?? []).some((f) => f.id === id)) return 'pasture';
-  if ((world.entities['mill'] ?? []).some((f) => f.id === id)) return 'mill';
+  // Trees on a field's site are cleared the same way (P4.7), and on a smithy's (P4.9), a
+  // pasture's and the mill's.
+  const plain = ['smithy', 'pasture', 'mill'].find((t) =>
+    (world.entities[t] ?? []).some((f) => f.id === id),
+  );
+  if (plain) return plain;
   // And on the tan pits' (P5.5).
   if ((world.entities['station'] ?? []).some((f) => f.id === id && f['kind'] === PITS_KIND))
     return content.clothes.pits.name;
   // And on a store's (5B Bundle 1).
   const d = (world.entities['depot'] ?? []).find((f) => f.id === id);
   if (d) return content.buildings.stores.kinds.find((k) => k.id === d['store'])?.name ?? 'store';
+  // And a big work's (6U Slice 7; its rows read as data).
+  const big = (world.entities['bigwork'] ?? []).find((f) => f.id === id);
+  if (big) return big['name'] as string;
   return (world.entities['field'] ?? []).some((f) => f.id === id) ? 'field' : '';
 }
 
@@ -346,16 +350,6 @@ export function planHouse(ctx: SystemContext, green: Spot, causes: number[], sen
     },
   });
   placeHouse(ctx, pick.site, pick.size, pick.wall, line, { why: reasonOf(pick.site), sent });
-}
-
-/** No ground fits a house (`build.noGround`, once while none does): a rough plot inside the ring
- * is levelled first (6F Slice 5), else the town ring widens (P4.7) and the colony looks again. */
-function noGround(ctx: SystemContext, green: Spot, sleepers: number) {
-  const { world, content, state } = ctx;
-  state['noGround'] ||= ctx.emit('build.noGround', { causes: [state['need']!] });
-  if (levelInstead(ctx, state['noGround']!) || !widenRing(ctx, state['noGround']!))
-    return undefined;
-  return chooseHouse(world, content, green, sleepers);
 }
 
 /** The `sendBack {house}` lever (V-049): a house or room still planned, with nothing yet built
