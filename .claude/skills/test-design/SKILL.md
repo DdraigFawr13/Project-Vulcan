@@ -7,7 +7,7 @@ description: How to write, change and fix tests so they can fail, wait properly,
 
 Browser (Playwright) tests also need [references/browser-tests.md](references/browser-tests.md): waits, locators, race-free reads and config.
 
-Each item cites the lesson it comes from: `terra:14` is line 14 of project-terra's `docs/LESSONS.md`; `Vulcan`, `Story-Generator`, `controls-simulator` and `dfma` (dfma-review) are the other projects. Rule ids such as VER-04 are in the shared rules.
+Each item cites the lesson it comes from: `terra:14` is line 14 of project-terra's `docs/LESSONS.md`; `Vulcan`, `Story-Generator`, `controls-simulator`, `minerva` (Project-Minerva) and `dfma` (dfma-review) are the other projects. Rule ids such as VER-04 are in the shared rules.
 
 ## Prove a test can fail
 
@@ -16,6 +16,7 @@ Each item cites the lesson it comes from: `terra:14` is line 14 of project-terra
 - Run the old-code check in a full copy of the previous commit (code, config, the test and its data), and print the imported module's path to prove which code ran (dfma:29).
 - Time responsiveness from outside the thing it watches (a heartbeat gap or the test's own clock), never inside the call a stall would delay (dfma:43).
 - When a test changes, restate what it proves; never widen it (Vulcan:34, VER-01).
+- Take an expected value from the spec, a hand calculation or an independent source, never by pasting what the code just printed: a test that echoes the code's own output passes with the bug in it. Goldens are the exception: there, review the diff (Morgan, 2026-11-25 test-speed form).
 
 ## Real samples, not only built ones
 
@@ -57,7 +58,11 @@ Each item cites the lesson it comes from: `terra:14` is line 14 of project-terra
 
 - Read the test time budgets in the project's AGENTS.md, and report the check time against them.
 - Time a test on the real input before it joins the every-push check, and record the time beside it (dfma:42).
+- Keep browser, end-to-end and long-simulation tests out of the every-push check: put them in a tier run before ready or in CI (Vulcan VR-67, Minerva `docs/CI.md`).
+- Turn on the runner's slow-test report (Vitest `slowTestThreshold`, pytest `--durations=10`) and read it when a check slows: one or two files usually hold most of the time (Vulcan:39, :50).
+- While iterating, run the test file you changed with fail-fast (`vitest run <file> --bail=1`, `pytest <file> -x`). Never bail in the check before a push: it must list every failure (REP-02). Measured on 6 Minerva build sessions (2026-11-25): 124 targeted runs against 18 full checks, and 8 of those 18 failed on what the targeted runs had missed (decisions/research/2026-11-25-test-speed.md).
 - Run steps that share no files or ports side by side, then wall-clock tests alone (dfma:52).
+- On CI's 2-core runners, set the test runner's workers to the core count: Vitest's default leaves one core idle, so it ran one worker (Vulcan:50, 238 s to 148 s; Minerva `docs/CI.md`, 267 s to 152 s).
 - Leave a core for each browser lane; count a parallel speed-up only after a CI run, because CI has fewer real cores (dfma:53).
 - Share one stepped world per file, and move slow tests to a slow tier (Vulcan:39, :48, :70).
 - Keep whole-ledger reads out of step loops (Vulcan:76).
@@ -72,6 +77,7 @@ Each item cites the lesson it comes from: `terra:14` is line 14 of project-terra
 ## Find the cause
 
 - Reproduce the failure locally first, with the same filters CI uses (VER-02).
+- A test that fails once and doesn't reproduce: add or bump its LESSONS entry (test:line, date, what else ran on the machine), change the test only for a found cause, and keep a trace or server log on that test's next runs, so a repeat can be diagnosed (minerva:97, ×2: the second failure ran with traces off and left nothing).
 - When two runs differ on a few items, diff the inputs at the first branch where they split before suspecting the big component (dfma:50).
 
 ## Goldens and random ids

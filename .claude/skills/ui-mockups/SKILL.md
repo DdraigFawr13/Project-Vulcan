@@ -5,6 +5,8 @@ description: "Make and check a mock-up before a screen or system is built: drawn
 
 # UI mock-ups
 
+A mock-up session is a design session (WS-02). Such a session runs `node .claude/hooks/guards/design-session.mjs` first, and the `design.build` guard then blocks its code and test edits.
+
 A mock-up shows Morgan a screen, or a system's output, before it is built. It reaches Morgan only after its facts are checked and its check record is on the page: one mock-up showed silver for copper wages and an attribute that doesn't exist (adventure-manager LESSONS:15); another broke a locked decision and passed review (Vulcan LESSONS:25); Morgan chose from a mock with 30 px buttons and 8-10 px text because the link arrived before the check (Vulcan LESSONS:24).
 
 Files in this skill's folder:
