@@ -10,7 +10,7 @@ import {
 } from '../core/index.ts';
 import { addEntity, removeEntity, alive } from '../entity/index.ts';
 import { foodDays, foodGoneLine, storeLasts } from '../goods/index.ts';
-import { isWinter, lawRow, settingOf } from '../law/index.ts';
+import { isWinter, keptByCustom, lawRow, settingOf } from '../law/index.ts';
 import { memoriesOf, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { causesOf, colonyRow } from './tables.ts';
@@ -70,8 +70,9 @@ export function weekly(ctx: SystemContext, day: number): void {
   const { world, content } = ctx;
   const { kept, harsh } = content.colony.standing;
   if (day % kept.every === 0) {
-    const answers = (world.entities['answer'] ?? []).filter((a) =>
-      alive(world).some((p) => p.id === a['person']),
+    const answers = (world.entities['answer'] ?? []).filter(
+      (a) =>
+        alive(world).some((p) => p.id === a['person']) && !keptByCustom(world, a['law'] as string),
     );
     const keep = answers.filter((a) => a['answer'] === 'obeys');
     if (answers.length && keep.length * 100 >= kept.share * answers.length)

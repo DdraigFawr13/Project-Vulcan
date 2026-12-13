@@ -17,7 +17,7 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import { addEntity, removeEntity, alive } from '../entity/index.ts';
-import { lawDef, settingOf, weigh } from '../law/index.ts';
+import { keptByCustom, lawDef, settingOf, weigh } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { addCause } from './standing.ts';
 import { factionsOf } from './tables.ts';
@@ -28,7 +28,7 @@ import { feltMap } from './trouble.ts';
 const asking = (world: WorldState, content: EngineContent): LawDef[] =>
   content.laws.laws.filter((d) => {
     const now = settingOf(world, content, d.id).id;
-    if (d.split || now === d.start) return false;
+    if (d.split || now === d.start || keptByCustom(world, d.id)) return false;
     return !d.settings.find((s) => s.id === stepBack(d, now))?.unset;
   });
 

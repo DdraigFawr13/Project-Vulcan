@@ -55,11 +55,13 @@ describe('the self', () => {
       data: { law: 'work-hours', setting: 'long' },
     });
     step(w, sim, 2);
+    // The long days' answers (the land law is answered from the first hour, 6F Slice 4).
     const answer = (p: EntityRow) =>
-      lines(w, 'law.answered').find((e) => e.actors[0] === p.id)!.data['reasons'];
+      lines(w, 'law.answered').findLast((e) => e.actors[0] === p.id)!.data['reasons'];
     expect(answer(provider)).toMatch(/sees themselves as the provider/);
     expect(answer(wronged)).toMatch(/sees themselves as the wronged one/);
-    const row = (p: EntityRow) => (w.entities['answer'] ?? []).find((a) => a['person'] === p.id)!;
+    const row = (p: EntityRow) =>
+      (w.entities['answer'] ?? []).find((a) => a['person'] === p.id && a['law'] === 'work-hours')!;
     expect(row(provider)['pro']).toMatch(/the provider/);
     expect(row(wronged)['con']).toMatch(/the wronged one/);
   });

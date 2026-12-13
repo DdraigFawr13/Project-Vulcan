@@ -26,12 +26,17 @@ export function faithLeans(
   person: number,
   s: LawSettingDef,
 ): FaithLean[] {
-  const held = s.values && heldFaith(world, content, person);
+  const held = (s.values || s.faiths) && heldFaith(world, content, person);
   if (!held || !held.lean) return [];
   const { def, creed, lean } = held;
   const name = (creed['name'] as string).replace(/^The /, 'the ');
   const out: FaithLean[] = [];
-  for (const [value, sign] of Object.entries(s.values!)) {
+  // 6F Slice 4 (V-291 q3): a faith's own lean on the setting (the Wells and the River Mothers keep
+  // the river holy, against bending the land).
+  const own = s.faiths?.[def.id] ?? 0;
+  if (own)
+    out.push({ by: own * lean, word: `${name} keeps the river holy`, key: `faith.${creed.id}` });
+  for (const [value, sign] of Object.entries(s.values ?? {})) {
     const sacred = def.sacred.includes(value);
     if (!sacred && def.abhors !== value) continue;
     out.push({

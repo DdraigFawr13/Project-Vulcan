@@ -16,6 +16,8 @@ import { cropOf, placeOf, tilesOf } from './fields.ts';
 import { yieldAt } from './fieldsoil.ts';
 import { loseRows } from './flooded.ts';
 import { witherLine } from '../weather/index.ts';
+import { byDitch } from './landlaw.ts';
+import { addMemory } from '../needs/index.ts';
 
 const ints = (f: EntityRow, key: string): number[] => f[key] as number[];
 
@@ -33,7 +35,8 @@ export const dryToday = (world: WorldState, content: EngineContent): boolean =>
   content.weather[world.systems['weather']?.['kind'] ?? 0]?.id ===
     content.buildings.field.dry.weather;
 
-/** Whether surface tile `tile` is more than `dry.near` tiles from drinkable water (frozen or not). */
+/** Whether surface tile `tile` is more than `dry.near` tiles from drinkable water (frozen or not)
+ * and from a running ditch. */
 export function farFromWater(world: WorldState, content: EngineContent, tile: number): boolean {
   const { width, height, tiles } = world.map;
   const near = content.buildings.field.dry.near;
@@ -44,7 +47,8 @@ export function farFromWater(world: WorldState, content: EngineContent, tile: nu
       if (a >= 0 && b >= 0 && a < width && b < height)
         if (content.terrain.kinds[tiles[b * width + a]!]!.drinkable) return false;
     }
-  return true;
+  // 6F Slice 4: rows beside a running ditch never dry.
+  return !byDitch(world, content, tile);
 }
 
 /** The tiles of a sown field parched today: dry weather, far from water, not watered yet. */
@@ -140,7 +144,16 @@ function dryLoss(ctx: SystemContext, f: EntityRow): void {
     (i) => !watered.includes(i) && !lost.includes(i) && farFromWater(world, content, i),
   );
   const wither = witherLine(world, content);
-  if (wither && parched.length) return loseRows(ctx, f, parched, 'field.withered', wither);
+  if (wither && parched.length) {
+    // The one who sowed it remembers (6F Slice 4, V-291 q5): it weighs on the land law.
+    const farmer = f['farmer'] as number;
+    loseRows(ctx, f, parched, 'field.withered', wither);
+    const alive = (world.entities['person'] ?? []).some(
+      (p) => p.id === farmer && p['status'] === 'alive',
+    );
+    if (alive) addMemory(ctx, farmer, content.seasons.ditch.withered, f['last'] as number);
+    return;
+  }
   for (const i of parched) {
     const k = tilesOf(f).indexOf(i);
     ints(f, 'dry')[k] = (ints(f, 'dry')[k] ?? 0) + 1;

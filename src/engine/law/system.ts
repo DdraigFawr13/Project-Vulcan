@@ -8,6 +8,7 @@ import { addMemory } from '../needs/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { answerAll, answered, answersOf, LAW_TABLES, reweigh } from './answer.ts';
 import { flout } from './flout.ts';
+import { setCustoms } from './custom.ts';
 import { rationsHour } from './rations.ts';
 import { customaryHours, hoursFor, lawDef, lawRow, settingOf } from './hours.ts';
 
@@ -68,11 +69,12 @@ function partings(ctx: SystemContext, law: string, s: LawSettingDef, hour: numbe
 export const lawSystem: System = {
   id: 'law',
   every: 'hour',
-  emits: ['law.set', 'law.answered', 'law.keptCustom', 'law.saw'],
+  emits: ['law.custom', 'law.set', 'law.answered', 'law.keptCustom', 'law.saw'],
   tables: LAW_TABLES,
   commands: { setLaw: (ctx, command, cause) => setLaw(ctx, command.data, cause) },
   run(ctx) {
     const hour = clockAt(ctx.world.tick, ctx.content.calendar).hour;
+    setCustoms(ctx);
     for (const def of ctx.content.laws.laws) {
       const s = settingOf(ctx.world, ctx.content, def.id);
       if (!answered(ctx, def.id, s)) continue;

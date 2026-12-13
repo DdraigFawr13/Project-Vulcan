@@ -88,6 +88,7 @@ Mock-up form https://claude.ai/artifact/AKrF7fbwUAT47D6dV1QFFb (collection `answ
 - **Memory (q5):** carrying water all summer, or a withered field, is a memory weighing against Leave it be (toward digging under the others).
 - **Mill (q4):** a stream mill stands while its stream is down to pools (V-289), with a line; once it has, it wants a dam (pond) and a leat; a river mill never does.
 - **Test:** a ditch's want cites the field and the hours carried; under Leave it be none is wanted.
+- **Built (2026-12-13, V-299):** law `custom.ts` (`law.custom`, `customFor`, own-people lean), build `landlaw.ts` (`landAllows`, `byDitch`) and `millpond.ts` (`mill.stoodLow`, `mill.runs`), engine `ditch` (tables `ditch`, `carry`; `route.ts`, `want.ts`, `dig.ts`). Full games on picker valleys: Anvil (Ghor, Work it gently) carried 249 and 209 hours, a 3-tile ditch from the lake each year; Ledger (Skarn) 181, 573, 431 hours, ditches of 3 and 6 tiles from the river in year 2 and 3; Smoke (Dvergar, Bend it) 454 and 1,217 hours, ditches of 9 and 12 tiles. Each was dug within a day and cleared the next Thawmonth.
 
 ## Shaping the land (Slice 5)
 

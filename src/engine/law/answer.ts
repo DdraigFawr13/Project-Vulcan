@@ -86,7 +86,8 @@ function record(
  * a law answered only when a case splits the band (P6.5). */
 export const answered = (ctx: SystemContext, law: string, s: LawSettingDef): boolean => {
   const def = lawDef(ctx.content, law);
-  return !!def && s.id !== def.start && !def.split;
+  // A law kept by custom (the land law, 6F Slice 4) is answered at its start too.
+  return !!def && (s.id !== def.start || !!def.customs) && !def.split;
 };
 
 /** Everyone answers the law's new setting `s`, set by line `cause`. */
