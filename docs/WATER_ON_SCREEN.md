@@ -27,3 +27,13 @@ No stone bridge built and no marsh drained in these runs. PixelLab balance read 
 - **Pictures** (sheet rows and names: `docs/ART.md`). Ditch dug, silted (mud in the water) and choked (reeds); flood bank, and broken (a gap); stone bridge; terrace; adit mouth; drained marsh is plain ground, a turned river's old stretch still water. Stand-ins are script-drawn joined sets.
 - **q4 PixelLab.** Two batches of `generate-image-v2` on the palette (10 generations, 64 candidates each): the terrace wall and the flood bank, the works the runs built most; scripts draw their ends, corners and every other piece. Within V-272 q10's cap of 20.
 - **Levers:** none. Done when (spec): every new row works while paused; `npm run test:browser` passes with the new checks in their own spec.
+
+## Part 1 built (2026-12-13, V-307)
+
+Built before Slices 6 and 7 finish (adit mouths and the turned river need them), so the slice is cut in two: part 1 is the river and floods; part 2 is the works' pictures and tile pages, the PixelLab pass, adit mouths and the turned river.
+
+- **Engine:** `weather/riverlog.ts` keeps the last `seasons.river.shown` midnight levels in the weather's state (`seen0` to `seen5`, five 10-bit levels each, cm capped at 1,023) and answers `riverDays` and `dryDaysToWade` (the river's own `keep`, no rain). `river.ts` `surge` is test mode's `raiseRiver` (`TEST_TOOLS`). Silt fading raises its chunks. `map/tiles.ts` chunks carry `flood` (1 water on dry seen ground, 2 silt). Build `floodseen.ts`: `floodWitnesses` (the highest remembered flood and how many living grown-ups hold it) and `floodEdge` (the corridor ground under it, with the sides that face higher ground: the same ground siting keeps off).
+- **Worker:** `riverview.ts` (`RiverView` in `protocol-land.ts`, in every snapshot; its `floodLine` only when it changes), `floodtile.ts` (the tile page's `flood` rows).
+- **Screen:** the plate in `hud.ts` (before Ledger, hidden when the river is only high; pressed while the sheet is open), the weather words as a `skyword` button, `ui/riversheet.ts` (opened through `townsheet.ts`), styles in `hearth-colony.css`; `render/flood.ts` (three window layers at depth 4.5 to 4.6), the overview's pale blue (`overview-colours.ts`); art by `tools/draw-flood.mjs`.
+- **Checks:** `src/worker/riverview.test.ts`, `src/render/overview-colours.test.ts`, `tests/browser/river.spec.ts`.
+

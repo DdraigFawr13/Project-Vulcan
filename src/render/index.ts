@@ -7,6 +7,7 @@ import {
   type AuraView,
   type BuildView,
   type ChunkView,
+  type FloodLineView,
   type ClockView,
   type FindMark,
   type GoodsView,
@@ -32,6 +33,7 @@ import { Bubbles } from './bubbles.ts';
 import { Finder } from './finder.ts';
 import { WildSprites } from './wild.ts';
 import { WearLayer } from './wear.ts';
+import { FloodLayer } from './flood.ts';
 import { CanopyLayer } from './canopy.ts';
 import { FlagLayer } from './flags.ts';
 import { TrailClock } from './trail.ts';
@@ -44,7 +46,7 @@ export interface Renderer {
   /** Sizes the map and opens the view on tile `on` (the band's green), or the middle without it. */
   setMapSize(width: number, height: number, on?: { x: number; y: number }): void;
   /** Draws changed chunks; ones that arrive before the scene is ready are held until it is. */
-  applyChunks(chunks: readonly ChunkView[]): void;
+  applyChunks(chunks: readonly ChunkView[], floodLine?: FloodLineView): void;
   /** Draws the aura spots' glow (the snapshot's `aura`); a no-op while they are unchanged. */
   setAura(spots: readonly AuraView[]): void;
   zoomStep(direction: 1 | -1): void;
@@ -144,15 +146,17 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const wild = new WildSprites(game, scene, clock);
   const reeve = new ReeveSprite(game, scene, clock);
   const wear = new WearLayer(scene);
+  const flood = new FloodLayer(scene);
   const canopy = new CanopyLayer(scene);
   const flags = new FlagLayer(game, scene);
-  scene.window.layers.push(wear, canopy, wild);
+  scene.window.layers.push(wear, flood, canopy, wild);
   scene.spots = () => people.spots();
   const finder = new Finder(game, scene, () => people.spots());
   const bubbles = new Bubbles(game, scene, parent, () => people.spots());
   return {
     ...{ game, scene, parent, clock, people, goods, build, fields, shafts, burial, furniture },
     ...{ green, marks, dark, light, bars, wild, reeve, wear, canopy, flags, finder, bubbles },
+    flood,
   };
 }
 
@@ -234,7 +238,7 @@ function watchWorkFinder({ game, scene, parent, people }: Layers): void {
 
 /** The map, the camera and the level on screen. */
 function viewHandle(l: Layers) {
-  const { game, scene, build, fields, light, wild, wear, canopy, bubbles } = l;
+  const { game, scene, build, fields, light, wild, wear, flood, canopy, bubbles } = l;
   return {
     setMapSize: (width: number, height: number, on?: { x: number; y: number }) => {
       scene.setMapSize(width, height, on);
@@ -243,13 +247,16 @@ function viewHandle(l: Layers) {
       light.setMapSize(width, height);
       wild.setMapSize(width, height);
       wear.setMapSize();
+      flood.setMapSize(width, height);
       canopy.setMapSize();
     },
-    applyChunks: (chunks: readonly ChunkView[]) => {
+    applyChunks: (chunks: readonly ChunkView[], floodLine?: FloodLineView) => {
       scene.applyChunks(chunks);
       build.applyChunks(chunks);
       wild.applyChunks(chunks);
       wear.applyChunks(chunks);
+      flood.applyChunks(chunks);
+      flood.setLine(floodLine);
       canopy.applyChunks(chunks);
     },
     setAura: (spots: readonly AuraView[]) => scene.setAura(spots),
@@ -272,6 +279,7 @@ function viewHandle(l: Layers) {
         wild,
         l.reeve,
         wear,
+        flood,
         l.canopy,
         l.flags,
       ])

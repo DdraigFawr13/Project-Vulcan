@@ -2,6 +2,7 @@
 // the page. The only place the engine is instantiated (MODULE.md).
 import { asksView } from './asksview.ts';
 import { townView } from './townview.ts';
+import { riverView } from './riverview.ts';
 import { content, contentHash } from '../content/index.ts';
 import {
   applyDue,
@@ -201,6 +202,7 @@ function snapshot(w: WorldState): void {
       law: lawsOf(w, line),
       asks: asksView(w, line),
       town: townView(w, line),
+      river: riverView(w, line),
       clock: clockView(w.tick),
       chunks,
       reached: w.map.levels.map((level) => level !== null),
@@ -223,7 +225,7 @@ function snapshot(w: WorldState): void {
     chunks.flatMap((c) => [
       ...[c.tiles.buffer, c.features.buffer, c.snow.buffer, c.ice.buffer],
       ...[c.snowLie.buffer, c.printKind.buffer, c.printAge.buffer, c.printDir.buffer],
-      c.worn.buffer,
+      ...[c.worn.buffer, c.flood.buffer],
     ]),
   );
 }

@@ -8,6 +8,7 @@ import { TICKS_PER_DAY } from '../core/index.ts';
 import { CHUNK, chunksAcross, raiseChunk } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { corridorOf, underWater, type Corridor } from './corridor.ts';
+import { keepLevel } from './riverlog.ts';
 
 /** Metres with one decimal, from cm. */
 const metres = (cm: number): string => `${Math.floor(cm / 100)}.${Math.floor((cm % 100) / 10)}`;
@@ -86,10 +87,21 @@ export function riverDay(ctx: SystemContext, melted: number): void {
   state['rainDays'] = ((state['rainDays']! << 1) | (state['wet'] ? 1 : 0)) & mask;
   state['meltDays'] = ((state['meltDays']! << 1) | (melt > 0 ? 1 : 0)) & mask;
   state['river'] = Math.floor((state['river']! * dials.keep) / 10) + rain + melt;
+  keepLevel(content, state, state['river']);
   const corridor = corridorOf(content, world.map);
   spate(ctx, corridor);
   if (state['river']! > dials.bank || state['wetTiles']! > 0) flood(ctx, corridor);
   fadeSilt(ctx);
+}
+
+/** Test mode only (V-041, `TEST_TOOLS`): the river rises `cm` now, as if a day's rain fell at
+ * once, going into spate or over its banks by the same rules as a midnight. */
+export function surge(ctx: SystemContext, cm: number): void {
+  const { state, content, world } = ctx;
+  state['river'] = Math.max(0, state['river']! + Math.floor(cm));
+  const corridor = corridorOf(content, world.map);
+  spate(ctx, corridor);
+  if (state['river']! > content.seasons.river.bank || state['wetTiles']! > 0) flood(ctx, corridor);
 }
 
 /** Tiles of standing flood banks (build's `bank` rows, read as data) and the cm each holds to. */
@@ -180,5 +192,12 @@ function fadeSilt(ctx: SystemContext): void {
   const daysPerYear = content.calendar.daysPerMonth * content.calendar.monthsPerYear;
   if (Math.floor(world.tick / TICKS_PER_DAY) % daysPerYear !== 0 || !ctx.state['line']) return;
   const silt = world.map.silt;
-  for (let i = 0; i < silt.length; i += 1) if (silt[i]) silt[i]! -= 1;
+  const gone: number[] = [];
+  for (let i = 0; i < silt.length; i += 1)
+    if (silt[i]) {
+      silt[i]! -= 1;
+      if (!silt[i]) gone.push(i);
+    }
+  // The map draws silt darker (6F Slice 8): resend the chunks it left.
+  raiseAll(ctx, gone);
 }

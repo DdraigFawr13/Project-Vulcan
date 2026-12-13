@@ -33,6 +33,7 @@ import { tavernPlace } from './tavern.ts';
 import { tilePlace } from './places.ts';
 import { tileFind } from './finds.ts';
 import { tileDark } from './darkmarks.ts';
+import { tileFlood } from './floodtile.ts';
 import type { ClockView, LedgerLine, TileView } from './protocol.ts';
 
 export function clockView(tick: number): ClockView {
@@ -147,6 +148,7 @@ export function tileView(
     ...(z === 0 && tavernPlace(w, x, y, lineOf)),
     ...(z === 0 && tileFind(w, x, y, lineOf)),
     ...(z === 0 && tileDark(w, x, y, lineOf)),
+    ...(z === 0 && tileFlood(w, i)),
   };
   // Unknown ground below is named only as unknown; a vein there stays dark too (V-030, V-215).
   if (!dark) return rows;

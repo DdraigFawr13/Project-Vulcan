@@ -25,7 +25,8 @@ export function layerOf(map: MapState, z: number): MapState | LevelState | undef
  * are narrower or shorter. Below the surface there is no snow or ice. `snowLie` is the weather's
  * lying snow; `printKind` (0, or 1 + a `wild.prints` index), `printAge` (hours since, up to 255 at
  * `tick`) and `printDir` (0 to 7) the animals' prints that `printHours` has not yet taken; `worn`
- * the stage the ground's wear has reached (P5.10). */
+ * the stage the ground's wear has reached (P5.10); `flood` 1 where flood water stands on dry ground
+ * (the river's own tiles are not counted) plus 2 where its silt lies (6F Slice 8). */
 export function chunkTiles(
   map: MapState,
   cx: number,
@@ -49,6 +50,7 @@ export function chunkTiles(
   worn: Uint8Array;
   built: Uint8Array;
   known: Uint8Array;
+  flood: Uint8Array;
 } {
   const layer = layerOf(map, z);
   if (!layer) throw new Error(`Level ${z} has not been reached.`);
@@ -67,6 +69,7 @@ export function chunkTiles(
   const worn = new Uint8Array(w * h);
   const built = new Uint8Array(w * h);
   const known = new Uint8Array(w * h);
+  const flood = new Uint8Array(w * h);
   for (let row = 0; row < h; row += 1)
     for (let col = 0; col < w; col += 1) {
       const from = (y + row) * map.width + x + col;
@@ -85,14 +88,19 @@ export function chunkTiles(
       if (z === 0) {
         const to = row * w + col;
         [worn[to], built[to]] = [map.worn[from]!, map.built[from]!];
+        flood[to] = floodOf(map, from);
         if (map.printKind[from]) printTo(map, from, tick, to, { printKind, printAge, printDir });
       }
     }
   return {
     ...{ x, y, z, w, h, tiles, features, snow, ice, snowLie },
-    ...{ printKind, printAge, printDir, worn, built, known },
+    ...{ printKind, printAge, printDir, worn, built, known, flood },
   };
 }
+
+/** Flood water on dry ground (1) and silt (2), for the map (6F Slice 8). */
+const floodOf = (map: MapState, i: number): number =>
+  (map.wet[i] && !map.water[i] ? 1 : 0) | (map.silt[i] ? 2 : 0);
 
 /** Copies surface tile `from`'s print to chunk index `to`, its age in hours at `tick`. */
 function printTo(
