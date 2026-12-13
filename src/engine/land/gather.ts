@@ -3,7 +3,8 @@
 // the standing one nearest the store, never close to the camp) or a boulder and leaves its logs
 // (stone) where it stood. Test-mode marks and a house's site come first (`takeUpMarked`).
 import { houseName } from '../build/index.ts';
-import { deepFace, eachKnown, raiseChunk, setTile, workAreas } from '../map/index.ts';
+import { clearFace, deepFace, eachKnown, raiseChunk, seamAt } from '../map/index.ts';
+import { setTile, workAreas } from '../map/index.ts';
 import { noteFelled } from './regrow.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { haveOf, markedTree, stockOf, storeOf, unmark, wantOf } from '../goods/index.ts';
@@ -71,7 +72,8 @@ function faceAt(world: WorldState, content: EngineContent, i: number): Source | 
   const map = world.map;
   const digs = content.terrain.kinds[map.tiles[i]!]?.digs;
   if (map.features[i] || digs?.item !== content.work.quarry.good) return undefined;
-  if (!deepFace(content, map, i, content.work.mine.deep)) return undefined;
+  // A face showing a seam is left for the miners (V-306).
+  if (seamAt(map, i) || !deepFace(content, map, i, content.work.mine.deep)) return undefined;
   // An adit's mouth is the miners'.
   const [x, y] = [i % map.width, Math.floor(i / map.width)];
   if (shaftsOf(world).some((s) => s['x'] === x && s['y'] === y)) return undefined;
@@ -158,6 +160,7 @@ function fell(ctx: SystemContext, p: EntityRow, i: number, g: Gather): void {
   if (def.kind === 'face') {
     const floor = content.terrain.kinds.findIndex((k) => k.id === content.work.mine.floors.stone);
     setTile(ctx, x, y, floor, line);
+    clearFace(map, i);
   } else {
     map.features[i] = 0;
     unmark(world, x, y);

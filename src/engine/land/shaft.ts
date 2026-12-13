@@ -2,7 +2,7 @@
 // then each level worked from beside the shaft (or at its foot) and sunk under a line naming the
 // sinker.
 import { itemsOf, layItem, loadOf, takeFrom } from '../goods/index.ts';
-import { cutStairsAt, sinkShaftAt } from '../map/index.ts';
+import { clearFace, cutStairsAt, sinkShaftAt } from '../map/index.ts';
 import { isAdit, shaftsOf } from '../mine/index.ts';
 import { itemName, type EngineContent, type EntityRow } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -116,6 +116,7 @@ function driveOn(ctx: SystemContext, p: EntityRow, shaft: EntityRow, level: numb
     },
   });
   cutStairsAt(ctx, x, y, level - 1, line);
+  if (level === 1) clearFace(world.map, y * world.map.width + x);
   if (!digs) return;
   const at = spotOf(p);
   const left = digs.count - layAround(ctx, digs.item, digs.count, at, line);

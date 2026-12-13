@@ -84,8 +84,14 @@ export function walkFaces(
   return out;
 }
 
-/** Every face's tile index, in tile order: the faces never change, so they are listed once. */
+/** Every face's tile index, in tile order, listed once and again after `clearFace`. */
 const LISTS = new WeakMap<Uint8Array, number[]>();
+
+/** Face `i` is cut away (quarried, or an adit's mouth): no longer a face, nor a seam to find. */
+export function clearFace(map: MapState, i: number): void {
+  map.faces[i] = 0;
+  LISTS.delete(map.faces);
+}
 export function faceList(map: MapState): readonly number[] {
   let list = LISTS.get(map.faces);
   if (!list) {

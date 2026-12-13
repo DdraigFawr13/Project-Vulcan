@@ -38,6 +38,6 @@ Form https://claude.ai/artifact/2ELAYCc14KdKYpjyem8Pd4 (collection `answers`, q1
 ## Part 2 built (V-306)
 
 - **Built:** map `deepFace`, mine `aditAt` (tried before `siteBy`), table `adit` and `isAdit`, land `shaft.ts` `driveOn` (stairs, no ladder), land `gather.ts` face quarrying. The rules as built are V-306.
-- **Left as defaults:** an adit's stair goes straight down at the mouth, not sloping into the hill; a face is cut one tile at a time and only on the surface; quarriers do not prop what they cut.
+- **Left as defaults:** an adit's stair goes straight down at the mouth, not sloping into the hill; a face is cut one tile at a time and only on the surface; quarriers do not prop what they cut; an adit's mouth may be entered from any side the band can reach, marsh or scree included (a shaft's site must be plain, dry ground); an adit plan can be sent back like a shaft's.
 - **Measured on picker valleys (this build):** two years, adits planned: Anvil 0, Glen 2, Ledger 1, Smoke 2 (Anvil's seams lie in shallow faces, so it still sinks shafts). One year, faces cut for stone: Anvil 9 (from day 1), Glen 17 (from day 89), Ledger 0.
 

@@ -10,6 +10,7 @@ import {
   submitCommand,
   withoutAccidents,
 } from '../index.ts';
+import { isFace } from '../map/index.ts';
 
 const content = withoutAccidents(game);
 
@@ -24,9 +25,16 @@ describe('stone from a face', () => {
     world.map.features.forEach((f, i) => {
       if (f === boulder) world.map.features[i] = 0;
     });
+    // Every deep face shows a seam: none is cut, they are left for the miners.
+    const seamed = Uint8Array.from(world.map.faces, (v) => (v === 1 ? 2 : v));
+    const kept = world.map.faces;
+    world.map.faces = seamed;
     submitCommand(world, { tick: 1, kind: 'setStock', data: { good: 'stone', level: 'plenty' } });
     const cut = () =>
       allLines(world).filter((e) => e.type === 'work.felled' && e.data['verb'] === 'cut into');
+    step(world, sim, 2 * 1440);
+    expect(cut()).toHaveLength(0);
+    world.map.faces = kept;
     for (let h = 0; h < 4 * 24 && cut().length < 2; h += 1) step(world, sim, 60);
     expect(cut().length).toBeGreaterThanOrEqual(2);
     const line = cut()[0]!;
@@ -34,5 +42,7 @@ describe('stone from a face', () => {
     // The cut tile is a floor now, citing the line.
     const at = world.map.tileCauses.indexOf(line.id);
     expect(content.terrain.kinds[world.map.tiles[at]!]!.id).toBe(content.work.mine.floors.stone);
+    // And no longer a face: no seam can be found or planted on it.
+    expect(isFace(world.map, at)).toBe(false);
   });
 });
