@@ -4,6 +4,7 @@
 import { dirFrom, greenOf, planAt } from '../build/index.ts';
 import type { EngineContent, Place, WorldState } from '../core/index.ts';
 import { besideReachable, reachFrom, walkAt } from '../paths/index.ts';
+import { deepFace } from '../map/index.ts';
 import { GONE, shaftsOf } from './shafts.ts';
 
 export interface ShaftSite {
@@ -14,6 +15,8 @@ export interface ShaftSite {
   dir: string;
   /** The found seam it is sited by. */
   seam: Place;
+  /** An adit driven in at the seam's own face (6F Slice 6, V-295 q1), not a shaft beside it. */
+  adit?: boolean;
 }
 
 /** Tiles apart, the larger of the two offsets. */
@@ -56,10 +59,24 @@ export function siteShaft(
   metal: string,
 ): ShaftSite | undefined {
   for (const seam of liveSeams(world, content, metal)) {
-    const site = siteBy(world, content, seam);
+    const site = aditAt(world, content, seam) ?? siteBy(world, content, seam);
     if (site) return site;
   }
   return undefined;
+}
+
+/** An adit at `seam`'s own face when the face is deep (`work.mine.deep` tiles of rock behind
+ * it) and the band can get beside it from the green; no ladder, the mouth walked into. */
+function aditAt(world: WorldState, content: EngineContent, seam: Place): ShaftSite | undefined {
+  const map = world.map;
+  const i = seam.y * map.width + seam.x;
+  if (!deepFace(content, map, i, content.work.mine.deep)) return undefined;
+  const green = greenOf(world);
+  if (!besideReachable(world, content, reachFrom(content, map, green), i, 0)) return undefined;
+  if (shaftsOf(world).some((o) => o['x'] === seam.x && o['y'] === seam.y)) return undefined;
+  const far = cheb(seam.x, seam.y, green.x, green.y);
+  const dir = dirFrom(green, { x: seam.x, y: seam.y, w: 1, h: 1 });
+  return { x: seam.x, y: seam.y, far, dir, seam, adit: true };
 }
 
 /** The free tile nearest `seam`'s face within `work.mine.near` (ties to the lower tile): plain,

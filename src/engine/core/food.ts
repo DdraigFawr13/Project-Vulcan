@@ -63,7 +63,7 @@ export interface CureDef {
   minutes: number;
   skilled: number;
   /** `want`: fresh meat and fish in the stores that make the mine seek salt; `why`: its reason. */
-  salt: { item: string; per: number; makes: string; want: number; why: string };
+  salt: { item: string; per: number; makes: string; want: number; why: string; aditWhy: string };
   smoked: string;
 }
 

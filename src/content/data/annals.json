@@ -95,6 +95,7 @@
       { "event": "smithy.sited", "weight": 2, "one": "The colony planned a smithy beside the {house}." },
       { "event": "field.sited", "weight": 2, "one": "The colony laid out a field of {tiles} tiles {dir} of the green.", "many": "The colony laid out {count} fields: {list}.", "item": "{tiles} tiles {dir} of the green" },
       { "event": "pasture.sited", "weight": 2, "one": "The colony laid out a pasture of {tiles} tiles {dir} of the green, with a fold and a hay meadow." },
+      { "event": "mine.aditPlanned", "weight": 2, "many": "The miners planned {count} adits: {list}.", "item": "one for {metal} at the {seam} seam" },
       { "event": "mine.shaftPlanned", "weight": 2, "many": "The miners planned {count} shafts: {list}.", "item": "one for {metal} beside the {seam} seam" },
       { "event": "map.levelReached", "weight": 4, "many": "{Count} levels below ground were reached: {list}.", "item": "level {level}" },
       { "event": "food.firstFine", "weight": 3, "title": "{name} cooked a fine meal", "many": "{Count} fine meals were cooked for the first time: {list}.", "item": "{what} by {name}" },
@@ -205,6 +206,9 @@
       { "event": "mill.stoodLow", "weight": 2, "one": "The mill's stream ran down to pools, and grinding went back to the quern." },
       { "event": "weather.frozenOver", "weight": 3, "title": "the lakes froze" },
       { "event": "weather.riverFrozen", "weight": 3, "title": "the river froze", "one": "The river froze over in a long hard frost." },
+      { "event": "mine.fellIn", "weight": 5, "title": "a tunnel fell in", "many": "Tunnels fell in {times}.", "item": "one" },
+      { "event": "mine.flooded", "weight": 3, "title": "rain flooded {what}", "many": "Rain flooded the mines {times}.", "item": "one" },
+      { "event": "mine.floodedGround", "weight": 3, "title": "groundwater filled the {what}", "many": "Groundwater broke into the workings {times}.", "item": "one" },
       { "event": "weather.spate", "weight": 2, "title": "the river ran too deep to wade", "many": "The river ran too deep to wade {times}.", "item": "one" }
     ] },
     { "id": "leads", "max": 3, "lines": [

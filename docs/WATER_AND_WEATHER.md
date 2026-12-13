@@ -100,10 +100,4 @@ Adits, rooms cut in the rock, props, cave-ins and mine floods, each from a felt 
 
 ## Rivers that move (Slice 7)
 
-- **Owns:** a new course after a great flood (river tiles moved by `setTile`, the old bend a lake tile kind), the turned river as a big-work kind (spec form q7).
-- **Reads:** the river's level and banks, the corridor, 6U's big works.
-- **Gives:** a flood past `great` that tops a low bank on a bend may cut across it; the cut-off bend stays as a pond; a mill or field left dry, or cut in two, has a line. A colony under Bend it may choose to turn the river as its big work (dam, new channel, years of digging), and it can fail.
-- **Lever reused:** the Build sheet's big-work row (6U Slice 7).
-- **Fact home:** the river's tiles in the map; the course's change in its line.
-- **Fails:** a big work left unfed is abandoned (6U).
-- **Test:** after a new course the river still reaches the edge or a lake (map `checks.ts`).
+Great floods, creeping banks, cut-off bends and the turned river as a great work, each with a line: detail and the mock-up answers (V-304) in `docs/RIVERS_THAT_MOVE.md`.
