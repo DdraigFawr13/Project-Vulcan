@@ -55,7 +55,7 @@ function atMoot(ctx: SystemContext): void {
   if (!latest && !offers.length) return;
   const id = chooseWork(ctx, moot, offers, latest, state['fedLine'] ?? 0);
   const w = worksOf(world).find((r) => r.id === id);
-  if (w?.['state'] === 'building') layStage(ctx, w, w['line'] as number);
+  if (w?.['state'] === 'building') layStage(ctx, w, w['line'] as number, true);
 }
 
 /** `sendBackWork {work}`: a sited work with nothing laid, once: its plans go and another site is

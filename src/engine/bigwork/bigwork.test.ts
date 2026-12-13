@@ -75,7 +75,8 @@ describe('big works', () => {
     expect(lines(w, 'bigwork.sited')).toHaveLength(1);
     const plans = plansOf(w, work(w).id);
     expect(plans.length).toBe(W.size.w * W.size.h);
-    expect(new Set(plans.map((p) => p['part']))).toEqual(new Set([W.stages[0]!.part]));
+    expect(W.stages[0]!.parts).toContain(plans[0]!['part']);
+    expect(new Set(plans.map((p) => p['part'])).size).toBe(1);
     // The Big work row ranks its plans, at step 2 and raised to 1 by the player.
     expect(planRank(w, content)(plans[0]!)).toBe(W.row.start);
     submitCommand(w, { tick: w.tick + 1, kind: 'setBuild', data: { kind: 'work', level: 1 } });

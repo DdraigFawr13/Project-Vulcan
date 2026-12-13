@@ -190,6 +190,7 @@ function takeUp(
   return addEntity(world, 'bigwork', {
     ...{ kind: o.def.id, name, cause: o.def.lean ?? o.def.trouble!, why: o.why, state: 'chosen' },
     ...{ stage: 0, x: 0, y: 0, w: 0, h: 0, sx: 0, sy: 0, sw: 0, sh: 0, sent: 0, tried: 0 },
+    ...{ part: '', last: '' },
     ...{ sited: 0, staged: 0, ...now },
   });
 }

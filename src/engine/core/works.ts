@@ -24,7 +24,8 @@ export interface WorksDef {
   retry: number;
   answer: number;
   size: { w: number; h: number };
-  stages: readonly { name: string; part: string }[];
+  /** Each stage: its name and its part, whichever of `parts` has the most material in reach. */
+  stages: readonly { name: string; parts: readonly string[] }[];
   finished: { by: number; days: number; text: string };
   ruined: { by: number; days: number; text: string };
   memory: string;

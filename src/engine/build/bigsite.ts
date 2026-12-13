@@ -1,7 +1,7 @@
 // A big work on the ground (6U Slice 7, V-288 q3, q4, q6). The bigwork module chooses the work and
 // asks for it here: `siteWork` finds its footprint by what it serves (the house siting rules,
 // either way round, never on a site sent back); `planStage` lays a stage's part on every tile of it,
-// each a plan row whose `house` is the work's id, so builders take them up as any plan, ranked by
+// each a plan row whose `house` is the work's id, in the stage's most plentiful material, so builders take them up as any plan, ranked by
 // the Big work row (lanes.ts `planRank`). A stage lays its part over the last one's, tile by tile:
 // the last part stays on the map until the new one is built over it. `stopWork` ends the plans
 // left (a ruin, or a site sent back): what was brought is laid on the ground, and a tile already
@@ -12,7 +12,7 @@ import { layItem, raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { partOf, planAt, plansOf, refundOf } from './plans.ts';
-import { siteFor, type Rect, type Site } from './site.ts';
+import { siteFor, withinReach, type Rect, type Site } from './site.ts';
 
 const overlaps = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -39,6 +39,13 @@ export function siteWork(
 /** The plan rows of work `owner`. */
 export const workRows = (world: WorldState, owner: number): EntityRow[] =>
   plansOf(world).filter((p) => p['house'] === owner);
+
+/** Of a stage's `parts`, the one whose material the colony has most of within reach (as a house's
+ * wall, `chooseHouse`), ties in content order. */
+export function plentiful(world: WorldState, content: EngineContent, parts: readonly string[]) {
+  const have = (id: string) => withinReach(world, content, partOf(content, id)!.material, true);
+  return parts.reduce((best, id) => (have(id) > have(best) ? id : best));
+}
 
 /** Lays stage part `part` on every tile of `rect` for work `owner` under `line`: a new plan on a
  * bare tile (a tree on it marked to fell), the next part over a tile built in the last stage;

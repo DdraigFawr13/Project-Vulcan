@@ -8,9 +8,9 @@
   "size": { "w": 10, "h": 8 },
   "retry": 28,
   "stages": [
-    { "name": "footing", "part": "work-footing" },
-    { "name": "body", "part": "work-body" },
-    { "name": "crown", "part": "work-crown" }
+    { "name": "footing", "parts": ["work-footing", "work-footing-wood"] },
+    { "name": "body", "parts": ["work-body", "work-body-stone"] },
+    { "name": "crown", "parts": ["work-crown", "work-crown-wood"] }
   ],
   "finished": { "by": 6, "days": 672, "text": "a great work raised" },
   "ruined": { "by": -5, "days": 336, "text": "a great work given up" },

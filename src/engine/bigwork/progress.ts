@@ -6,18 +6,13 @@
 // those who spoke for it take it hard. Finished, it answers its cause by `answer` per cent (state
 // keys read by other systems, below), and the valley's standing rises; its tale is the tales
 // system's (`bigwork.finished`).
-import {
-  list,
-  TICKS_PER_DAY,
-  type EngineContent,
-  type EntityRow,
-  type WorkKindDef,
-} from '../core/index.ts';
+import { list, TICKS_PER_DAY, type EntityRow, type WorkKindDef } from '../core/index.ts';
 import {
   burialGround,
   fordsOf,
   greenOf,
   planStage,
+  plentiful,
   rectOf,
   siteWork,
   stopWork,
@@ -66,23 +61,25 @@ function anchorOf(ctx: SystemContext, def: WorkKindDef): { at: Spot; by: string 
   return green;
 }
 
-const stageOf = (content: EngineContent, w: EntityRow) =>
-  content.works.stages[w['stage'] as number]!;
-
-/** Lays the work's stage over its footprint. */
-export function layStage(ctx: SystemContext, w: EntityRow, line: number): void {
-  planStage(ctx, w.id, rectOfWork(w), stageOf(ctx.content, w).part, line, w['name'] as string);
+/** Lays the work's stage over its footprint: a new stage in its most plentiful material, a ruin
+ * taken up again (`again`) in the part it was building. */
+export function layStage(ctx: SystemContext, w: EntityRow, line: number, again = false): void {
+  const { world, content } = ctx;
+  const stage = content.works.stages[w['stage'] as number]!;
+  if (!again || !w['part']) w['part'] = plentiful(world, content, stage.parts);
+  planStage(ctx, w.id, rectOfWork(w), w['part'] as string, line, w['name'] as string);
 }
 
-const daysSince = (ctx: SystemContext, tick: number): number =>
-  Math.floor((ctx.world.tick - tick) / TICKS_PER_DAY);
+/** Whole days from tick `from` to the world's now. */
+const daysFrom = (ctx: SystemContext, from: number): number =>
+  Math.floor(ctx.world.tick / TICKS_PER_DAY) - Math.floor(from / TICKS_PER_DAY);
 
 /** A chosen work looks for ground: sited, its first stage is laid; with none, a line the first
  * time and a look again `retry` days later. */
 export function siteChosen(ctx: SystemContext, w: EntityRow): void {
   const { world, content } = ctx;
   const tried = w['tried'] as number;
-  if (tried && daysSince(ctx, tried) < content.works.retry) return;
+  if (tried && daysFrom(ctx, tried) < content.works.retry) return;
   const def = workDef(content, w['kind'] as string)!;
   const { at, by } = anchorOf(ctx, def);
   const avoid = w['sw']
@@ -99,7 +96,7 @@ export function siteChosen(ctx: SystemContext, w: EntityRow): void {
     return;
   }
   const dir = `${site.y + site.h / 2 < greenOf(world).y ? 'north' : 'south'}${site.x + site.w / 2 < greenOf(world).x ? 'west' : 'east'}`;
-  const where = `flat to ${site.rise} m, ${site.far} tiles from it${site.trees.length ? `, ${site.trees.length} trees to fell first` : ''}`;
+  const where = `${site.far} tiles from it${site.trees.length ? `, ${site.trees.length} trees to fell first` : ''}`;
   const line = ctx.emit('bigwork.sited', {
     causes: [w['line'] as number],
     data: { name: w['name'] as string, dir, by, where },
@@ -111,7 +108,7 @@ export function siteChosen(ctx: SystemContext, w: EntityRow): void {
 
 /** The work's parts of its stage standing, of all its tiles. */
 function counted(ctx: SystemContext, w: EntityRow): { built: number; all: number } {
-  const part = stageOf(ctx.content, w).part;
+  const part = w['part'] as string;
   const rows = workRows(ctx.world, w.id);
   return {
     built: rows.filter((r) => r['state'] === 'built' && r['part'] === part).length,
@@ -126,7 +123,7 @@ export function tendWork(ctx: SystemContext, w: EntityRow): void {
   const { built, all } = counted(ctx, w);
   if (built > (w['built'] as number)) Object.assign(w, { built, laid: ctx.world.tick, warned: 0 });
   if (all && built === all) return stageDone(ctx, w, all);
-  const idle = daysSince(ctx, w['laid'] as number);
+  const idle = daysFrom(ctx, w['laid'] as number);
   if (idle >= content.works.abandon) return ruinWork(ctx, w);
   if (idle >= content.works.warn && !w['warned'])
     w['warned'] = ctx.emit('bigwork.warned', {
@@ -151,7 +148,7 @@ function stageDone(ctx: SystemContext, w: EntityRow, all: number): void {
   });
   Object.assign(w, { staged: line, built: 0, laid: ctx.world.tick, warned: 0 });
   if (!next) return finishWork(ctx, w, all * stages.length);
-  w['stage'] = n + 1;
+  Object.assign(w, { stage: n + 1, last: w['part'] });
   layStage(ctx, w, line);
 }
 
@@ -191,7 +188,7 @@ function ruinWork(ctx: SystemContext, w: EntityRow): void {
       spoke: names.length ? ` ${list(names)}, who spoke for it, take it hard.` : '',
     },
   });
-  stopWork(ctx, w.id, n ? content.works.stages[n - 1]!.part : '', line);
+  stopWork(ctx, w.id, n ? (w['last'] as string) : '', line);
   Object.assign(w, { state: 'ruin', ended: line });
   Object.assign(state, { endedAt: world.tick, fed: 0 });
   addCause(ctx, 'bigWorkRuined', content.works.ruined, content.works.ruined.text, [line]);

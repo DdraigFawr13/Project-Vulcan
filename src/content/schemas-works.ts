@@ -23,7 +23,8 @@ export const WORKS_SCHEMAS = {
     answer: num({ min: 0, max: 100 }),
     // The footprint (q3: about a first year's building over the three stages).
     size: obj({ w: num({ min: 2 }), h: num({ min: 2 }) }),
-    stages: list(obj({ name: text, part: text })),
+    // Each stage's part, the one of `parts` whose material is most plentiful when it is laid.
+    stages: list(obj({ name: text, parts: list(str()) })),
     finished: cause,
     ruined: cause,
     // The bitter memory of those who spoke for a work given up; the words when the elder chose.
