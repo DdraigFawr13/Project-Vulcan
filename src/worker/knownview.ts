@@ -40,9 +40,12 @@ function leanRow(world: WorldState, r: EntityRow): KnownView['leans'][number] | 
       why: r['line'] as number,
     };
   }
-  const got =
-    filled(def.known.words.replace(' this year', ''), { n: r['got'], living: r['of'] }) ?? '';
-  const bar = `the bar of ${def.known.bar} a year`;
+  // The spring's tally is a share of the living (lean `carryWord` words it the same way).
+  const of = r['of'] as number;
+  const n = of ? Math.round(((r['got'] as number) * of) / 100) : r['got'];
+  const got = filled(def.known.words.replace(' this year', ''), { n, living: of }) ?? '';
+  const share = def.known.count.startsWith('tale:');
+  const bar = `the bar of ${def.known.bar}${share ? ' in every hundred of the living' : ' a year'}`;
   const note = got ? `${cap(got)}, past ${bar}.` : `Past ${bar}.`;
   return {
     word,
@@ -59,7 +62,9 @@ export function knownView(world: WorldState): KnownView {
   const leans = (world.entities['lean'] ?? [])
     .flatMap((r) => leanRow(world, r) ?? [])
     .sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state));
-  const known = leans.filter((l) => l.state === 'known' || l.state === 'failing').length;
+  const known = (world.entities['lean'] ?? []).filter(
+    (r) => r['known'] && (r['state'] === 'known' || r['state'] === 'failing'),
+  ).length;
   return {
     ...(named && { name: named.name }),
     aside: `${known ? `Known for ${known === 1 ? 'one thing' : `${known} things`} down the road` : 'Known for nothing yet down the road'}. At most ${content.leans.keep} are known at once, by what the valley makes and sells; you never choose them.`,

@@ -27,6 +27,14 @@ describe('the valley on screen', () => {
     expect(k.leans[1]!.note).toBe('A flock of 12.');
     expect(k.leans[2]!.when).toMatch(/^once known, gone since Day \d+ of \w+, Year \d+$/);
     expect(k.aside).toMatch(/^Known for one thing down the road\. At most 2/);
+    // The spring's tally is a share of the living; a lean failing before it was known counts not.
+    addEntity(w, 'lean', { ...row, kind: 'spring', state: 'known', known: line, got: 50, of: 20 });
+    addEntity(w, 'lean', { ...row, kind: 'salt', state: 'failing', fail: line });
+    const two = knownView(w);
+    expect(two.leans.find((l) => l.note.includes('spring'))!.note).toBe(
+      '10 of the 20 living know the tale of the spring, past the bar of 50 in every hundred of the living.',
+    );
+    expect(two.aside).toMatch(/^Known for 2 things/);
   });
 
   it("words a grown-up's last season of pastimes, the most hours first", () => {

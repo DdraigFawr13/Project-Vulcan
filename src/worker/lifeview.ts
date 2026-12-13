@@ -62,11 +62,14 @@ function clockWords(world: WorldState, a: EntityRow): string {
   const def = content.self.ambitions.find((d) => d.id === a['ambition']);
   if (def?.patient) return 'They will wait for it as long as it takes.';
   const days = Math.floor((world.tick - (a['moved'] as number)) / TICKS_PER_DAY);
-  const left = content.self.ambition.giveUpDays - days;
-  return `${left} days more with no step closer and they give it up.`;
+  const left = Math.max(1, content.self.ambition.giveUpDays - days);
+  return `${left} ${left === 1 ? 'day' : 'days'} more with no step closer and they give it up.`;
 }
 
-const BAND = { '': 'Met', 'gave-up': 'Given up', gone: 'Given up', lost: 'Lost', died: 'Died' };
+const BAND = {
+  ...{ '': 'Met', 'gave-up': 'Given up', gone: 'Given up' },
+  ...{ lost: 'Lost', died: 'Died', left: 'Left' },
+};
 
 /** One ambition as its row. */
 function ambitionRow(world: WorldState, a: EntityRow, p: EntityRow): AmbitionRowView {
@@ -89,7 +92,9 @@ function ambitionRow(world: WorldState, a: EntityRow, p: EntityRow): AmbitionRow
       ? `lost to ${personName(world, a['about'])}, ${when}`
       : failed === 'died'
         ? `still wanting it at the end`
-        : `${failed ? 'given up' : 'met'}, ${when}`;
+        : failed === 'left'
+          ? `still wanting it when they left the valley, ${when}`
+          : `${failed ? 'given up' : 'met'}, ${when}`;
   return {
     band: BAND[failed as keyof typeof BAND] ?? 'Ended',
     text: `${failed ? 'Wanted' : 'Set out'} ${what}${failed ? '' : ', and did'}.`,
@@ -114,9 +119,9 @@ export function spareRows(world: WorldState, p: EntityRow): SpareRowView[] | und
     const counted = def.left.includes('{n}');
     const words = s.gave && def.gave ? def.gave : def.left;
     const left =
-      counted && !s.got && def.none
+      counted && !s.got && !s.gave && def.none
         ? def.none
         : words.replace('{n}', String(s.got)).replace('{gave}', String(s.gave));
-    return [{ hours: Math.round(s.minutes / 60), name: cap(def.name), left }];
+    return [{ hours: Math.max(1, Math.round(s.minutes / 60)), name: cap(def.name), left }];
   });
 }
