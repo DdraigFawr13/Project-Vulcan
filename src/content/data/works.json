@@ -5,7 +5,7 @@
   "abandon": 168,
   "warn": 84,
   "answer": 20,
-  "size": { "w": 12, "h": 11 },
+  "size": { "w": 10, "h": 8 },
   "retry": 28,
   "stages": [
     { "name": "footing", "part": "work-footing" },

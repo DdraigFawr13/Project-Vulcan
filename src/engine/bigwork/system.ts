@@ -84,14 +84,17 @@ function sendBack(ctx: SystemContext, data: Readonly<Record<string, unknown>>, c
 
 function run(ctx: SystemContext): void {
   const { world, state } = ctx;
+  const day = Math.floor(world.tick / TICKS_PER_DAY) + 1;
+  const newDay = state['day'] !== day;
+  if (newDay) {
+    state['day'] = day;
+    fedTally(ctx);
+    feltTally(ctx);
+  }
   atMoot(ctx);
   const w: EntityRow | undefined = liveWork(world);
   if (w?.['state'] === 'chosen') siteChosen(ctx, w);
-  const day = Math.floor(world.tick / TICKS_PER_DAY) + 1;
-  if (state['day'] === day) return;
-  state['day'] = day;
-  fedTally(ctx);
-  feltTally(ctx);
+  if (!newDay) return;
   if (w?.['state'] === 'building') tendWork(ctx, w);
   answers(ctx);
   fadeMemories(ctx);
