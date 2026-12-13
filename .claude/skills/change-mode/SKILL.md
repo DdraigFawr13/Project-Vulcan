@@ -26,7 +26,7 @@ Recommend from what Morgan said: Rapid when they want to try something today; Pr
    - Up from Rapid: removes the move-up block from AGENTS.md, copies NOTES.md `## Lessons` lines to `docs/LESSONS.md`, and writes the new mode's missing starter files; to Prototype, `docs/specs/first.md` from the one-page template.
    - Down to Rapid: cuts `layers` to `["core"]` and writes `NOTES.md` if missing.
    - Existing files are kept. Test files and the local check command are never touched.
-4. Fill the `<...>` parts of any new starter file from the repo. To Prototype, write the one-page spec with Morgan and ask for Approve or Change.
+4. Fill the `<...>` parts of any new starter file from the repo. To Prototype, write the one-page spec with Morgan and ask for Approve or Change on the project's inbox, as `planning-interview`'s "Building a form" says. Form type: `spec-approval` (with `onePage: true`).
 5. To Full: offer the `audit` skill, and a spec for the current milestone with `write-spec`.
 6. Run the project's local checks and `node .claude/master/sync.mjs --check`, then open one draft PR titled `Mode: <from> → <to>`, listing what was dropped.
 

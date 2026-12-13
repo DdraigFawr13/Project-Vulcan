@@ -179,7 +179,7 @@ export const checks = [
       const message = input.last_assistant_message;
       if (typeof message !== 'string') return null;
       const form = formReason(message);
-      if (form) return `the reply ${form}: put questions with options on a fillable form that saves answers (planning-interview form.html, db capability) and link it (WS-03)`;
+      if (form) return `the reply ${form}: put questions with options on a fillable form that saves answers (the project's planning-interview inbox, a round in its db) and link it (WS-03)`;
       if (ARTIFACT.test(message)) return null;
       const reason = pageReason(message);
       return reason && `the reply ${reason} and no artifact link: publish what Morgan must read as a page and link it`;
@@ -251,7 +251,7 @@ export const checks = [
       if (input.stop_hook_active === true || typeof message !== 'string' || !message.includes('releases/new?tag=')) return null;
       // A fenced block that is not just the link: the release description (audit F27).
       if (splitFences(message).blocks.some((b) => b.trim() && !b.includes('releases/new?tag='))) return null;
-      return 'a tag request gives the prefilled link and the release description in one code block, ready to paste; never point to CHANGELOG.md';
+      return 'a tag request gives the prefilled link as plain text, then the release description alone in a code block, ready to paste; never point to CHANGELOG.md';
     },
   },
 ];
