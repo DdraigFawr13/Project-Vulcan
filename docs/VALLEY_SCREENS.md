@@ -16,7 +16,7 @@ Form https://claude.ai/artifact/2FD3NJRp5NfrVc9rGyVqWq (collection `screens8`, q
 - **Defaults:** every row works while paused; a work given up keeps its laid parts drawn as a ruin, named "the old weir"; children get no Ambitions or Spare time block; new callings use today's calling row and trouble factions the Laws sheet's petitions; new browser checks in their own spec at 390 px.
 - **For the builder:** `src/content/data/great-works.json` already names worldgen great works (wall, bridge, tower); keep the colony's work apart in ids and lines. Slices 4 to 7 may not all be built first: draw each block from whatever its slice gives and hide it when empty.
 
-## Part 1 as built (V-301)
+## Part 1 as built (V-302)
 
 Engine (data only, no rule reads it): pastime `spare.ts` tallies each pastime minute and each hare, fish or carving made or given in people state `spare:<season>:<person>:<kind>` (`:got`, `:gave`), keeping this season and the last; the `ambition` table gains `turn` (the turn of life it was taken at, '' by chance) and `end` (the line that ended it). Content: pastimes.json kinds `left`, `none`, `gave`; self.json `taken` and an ambition's `near`; colony.json turning kinds `title` and `left`; annals.json heads `turn`, `left` and `bigwork.stage` under "What was built"; stops.json `turns` ("Turning points and great works", Pause): `turning.point` and `bigwork.chosen`, `warned`, `finished`, `dropped`, `ruined`; `bigwork.stage` notable under Building and works.
 

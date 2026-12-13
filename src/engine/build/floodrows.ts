@@ -1,4 +1,5 @@
-// The flood tables and line ids that system.ts spreads while it loads (`tables`, `emits`). Kept
+// The flood tables and line ids that system.ts spreads while it loads (`tables`, `emits`), with
+// 6F Slice 5's land works (level.ts, terrace.ts). Kept
 // in a file that imports nothing at run time, because floodline.ts and banks.ts sit in import
 // cycles through needs and the build index: a value read from them while modules load can be
 // read before it is set (the worker's TDZ error in PR #294's first browser run).
@@ -14,6 +15,15 @@ export const FLOOD_TABLES: Schemas = {
   bank: { tiles: 'ints', height: 'int', state: 'text', line: 'event', laid: 'event' },
   /** A well a flood stood over (foulwell.ts), foul until cleaned, and the line that said so. */
   foulWell: { well: 'entity', line: 'event' },
+  /** A plot being levelled (level.ts, 6F Slice 5): its footprint, the boulder tiles on it, `plan`
+   * or `done`, the line that wanted it, the no-ground line it answers, the line it was levelled. */
+  level: {
+    ...{ x: 'int', y: 'int', w: 'int', h: 'int', rocks: 'ints', state: 'text' },
+    ...{ line: 'event', cause: 'event', done: 'event' },
+  },
+  /** Terraces for a washed field (terrace.ts, 6F Slice 5): `plan` or `built`, the line that
+   * wanted them, the line saying they wait for stone, and the line they were finished under. */
+  terrace: { field: 'entity', state: 'text', line: 'event', waits: 'event', done: 'event' },
 };
 
 /** The lines of 6F Slice 3's build side (floodline.ts, bridgelost.ts, banks.ts, stonebridge.ts, foulwell.ts). */
@@ -27,4 +37,7 @@ export const FLOOD_LINES = [
   'build.stoneWanted',
   'build.wellFoul',
   'build.wellCleaned',
+  // 6F Slice 5 (level.ts, terrace.ts).
+  ...['build.levelWanted', 'build.levelLeft', 'build.plotLevelled', 'field.washed'],
+  ...['build.terraceWanted', 'build.terraceLeft', 'build.terraceWaits', 'build.terraced'],
 ];

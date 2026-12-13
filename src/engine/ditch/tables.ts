@@ -5,7 +5,8 @@ import { addEntity, type Schemas } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 export const DITCH_TABLES: Schemas = {
-  /** A ditch (`kind` ditch, to `field`) or the mill's pond and leat (`kind` leat, to `mill`): the
+  /** A ditch (`kind` ditch, to `field`), a drain through marsh or the mill's pond and leat (`kind`
+   * leat, to `mill`): the
    * water tile it runs from, its tiles from the water on, how many are dug, how many silted,
    * `plan` or `dug`, 1 while water can run in it (0 once choked), the lines that wanted and dug
    * it, the first take-up line of its work, and what it runs to, in words. */
@@ -13,6 +14,9 @@ export const DITCH_TABLES: Schemas = {
     ...{ kind: 'text', field: 'entity', mill: 'entity', from: 'int', tiles: 'ints' },
     ...{ dug: 'count', silt: 'count', state: 'text', fed: 'int', line: 'event' },
     ...{ dugAt: 'event', said: 'event', what: 'text', water: 'text' },
+    // A drain (`kind` drain, 6F Slice 5): the marsh tiles it dries, the line they dried under and
+    // the line they began turning back to marsh under (0 while its ditch runs).
+    ...{ land: 'ints', drained: 'event', back: 'event' },
   },
   /** Minutes of water carried to `field` by `person` in `year`, the line they took it up on, and
    * 1 once that year's carrying is a memory (V-291 q5). */

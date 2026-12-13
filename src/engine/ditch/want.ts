@@ -26,15 +26,15 @@ export function fieldWords(ctx: SystemContext, f: EntityRow): string {
   return `the ${crop ?? 'field'} at ${x}, ${y}`;
 }
 
-/** Adds a ditch or leat row for `route`, with its wanted line. */
-function addDitch(
+/** Adds a ditch, drain or leat row for `route`, with its wanted line; returns the line. */
+export function addDitch(
   ctx: SystemContext,
-  fields: { kind: string; field: number; mill: number; what: string },
+  fields: { kind: string; field: number; mill: number; what: string; land?: readonly number[] },
   route: Route,
   type: string,
   data: Record<string, string | number>,
   causes: number[],
-): void {
+): number {
   const water = waterName(ctx.world, route.from);
   const line = ctx.emit(type, {
     causes: causes.filter((l) => l > 0),
@@ -43,8 +43,9 @@ function addDitch(
   addEntity(ctx.world, 'ditch', {
     ...fields,
     ...{ from: route.from, tiles: route.tiles, dug: 0, silt: 0, state: 'plan', fed: 0 },
-    ...{ line, dugAt: 0, said: 0, water },
+    ...{ line, dugAt: 0, said: 0, water, land: fields.land ?? [], drained: 0, back: 0 },
   });
+  return line;
 }
 
 /** Once a year, when this year's carrying passes `carry` hours: a ditch to the field that took

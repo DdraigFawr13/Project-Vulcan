@@ -43,5 +43,6 @@
     },
     "ice": { "days": 5, "what": "the rotten ice on the river", "drowned": "Drowned when the rotten river ice gave way." }
   },
-"ditch":{"carry":200,"most":40,"dig":30,"clear":12,"near":2,"remember":40,"memory":"carried-water","withered":"field-withered","pond":4,"silt":"Thawmonth"}
+"ditch":{"carry":200,"most":40,"dig":30,"clear":12,"near":2,"remember":40,"memory":"carried-water","withered":"field-withered","pond":4,"silt":"Thawmonth"},
+"shape":{"drain":{"tiles":30,"least":12,"reach":32,"days":84,"back":3,"ground":"dirt","refuse":["wells","river-mothers"]},"level":{"part":"level-ground"},"wash":{"days":3,"rise":6,"soil":5},"terrace":{"part":"terrace-drystone"}}
 }

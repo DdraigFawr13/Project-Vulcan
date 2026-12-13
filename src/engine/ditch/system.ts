@@ -6,6 +6,7 @@ import { removeEntity } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { carriesOf, DITCH_TABLES, noteCarrying } from './tables.ts';
+import { tendDrains, wantDrain } from './drain.ts';
 import { wantDitch, wantLeat } from './want.ts';
 
 /** Last year's carrying goes; someone who carried `remember` hours this year remembers it (q5). */
@@ -65,6 +66,7 @@ export const ditchSystem: System = {
     ...['build.ditchWanted', 'build.ditchLeft', 'build.ditchNoWay', 'build.ditchDug'],
     ...['build.ditchSilted', 'build.ditchChoked', 'build.ditchCleared', 'build.leatWanted'],
     ...['build.leatLeft', 'work.tookUpDitching'],
+    ...['build.drainWanted', 'build.drainLeft', 'build.marshDrained', 'build.marshReturned'],
   ],
   tables: DITCH_TABLES,
   run(ctx) {
@@ -75,6 +77,8 @@ export const ditchSystem: System = {
     rememberCarrying(ctx);
     wantDitch(ctx);
     wantLeat(ctx);
+    wantDrain(ctx);
     silt(ctx);
+    tendDrains(ctx);
   },
 };

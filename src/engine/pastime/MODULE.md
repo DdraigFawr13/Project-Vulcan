@@ -1,6 +1,6 @@
 # pastime
 
-Pastimes and play (V-273).
+Pastimes and play.
 
 - **Public API:** `index.ts`: `spareOf(world, content, person)` (last season's minutes and catches a pastime, for the Spare time block, 6U Slice 8), `pastiming(ctx, p, leisure, after)` (one spare minute; the people's mind calls it after work, the evening's places and the market, before strolling), `PASTIME_FIELDS` (person fields, in people's `person` table). Not a system: it runs inside the people system and emits its lines.
 - **Choosing (`pick.ts`):** favourites are drawn once from pastimes.json `traits` (`none` without a trait) and kept for life; a held memory of `memories` (grief, a spouse or child lost, a wedding) puts its kind first, for life. A spell tries the favourites (a coin decides which first), practice for an unfinished ambition, then `fallback`; the first whose `start` succeeds runs for `spell` minutes. After work only `evening` per cent of spells are pastimes (the rest is taking it easy); in winter, after dark or below ground only `indoor` kinds; none on a winter evening (people `evening.ts`), and none while cold (warmth under its line: they seek a fire, which a room in use gets lit) or with an open wound (they stay where a healer finds them). Nothing could start: no look again for 30 minutes.

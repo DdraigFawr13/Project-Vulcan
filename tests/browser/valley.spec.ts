@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { phoneRules, settle } from './helpers';
 
-// 6U Slice 8 (V-290, V-301), in its own spec at 390 px, paused on Day 1: the stage word opens the
+// 6U Slice 8 (V-290, V-302), in its own spec at 390 px, paused on Day 1: the stage word opens the
 // town page with its Known for block; a grown-up's Memories tab shows Spare time (nothing last
 // season yet); What stops play has Turning points and great works, Pause by default, set while
 // paused. What the rows say once leans, ambitions and turning points exist is the worker's tests
