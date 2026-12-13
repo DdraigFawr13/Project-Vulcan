@@ -28,7 +28,7 @@ No stone bridge built and no marsh drained in these runs. PixelLab balance read 
 - **q4 PixelLab.** Two batches of `generate-image-v2` on the palette (10 generations, 64 candidates each): the terrace wall and the flood bank, the works the runs built most; scripts draw their ends, corners and every other piece. Within V-272 q10's cap of 20.
 - **Levers:** none. Done when (spec): every new row works while paused; `npm run test:browser` passes with the new checks in their own spec.
 
-## Part 1 built (2026-12-13, V-307)
+## Part 1 built (2026-12-13, V-308)
 
 Built before Slices 6 and 7 finish (adit mouths and the turned river need them), so the slice is cut in two: part 1 is the river and floods; part 2 is the works' pictures and tile pages, the PixelLab pass, adit mouths and the turned river.
 
