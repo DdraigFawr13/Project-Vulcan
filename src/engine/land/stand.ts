@@ -5,8 +5,9 @@
 // within `known.place` tiles, the most on a tie; once home the scout tells of it as of any find.
 import type { WorldState } from '../core/index.ts';
 import { eachKnown, inAreas, workAreas } from '../map/index.ts';
+import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { origin } from './places.ts';
+import { BEYOND, origin } from './places.ts';
 import { sourceAt, type Good } from './sources.ts';
 
 /** Grid step of the look, in tiles: a stand is `place` across, so it cannot slip between. */
@@ -18,8 +19,20 @@ const KEPT = new WeakMap<
   Map<string, { day: number; at: [number, number] | undefined }>
 >();
 
+/** A spot to stand at (`stand`) by the nearest known stand of `def`, if any; none for a trip
+ * to see what lies beyond. */
+export function knownStand(
+  ctx: SystemContext,
+  def: Good,
+  stand: (x: number, y: number) => Spot | undefined,
+): Spot | undefined {
+  if (def.good === BEYOND) return undefined;
+  const at = centreOf(ctx, def);
+  return at && stand(...at);
+}
+
 /** The centre of the nearest known stand of `def` past the work areas within `far`, if any. */
-export function knownStand(ctx: SystemContext, def: Good): [number, number] | undefined {
+function centreOf(ctx: SystemContext, def: Good): [number, number] | undefined {
   const { world, content } = ctx;
   const day = Math.floor(world.tick / 1440);
   const kept =

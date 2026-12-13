@@ -122,6 +122,18 @@ export function verdicts(rows, matches) {
   ];
 }
 
+/** The big work's lines by day (6U balance; runs from before the balance slice have none). */
+function worksOf(runs) {
+  const out = ['', '## Big works (day: what)', ''];
+  for (const r of runs) {
+    const w = (r.works ?? []).map(
+      ([day, what, name]) => `${day}: ${what}${name ? ` ${name}` : ''}`,
+    );
+    out.push(`- ${r.valley}: ${r.works ? w.join('; ') || 'none' : '-'}`);
+  }
+  return out;
+}
+
 const MOMENTS = ['wed', 'calling', 'ambition', 'met', 'faction', 'dark', 'turning'];
 
 /** The whole report as Markdown: pairs, one row per valley, factions with their cause, the done-whens. */
@@ -163,14 +175,7 @@ export function tableOf(runs, before) {
     const f = r.factions.map((x) => `${x.name} (${x.members}, ${x.cause}, ${x.state})`);
     out.push(`- ${r.valley}: ${f.join('; ') || 'none'}`);
   }
-  // The big work's lines by day (6U balance; runs from before the balance slice have none).
-  out.push('', '## Big works (day: what)', '');
-  for (const r of runs) {
-    const w = (r.works ?? []).map(
-      ([day, what, name]) => `${day}: ${what}${name ? ` ${name}` : ''}`,
-    );
-    out.push(`- ${r.valley}: ${r.works ? w.join('; ') || 'none' : '-'}`);
-  }
+  out.push(...worksOf(runs));
   out.push(
     '',
     '## Done-whens (spec form q9)',

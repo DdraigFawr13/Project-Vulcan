@@ -129,8 +129,7 @@ function frontier(ctx: SystemContext, p: EntityRow, need: Need): Spot | undefine
       if (spot) [best, score] = [spot, s];
       break;
     }
-  const stand = best || need.def.good === BEYOND ? undefined : knownStand(ctx, need.def);
-  return best ?? (stand && standable(ctx, p, ...stand));
+  return best ?? knownStand(ctx, need.def, (x, y) => standable(ctx, p, x, y));
 }
 
 /** Restless and hardy people go first: `p` without one of `traits` waits while someone free
