@@ -72,7 +72,7 @@ function faceAt(world: WorldState, content: EngineContent, i: number): Source | 
   const map = world.map;
   const digs = content.terrain.kinds[map.tiles[i]!]?.digs;
   if (map.features[i] || digs?.item !== content.work.quarry.good) return undefined;
-  // A face showing a seam is left for the miners (V-306).
+  // A face showing a seam is left for the miners (V-307).
   if (seamAt(map, i) || !deepFace(content, map, i, content.work.mine.deep)) return undefined;
   // An adit's mouth is the miners'.
   const [x, y] = [i % map.width, Math.floor(i / map.width)];

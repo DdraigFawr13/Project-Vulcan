@@ -13,9 +13,9 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Slice 3, living with the river; V-287, V-294, V-297
 - [x] Slice 4, land law, ditches, leat; V-291, V-299
 - [x] Slice 5, shaping the land; V-292, V-301
-- [ ] Slice 6, mountains; V-295, parts V-305, V-306
+- [ ] Slice 6, mountains; V-295, parts V-305, V-307
 - [ ] Slice 7, rivers that move; V-304
-- [ ] Slice 8, water and weather on screen (screens and art)
+- [ ] Slice 8, water and weather on screen; V-306
 - [ ] 6F balance and review
 
 ## The rule all of this keeps (V-041, V-049)
@@ -95,7 +95,7 @@ Mock-up: Engine (twenty years on four valleys: great floods that cut a new cours
 Mock-up: UI at 390 px (the weather chip with a warning, the river's level, the flood line and flooded tiles on the map, the land law row, the new works and their tile pages; art for flood water, ditch, bank, stone bridge, adit mouth, terrace). Done when: every new row works while paused; `npm run test:browser` passes with the new checks in their own spec; art in a PixelLab pass inside the spec form's q10 cap.
 
 - Waits for: Slices 1 to 7.
-- Reading list: `docs/UI_STYLE.md`; `src/ui/MODULE.md`; `src/render/MODULE.md`; `docs/ART.md`; `docs/ART_DIRECTION.md`
+- Reading list: `docs/WATER_ON_SCREEN.md`; `docs/UI_STYLE.md`; `src/ui/MODULE.md`; `src/render/MODULE.md`; `docs/ART_DIRECTION.md`
 
 ### 6F balance and review
 

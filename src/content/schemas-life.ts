@@ -151,7 +151,7 @@ export const LIFE_SCHEMAS = {
       // plain ground). `why` is the sentence a shaft plan gives for itself ({Metal}, {metal},
       // {have}, {want}, {word}, {far}, {dir}); `words` say what each mining task is, in the
       // taking-up line ({m} is the metal). A seam in a face with `deep` rock behind gets an adit
-      // (V-306), `aditWhy` its reason.
+      // (V-307), `aditWhy` its reason.
       ...{ near: count, avoid: count, walk: num({ min: 1 }), search: count },
       ...{ why: text, deep: count, aditWhy: text },
       words: obj({ sink: text, tunnel: text, search: text, mine: text, clay: text, cellar: text }),

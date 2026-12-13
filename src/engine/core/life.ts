@@ -138,7 +138,7 @@ export interface WorkDef {
     /** The most tiles one search tunnel runs (V-215). */
     search: number;
     why: string;
-    /** Rock behind a face that takes an adit (V-306), and an adit plan's reason. */
+    /** Rock behind a face that takes an adit (V-307), and an adit plan's reason. */
     deep: number;
     aditWhy: string;
     words: Record<'sink' | 'tunnel' | 'search' | 'mine' | 'clay' | 'cellar', string>;
