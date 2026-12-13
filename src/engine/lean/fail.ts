@@ -55,10 +55,12 @@ export function springFish(ctx: SystemContext): void {
     if (low >= years) setFailing(ctx, r, true, why);
     else if (!low) setFailing(ctx, r, false, 'the fish have come back to the lakes');
   }
+  // A finished weir (6U Slice 7, V-288 q5; bigwork state read as data): fish come back faster.
+  const back = (spring * (100 + (world.systems['bigwork']?.['more:fish'] ?? 0))) / 100;
   for (const l of lakes)
     l['fish'] = Math.min(
       l['full'] as number,
-      (l['fish'] as number) + Math.ceil(((l['full'] as number) * spring) / 100),
+      (l['fish'] as number) + Math.ceil(((l['full'] as number) * back) / 100),
     );
 }
 

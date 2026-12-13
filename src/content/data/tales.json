@@ -18,6 +18,7 @@
     { "id": "work-dangerous", "about": "colony", "text": "the work here maims people" },
     { "id": "strangers-hard", "about": "law", "text": "turning folk away is hard-hearted" },
     { "id": "valley-feeds", "about": "colony", "text": "we eat well in this valley" },
+    { "id": "valley-builds", "about": "colony", "text": "this valley raises great things" },
     { "id": "valley-hungry", "about": "colony", "text": "this valley cannot feed us" },
     { "id": "fields-cursed", "about": "place", "text": "the fields are cursed" },
     { "id": "valley-sickly", "about": "colony", "text": "this valley breeds sickness" },
@@ -259,6 +260,11 @@
       "The river rose the year {faith} gave it nothing in {month}.",
       "{faith} say the river came for what it was owed.",
       "The river came up the flats to take what {faith} would not give it."
+    ] },
+    { "id": "great-work", "event": "bigwork.finished", "truth": 1, "belief": "valley-builds", "from": 1, "word": true, "levels": [
+      "The valley raised {name}.",
+      "{name} was raised by all of us, stone on stone.",
+      "There is nothing like {name} in all the valleys round."
     ] }
   ]
 }

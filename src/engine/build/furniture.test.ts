@@ -205,7 +205,15 @@ describe('carpentry and furniture', () => {
   it('keeps carpentry an indirect lever: a Work sheet row after Building, no command to place or assign', () => {
     // `letStand` turns down a faction's petition: a say on a law, never on a person (P6.6).
     const levers = [
-      ...['setStock', 'setPriority', 'setLaw', 'setBuild', 'sendBack', 'sendBackShaft'],
+      ...[
+        'setStock',
+        'setPriority',
+        'setLaw',
+        'setBuild',
+        'sendBack',
+        'sendBackShaft',
+        'sendBackWork',
+      ],
       'letStand',
       // The asks (6C Slice 3): the colony takes an ask up at a priority or lets it pass, naming nobody.
       ...['takeAsk', 'passAsk'],

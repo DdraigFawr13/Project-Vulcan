@@ -12,7 +12,7 @@ import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { dirFrom, ROAD_KIND, wantOf } from './houses.ts';
 import { hallWork } from './hall.ts';
-import { HALL_KIND, LANE_KIND, MARKET_KIND } from './kinds.ts';
+import { HALL_KIND, LANE_KIND, MARKET_KIND, WORK_KIND } from './kinds.ts';
 import { FORD_PARTS } from './fords.ts';
 import { partOf } from './plans.ts';
 import { layable, roadsOf } from './roads.ts';
@@ -35,6 +35,9 @@ export function planRank(world: WorldState, content: EngineContent): (r: EntityR
   const kindOf = new Map(roadsOf(world).map((r) => [r['line'] as number, r['kind'] as string]));
   const hall = new Set(hallWork(world).map((h) => h.id));
   const hallRow = wantOf(world, content, HALL_KIND).level;
+  // A big work's plans by the Big work row (6U Slice 7; its rows read as data).
+  const work = new Set((world.entities['bigwork'] ?? []).map((w) => w.id));
+  const workRow = wantOf(world, content, WORK_KIND).level;
   // Stepping stones, bridges (6D Slice 5) and flood banks (6F Slice 3) go under the Roads row too.
   return (r) =>
     FORD_PARTS.has(r['part'] as string) || r['part'] === BANK
@@ -42,7 +45,9 @@ export function planRank(world: WorldState, content: EngineContent): (r: EntityR
       : r['part'] !== roadPart
         ? hall.has(r['house'] as number)
           ? hallRow
-          : rest
+          : work.has(r['house'] as number)
+            ? workRow
+            : rest
         : (rows[kindOf.get(r['line'] as number) ?? ''] ?? roads);
 }
 

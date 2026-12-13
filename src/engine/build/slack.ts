@@ -11,7 +11,7 @@ import { addEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { hallWork } from './hall.ts';
 import { wantOf } from './houses.ts';
-import { HALL_KIND, ROAD_KIND, sheetDef } from './kinds.ts';
+import { HALL_KIND, ROAD_KIND, sheetDef, WORK_KIND } from './kinds.ts';
 import { roadsOf } from './roads.ts';
 
 const wantRow = (world: WorldState, kind: string): EntityRow | undefined =>
@@ -23,11 +23,14 @@ const ROADS_ROW = new Set(['', 'high']);
 
 /** Whether a Build sheet kind has common work waiting: a road the Roads row builds planned and
  * not yet built (roads.ts states `next`, `plan`, `built`); the new hall or a room the hall
- * adds planned and not built. */
+ * adds planned and not built; a big work building. */
 function waiting(world: WorldState, kind: string): boolean {
   if (kind === ROAD_KIND)
     return roadsOf(world).some((r) => r['state'] === 'plan' && ROADS_ROW.has(r['kind'] as string));
   if (kind === HALL_KIND) return hallWork(world).some((h) => h['state'] === 'plan');
+  // A big work building (6U Slice 7; its rows read as data).
+  if (kind === WORK_KIND)
+    return (world.entities['bigwork'] ?? []).some((w) => w['state'] === 'building');
   return false;
 }
 
