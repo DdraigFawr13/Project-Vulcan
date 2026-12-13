@@ -17,7 +17,7 @@ import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bedOwnedBy, piecesOf } from './furniture.ts';
 import { plansOf, refundOf } from './plans.ts';
-import { widenRing } from './ring.ts';
+import { noGround } from './level.ts';
 import { bedSpot, houseAt, mainOf, rowsOf } from './beds.ts';
 import { chooseHouse, costOf, housesOf, partsOf, type Rect, type Site } from './site.ts';
 
@@ -337,13 +337,7 @@ export function planHouse(ctx: SystemContext, green: Spot, causes: number[], sen
   // With no ground found, the colony looks again once a day, not every hour.
   if (state['noGround'] && !sent && world.tick < (state['tried'] ?? 0) + TICKS_PER_DAY) return;
   state['tried'] = world.tick;
-  let pick = chooseHouse(world, content, green, open.length);
-  if (!pick) {
-    if (!state['noGround'])
-      state['noGround'] = ctx.emit('build.noGround', { causes: [state['need']!] });
-    // The town ring widens (P4.7) and the colony looks again.
-    if (widenRing(ctx, state['noGround']!)) pick = chooseHouse(world, content, green, open.length);
-  }
+  const pick = chooseHouse(world, content, green, open.length) ?? noGround(ctx, green, open.length);
   if (!pick) return;
   state['noGround'] = 0;
   const line = ctx.emit('build.sited', {

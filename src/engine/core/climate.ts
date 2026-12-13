@@ -137,6 +137,22 @@ export interface SeasonsDef {
     /** The month ditches silt. */
     silt: string;
   };
+  /** Shaping the land (6F Slice 5, V-292): drained marsh, levelled plots, washed fields and
+   * terraces. */
+  shape: {
+    drain: {
+      tiles: number;
+      least: number;
+      reach: number;
+      days: number;
+      back: number;
+      ground: string;
+      refuse: readonly string[];
+    };
+    level: { part: string };
+    wash: { days: number; rise: number; soil: number };
+    terrace: { part: string };
+  };
 }
 
 export type AuraSite = 'peak' | 'spring' | 'wood' | 'lake' | 'cavern' | 'obsidian';

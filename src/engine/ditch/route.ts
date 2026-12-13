@@ -15,7 +15,8 @@ export interface Route {
   tiles: number[];
 }
 
-const sides = (w: number, n: number, i: number): number[] =>
+/** The four neighbours of tile `i` on a `w`-wide map of `n` tiles. */
+export const sides = (w: number, n: number, i: number): number[] =>
   [i % w > 0 ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].filter((j) => j >= 0 && j < n);
 
 /** The shortest never-climbing way from `starts` to running water that `source` accepts, through

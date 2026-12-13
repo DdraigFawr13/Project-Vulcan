@@ -133,5 +133,19 @@ export const CLIMATE_SCHEMAS = {
       ...{ remember: count, memory: ref('memories'), withered: ref('memories'), pond: count },
       silt: text,
     }),
+    // Shaping the land (6F Slice 5, V-292): under Bend it, when a new field lies farther from the
+    // green than marsh within `reach`, up to `tiles` of it (at least `least`) are drained by a
+    // ditch and turn to `ground` `days` after it is dug; faithful of `refuse` will not dig it; a
+    // choked drain gives `back` tiles a day back to marsh. A rough plot is levelled with `level`
+    // parts; a field rising `rise` m a step loses `soil` in a wet run of `days` until terraced.
+    shape: obj({
+      drain: obj({
+        ...{ tiles: count, least: count, reach: count, days: count, back: count },
+        ...{ ground: ref('terrain'), refuse: list(text) },
+      }),
+      level: obj({ part: text }),
+      wash: obj({ days: count, rise: count, soil: count }),
+      terrace: obj({ part: text }),
+    }),
   }),
 };

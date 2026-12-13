@@ -14,6 +14,7 @@ import { bedsOf, dirFrom, placeHouse, sizeOf, wantOf } from './houses.ts';
 import { chooseHouse, housesOf } from './site.ts';
 import { alive, personOf } from '../entity/index.ts';
 import { growHomes, leaveOutgrown, outgrownHome } from './outgrown.ts';
+import { levelInstead } from './level.ts';
 import { widenRing } from './ring.ts';
 import { freeHome, takeHome } from './ruins.ts';
 import { siteByWays } from './lanes.ts';
@@ -98,7 +99,7 @@ function siteHome(
   if (!sizes.length) return undefined;
   const only = { sizes, fit };
   const pick = chooseHouse(world, content, green, n, work, only);
-  if (pick || !cause || !widenRing(ctx, cause)) return pick;
+  if (pick || !cause || levelInstead(ctx, cause) || !widenRing(ctx, cause)) return pick;
   return chooseHouse(world, content, green, n, work, only);
 }
 
