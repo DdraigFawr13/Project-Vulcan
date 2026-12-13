@@ -1,6 +1,6 @@
 # herding
 
-The people's side of the wild valley and the flock (P5.4, V-109, V-111): hunting, fishing, tracks, fighting or fleeing the pack, herding and the watch fire. The animals are `wild`'s and `flock`'s.
+The people's side of the wild and the flock (P5.4, V-109, V-111): hunting, fishing, tracks, the pack, herding, the watch fire. Animals: `wild`, `flock`.
 
 - **Public API:** `index.ts`: `attacksMinute`, `endHunt`, `fishing`, `herdWatch`, `herding`, `hunting`, `isWatchFire`, `lateUntil`, `predatorRung`, `syncLures`, `takeUpFishing`, `takeUpHerding`, `takeUpHunting`, `tracksMinute`, `watching`.
 - **The wild valley, the people's side (P5.4a):** hunting, fishing, tracks and the midden's draw: see `docs/WILD_AND_FLOCK.md`. Valley leans (6U): a catch is told to lean `fishCaught` and scaled by `fishShare`; anglers go lean `lakePull` steps further for a lake while the fish lean holds; a deer, boar or goat killed is told to `leanTook`.

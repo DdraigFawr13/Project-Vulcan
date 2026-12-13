@@ -1,10 +1,10 @@
 # Water and weather on screen (6F Slice 8)
 
-Detail for Slice 8 of `docs/phases/PHASE_6F.md`. Spec form q9 and q10 (V-272) set the starting point; the mock-up round below changed q9's place for the river's state. Decision row: V-305.
+Detail for Slice 8 of `docs/phases/PHASE_6F.md`. Spec form q9 and q10 (V-272) set the starting point; the mock-up round below changed q9's place for the river's state. Decision row: V-306.
 
 ## The mock-up (2026-12-13)
 
-Round `questions-6f-s8-1` on the form inbox (https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv), page https://claude.ai/artifact/1f1To1hWq31qtMhvTtEgCB. Every recommendation taken, by Morgan's 2026-12-03 "finish off phase 6 as you recommend for all". Source, pictures and run scripts: `/mnt/project-files/vulcan/6f-s8-mockup/`.
+Round `questions-6f-s8-1` on the form inbox (https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv), page https://claude.ai/artifact/1f1To1hWq31qtMhvTtEgCB. Morgan answered every question with the recommendation on 2026-12-13, with no vetoes or notes. Source, pictures and run scripts: `/mnt/project-files/vulcan/6f-s8-mockup/`.
 
 Measured on main `3f172ed`, one full colony per picker valley, time-boxed (Anvil 4 years, Smoke 2, Tallow 3, Ledger 4):
 
