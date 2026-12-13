@@ -94,14 +94,10 @@ function drainWay(ctx: SystemContext, patch: readonly number[]) {
   return { from, tiles };
 }
 
-/** Once a day: a field sited since yesterday, with marsh nearer the green than any of its tiles,
- * wants that marsh drained (one drain at a time), or a line naming the law that forbids it. */
-export function wantDrain(ctx: SystemContext): void {
-  const { world, content, state } = ctx;
-  const fields = fieldsOf(world).filter((f) => f.id > (state['fieldSeen'] ?? 0));
-  if (!fields.length) return;
-  state['fieldSeen'] = Math.max(...fields.map((f) => f.id));
-  const f = fields[fields.length - 1]!;
+/** Whether a drain is still to finish (one at a time); a drain still to dig whose field went is
+ * let go first. */
+function drainOpen(ctx: SystemContext): boolean {
+  const { world } = ctx;
   // A drain still to dig whose field went is let go; one drain open at a time.
   const live = new Set(
     fieldsOf(world)
@@ -112,7 +108,18 @@ export function wantDrain(ctx: SystemContext): void {
   for (const d of rows.filter((r) => r['kind'] === 'drain' && r['state'] === 'plan'))
     if (!live.has(d['field'] as number)) removeEntity(world, 'ditch', d.id);
   const open = (world.entities['ditch'] ?? []).some((d) => d['kind'] === 'drain' && !d['drained']);
-  if (open || f['state'] === 'sent') return;
+  return open;
+}
+
+/** Once a day: a field sited since yesterday, with marsh nearer the green than any of its tiles,
+ * wants that marsh drained (one drain at a time), or a line naming the law that forbids it. */
+export function wantDrain(ctx: SystemContext): void {
+  const { world, content, state } = ctx;
+  const fields = fieldsOf(world).filter((f) => f.id > (state['fieldSeen'] ?? 0));
+  if (!fields.length) return;
+  state['fieldSeen'] = Math.max(...fields.map((f) => f.id));
+  const f = fields[fields.length - 1]!;
+  if (drainOpen(ctx) || f['state'] === 'sent') return;
   const dial = content.seasons.shape.drain;
   const near = Math.min(dial.reach, ...fieldTiles(f).map((i) => fromGreen(ctx, i)));
   const start = nearestMarsh(ctx, near);
