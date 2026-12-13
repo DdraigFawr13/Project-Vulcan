@@ -118,6 +118,10 @@ export interface SeasonsDef {
     below: number;
     bank: { over: number; most: number };
     lose: readonly { part: string; over: number; chance: number }[];
+    stone: { years: number; trade: string };
+    foul: { minutes: number; how: string };
+    finds: { tiles: number; chance: number; kind: string; list: readonly string[] };
+    ice: { days: number; what: string; drowned: string };
   };
 }
 

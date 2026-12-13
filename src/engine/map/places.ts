@@ -111,6 +111,8 @@ interface At {
 const RULES: Record<Kind['rule'], (a: At) => number | undefined> = {
   // A seam is never laid: it is found where someone spots one in a rock face (V-215).
   seam: () => undefined,
+  // Nor is a flood's find: the flood leaves it on the silt (build `floodfind.ts`, 6F Slice 3).
+  flood: () => undefined,
   spring: ({ map, i }) => (WATER[map.water[i]!] === 'spring' ? 0 : undefined),
   pool: ({ map, i, x, y }) => {
     if (WATER[map.water[i]!] !== 'lake' || x % 3 || y % 3) return undefined;

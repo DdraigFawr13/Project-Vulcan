@@ -6,7 +6,7 @@
 import { streamFor, WATER } from '../core/index.ts';
 import { removeEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { fordsOf } from './fords.ts';
+import { fordsOf, fordWords } from './fords.ts';
 import { plansOf, takeDownPlan } from './plans.ts';
 
 const RIVER = WATER.indexOf('river');
@@ -28,7 +28,7 @@ export function loseBridges(ctx: SystemContext, top: number, over: number): void
     if (!tiles.some((i) => map.built[i] === part) || !rng.chance(rule.chance)) continue;
     const line = ctx.emit('build.bridgeLost', {
       causes: [top, ((f['laid'] || f['line']) as number) || 0].filter((l) => l > 0),
-      data: { over: metres(over), what: content.town.strains.ford.bridge, water: 'river' },
+      data: { over: metres(over), what: fordWords(content, kind), water: 'river' },
     });
     const at = new Set(tiles);
     for (const p of [...plansOf(world)])

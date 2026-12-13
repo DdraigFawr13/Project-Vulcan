@@ -227,7 +227,8 @@ export interface Place {
   by: number;
   line: number;
   tick: number;
-  what?: string; // a seam's ore (V-215)
+  what?: string; // a seam's ore (V-215); a flood find's words (6F Slice 3)
+  cause?: number; // the line that laid it: a flood find's flood top (6F Slice 3)
 }
 
 /** One scouting trip (6W Slice 4): the need behind it, where its news centres and how many of the

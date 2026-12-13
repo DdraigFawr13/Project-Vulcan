@@ -11,7 +11,7 @@ import { takeUpChandling, takeUpCharcoal, takeUpCooking, takeUpHearth } from '..
 import { takeUpSmelting, takeUpSmithing, takeUpStation, takeUpTending } from '../crafts/index.ts';
 import { takeUpThatching, tending, thatching, TRADE_JOBS } from '../crafts/index.ts';
 import { limeBurning, masonry, takeUpLime, takeUpMasonry } from '../crafts/index.ts';
-import { takeUpAsk } from '../crafts/index.ts';
+import { cleaningWell, takeUpAsk, takeUpWellCleaning } from '../crafts/index.ts';
 import { burying, takeUpBurial, takeUpNursing } from '../care/index.ts';
 import { farming, foraging, gatherMinute, mining, takeUpFarming } from '../land/index.ts';
 import { takeUpForaging, takeUpGathering, takeUpMarked, takeUpMining } from '../land/index.ts';
@@ -51,12 +51,13 @@ export const JOBS: Readonly<Record<string, JobRow>> = {
       SEARCH_TASKS.includes(p['task'] as string) ? searching(ctx, p) : scouting(ctx, p),
     always: true,
   },
-  // The builder's row: a burial first (P5.6), a cold room's hearth, clearing a house's site, then
-  // hearths, workstations and plans.
+  // The builder's row: a burial first (P5.6), a cold room's hearth, a well the flood fouled (6F),
+  // clearing a house's site, then hearths, workstations and plans.
   build: {
     takeUp: (ctx, p) =>
       takeUpBurial(ctx, p) ||
       (coldHearth(ctx) && takeUpHearth(ctx, p)) ||
+      takeUpWellCleaning(ctx, p) ||
       takeUpMarked(ctx, p, true) ||
       takeUpHearth(ctx, p) ||
       takeUpStation(ctx, p) ||
@@ -64,6 +65,7 @@ export const JOBS: Readonly<Record<string, JobRow>> = {
     work: building,
   },
   hearth: { work: furnishing },
+  cleanwell: { work: cleaningWell },
   station: { work: stationing, holds: true },
   bury: { work: burying, always: true },
   tend: { takeUp: takeUpTending, work: tending, always: true },
