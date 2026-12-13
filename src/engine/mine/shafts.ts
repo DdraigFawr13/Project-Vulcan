@@ -19,7 +19,14 @@ export const MINE_TABLES: Schemas = {
     line: 'event',
     why: 'text',
   },
+  /** A shaft that is an adit (6F Slice 6, V-295 q1): driven in at a deep face and down by
+   * stairs, with no ladder. */
+  adit: { shaft: 'entity' },
 };
+
+/** Whether shaft `id` is an adit. */
+export const isAdit = (world: WorldState, id: number): boolean =>
+  (world.entities['adit'] ?? []).some((a) => a['shaft'] === id);
 
 /** Planned, sinking, done (sunk to the vein), sent (plan sent back) or spent (done, but no way to
  * a vein opened from it). */

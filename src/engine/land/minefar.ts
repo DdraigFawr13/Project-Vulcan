@@ -9,7 +9,7 @@ import { type EntityRow } from '../core/index.ts';
 import { greenOf } from '../build/index.ts';
 import { haveOf } from '../goods/index.ts';
 import { compass } from '../map/index.ts';
-import { shaftsOf } from '../mine/index.ts';
+import { isAdit, shaftsOf } from '../mine/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able as canDo, people } from '../band/index.ts';
 import { isDown } from '../health/index.ts';
@@ -109,7 +109,7 @@ export function shaftWaitDay(ctx: SystemContext): void {
     if (last === undefined || world.tick - last < season) continue;
     holds[`s${id}`] = world.tick;
     const far = shaftFar(ctx, shaft);
-    const ladder = ladderOf(content);
+    const ladder = isAdit(world, id) ? undefined : ladderOf(content);
     const logs = ladder ? haveOf(world, content, ladder.kind) : 0;
     const able = people(world).some(
       (q) => q['status'] === 'alive' && !isDown(world, q.id) && canDo(content, q, mine.job),

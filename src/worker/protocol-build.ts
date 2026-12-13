@@ -359,6 +359,8 @@ export interface ShaftView {
   id: number;
   /** `planned` or `sinking`. */
   state: string;
+  /** An adit at a face (V-307), not a shaft. */
+  adit?: boolean;
   /** "a shaft with a ladder, down to level 3". */
   what: string;
   /** The reason it lies there, kept with the plan. */

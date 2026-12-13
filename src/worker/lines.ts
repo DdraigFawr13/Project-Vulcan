@@ -13,10 +13,10 @@ import type { LedgerLine } from './protocol.ts';
 import { clockView, placeWords } from './views.ts';
 
 /** Where the person a notable line is about stands as it is sent, in words from the camp; for a
- * shaft plan, where the shaft is to be. */
+ * shaft or adit plan, where it is to be. */
 function whereOf(world: WorldState | undefined, e: SimEvent): Pick<LedgerLine, 'where'> {
   const p = world && e.actors[0] !== undefined ? entityOf(world, 'person', e.actors[0]) : undefined;
-  const shaft = e.type === 'mine.shaftPlanned';
+  const shaft = e.type === 'mine.shaftPlanned' || e.type === 'mine.aditPlanned';
   if (!world || !(p || shaft)) return {};
   const [x, y, z] = p
     ? [p['x'] as number, p['y'] as number, p['z'] as number]

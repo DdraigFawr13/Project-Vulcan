@@ -5,6 +5,7 @@
 import { content } from '../content/index.ts';
 import {
   haveOf,
+  isAdit,
   recordOf,
   shaftsOf,
   type SimEvent,
@@ -35,6 +36,28 @@ export const miningShown = (world: WorldState): boolean =>
 /** Minutes as hours in words: "4", or "1.5". */
 const hours = (minutes: number): string => String(Math.round(minutes / 6) / 10);
 
+/** What a shaft or adit plan is, the work it takes and what its digger is doing, in words; an
+ * adit is driven in at a face by stairs, with no ladder (V-307). */
+function shaftWords(adit: boolean, to: number, begun: boolean | undefined) {
+  const ladder = adit
+    ? ''
+    : Object.entries(mine.ladder)
+        .map(([kind, n]) => `${n} ${itemName(content, kind)}`)
+        .join(' and ');
+  const jobName = content.jobs.find((j) => j.id === mine.job)?.name ?? 'mining';
+  const kind = adit ? 'adit' : 'shaft';
+  return {
+    adit,
+    what: adit
+      ? `an adit driven in at the face, down by stairs to level ${to}`
+      : `a shaft${ladder ? ' with a ladder' : ''}, down to level ${to}`,
+    work:
+      `about ${hours(mine.shaft)} hours a level, ${hours(mine.shaft * to)} in all, by whoever ` +
+      `takes up ${jobName}${ladder ? `; ${ladder} for the ladder` : ''}`,
+    doing: `${begun ? (adit ? 'driving' : 'sinking') : 'starting'} the ${kind}`,
+  };
+}
+
 /** The shaft plan on surface tile (x, y), for its page. */
 export function tileShaft(
   world: WorldState,
@@ -47,26 +70,20 @@ export function tileShaft(
   );
   if (!s) return {};
   const to = s['to'] as number;
-  const ladder = Object.entries(mine.ladder)
-    .map(([kind, n]) => `${n} ${itemName(content, kind)}`)
-    .join(' and ');
   const who = (world.entities['person'] ?? []).find(
     (p) => p['job'] === mine.job && p['task'] === 'sink' && p['plan'] === s.id,
   );
   const placed = recordOf(world, s['line'] as number);
-  const jobName = content.jobs.find((j) => j.id === mine.job)?.name ?? 'mining';
+  const words = shaftWords(isAdit(world, s.id), to, who && (s['depth'] as number) > 0);
   return {
     shaft: {
       id: s.id,
       state: s['state'] as string,
-      what: `a shaft${ladder ? ' with a ladder' : ''}, down to level ${to}`,
+      ...(words.adit && { adit: true }),
+      what: words.what,
       why: s['why'] as string,
-      work:
-        `about ${hours(mine.shaft)} hours a level, ${hours(mine.shaft * to)} in all, by whoever ` +
-        `takes up ${jobName}${ladder ? `; ${ladder} for the ladder` : ''}`,
-      ...(who && {
-        here: `${who['name'] as string}, ${s['depth'] ? 'sinking' : 'starting'} the shaft`,
-      }),
+      work: words.work,
+      ...(who && { here: `${who['name'] as string}, ${words.doing}` }),
       back: s['state'] === 'planned' && !s['depth'] && !s['sentBack'] && !who,
       ...(placed && { placed: lineOf(placed) }),
     },
