@@ -235,7 +235,7 @@ test('the Saves die fills the seed box with two words and starts nothing (6W Sli
   await page.getByRole('button', { name: 'Close panel' }).click();
 });
 
-test('wanting iron plans a shaft the alert shows, and the plan can be sent back once', async () => {
+test('wanting iron plans a shaft or adit the alert shows, and the plan can be sent back once', async () => {
   test.setTimeout(150_000);
   const p = panel();
   await more('stock');
@@ -255,18 +255,29 @@ test('wanting iron plans a shaft the alert shows, and the plan can be sent back 
   // alert on the same tick can take the alert line, as it did in CI).
   const ironPlan = p
     .locator('[data-line]')
-    .filter({ hasText: 'planned a shaft for iron beside the rust seam' });
+    .filter({
+      hasText:
+        /planned (a shaft for iron beside|an adit for iron into the rock face at) the rust seam/,
+    });
   const planned = async () => {
     await page.getByTestId('alert').click();
     return (await ironPlan.count()) > 0;
   };
   for (let skips = 0; skips < 20 && !(await planned()); skips++) await skipOnce(page);
+  // A seam in a deep face gets an adit, with stairs and no ladder (V-307); any other a shaft.
+  const adit = (await ironPlan.first().textContent())!.includes('an adit');
   await ironPlan.first().getByTestId('alert-show').click();
   // Show centres the tile in the part of the screen below the bar.
   await canvas.click({ position: { x: mid.width / 2, y: mid.height / 2 + bar / 2 } });
-  await expect(p).toContainText('Shaft, planned');
-  await expect(p).toContainText('a shaft with a ladder, down to level');
-  await expect(p).toContainText('2 logs for the ladder');
+  if (adit) {
+    await expect(p).toContainText('Adit, planned');
+    await expect(p).toContainText('an adit driven in at the face, down by stairs to level');
+    await expect(p).not.toContainText('for the ladder');
+  } else {
+    await expect(p).toContainText('Shaft, planned');
+    await expect(p).toContainText('a shaft with a ladder, down to level');
+    await expect(p).toContainText('2 logs for the ladder');
+  }
   await expect(p).toContainText('A plan can be sent back once');
   await p.getByTestId('send-back-shaft').click();
   await expect(p.getByTestId('send-back-shaft')).toBeHidden();

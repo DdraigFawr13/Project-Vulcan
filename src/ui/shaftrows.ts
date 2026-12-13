@@ -5,9 +5,13 @@
 import type { LedgerLine, TileView } from '../worker/index.ts';
 import { el } from './dom.ts';
 
-/** The page's title: "Shaft, planned" or "Shaft, being sunk". */
-export const shaftTitle = (tile: TileView): string =>
-  tile.shaft ? `Shaft, ${tile.shaft.state === 'planned' ? 'planned' : 'being sunk'}` : '';
+/** The page's title: "Shaft, planned" or "Shaft, being sunk"; an adit's "Adit, being driven". */
+export const shaftTitle = (tile: TileView): string => {
+  if (!tile.shaft) return '';
+  const what = tile.shaft.adit ? 'Adit' : 'Shaft';
+  const doing = tile.shaft.adit ? 'being driven' : 'being sunk';
+  return `${what}, ${tile.shaft.state === 'planned' ? 'planned' : doing}`;
+};
 
 /** The tile page's rows for a shaft plan, key and value. */
 export function shaftFacts(tile: TileView): [string, string][] {
