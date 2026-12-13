@@ -48,3 +48,10 @@ export function dryDaysToWade(content: EngineContent, cm: number, inSpate: boole
   }
   return days;
 }
+
+/** Ones in the low `days` bits. */
+export const bitsSet = (bits: number, days: number): number => {
+  let n = 0;
+  for (let k = 0; k < days; k += 1) n += (bits >> k) & 1;
+  return n;
+};

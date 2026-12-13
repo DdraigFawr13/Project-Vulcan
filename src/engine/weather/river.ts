@@ -8,17 +8,10 @@ import { TICKS_PER_DAY } from '../core/index.ts';
 import { CHUNK, chunksAcross, raiseChunk } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { corridorOf, underWater, type Corridor } from './corridor.ts';
-import { keepLevel } from './riverlog.ts';
+import { bitsSet, keepLevel } from './riverlog.ts';
 
 /** Metres with one decimal, from cm. */
 const metres = (cm: number): string => `${Math.floor(cm / 100)}.${Math.floor((cm % 100) / 10)}`;
-
-/** Ones in the low `days` bits. */
-const counted = (bits: number, days: number): number => {
-  let n = 0;
-  for (let k = 0; k < days; k += 1) n += (bits >> k) & 1;
-  return n;
-};
 
 /** Raises the version of every chunk holding one of `tiles`, once each. */
 function raiseAll(ctx: SystemContext, tiles: Iterable<number>): void {
@@ -52,9 +45,9 @@ function behind(ctx: SystemContext): Record<string, string | number> {
   const { state, content } = ctx;
   const days = content.seasons.river.days;
   return {
-    rain: counted(state['rainDays']!, days),
+    rain: bitsSet(state['rainDays']!, days),
     days,
-    thaw: counted(state['meltDays']!, days) ? ' and a thaw' : '',
+    thaw: bitsSet(state['meltDays']!, days) ? ' and a thaw' : '',
     rise: metres(state['river']!),
   };
 }
@@ -101,7 +94,7 @@ export function surge(ctx: SystemContext, cm: number): void {
   state['river'] = Math.max(0, state['river']! + Math.floor(cm));
   const corridor = corridorOf(content, world.map);
   spate(ctx, corridor);
-  if (state['river']! > content.seasons.river.bank || state['wetTiles']! > 0) flood(ctx, corridor);
+  if (state['river']! > content.seasons.river.bank) flood(ctx, corridor);
 }
 
 /** Tiles of standing flood banks (build's `bank` rows, read as data) and the cm each holds to. */

@@ -52,6 +52,8 @@ describe('the river on screen (6F Slice 8)', () => {
     expect(spate.plate?.word).toBe('Spate');
     expect(spate.rows.map(([k]) => k)).toEqual(['now', 'crossing', 'rain', 'falls']);
     expect(spate.days.at(-1)).toEqual({ cm: s['river'], deep: true });
+    // Every day once, the oldest kept: no day repeated at the end.
+    expect(spate.days.at(-2)!.cm).toBeLessThan(s['river']!);
     const rained = spate.days.filter((d) => d.cm > 0);
     expect(rained[0]!.cm).toBe(first);
     expect(rained.map((d) => d.cm)).toEqual([...rained.map((d) => d.cm)].sort((a, b) => a - b));

@@ -5,6 +5,7 @@
 import { content } from '../content/index.ts';
 import {
   banksOf,
+  bitsSet,
   ditchesOf,
   dryDaysToWade,
   floodEdge,
@@ -25,15 +26,10 @@ import { dayOf } from './when.ts';
 import { plural } from './words.ts';
 
 type Line = (e: SimEvent | Stub) => LedgerLine;
+type Seen = ReturnType<typeof floodWitnesses>;
 
 /** "1.6", metres with one decimal from cm. */
 const m = (cm: number): string => `${Math.floor(cm / 100)}.${Math.floor((cm % 100) / 10)}`;
-
-const counted = (bits: number, days: number): number => {
-  let n = 0;
-  for (let k = 0; k < days; k += 1) n += (bits >> k) & 1;
-  return n;
-};
 
 /** Built crossings by their words ("stepping stones" x 3), and whether any still cross in spate. */
 function crossings(w: WorldState): { words: string[]; dry: boolean } {
@@ -70,8 +66,8 @@ function nowRows(w: WorldState, s: Record<string, number>): [string, string][] {
         : cm >= dials.spate / 2
           ? `high, ${m(cm)} m up: still wadeable`
           : `at its usual height${cm ? `, ${m(cm)} m up` : ''}`;
-  const rain = counted(s['rainDays'] ?? 0, dials.days);
-  const thaw = counted(s['meltDays'] ?? 0, dials.days) ? ', and the thaw' : '';
+  const rain = bitsSet(s['rainDays'] ?? 0, dials.days);
+  const thaw = bitsSet(s['meltDays'] ?? 0, dials.days) ? ', and the thaw' : '';
   const rows: [string, string][] = [
     ['now', now],
     ['crossing', crossingRow(w, spate)],
@@ -88,7 +84,7 @@ function nowRows(w: WorldState, s: Record<string, number>): [string, string][] {
 }
 
 /** The highest flood, its line on the map, the works on the river. */
-function afterRows(w: WorldState, s: Record<string, number>): [string, string][] {
+function afterRows(w: WorldState, s: Record<string, number>, seen: Seen): [string, string][] {
   const rows: [string, string][] = [];
   const top = s['lineAt'] ? recordOf(w, s['lineAt']) : undefined;
   if (top) {
@@ -96,7 +92,6 @@ function afterRows(w: WorldState, s: Record<string, number>): [string, string][]
     const under = tiles ? `: ${plural(tiles, 'tile')} under water` : '';
     rows.push(['highest flood', `${m(s['line'] ?? 0)} m up, ${dayOf(top.tick)}${under}`]);
   } else rows.push(['highest flood', 'none yet in this valley']);
-  const seen = floodWitnesses(w, content);
   if (seen)
     rows.push([
       'its line',
@@ -144,20 +139,21 @@ export function riverView(w: WorldState, line: Line): RiverView {
   const warn = warningToday(w);
   const sky = warn ? recordOf(w, warn) : undefined;
   const newest = newestLine(w, s, line);
+  const seen = floodWitnesses(w, content);
   return {
     ...(plate && { plate }),
     rows: nowRows(w, s),
-    // Midnights, the last of them today's level as it stands now.
-    days: [...riverDays(content, s).slice(1), s['river'] ?? 0].map((cm) => ({
+    // Midnights, the last (today's) as the level stands now.
+    days: [...riverDays(content, s).slice(0, -1), s['river'] ?? 0].map((cm) => ({
       cm,
       deep: cm >= dials.spate,
     })),
     spate: dials.spate,
     bank: dials.bank,
-    after: afterRows(w, s),
+    after: afterRows(w, s, seen),
     ...(sky && { sky: line(sky) }),
     ...(newest && { newest }),
-    ...floodLineOf(w),
+    ...floodLineOf(w, seen),
   };
 }
 
@@ -165,11 +161,11 @@ export function riverView(w: WorldState, line: Line): RiverView {
  * world adopted afresh sends it again). */
 const sent: { world?: WorldState; key: string } = { key: '' };
 
-function floodLineOf(w: WorldState): { floodLine?: FloodLineView } {
-  const seen = floodWitnesses(w, content);
+function floodLineOf(w: WorldState, seen: Seen): { floodLine?: FloodLineView } {
   const key = seen ? `${seen.note.line}:${seen.note.over}` : 'none';
   if (sent.world === w && key === sent.key) return {};
   Object.assign(sent, { world: w, key });
-  const edge = seen ? floodEdge(w, content, seen.note.over) : [];
+  // Unseen ground shows no line (V-213).
+  const edge = (seen ? floodEdge(w, content, seen.note.over) : []).filter((e) => w.map.known[e.i]);
   return { floodLine: { tiles: edge.map((e) => e.i), sides: edge.map((e) => e.sides) } };
 }
