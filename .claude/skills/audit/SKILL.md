@@ -1,6 +1,6 @@
 ---
 name: audit
-description: "Audit a project or part of one to a fixed standard: design or spec, test suite, whole repo, UX at three widths, or security. Produces a dated report in docs/audit/ and a reply page for the owner, and changes no code. Use at the end of a plan phase, or when asked to audit, review the whole repo, or check a design before building. Not for reviewing one diff or PR (use the reviewer agent)."
+description: "Audit a project or part of one to a fixed standard: design or spec, test suite, whole repo, UX at three widths, or security. Produces a dated report in docs/audit/ and a reply round on the owner's form inbox, and changes no code. Use at the end of a plan phase, or when asked to audit, review the whole repo, or check a design before building. Not for reviewing one diff or PR (use the reviewer agent)."
 ---
 
 # Audit
@@ -63,15 +63,14 @@ Files in this skill's folder: `assets/report.md` (the template), `scripts/audit-
 
 ## The reply page
 
-- Copy `.claude/skills/planning-interview/assets/form.html` and build it as that skill's "Building a form" says.
-- `%%TITLE%%` is `Audit <YYYY-MM-DD>`. Config:
-  - round `audit-<YYYY-MM-DD>`, with the report's `-2` suffix if it has one, so two pages never share answers; heading `Audit <YYYY-MM-DD>`
-  - intro `["Tick only the fixes you veto; blank means every Fix stands. Then say \"audit replies done\" in chat."]`. The page is short, like a `planning-interview` round (D-090 default 5).
+- Form type: `audit-veto`. Send it as the `planning-interview` skill's "Building a form" says (a project without that skill reads it from the master). Config:
+  - round `audit-veto-<YYYY-MM-DD>-<n>`, `<n>` 1, or 2 for a report with the `-2` suffix, so two rounds never share answers; heading `Audit <YYYY-MM-DD>`
+  - intro `["Tick only the fixes you veto; blank means every Fix stands. Then say \"audit replies done\" in chat."]`. The round is short, like a `planning-interview` round (D-090 default 5).
   - section `veto`, titled `Veto any fix`, with `notes: false`, holding one `multi` item, id `veto`, with `q` "Veto any fix", `why` "Blank means every Fix stands.", and one option per finding: `F<n> <title> (<rework>): <Fix>`.
   - section `replies`, titled `Your call`, with one `reply` card (`id` the finding id, `title`, `body` the Case, `take` the Fix, `sev` the rework value, `src` unset) only for a high finding or one whose Fix needs the owner's choice; at most 5. Leave the section out when none qualify.
-  - last, a section `missed`, titled `What did I miss?`, holding one `text` item, id `missed`, with `q` "What did I miss?".
-- Report text goes inside a `<script>`: write each `<` in it as `\u003c` so a quoted `</script>` can't end it.
-- Publish as the planning-interview skill says, then send the owner the link.
+  - last, a section `missed`, titled `What did I miss?`, with `notes: false`, holding one `text` item, id `missed`, with `q` "What did I miss?".
+- Report text goes only in option, `reply` and `why` fields, which the inbox renders as text; `intro` and `info` render as HTML, so never quote the report there.
+- Write the round as the planning-interview skill says, then send the owner the inbox link.
 
 ## After the owner replies
 

@@ -17,6 +17,8 @@ Ask Morgan one question first, with the three depths, each cost and your recomme
 
 Say what the depth will not cover. If Morgan gives no depth, use your recommendation and say which.
 
+When it is the only question, ask it in chat (WS-03). When it goes on a form, send it on the project's inbox as `planning-interview`'s "Building a form" says. Form type: `research-depth`. The fixed item `depth` has exactly three options starting `Quick`, `Standard` and `Deep`, each with its `$` cost, and your recommendation marked.
+
 ## Source checklist
 
 Work through every source, in this order. A source you skip goes on the note's Not searched list with the reason.
@@ -31,6 +33,18 @@ Work through every source, in this order. A source you skip goes on the note's N
 
 Copy names, versions and prices from the source, never from memory (WS-06). A fact with no source is an assumption; label it one.
 
+### When the choice is a data source or API
+
+One project logged 8 lessons in 4 days from trusting a source's description over its output. Before recommending one, on real records:
+
+- Make one short call and read the reply; a docs table said a model had no gusts, and one call returned them (cladis:33).
+- Cost free-tier calls by the provider's own weighting rule; one long archive call counted as about 261, so the free daily limit lasted about 38 clicks (cladis:29).
+- Measure location precision: count shared coordinates, read accuracy fields, and where a record has both a coordinate and a text place, count how often they disagree (cladis:15, :16).
+- Take name forms and abbreviations from the source's own data, not memory (cladis:17).
+- Compare a server's convenience format with its native one before trusting it; a GeoJSON converter turned holes into polygons (cladis:38).
+- Check coverage over every area and zoom the project serves; a tile service answered gaps with blank tiles and HTTP 200 (cladis:41).
+- When a stored copy and a recorded answer disagree, ask the source's current service before calling either wrong (cladis:27).
+
 ## Note
 
 Write one dated note, `YYYY-MM-DD-<topic>.md`, in the folder the project's AGENTS.md names for research, else `docs/research/`. Commit it with the work it informs.
@@ -38,6 +52,7 @@ Write one dated note, `YYYY-MM-DD-<topic>.md`, in the folder the project's AGENT
 - **Question and depth**: the question as Morgan asked it, the depth chosen, and the cost (measured or estimated, labelled; REP-01).
 - **Answer**: the recommendation first, then the options compared, each with its main risk.
 - **Findings**: each with a short verbatim quote and its link (WS-01). Mark inference as inference.
+- **Inputs**: every case the note scores or measures, with what reproduces it (coordinates, ids, dates), and the committed path of any script behind a number it quotes. Hand-picked spots and a scratch calibration script lived only in a session, so later work couldn't rerun them (cladis:40, :43).
 - **Not searched**: the last section, always present. Each checklist source or question not covered, with why (out of depth, no access, no time). Write "nothing" only when every source was searched.
 
 Then link the note from the brainstorm, spec or decision it informs, and give Morgan its link with the answer.

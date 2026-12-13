@@ -1,6 +1,6 @@
 ---
 name: mockup-round
-description: Run a milestone's or slice's mock-up round in a Vulcan design thread - a screen mock-up or an engine output mock-up, checked, reviewed by a fresh agent and sent to Morgan as a saved Artifact form - then stop, because a fresh thread builds it (VR-74). Use at the start of every milestone or slice once its spec is approved, and whenever a brief says "mock-up thread" or "design thread". Not for screenshots of finished work (VER-06) or for building anything.
+description: Run a milestone's or slice's mock-up round in a Vulcan design thread - a screen mock-up or an engine output mock-up, checked, reviewed by a fresh agent and sent to Morgan as a round on the form inbox - then stop, because a fresh thread builds it (VR-74). Use at the start of every milestone or slice once its spec is approved, and whenever a brief says "mock-up thread" or "design thread". Not for screenshots of finished work (VER-06) or for building anything.
 ---
 
 # Mock-up round
@@ -46,17 +46,20 @@ Start one fresh `general-purpose` or `reviewer` agent that never saw this thread
 
 If the brief asks for the coordinator's spot check instead (VR-59), reply only "ready for review pass", with no link or attachment (LESSONS 2026-10-18), and wait.
 
-## 6. Build the form from the shared template
+## 6. Send the form as a round on the inbox
 
-- Copy `.claude/skills/planning-interview/assets/form.html` to the scratchpad and fill `%%TITLE%%` and `%%CONFIG%%` as that skill's "Building a form" says. Do not hand-copy form code from an older page.
-- The mock-up itself goes in `info` items (pictures as `<img>` data URIs or uploaded assets, the table, the sample lines). Each decision is a `single` question with two to four options in Morgan's words, one marked `rec: 1` with its reason in `why`, and a notes box. End with a free-text "anything else".
-- Ask only what changes what gets built. Small forks get a default you state on the page (VR-14).
-- Open the filled page once in Playwright at 390 px: every question shows its options, no console errors, no sideways scroll. Then publish with `capabilities: {"db": {}, "user": {}}` and an `icon`, and make one `ArtifactData` `list` call to confirm it answers.
+Every form goes to Morgan as a round on the project's one inbox page, never a page of its own (master v9.0.0, D-098: the account's 1,000-page cap). The inbox link is in `docs/RULES.md` VR-74. Follow the `planning-interview` skill's "Building a form" steps 2 to 7; this section says what a mock-up round holds.
+
+- **Publish the mock-up itself as one page** (pictures, the three-valley table, sample lines), from files, with an `icon`. Pictures are too large for a round. Open it once in Playwright at 390 px: no console errors, no sideways scroll.
+- **Form type: `questions`**, round `questions-<slice>-<n>` (`questions-6f-s7-1`). Sections in order: `recap` (one to three `info` cards; the first links the mock-up page and says in two lines what the slice does), `decide` (one to five `single` or `multi` questions in Morgan's words, two to four options, at most one `rec: 1` with its reason in `why`), `veto` (one `multi` question "Veto any default", one option per small fork, `notes: false`, `why` "Blank means every default stands"), then `missed` (the fixed `text` item "What did I miss?", `notes: false`). Every question gets its notes box by default. Over five decisions: move the smaller ones to the veto list (VR-14).
+- A screen mock-up with no open question uses form type `mockup-approval` instead (the `ui-mockups` skill's step).
+- Run `node .claude/hooks/guards/forms/form-check.mjs <round>.json` until it prints `ok`; fix the config, never `form-types.json`. Then write the round with `db_write` (`set` on `rounds/<round>`) on the inbox's slug, and read it back with one `db_list` on `rounds`.
+- Read the answers later with `db_list` on the collection named after the round, then `update` the round to `{"status": "closed"}`.
 
 ## 7. Hand it over and stop
 
-1. Copy the page source and its pictures to `/mnt/project-files/vulcan/<milestone>/`.
-2. Save the form's link and its collection name where the next thread will find it: project memory in cloud threads, and the phase spec's Status line if the brief allows a doc edit.
-3. Post Morgan the link with one line on what it asks.
+1. Copy the round's config, the mock-up page source and its pictures to `/mnt/project-files/vulcan/<milestone>/`.
+2. Save the round id and the mock-up page's link where the next thread will find it: project memory in cloud threads, and the phase spec's Status line if the brief allows a doc edit.
+3. Post Morgan the inbox link with one line on what the round asks and its done phrase ("round done").
 4. Log the thread-times line: start, form published, runs made, review findings taken.
 5. **Stop.** Do not build, do not start the build thread. When Morgan answers, the coordinator starts a fresh build thread with the answers, which also approve the merge once CI is green (VR-74).
