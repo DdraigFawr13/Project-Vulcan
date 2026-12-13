@@ -5,6 +5,7 @@ export { SPEEDS, TICKS_PER_SECOND } from './protocol-time.ts';
 export type * from './protocol.ts';
 export type * from './protocol-asks.ts';
 export type * from './protocol-build.ts';
+export type * from './protocol-work.ts';
 export type * from './protocol-colony.ts';
 export type * from './protocol-flock.ts';
 export type * from './protocol-goods.ts';

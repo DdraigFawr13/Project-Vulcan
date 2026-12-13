@@ -1,10 +1,11 @@
 // The town's marks on the map (6D Slice 8, V-260, mock-up q3 and q4): the carts waiting on the
 // green (a tap there opens the market page) and the street names, in small bone letters along
-// each named way, shown only at 1x or closer, as thought bubbles are (V-154). Pictures only: where
+// each named way, shown only at 1x or closer, as thought bubbles are (V-154); and each great work
+// (6U Slice 8, V-290 q7): its name over the site and, finished, its centrepiece. Pictures only: where
 // and what come from the snapshot's `BuildView`; nothing here is a lever (V-041).
 import Phaser from 'phaser';
 import type { BuildView } from '../worker/index.ts';
-import { ITEMS } from './sheets.ts';
+import { BUILDINGS, ITEMS } from './sheets.ts';
 import { cssToken } from './tokens.ts';
 
 const TILE = 32;
@@ -15,7 +16,8 @@ const NAME_DEPTH = 9.5;
 export class TownMarks {
   private carts: Phaser.GameObjects.Image[] = [];
   private names: Phaser.GameObjects.Text[] = [];
-  private view: Pick<BuildView, 'carts' | 'streets'> | undefined;
+  private works: (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[] = [];
+  private view: Pick<BuildView, 'carts' | 'streets' | 'workMarks'> | undefined;
   private key = '';
   private z = 0;
   private live = false;
@@ -43,7 +45,7 @@ export class TownMarks {
   }
 
   set(view: BuildView): void {
-    this.view = { carts: view.carts, streets: view.streets };
+    this.view = { carts: view.carts, streets: view.streets, workMarks: view.workMarks };
     this.draw();
   }
 
@@ -53,9 +55,11 @@ export class TownMarks {
     this.draw();
   }
 
-  /** For the browser check: how many street names show now (`data-streets` on the map). */
+  /** For the browser check: how many street names show now (`data-streets` on the map), and the
+   * great works' labels (`data-works`). */
   private count(): void {
     this.parent.dataset['streets'] = String(this.names.filter((n) => n.visible).length);
+    this.parent.dataset['works'] = (this.view?.workMarks ?? []).map((m) => m.label).join('|');
   }
 
   private draw(): void {
@@ -64,8 +68,8 @@ export class TownMarks {
     const key = JSON.stringify([this.z, view]);
     if (key === this.key) return;
     this.key = key;
-    for (const o of [...this.carts, ...this.names]) o.destroy();
-    [this.carts, this.names] = [[], []];
+    for (const o of [...this.carts, ...this.names, ...this.works]) o.destroy();
+    [this.carts, this.names, this.works] = [[], [], []];
     if (this.z !== 0) return this.count();
     if (this.scene.textures.exists(ITEMS))
       this.carts = view.carts.map((c) =>
@@ -80,7 +84,26 @@ export class TownMarks {
       stroke: cssToken('--oak-dark', '#1a110b'),
     };
     this.names = view.streets.map((s) => this.label(s, look));
+    for (const m of view.workMarks) this.work(m, look);
     this.count();
+  }
+
+  /** A great work: its centrepiece at 2x in the site's middle once finished, its name above. */
+  private work(
+    m: BuildView['workMarks'][number],
+    look: { fontFamily: string; color: string; stroke: string },
+  ): void {
+    const cx = (m.x + m.w / 2) * TILE;
+    const cy = (m.y + m.h / 2) * TILE;
+    const art = m.art && this.scene.textures.get(BUILDINGS)?.has(m.art) ? m.art : undefined;
+    if (art)
+      this.works.push(
+        this.scene.add.image(cx, cy, BUILDINGS, art).setScale(2).setDepth(CART_DEPTH),
+      );
+    const top = art ? cy - 1.5 * TILE : cy;
+    // The name shows at every zoom: one per valley, it never piles up.
+    const at = { name: m.label, x: cx / TILE - 0.5, y: top / TILE - 0.5, across: true };
+    this.works.push(this.label(at, look).setVisible(true));
   }
 
   /** A street's name centred on its middle tile, turned to run down a way that runs down. */

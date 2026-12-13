@@ -1,6 +1,7 @@
 // The wire shapes of plans, houses, rooms and the Build sheet (P3.1, P3.7, P3.3, P3.8), split from protocol.ts.
 import type { LedgerLine } from './protocol.ts';
 import type { PastureRow } from './protocol-flock.ts';
+import type { GreatWorkRow, WorkMark } from './protocol-work.ts';
 
 /** A tile's house (P3.7): its name, why the colony chose the site, and whether it can be sent back. */
 export interface HouseView {
@@ -237,6 +238,9 @@ export interface DarkMark {
 }
 
 export interface BuildView {
+  /** The great work's row, first on the sheet (6U Slice 8), and every sited work for the map. */
+  work?: GreatWorkRow;
+  workMarks: WorkMark[];
   /** The Fields level (1 first to 4 last) and its word. */
   fieldWant: { level: number; word: string };
   /** "food for five through winter, about 60 tiles of crops. 36 laid out, 12 planned". */

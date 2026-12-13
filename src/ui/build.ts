@@ -9,6 +9,7 @@ import { el } from './dom.ts';
 import { stepper, WORDS } from './stepper.ts';
 import { fieldLine, laidAll, laidWords, planLine, wayLine } from './buildlines.ts';
 import { underRow } from './feltrows.ts';
+import { workRows } from './workrow.ts';
 
 type BuildKind =
   | 'house'
@@ -20,12 +21,16 @@ type BuildKind =
   | 'school'
   | 'hall'
   | 'lane'
-  | 'market';
+  | 'market'
+  | 'work';
 type SiteKind = 'pasture' | 'tavern' | 'school' | 'hall';
 
 export interface BuildActions {
   setBuild(kind: BuildKind, level: number): void;
   sendBack(kind: BuildKind | 'burial', id: number): void;
+  /** The great work's site sent back once, and Show the site (6U Slice 8). */
+  sendBackWork(id: number): void;
+  focus(x: number, y: number): void;
   /** The sheet changed on its own (a lever sent): draw it again. */
   refresh(): void;
 }
@@ -37,6 +42,7 @@ export class BuildSheet {
   private readonly backSites = new Set<BuildKind>();
   private backSmithy = false;
   private backBurial = false;
+  private backWork = false;
   private readonly back = new Set<number>();
   private readonly backFields = new Set<number>();
   private readonly actions: BuildActions;
@@ -52,6 +58,7 @@ export class BuildSheet {
       [...this.levels],
       this.backSmithy,
       this.backBurial,
+      this.backWork,
       [...this.backSites],
       [...this.back],
       [...this.backFields],
@@ -72,6 +79,22 @@ export class BuildSheet {
       }),
     );
     return row;
+  }
+
+  /** The great work first (6U Slice 8), once the moot has chosen one. */
+  private workRows(view: BuildView): HTMLElement[] {
+    const w = view.work;
+    if (!w) return [];
+    return workRows(w, {
+      level: this.levelRow('work', content.works.row.name, w.want.level),
+      sending: this.backWork,
+      sendBack: (id) => {
+        this.backWork = true;
+        this.actions.sendBackWork(id);
+        this.actions.refresh();
+      },
+      focus: (x, y) => this.actions.focus(x, y),
+    });
   }
 
   /** The Fields row, the need in tiles of crops and each field with its reason. */
@@ -125,6 +148,7 @@ export class BuildSheet {
         { class: 'aside' },
         'What the colony needs built. Colonists choose where it goes and how big, and say why.',
       ),
+      ...this.workRows(view),
       ...this.fieldRows(view),
       ...(view.pasture
         ? this.siteRows(
@@ -360,10 +384,12 @@ export class BuildSheet {
       ...{ tavern: view.tavern.want.level, school: view.school.want.level },
       ...{ hall: view.hall?.want.level, lane: view.lanes?.want.level },
       market: view.market?.want.level,
+      work: view.work?.want.level,
     };
     for (const [kind, level] of this.levels) if (shown[kind] === level) this.levels.delete(kind);
     if (!view.smithy?.plan?.back) this.backSmithy = false;
     if (!view.burial?.back) this.backBurial = false;
+    if (!view.work?.back) this.backWork = false;
     for (const kind of ['pasture', 'tavern', 'school', 'hall'] as const)
       if (!view[kind]?.plan?.back) this.backSites.delete(kind);
     for (const id of this.backFields)
