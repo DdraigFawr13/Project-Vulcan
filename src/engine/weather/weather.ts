@@ -7,7 +7,7 @@
 import { clockAt, TICKS_PER_DAY, WATER, type EngineContent, type MapState } from '../core/index.ts';
 import { raiseChunk } from '../map/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
-import { riverDay } from './river.ts';
+import { riverDay, surge } from './river.ts';
 import { settleSnow } from './snow.ts';
 import { tileTemperature } from './temperature.ts';
 import { STORM_REFS, STORM_STATE, stormDay } from './events.ts';
@@ -151,6 +151,8 @@ export const weatherSystem: System = {
     ...STORM_STATE,
   },
   refs: ['spell', 'snowLine', 'spateLine', 'floodLine', 'lineAt', 'top', ...STORM_REFS],
+  // Test mode only (V-041): the river rises at once (river.ts `surge`).
+  commands: { raiseRiver: (ctx, command) => surge(ctx, Number(command.data['cm'] ?? 0)) },
   init(ctx) {
     drawDay(ctx, true);
     spellLine(ctx);

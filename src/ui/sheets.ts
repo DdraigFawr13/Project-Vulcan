@@ -223,9 +223,9 @@ export class Sheets {
   }
 
   /** ⋯ → Asks, Work, Build, Laws or Yesterday (the dawn page at any time), or the mood word. */
-  open(kind: 'asks' | 'work' | 'build' | 'laws' | 'dawn' | 'mood' | 'town'): void {
+  open(kind: 'asks' | 'work' | 'build' | 'laws' | 'dawn' | 'mood' | 'town' | 'river'): void {
     if (kind === 'asks') return this.refreshAsks(true);
-    if (kind === 'mood' || kind === 'town') return this.town.open(kind);
+    if (kind === 'mood' || kind === 'town' || kind === 'river') return this.town.open(kind);
     if (kind === 'work') return this.showWork();
     if (kind === 'build') {
       this.buildKey = '';
@@ -316,7 +316,7 @@ export class Sheets {
     if (message.build) this.buildView = message.build;
     this.refreshBuild();
     this.refreshLaws();
-    this.town.snapshot(law.colony.mood, message.town);
+    this.town.snapshot(law.colony.mood, message.town, message.river);
     this.refreshAsks();
     // The item page redraws from each snapshot (its wear and holder move), one ask in flight.
     const item = this.itemOpen;

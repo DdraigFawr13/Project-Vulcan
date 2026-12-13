@@ -4,11 +4,13 @@
 // since 6D Slice 8 the market page (a tap on a waiting cart or the market cross, or Show the
 // market: the carts, what comes next and the lord's market right).
 // View only: Show the hall moves the camera, never a person (V-015, V-041). Every word is the
-// worker's `TownView` or `MoodView` (GAME-02).
-import type { LedgerLine, MoodView, TileView, TownView } from '../worker/index.ts';
+// worker's `TownView` or `MoodView` (GAME-02). Since 6F Slice 8 the River sheet (riversheet.ts),
+// opened by the weather words or the river plate.
+import type { LedgerLine, MoodView, RiverView, TileView, TownView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { moodRows } from './moodsheet.ts';
 import { marketRows } from './marketsheet.ts';
+import { riverRows } from './riversheet.ts';
 import type { Panel } from './panel.ts';
 
 export interface TownDeps {
@@ -19,7 +21,10 @@ export interface TownDeps {
   opened(kind?: string): void;
 }
 
-type Page = 'mood' | 'town' | 'hall' | 'market';
+type Page = 'mood' | 'town' | 'hall' | 'market' | 'river';
+
+/** What the River sheet shows, less the map's flood line. */
+const riverShown = (river: RiverView | undefined) => river && { ...river, floodLine: undefined };
 
 const why = (line: number): HTMLElement =>
   el('button', { type: 'button', class: 'why', 'data-why': String(line) }, 'why?');
@@ -49,6 +54,7 @@ function knownRows(view: TownView): HTMLElement[] {
 export class TownSheet {
   private mood: MoodView | undefined;
   private town: TownView | undefined;
+  private river: RiverView | undefined;
   private key = '';
   private readonly deps: TownDeps;
   constructor(deps: TownDeps) {
@@ -56,11 +62,13 @@ export class TownSheet {
   }
 
   /** The snapshot's views; an open page redraws when what it shows has changed. */
-  snapshot(mood: MoodView, town: TownView): void {
+  snapshot(mood: MoodView, town: TownView, river: RiverView): void {
     this.mood = mood;
     this.town = town;
+    this.river = river;
     const kind = this.deps.panel.kind;
     if (kind === 'mood' || kind === 'town' || kind === 'hall' || kind === 'market') this.draw(kind);
+    if (kind === 'river') this.draw(kind);
   }
 
   /** Opens a page: the mood word's, the stage word's, or the hall's. */
@@ -87,7 +95,9 @@ export class TownSheet {
 
   private draw(page: Page): void {
     const { panel } = this.deps;
-    const key = JSON.stringify([page, page === 'mood' ? this.mood : this.town]);
+    const shown =
+      page === 'mood' ? this.mood : page === 'river' ? riverShown(this.river) : this.town;
+    const key = JSON.stringify([page, shown]);
     if (key === this.key) return;
     this.key = key;
     if (page === 'mood' && this.mood)
@@ -101,6 +111,8 @@ export class TownSheet {
       panel.showView('hall', 'The hall', this.hallRows(this.town));
     else if (page === 'market' && this.town)
       panel.showView('market', 'The market', marketRows(this.town.market, this.row));
+    else if (page === 'river' && this.river)
+      panel.showView('river', 'The river', riverRows(this.river, this.row));
   }
 
   private row = (line: LedgerLine): HTMLElement => this.deps.panel.lineRow(line);

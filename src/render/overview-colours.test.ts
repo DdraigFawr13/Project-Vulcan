@@ -31,6 +31,7 @@ const tile = (over: Partial<Record<keyof LevelArrays, number>>): LevelArrays => 
     known: Uint8Array.of(over.known ?? 1),
     built: one('built'),
     snowLie: one('snowLie'),
+    flood: one('flood'),
   };
 };
 
@@ -61,5 +62,11 @@ describe('the overview colours', () => {
     );
     // Seen surface is drawn in full, as before.
     expect(overColour(colours, tile({ things: 1 }), 0, true)).toEqual(mix(GRASS, TREE, 0.5));
+  });
+
+  it('paints flooded surface pale blue over its ground, and silt alone not at all (6F Slice 8)', () => {
+    expect(overColour(colours, tile({ flood: 1 }), 0, true)).toEqual(mix(GRASS, colours.ice, 0.7));
+    expect(overColour(colours, tile({ flood: 2 }), 0, true)).toEqual(GRASS);
+    expect(overColour(colours, tile({ flood: 1 }), 0, false)).toEqual(GRASS);
   });
 });

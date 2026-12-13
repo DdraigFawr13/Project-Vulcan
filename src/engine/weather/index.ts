@@ -4,3 +4,4 @@ export { tileTemperature } from './temperature.ts';
 export { corridorOf } from './corridor.ts';
 export { droughtInto, passShut, streamsLow, witherLine } from './events.ts';
 export { stormDue, warningToday } from './sky.ts';
+export { bitsSet, dryDaysToWade, riverDays } from './riverlog.ts';

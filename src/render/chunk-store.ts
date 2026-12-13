@@ -14,6 +14,8 @@ export interface LevelArrays {
   built: Uint8Array;
   /** Surface only: 1 where snow lies on the ground. */
   snowLie: Uint8Array;
+  /** Surface only (6F Slice 8): the chunks' `flood` bytes, 1 where flood water stands. */
+  flood?: Uint8Array;
 }
 
 /** Copies `chunk` into its level's arrays (made on first use) in a map `width` by `height`. */
@@ -33,6 +35,7 @@ export function storeChunk(
     known: new Uint8Array(n),
     built: new Uint8Array(n),
     snowLie: new Uint8Array(n),
+    flood: new Uint8Array(n),
   });
   for (let row = 0; row < h; row += 1)
     for (let col = 0; col < w; col += 1) {
@@ -44,6 +47,7 @@ export function storeChunk(
       level.things[i] = chunk.features[from]!;
       level.known[i] = chunk.known[from]!;
       level.built[i] = chunk.built[from]!;
+      if (level.flood) level.flood[i] = chunk.flood?.[from] ?? 0;
       level.snowLie[i] = chunk.snowLie[from]!;
     }
 }
