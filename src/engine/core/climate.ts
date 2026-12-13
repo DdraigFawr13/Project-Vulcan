@@ -153,6 +153,19 @@ export interface SeasonsDef {
     wash: { days: number; rise: number; soil: number };
     terrace: { part: string };
   };
+  /** Into the mountains (6F Slice 6, V-295): props, cave-ins and mine floods. */
+  under: {
+    prop: { item: string; hold: number; rot: number };
+    fall: {
+      odds: number;
+      wet: number;
+      times: number;
+      thaw: number;
+      killed: number;
+      accident: string;
+    };
+    flood: { rain: number; dry: number; seep: number; reach: number };
+  };
 }
 
 export type AuraSite = 'peak' | 'spring' | 'wood' | 'lake' | 'cavern' | 'obsidian';

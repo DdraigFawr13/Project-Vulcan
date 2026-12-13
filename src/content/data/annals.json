@@ -204,6 +204,9 @@
       { "event": "mill.stoodLow", "weight": 2, "one": "The mill's stream ran down to pools, and grinding went back to the quern." },
       { "event": "weather.frozenOver", "weight": 3, "title": "the lakes froze" },
       { "event": "weather.riverFrozen", "weight": 3, "title": "the river froze", "one": "The river froze over in a long hard frost." },
+      { "event": "mine.fellIn", "weight": 5, "title": "a tunnel fell in", "many": "Tunnels fell in {times}.", "item": "one" },
+      { "event": "mine.flooded", "weight": 3, "title": "rain flooded {what}", "many": "Rain flooded the mines {times}.", "item": "one" },
+      { "event": "mine.floodedGround", "weight": 3, "title": "groundwater filled the {what}", "many": "Groundwater broke into the workings {times}.", "item": "one" },
       { "event": "weather.spate", "weight": 2, "title": "the river ran too deep to wade", "many": "The river ran too deep to wade {times}.", "item": "one" }
     ] },
     { "id": "leads", "max": 3, "lines": [
