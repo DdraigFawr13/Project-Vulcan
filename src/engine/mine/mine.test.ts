@@ -16,7 +16,9 @@ import {
   type WorldState,
 } from '../index.ts';
 import { inStore, itemsOf, layItem } from '../goods/index.ts';
+import { setTile } from '../map/index.ts';
 import { walkAt } from '../paths/index.ts';
+import { contextFor } from '../sim/system.ts';
 import { nextDig, plantSeam, shaftsOf } from './index.ts';
 import { openVein } from './site.ts';
 
@@ -343,5 +345,27 @@ describe('mining', () => {
     const route = nextDig(world, base, foot, 'iron', new Set());
     expect(route?.tile).not.toBe(at(2));
     expect(route).toBeDefined();
+  });
+
+  it('takes up no tunnel nobody can get beside, rather than every minute (6F Slice 6)', () => {
+    // The shaft sunk, then its mouth ringed by deep water, as a thaw cuts a miner off from a shaft
+    // they crossed the ice to: its tunnels are out of reach. Once, it was taken up every minute.
+    const { sim, world } = untilSinking();
+    const shaft = shaftsOf(world)[0]!;
+    const [x, y, to] = [shaft['x'] as number, shaft['y'] as number, shaft['to'] as number];
+    send(world, 'sinkShaft', { x, y, z: 0, to });
+    step(world, sim, 1);
+    Object.assign(shaft, { state: 'done', depth: to });
+    const ctx = contextFor(world, sim, sim.systems[0]!);
+    const deep = base.terrain.kinds.findIndex((k) => k.id === 'water-deep');
+    for (let dy = -1; dy <= 1; dy += 1)
+      for (let dx = -1; dx <= 1; dx += 1)
+        if (dx || dy) setTile(ctx, x + dx, y + dy, deep, world.begunEvent);
+    const from = world.tick;
+    step(world, sim, 6 * 60);
+    const toward = linesOf(world, 'work.tookUp').filter(
+      (e) => e.tick > from && String(e.data['work']).startsWith('digging toward'),
+    );
+    expect(toward).toHaveLength(0);
   });
 });

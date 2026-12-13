@@ -18,11 +18,14 @@ import {
   shaftFor,
   veinOpen,
 } from '../mine/index.ts';
-import { pack, reachFrom, unpack, type Spot } from '../paths/index.ts';
+import { besideReachable, pack, reachFrom, unpack, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { noteFarDig } from '../build/index.ts';
 import { leanTook } from '../lean/index.ts';
 import { cellarWork, dugCellar } from './cellar.ts';
+import { fallWork, waits } from './fallwork.ts';
+import { darkVeins, veinShown } from './veinshown.ts';
+import { noteDug } from '../workings/index.ts';
 import { clayWork } from './clay.ts';
 import { ladderOf, laddered, sinking } from './shaft.ts';
 import { practiseMining, start, stop, takenBy, type Kind, type Task } from './minetask.ts';
@@ -106,6 +109,23 @@ function searchFor(
 
 /** What this person would do next, or undefined when nothing is wanted. */
 function workFor(ctx: SystemContext, p: EntityRow): Task | undefined {
+  const t = fallWork(ctx, p) ?? anyWork(ctx, p);
+  // Work waits where a flood stands (6F Slice 6), and is none of theirs if they cannot get
+  // beside it: someone cut off took up such a task every minute and never set out.
+  return t && !waits(ctx, t) && besides(ctx, p, t.target) ? t : undefined;
+}
+
+/** Whether `p` can get beside packed tile `target` (none: a sink task's own walk). */
+function besides(ctx: SystemContext, p: EntityRow, target: number): boolean {
+  if (target < 0) return true;
+  const { world, content } = ctx;
+  const at = unpack(world.map, target);
+  const reach = reachFrom(content, world.map, spotOf(p));
+  return besideReachable(world, content, reach, at.y * world.map.width + at.x, at.z);
+}
+
+/** What this person would do next in the mines and pits, floods aside. */
+function anyWork(ctx: SystemContext, p: EntityRow): Task | undefined {
   const { world, content } = ctx;
   const map = world.map;
   const mine = content.work.mine;
@@ -175,17 +195,12 @@ function workFor(ctx: SystemContext, p: EntityRow): Task | undefined {
     }
     if (mate('tunnel')) continue;
     const z = shaft['to'] as number;
+    const foot = { x: shaft['x'] as number, y: shaft['y'] as number, z };
     const size = map.width * map.height;
     const taken = new Set(
       [...takenBy(ctx, p)].filter((n) => Math.floor(n / size) === z).map((n) => n % size),
     );
-    const dig = nextDig(
-      world,
-      content,
-      { x: shaft['x'] as number, y: shaft['y'] as number, z },
-      metal,
-      taken,
-    );
+    const dig = nextDig(world, content, foot, metal, taken);
     if (!dig) continue;
     const tile = unpack(map, z * size + dig.tile);
     const minutes = layerOf(map, z)!.features[dig.tile] ? mine.vein : mine.dig;
@@ -242,7 +257,8 @@ function carryOn(ctx: SystemContext, p: EntityRow): boolean {
 
 /** One minute of mining for someone who has taken it up; false when the task ended. */
 export function mining(ctx: SystemContext, p: EntityRow): boolean {
-  if (p['task'] === 'sink') return sinking(ctx, p);
+  if (p['task'] === 'sink')
+    return waits(ctx, { target: -1, plan: p['plan'] as number }) ? stop(ctx, p) : sinking(ctx, p);
   const { world, content } = ctx;
   const map = world.map;
   const target = p['target'] as number;
@@ -260,6 +276,7 @@ export function mining(ctx: SystemContext, p: EntityRow): boolean {
   const here = spotOf(p);
   if (here.z !== z || Math.abs(here.x - x) + Math.abs(here.y - y) !== 1)
     return (goBeside(ctx, p, x, y, z) && setOut(ctx, p)) || stop(ctx, p);
+  if (waits(ctx, { target, plan: p['plan'] as number })) return stop(ctx, p);
   if (unseen) {
     // Nothing to dig: standing beside it shows it, and the way is found again.
     openAround(ctx, x, y, z, p['took'] as number);
@@ -297,7 +314,8 @@ function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
   const map = world.map;
   const layer = layerOf(map, at.z)!;
   const i = at.y * map.width + at.x;
-  const kind = content.terrain.kinds[layer.tiles[i]!]!;
+  const rock = layer.tiles[i]!;
+  const kind = content.terrain.kinds[rock]!;
   const feature = layer.features[i] ? content.features[layer.features[i]! - 1] : undefined;
   const base = { name: p['name'] as string };
   let line: number;
@@ -335,6 +353,7 @@ function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
     line,
     at.z,
   );
+  noteDug(ctx, p, at, line, rock);
   const fresh = darkVeins(ctx, at);
   openAround(ctx, at.x, at.y, at.z, line);
   for (const f of fresh) veinShown(ctx, p, f, at.z, line);
@@ -344,36 +363,6 @@ function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
     ? trailText([{ s: 'mined', who: base.name, tick: world.tick, ...at, k: feature.yields }])
     : '';
   if (item && count) layYield(ctx, item, count, at, line, trail);
-}
-
-/** The veins round a dug tile that nobody knew of on its level (V-215): none of their tiles was
- * known there before. */
-function darkVeins(ctx: SystemContext, at: Spot): number[] {
-  const map = ctx.world.map;
-  const layer = at.z > 0 ? map.levels[at.z - 1] : undefined;
-  if (!layer) return [];
-  const near = new Set<number>();
-  for (let dy = -1; dy <= 1; dy += 1)
-    for (let dx = -1; dx <= 1; dx += 1) {
-      const [x, y] = [at.x + dx, at.y + dy];
-      if (x < 0 || y < 0 || x >= map.width || y >= map.height) continue;
-      const i = y * map.width + x;
-      if (layer.features[i] && !layer.known[i]) near.add(layer.features[i]!);
-    }
-  if (!near.size) return [];
-  for (let i = 0; i < layer.features.length; i += 1)
-    if (layer.known[i] && near.has(layer.features[i]!)) near.delete(layer.features[i]!);
-  return [...near];
-}
-
-/** A vein shown for the first time on its level by digging beside it: one line. */
-function veinShown(ctx: SystemContext, p: EntityRow, f: number, z: number, line: number): void {
-  const def = ctx.content.features[f - 1]!;
-  ctx.emit('mine.veinShown', {
-    causes: [line],
-    actors: [p.id],
-    data: { name: p['name'] as string, metal: def.id, what: def.name, level: z },
-  });
 }
 
 /** Lays what the digging gave on the open ground around the tile; whatever finds no free tile

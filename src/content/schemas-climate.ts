@@ -147,5 +147,21 @@ export const CLIMATE_SCHEMAS = {
       wash: obj({ days: count, rise: count, soil: count }),
       terrace: obj({ part: text }),
     }),
+    // Into the mountains (6F Slice 6, V-295): a dug tile below with no standing prop of one
+    // `item` within `hold` tiles gets one while it is held; a prop rots after `rot` days. An
+    // unpropped tile falls at 1 in `odds` a day, `times` that after `wet` wet days running or a
+    // thaw within `thaw` days; whoever is under it is hurt as `hurt` says, 1 in `killed` dies.
+    // `rain` wet days running flood a shaft's lowest workings until `dry` dry days; groundwater
+    // broken into floods the working `seep` days; work waits within `reach` tiles of a flood.
+    under: obj({
+      prop: obj({ item: ref('items'), hold: count, rot: count }),
+      fall: obj({
+        ...{ odds: count, wet: count, times: count, thaw: count, killed: count },
+        hurt: obj({
+          ...{ wound: text, parts: list(text), what: text, where: text, at: text, died: text },
+        }),
+      }),
+      flood: obj({ rain: count, dry: count, seep: count, reach: count }),
+    }),
   }),
 };
