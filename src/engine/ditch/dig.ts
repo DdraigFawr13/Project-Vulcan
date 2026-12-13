@@ -5,6 +5,7 @@
 // allows. The person's `task` is `ditch`, `plan` the ditch row, `target` the tile they work.
 import type { EntityRow } from '../core/index.ts';
 import { ditchesOf, landAllows, LAND } from '../build/index.ts';
+import { creedOf } from '../faith/index.ts';
 import { customFor, lawDef } from '../law/index.ts';
 import { reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -26,6 +27,9 @@ function willDig(ctx: SystemContext, p: EntityRow, d: EntityRow): boolean {
   const kind = d['kind'] as string;
   if (d['state'] !== 'plan') return true;
   if (!landAllows(world, content, kind)) return false;
+  // The Wells and River Mothers faithful will not drain marsh (V-291 q3, 6F Slice 5).
+  const faith = creedOf(world, p.id)?.['faith'] as string | undefined;
+  if (kind === 'drain' && faith && content.seasons.shape.drain.refuse.includes(faith)) return false;
   const refuses = (world.entities['answer'] ?? []).some(
     (a) => a['person'] === p.id && a['law'] === LAND && a['answer'] === 'refuses',
   );

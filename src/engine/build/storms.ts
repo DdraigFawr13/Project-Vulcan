@@ -21,6 +21,8 @@ import { floodHomes, named } from './floodhomes.ts';
 import { wellsDry } from './welldry.ts';
 import { seeFlood } from './floodline.ts';
 import { tendBanks, wantBanks } from './banks.ts';
+import { tendLevels } from './level.ts';
+import { shapeFields } from './terrace.ts';
 import { foulWellsDaily } from './foulwell.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
@@ -89,14 +91,16 @@ function burnRoof(ctx: SystemContext, rng: RngStream, line: number): void {
 }
 
 /** What the weather did to built things and fields: floods daily (6F Slice 1), wells in a drought,
- * storms hourly. */
+ * storms hourly; washed fields and terraces daily, levelled plots hourly (6F Slice 5). */
 export function weatherDamage(ctx: SystemContext): void {
   if (ctx.world.tick % TICKS_PER_DAY === 0) {
     drownFields(ctx);
     floodHomes(ctx);
     wantBanks(ctx);
     tendBanks(ctx);
+    shapeFields(ctx);
   }
+  tendLevels(ctx);
   foulWellsDaily(ctx);
   wellsDry(ctx);
   stormDamage(ctx);

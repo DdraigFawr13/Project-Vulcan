@@ -107,10 +107,11 @@ describe('houses', () => {
       return !!mine.length && mine.every((p) => p['state'] === 'built');
     };
     // Tick by tick from day 3 of the shared run if the cottage is not finished by then.
-    // smoke/1 since the 250-tile valley (V-202): ledger/1's room was blocked by a bedroll
-    // (searched 14 seeds 2026-11-22: tallow/2, ledger/3, smoke/1 and kiln/1 hold).
-    const { day3 } = ranWith('smoke/1');
-    const world = done(day3) ? createWorld(sim, 'smoke/1') : structuredClone(day3);
+    // tallow/2 since 6F Slice 5 (terraces wanted on smoke/1's washed field on day 4 put a
+    // bedroll in its room, as on ledger/1 since V-202; tallow/2 and ledger/3 hold, kiln/1 fails
+    // on main too, rechecked 2026-12-13; searched 14 seeds 2026-11-22).
+    const { day3 } = ranWith('tallow/2');
+    const world = done(day3) ? createWorld(sim, 'tallow/2') : structuredClone(day3);
     world.map.known.fill(1);
     while (!done(world) && world.tick < 9 * DAY) step(world, sim, 1);
     const house = firstHouse(world);

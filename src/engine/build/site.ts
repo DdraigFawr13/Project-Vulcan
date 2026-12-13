@@ -88,7 +88,7 @@ export function groundOf(world: WorldState): Ground {
 /** What a footprint tile holds for building: `no`, a tree to fell first, or open ground (a bush
  * or herbs there is cleared when the part is built; goods lying there are carried aside first,
  * clearing.ts). */
-function tileFit(
+export function tileFit(
   world: WorldState,
   content: EngineContent,
   x: number,
@@ -110,7 +110,12 @@ function tileFit(
 /** Whether anything built, planned, stored or sent back is on or beside the footprint (a tile
  * is kept clear round a building, two from another building once the thatch gap holds, 6D Slice
  * 5), other than the house rows in `own`. */
-function crowded(world: WorldState, ground: Ground, r: Rect, mine: readonly EntityRow[]): boolean {
+export function crowded(
+  world: WorldState,
+  ground: Ground,
+  r: Rect,
+  mine: readonly EntityRow[],
+): boolean {
   const ring = { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 };
   const n = world.systems['build']?.['thatchGap'] ? 2 : 1;
   const wide = { x: r.x - n, y: r.y - n, w: r.w + 2 * n, h: r.h + 2 * n };

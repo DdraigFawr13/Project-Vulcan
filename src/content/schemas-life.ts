@@ -293,7 +293,7 @@ export const LIFE_SCHEMAS = {
         name: text,
         kind: oneOf('wall', 'floor', 'door', 'stair', 'road'),
         material: ref('items'),
-        cost: num({ min: 1 }),
+        cost: num({ min: 0 }), // 0: brings nothing (levelling, 6F Slice 5)
         also: opt(obj({ material: ref('items'), cost: num({ min: 1 }) })), // daub: clay, then logs
         minutes: num({ min: 1 }),
         walk: opt(num({ min: 1 })),
