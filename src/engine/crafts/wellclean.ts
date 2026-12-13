@@ -22,7 +22,13 @@ function chooseWell(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
       .filter((q) => q.id !== p.id && q['job'] === CLEAN_JOB)
       .map((q) => q['plan']),
   );
-  return foulWells(ctx.world).find((r) => !on.has(r.id) && wellOfFoul(ctx.world, r));
+  const map = ctx.world.map;
+  // A well still under the water waits until it has gone down.
+  const dry = (r: EntityRow) => {
+    const w = wellOfFoul(ctx.world, r);
+    return !!w && !map.wet[(w['y'] as number) * map.width + (w['x'] as number)];
+  };
+  return foulWells(ctx.world).find((r) => !on.has(r.id) && dry(r));
 }
 
 /** Takes up cleaning a fouled well, if one waits and nobody free who puts Building higher could. */

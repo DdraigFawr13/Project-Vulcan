@@ -2,7 +2,8 @@
 // walked like any ice (paths `grid.ts`). In the first `living.ice.days` days of a thaw (the first
 // day at or above freezing after a freezing one) its ice is rotten: a grown-up stepping onto it
 // from the bank breaks through at the wading odds (`river.crossing.swept`), drags themselves back
-// out hurt, and a few of those (`crossing.drown`) the water takes. Children are never let on it.
+// out hurt, and a few of those (`crossing.drown`) the water takes; the ice is tried once a day a
+// person, so nobody is rolled again and again. Children are light enough that it holds them.
 // Each line cites the day's weather spell.
 import { TICKS_PER_DAY, WATER, streamFor, type EntityRow } from '../core/index.ts';
 import { grown } from '../family/index.ts';
@@ -12,16 +13,17 @@ import { isFrozen } from '../weather/index.ts';
 
 const RIVER = WATER.indexOf('river');
 
-/** Each hour: notes the day a thaw began (state `thawFrom`, the day plus one). */
+/** Each hour: notes the day a thaw began (state `thawFrom`, the day plus one): the first reading
+ * at or above freezing after one below it. */
 export function thawWatch(ctx: SystemContext): void {
   const { world, state } = ctx;
   if (world.tick % 60) return;
   const day = Math.floor(world.tick / TICKS_PER_DAY);
-  if (state['iceDay'] === day + 1) return;
-  state['iceDay'] = day + 1;
   const temp = (world.systems['weather']?.['temp'] as number | undefined) ?? 10;
-  if (temp < 0) Object.assign(state, { iceCold: 1, thawFrom: 0 });
-  else if (state['iceCold']) Object.assign(state, { iceCold: 0, thawFrom: day + 1 });
+  if (temp < 0) {
+    Object.assign(state, { iceCold: 1, thawFrom: 0 });
+    for (const k of Object.keys(state)) if (k.startsWith('iceTried')) delete state[k];
+  } else if (state['iceCold']) Object.assign(state, { iceCold: 0, thawFrom: day + 1 });
 }
 
 /** Whether the river's ice is rotten today. */
@@ -39,6 +41,10 @@ export function rottenIce(ctx: SystemContext, p: EntityRow, x: number, y: number
   const i = (p['y'] as number) * map.width + (p['x'] as number);
   if (map.water[i] !== RIVER || map.water[y * map.width + x] === RIVER) return;
   if (!isFrozen(map, i) || !rotten(ctx) || !grown(world, content, p)) return;
+  const day = Math.floor(world.tick / TICKS_PER_DAY) + 1;
+  const tried = `iceTried${p.id}`;
+  if (ctx.state[tried] === day) return;
+  ctx.state[tried] = day;
   const odds = content.seasons.river.crossing;
   const rng = streamFor(world, 'river');
   if (!rng.chance(odds.swept)) return;

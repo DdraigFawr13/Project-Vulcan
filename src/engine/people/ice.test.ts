@@ -1,6 +1,6 @@
 // 6F Slice 3 part 2 (spec form q3): a frozen river walks as ground, but in the first days of a
 // thaw a grown-up stepping onto it from the bank may break through, with a line citing the
-// weather; once those days pass, and on hard ice, it holds.
+// weather, once a day a walker; once those days pass, and on hard ice, it holds.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import { TICKS_PER_DAY, type EngineContent } from '../core/index.ts';
@@ -47,6 +47,10 @@ describe('the frozen river road (6F Slice 3)', () => {
     const broke = w.log.filter((l) => l.type === 'people.iceBroke');
     expect(broke).toHaveLength(1);
     expect([p['x'], p['y']]).toEqual([bx, by]);
+    // Tried once a day: the same walker is not rolled again that day.
+    at(bx + 1, by);
+    rottenIce(ctx, p, bx, by);
+    expect(w.log.filter((l) => l.type === 'people.iceBroke')).toHaveLength(1);
     day(2 + game.seasons.living.ice.days, 3);
     at(bx + 1, by);
     rottenIce(ctx, p, bx, by);
