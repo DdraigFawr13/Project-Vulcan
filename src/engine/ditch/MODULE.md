@@ -1,0 +1,13 @@
+# ditch
+
+Ditches and the mill's leat (6F Slice 4, V-291).
+
+- **Public API:** `index.ts`: `ditchSystem` (in `SYSTEMS` after law, hourly: each hour of a person's task `water`, walks too, is noted in `carry`; the rest daily; no RNG), `DITCH_TABLES`, `ditchWork(ctx, p)`, `takeUpDitch(ctx, p, d, cause)` and `digging(ctx, p)` (land `farm.ts`: the farmers' task `ditch`, after watering, before muck).
+- **The land law (law `custom.ts`, build `landlaw.ts`):** each setting's `works` lists what it allows; `landAllows` reads the law row as data. Under a setting without `ditch` no ditch is wanted, with `build.ditchLeft` naming the law; without `leat`, `build.leatLeft`. A refuser of the land law digs only what their own people's custom allows; anyone clears a dug ditch.
+- **Wanted (`want.ts`, q2):** a year's carrying (table `carry`) past `seasons.ditch.carry` hours wants one ditch that year, to the field that took most (`build.ditchWanted`, citing the carrying and the law): `route.ts` searches out from its rows far from water, through free open ground and its own rows, each step out level or higher, to running water standing as high, at most `most` tiles (`build.ditchNoWay` when none). A built stream mill standing for low water (build `millpond.ts`) wants a pond and leat once, from water higher than its wheel `pond` tiles or more off (`build.leatWanted`).
+- **Dug (`dig.ts`):** farmers dig from the water's side, `dig` minutes a tile, shorter with skill (`work.tookUpDitching` once a dig, `build.ditchDug`). Build `blight.ts` keeps rows within `near` tiles of a running ditch from drying (`byDitch`); build `millpond.ts` turns a stream mill with a dug leat through low water.
+- **Silt (`system.ts`):** each first day of `silt` (Thawmonth) every dug ditch silts (`build.ditchSilted`); clearing a tile takes `clear` minutes; one still silted a year later chokes (`build.ditchChoked`, no water runs) until cleared (`build.ditchCleared`).
+- **Memory (q5):** someone who carried `remember` hours of water in a year keeps `memory` (carried-water); a withered field's farmer keeps `withered` (build `blight.ts`). Both weigh on the land law's settings (laws.json).
+- **State owned:** tables `ditch` (kind, field, mill, from, tiles, dug, silt, state, fed, line, dugAt, said, what, water) and `carry` (field, person, year, minutes, line, remembered); state `day`, `want` (the year a ditch was last weighed; a field whose ditch is unfinished or choked is passed over), `leat` (the mill a leat was wanted for), `leatLeft` (the law line a refused leat was said under), `silt` (the year last silted).
+- **Invariants:** no RNG; ditches change no map tile (people and flocks step over them; Slice 8 draws them).
+- **Tests:** `ditch.test.ts`.

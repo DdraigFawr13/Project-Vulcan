@@ -8,6 +8,7 @@ import { ambitionOf, ambitionText, openAmbition, rolesOf } from '../self/index.t
 import { isWinter } from './hours.ts';
 import { colonyLeans } from './leans.ts';
 import { faithLeans } from './faith.ts';
+import { ownCustom } from './custom.ts';
 import { lower } from '../core/index.ts';
 
 export type Answer = 'obeys' | 'grumbles' | 'refuses';
@@ -95,6 +96,8 @@ function heldParts(
     add(t, dial.low, lower(def?.lowWord ?? need));
   }
   magicPart(t, world, content, person, s);
+  const own = ownCustom(world, content, person, s);
+  if (own) add(t, own.by, own.word);
   for (const r of (world.entities['trait'] ?? []).filter((x) => x['person'] === person)) {
     const name = content.traits.find((d) => d.id === r['trait'])?.name ?? (r['trait'] as string);
     add(t, s.traits[r['trait'] as string] ?? 0, name);

@@ -42,5 +42,6 @@
       "list": ["a drowned cart wheel, its iron rim still on", "a bronze pin washed out of the bank", "a black bog-oak trunk, hard as stone", "a stone axe-head, older than anyone here", "a broken quern, its handle hole worn smooth", "a ring of green copper in the mud"]
     },
     "ice": { "days": 5, "what": "the rotten ice on the river", "drowned": "Drowned when the rotten river ice gave way." }
-  }
+  },
+"ditch":{"carry":200,"most":40,"dig":30,"clear":12,"near":2,"remember":40,"memory":"carried-water","withered":"field-withered","pond":4,"silt":"Thawmonth"}
 }

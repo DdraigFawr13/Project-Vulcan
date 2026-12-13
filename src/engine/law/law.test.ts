@@ -40,7 +40,8 @@ const sim = createSim(tilted);
 type World = ReturnType<typeof createWorld>;
 const people = (w: World) => w.entities['person'] ?? [];
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
-const answers = (w: World) => w.entities['answer'] ?? [];
+// The work-hours law's answers (the land law is answered from the first hour, 6F Slice 4).
+const answers = (w: World) => (w.entities['answer'] ?? []).filter((a) => a['law'] === 'work-hours');
 
 /** A world on day 2 at 17:00 where the first person holds `vented` and the rest `worshipped`. */
 function band(seed: string): World {

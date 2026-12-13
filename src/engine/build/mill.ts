@@ -3,10 +3,10 @@
 // the colony reads the last `mill.days` days of grinding (table `grind`, crafts/mill.ts): when the
 // quern took more than `mill.want` minutes a day, a mill is sited on the running water nearest the
 // granary (`build.millNeeded`), its walls by the house wall rule, its millstones inside and its
-// wheel in the water. Its wheel stands while that water is frozen (V-150): `mill.stood`, then
-// `mill.turns`. Once flour has stood at its plate on `bake.oven.days` days since the mill was
-// built (the mill grinds more than the hearth bakes), an oven is planned beside the mill's door
-// (`build.ovenPlanned`). The mill can be sent back once.
+// wheel in the water. Its wheel stands while that water is frozen (V-150) or, on a stream, low
+// (millpond.ts, 6F Slice 4). Once flour has stood at its plate on `bake.oven.days` days since the
+// mill was built (the mill grinds more than the hearth bakes), an oven is planned beside the mill's
+// door (`build.ovenPlanned`). The mill can be sent back once.
 import { TICKS_PER_DAY, WATER, type EntityRow, type WorldState } from '../core/index.ts';
 import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
 import {
@@ -21,11 +21,11 @@ import {
 } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { isFrozen } from '../weather/index.ts';
 import { furnitureOf } from './furniture.ts';
 import { openGround } from './hearths.ts';
 import { hallOf } from './homes.ts';
 import { dirFrom } from './houses.ts';
+import { standMill, stoppedBy, turnMill } from './millpond.ts';
 import { planPart, plansOf } from './plans.ts';
 import { doorOf, groundOf, outsideOf, scoreRect, type Rect } from './site.ts';
 import { shutsOff } from './site.ts';
@@ -52,9 +52,9 @@ export const millsOf = (world: WorldState): EntityRow[] => world.entities['mill'
 export const millOf = (world: WorldState): EntityRow | undefined =>
   millsOf(world).find((m) => m['state'] !== 'sent');
 
-/** Whether the mill stands and its wheel turns (its water is not frozen). */
+/** Whether the mill stands and its wheel turns (its water is not frozen, nor low: millpond.ts). */
 export const turning = (world: WorldState, m: EntityRow | undefined): boolean =>
-  !!m && m['state'] === 'built' && !isFrozen(world.map, m['wheel'] as number);
+  !!m && m['state'] === 'built' && !stoppedBy(world, m);
 
 const today = (world: WorldState): number => Math.floor(world.tick / TICKS_PER_DAY) + 1;
 
@@ -251,21 +251,10 @@ function watchMill(ctx: SystemContext): void {
       data: {},
     });
   }
-  const frozen = isFrozen(world.map, m['wheel'] as number);
-  if (frozen && !m['stood'])
-    m['stood'] = ctx.emit('mill.stood', {
-      causes: [world.map.tileCauses[m['wheel'] as number]!, m['built'] as number].filter(
-        (l) => l > 0,
-      ),
-      data: {},
-    });
-  else if (!frozen && m['stood']) {
-    ctx.emit('mill.turns', {
-      causes: [world.map.tileCauses[m['wheel'] as number]!, m['stood'] as number].filter(
-        (l) => l > 0,
-      ),
-      data: {},
-    });
+  const why = stoppedBy(world, m);
+  if (why && !m['stood']) m['stood'] = standMill(ctx, m, why);
+  else if (!why && m['stood']) {
+    turnMill(ctx, m);
     m['stood'] = 0;
   }
 }

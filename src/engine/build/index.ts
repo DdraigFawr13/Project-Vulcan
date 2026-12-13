@@ -42,6 +42,7 @@ export { quarterOf } from './quarter.ts';
 export { atYard, noteFarDig, yardKiln, yardOf } from './yards.ts';
 export { courseNow, meanSoil, yieldAt } from './fieldsoil.ts';
 export { farFromWater, thirsty, tileYield, wetDays } from './blight.ts';
+export { ditchesOf, ditchRuns, LAND, landAllows, landSetting } from './landlaw.ts';
 export { mucky, muckLeft, poorestTile, spreadMuck, takeLoad } from './soillife.ts';
 export { burialGround, burialsOf, freePlots, gravesOf, inBurial, toBury } from './burial.ts';
 export { groundOf, housesOf, inRect, rectOf, type Rect } from './site.ts';
@@ -88,7 +89,7 @@ export { tavernHouse } from './tavern.ts';
 export { barnHouse, barnSpot } from './tithebarn.ts';
 export { schoolHouse, schoolRoom } from './school.ts';
 export { buildWell, noteDrink, planWell, WELL, WELL_TABLES, wellsOf, waterSpots } from './well.ts';
-export { millOf, millRefusal, noteGrind, quernToday, turning } from './mill.ts';
+export { millOf, millRefusal, millsOf, noteGrind, quernToday, turning } from './mill.ts';
 export {
   cropNow,
   sowNow,

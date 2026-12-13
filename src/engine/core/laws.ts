@@ -66,6 +66,9 @@ export interface LawSettingDef {
   values?: Readonly<Record<string, number>>;
   /** 6E Slice 4 (Strange ways): the lean by the person's people's attitude to magic. */
   magic?: Readonly<Record<string, number>>;
+  /** 6F Slice 4 (the land law): the works on the land it allows, and each faith's lean on it. */
+  works?: readonly string[];
+  faiths?: Readonly<Record<string, number>>;
   /** 6B Feasts: the feast days a year kept beyond the harvest home. */
   feasts?: number;
   /** 6B Apprentices (P6.13): every master takes one (`all`), by choice, or none. */
@@ -80,6 +83,10 @@ export interface LawDef {
   name: string;
   law: string;
   start: string;
+  /** 6F Slice 4 (V-291): the custom by the founders' people (setting id to cultures; the rest
+   * start at `start`), answered at every setting; `own` leans each to their people's custom. */
+  customs?: Readonly<Record<string, readonly string[]>>;
+  own?: number;
   /** Answered only when a case splits the band (the Strangers law, P5.9), not when set. */
   split?: boolean;
   /** P6.5: each answer as the Laws sheet words it ("{name} keeps {days}."). */

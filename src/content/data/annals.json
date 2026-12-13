@@ -201,6 +201,7 @@
       { "event": "fire.noFloor", "weight": 2, "fold": "someone was cold with no floor free for a hearth", "many": "{Times} someone was cold with no floor free for a hearth: {list}.", "item": "{name} in the {room}" },
       { "event": "fire.stoked", "weight": 1, "fold": "someone cold stoked a fire", "many": "{Times} someone cold stoked a fire: {list}.", "item": "{name}" },
       { "event": "mill.stood", "weight": 2, "one": "The mill's wheel froze, and grinding went back to the quern." },
+      { "event": "mill.stoodLow", "weight": 2, "one": "The mill's stream ran down to pools, and grinding went back to the quern." },
       { "event": "weather.frozenOver", "weight": 3, "title": "the lakes froze" },
       { "event": "weather.riverFrozen", "weight": 3, "title": "the river froze", "one": "The river froze over in a long hard frost." },
       { "event": "weather.spate", "weight": 2, "title": "the river ran too deep to wade", "many": "The river ran too deep to wade {times}.", "item": "one" }

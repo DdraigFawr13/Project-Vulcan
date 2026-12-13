@@ -14,7 +14,7 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 - [x] Slice 4, valley leans, part 2 (engine): mock-up 12-03, all recs (V-279); built 12-03, 12 known (V-281)
 - [x] Slice 5, ambitions through life and new callings (engine): mock-up 12-03, all recs (V-282); built 12-03, 35% fail (V-293)
 - [x] Slice 6, troubles and turning points (engine): mock-up 12-03, all recs (V-285); built 12-13 (V-298)
-- [x] Slice 7, big works (engine): mock-up, all recs (V-288); built 12-13 (V-299)
+- [x] Slice 7, big works (engine): mock-up, all recs (V-288); built 12-13 (V-300)
 - [ ] Slice 8, every valley on screen (screens): every rec (V-290)
 - [ ] 6U balance and review
 

@@ -20,7 +20,7 @@ Form https://claude.ai/artifact/DVpFHMZH7dbPsRZz3e6TLq (collection `work7`, q1 t
 - **Estimate:** first works Anvil a weir (fish known day 532, about a year and a half), Tallow a barrow (Thornar's death, year 2), Smoke and Crow at the second fed winter from open leans; no ruins at step 2 (longest strain Smoke's 77 hungry days); 2 to 3 works a valley in ten years.
 - **For the builder:** `fedWinter` is the colony's standing cause; slices 4 (salt, game, spring) and 6 (troubles) may not be built first, so build their kinds as content that only opens when their lean or trouble exists.
 
-## Slice 7 as built (2026-12-13, V-299)
+## Slice 7 as built (2026-12-13, V-300)
 
 - **Content:** `works.json` (row, `felt` 28, `after` 336, `abandon` 168, `warn` 84, `answer` 20%, `size` 10 by 8, `retry` 28, three stages, 12 kinds); six floor parts in `buildings.json`, each stage in two materials, laid in whichever has more in reach (`plentiful`). A footprint is 240 parts, about 960 logs and stone (the form said about 400 parts; bigger parts on fewer tiles fit the ground known early).
 - **Module `bigwork`:** chosen at the first held moot after a fed winter (the latest the second), one offer a lean, the first in works.json's order; sited by `build/bigsite.ts`; `sendBackWork` once before anything stands. A chosen work no ground takes for `abandon` days is let go (`bigwork.dropped`, no ruin, no standing lost).
