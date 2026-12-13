@@ -13,7 +13,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Slice 3, living with the river; V-287, V-294, V-297
 - [x] Slice 4, land law, ditches, leat; V-291, V-299
 - [x] Slice 5, shaping the land; V-292, V-301
-- [ ] Slice 6, mountains; V-295, part 1 V-305
+- [ ] Slice 6, mountains; V-295, parts V-305, V-307
 - [ ] Slice 7, rivers that move; V-304
 - [ ] Slice 8, water and weather on screen; V-306
 - [ ] 6F balance and review

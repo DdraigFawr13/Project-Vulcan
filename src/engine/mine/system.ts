@@ -36,23 +36,24 @@ function planShaft(
   const have = haveOf(world, content, ingot);
   const why = salt
     ? saltWhy(world, content, word, site)
-    : fill(content.work.mine.why, {
+    : fill(site.adit ? content.work.mine.aditWhy : content.work.mine.why, {
         ...{ Metal: capital(metal), metal, have },
         ...{ want: have + ingotWant(world, content, metal), word, far: site.far, dir: site.dir },
       });
   // The plate's line and the worn tools' lines that ask for metal (P4.9).
   const worn = salt ? [] : wornTools(world, content).map((w) => w.item['worn'] as number);
-  const planned = ctx.emit('mine.shaftPlanned', {
+  const planned = ctx.emit(site.adit ? 'mine.aditPlanned' : 'mine.shaftPlanned', {
     causes: [...causes, ...(line ? [line] : []), ...worn.filter((l) => l > 0), site.seam.line],
     data: {
       ...{ metal, level: name.vein?.level ?? 0, tiles: site.far, dir: site.dir, why },
       ...{ seam: word, x: site.x, y: site.y },
     },
   });
-  addEntity(world, 'shaft', {
+  const shaft = addEntity(world, 'shaft', {
     ...{ x: site.x, y: site.y, metal, to: name.vein?.level ?? 0, state: 'planned' },
     ...{ depth: 0, sentBack, line: planned, why },
   });
+  if (site.adit) addEntity(world, 'adit', { shaft });
   return true;
 }
 
@@ -99,7 +100,7 @@ function sendBackShaft(
 export const mineSystem: System = {
   id: 'mine',
   every: 'hour',
-  emits: ['mine.shaftPlanned', 'mine.shaftSentBack', 'mine.noVein'],
+  emits: ['mine.shaftPlanned', 'mine.aditPlanned', 'mine.shaftSentBack', 'mine.noVein'],
   // `sig`: a mark of the ingot plates' lines and the seams found, and `day` the day of the last
   // look, so the colony looks again once a day, when a plate changes or a seam is found.
   initialState: { sig: 0, day: -1 },

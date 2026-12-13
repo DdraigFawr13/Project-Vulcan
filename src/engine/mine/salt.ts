@@ -53,7 +53,7 @@ export const saltWhy = (
   word: string,
   site: ShaftSite,
 ): string =>
-  fill(content.work.cure.salt.why, {
+  fill(site.adit ? content.work.cure.salt.aditWhy : content.work.cure.salt.why, {
     ...{ fresh: stored(world, content.work.cure.from), word },
     ...{ far: site.far, dir: site.dir },
   });

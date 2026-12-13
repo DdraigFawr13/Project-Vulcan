@@ -8,6 +8,7 @@ import { itemName, type EntityRow } from '../core/index.ts';
 import { haveOf, layItem, stockOf, trailText, wantOf } from '../goods/index.ts';
 import { diggable, layerOf, openAround, setTile } from '../map/index.ts';
 import {
+  isAdit,
   metalsOf,
   nextDig,
   oreShort,
@@ -179,7 +180,8 @@ function anyWork(ctx: SystemContext, p: EntityRow): Task | undefined {
     // The shaft's plan line is a cause of the taking up, after the plate's.
     const causes = [...base.causes, shaft['line'] as number];
     if (shaft['state'] !== 'done') {
-      const ladder = shaft['depth'] === 0 ? ladderOf(content) : undefined;
+      const ladder =
+        shaft['depth'] === 0 && !isAdit(world, shaft.id) ? ladderOf(content) : undefined;
       planSeen(ctx, shaft);
       if (mate('sink') || passedOver(ctx, shaft.id, p)) continue;
       if (ladder && !laddered(ctx, p, metal, ladder, base.causes[0])) continue;

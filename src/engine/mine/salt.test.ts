@@ -8,7 +8,7 @@ import { addEntity } from '../entity/index.ts';
 import { freeTile, haveOf, inStore, layItem } from '../goods/index.ts';
 import { allLines, createSim, createWorld, itemsOf, step, withoutAccidents } from '../index.ts';
 import { makeLevel } from '../map/underground.ts';
-import { plantSeam, shaftsOf } from './index.ts';
+import { isAdit, plantSeam, shaftsOf } from './index.ts';
 
 // No pasture, no accidents, no cooking, and a smokehouse that wants more firewood than anyone has
 // (`cure.fuel`, set back to 2 where a test lets the curer work). No salt lean, so the curer's want
@@ -86,10 +86,17 @@ describe('the salt seam', () => {
       const near = cheb(shaft['x'] as number, shaft['y'] as number, seam.x, seam.y);
       expect(near).toBeLessThanOrEqual(content.work.mine.near);
       const line = allLines(w).find((e) => e.id === shaft['line'])!;
-      expect(line.type).toBe('mine.shaftPlanned');
+      // A seam in a deep face gets an adit, any other a shaft (V-295 q1).
+      const adit = isAdit(w, shaft['id'] as number);
+      expect(line.type).toBe(adit ? 'mine.aditPlanned' : 'mine.shaftPlanned');
       expect(line.causes).toContain(1);
+      const where = adit
+        ? 'The white seam shows in a deep rock face \\d+ tiles [\\w-]+ of the green: an adit is driven in at the face and down by a stair, with no ladder\\.'
+        : 'This is beside the white seam found in a rock face: \\d+ tiles [\\w-]+ of the green, on dry, level ground\\.';
       expect(String(line.data['why'])).toMatch(
-        /^Salt is wanted: 14 fresh meat and fish lie in the stores and none is salted\. This is beside the white seam found in a rock face: \d+ tiles [\w-]+ of the green, on dry, level ground\.$/,
+        new RegExp(
+          `^Salt is wanted: 14 fresh meat and fish lie in the stores and none is salted\\. ${where}$`,
+        ),
       );
     }
   });

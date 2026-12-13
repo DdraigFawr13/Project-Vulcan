@@ -95,6 +95,7 @@
       { "event": "smithy.sited", "weight": 2, "one": "The colony planned a smithy beside the {house}." },
       { "event": "field.sited", "weight": 2, "one": "The colony laid out a field of {tiles} tiles {dir} of the green.", "many": "The colony laid out {count} fields: {list}.", "item": "{tiles} tiles {dir} of the green" },
       { "event": "pasture.sited", "weight": 2, "one": "The colony laid out a pasture of {tiles} tiles {dir} of the green, with a fold and a hay meadow." },
+      { "event": "mine.aditPlanned", "weight": 2, "many": "The miners planned {count} adits: {list}.", "item": "one for {metal} at the {seam} seam" },
       { "event": "mine.shaftPlanned", "weight": 2, "many": "The miners planned {count} shafts: {list}.", "item": "one for {metal} beside the {seam} seam" },
       { "event": "map.levelReached", "weight": 4, "many": "{Count} levels below ground were reached: {list}.", "item": "level {level}" },
       { "event": "food.firstFine", "weight": 3, "title": "{name} cooked a fine meal", "many": "{Count} fine meals were cooked for the first time: {list}.", "item": "{what} by {name}" },

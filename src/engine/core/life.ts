@@ -138,14 +138,10 @@ export interface WorkDef {
     /** The most tiles one search tunnel runs (V-215). */
     search: number;
     why: string;
-    words: {
-      sink: string;
-      tunnel: string;
-      search: string;
-      mine: string;
-      clay: string;
-      cellar: string;
-    };
+    /** Rock behind a face that takes an adit (V-307), and an adit plan's reason. */
+    deep: number;
+    aditWhy: string;
+    words: Record<'sink' | 'tunnel' | 'search' | 'mine' | 'clay' | 'cellar', string>;
     /** V-227: tiles from the green past which a miner packs food for `days` and a bedroll; days a
      * plan is held with nothing sunk before the next free miner may take it; why a plan not begun
      * in a season waits. */
