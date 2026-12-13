@@ -126,8 +126,10 @@ describe('big works', () => {
 
   it(`no ground for ${W.abandon} days, a chosen work is let go with nothing laid`, () => {
     const { w, ctx: on } = readyValley();
-    // A footprint wider than the map: no ground anywhere.
-    const ctx = { ...on, content: { ...content, works: { ...W, size: { w: 260, h: 1 } } } };
+    // A footprint wider than the map: no ground anywhere. Each look scans the map (~1 s), so
+    // the second look comes only at the `abandon` day.
+    const works = { ...W, size: { w: 260, h: 1 }, retry: W.abandon };
+    const ctx = { ...on, content: { ...content, works } };
     bigworkSystem.run!(ctx);
     bigworkSystem.run!(ctx);
     expect(lines(w, 'bigwork.noGround')).toHaveLength(1);
