@@ -1,6 +1,6 @@
 # build
 
-Plans and built parts (P3.1, P3.2): walls, floors, doors, stairs; the houses, rooms and works the colony sites.
+Plans and built parts: walls, floors, doors, stairs; the houses, rooms and works the colony sites.
 
 - **6E:** `apart.ts` `siteApart`; `homeless` skips a hermit. A plan nobody builds: `build.nobody` once.
 - **The midden (P5.4a, V-072):** `midden.ts`, table `midden` (x, y, line). Hourly, once an item of a `work.haul.midden` kind (offal) lies about, the colony sites a one-tile midden `work.midden.past` tiles past the town ring, the nearest such tile to the green on flat dry ground (walking at most `walk`) that is not within `apart` tiles of a house, a field or water, reachable from the green (`build.middenSited`, citing the offal's making line). Sited once. `middensOf(world)` (`[{x, y, z, line}]`), `atMidden(world, x, y)`. The pack is told of it by the people system (`setLures`).

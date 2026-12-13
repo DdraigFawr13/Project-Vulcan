@@ -1,6 +1,6 @@
 # bigwork
 
-Big works (6U Slice 7, V-288).
+Big works (V-288).
 
 One great work at a time, chosen at the moot from the valley's lean or trouble, fed through the Build sheet, finished or left to ruin. Detail: `docs/BIG_WORKS.md`.
 
