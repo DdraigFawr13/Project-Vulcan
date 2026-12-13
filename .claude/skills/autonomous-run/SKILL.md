@@ -30,7 +30,7 @@ Run the script from the project root: `node .claude/skills/autonomous-run/script
    - a pointer to `write-spec` step 8, "Build, slice by slice";
    - "push, open a draft PR, mark it ready when your checks pass; never merge or turn on auto-merge";
    - "when your PR's CI is green, or you're blocked, report your estimated cost from `/usage` or the status line, or say you can't read it";
-   - the report-back line (D-092): `When merged or blocked, send_message "@parent": outcome, PR link, and for a release the prefilled tag link plus the release description in one code block.`
+   - the report-back line (D-092): `When merged or blocked, send_message "@parent": outcome, PR link, and for a release the prefilled tag link as plain text, then the release description alone in a code block.`
 
    Pass the record's permissions as `extra_allowed_tools` where `create_session` is used; it keeps only entries the coordinator's own session already allows, so the owner starts the coordinator with them. Set the slice's row to `building` with the thread and branch.
 3. **Every wake.** On the heartbeat or a thread's message:
@@ -57,6 +57,10 @@ Run the script from the project root: `node .claude/skills/autonomous-run/script
      4. `run.mjs check <record>`; fix each failure it lists.
      5. Publish the record as a phone page and send the owner the link.
      6. Update HANDOFF, or the project's status file, on the run branch; open its PR and merge it when green (A6).
+
+## Trial form
+
+While this skill is on trial (the Vulcan trial, journey J7 of the master's autonomous-runs spec), fill the trial note after the report page, then send the owner one trial round, as `planning-interview`'s "Building a form" says. Form type: `trial`. Round `trial-<project>-<n>`; two `single` measures (the quality matches what the owner would have done; the run stayed on task), each with `check` the spec journey it tests (`J7`) and no recommendation; the fixed `tedious` and `tedious-what` items close it. Record the answers in the trial note.
 
 ## Stop list
 
