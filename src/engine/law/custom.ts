@@ -3,6 +3,7 @@
 // everyone answers it, founders of another people leaning to their own (`ownCustom`).
 import type { EngineContent, LawDef, LawSettingDef, WorldState } from '../core/index.ts';
 import { addEntity, alive } from '../entity/index.ts';
+import { recordOf } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { answerAll } from './answer.ts';
 import { lawRow } from './hours.ts';
@@ -39,6 +40,11 @@ export function setCustoms(ctx: SystemContext): void {
     answerAll(ctx, def.id, s, line);
   }
 }
+
+/** A law still standing on its custom (its row set by `law.custom`): keeping it asks nothing, so
+ * it raises no standing and no faction asks it back. */
+export const keptByCustom = (world: WorldState, law: string): boolean =>
+  recordOf(world, lawRow(world, law)?.['line'] as number)?.type === 'law.custom';
 
 /** How a person leans to their own people's custom on `s` (`own` for, against otherwise). */
 export function ownCustom(
