@@ -108,3 +108,22 @@ export function rockOdds(
   const k = w === undefined ? 2 : Math.min(2, ranks.indexOf(w));
   return odds[k] ?? 0;
 }
+
+/** Whether surface tile `i` is a deep face (6F Slice 6, V-295 q1): rock with open ground on one
+ * side and at least `deep` tiles of rock straight on behind it, away from that side. */
+export function deepFace(content: EngineContent, map: MapState, i: number, deep: number): boolean {
+  const kinds = content.terrain.kinds;
+  const W = map.width;
+  const [x, y] = [i % W, Math.floor(i / W)];
+  const stone = (tx: number, ty: number): boolean =>
+    tx >= 0 && ty >= 0 && tx < W && ty < map.height && !!kinds[map.tiles[ty * W + tx]!]!.stone;
+  if (!stone(x, y)) return false;
+  return SIDES.some(([dx, dy]) => {
+    const [ox, oy] = [x + dx, y + dy];
+    if (ox < 0 || oy < 0 || ox >= W || oy >= map.height) return false;
+    const k = kinds[map.tiles[oy * W + ox]!]!;
+    if (k.stone || k.solid || k.water === 'deep') return false;
+    for (let n = 1; n <= deep; n += 1) if (!stone(x - dx * n, y - dy * n)) return false;
+    return true;
+  });
+}

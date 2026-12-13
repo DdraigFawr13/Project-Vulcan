@@ -2,14 +2,14 @@
 // then each level worked from beside the shaft (or at its foot) and sunk under a line naming the
 // sinker.
 import { itemsOf, layItem, loadOf, takeFrom } from '../goods/index.ts';
-import { sinkShaftAt } from '../map/index.ts';
-import { shaftsOf } from '../mine/index.ts';
+import { cutStairsAt, sinkShaftAt } from '../map/index.ts';
+import { isAdit, shaftsOf } from '../mine/index.ts';
 import { itemName, type EngineContent, type EntityRow } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { reachableStacks, stackOf } from '../crafts/index.ts';
 import { practiseMining, start, stop } from './minetask.ts';
 import { heldTooLong, setOut } from './minefar.ts';
-import { goBeside, same, spotOf, walkTo, worked } from '../band/index.ts';
+import { goBeside, layAround, same, spotOf, walkTo, worked } from '../band/index.ts';
 
 /** The ladder: the item and count the first level takes (the first entry of `mine.ladder`). */
 export function ladderOf(content: EngineContent): { kind: string; count: number } | undefined {
@@ -50,7 +50,8 @@ export function sinking(ctx: SystemContext, p: EntityRow): boolean {
   if (heldTooLong(ctx, p, shaft)) return stop(ctx, p);
   const depth = shaft['depth'] as number;
   const [x, y] = [shaft['x'] as number, shaft['y'] as number];
-  const ladder = depth === 0 ? ladderOf(content) : undefined;
+  const adit = isAdit(world, shaft.id);
+  const ladder = depth === 0 && !adit ? ladderOf(content) : undefined;
   let held = loadOf(world, p.id);
   // Anything else in hand (a bedroll still held after a night in a new bed) is set down here and
   // the ladder fetched (5B Bundle 3: at dawn it made the sinker a hauler and the shaft waited).
@@ -79,6 +80,10 @@ export function sinking(ctx: SystemContext, p: EntityRow): boolean {
   const level = depth + 1;
   const used = ladder && held ? Math.min(ladder.count, held['count'] as number) : 0;
   if (held && used) takeFrom(world, held, used);
+  if (adit) {
+    driveOn(ctx, p, shaft, level);
+    return nextLevel(ctx, p, shaft);
+  }
   const line = ctx.emit('mine.sank', {
     causes: [p['took'] as number, shaft['line'] as number],
     actors: [p.id],
@@ -91,6 +96,36 @@ export function sinking(ctx: SystemContext, p: EntityRow): boolean {
     },
   });
   sinkShaftAt(ctx, x, y, depth, level, line);
+  return nextLevel(ctx, p, shaft);
+}
+
+/** An adit is driven a level on (6F Slice 6, V-295 q1): stairs cut down from the mouth or the
+ * landing, the mouth's rock laid beside it as stone, one line. */
+function driveOn(ctx: SystemContext, p: EntityRow, shaft: EntityRow, level: number): void {
+  const { world, content } = ctx;
+  const [x, y] = [shaft['x'] as number, shaft['y'] as number];
+  const rock =
+    level === 1 ? content.terrain.kinds[world.map.tiles[y * world.map.width + x]!] : undefined;
+  const digs = rock?.stone ? rock.digs : undefined;
+  const line = ctx.emit('mine.drove', {
+    causes: [p['took'] as number, shaft['line'] as number],
+    actors: [p.id],
+    data: {
+      ...{ name: p['name'] as string, x, y, level },
+      gave: digs ? `: ${digs.count} ${itemName(content, digs.item)} from the mouth` : '',
+    },
+  });
+  cutStairsAt(ctx, x, y, level - 1, line);
+  if (!digs) return;
+  const at = spotOf(p);
+  const left = digs.count - layAround(ctx, digs.item, digs.count, at, line);
+  if (left > 0) layItem(world, { kind: digs.item, count: left, ...at, made: line });
+}
+
+/** The shaft or adit reached `level` below its last: done at its vein's level, else the next
+ * level is begun. */
+function nextLevel(ctx: SystemContext, p: EntityRow, shaft: EntityRow): boolean {
+  const level = (shaft['depth'] as number) + 1;
   shaft['depth'] = level;
   shaft['state'] = level >= (shaft['to'] as number) ? 'done' : 'sinking';
   if (shaft['state'] === 'done') return stop(ctx, p);
@@ -99,7 +134,7 @@ export function sinking(ctx: SystemContext, p: EntityRow): boolean {
     what: shaft['metal'] as string,
     plan: shaft.id,
     target: -1,
-    minutes: content.work.mine.shaft,
+    minutes: ctx.content.work.mine.shaft,
     causes: [],
     word: '',
     good: '',

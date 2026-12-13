@@ -3,7 +3,7 @@
 // the standing one nearest the store, never close to the camp) or a boulder and leaves its logs
 // (stone) where it stood. Test-mode marks and a house's site come first (`takeUpMarked`).
 import { houseName } from '../build/index.ts';
-import { eachKnown, raiseChunk, workAreas } from '../map/index.ts';
+import { deepFace, eachKnown, raiseChunk, setTile, workAreas } from '../map/index.ts';
 import { noteFelled } from './regrow.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { haveOf, markedTree, stockOf, storeOf, unmark, wantOf } from '../goods/index.ts';
@@ -13,7 +13,7 @@ import { able, busy, declineIfUnable, goBeside, layAround, outranked } from '../
 import { people, practise, priorityLine, scaled, SIDES, skillOf, spotOf } from '../band/index.ts';
 import { couldHave, readyFor, tallyAdd, worked } from '../band/index.ts';
 import { keepsOut, poached } from '../defy/index.ts';
-import { leanDig } from '../mine/index.ts';
+import { leanDig, shaftsOf } from '../mine/index.ts';
 
 /** `kinds` are the feature kinds worked, preferred in that order. */
 interface Gather {
@@ -44,11 +44,38 @@ function gatherOf(content: EngineContent, job: unknown): Gather | undefined {
   return undefined;
 }
 
-/** The feature at surface tile `i` that this work takes, if any. */
-function sourceAt(world: WorldState, content: EngineContent, i: number, g: Gather) {
+/** What quarrying a deep rock face gives (6F Slice 6, V-295 q2): the rock's own digging. */
+interface Source {
+  kind: string;
+  name: string;
+  yields?: string | undefined;
+  amount: number;
+}
+
+/** The feature at surface tile `i` that this work takes, if any; for quarrying, also a deep rock
+ * face (cut into like rock dug below). */
+function sourceAt(
+  world: WorldState,
+  content: EngineContent,
+  i: number,
+  g: Gather,
+): Source | undefined {
   const f = world.map.features[i]!;
   const def = f ? content.features[f - 1] : undefined;
-  return def && g.kinds.includes(def.kind) ? def : undefined;
+  if (def && g.kinds.includes(def.kind)) return def;
+  return g.job === 'quarry' ? faceAt(world, content, i) : undefined;
+}
+
+/** A deep rock face at surface tile `i` that gives stone when cut into. */
+function faceAt(world: WorldState, content: EngineContent, i: number): Source | undefined {
+  const map = world.map;
+  const digs = content.terrain.kinds[map.tiles[i]!]?.digs;
+  if (map.features[i] || digs?.item !== content.work.quarry.good) return undefined;
+  if (!deepFace(content, map, i, content.work.mine.deep)) return undefined;
+  // An adit's mouth is the miners'.
+  const [x, y] = [i % map.width, Math.floor(i / map.width)];
+  if (shaftsOf(world).some((s) => s['x'] === x && s['y'] === y)) return undefined;
+  return { kind: 'face', name: 'rock face', yields: digs.item, amount: digs.count };
 }
 
 /** Whether they can stand on a tile beside surface tile (x, y) and get there. */
@@ -77,11 +104,19 @@ function chooseSource(ctx: SystemContext, p: EntityRow, g: Gather): number | und
   let score = Infinity;
   // The lord's forest is kept out of unless they would poach (6C Slice 2).
   const out = keepsOut(ctx, p);
+  // One face is cut at a time (V-295 q2): with someone at a face, the rest break boulders.
+  const atFace = [...taken].some((i) => faceAt(world, content, i));
   eachKnown(map, workAreas(content, map, ox, oy, reach), (i, x, y) => {
     const def = sourceAt(world, content, i, g);
     if (!def || taken.has(i) || (g.job === 'fell' && out(x, y))) return;
+    if (def.kind === 'face' && atFace) return;
     if (Math.max(Math.abs(x - map.startX), Math.abs(y - map.startY)) <= camp) return;
-    const s = g.kinds.indexOf(def.kind) * 100000 + Math.max(Math.abs(x - ox), Math.abs(y - oy));
+    // A face only when nearer than any boulder (ties to the boulder).
+    const rank = def.kind === 'face' ? 0 : g.kinds.indexOf(def.kind);
+    const s =
+      rank * 100000 +
+      2 * Math.max(Math.abs(x - ox), Math.abs(y - oy)) +
+      (def.kind === 'face' ? 1 : 0);
     if (s < score && besideFrom(ctx, from, x, y)) [best, score] = [i, s];
   });
   return best;
@@ -97,8 +132,15 @@ function fell(ctx: SystemContext, p: EntityRow, i: number, g: Gather): void {
   const def = sourceAt(world, content, i, g);
   if (!def) return;
   const [x, y] = [i % map.width, Math.floor(i / map.width)];
-  const good = content.items.find((it) => it.id === def.yields)?.name ?? def.yields;
-  const verb = def.kind === 'log' ? 'cut up' : def.kind === 'tree' ? 'felled' : 'broke up';
+  const good = content.items.find((it) => it.id === def.yields)?.name ?? def.yields ?? '';
+  const verb =
+    def.kind === 'log'
+      ? 'cut up'
+      : def.kind === 'tree'
+        ? 'felled'
+        : def.kind === 'face'
+          ? 'cut into'
+          : 'broke up';
   const name = def.name.toLowerCase();
   const line = ctx.emit('work.felled', {
     causes: [p['took'] as number],
@@ -113,10 +155,15 @@ function fell(ctx: SystemContext, p: EntityRow, i: number, g: Gather): void {
   });
   if (g.job === 'fell') poached(ctx, p, { x, y }, `${verb} ${what(name)}`, line);
   if (g.job === 'fell' && def.kind === 'tree') noteFelled(ctx, i, map.features[i]!);
-  map.features[i] = 0;
-  unmark(world, x, y);
-  map.tileCauses[i] = line;
-  raiseChunk(map, x, y);
+  if (def.kind === 'face') {
+    const floor = content.terrain.kinds.findIndex((k) => k.id === content.work.mine.floors.stone);
+    setTile(ctx, x, y, floor, line);
+  } else {
+    map.features[i] = 0;
+    unmark(world, x, y);
+    map.tileCauses[i] = line;
+    raiseChunk(map, x, y);
+  }
   const laid = layAround(ctx, def.yields!, def.amount, { x, y, z: 0 }, line);
   if (g.job === 'fell') tallyAdd(ctx, 'felled', laid);
 }
