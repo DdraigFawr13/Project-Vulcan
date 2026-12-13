@@ -18,7 +18,7 @@ import {
   shaftFor,
   veinOpen,
 } from '../mine/index.ts';
-import { pack, reachFrom, unpack, type Spot } from '../paths/index.ts';
+import { besideReachable, pack, reachFrom, unpack, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { noteFarDig } from '../build/index.ts';
 import { leanTook } from '../lean/index.ts';
@@ -110,8 +110,18 @@ function searchFor(
 /** What this person would do next, or undefined when nothing is wanted. */
 function workFor(ctx: SystemContext, p: EntityRow): Task | undefined {
   const t = fallWork(ctx, p) ?? anyWork(ctx, p);
-  // Work waits where a flood stands (6F Slice 6).
-  return t && !waits(ctx, t) ? t : undefined;
+  // Work waits where a flood stands (6F Slice 6), and is none of theirs if they cannot get
+  // beside it: someone cut off took up such a task every minute and never set out.
+  return t && !waits(ctx, t) && besides(ctx, p, t.target) ? t : undefined;
+}
+
+/** Whether `p` can get beside packed tile `target` (none: a sink task's own walk). */
+function besides(ctx: SystemContext, p: EntityRow, target: number): boolean {
+  if (target < 0) return true;
+  const { world, content } = ctx;
+  const at = unpack(world.map, target);
+  const reach = reachFrom(content, world.map, spotOf(p));
+  return besideReachable(world, content, reach, at.y * world.map.width + at.x, at.z);
 }
 
 /** What this person would do next in the mines and pits, floods aside. */
@@ -185,17 +195,12 @@ function anyWork(ctx: SystemContext, p: EntityRow): Task | undefined {
     }
     if (mate('tunnel')) continue;
     const z = shaft['to'] as number;
+    const foot = { x: shaft['x'] as number, y: shaft['y'] as number, z };
     const size = map.width * map.height;
     const taken = new Set(
       [...takenBy(ctx, p)].filter((n) => Math.floor(n / size) === z).map((n) => n % size),
     );
-    const dig = nextDig(
-      world,
-      content,
-      { x: shaft['x'] as number, y: shaft['y'] as number, z },
-      metal,
-      taken,
-    );
+    const dig = nextDig(world, content, foot, metal, taken);
     if (!dig) continue;
     const tile = unpack(map, z * size + dig.tile);
     const minutes = layerOf(map, z)!.features[dig.tile] ? mine.vein : mine.dig;
