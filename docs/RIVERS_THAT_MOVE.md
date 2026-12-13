@@ -12,7 +12,7 @@ Detail for Slice 7 of `docs/phases/PHASE_6F.md`, moved out of `docs/WATER_AND_WE
 - **Fails:** a turned river with no low ground beyond the homes gets `bigwork.noGround` and is dropped like any work; unfed `abandon` days, a ruin (6U).
 - **Test:** after any change the river still reaches the map's edge or a lake (map `checks.ts`); a change that would break that does not happen.
 
-## Mock-up answers (2026-12-13, V-303)
+## Mock-up answers (2026-12-13, V-304)
 
 Form: round `questions-6f-s7-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/8LTEKx5RxyZDEarxUyrJqQ. Every recommendation, by Morgan's 2026-12-03 "finish off phase 6 as you recommend for all". Source and scripts: `/mnt/project-files/vulcan/6f-s7-mockup/`.
 

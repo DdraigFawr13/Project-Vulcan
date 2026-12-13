@@ -100,4 +100,4 @@ Adits, rooms cut in the rock, props, cave-ins and mine floods, each from a felt 
 
 ## Rivers that move (Slice 7)
 
-Great floods, creeping banks, cut-off bends and the turned river as a great work, each with a line: detail and the mock-up answers (V-303) in `docs/RIVERS_THAT_MOVE.md`.
+Great floods, creeping banks, cut-off bends and the turned river as a great work, each with a line: detail and the mock-up answers (V-304) in `docs/RIVERS_THAT_MOVE.md`.
