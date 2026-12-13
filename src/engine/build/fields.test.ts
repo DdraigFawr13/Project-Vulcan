@@ -248,7 +248,15 @@ describe('fields', () => {
   it('has only indirect levers and test-mode tools (V-041)', () => {
     // `letStand` turns down a faction's petition: a say on a law, never on a person (P6.6).
     const levers = [
-      ...['setStock', 'setPriority', 'setLaw', 'setBuild', 'sendBack', 'sendBackShaft', 'sendBackWork'],
+      ...[
+        'setStock',
+        'setPriority',
+        'setLaw',
+        'setBuild',
+        'sendBack',
+        'sendBackShaft',
+        'sendBackWork',
+      ],
       'letStand',
       // The asks (6C Slice 3): the colony takes an ask up at a priority or lets it pass, naming nobody.
       ...['takeAsk', 'passAsk'],
