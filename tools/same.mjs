@@ -40,6 +40,9 @@ const t0 = Date.now();
 if (!tableOnly) await Promise.all(valleys.map(runOne));
 const runs = valleys.map((v) => JSON.parse(readFileSync(fileOf(v), 'utf8')));
 // First-time order over the first three years, or the whole run when shorter (6D review's same.cjs).
-const table = tableOf(runs, YEAR_DAYS * Math.min(3, years));
+// Story kinds: lines a recap would tell (importance 3 or more; 6U balance round q2).
+const events = JSON.parse(readFileSync(path.join(root, 'src/content/data/events.json'), 'utf8'));
+const story = new Set(events.filter((e) => (e.importance ?? 0) >= 3).map((e) => e.id));
+const table = tableOf(runs, YEAR_DAYS * Math.min(3, years), story);
 writeFileSync(path.join(dir, 'table.md'), `${table}\n`);
 console.log(`\n${table}\n\n(${Math.round((Date.now() - t0) / 1000)} s; tmp/same/table.md)`);

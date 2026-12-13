@@ -34,16 +34,25 @@ export function orderMatch(a, b, before) {
   return { r: 1 - (6 * d2) / (n * (n * n - 1)), n };
 }
 
-/** Every pair of valleys with its order match. */
-export function pairs(runs, before) {
+/** Only the kinds in `story` (all when none is given). */
+const storyOf = (first, story) =>
+  story ? Object.fromEntries(Object.entries(first).filter(([k]) => story.has(k))) : first;
+
+/** Every pair of valleys with its order match over the story kinds (`story`, the lines a recap
+ * would tell; 6U balance round q2), and over every kind (`all`). */
+export function pairs(runs, before, story) {
   const out = [];
   for (let i = 0; i < runs.length; i += 1)
-    for (let j = i + 1; j < runs.length; j += 1)
+    for (let j = i + 1; j < runs.length; j += 1) {
+      const [a, b] = [runs[i].first, runs[j].first];
+      const all = orderMatch(a, b, before);
       out.push({
         a: runs[i].valley,
         b: runs[j].valley,
-        ...orderMatch(runs[i].first, runs[j].first, before),
+        ...orderMatch(storyOf(a, story), storyOf(b, story), before),
+        all: all.r,
       });
+    }
   return out;
 }
 
@@ -57,14 +66,17 @@ export function rowOf(run) {
   for (const [kind, n] of Object.entries(run.moments))
     perYear[kind] = n === null ? null : Math.round((10 * n) / years) / 10;
   const a = run.ambitions;
-  const ended = a.met + a.failed;
+  // An ambition cut short by its holder's death is told apart (6U balance round q1): the share
+  // failed is of those that ended in life.
+  const died = a.how?.died ?? 0;
+  const inLife = a.failed - died;
   const t = run.time;
   const all = t.work + t.pastime + t.nothing + t.other;
   return {
     valley: run.valley,
     alive: run.alive.at(-1) ?? 0,
     perYear,
-    ambitions: { ...a, failShare: pct(a.failed, ended) },
+    ambitions: { ...a, died, inLife, failShare: pct(inLife, a.met + inLife) },
     factions: run.factions,
     leans: run.leans,
     time: {
@@ -76,6 +88,7 @@ export function rowOf(run) {
   };
 }
 
+const fix = (r) => (r === null ? '-' : r.toFixed(2));
 const show = (v, unit = '') => (v === null || v === undefined ? '-' : `${v}${unit}`);
 
 /** The done-whens, each with this run's number and whether it is met (null: not measurable yet). */
@@ -83,14 +96,14 @@ export function verdicts(rows, matches) {
   const top = matches.reduce((m, p) => (p.r === null ? m : Math.max(m, p.r)), -1);
   const leanKinds = new Set(rows.flatMap((r) => r.leans ?? []));
   const met = rows.reduce((s, r) => s + r.ambitions.met, 0);
-  const failed = rows.reduce((s, r) => s + r.ambitions.failed, 0);
+  const failed = rows.reduce((s, r) => s + r.ambitions.inLife, 0);
   const share = pct(failed, met + failed);
   const nothing = Math.max(...rows.map((r) => r.time.nothing ?? 0));
   const turning = rows.map((r) => r.perYear.turning);
   const [lo, hi] = TARGETS.failShare;
   return [
     [
-      'order match, highest pair',
+      'story order match, highest pair',
       top.toFixed(2),
       `<= ${TARGETS.orderMax}`,
       top <= TARGETS.orderMax,
@@ -102,7 +115,7 @@ export function verdicts(rows, matches) {
       rows.every((r) => r.leans === null) ? null : leanKinds.size >= TARGETS.leansMin,
     ],
     [
-      'ambitions failed',
+      'ambitions failed in life',
       show(share, '%'),
       `${lo}-${hi}%`,
       share === null ? null : share >= lo && share <= hi,
@@ -136,18 +149,18 @@ function worksOf(runs) {
 
 const MOMENTS = ['wed', 'calling', 'ambition', 'met', 'faction', 'dark', 'turning'];
 
-/** The whole report as Markdown: pairs, one row per valley, factions with their cause, the done-whens. */
-export function tableOf(runs, before) {
+/** The whole report as Markdown: pairs, one row per valley, factions with their cause, the done-whens.
+ * `story`: the kinds whose first-time order is held to the target (all when not given). */
+export function tableOf(runs, before, story) {
   const rows = runs.map(rowOf);
-  const matches = pairs(runs, before);
+  const matches = pairs(runs, before, story);
   const out = [
     `# Sameness check: ${runs.map((r) => r.valley).join(', ')}, ${runs[0]?.years ?? 0} years`,
     '',
   ];
   out.push(`## First-time order match (kinds first seen before day ${before})`, '');
-  out.push('| Pair | Match | Kinds |', '| --- | --- | --- |');
-  for (const p of matches)
-    out.push(`| ${p.a} ~ ${p.b} | ${p.r === null ? '-' : p.r.toFixed(2)} | ${p.n} |`);
+  out.push('| Pair | Story match | Story kinds | All kinds |', '| --- | --- | --- | --- |');
+  for (const p of matches) out.push(`| ${p.a} ~ ${p.b} | ${fix(p.r)} | ${p.n} | ${fix(p.all)} |`);
   out.push('', '## Story moments a year', '');
   out.push(
     `| Valley | Alive | ${MOMENTS.join(' | ')} |`,
@@ -159,15 +172,15 @@ export function tableOf(runs, before) {
     );
   out.push('', '## Ambitions, leans and time in work hours (grown-ups)', '');
   out.push(
-    '| Valley | Set | Met | Failed | Open | Failed of ended | Leans | Work | Pastime | Nothing | Other |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Valley | Set | Met | Failed | Died wanting | Open | Failed in life | Leans | Work | Pastime | Nothing | Other |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   );
   for (const r of rows) {
     const a = r.ambitions;
     const t = r.time;
     const leans = r.leans === null ? '-' : r.leans.join(', ') || 'none';
     out.push(
-      `| ${r.valley} | ${a.set} | ${a.met} | ${a.failed} | ${a.open} | ${show(a.failShare, '%')} | ${leans} | ${show(t.work, '%')} | ${show(t.pastime, '%')} | ${show(t.nothing, '%')} | ${show(t.other, '%')} |`,
+      `| ${r.valley} | ${a.set} | ${a.met} | ${a.failed} | ${a.died} | ${a.open} | ${show(a.failShare, '%')} | ${leans} | ${show(t.work, '%')} | ${show(t.pastime, '%')} | ${show(t.nothing, '%')} | ${show(t.other, '%')} |`,
     );
   }
   out.push('', '## Factions and their cause', '');
