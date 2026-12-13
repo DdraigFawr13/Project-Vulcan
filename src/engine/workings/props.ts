@@ -24,7 +24,7 @@ export function workingOf(world: WorldState, p: EntityRow, at: Spot): number {
   let far = Infinity;
   for (const s of live) {
     if ((s['depth'] as number) < at.z) continue;
-    const d = cheb(s['x'] as number, s['y'] as number, at.x, at.y);
+    const d = cheb({ x: s['x'] as number, y: s['y'] as number }, { x: at.x, y: at.y });
     if (d < far) [best, far] = [s.id, d];
   }
   return best;
@@ -72,17 +72,20 @@ export function noteDug(
   breach(ctx, p, at, line, shaft);
 }
 
-/** The nearest stack of logs `p` can reach and no one holds, one in a store before one lying
- * out; a stack someone is fetching counts too (one log is taken, the rest stays theirs). */
+/** The nearest stack of logs `p` can reach that no one holds, one in a store before one lying
+ * out; a last log someone may be going for is left to them. */
 function logNear(ctx: SystemContext, p: EntityRow, kind: string): EntityRow | undefined {
   const { world, content } = ctx;
   const from = { x: p['x'] as number, y: p['y'] as number, z: p['z'] as number };
+  const sought = new Set(people(world).map((q) => q['target'] as number));
   let best: EntityRow | undefined;
   let far = Infinity;
   for (const i of itemsOf(world)) {
-    if (i['kind'] !== kind || i['holder']) continue;
+    if (i['kind'] !== kind || i['holder'] || (sought.has(i.id) && i['count'] === 1)) continue;
     const at = { x: i['x'] as number, y: i['y'] as number, z: i['z'] as number };
-    const d = cheb(at.x, at.y, from.x, from.y) * 2 + (inStore(world, at.x, at.y, at.z) ? 0 : 1);
+    const d =
+      cheb({ x: at.x, y: at.y }, { x: from.x, y: from.y }) * 2 +
+      (inStore(world, at.x, at.y, at.z) ? 0 : 1);
     if (d < far && canReach(content, world.map, from, at)) [best, far] = [i, d];
   }
   return best;
@@ -94,7 +97,8 @@ function bareLine(ctx: SystemContext, p: EntityRow, at: Spot, shaft: number, lin
   const last = dugOf(ctx.world)
     .filter((d) => d['shaft'] === shaft && d['z'] === at.z)
     .at(-1);
-  const near = last && cheb(last['x'] as number, last['y'] as number, at.x, at.y) <= 1;
+  const near =
+    last && cheb({ x: last['x'] as number, y: last['y'] as number }, { x: at.x, y: at.y }) <= 1;
   if (near && (last['bare'] as number) > 0) return last['bare'] as number;
   return ctx.emit('mine.unpropped', {
     causes: [line],
@@ -123,13 +127,16 @@ function renewer(ctx: SystemContext): EntityRow | undefined {
 }
 
 /** Logs lying in the stores, in row order. */
-const storedLogs = (world: WorldState, kind: string): EntityRow[] =>
-  itemsOf(world).filter(
+const storedLogs = (world: WorldState, kind: string): EntityRow[] => {
+  const sought = new Set(people(world).map((q) => q['target'] as number));
+  return itemsOf(world).filter(
     (i) =>
       i['kind'] === kind &&
       !i['holder'] &&
+      !(sought.has(i.id) && i['count'] === 1) &&
       inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
+};
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 

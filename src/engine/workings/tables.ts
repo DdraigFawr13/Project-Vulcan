@@ -1,6 +1,6 @@
 // The workings' tables (6F Slice 6, V-295): every tile dug below ground, the props that hold
 // them, the tiles that fell in and the floods that stop the work.
-import type { EntityRow, WorldState } from '../core/index.ts';
+import { cheb, type EntityRow, type WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 
 export const WORKINGS_TABLES: Schemas = {
@@ -34,13 +34,13 @@ export const propsOf = (world: WorldState): EntityRow[] => world.entities['prop'
 export const fallsOf = (world: WorldState): EntityRow[] => world.entities['fall'] ?? [];
 export const floodsOf = (world: WorldState): EntityRow[] => world.entities['flood'] ?? [];
 
-/** Tiles apart, the larger of the two offsets. */
-export const cheb = (ax: number, ay: number, bx: number, by: number): number =>
-  Math.max(Math.abs(ax - bx), Math.abs(ay - by));
+export { cheb };
 
 /** Whether a standing prop holds the tile (x, y) on level `z`: one within `hold` tiles. */
 export const held = (world: WorldState, hold: number, x: number, y: number, z: number): boolean =>
   propsOf(world).some(
     (p) =>
-      p['state'] === 'up' && p['z'] === z && cheb(p['x'] as number, p['y'] as number, x, y) <= hold,
+      p['state'] === 'up' &&
+      p['z'] === z &&
+      cheb({ x: p['x'] as number, y: p['y'] as number }, { x: x, y: y }) <= hold,
   );

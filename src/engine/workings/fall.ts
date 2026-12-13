@@ -5,7 +5,7 @@
 import { greenOf } from '../build/index.ts';
 import type { EntityRow, RngStream } from '../core/index.ts';
 import { addEntity, people, removeEntity } from '../entity/index.ts';
-import { haveOf, inStore } from '../goods/index.ts';
+import { haveOf, inStore, itemsOf } from '../goods/index.ts';
 import { die, wound } from '../health/index.ts';
 import { diggable, layerOf, setTile } from '../map/index.ts';
 import { reachFrom, walkAt, type Spot } from '../paths/index.ts';
@@ -83,7 +83,10 @@ function whyFell(
     (r) =>
       r['state'] === 'rotted' &&
       r['z'] === d['z'] &&
-      cheb(r['x'] as number, r['y'] as number, d['x'] as number, d['y'] as number) <= hold,
+      cheb(
+        { x: r['x'] as number, y: r['y'] as number },
+        { x: d['x'] as number, y: d['y'] as number },
+      ) <= hold,
   );
   const why = rotted.length
     ? 'its props had rotted and nobody renewed them'
@@ -99,6 +102,37 @@ function whyFell(
   return { why, causes: [...causes, ...(wet ? [spell] : [])].filter((c) => c > 0) };
 }
 
+/** The open tiles beside `at`, those that reach the green first (none off the map). */
+function besideOpen(ctx: SystemContext, at: Spot): Spot[] {
+  const { world, content } = ctx;
+  const map = world.map;
+  const g = greenOf(world);
+  const out: Spot[] = [];
+  for (const [dx, dy] of [
+    [0, -1],
+    [-1, 0],
+    [1, 0],
+    [0, 1],
+  ] as const) {
+    const [x, y] = [at.x + dx, at.y + dy];
+    if (x < 0 || y < 0 || x >= map.width || y >= map.height) continue;
+    if (walkAt(content, map, at.z, y * map.width + x) > 0) out.push({ x, y, z: at.z });
+  }
+  const home = (s: Spot) => (reachFrom(content, map, s)({ x: g.x, y: g.y, z: 0 }) ? 0 : 1);
+  return out.sort((a, b) => home(a) - home(b));
+}
+
+/** Whoever and whatever lay on the fallen tile goes to open ground beside it (the green's side
+ * first): nobody and nothing is left inside the rock. With nowhere open, they stay. */
+function shift(ctx: SystemContext, at: Spot, under: readonly EntityRow[]): void {
+  const to = besideOpen(ctx, at)[0];
+  if (!to) return;
+  for (const q of under) Object.assign(q, { x: to.x, y: to.y, path: [], stride: 0 });
+  for (const i of itemsOf(ctx.world))
+    if (!i['holder'] && i['x'] === at.x && i['y'] === at.y && i['z'] === at.z)
+      Object.assign(i, { x: to.x, y: to.y });
+}
+
 /** The tile falls: rock again under the line, its people hurt, the cut-off named. */
 function fallIn(ctx: SystemContext, d: EntityRow, rng: RngStream, wet: boolean): void {
   const { world, content } = ctx;
@@ -109,7 +143,8 @@ function fallIn(ctx: SystemContext, d: EntityRow, rng: RngStream, wet: boolean):
   const logs = haveOf(world, content, content.seasons.under.prop.item);
   // The rock goes back first, so who is cut off can be read for the line; the tile then cites it.
   setTile(ctx, at.x, at.y, d['rock'] as number, d['line'] as number, at.z);
-  const cut = cutOff(ctx).filter((q) => !before.has(q.id) && !under.includes(q));
+  shift(ctx, at, under);
+  const cut = cutOff(ctx).filter((q) => !before.has(q.id));
   const line = ctx.emit('mine.fellIn', {
     causes,
     actors: [...under, ...cut].map((q) => q.id),
@@ -126,28 +161,15 @@ function fallIn(ctx: SystemContext, d: EntityRow, rng: RngStream, wet: boolean):
   for (const q of under) hurt(ctx, q, at, line, rng);
 }
 
-/** Someone under a fall: moved to open ground beside it, then hurt, or killed one time in ten. */
+/** Someone under a fall is hurt, or killed one time in `killed`. */
 function hurt(ctx: SystemContext, q: EntityRow, at: Spot, line: number, rng: RngStream): void {
-  const { world, content } = ctx;
+  const { content } = ctx;
   const dial = content.seasons.under.fall;
-  const w = world.map.width;
-  for (const [dx, dy] of [
-    [0, -1],
-    [-1, 0],
-    [1, 0],
-    [0, 1],
-  ] as const) {
-    const [x, y] = [at.x + dx, at.y + dy];
-    if (walkAt(content, world.map, at.z, y * w + x) > 0) {
-      Object.assign(q, { x, y, path: [], stride: 0 });
-      break;
-    }
-  }
   if (rng.int(dial.killed) === 0) {
-    die(ctx, q, 'was crushed when the tunnel fell in', [line], `on level ${at.z}`);
+    die(ctx, q, dial.hurt.died, [line], `on level ${at.z}`);
     return;
   }
-  const acc = content.health.accidents.find((a) => a.id === dial.accident)!;
+  const acc = dial.hurt;
   const sevs = content.health.severities;
   const severity = rng.weighted(sevs.map((s) => [s.id, s.share] as const));
   wound(

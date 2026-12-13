@@ -45,5 +45,5 @@
   },
 "ditch":{"carry":200,"most":40,"dig":30,"clear":12,"near":2,"remember":40,"memory":"carried-water","withered":"field-withered","pond":4,"silt":"Thawmonth"},
 "shape":{"drain":{"tiles":30,"least":12,"reach":32,"days":84,"back":3,"ground":"dirt","refuse":["wells","river-mothers"]},"level":{"part":"level-ground"},"wash":{"days":3,"rise":6,"soil":5},"terrace":{"part":"terrace-drystone"}},
-"under":{"prop":{"item":"logs","hold":3,"rot":1008},"fall":{"odds":200000,"wet":3,"times":3,"thaw":7,"killed":10,"accident":"rock-fall"},"flood":{"rain":10,"dry":3,"seep":28,"reach":12}}
+"under":{"prop":{"item":"logs","hold":3,"rot":1008},"fall":{"odds":200000,"wet":3,"times":3,"thaw":7,"killed":10,"hurt":{"wound":"crush","parts":["body","head","left-arm","right-arm","left-leg","right-leg"],"what":"was hurt when the tunnel fell in","where":"mine","at":"in","died":"was crushed when the tunnel fell in"}},"flood":{"rain":10,"dry":3,"seep":28,"reach":12}}
 }

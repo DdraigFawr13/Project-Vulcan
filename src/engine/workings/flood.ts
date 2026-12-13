@@ -22,7 +22,7 @@ export function floodedAt(world: WorldState, content: EngineContent, at: Spot, s
       (shaft > 0 && f['shaft'] === shaft) ||
       (at.z > 0 &&
         f['z'] === at.z &&
-        cheb(f['x'] as number, f['y'] as number, at.x, at.y) <= reach),
+        cheb({ x: f['x'] as number, y: f['y'] as number }, { x: at.x, y: at.y }) <= reach),
   );
 }
 
@@ -96,8 +96,13 @@ export function floodDay(ctx: SystemContext): void {
   const run = (w['wetRun'] as number | undefined) ?? 0;
   if (run === dial.rain) rainIn(ctx, run);
   const dry = ((w['dryRun'] as number | undefined) ?? 0) >= dial.dry;
-  const done = wet(world).filter((f) =>
-    f['how'] === 'rain' ? dry : dayOf(world) >= (f['until'] as number),
+  // A shaft sent back or spent drains with the rest: nobody waits on it.
+  const gone = (f: EntityRow) =>
+    ['sent', 'spent'].includes(
+      (shaftsOf(world).find((s) => s.id === f['shaft'])?.['state'] as string) ?? '',
+    );
+  const done = wet(world).filter(
+    (f) => gone(f) || (f['how'] === 'rain' ? dry : dayOf(world) >= (f['until'] as number)),
   );
   if (!done.length) return;
   for (const f of done) f['state'] = 'drained';

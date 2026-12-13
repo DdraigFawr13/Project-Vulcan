@@ -20,7 +20,7 @@ export function fallWork(ctx: SystemContext, p: EntityRow): Task | undefined {
   let far = Infinity;
   for (const f of open) {
     const at = { x: f['x'] as number, y: f['y'] as number, z: f['z'] as number };
-    if (taken.has(pack(map, at))) continue;
+    if (taken.has(pack(map, at)) || floodedAt(world, content, at)) continue;
     if (!besideReachable(world, content, reach, at.y * map.width + at.x, at.z)) continue;
     const d = Math.max(Math.abs(at.x - here.x), Math.abs(at.y - here.y));
     if (d < far) [best, far] = [f, d];

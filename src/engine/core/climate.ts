@@ -162,7 +162,7 @@ export interface SeasonsDef {
       times: number;
       thaw: number;
       killed: number;
-      accident: string;
+      hurt: FallHurt;
     };
     flood: { rain: number; dry: number; seep: number; reach: number };
   };
@@ -211,4 +211,15 @@ export interface BiomesDef {
     /** Biomes that need frost-free winters, and what they become without them. */
     frostFree: { fallback: Readonly<Record<string, string>> };
   };
+}
+
+/** How a cave-in hurts (seasons.json `under.fall.hurt`): the wound kind, the parts it may strike,
+ * the hurt line's words and where, and the death's words. */
+export interface FallHurt {
+  wound: string;
+  parts: readonly string[];
+  what: string;
+  where: string;
+  at: string;
+  died: string;
 }

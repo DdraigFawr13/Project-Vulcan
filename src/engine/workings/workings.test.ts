@@ -87,15 +87,35 @@ describe('props and cave-ins', () => {
     expect(lines(world, 'mine.unpropped').length).toBe(1);
     const bare = dugOf(world).filter((d) => (d['bare'] as number) > 0);
     expect(bare.map((d) => d['x'])).toEqual([foot.x + 5, foot.x + 6]);
+    // Someone stands on one with a stone at their feet.
+    const p = miner(world);
+    Object.assign(p, { x: foot.x + 5, y: foot.y, z: 2, path: [] });
+    const stone = addEntity(world, 'item', {
+      kind: 'stone',
+      count: 5,
+      x: foot.x + 5,
+      y: foot.y,
+      z: 2,
+      made: 0,
+    });
     // The day's look: both unpropped tiles fall, the propped ones stand.
     workingsSystem.run!(contextFor(world, sim, workingsSystem));
+    // Nobody and nothing is left in the rock: both are beside it, on open ground.
+    expect([p['x'], p['z']]).not.toEqual([foot.x + 5, 2]);
+    const left = itemsOf(world).find((r) => r.id === stone)!;
+    expect(left['x']).not.toBe(foot.x + 5);
+    expect(allLines(world).some((e) => e.type === 'health.hurt' || e.type === 'health.died')).toBe(
+      true,
+    );
     const fell = lines(world, 'mine.fellIn');
     expect(fell.map((e) => e.data['x'])).toEqual([foot.x + 5, foot.x + 6]);
     expect(String(fell[0]!.data['why'])).toContain('no logs');
     expect(fell[0]!.data['logs']).toBe('no logs are held');
     expect(fell[0]!.causes).toContain(bare[0]!['line']);
-    expect(renderEvent(fell[0]!, sim.templates)).toBe(
-      `The tunnel on level 2 fell in at ${foot.x + 5}, ${foot.y}: no prop held it: it was dug while no logs could be had; no logs are held.`,
+    expect(renderEvent(fell[0]!, sim.templates)).toMatch(
+      new RegExp(
+        `^The tunnel on level 2 fell in at ${foot.x + 5}, ${foot.y}: no prop held it: it was dug while no logs could be had; no logs are held\\. ${p['name']} was under it\\.`,
+      ),
     );
     const layer = layerOf(world.map, 2)!;
     const i = foot.y * world.map.width + foot.x + 5;
