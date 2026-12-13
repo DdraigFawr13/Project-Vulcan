@@ -1,6 +1,6 @@
 # ditch
 
-Ditches, drained marsh and the mill's leat (6F Slices 4 and 5, V-291, V-292).
+Ditches, drains and the mill's leat (6F Slices 4, 5).
 
 - **Public API:** `index.ts`: `ditchSystem` (in `SYSTEMS` after law, hourly: each hour of a person's task `water`, walks too, is noted in `carry`; the rest daily; no RNG), `DITCH_TABLES`, `ditchWork(ctx, p)`, `takeUpDitch(ctx, p, d, cause)` and `digging(ctx, p)` (land `farm.ts`: the farmers' task `ditch`, after watering, before muck).
 - **The land law (law `custom.ts`, build `landlaw.ts`):** each setting's `works` lists what it allows; `landAllows` reads the law row as data. Under a setting without `ditch` no ditch is wanted, with `build.ditchLeft` naming the law; without `leat`, `build.leatLeft`. A refuser of the land law digs only what their own people's custom allows; anyone clears a dug ditch.
