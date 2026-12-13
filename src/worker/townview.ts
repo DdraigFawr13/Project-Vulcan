@@ -32,6 +32,8 @@ import type { LedgerLine } from './protocol.ts';
 import type { HallView, MootView, StageView, TownView } from './protocol-town.ts';
 import { clockView } from './views.ts';
 import { marketView } from './marketview.ts';
+import { tickOf } from './when.ts';
+import { knownView } from './knownview.ts';
 
 type Line = (e: SimEvent | Stub) => LedgerLine;
 
@@ -45,10 +47,6 @@ function dayWords(tick: number, year = false): string {
   const c = clockView(tick);
   return `Day ${c.day} of ${c.monthName}${year ? `, Year ${c.year}` : ''}`;
 }
-
-/** The tick a line was written, if the world still knows it. */
-const tickOf = (world: WorldState, id: number): number | undefined =>
-  id ? recordOf(world, id)?.tick : undefined;
 
 /** The way up: each stage, reached or not, with when and what it meant or waits on. */
 function stagesOf(world: WorldState): StageView[] {
@@ -169,6 +167,7 @@ export function townView(world: WorldState, line: Line): TownView {
       .reverse()
       .map(line),
     market: marketView(world, line),
+    known: knownView(world),
     ...(hall
       ? { hall }
       : { noHall: 'No hall yet: the first house becomes the hall once every founder has a home.' }),

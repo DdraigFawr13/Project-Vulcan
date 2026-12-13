@@ -1,5 +1,5 @@
 // P6.4 (V-156): the Memories tab's "Who they are" reads each role in words with what made it,
-// and the ambition as wanted or done; P6.7: how far a grievance has carried them past refusing.
+// and the ambitions as wanted or met (6U Slice 8); P6.7: how far a grievance has carried them past refusing.
 import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
 import { addEntity, createSim, createWorld } from '../engine/index.ts';
@@ -20,14 +20,30 @@ describe('who they are on the Memories tab', () => {
       line,
       since: 0,
     });
-    const amb = { person: p.id, ambition: 'trade', skill: 'crafting', line, since: 0, done: 0 };
-    const id = addEntity(w, 'ambition', amb);
-    expect(selfView(w, p).self).toEqual({
-      roles: [{ text: 'Sees themselves as the provider.', note: 'Steady and hardy.', why: line }],
-      ambition: { text: 'Wants to learn crafting.', why: line },
+    const amb = { person: p.id, ambition: 'trade', skill: 'crafting', line, since: w.tick };
+    const open = { done: 0, ended: 0, failed: '', best: 1, moved: w.tick, turn: 'grown', end: 0 };
+    const id = addEntity(w, 'ambition', { ...amb, ...open });
+    const self = selfView(w, p).self;
+    expect(self.roles).toEqual([
+      { text: 'Sees themselves as the provider.', note: 'Steady and hardy.', why: line },
+    ]);
+    // 6U Slice 8: the Ambitions block's row, with its turn of life and how close it is.
+    expect(self.ambitions).toEqual([
+      {
+        band: 'Now',
+        text: 'Wants to learn crafting.',
+        note: 'Taken on arrival, Thawmonth, Year 1. Crafting at 1 of 4. 672 days more with no step closer and they give it up.',
+        why: line,
+      },
+    ]);
+    Object.assign(
+      w.entities['ambition']!.find((a) => a.id === id)!,
+      { done: 1, ended: w.tick },
+    );
+    expect(selfView(w, p).self.ambitions[0]).toMatchObject({
+      band: 'Met',
+      text: 'Set out to learn crafting, and did.',
     });
-    w.entities['ambition']!.find((a) => a.id === id)!['done'] = 1;
-    expect(selfView(w, p).self.ambition?.text).toBe('Set out to learn crafting, and did.');
   });
 
   it('shows an act step of defiance with its line, and nothing on a law answer', () => {

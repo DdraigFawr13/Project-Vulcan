@@ -132,6 +132,9 @@ export interface TurningKind {
   id: string;
   weight: number;
   what: string;
+  /** Heads its season's recap, and what it left (6U Slice 8): the line's slots and `{season}`. */
+  title: string;
+  left: string;
 }
 
 export interface TurningDefs {

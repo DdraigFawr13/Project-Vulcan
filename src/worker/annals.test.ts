@@ -180,6 +180,39 @@ describe('recaps for the page', () => {
     expect(recapView(chartered, recaps[4]!, line).kicker).toBe('The chronicle · Year 1 · Kararby');
   });
 
+  it('heads a season with its turning point, what it left, and lists it first in the year', () => {
+    // 6U Slice 8 (V-290 q4): a turning point in spring, caused by Bran's death.
+    const turned = structuredClone(world);
+    const bran = recapView(world, recaps[0]!, line).sections[0]!.sentences[0]!.lines[0]!.id;
+    const died = recordOf(turned, bran)!;
+    const id = turned.nextEventId;
+    const what = 'Bran, the elder, is gone, and the moot will tell of them for years';
+    const data = { kind: 'elder', what, name: 'Bran' };
+    const at = died.tick;
+    turned.log.push({
+      id,
+      tick: at,
+      type: 'turning.point',
+      actors: [],
+      subjects: [],
+      causes: [died.id],
+      data,
+    });
+    turned.entities['turning'] = [{ id: 1, kind: 'elder', line: id, cause: died.id, at }];
+    const spring = recapView(turned, recaps[0]!, line);
+    expect(spring.title).toBe('The spring Bran died');
+    expect(spring.sections.slice(0, 2).map((s) => s.head)).toEqual(['What turned', 'It left']);
+    expect(spring.sections[0]!.sentences[0]!.lines.map((l) => l.id)).toEqual([died.id, id]);
+    expect(spring.sections[1]!.sentences[0]!.text).toBe(
+      'A tale of Bran, the elder, told at the moot.',
+    );
+    const summer = recapView(turned, recaps[1]!, line);
+    expect(summer.sections[0]?.id).not.toBe('turn');
+    const year = recapView(turned, recaps[4]!, line);
+    expect(year.sections[0]).toMatchObject({ id: 'turn', head: 'What turned' });
+    expect(year.title).toBe(recapView(world, recaps[4]!, line).title);
+  });
+
   it('pauses play for a recap whose switch is on, the year turn for either', () => {
     const all = { season: true, year: true };
     expect(recapPauses(world, 0, all)).toBe(true);

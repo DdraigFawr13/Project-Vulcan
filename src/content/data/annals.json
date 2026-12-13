@@ -69,6 +69,7 @@
       { "event": "build.hallMoved", "weight": 6, "title": "the new hall went up" },
       { "event": "bigwork.finished", "weight": 8, "title": "{name} was finished" },
       { "event": "bigwork.ruined", "weight": 7, "title": "{name} was given up, a ruin" },
+      { "event": "bigwork.stage", "weight": 4, "one": "{name}: the {stage} was laid, {parts} parts.", "many": "{Count} stages of a great work were laid: {list}.", "item": "the {stage}" },
       { "event": "town.stage", "weight": 7, "title": "{valley} became a {stage}" },
       { "event": "town.fell", "weight": 7, "title": "{valley} fell back to a {stage}" },
       { "event": "town.named", "weight": 7, "title": "the folk named their {stage} {name}" },
@@ -257,6 +258,8 @@
     "kicker": "The chronicle · {Season}, year {year}",
     "kickerYear": "The chronicle · Year {year}",
     "heads": {
+      "turn": "What turned",
+      "left": "It left",
       "came": "Who came",
       "lost": "Who we lost",
       "family": "Births and weddings",

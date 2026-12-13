@@ -1,14 +1,14 @@
 {
   "kinds": [
-    { "id": "walk", "name": "long walks", "doing": "Out on a long walk", "indoor": false, "spell": [90, 180] },
-    { "id": "snare", "name": "setting snares", "doing": "Setting snares for hares", "indoor": false, "spell": [120, 240], "skill": "hunting" },
-    { "id": "fish", "name": "fishing", "doing": "Fishing for the pot", "indoor": false, "spell": [120, 240], "skill": "fishing" },
-    { "id": "whittle", "name": "whittling", "doing": "Whittling", "indoor": true, "spell": [60, 180], "skill": "crafting" },
-    { "id": "visit", "name": "visiting friends", "doing": "Visiting {friend}", "indoor": true, "spell": [60, 120] },
-    { "id": "hand", "name": "lending a hand", "doing": "Lending {friend} a hand", "indoor": false, "spell": [60, 120] },
-    { "id": "mend", "name": "mending at home", "doing": "Mending at home", "indoor": true, "spell": [60, 120] },
-    { "id": "tend", "name": "tending the fields", "doing": "Tending the fields", "indoor": false, "spell": [60, 180], "skill": "farming" },
-    { "id": "practice", "name": "practice", "doing": "Practising {skill}", "indoor": true, "spell": [60, 120] }
+    { "id": "walk", "name": "long walks", "doing": "Out on a long walk", "indoor": false, "spell": [90, 180], "left": "Walked the valley's far reaches; what they saw is known now." },
+    { "id": "snare", "name": "setting snares", "doing": "Setting snares for hares", "indoor": false, "spell": [120, 240], "skill": "hunting", "left": "{n} hares snared for the pot.", "none": "No hare came to the snares." },
+    { "id": "fish", "name": "fishing", "doing": "Fishing for the pot", "indoor": false, "spell": [120, 240], "skill": "fishing", "left": "{n} fish for the store.", "none": "Nothing bit." },
+    { "id": "whittle", "name": "whittling", "doing": "Whittling", "indoor": true, "spell": [60, 180], "skill": "crafting", "left": "{n} carvings made.", "gave": "{n} carvings made, {gave} of them given away.", "none": "No carving finished." },
+    { "id": "visit", "name": "visiting friends", "doing": "Visiting {friend}", "indoor": true, "spell": [60, 120], "left": "Time with friends, and closer for it." },
+    { "id": "hand", "name": "lending a hand", "doing": "Lending {friend} a hand", "indoor": false, "spell": [60, 120], "left": "A hand at a neighbour's felling or quarrying." },
+    { "id": "mend", "name": "mending at home", "doing": "Mending at home", "indoor": true, "spell": [60, 120], "left": "Mended clothes at home." },
+    { "id": "tend", "name": "tending the fields", "doing": "Tending the fields", "indoor": false, "spell": [60, 180], "skill": "farming", "left": "Fields weeded and watered for a better harvest." },
+    { "id": "practice", "name": "practice", "doing": "Practising {skill}", "indoor": true, "spell": [60, 120], "left": "Steps towards a skill they want." }
   ],
   "traits": {
     "restless": ["walk", "snare"], "solitary": ["fish", "whittle"], "sociable": ["visit", "hand"], "cheerful": ["hand", "visit"], "melancholic": ["walk", "whittle"],

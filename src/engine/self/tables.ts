@@ -18,7 +18,8 @@ export const SELF_TABLES: Schemas = {
    * none), whom it is about (a child, a rival, the one courted; 0 for none), the line that set it,
    * when, 1 once done; `ended` the tick it ended either way (0 while open), `failed` how it failed
    * ('' met or open: `gave-up`, `lost`, `died`, `gone`), its `best` step and when it was `moved`,
-   * and `losses` to `about` (the elder's seat). */
+   * and `losses` to `about` (the elder's seat); 6U Slice 8: the turn of life it was taken at
+   * (`turn`, '' when taken later by chance) and the line that ended it (`end`, 0 open or quiet). */
   ambition: {
     person: 'entity',
     ambition: 'text',
@@ -32,6 +33,8 @@ export const SELF_TABLES: Schemas = {
     best: 'int',
     moved: 'int',
     losses: 'count',
+    turn: 'text',
+    end: 'event',
   },
 };
 
