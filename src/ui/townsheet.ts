@@ -25,6 +25,26 @@ const why = (line: number): HTMLElement =>
   el('button', { type: 'button', class: 'why', 'data-why': String(line) }, 'why?');
 
 const MARK = { done: '✓', now: '●', next: '○', later: '○' } as const;
+const LEAN_MARK = { known: '●', failing: '◐', open: '○', gone: '×' } as const;
+
+/** The Known for block (6U Slice 8, V-290 q1): each lean known, failing, open or gone. */
+function knownRows(view: TownView): HTMLElement[] {
+  const k = view.known;
+  const rows: HTMLElement[] = [el('p', { class: 'aside' }, k.aside), el('h4', {}, 'Known for')];
+  if (!k.leans.length)
+    rows.push(el('p', { class: 'muted' }, 'The land has opened nothing to be known for yet.'));
+  for (const l of k.leans) {
+    const body = el('div');
+    const note = el('p', {}, l.note ? `${l.note} ` : '');
+    if (l.why) note.append(why(l.why));
+    body.append(el('b', {}, l.word.charAt(0).toUpperCase() + l.word.slice(1)), ' ');
+    body.append(el('i', {}, l.when), note);
+    const row = el('div', { class: `stg lean ${l.state}`, 'data-testid': 'town-lean' });
+    row.append(el('span', { class: 'mk', 'aria-hidden': 'true' }, LEAN_MARK[l.state]), body);
+    rows.push(row);
+  }
+  return rows;
+}
 
 export class TownSheet {
   private mood: MoodView | undefined;
@@ -73,7 +93,10 @@ export class TownSheet {
     if (page === 'mood' && this.mood)
       panel.showView('mood', "The colony's mood", moodRows(this.mood));
     else if (page === 'town' && this.town)
-      panel.showView('town', this.town.word, this.townRows(this.town));
+      panel.showView('town', this.town.known.name ?? this.town.word, [
+        ...knownRows(this.town),
+        ...this.townRows(this.town),
+      ]);
     else if (page === 'hall' && this.town)
       panel.showView('hall', 'The hall', this.hallRows(this.town));
     else if (page === 'market' && this.town)

@@ -16,6 +16,7 @@ import { animalsOf, herdOf, huntable, killAnimal, membersOf, packOf } from '../w
 import { speciesOf } from '../wild/index.ts';
 import { goBeside, layAround, practise, skillOf, spotOf, walkTo } from '../band/index.ts';
 import { firstOf, skillFor } from './pick.ts';
+import { spareTally } from './spare.ts';
 
 /** Food under its Food row's level: catches stop there (V-273 defaults). */
 export const foodShort = (world: WorldState, ctx: SystemContext): boolean =>
@@ -121,6 +122,7 @@ export function snaring(ctx: SystemContext, p: EntityRow, line: number): boolean
   p['pastWork'] = content.work.hunt.snare.every * content.pastimes.slower;
   if (!foodShort(world, ctx)) return false;
   killAnimal(ctx, near, p.id, line, 'wild.killed', 'game', !!butcherYard(world));
+  spareTally(ctx, p, 'snare', 'got');
   caught(ctx, p, 'hare', line);
   return true;
 }
@@ -179,7 +181,9 @@ export function fishing(ctx: SystemContext, p: EntityRow, line: number): boolean
   );
   // A lake gives what fish it still holds (6U Slice 3).
   if (ctx.rng().int(100) >= Math.floor((best * fishShare(world, water)) / 100)) return true;
-  fishCaught(world, water, layAround(ctx, 'fish', def.count, spotOf(p), line));
+  const n = layAround(ctx, 'fish', def.count, spotOf(p), line);
+  fishCaught(world, water, n);
+  spareTally(ctx, p, 'fish', 'got', n);
   caught(ctx, p, 'fish', line);
   return true;
 }

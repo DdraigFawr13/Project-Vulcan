@@ -48,6 +48,12 @@ export const SELF_SCHEMAS = {
     // `house`: no house of their own yet, done when one stands.
     turns: obj({ grown: str(), married: str(), child: str(), widowed: str(), old: str() }),
     gone: str(),
+    // How an ambition was taken, for the Memories tab (6U Slice 8): by turn, `later` by chance,
+    // `arrival` as a founder or newcomer.
+    taken: obj({
+      ...{ grown: str(), married: str(), child: str(), widowed: str(), old: str() },
+      ...{ later: str(), arrival: str() },
+    }),
     ambitions: list(
       obj({
         id,
@@ -74,6 +80,8 @@ export const SELF_SCHEMAS = {
         from: opt(count),
         under: opt(count),
         to: opt(count),
+        // How close, for the Memories tab: {skill}, {best}, {to}, {larder}, {tale}.
+        near: opt(str()),
       }),
     ),
   }),

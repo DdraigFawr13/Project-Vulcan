@@ -85,6 +85,7 @@ export * from './calling/index.ts';
 export * from './dark/index.ts';
 export * from './turning/index.ts';
 export * from './bigwork/index.ts';
+export { spareOf } from './pastime/index.ts';
 export * from './cell/index.ts';
 export * from './weather/index.ts';
 export * from './wild/index.ts';

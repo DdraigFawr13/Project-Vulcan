@@ -31,6 +31,7 @@ The page entry, panels, inspector, ledger browser and controls. Sends commands t
 - **Strangers and homes (P5.9, P5.14, V-041):** Laws, the stranger's page, Home; see `docs/STRANGERS_AND_HOMES.md`.
 - **Known map (V-213):** the Ledger's Trips tab, `triprows.ts`: `docs/TRIPS.md`.
 - **Town (6D):** stage word, town, hall and market pages (`townsheet.ts`, `marketsheet.ts`; also the mood page), Build rows (`feltrows.ts`, `buildlines.ts`): `docs/GROWING_TOWN.md`.
+- **Valley (6U Slice 8):** Known for, Ambitions, Spare time: `docs/VALLEY_SCREENS.md`.
 - **Dark paths (6E):** `play.ts`, `memorytab.ts`, `laws.ts`: `docs/DARK_SCREENS.md`.
 - **Rules:** never computes a game rule (GAME-02); all shown comes from a snapshot, a line or a worker answer. Seed-field typing is no game key. Escape closes the panel.
-- **Tests:** `time.spec.ts`, `recaps.spec.ts`; the browser smoke (title, arrival, inspector, "why?", save, reload, load, export, Continue, and at 390 px a person's tabs, the Work stepper and rows (42 px), the Firewood plate, alerts, Houses stepper, the die); `known.spec.ts`.
+- **Tests:** `time.spec.ts`, `recaps.spec.ts`; the browser smoke (`smoke.spec.ts` says what); `known.spec.ts`.

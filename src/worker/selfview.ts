@@ -1,11 +1,10 @@
 // Who a person is, as the Memories tab shows it (P6.4, V-146, V-156): the roles they see
 // themselves in, each with what most made it and the line it came on, and their life ambition
-// with whether it is done. Words only; the rules live in engine self. A pure read.
+// with whether it is done; since 6U Slice 8 every ambition held and last season's spare time
+// (lifeview.ts). Words only; the rules live in engine self. A pure read.
 import { content } from '../content/index.ts';
 import {
   callingOf,
-  ambitionOf,
-  ambitionText,
   defyOf,
   grievanceOf,
   reasonsOf,
@@ -17,6 +16,7 @@ import {
 import type { SelfView } from './protocol-people.ts';
 import { faithSelf } from './faithview.ts';
 import { teachSelf } from './teachview.ts';
+import { ambitionRows, spareRows } from './lifeview.ts';
 
 const upper = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -64,17 +64,7 @@ export function selfView(world: WorldState, p: EntityRow): { self: SelfView } {
       },
     ];
   });
-  const a = ambitionOf(world, p.id);
-  const ambition = a
-    ? {
-        text: a['done']
-          ? `Set out ${ambitionText(content, a, 'their', world)}, and did.`
-          : a['ended']
-            ? `Wanted ${ambitionText(content, a, 'their', world)}, and never got it.`
-            : `Wants ${ambitionText(content, a, 'their', world)}.`,
-        why: a['line'] as number,
-      }
-    : undefined;
+  const spare = spareRows(world, p);
   const defiance = defianceOf(world, p);
   const faith = faithSelf(world, p);
   const teaching = teachSelf(world, p);
@@ -82,7 +72,8 @@ export function selfView(world: WorldState, p: EntityRow): { self: SelfView } {
   return {
     self: {
       roles,
-      ...(ambition ? { ambition } : {}),
+      ambitions: ambitionRows(world, p),
+      ...(spare ? { spare } : {}),
       ...(defiance ? { defiance } : {}),
       ...(faith ? { faith } : {}),
       ...(teaching ? { teaching } : {}),

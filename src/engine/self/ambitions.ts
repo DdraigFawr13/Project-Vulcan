@@ -55,6 +55,7 @@ export function takeUp(
   const row = {
     ...{ person: p.id, ambition: def.id, skill: fit.skill, about: fit.about },
     ...{ since: world.tick, done: 0, ended: 0, failed: '', moved: world.tick, losses: 0 },
+    ...{ turn: turn ?? '', end: 0 },
   };
   const best = GOALS[def.kind].step?.(world, content, { id: 0, ...row }, p) ?? 0;
   const text = ambitionText(content, { id: 0, ...row }, pronouns(p).their, world);

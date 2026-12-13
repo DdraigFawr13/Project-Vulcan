@@ -132,7 +132,9 @@ export const COLONY_SCHEMAS = {
       gap: num({ min: 1 }),
       most: num({ min: 1 }),
       recall: num({ min: 1 }),
-      kinds: list(obj({ id, weight: num({ min: 1 }), what: text })),
+      // `title` heads its season's recap and `left` says what it left (6U Slice 8), slots from
+      // the line's own words and `{season}`.
+      kinds: list(obj({ id, weight: num({ min: 1 }), what: text, title: text, left: text })),
       feud: ref('memories'),
       hard: ref('memories'),
       kin: num({ min: 1 }),

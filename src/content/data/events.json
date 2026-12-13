@@ -421,7 +421,7 @@
 {"id":"colony.joined","importance":2,"template":"{name} joins {faction}."},
 {"id":"colony.disbanded","importance":2,"template":"{faction} break up: {why}.","stop":"quarrel","notable":{}},
 {"id":"colony.trouble","importance":3,"template":"{share} have felt {trouble} two weeks running: {names}. {answer}","stop":"quarrel","notable":{}},
-{"id":"turning.point","importance":3,"template":"A turning point for the valley: {what}.","stop":"world","notable":{}},
+{"id":"turning.point","importance":3,"template":"A turning point for the valley: {what}.","stop":"turns","notable":{}},
 {"id":"build.hallRoom","importance":2,"template":"The hall wants a room: at {running} moots running, {outside} or more stood outside the door. The colony plans a {nth} room on its {side} side.","stop":"works","notable":{}},
 {"id":"build.newHall","importance":2,"template":"With {why}, the moot has outgrown the hall: the colony sites a new hall, a {size}, {dir} of the green with its door on the green: {where}."},
 {"id":"build.hallMoved","importance":3,"template":"The new hall stands, and the moot will meet there. The old hall is a house again, its beds for anyone without a home.","stop":"works","notable":{}},
@@ -639,13 +639,13 @@
 {"id":"dark.blamed","importance":2,"template":"{zealot} says {name} is to blame for {what}.{secret}"},
 {"id":"dark.accused","importance":3,"template":"At the moot {zealot} accuses {name} of witchcraft over {what}. {n} of {of} agree ({agreed}): {then}.","stop":"quarrel","notable":{}},
 {"id":"dark.gift","importance":2,"template":"{name} gives {to} a gift, for nothing, it seems.{secret}"},
-{"id":"bigwork.chosen","importance":3,"template":"At the moot the valley chose a great work: {name}, for its {cause}.{again} {voices}.","stop":"works","notable":{}},
+{"id":"bigwork.chosen","importance":3,"template":"At the moot the valley chose a great work: {name}, for its {cause}.{again} {voices}.","stop":"turns","notable":{}},
 {"id":"bigwork.sited","importance":2,"template":"The colony sites {name} {dir} of the green, by {by}: {where}."},
 {"id":"bigwork.noGround","importance":2,"template":"No ground by {by} will take {name}; the colony will look again in {days} days."},
-{"id":"bigwork.dropped","importance":3,"template":"No ground would take {name} in {days} days; the colony lets it go, with nothing laid.","stop":"works","notable":{}},
+{"id":"bigwork.dropped","importance":3,"template":"No ground would take {name} in {days} days; the colony lets it go, with nothing laid.","stop":"turns","notable":{}},
 {"id":"bigwork.sentBack","importance":2,"template":"The site of {name} is sent back; the colony chooses another."},
-{"id":"bigwork.stage","importance":2,"template":"{name}: the {stage} is laid, {parts} parts.{next}"},
-{"id":"bigwork.warned","importance":3,"template":"Nothing has been laid on {name} for {days} days. Left so {left} days more, it will be given up.","stop":"works","notable":{}},
-{"id":"bigwork.ruined","importance":3,"template":"{name} is given up after {days} days with nothing laid: {laid} of {all} parts stand, a ruin now.{spoke}","stop":"works","notable":{}},
-{"id":"bigwork.finished","importance":3,"template":"{name} is finished, {all} parts in all: {words}.","stop":"works","notable":{}}
+{"id":"bigwork.stage","importance":2,"template":"{name}: the {stage} is laid, {parts} parts.{next}","stop":"works","notable":{}},
+{"id":"bigwork.warned","importance":3,"template":"Nothing has been laid on {name} for {days} days. Left so {left} days more, it will be given up.","stop":"turns","notable":{}},
+{"id":"bigwork.ruined","importance":3,"template":"{name} is given up after {days} days with nothing laid: {laid} of {all} parts stand, a ruin now.{spoke}","stop":"turns","notable":{}},
+{"id":"bigwork.finished","importance":3,"template":"{name} is finished, {all} parts in all: {words}.","stop":"turns","notable":{}}
 ]
