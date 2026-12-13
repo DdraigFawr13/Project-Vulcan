@@ -6,6 +6,7 @@
 // ditch; once choked (uncleared a year) the drained ground turns back to marsh a few tiles a day.
 import { TICKS_PER_DAY, WATER, type EntityRow } from '../core/index.ts';
 import { fieldsOf, fieldTiles, greenOf, landAllows, landSetting, planAt } from '../build/index.ts';
+import { removeEntity } from '../entity/index.ts';
 import { recordOf } from '../log/index.ts';
 import { isKnown, setTile } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -101,6 +102,15 @@ export function wantDrain(ctx: SystemContext): void {
   if (!fields.length) return;
   state['fieldSeen'] = Math.max(...fields.map((f) => f.id));
   const f = fields[fields.length - 1]!;
+  // A drain still to dig whose field went is let go; one drain open at a time.
+  const live = new Set(
+    fieldsOf(world)
+      .filter((x) => x['state'] !== 'sent')
+      .map((x) => x.id),
+  );
+  const rows = world.entities['ditch'] ?? [];
+  for (const d of rows.filter((r) => r['kind'] === 'drain' && r['state'] === 'plan'))
+    if (!live.has(d['field'] as number)) removeEntity(world, 'ditch', d.id);
   const open = (world.entities['ditch'] ?? []).some((d) => d['kind'] === 'drain' && !d['drained']);
   if (open || f['state'] === 'sent') return;
   const dial = content.seasons.shape.drain;
@@ -125,7 +135,7 @@ export function wantDrain(ctx: SystemContext): void {
   const [x, y] = [start % w, Math.floor(start / w)];
   const what = `the marsh at ${x}, ${y}`;
   const kind = { kind: 'drain', field: f.id, mill: 0, what, land: patch };
-  const data = { field: where, tiles: patch.length, x, y, ditch: way.tiles.length };
+  const data = { field: where, marsh: patch.length, x, y };
   addDitch(ctx, kind, way, 'build.drainWanted', data, [f['line'] as number, law?.line ?? 0]);
 }
 
@@ -150,9 +160,13 @@ function dryOut(ctx: SystemContext, d: EntityRow): void {
   const map = world.map;
   const marsh = kindOf(ctx, 'marsh');
   const ground = kindOf(ctx, content.seasons.shape.drain.ground);
-  const land = (d['land'] as number[]).filter((i) => map.tiles[i] === marsh);
+  const land = (d['land'] as number[]).filter((i) => map.tiles[i] === marsh && !map.built[i]);
+  if (!land.length) {
+    d['drained'] = d['dugAt'] as number;
+    return;
+  }
   const willows = fellWillows(ctx, land);
-  const first = land[0] ?? (d['land'] as number[])[0]!;
+  const first = land[0]!;
   const line = ctx.emit('build.marshDrained', {
     causes: [d['dugAt'] as number, d['line'] as number].filter((l) => l > 0),
     data: {

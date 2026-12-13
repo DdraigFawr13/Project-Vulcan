@@ -232,7 +232,7 @@
 {"id":"build.ditchCleared","importance":1,"template":"The ditch to {what} is cleared, and the water runs in it again."},
 {"id":"build.leatWanted","importance":2,"template":"The mill wants a pond and a leat from the {water}, {tiles} tiles, so its wheel turns when the stream is low."},
 {"id":"build.leatLeft","importance":2,"template":"The mill stands for low water, but no pond or leat is dug: the land law says {days}."},
-{"id":"build.drainWanted","importance":2,"template":"Marsh lies nearer the green than {field}: the land law bends the land, so {tiles} tiles of it at {x}, {y} are to be drained by a ditch {ditch} tiles long to the {water}, dug when the farmers have time."},
+{"id":"build.drainWanted","importance":2,"template":"Marsh lies nearer the green than {field}: the land law bends the land, so {marsh} tiles of it at {x}, {y} are to be drained by a ditch {tiles} tiles long to the {water}, dug when the farmers have time."},
 {"id":"build.drainLeft","importance":2,"template":"{field} went further out, though marsh lies nearer the green: no marsh is drained, for the land law says {days}."},
 {"id":"build.marshDrained","importance":2,"template":"The marsh at {x}, {y} is dry ground now, {tiles} tiles drained by its ditch{willows}. The reed is gone with it, and the snipe and herons go elsewhere."},
 {"id":"build.marshReturned","importance":2,"template":"The ditch draining {what} was left choked a year: the ground there turns back to marsh, and the reed comes back."},

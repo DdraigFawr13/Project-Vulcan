@@ -84,6 +84,7 @@ function wantTerraces(ctx: SystemContext): void {
   const free = tilesOf(f).filter(
     (i) => !map.built[i] && !planAt(world, i % map.width, Math.floor(i / map.width)),
   );
+  if (!free.length) return;
   const line = ctx.emit('build.terraceWanted', {
     causes,
     data: { ...placeOf(world, f), stone: free.length },
@@ -100,8 +101,8 @@ function tendTerraces(ctx: SystemContext): void {
     const f = liveFields(world).find((x) => x.id === t['field']);
     const parts = plansOf(world).filter((p) => p['part'] === part && p['line'] === t['line']);
     if (!f) {
-      // The field went (sent back, left to grass): its terraces not yet begun go with it.
-      for (const p of parts.filter((x) => x['state'] === 'plan' && !x['have']))
+      // The field went (sent back, left to grass): its terraces not yet standing go with it.
+      for (const p of parts.filter((x) => x['state'] !== 'built'))
         removeEntity(world, 'plan', p.id);
       t['state'] = 'gone';
       continue;

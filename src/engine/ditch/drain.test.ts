@@ -51,6 +51,8 @@ describe('drained marsh', () => {
     if (law['line']) expect(want!.causes).toContain(law['line']);
     const land = d['land'] as number[];
     expect(land.length).toBeGreaterThanOrEqual(content.seasons.shape.drain.least);
+    expect(want!.data['marsh']).toBe(land.length);
+    expect(want!.data['tiles']).toBe((d['tiles'] as number[]).length);
     expect(land.every((i) => w.map.tiles[i] === kind('marsh'))).toBe(true);
     // Its ditch runs across the marsh from running water.
     expect((d['tiles'] as number[]).every((i) => land.includes(i))).toBe(true);

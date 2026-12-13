@@ -72,7 +72,7 @@ export function levelInstead(ctx: SystemContext, cause: number): boolean {
   const { world, content } = ctx;
   const rows = levelsOf(world);
   if (rows.some((l) => l['state'] === 'plan')) return true;
-  if (rows.some((l) => l['cause'] === cause)) return false;
+  if (rows.some((l) => l['cause'] === cause) || ctx.state['levelLeft'] === cause) return false;
   const plot = roughPlot(ctx);
   if (!plot) return false;
   const law = landSetting(world, content);
