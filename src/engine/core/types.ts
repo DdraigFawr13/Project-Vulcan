@@ -218,8 +218,7 @@ export interface MapState {
   places: Place[];
 }
 
-/** One find on the map: its kind (`work.scout.places.kinds` id) and tile; who found it, the
- * line and the tick, each 0 until then. */
+/** A find on the map: kind (`work.scout.places.kinds` id), tile; finder, line, tick (0 till found). */
 export interface Place {
   kind: string;
   x: number;

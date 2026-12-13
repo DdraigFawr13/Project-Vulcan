@@ -131,6 +131,7 @@
       { "event": "field.drowned", "weight": 5, "title": "the flood drowned the {crop}", "many": "Floods drowned {count} crops: {list}.", "item": "the {crop}" },
       { "event": "build.bankBroke", "weight": 6, "title": "the flood broke the bank", "one": "The flood topped the bank and broke it.", "many": "{Times} the flood broke the bank.", "item": "one" },
       { "event": "build.bridgeLost", "weight": 7, "title": "the flood carried off the {what}", "many": "Floods carried off {count} bridges: {list}.", "item": "the {what}" },
+      { "event": "people.iceBroke", "weight": 5, "title": "the thawing ice gave way under {name}", "many": "The thawing river ice gave way under {count} people: {list}.", "item": "{name}" },
       { "event": "people.iceTook", "weight": 9, "title": "the thawing ice took {name}", "many": "The thawing river ice took {count} people: {list}.", "item": "{name}" },
       { "event": "build.wellFoul", "weight": 4, "title": "the flood fouled a well", "one": "The flood stood over a well and fouled it.", "many": "{Times} the flood fouled a well.", "item": "one" },
       { "event": "build.floodBelow", "weight": 4, "title": "{what} went up below the flood line", "many": "{Count} buildings went up below the flood line: {list}.", "item": "{what}" },
