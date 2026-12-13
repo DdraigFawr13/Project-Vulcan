@@ -253,12 +253,10 @@ test('wanting iron plans a shaft or adit the alert shows, and the plan can be se
   // The plan is a notable line, so Skip stops paused on it, before a miner takes it up. Worn tools
   // may plan copper and tin shafts first, so skip until iron's is in the Alerts sheet (another
   // alert on the same tick can take the alert line, as it did in CI).
-  const ironPlan = p
-    .locator('[data-line]')
-    .filter({
-      hasText:
-        /planned (a shaft for iron beside|an adit for iron into the rock face at) the rust seam/,
-    });
+  const ironPlan = p.locator('[data-line]').filter({
+    hasText:
+      /planned (a shaft for iron beside|an adit for iron into the rock face at) the rust seam/,
+  });
   const planned = async () => {
     await page.getByTestId('alert').click();
     return (await ironPlan.count()) > 0;
