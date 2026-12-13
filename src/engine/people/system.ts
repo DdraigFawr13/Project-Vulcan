@@ -17,6 +17,7 @@ import { stormHurt } from './storms.ts';
 import { addPerson, ATTRIBUTES, drawBand, drawSmithing, type Home } from '../band/index.ts';
 import { NEWCOMER_FIELDS, PRIORITY_TABLES, rollTally, setPriority } from '../band/index.ts';
 import { KNAP_TABLES, TALLY_START, TOOL_TABLES, walkOrWade } from '../band/index.ts';
+import { rottenIce, thawWatch } from './ice.ts';
 import { readSky, toolsDaily, WALK_FIELDS } from '../band/index.ts';
 import { FORAGE_TABLES, findsMinute, regrowWoods, tripHour } from '../land/index.ts';
 import { JOB_FIELDS } from './jobfields.ts';
@@ -115,7 +116,13 @@ export const peopleSystem: System = {
   stream: 'people',
   emits: [
     'people.arrived',
-    ...['people.waded', 'people.sweptDown', 'people.sweptAway'],
+    ...[
+      'people.waded',
+      'people.sweptDown',
+      'people.sweptAway',
+      'people.iceBroke',
+      'people.iceTook',
+    ],
     'work.tookUp',
     'work.tookUpMarked',
     'work.tookUpClearing',
@@ -124,6 +131,7 @@ export const peopleSystem: System = {
     'people.movedRoom',
     'work.tookUpCarpentry',
     'work.tookUpHearth',
+    'work.tookUpWell',
     'work.tookUpTending',
     'work.tookUpCooking',
     'food.cooked',
@@ -275,12 +283,16 @@ export const peopleSystem: System = {
     careMinute(ctx);
     // 6F Slice 2: struck by a tree in a gale or a falling rock.
     stormHurt(ctx);
+    // 6F Slice 3: the river's ice rotten in the first days of a thaw.
+    thawWatch(ctx);
     readSky(ctx);
     herdWatch(ctx);
     for (const p of ctx.world.entities['person'] ?? []) {
       if (p['status'] !== 'alive') continue;
       const [x, y] = [p['x'], p['y']];
       walkOrWade(ctx, p);
+      rottenIce(ctx, p, x as number, y as number);
+      if (p['status'] !== 'alive') continue;
       stumbleMinute(ctx, p, x !== p['x'] || y !== p['y']);
       tracksMinute(ctx, p);
       think(ctx, p, hour);

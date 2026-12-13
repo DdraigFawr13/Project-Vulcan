@@ -115,6 +115,13 @@ export const CLIMATE_SCHEMAS = {
       // A flood bank (q3) of at most `most` tiles stands `over` cm higher than the flood it answers.
       bank: obj({ over: count, most: count }),
       lose: list(obj({ part: text, over: count, chance: share })),
+      // Part 2 (V-287): a wooden bridge `years` old wants stone once someone of `trade` lives
+      // here; a flooded well wants `minutes` of cleaning; a flood over `tiles` leaves a `kind`
+      // find at `chance`; river ice fails at the wading odds `days` into a thaw.
+      stone: obj({ years: count, trade: text }),
+      foul: obj({ minutes: count, how: text }),
+      finds: obj({ tiles: count, chance: share, kind: text, list: list(text) }),
+      ice: obj({ days: count, what: text, drowned: text }),
     }),
   }),
 };

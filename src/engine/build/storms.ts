@@ -21,6 +21,7 @@ import { floodHomes, named } from './floodhomes.ts';
 import { wellsDry } from './welldry.ts';
 import { seeFlood } from './floodline.ts';
 import { tendBanks, wantBanks } from './banks.ts';
+import { foulWellsDaily } from './foulwell.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
 
@@ -96,6 +97,7 @@ export function weatherDamage(ctx: SystemContext): void {
     wantBanks(ctx);
     tendBanks(ctx);
   }
+  foulWellsDaily(ctx);
   wellsDry(ctx);
   stormDamage(ctx);
   seeFlood(ctx);

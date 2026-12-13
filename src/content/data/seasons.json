@@ -16,7 +16,7 @@
     "keep": 8, "rain": 44, "shower": 22, "melt": 8, "days": 14,
     "spate": 140, "ease": 30, "bank": 210,
     "spread": 10, "reach": 15, "drain": 30, "wade": 3,
-    "crosses": ["bridge-wood"],
+    "crosses": ["bridge-wood", "bridge-stone"],
     "soft": ["clay"], "fallDays": 3,
     "crossing": { "reach": 30, "swept": 0.25, "drown": 0.15, "why": "cut off from home at dusk", "what": "the river in spate", "drowned": "Drowned wading the river in spate." },
     "silt": { "years": 3, "gain": 10 },
@@ -34,6 +34,13 @@
   },
   "living": {
     "memory": "flood", "seen": 6, "below": 1000, "bank": { "over": 30, "most": 20 },
-    "lose": [{ "part": "bridge-wood", "over": 50, "chance": 0.5 }, { "part": "bridge-stone", "over": 100, "chance": 0.05 }]
+    "lose": [{ "part": "bridge-wood", "over": 50, "chance": 0.5 }, { "part": "bridge-stone", "over": 100, "chance": 0.05 }],
+    "stone": { "years": 1, "trade": "stoneworking" },
+    "foul": { "minutes": 60, "how": "drank from the well the flood fouled" },
+    "finds": {
+      "tiles": 1000, "chance": 0.25, "kind": "wrack",
+      "list": ["a drowned cart wheel, its iron rim still on", "a bronze pin washed out of the bank", "a black bog-oak trunk, hard as stone", "a stone axe-head, older than anyone here", "a broken quern, its handle hole worn smooth", "a ring of green copper in the mud"]
+    },
+    "ice": { "days": 5, "what": "the rotten ice on the river", "drowned": "Drowned when the rotten river ice gave way." }
   }
 }
