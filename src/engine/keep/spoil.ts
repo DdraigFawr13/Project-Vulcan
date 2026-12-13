@@ -91,7 +91,10 @@ export function rateOf(
   const glazed =
     potted && n ? Math.min(1, (holds * glazedAt(world, ...at)) / (i['count'] as number)) : 0;
   const glaze = 1 - (glazed * wayBy(content, 'glazed-pots')) / 100;
+  // A finished great granary (6U Slice 7, V-288 q5; bigwork state read as data): food keeps longer.
+  const granary = 1 - (world.systems['bigwork']?.['less:spoil'] ?? 0) / 100;
   return (
+    granary *
     base *
     place *
     warmthTimes(content, keptAt(world, content, i)) *

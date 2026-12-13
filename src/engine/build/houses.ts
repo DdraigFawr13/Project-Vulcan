@@ -123,16 +123,21 @@ const mainName = (content: EngineContent, main: EntityRow): string =>
 export function houseName(world: WorldState, content: EngineContent, id: number): string {
   const h = housesOf(world).find((r) => r.id === id);
   if (h) return mainName(content, mainOf(world, h));
-  // Trees on a field's site are cleared the same way (P4.7), and on a smithy's (P4.9).
-  if ((world.entities['smithy'] ?? []).some((f) => f.id === id)) return 'smithy';
-  if ((world.entities['pasture'] ?? []).some((f) => f.id === id)) return 'pasture';
-  if ((world.entities['mill'] ?? []).some((f) => f.id === id)) return 'mill';
+  // Trees on a field's site are cleared the same way (P4.7), and on a smithy's (P4.9), a
+  // pasture's and the mill's.
+  const plain = ['smithy', 'pasture', 'mill'].find((t) =>
+    (world.entities[t] ?? []).some((f) => f.id === id),
+  );
+  if (plain) return plain;
   // And on the tan pits' (P5.5).
   if ((world.entities['station'] ?? []).some((f) => f.id === id && f['kind'] === PITS_KIND))
     return content.clothes.pits.name;
   // And on a store's (5B Bundle 1).
   const d = (world.entities['depot'] ?? []).find((f) => f.id === id);
   if (d) return content.buildings.stores.kinds.find((k) => k.id === d['store'])?.name ?? 'store';
+  // And a big work's (6U Slice 7; its rows read as data).
+  const big = (world.entities['bigwork'] ?? []).find((f) => f.id === id);
+  if (big) return big['name'] as string;
   return (world.entities['field'] ?? []).some((f) => f.id === id) ? 'field' : '';
 }
 

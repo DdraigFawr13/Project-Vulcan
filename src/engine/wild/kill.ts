@@ -1,7 +1,7 @@
 // An animal killed by a person (or, later, by a fight): it is removed and lies where it fell as
 // game, its species' leftovers and a piece of offal, owned by nobody, each citing the kill's line;
 // or, once a butcher's yard is sited (6D Slice 2), whole, as one carcass dressed at the yard.
-import type { EngineContent, EntityRow } from '../core/index.ts';
+import type { EntityRow } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import { addEntity, pushOf, removeEntity } from '../entity/index.ts';
 import { freeTile, itemsOf, layItem, stackSize } from '../goods/index.ts';
@@ -38,9 +38,16 @@ function layStacks(
 const huntMore = (ctx: SystemContext, by: number): number =>
   pushOf(ctx.world, ctx.content, by)?.hunt?.more ?? 0;
 
-/** The words a kill `more` per cent richer adds to its lines (GAME-04). */
-const richerWord = (content: EngineContent, more: number): string =>
-  more ? (content.callings.callings.find((c) => c.push?.hunt)?.push?.hunt?.word ?? '') : '';
+/** A finished hunting lodge (6U Slice 7, V-288 q5; bigwork state read as data): per cent more
+ * meat and hide from every game kill. */
+const lodgeMore = (ctx: SystemContext): number => ctx.world.systems['bigwork']?.['more:meat'] ?? 0;
+
+/** The words a kill `more` per cent richer by the hunter's hand adds to its lines (GAME-04); the
+ * lodge's share is said where the lodge is finished. */
+const richerWord = (ctx: SystemContext, more: number): string =>
+  more > lodgeMore(ctx)
+    ? (ctx.content.callings.callings.find((c) => c.push?.hunt)?.push?.hunt?.word ?? '')
+    : '';
 
 /** What an animal leaves, `more` per cent richer. */
 function richer<D extends { meat: number; leftovers: readonly { item: string; count: number }[] }>(
@@ -66,7 +73,7 @@ function leavingsOf(
   const { content } = ctx;
   if (!herd)
     return { def: content.wild.predators.find((p) => p.kind === animal['kind'])!, more: 0 };
-  const more = !herd['kept'] && byPerson ? huntMore(ctx, byPerson) : 0;
+  const more = !herd['kept'] && byPerson ? huntMore(ctx, byPerson) + lodgeMore(ctx) : 0;
   return { def: richer(speciesOf(content, herd['species'] as string), more), more };
 }
 
@@ -125,7 +132,7 @@ export function killAnimal(
           a: 'a',
           species: def.name,
           where: whereWords(world, content, x, y),
-          richer: richerWord(content, more),
+          richer: richerWord(ctx, more),
         },
       });
   removeEntity(world, 'animal', animal.id);
@@ -187,7 +194,7 @@ export function dressCarcass(ctx: SystemContext, item: EntityRow, by: number, at
     data: {
       who: (person?.['name'] as string | undefined) ?? 'Someone',
       species: def.name,
-      richer: richerWord(content, (row['more'] as number) || 0),
+      richer: richerWord(ctx, (row['more'] as number) || 0),
     },
   });
   layLeftovers(ctx, def, [at.x, at.y], line, 'game');

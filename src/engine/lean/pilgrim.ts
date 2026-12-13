@@ -3,7 +3,7 @@
 // nearest first. They sleep a night in the tavern, the hall or by a fire on the green, leave an
 // offering on the ring of stones' ledge (else beside the spring) and carry the tale home; their
 // coming is a visit to the spring. A Strangers law that lets nobody in keeps them on the road.
-import { clockAt } from '../core/index.ts';
+import { clockAt, type EntityRow } from '../core/index.ts';
 import { furnitureOf } from '../build/index.ts';
 import { layItem } from '../goods/index.ts';
 import { tavernOf } from '../inn/index.ts';
@@ -37,6 +37,18 @@ export function pilgrims(ctx: SystemContext): void {
   );
   const spring = r && holySpring(world, content);
   if (!r || !spring || !pilgrimDay(ctx)) return;
+  // A finished well-house (6U Slice 7, V-288 q5; bigwork state read as data) brings pilgrims more
+  // often: its share of a pilgrim each season, a second one coming when it adds up to one.
+  const more = world.systems['bigwork']?.['more:pilgrim'] ?? 0;
+  state['more'] = (state['more'] ?? 0) + more;
+  const extra = Math.floor(state['more'] / 100);
+  state['more'] -= extra * 100;
+  for (let k = 0; k <= extra; k += 1) onePilgrim(ctx, r, spring);
+}
+
+/** One pilgrim's coming to the holy spring of known lean `r`. */
+function onePilgrim(ctx: SystemContext, r: EntityRow, spring: { x: number; y: number }): void {
+  const { world, content, state } = ctx;
   const def = content.leans.pilgrim;
   const near = [...neighboursOf(world.seed, content)].sort((a, b) => a.days - b.days);
   const n = near.length ? near[(state['pilgrims'] ?? 0) % near.length] : undefined;

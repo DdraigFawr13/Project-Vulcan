@@ -13,6 +13,8 @@ export const TITHE_KIND = 'tithe';
 export const HALL_KIND = 'hall';
 export const LANE_KIND = 'lane';
 export const MARKET_KIND = 'market';
+/** The big work (6U Slice 7, V-288): one row for whichever work is building. */
+export const WORK_KIND = 'work';
 /** A Build sheet row's name and start level. */
 export function sheetDef(content: EngineContent, kind: string): { name: string; start: number } {
   const rows: Record<string, { name: string; start: number }> = {
@@ -27,6 +29,7 @@ export function sheetDef(content: EngineContent, kind: string): { name: string; 
     [HALL_KIND]: content.town.hall,
     [LANE_KIND]: content.town.lane,
     [MARKET_KIND]: content.town.market.build,
+    [WORK_KIND]: content.works.row,
   };
   return rows[kind] ?? content.buildings.house;
 }
@@ -45,4 +48,5 @@ export const BUILD_KINDS: readonly string[] = [
   HALL_KIND,
   LANE_KIND,
   MARKET_KIND,
+  WORK_KIND,
 ];

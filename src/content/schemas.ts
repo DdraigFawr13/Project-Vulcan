@@ -17,6 +17,7 @@ import { STRANGERS_SCHEMAS } from './schemas-strangers';
 import { TALES_SCHEMAS } from './schemas-tales';
 import { PASTIMES_SCHEMAS } from './schemas-pastimes';
 import { LEANS_SCHEMAS } from './schemas-leans';
+import { WORKS_SCHEMAS } from './schemas-works';
 import { SELF_SCHEMAS } from './schemas-self';
 import { COLONY_SCHEMAS } from './schemas-colony';
 import { DEFY_SCHEMAS } from './schemas-defy';
@@ -53,6 +54,7 @@ export const SCHEMAS = {
   ...TALES_SCHEMAS,
   ...PASTIMES_SCHEMAS,
   ...LEANS_SCHEMAS,
+  ...WORKS_SCHEMAS,
   ...SELF_SCHEMAS,
   ...COLONY_SCHEMAS,
   ...DEFY_SCHEMAS,
