@@ -69,6 +69,25 @@ export interface MarketView {
   cross?: { x: number; y: number };
 }
 
+/** The town page's head (6U Slice 8, V-290 q1): the valley's name once it has one, and what it
+ * is known for: each lean known, failing, open or gone, with why?. */
+export interface KnownView {
+  /** The valley's own or charter name, for the page's title. */
+  name?: string;
+  /** The aside under the title. */
+  aside: string;
+  leans: {
+    /** "fish", "iron". */
+    word: string;
+    state: 'known' | 'failing' | 'open' | 'gone';
+    /** "known since Day 1 of Mistmonth, Year 2". */
+    when: string;
+    /** The bar it passed, or the land that opened it; '' for failing and gone. */
+    note: string;
+    why: number;
+  }[];
+}
+
 /** The town's stage and its page (6D Slice 4). */
 export interface TownView {
   /** The stage's name for the word by the clock and the page's title ("Village"). */
@@ -83,4 +102,6 @@ export interface TownView {
   homes: LedgerLine[];
   /** The market page (6D Slice 8). */
   market: MarketView;
+  /** The page's title and Known for block (6U Slice 8). */
+  known: KnownView;
 }

@@ -10,7 +10,11 @@ export const PASTIMES_SCHEMAS = {
   pastimes: obj({
     // `doing` is the strip's words ({friend}, {skill}); `spell` the minutes one spell lasts.
     kinds: list(
-      obj({ id, name: text, doing: text, indoor: bool(), spell: range(), skill: opt(str()) }),
+      obj({
+        ...{ id, name: text, doing: text, indoor: bool(), spell: range(), skill: opt(str()) },
+        // What a season of it left, on the Spare time block (6U Slice 8): `{n}` brought in.
+        ...{ left: text, none: opt(text) },
+      }),
     ),
     // Two favourites are drawn from the kinds a person's traits name (`none` without traits).
     traits: map(list(kindId), 'traits'),

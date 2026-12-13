@@ -12,6 +12,10 @@ export interface PastimeKindDef {
   spell: readonly number[];
   /** The skill a spell practises, a tagging child's too. */
   skill?: string;
+  /** What a season of it left, for the Spare time block (6U Slice 8): `{n}` what it brought in,
+   * `{gave}` carvings given; `none` when it brought in nothing countable. */
+  left: string;
+  none?: string;
 }
 
 export interface PastimesDef {

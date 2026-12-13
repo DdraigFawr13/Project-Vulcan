@@ -206,9 +206,34 @@ export interface BeliefView {
 
 /** Who someone is (V-156): each role in words ("Sees themselves as the provider.") with what most
  * made it and its line, and their ambition, if any, with the line that set it. */
+/** One ambition on the Memories tab (6U Slice 8, V-290 q3). */
+export interface AmbitionRowView {
+  /** "Now", "Met", "Given up", "Lost" or "Died". */
+  band: string;
+  /** "Wants a full larder." */
+  text: string;
+  /** The turn it was taken at, and how close it is or how it ended. */
+  note: string;
+  /** Its end line, else the line that set it. */
+  why: number;
+}
+
+/** One pastime on the Spare time block (6U Slice 8, V-290 q2): last season's hours and what it
+ * left. */
+export interface SpareRowView {
+  hours: number;
+  /** "Fishing". */
+  name: string;
+  /** "14 fish for the store." */
+  left: string;
+}
+
 export interface SelfView {
   roles: { text: string; note: string; why: number }[];
-  ambition?: { text: string; why: number };
+  /** 6U Slice 8: every ambition held, newest first (replaces the one ambition row). */
+  ambitions: AmbitionRowView[];
+  /** 6U Slice 8: last season's spare time; none for a child. */
+  spare?: SpareRowView[];
   /** P6.7: how far a grievance has carried them past refusing (an act step), and why. */
   defiance?: { text: string; note: string; why: number };
   /** 6B: their faith, devotion and title ("The Wells · devout · Wellkeeper"), what it holds

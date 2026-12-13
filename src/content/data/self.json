@@ -15,19 +15,20 @@
   "ambition": { "checkDays": 28, "chance": 40, "every": 3, "memory": "fulfilled", "giveUpDays": 672, "waitDays": 84, "gaveUp": "gave-up", "lost": "lost-hope", "rival": "ambition-rival", "losses": 2, "larder": 180, "tale": 3, "goneDays": 14 },
   "turns": { "grown": "", "married": "Now wed, ", "child": "With a child born, ", "widowed": "Widowed, ", "old": "Grown old, " },
   "gone": "{about} is gone",
+  "taken": { "grown": "Taken when grown", "married": "Taken when they wed", "child": "Taken when a child was born", "widowed": "Taken when widowed", "old": "Taken in old age", "later": "Taken later in life", "arrival": "Taken on arrival" },
   "ambitions": [
-    { "id": "trade", "when": "grown", "text": "to learn {skill}", "kind": "learn", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking", "herbalism", "farming"], "from": 6, "under": 2, "to": 4, "missing": "{skill} never came to {them}" },
-    { "id": "masterwork", "when": "grown", "text": "to make a masterwork in {skill}", "kind": "master", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 4, "to": 8, "missing": "{their} hands never got there" },
+    { "id": "trade", "when": "grown", "text": "to learn {skill}", "kind": "learn", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking", "herbalism", "farming"], "from": 6, "under": 2, "to": 4, "missing": "{skill} never came to {them}", "near": "{skill} at {best} of {to}" },
+    { "id": "masterwork", "when": "grown", "text": "to make a masterwork in {skill}", "kind": "master", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 4, "to": 8, "missing": "{their} hands never got there", "near": "{skill} at {best} of {to}" },
     { "id": "house", "when": "grown", "text": "to have a house of {their} own", "kind": "house", "missing": "no house rose for {them}" },
     { "id": "marry", "when": "grown", "text": "to marry", "kind": "marry", "missing": "nobody came courting", "lost": "{winner} wed {about}" },
-    { "id": "title", "when": "grown", "text": "to be named the master of {their} trade", "kind": "title", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 6, "missing": "{their} {skill} stood still", "lost": "{winner} was named the master first" },
+    { "id": "title", "when": "grown", "text": "to be named the master of {their} trade", "kind": "title", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 6, "missing": "{their} {skill} stood still", "lost": "{winner} was named the master first", "near": "{skill} at {best}" },
     { "id": "child", "when": "married", "text": "to have a child", "kind": "child", "missing": "no child came" },
-    { "id": "larder", "when": "married", "text": "to see a full larder", "kind": "larder", "missing": "the store never filled" },
+    { "id": "larder", "when": "married", "text": "to see a full larder", "kind": "larder", "missing": "the store never filled", "near": "{best} days of food put by, of {larder}" },
     { "id": "child-wed", "when": "child", "text": "to see {about} wed", "kind": "childWed", "patient": true, "missing": "" },
     { "id": "elder", "when": "child", "text": "to sit in the elder's seat", "kind": "elder", "missing": "the valley never looked to {them}", "lost": "the valley chose {winner} over {them} again" },
     { "id": "marry-again", "when": "widowed", "text": "to marry again", "kind": "marry", "missing": "nobody came courting", "lost": "{winner} wed {about}" },
     { "id": "outlive", "when": "widowed", "text": "to outlive {about}", "kind": "outlive", "patient": true, "missing": "" },
-    { "id": "tale", "when": "old", "text": "to be remembered in a tale", "kind": "tale", "missing": "no tale about {them} took hold" },
+    { "id": "tale", "when": "old", "text": "to be remembered in a tale", "kind": "tale", "missing": "no tale about {them} took hold", "near": "{best} of {tale} who must tell of them" },
     { "id": "lord", "when": "old", "text": "to see the lord", "kind": "lord", "patient": true, "missing": "" }
   ]
 }

@@ -11,9 +11,10 @@ import { ambitionText, skillName } from './tables.ts';
 export const defOf = (ctx: SystemContext, a: EntityRow): AmbitionDef | undefined =>
   ctx.content.self.ambitions.find((d) => d.id === a['ambition']);
 
-const close = (ctx: SystemContext, a: EntityRow, failed: string): void => {
+const close = (ctx: SystemContext, a: EntityRow, failed: string, line = 0): void => {
   a['ended'] = ctx.world.tick;
   a['failed'] = failed;
+  a['end'] = line;
   for (const key of [`died#${a.id}`, `loss#${a.id}`, `loss#${a.id}@`]) delete ctx.state[key];
 };
 
@@ -38,7 +39,7 @@ export function meet(ctx: SystemContext, a: EntityRow, p: EntityRow, cause: numb
     data: { name: p['name'] as string, text: textOf(ctx, a, p) },
   });
   a['done'] = 1;
-  close(ctx, a, '');
+  close(ctx, a, '', line);
   addMemory(ctx, p.id, ctx.content.self.ambition.memory, line);
 }
 
@@ -57,7 +58,7 @@ export function giveUp(
     actors: [p.id],
     data: { name: p['name'] as string, text: textOf(ctx, a, p), missing: why },
   });
-  close(ctx, a, missing === undefined ? 'gave-up' : 'gone');
+  close(ctx, a, missing === undefined ? 'gave-up' : 'gone', line);
   addMemory(ctx, p.id, ctx.content.self.ambition.gaveUp, line, a['about'] as number);
 }
 
@@ -80,7 +81,7 @@ export function lose(
       why: phrase(ctx, why, a, p).replace('{winner}', name),
     },
   });
-  close(ctx, a, 'lost');
+  close(ctx, a, 'lost', line);
   addMemory(ctx, p.id, lost, line, winner);
   addMemory(ctx, p.id, rival, line, winner);
   addMemory(ctx, winner, rival, line, p.id);
@@ -88,12 +89,12 @@ export function lose(
 
 /** Its holder died wanting it (V-282 q5): a line at the burial, `buried`. */
 export function diedWanting(ctx: SystemContext, a: EntityRow, p: EntityRow, buried: number): void {
-  ctx.emit('self.diedWanting', {
+  const line = ctx.emit('self.diedWanting', {
     causes: [buried, a['line'] as number],
     actors: [p.id],
     data: { name: p['name'] as string, text: textOf(ctx, a, p) },
   });
-  close(ctx, a, 'died');
+  close(ctx, a, 'died', line);
 }
 
 /** Ended with no line: its holder left the valley, or died and was never buried. */

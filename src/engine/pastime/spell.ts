@@ -16,6 +16,7 @@ import { startTend, tending, startHand, helping, startVisit, visiting } from './
 import { startMend, mending, startPractice, practising, startWhittle, whittling } from './home.ts';
 import { fishing, snaring, startFish, startSnare, startWalk, walking } from './out.ts';
 import { beginLine, choicesOf, kindOf } from './pick.ts';
+import { spareTally } from './spare.ts';
 
 /** A spell of taking it easy, or of finding nothing to take up: no pastime until it ends. */
 const REST = 'rest';
@@ -68,6 +69,7 @@ function begin(ctx: SystemContext, p: EntityRow, after: boolean): boolean {
     const until = world.tick + ctx.rng().between(def.spell[0]!, def.spell[1]!);
     Object.assign(p, { pastime: id, pastUntil: until, doing: 'pastime' });
     p['pastLine'] = beginLine(ctx, p, id);
+    spareTally(ctx, p, id);
     return true;
   }
   return rest(ctx, p, AGAIN);
@@ -90,6 +92,7 @@ export function pastiming(ctx: SystemContext, p: EntityRow, leisure: boolean, af
   const going = on && !!def && p['doing'] === 'pastime' && (def.indoor || !indoorsOnly(ctx, p));
   if (going && KINDS[kind]!.minute(ctx, p, p['pastLine'] as number)) {
     p['doing'] = 'pastime';
+    spareTally(ctx, p, kind);
     return true;
   }
   return begin(ctx, p, after);

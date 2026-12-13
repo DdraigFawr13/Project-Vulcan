@@ -193,8 +193,12 @@
   color: var(--ink-soft);
   text-align: center;
 }
-.stg.now .mk {
+.stg.now .mk,
+.stg.lean.known .mk {
   color: var(--rubric);
+}
+.stg.lean.gone b {
+  color: var(--ink-soft);
 }
 .stg b {
   font: 700 16px var(--name);
@@ -241,4 +245,19 @@
   bottom: -3px;
   width: 2px;
   background: var(--ink);
+}
+
+/* The Memories tab's Ambitions (6U Slice 8): the one held now in ink, the rest soft; older ones
+   fold under Earlier, a 44 px summary. */
+.memrow[data-band='Now'] .band {
+  color: var(--ink);
+}
+.earlier summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font: 700 15px var(--name);
+  font-variant: small-caps;
+  color: var(--rubric);
+  cursor: pointer;
 }

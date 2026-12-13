@@ -61,17 +61,65 @@ function selfRow(id: string, item: { text: string; note?: string; why: number })
  * 6: their master or apprentice, who taught them and whom they taught) and defiance (P6.7: how
  * far a grievance has carried them, and the memory and belief behind it). */
 function selfRows(w: WalkerView): HTMLElement[] {
-  const { roles, ambition, defiance, faith, calling, teaching = [] } = w.self;
+  const { roles, defiance, faith, calling, teaching = [] } = w.self;
   const rows = [
     ...(calling ? [selfRow('calling', calling)] : []),
     ...(faith ? [selfRow('faith', faith)] : []),
     ...roles.map((r) => selfRow('role', r)),
-    ...(ambition ? [selfRow('ambition', ambition)] : []),
     ...teaching.map((t) => selfRow('teaching', t)),
     ...(defiance ? [selfRow('defiance', defiance)] : []),
   ];
   if (!rows.length) return [];
   return [el('h3', {}, 'Who they are'), ...rows];
+}
+
+/** How many ambitions show before the rest fold under Earlier. */
+const NEWEST = 5;
+
+/** Ambitions (6U Slice 8, V-290 q3): newest five, the rest folded under Earlier. */
+function ambitionRows(w: WalkerView): HTMLElement[] {
+  const all = w.self.ambitions;
+  if (!all.length) return [];
+  const row = (a: (typeof all)[number]): HTMLElement => {
+    const r = el('div', { class: 'memrow', 'data-testid': 'ambition', 'data-band': a.band });
+    r.append(el('span', { class: 'band' }, a.band), el('span', { class: 't' }, a.text));
+    r.append(why(a.why), el('span', { class: 'r' }, a.note));
+    return r;
+  };
+  const out = [
+    el('h3', { 'data-testid': 'ambitions' }, 'Ambitions'),
+    el('p', { class: 'aside' }, 'One at a time, taken at the turns of life. Newest first.'),
+    ...all.slice(0, NEWEST).map(row),
+  ];
+  const older = all.slice(NEWEST);
+  if (older.length) {
+    const fold = el('details', { class: 'earlier', 'data-testid': 'ambitions-earlier' });
+    fold.append(el('summary', {}, `Earlier (${older.length})`), ...older.map(row));
+    out.push(fold);
+  }
+  return out;
+}
+
+/** Spare time (6U Slice 8, V-290 q2): last season's hours per pastime and what each left. */
+function spareRows(w: WalkerView): HTMLElement[] {
+  const rows = w.self.spare;
+  if (!rows) return [];
+  const out = [
+    el('h3', { 'data-testid': 'spare' }, 'Spare time'),
+    el(
+      'p',
+      { class: 'aside' },
+      'Last season, the hours they had nothing to do, in work hours and evenings: what they chose and what it left.',
+    ),
+  ];
+  if (!rows.length) out.push(el('p', { class: 'muted' }, 'No pastime last season.'));
+  for (const s of rows) {
+    const r = el('div', { class: 'memrow', 'data-testid': 'spare-row' });
+    r.append(el('span', { class: 'band' }, `${s.hours} h`), el('span', { class: 't' }, s.name));
+    r.append(el('span'), el('span', { class: 'r' }, s.left));
+    out.push(r);
+  }
+  return out;
 }
 
 /** Their dark path (6E Slice 5): its name and whether the valley knows, then Now, Began, Secret
@@ -110,7 +158,7 @@ export function memoryRows(w: WalkerView | undefined): HTMLElement[] {
   );
   if (!w) return [intro];
   const tales = taleRows(w);
-  const self = selfRows(w);
+  const self = [...selfRows(w), ...ambitionRows(w), ...spareRows(w)];
   const dark = darkRows(w);
   // The memories get their own heading once anything stands above them.
   if (self.length || dark.length) dark.push(el('h3', {}, 'Memories'));

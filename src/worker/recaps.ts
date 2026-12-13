@@ -15,6 +15,7 @@ import {
 } from '../engine/index.ts';
 import type { LedgerLine } from './protocol.ts';
 import type { RecapSettings, RecapView } from './protocol-time.ts';
+import { turnedIn } from './turnrecap.ts';
 
 const { calendar, annals } = content;
 const seasonName = (n: number): string => calendar.seasons[n] ?? '';
@@ -36,7 +37,9 @@ export function recapView(
   a: EntityRow,
   line: (e: SimEvent | Stub) => LedgerLine,
 ): RecapView {
-  const sections: RecapView['sections'] = [];
+  // A turning point heads its season's recap (6U Slice 8): its title, then what turned.
+  const turned = turnedIn(world, a, line);
+  const sections: RecapView['sections'] = [...turned.sections];
   for (const t of tableOf(world, 'annalText')) {
     if (t['annal'] !== a.id) continue;
     const id = t['section'] as string;
@@ -56,7 +59,7 @@ export function recapView(
     id: a.id,
     kind: a['kind'] === 'year' ? 'year' : 'season',
     kicker: kickerOf(world, a),
-    title: cap(a['head'] as string),
+    title: turned.title ?? cap(a['head'] as string),
     sections,
   };
 }

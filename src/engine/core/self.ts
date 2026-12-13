@@ -47,6 +47,8 @@ export interface AmbitionDef {
   from?: number;
   under?: number;
   to?: number;
+  /** How close, on the Memories tab (6U Slice 8): {skill}, {best}, {to}, {larder}, {tale}. */
+  near?: string;
 }
 
 export interface SelfDef {
@@ -82,6 +84,8 @@ export interface SelfDef {
   turns: Readonly<Record<LifeTurn, string>>;
   /** What was missing when the one an ambition needed is gone ("{about} is gone"). */
   gone: string;
+  /** How an ambition was taken (6U Slice 8): by turn, `later` by chance, `arrival`. */
+  taken: Readonly<Record<LifeTurn | 'later' | 'arrival', string>>;
   ambitions: readonly AmbitionDef[];
 }
 

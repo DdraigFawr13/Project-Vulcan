@@ -15,6 +15,7 @@ import { practiceOf } from '../self/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { layAround, practise, spotOf, walkTo } from '../band/index.ts';
 import { skillFor } from './pick.ts';
+import { spareTally } from './spare.ts';
 
 /** Their own bed, else their laid bedroll; none when they have neither. */
 function homeSpot(ctx: SystemContext, p: EntityRow) {
@@ -51,6 +52,7 @@ export function whittling(ctx: SystemContext, p: EntityRow, line: number): boole
   if ((p['carved'] as number) < def.minutes) return true;
   if (!spare(ctx, def.wood) || fromStore(ctx.world, def.wood, 1) < 1) return false;
   p['carved'] = 0;
+  spareTally(ctx, p, 'whittle', 'got');
   carve(ctx, p, line);
   return true;
 }
@@ -67,6 +69,7 @@ function carve(ctx: SystemContext, p: EntityRow, line: number): void {
       data: { name: p['name'] as string, thing: rng.pick(def.things), to: to['name'] as string },
     });
     addMemory(ctx, to.id, def.gift, given, p.id);
+    spareTally(ctx, p, 'whittle', 'gave');
   } else layAround(ctx, def.item, 1, spotOf(p), line);
   if (rng.int(100) < ctx.content.pastimes.mishap.nick) nick(ctx, p, line);
 }
