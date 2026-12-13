@@ -27,13 +27,15 @@ import { practise, priorityLine, same, scaled, skillOf, spotOf, walkTo } from '.
 import { worked } from '../band/index.ts';
 import { canMuck, mucking } from './muck.ts';
 import { canWater, watering } from './water-fields.ts';
+import { digging, ditchWork, takeUpDitch } from '../ditch/index.ts';
 
 const monthOf = (ctx: SystemContext): string =>
   ctx.content.calendar.monthNames[clockAt(ctx.world.tick, ctx.content.calendar).month] ?? '';
 
 interface Task {
   field: EntityRow;
-  mode: 'sow' | 'reap' | 'muck' | 'water';
+  /** For `ditch`, the ditch row (engine ditch), not a field. */
+  mode: 'sow' | 'reap' | 'muck' | 'water' | 'ditch';
 }
 
 const skillName = (content: EngineContent): string =>
@@ -73,9 +75,47 @@ function taskFor(ctx: SystemContext, p: EntityRow): (Task & { tile: number }) | 
   // A dry spell's parched rows are watered before muck is carried.
   const parched = fields.find((f) => f['state'] === 'sown' && canWater(ctx, p, f));
   if (parched) return { field: parched, mode: 'water', tile: -1 };
+  // A wanted ditch (6F Slice 4) is dug, or a silted one cleared, before muck is carried.
+  const ditch = ditchWork(ctx, p);
+  if (ditch) return { field: ditch, mode: 'ditch', tile: -1 };
   // Muck after the sowing: the poorest fallow field first is the first that has ground for it.
   const bare = fields.find((f) => canMuck(ctx, p, f));
   return bare ? { field: bare, mode: 'muck', tile: -1 } : undefined;
+}
+
+/** The line a farming task is taken up with: watering is said once a field a dry spell, and
+ * later turns cite that line (V-036). */
+function sayTask(
+  ctx: SystemContext,
+  p: EntityRow,
+  f: EntityRow,
+  mode: Exclude<Task['mode'], 'ditch'>,
+): number {
+  const { world, content } = ctx;
+  const job = content.work.farm.job;
+  const crop =
+    mode === 'reap' || mode === 'water'
+      ? cropOf(content, f['crop'] as string)
+      : mode === 'sow'
+        ? sowNow(world, content, f)
+        : undefined;
+  const line = {
+    ...{ reap: 'work.tookUpReaping', sow: 'work.tookUpSowing', muck: 'work.tookUpMucking' },
+    water: 'work.tookUpWatering',
+  };
+  const said = mode === 'water' ? (f['wline'] as number) : 0;
+  return (
+    said ||
+    ctx.emit(line[mode], {
+      causes: [
+        ...[f['last'] as number, priorityLine(world, p.id, job)].filter(
+          (l): l is number => l !== undefined && l > 0,
+        ),
+      ],
+      actors: [p.id],
+      data: { name: p['name'] as string, crop: crop?.name ?? '', ...fieldPlace(world, f) },
+    })
+  );
 }
 
 /** Takes up reaping or sowing, if there is a field for it and nobody who puts it higher could. */
@@ -87,29 +127,11 @@ export function takeUpFarming(ctx: SystemContext, p: EntityRow): boolean {
   const task = taskFor(ctx, p);
   if (!task) return false;
   const { field: f, mode } = task;
-  const crop =
-    mode === 'reap' || mode === 'water'
-      ? cropOf(content, f['crop'] as string)
-      : mode === 'sow'
-        ? sowNow(world, content, f)
-        : undefined;
-  const line = {
-    ...{ reap: 'work.tookUpReaping', sow: 'work.tookUpSowing', muck: 'work.tookUpMucking' },
-    water: 'work.tookUpWatering',
-  };
-  // Watering is said once a field a dry spell; later turns cite that line (V-036).
-  const said = mode === 'water' ? (f['wline'] as number) : 0;
-  p['took'] =
-    said ||
-    ctx.emit(line[mode], {
-      causes: [
-        ...[f['last'] as number, priorityLine(world, p.id, job)].filter(
-          (l): l is number => l !== undefined && l > 0,
-        ),
-      ],
-      actors: [p.id],
-      data: { name: p['name'] as string, crop: crop?.name ?? '', ...fieldPlace(world, f) },
-    });
+  if (mode === 'ditch') {
+    takeUpDitch(ctx, p, f, priorityLine(world, p.id, job) ?? 0);
+    return farming(ctx, p);
+  }
+  p['took'] = sayTask(ctx, p, f, mode);
   if (mode === 'water') f['wline'] = p['took'] as number;
   p['job'] = 'farm';
   p['task'] = mode === 'muck' || mode === 'water' ? mode : '';
@@ -165,6 +187,7 @@ export function farming(ctx: SystemContext, p: EntityRow): boolean {
   const f = fieldsOf(world).find((r) => r.id === p['plan']);
   if (p['task'] === 'muck') return (f && mucking(ctx, p, f)) || stop(p);
   if (p['task'] === 'water') return (f && watering(ctx, p, f)) || stop(p);
+  if (p['task'] === 'ditch') return digging(ctx, p) || stop(p);
   const state = f?.['state'];
   const mode: Task['mode'] | undefined =
     state === 'ripe'

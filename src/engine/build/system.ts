@@ -212,7 +212,7 @@ export const buildSystem: System = {
     ...['build.roadPlanned', 'build.roadLaid', 'town.lanePlanned', 'town.laneLaid'],
     ...['town.squarePlanned', 'town.squareLaid', 'town.cartYardPlanned', 'town.cartYardLaid'],
     ...['build.quernPlanned', 'build.millNeeded', 'build.millBuilt', 'build.millSentBack'],
-    ...['build.ovenPlanned', 'mill.stood', 'mill.turns'],
+    ...['build.ovenPlanned', 'mill.stood', 'mill.turns', 'mill.stoodLow', 'mill.runs'],
   ],
   // `nobody`: the line saying nobody is able to build, while that holds; `green`: the green's
   // tile index plus one; `need`: the line saying people sleep in the open, while they do;

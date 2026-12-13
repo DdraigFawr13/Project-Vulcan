@@ -123,5 +123,15 @@ export const CLIMATE_SCHEMAS = {
       finds: obj({ tiles: count, chance: share, kind: text, list: list(text) }),
       ice: obj({ days: count, what: text, drowned: text }),
     }),
+    // Ditches and the mill leat (6F Slice 4, V-291): a year's water carrying past `carry` hours
+    // wants a ditch to the field that carried most, at most `most` tiles from water at least as
+    // high; a tile takes `dig` minutes, clearing silt `clear`; rows within `near` tiles never dry.
+    // Someone who carried `remember` hours in a year keeps `memory`; a withered field's farmer
+    // keeps `withered`. A stream mill stood for low water wants a leat and pond of `pond` tiles.
+    ditch: obj({
+      ...{ carry: count, most: count, dig: count, clear: count, near: count },
+      ...{ remember: count, memory: ref('memories'), withered: ref('memories'), pond: count },
+      silt: text,
+    }),
   }),
 };

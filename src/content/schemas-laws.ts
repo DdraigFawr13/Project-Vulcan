@@ -33,6 +33,11 @@ export const LAWS_SCHEMAS = {
         /** The law named in a line: "the work-hours law". */
         law: text,
         start: id,
+        // 6F Slice 4 (V-291): the land law's custom by the founders' people (setting id to the
+        // cultures that start there; the rest start at `start`), answered at every setting, and
+        // how far each person leans to their own people's custom (`own`).
+        customs: opt(map(list(ref('cultures')))),
+        own: opt(num()),
         // Answered only when a case splits the band (the Strangers law), not when set.
         split: opt(bool()),
         // P6.5: each answer as the Laws sheet words it ("{name} keeps {days}.").
@@ -94,6 +99,10 @@ export const LAWS_SCHEMAS = {
             // 6E Slice 4: how a person leans by their people's attitude to magic (cultures.json
             // `magic`), worded by `words.magic`.
             magic: opt(map(num())),
+            // 6F Slice 4: the works on the land a setting allows (build `landlaw.ts`), and how a
+            // faith's followers lean on it by faith id, by worship.json `lean` (the holy river).
+            works: opt(list(str())),
+            faiths: opt(map(num(), 'faiths')),
             feasts: opt(count),
             // 6B Apprentices (P6.13): every master takes one, by choice, or none (engine teach).
             apprentices: opt(oneOf('all', 'choice', 'none')),

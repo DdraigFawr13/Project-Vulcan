@@ -123,6 +123,20 @@ export interface SeasonsDef {
     finds: { tiles: number; chance: number; kind: string; list: readonly string[] };
     ice: { days: number; what: string; drowned: string };
   };
+  /** Ditches and the mill leat (6F Slice 4, V-291). */
+  ditch: {
+    carry: number;
+    most: number;
+    dig: number;
+    clear: number;
+    near: number;
+    remember: number;
+    memory: string;
+    withered: string;
+    pond: number;
+    /** The month ditches silt. */
+    silt: string;
+  };
 }
 
 export type AuraSite = 'peak' | 'spring' | 'wood' | 'lake' | 'cavern' | 'obsidian';
