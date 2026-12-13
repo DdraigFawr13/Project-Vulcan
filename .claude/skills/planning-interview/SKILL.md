@@ -36,12 +36,18 @@ To read answers: one `ArtifactData` `list` on the collection with `query.limit: 
 
 ## Writing questions
 
-- One decision per card. Give 2–5 short options, written as what Morgan would say.
+Round style (D-090 default 5). Morgan picked the recommendation on 61 of 64 measured questions (`decisions/research/2026-12-04-drift-and-forms.md`), so a form asks only what Morgan alone can answer:
+
+- Ask 3-5 questions a round, one at a time: one decision per card. The count is the questions Morgan answers by choosing (`single` or `multi`); open text boxes, the pre-mortem, "What did I miss?", "Veto any default" and `priority` rows don't count.
+- Put everything you would otherwise recommend on a defaults list: one `multi` question titled "Veto any default", one option per default. Say in its `why` that blank means all defaults stand. Ask a question only when the choice is hard to undo, changes the plan, and only Morgan knows the answer.
+- On a question that is hard to undo, ask Morgan's view in a `text` card placed before the options card, so Morgan answers it before seeing the recommendation.
+- Offer no "not sure" option: in the research it was offered 14 times and never chosen. Explain a technical fork in its `why` instead.
+- End each round with one "What did I miss?" `text` question.
+- Give 2–5 short options, written as what Morgan would say.
 - Mark at most one option `rec: 1`, and only when you have a reason. Put that reason, or the trade-off, in `why`. On a design fork (data model, boundaries, storage, platform, framework), `why` also says when each option would fail.
 - Give real numbers in `why` where they decide it ("4 × 3 ft at 1-inch squares is 48 × 36 squares").
-- For technical forks, include an option such as "Not sure, explain in chat".
-- Every question gets its own notes box, so Morgan can write thoughts down while answering instead of at the end. Every section also gets one. End each round with a free-text "anything else" section.
-- Round 1 opens with open `text` questions in Morgan's own words, before any options: what problem this solves, who for, how it's done today, how we'll know it worked, the hard limits and what's out of scope. Options asked first frame the problem. If `docs/CONCEPT.md` exists, the brainstorm already asked these; ask only the ones its Open questions list.
+- Every question gets its own notes box, so Morgan can write thoughts down while answering instead of at the end. Every section also gets one.
+- Round 1 opens with open `text` questions, at most 3, in Morgan's own words, before any options (the same research: "open questions first (max 3)"): what problem this solves and who for, how it's done today; how we'll know it worked; the hard limits and what's out of scope. Options asked first frame the problem. If `docs/CONCEPT.md` exists, the brainstorm already asked these; ask only the ones its Open questions list. Then, in every round 1, a pre-mortem `text` question: "It's a year from now and this failed. Why?"
 - Round 1 then covers setup and constraints, the big forks, and a `priority` row for every wished feature and every suggestion (tag yours `suggested`).
 - Never present an assumption as fact (WS-06). Label unchecked claims ("not checked") in the copy.
 
