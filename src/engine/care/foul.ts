@@ -1,11 +1,13 @@
 // Foul water (P5.7, V-136): a drink within `sick.foulNear` tiles of the midden or a fold, or from
 // a lake in warm weather (`sick.warmLake` degrees), is one exposure to `sick.foulIll` (the flux, health `expose`),
-// with the water tile kept so the band can shun it once the flux shows. A well is never foul.
+// with the water tile kept so the band can shun it once the flux shows. A well is foul only after
+// a flood stood over it, until it is cleaned (6F Slice 3, build foulwell.ts).
 // 6D Slice 5 (V-255): so is water within `town.strains.slops.near` tiles of a home with no
 // cesspit, where its slops go; a flux caught there is counted for the strain `slops` (build
 // cesspits.ts); and, once the drain is built, water just downstream of its mouth (drain.ts).
 import { WATER, type EntityRow } from '../core/index.ts';
-import { foldTiles, livePastures, middensOf, noteStrain, wellsOf } from '../build/index.ts';
+import { foldTiles, foulWellAt, livePastures, middensOf, noteStrain } from '../build/index.ts';
+import { wellsOf } from '../build/index.ts';
 import { householdOf, sloppedBy, whoseOf } from '../build/index.ts';
 import { DRAIN, drainedWater, piecesOf } from '../build/index.ts';
 import { expose } from '../health/index.ts';
@@ -19,7 +21,10 @@ function foulness(
   const { world, content } = ctx;
   const map = world.map;
   const [x, y] = [tile % map.width, Math.floor(tile / map.width)];
-  if (wellsOf(world).some((w) => w['x'] === x && w['y'] === y)) return undefined;
+  if (wellsOf(world).some((w) => w['x'] === x && w['y'] === y)) {
+    const foul = foulWellAt(world, x, y);
+    return foul && { how: content.seasons.living.foul.how, cause: foul['line'] as number };
+  }
   const near = content.health.sick.foulNear;
   const within = (tx: number, ty: number) => Math.max(Math.abs(tx - x), Math.abs(ty - y)) <= near;
   const water = WATER[map.water[tile] ?? 0] || 'water';

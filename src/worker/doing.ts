@@ -49,6 +49,7 @@ const WORK_LABELS = new Map<string, Words>([
   ['mason', ['Going to the stonework', 'Working stone']],
   ['limeburn', ['Going to burn lime', 'Burning lime']],
   ['hearth', ['Going to make a hearth', 'Making a hearth']],
+  ['cleanwell', ['Going to the fouled well', 'Cleaning out the well']],
   ['tend', ['Going to a fire', 'Tending a fire']],
   ['help', ['Going to their master', 'Learning beside their master']],
   ['teach', ['Going to the schoolroom', 'Teaching']],

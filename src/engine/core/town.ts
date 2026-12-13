@@ -180,7 +180,7 @@ export interface StrainsDef {
   slops: { near: number };
   /** Stepping stones lie on at most `most` tiles of one ford (`what` words them), a bridge
    * (`bridge`) replaces stones still crowded. */
-  ford: { most: number; what: string; bridge: string };
+  ford: { most: number; what: string; bridge: string; stone: string };
   /** The drain (once `pits` passes its line): its mouth on running water within `reach` of the
    * green, built within `near` of it; water within `below` steps downstream of it is foul. */
   drain: { below: number; reach: number; near: number };

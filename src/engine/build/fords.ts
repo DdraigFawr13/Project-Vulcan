@@ -29,7 +29,15 @@ export const FORD_TABLES: Schemas = {
 
 export const STONES = 'stepping-stones';
 export const BRIDGE = 'bridge-wood';
-export const FORD_PARTS: ReadonlySet<string> = new Set([STONES, BRIDGE]);
+/** The stone bridge that may follow a wooden one (stonebridge.ts, 6F Slice 3). */
+export const STONE_BRIDGE = 'bridge-stone';
+export const FORD_PARTS: ReadonlySet<string> = new Set([STONES, BRIDGE, STONE_BRIDGE]);
+
+/** The words for a ford's work of part `kind` ("wooden bridge"). */
+export function fordWords(content: SystemContext['content'], kind: string): string {
+  const dial = content.town.strains.ford;
+  return kind === STONES ? dial.what : kind === BRIDGE ? dial.bridge : dial.stone;
+}
 
 export const fordsOf = (world: WorldState): EntityRow[] => world.entities['ford'] ?? [];
 
@@ -194,12 +202,11 @@ export function finishFords(ctx: SystemContext): void {
     const part = content.buildings.parts.findIndex((p) => p.id === kind) + 1;
     const tiles = f['tiles'] as number[];
     if (!tiles.every((i) => world.map.built[i] === part)) continue;
-    const dial = content.town.strains.ford;
     f['state'] = 'built';
     f['laid'] = ctx.emit('build.fordLaid', {
       causes: [f['line'] as number],
       data: {
-        what: kind === STONES ? dial.what : dial.bridge,
+        what: fordWords(content, kind),
         water: waterAt(world, tiles[0]!),
         tiles: tiles.length === 1 ? '1 tile' : `${tiles.length} tiles`,
         done: workWords(content, kind).done,

@@ -20,3 +20,4 @@ export { takeUpThatching, thatching } from './thatch.ts';
 export { masonry, takeUpMasonry } from './mason.ts';
 export { limeBurning, takeUpLime } from './lime.ts';
 export { askLevel, takeUpAsk } from './askwork.ts';
+export { CLEAN_JOB, cleaningWell, takeUpWellCleaning } from './wellclean.ts';

@@ -71,7 +71,7 @@ export interface TripDials {
 export interface PlaceKind {
   id: string;
   name: string;
-  rule: 'spring' | 'grove' | 'bank' | 'pool' | 'lookout' | 'cliff' | 'seam';
+  rule: 'spring' | 'grove' | 'bank' | 'pool' | 'lookout' | 'cliff' | 'seam' | 'flood';
   size: number;
   gap: number;
   most: number;

@@ -35,6 +35,7 @@ type Duty = 'fold' | 'unfold';
 /** Work whose kind on the Work sheet is not its job name. */
 const KIND: Readonly<Record<string, string>> = {
   hearth: 'build',
+  cleanwell: 'build',
   station: 'build',
   bury: 'build',
   dress: 'heal',

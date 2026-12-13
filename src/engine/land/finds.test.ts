@@ -39,7 +39,9 @@ describe('finds', () => {
       }
     }
     // Seams are not laid: they are spotted in rock faces (V-215).
-    const laid = content.work.scout.places.kinds.filter((k) => k.rule !== 'seam');
+    const laid = content.work.scout.places.kinds.filter(
+      (k) => k.rule !== 'seam' && k.rule !== 'flood',
+    );
     expect([...kinds].sort()).toEqual(laid.map((k) => k.id).sort());
   });
 

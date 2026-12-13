@@ -55,11 +55,12 @@ function found(ctx: SystemContext, place: Place, p: EntityRow | undefined, trip:
   );
   const cause = trip || ((p?.['took'] as number) ?? 0);
   const line = ctx.emit('land.found', {
-    causes: cause > 0 ? [cause] : [],
+    causes: [cause, place.cause ?? 0].filter((l) => l > 0),
     actors: p ? [p.id] : [],
     data: {
       name: (p?.['name'] as string) ?? 'Someone',
-      what: kind.name,
+      // A flood's find (6F Slice 3) has its own words.
+      what: (kind.rule === 'flood' && place.what) || kind.name,
       far: apart(place.x, place.y, g.x, g.y),
       dir: compass(place.x - g.x, place.y - g.y),
       magic: magic ? def.magicWords : '',

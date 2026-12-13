@@ -103,7 +103,7 @@ export const SCOUT = obj({
       obj({
         id,
         name: text,
-        rule: oneOf('spring', 'grove', 'bank', 'pool', 'lookout', 'cliff', 'seam'),
+        rule: oneOf('spring', 'grove', 'bank', 'pool', 'lookout', 'cliff', 'seam', 'flood'),
         size: count,
         gap: count,
         most: count,

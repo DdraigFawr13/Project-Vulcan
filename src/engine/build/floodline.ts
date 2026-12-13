@@ -12,6 +12,7 @@ import { addMemory, heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { corridorOf } from '../weather/index.ts';
 import { loseBridges } from './bridgelost.ts';
+import { layFind, rollFind } from './floodfind.ts';
 import type { FloodNote, Rect } from './way.ts';
 
 const marksOf = (world: WorldState): EntityRow[] => world.entities['floodMark'] ?? [];
@@ -102,12 +103,13 @@ export function floodNote(ctx: SystemContext, note: FloodNote, what: string, lin
   });
 }
 
-/** Each hour: a flood that has topped since the last look is marked, remembered and may carry
- * off a bridge. */
+/** Each hour: a flood that has topped since the last look is marked, remembered, may carry off a
+ * bridge and may leave a find once it is down. */
 export function seeFlood(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const w = world.systems['weather'];
   const top = w?.['top'] ?? 0;
+  layFind(ctx);
   if (!top || top === state['topSeen']) return;
   state['topSeen'] = top;
   const over = w!['peak']! - content.seasons.river.bank;
@@ -120,4 +122,5 @@ export function seeFlood(ctx: SystemContext): void {
     addMemory(ctx, p.id, memory, top);
   }
   loseBridges(ctx, top, over);
+  rollFind(ctx, top);
 }

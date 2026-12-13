@@ -218,8 +218,7 @@ export interface MapState {
   places: Place[];
 }
 
-/** One find on the map: its kind (`work.scout.places.kinds` id) and tile; who found it, the
- * line and the tick, each 0 until then. */
+/** A find on the map: kind (`work.scout.places.kinds` id), tile; finder, line, tick (0 till found). */
 export interface Place {
   kind: string;
   x: number;
@@ -227,7 +226,8 @@ export interface Place {
   by: number;
   line: number;
   tick: number;
-  what?: string; // a seam's ore (V-215)
+  what?: string; // a seam's ore (V-215); a flood find's words (6F Slice 3)
+  cause?: number; // the line that laid it: a flood find's flood top (6F Slice 3)
 }
 
 /** One scouting trip (6W Slice 4): the need behind it, where its news centres and how many of the

@@ -12,9 +12,11 @@ export const FLOOD_TABLES: Schemas = {
   /** A flood bank (banks.ts): its tiles, the cm over the river's banks it holds to, `state`
    * `plan`, `built` or `broken` (plans again), the line that wanted it and the line it was laid. */
   bank: { tiles: 'ints', height: 'int', state: 'text', line: 'event', laid: 'event' },
+  /** A well a flood stood over (foulwell.ts), foul until cleaned, and the line that said so. */
+  foulWell: { well: 'entity', line: 'event' },
 };
 
-/** The lines of 6F Slice 3's build side (floodline.ts, bridgelost.ts, banks.ts). */
+/** The lines of 6F Slice 3's build side (floodline.ts, bridgelost.ts, banks.ts, stonebridge.ts, foulwell.ts). */
 export const FLOOD_LINES = [
   'build.floodAbove',
   'build.floodBelow',
@@ -22,4 +24,7 @@ export const FLOOD_LINES = [
   'build.bankWanted',
   'build.bankLaid',
   'build.bankBroke',
+  'build.stoneWanted',
+  'build.wellFoul',
+  'build.wellCleaned',
 ];

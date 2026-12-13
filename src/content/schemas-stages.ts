@@ -82,7 +82,7 @@ export const STAGES_SCHEMAS = {
         where: text,
       }),
       slops: obj({ near: num({ min: 1 }) }),
-      ford: obj({ most: num({ min: 1 }), what: text, bridge: text }),
+      ford: obj({ most: num({ min: 1 }), what: text, bridge: text, stone: text }),
       drain: obj({ below: num({ min: 1 }), reach: num({ min: 1 }), near: num({ min: 1 }) }),
       strays: obj({
         chance: num({ min: 1, max: 100 }),
