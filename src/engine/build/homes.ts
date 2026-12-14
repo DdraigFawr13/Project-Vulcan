@@ -18,6 +18,8 @@ import { levelInstead } from './level.ts';
 import { widenRing } from './ring.ts';
 import { freeHome, takeHome } from './ruins.ts';
 import { siteByWays } from './lanes.ts';
+import { cutsHome, planRockHome } from './rockhome.ts';
+import { leaveStalledCuts } from './rockcut.ts';
 import { waysFor, type Fit } from './streets.ts';
 
 const list = (items: readonly string[]): string =>
@@ -130,6 +132,7 @@ function planHome(ctx: SystemContext, green: Spot): void {
   const ids = householdOf(world, p.id);
   // 6D Slice 7: a free home that sleeps them is taken before a new one is planned.
   if (takeFree(ctx, ids, old)) return;
+  if (rockFirst(ctx, green, p, ids, old)) return;
   const table = content.strangers.home.work[p['trade'] as string];
   const work = workOf(world, table);
   const cause = (old ? old['outgrown'] : p['wants']) as number;
@@ -166,6 +169,28 @@ function planHome(ctx: SystemContext, green: Spot): void {
   });
 }
 
+/** 6F Slice 6: a household of a people who live in the rock cut their home into a face when the
+ * law allows (rockhome.ts), else waits a day while another room is cut; true when it did either. */
+function rockFirst(
+  ctx: SystemContext,
+  green: Spot,
+  p: EntityRow,
+  ids: readonly number[],
+  old: EntityRow | undefined,
+) {
+  const { world, content, state } = ctx;
+  // An outgrown home is left for a house (a default: rock homes are not outgrown into rock).
+  if (old || !cutsHome(ctx, p)) return false;
+  const size = [...content.buildings.house.sizes]
+    .filter((s) => s.sleeps >= ids.length)
+    .sort((a, b) => a.sleeps - b.sleeps)[0];
+  if (!size) return false;
+  const wants = [...new Set(ids.map((id) => personOf(world, id)?.['wants'] as number))];
+  const rock = planRockHome(ctx, green, ids, size, wants, whoseOf(world, ids));
+  if (rock) state['homeTried'] = rock === 'wait' ? world.tick : 0;
+  return !!rock;
+}
+
 /** When the last of the band sleeps in a home of their own, the first house becomes the hall. */
 function becomeHall(ctx: SystemContext): void {
   const { world, content } = ctx;
@@ -196,6 +221,7 @@ function becomeHall(ctx: SystemContext): void {
 /** Each hour: wants said, a home grown or outgrown and left, a home planned, the hall opened. */
 export function planHomes(ctx: SystemContext, green: Spot): void {
   sayWants(ctx);
+  leaveStalledCuts(ctx);
   growHomes(ctx, green);
   leaveOutgrown(ctx);
   planHome(ctx, green);

@@ -36,7 +36,7 @@ export function leakOf(world: WorldState, content: EngineContent, piece: EntityR
   return Math.max(1, Math.floor(sum / edge.size) + roof);
 }
 
-/** The sum of the leaks of the edge parts' tiles: a stone wall set by a knower of lime mortar
+/** The sum of the leaks of the edge parts' tiles (bare rock `leak.rock`): a stone wall set by a knower of lime mortar
  * loses `by` per cent less heat (V-219). */
 function edgeLeak(world: WorldState, content: EngineContent, edge: Set<number>): number {
   const { leak, open } = content.work.fire.air;
@@ -45,7 +45,10 @@ function edgeLeak(world: WorldState, content: EngineContent, edge: Set<number>):
   let sum = 0;
   for (const n of edge) {
     const part = content.buildings.parts[world.map.built[n]! - 1];
-    const one = (part && leak[part.id]) ?? open;
+    // Bare rock round a room cut into a face holds heat like a good wall (6F Slice 6).
+    const rock =
+      !part && content.terrain.kinds[world.map.tiles[n]!]?.stone ? leak['rock'] : undefined;
+    const one = (part && leak[part.id]) ?? rock ?? open;
     const eased = mortared.has(n) && lime.on?.includes(part?.material ?? '');
     sum += eased ? Math.floor((one * (100 - lime.by)) / 100) : one;
   }

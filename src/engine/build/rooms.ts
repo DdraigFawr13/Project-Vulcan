@@ -61,9 +61,10 @@ function shapeAt(world: WorldState, content: EngineContent, start: number): Shap
  * map's edge, passes `rooms.most` tiles or has no door. */
 function flood(world: WorldState, content: EngineContent, start: number): Shape | null {
   const map = world.map;
+  // Bare rock stands as a wall too: a room cut into a face (6F Slice 6, rockcut.ts).
   const shut = (i: number) => {
     const kind = builtKind(world, content, i);
-    return kind === 'wall' || kind === 'door';
+    return kind === 'wall' || kind === 'door' || !!content.terrain.kinds[map.tiles[i]!]?.stone;
   };
   if (shut(start)) return null;
   const seen = new Set([start]);
