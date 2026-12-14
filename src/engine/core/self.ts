@@ -51,6 +51,18 @@ export interface AmbitionDef {
   near?: string;
 }
 
+/** A blow that ends ambitions in life (V-318 q3): the lines that strike (`events`, or turning
+ * points of `turning` kinds), the ambition kinds struck, the days with no step closer an
+ * ambition must have stood (`stale`), and what was missing ({their}, {them}). */
+export interface BlowDef {
+  id: string;
+  events: readonly string[];
+  turning?: readonly string[];
+  kinds: readonly AmbitionDef['kind'][];
+  stale: number;
+  missing: string;
+}
+
 export interface SelfDef {
   at: number;
   most: number;
@@ -87,6 +99,11 @@ export interface SelfDef {
   /** How an ambition was taken (6U Slice 8): by turn, `later` by chance, `arrival`. */
   taken: Readonly<Record<LifeTurn | 'later' | 'arrival', string>>;
   ambitions: readonly AmbitionDef[];
+  /** Hard years and the lord's demands (V-318 q3). */
+  blows: readonly BlowDef[];
+  /** A rival gets there first (V-318 q3): who counts as one (`memories` about the winner), and
+   * how it was lost ({winner}, {them}). */
+  rivals: { memories: readonly string[]; why: string };
 }
 
 export interface SelfDefs {

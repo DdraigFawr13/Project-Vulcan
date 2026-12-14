@@ -111,6 +111,8 @@ export interface ColonyDef {
     /** The trouble line's last words: the law it will ask for, or none. */
     ask: string;
     none: string;
+    /** The bar for a trouble the valley's leans make its own (V-318 q3). */
+    land: { least: number; share: number; days: number };
     kinds: readonly TroubleDef[];
   };
   /** Turning points (6U Slice 6, V-285 q4 to q6). */
@@ -127,6 +129,8 @@ export interface TroubleDef {
   asks: readonly { law: string; to: string }[];
   names: readonly string[];
   turning?: boolean;
+  /** The leans that make it the valley's own, heard at the `land` bar (V-318 q3). */
+  leans?: readonly string[];
 }
 
 /** What a turning point does (V-318): each is one engine mark (`turning/marks.ts`). */

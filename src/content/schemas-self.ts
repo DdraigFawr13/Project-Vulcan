@@ -3,6 +3,11 @@
 import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, id, text } from './schema-fields';
 
+const AMBITION_KINDS = [
+  ...['master', 'learn', 'house', 'marry', 'child', 'larder'],
+  ...['childWed', 'elder', 'title', 'outlive', 'tale', 'lord'],
+] as const;
+
 export const SELF_SCHEMAS = {
   self: obj({
     // A role is held from `at` points, at most `most` of them; a held role gives way only to one
@@ -58,20 +63,7 @@ export const SELF_SCHEMAS = {
       obj({
         id,
         text,
-        kind: oneOf(
-          'master',
-          'learn',
-          'house',
-          'marry',
-          'child',
-          'larder',
-          'childWed',
-          'elder',
-          'title',
-          'outlive',
-          'tale',
-          'lord',
-        ),
+        kind: oneOf(...AMBITION_KINDS),
         when: oneOf('grown', 'married', 'child', 'widowed', 'old'),
         patient: opt(bool()),
         missing: str(),
@@ -84,5 +76,19 @@ export const SELF_SCHEMAS = {
         near: opt(str()),
       }),
     ),
+    // Hard years and the lord's demands (V-318 q3): the lines that strike (`events`, or turning
+    // points of `turning` kinds), the kinds struck, the days with no step closer (`stale`).
+    blows: list(
+      obj({
+        id,
+        events: list(text),
+        turning: opt(list(str())),
+        kinds: list(oneOf(...AMBITION_KINDS)),
+        stale: num({ min: 1 }),
+        missing: str(),
+      }),
+    ),
+    // A rival gets there first (V-318 q3): who counts as one, and how it was lost.
+    rivals: obj({ memories: list(ref('memories')), why: str() }),
   }),
 };

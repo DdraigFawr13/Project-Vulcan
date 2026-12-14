@@ -11,6 +11,7 @@ import { alive } from '../entity/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { System } from '../sim/index.ts';
 import { takeUp, tend } from './ambitions.ts';
+import { settleBlows } from './blows.ts';
 import { passTurns } from './life.ts';
 import { settleLines, sweep } from './lines.ts';
 import { settleRoles } from './roles.ts';
@@ -38,6 +39,7 @@ export const selfSystem: System = {
     if (fresh.length) {
       state['seen'] = fresh.at(-1)!.id;
       settleLines(ctx, fresh);
+      settleBlows(ctx, fresh);
     }
     if (clockAt(world.tick, content.calendar).hour !== content.self.hour) return;
     const day = Math.floor(world.tick / TICKS_PER_DAY);
