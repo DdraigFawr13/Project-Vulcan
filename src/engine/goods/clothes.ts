@@ -41,8 +41,17 @@ export const wornIn = (
   content: EngineContent,
   person: number,
   slot: string,
-): EntityRow | undefined =>
-  wornOf(world, person).find((i) => garmentOf(content, i['kind'] as string)?.slot === slot);
+): EntityRow | undefined => {
+  // Only that slot's garment kinds are read; the first in the table (lowest id) as before.
+  const by = itemsByKind(world);
+  let first: EntityRow | undefined;
+  for (const [kind, g] of garmentsBy(content)) {
+    if (g.slot !== slot) continue;
+    for (const i of by.get(kind) ?? [])
+      if (i['holder'] === person && i['state'] === 'worn' && (!first || i.id < first.id)) first = i;
+  }
+  return first;
+};
 
 /** Per cent of its life a worn garment has left. */
 export function leftOf(content: EngineContent, item: EntityRow): number {

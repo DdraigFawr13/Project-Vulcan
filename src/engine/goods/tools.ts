@@ -167,8 +167,15 @@ function freeByKind(world: WorldState, content: EngineContent): Map<string, Enti
 }
 
 /** The tools `person` holds. */
-export const heldBy = (world: WorldState, content: EngineContent, person: number): EntityRow[] =>
-  itemsOf(world).filter((i) => isHeld(i) && i['owner'] === person && toolOf(content, i));
+export function heldBy(world: WorldState, content: EngineContent, person: number): EntityRow[] {
+  // Only tool kinds are read, then put back in table (id) order.
+  const out: EntityRow[] = [];
+  for (const [kind, items] of itemsByKind(world)) {
+    if (!itemDef(content, kind)?.tool) continue;
+    for (const i of items) if (isHeld(i) && i['owner'] === person) out.push(i);
+  }
+  return out.sort((a, b) => a.id - b.id);
+}
 
 /** Lays a new tool on a spot (the store); returns the item. */
 export function layTool(
