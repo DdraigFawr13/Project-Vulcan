@@ -17,6 +17,7 @@ import { apart, kitFor, unpack } from './camp.ts';
 import { astray } from './trouble.ts';
 import { BEYOND, lastFound, origin, spotPlaces, toldBeyond } from './places.ts';
 import { sourceAt, type Good } from './sources.ts';
+import { knownStand } from './stand.ts';
 import type { OreNeed } from './seams.ts';
 import { alongWord, spendWord, wordOf } from './word.ts';
 import { alongFaces, betterMiner, faceTarget, oreAsNeed, prospectHome } from './prospect.ts';
@@ -128,7 +129,7 @@ function frontier(ctx: SystemContext, p: EntityRow, need: Need): Spot | undefine
       if (spot) [best, score] = [spot, s];
       break;
     }
-  return best;
+  return best ?? knownStand(ctx, need.def, (x, y) => standable(ctx, p, x, y));
 }
 
 /** Restless and hardy people go first: `p` without one of `traits` waits while someone free

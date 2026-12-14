@@ -102,6 +102,21 @@ describe('scouting', () => {
     });
   }
 
+  it('with no unseen land left within reach of a trip, a scout makes for the nearest known wood', () => {
+    // 6U balance (Crow 1 sat at logs 0 beside 1,343 known trees): all land out to `far` seen.
+    const w = woodless('anvil', { known: content.work.scout.far + 10 });
+    const [ox, oy] = storeAt(w);
+    let told: ReturnType<typeof allLines>[number] | undefined;
+    for (let t = 0; t < 6 * DAY && !told; t += HOUR) {
+      step(w, sim, HOUR);
+      told = allLines(w).find((e) => e.type === 'land.toldOf' || e.type === 'land.noWord');
+    }
+    expect(told?.type).toBe('land.toldOf');
+    const find = w.map.finds.find((f) => f.line === told!.id)!;
+    expect(find.good).toBe('logs');
+    expect(cheb(find.x, find.y, ox, oy)).toBeGreaterThan(content.work.fell.reach);
+  });
+
   it('never chooses work on ground nobody has seen', () => {
     // Only a few tiles round the green are known: everything chosen must lie on known ground.
     const w = createWorld(sim, 'tallow');

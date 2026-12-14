@@ -21,7 +21,7 @@
     { "id": "masterwork", "when": "grown", "text": "to make a masterwork in {skill}", "kind": "master", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 4, "to": 8, "missing": "{their} hands never got there", "near": "{skill} at {best} of {to}" },
     { "id": "house", "when": "grown", "text": "to have a house of {their} own", "kind": "house", "missing": "no house rose for {them}" },
     { "id": "marry", "when": "grown", "text": "to marry", "kind": "marry", "missing": "nobody came courting", "lost": "{winner} wed {about}" },
-    { "id": "title", "when": "grown", "text": "to be named the master of {their} trade", "kind": "title", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 6, "missing": "{their} {skill} stood still", "lost": "{winner} was named the master first", "near": "{skill} at {best}" },
+    { "id": "title", "when": "grown", "text": "to be named the master of {their} trade", "kind": "title", "skills": ["smithing", "crafting", "cooking", "building", "stoneworking"], "from": 9, "missing": "{their} {skill} stood still", "lost": "{winner} was named the master first", "near": "{skill} at {best}" },
     { "id": "child", "when": "married", "text": "to have a child", "kind": "child", "missing": "no child came" },
     { "id": "larder", "when": "married", "text": "to see a full larder", "kind": "larder", "missing": "the store never filled", "near": "{best} days of food put by, of {larder}" },
     { "id": "child-wed", "when": "child", "text": "to see {about} wed", "kind": "childWed", "patient": true, "missing": "" },

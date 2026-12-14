@@ -97,7 +97,9 @@ function formFrom(
 }
 
 /** The lord's hard year (a turning point, V-285 q4): a faction from trouble `id` of `members`
- * that holds together to `holds`, citing `cause`; its line, or 0 when no step or law is left. */
+ * that holds together to `holds`, citing `cause`; its line, or 0 when no step or law is left.
+ * When a faction already stands on that law asking the same step (V-159's), they join it and it
+ * holds together to `holds` instead (6U balance: the lord's year had never fired). */
 export function troubleFaction(
   ctx: SystemContext,
   id: string,
@@ -108,8 +110,12 @@ export function troubleFaction(
   const t = troubleDef(ctx.content, id);
   const ask = t && askOf(ctx.world, ctx.content, t);
   if (!t || !ask || !members.length) return 0;
-  if (factionsOf(ctx.world).some((f) => f['law'] === ask.def.id)) return 0;
-  return formFrom(ctx, t, ask, members, [cause], holds);
+  const standing = factionsOf(ctx.world).find((f) => f['law'] === ask.def.id);
+  if (!standing) return formFrom(ctx, t, ask, members, [cause], holds);
+  if (standing['asks'] !== ask.asks) return 0;
+  standing['members'] = [...new Set([...(standing['members'] as number[]), ...members])];
+  standing['holds'] = Math.max(standing['holds'] as number, holds);
+  return standing['line'] as number;
 }
 
 /** Daily, after the law factions: each trouble's run of days over the bar; on its `days`th, its
