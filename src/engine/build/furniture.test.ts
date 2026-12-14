@@ -228,6 +228,7 @@ describe('carpentry and furniture', () => {
       'markStore',
       'hurt',
       'sicken',
+      'raiseRiver', // 6F Slice 8: the river rises at once, test mode only
     ];
     const kinds = SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {}));
     expect(kinds.filter((k) => !levers.includes(k) && !tools.includes(k))).toEqual([]);

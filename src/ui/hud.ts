@@ -9,6 +9,7 @@ import type {
   JumpView,
   LandingsView,
   MoodView,
+  RiverView,
   Speed,
   TimingView,
   WeatherView,
@@ -30,6 +31,7 @@ export type PanelButton =
   | 'dawn'
   | 'mood'
   | 'town'
+  | 'river'
   | 'stops';
 
 export interface HudActions {
@@ -65,6 +67,20 @@ export class Hud {
     class: 'moodword stageword',
     'data-testid': 'stage',
     hidden: '',
+  });
+  /** The river's plate (6F Slice 8, V-306): Spate, Flood or Storm between the speeds and Ledger,
+   * hidden when the river is only high; and the weather words, which open the same River sheet. */
+  private readonly riverPlate = el('button', {
+    type: 'button',
+    class: 'word riverplate',
+    'aria-pressed': 'false',
+    'data-testid': 'river-plate',
+    hidden: '',
+  });
+  private readonly sky = el('button', {
+    type: 'button',
+    class: 'moodword skyword',
+    'data-testid': 'sky',
   });
   /** ❚❚, the speed plate and ▸▸ with its tray, and the jump line (V-191). */
   readonly time: TimeBar;
@@ -142,6 +158,7 @@ export class Hud {
       (kind === 'ledger' ? panels : menu).append(button);
     }
     panels.append(more, menu);
+    this.wireRiver(actions);
     this.menu = { root: menu, button: more };
     const status = el('div', { class: 'status' });
     status.append(group, panels);
@@ -189,11 +206,14 @@ export class Hud {
     colony?: { charter?: { name: string }; known?: string; once?: string };
     /** The town's stage (6D Slice 4). */
     town?: { word: string };
+    /** The river's plate and sheet (6F Slice 8). */
+    river?: RiverView;
   }): void {
     const { clock, tick, at, weather, mood } = s;
     const pad = (n: number) => String(n).padStart(2, '0');
     const season = clock.season.charAt(0).toUpperCase() + clock.season.slice(1);
-    const sky = weather ? ` · ${weather.words}, ${weather.temperature} °C` : '';
+    if (weather) this.sky.textContent = `${weather.words}, ${weather.temperature} °C`;
+    this.showRiver(s.river?.plate);
     this.clock.replaceChildren(
       el('span', { class: 'time' }, `${pad(clock.hour)}:${pad(clock.minute)}`),
       ` · Day ${clock.day} of ${clock.monthName}, Year ${clock.year}`,
@@ -202,7 +222,9 @@ export class Hud {
       this.clock.append(
         el('span', { class: 'testbadge', 'data-testid': 'test-badge' }, 'TEST MODE'),
       );
-    const line = el('small', {}, `${season}${sky} · ${this.where}`);
+    const line = el('small', {}, season);
+    if (weather) line.append(' · ', this.sky);
+    line.append(` · ${this.where}`);
     if (s.town) {
       this.stage.hidden = false;
       this.stage.textContent = s.town.word;
@@ -227,6 +249,22 @@ export class Hud {
     this.debug.dataset['tick'] = String(tick);
     this.debug.dataset['at'] = String(Math.round(at));
     this.debug.textContent = `${this.fps} fps · tick ${tick}${this.timing}`;
+  }
+
+  /** The plate goes before Ledger; it and the weather words open the River sheet. */
+  private wireRiver(actions: HudActions): void {
+    this.panels.get('ledger')!.before(this.riverPlate);
+    this.panels.set('river', this.riverPlate);
+    for (const b of [this.riverPlate, this.sky])
+      b.addEventListener('click', () => (this.showMenu(false), actions.togglePanel('river')));
+  }
+
+  /** The river's plate: its word, or hidden. */
+  private showRiver(plate: RiverView['plate']): void {
+    this.riverPlate.hidden = !plate;
+    if (!plate || this.riverPlate.textContent === plate.word) return;
+    this.riverPlate.textContent = plate.word;
+    this.riverPlate.setAttribute('aria-label', plate.label);
   }
 
   /** The worker's tick timing for the debug line (P2.0): mean and p95 ms, and the slowest system. */

@@ -76,6 +76,8 @@ export function overColour(c: Colours, level: LevelArrays, i: number, surface = 
   const part = level.built[i] ? c.parts[level.built[i]! - 1] : undefined;
   if (part) colour = mix(colour, part.rgb, part.cover);
   if (feature) colour = mix(colour, feature.rgb, feature.cover);
+  // Flooded land reads pale blue (6F Slice 8, V-306 q2): the ice colour over what stands there.
+  if (surface && (level.flood?.[i] ?? 0) & 1) colour = mix(colour, c.ice, 0.7);
   return colour;
 }
 
