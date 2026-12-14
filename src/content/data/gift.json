@@ -1,0 +1,20 @@
+{
+"near":30,
+"spot":{"times":2,"school":50},
+"parent":{"times":3,"school":50},
+"raised":"gifted",
+"never":["legendary"],
+"cap":{"most":2,"of":3},
+"knack":{"from":"faint","perHours":80,"minutes":60,"made":["carpentry","smith"]},
+"study":{"awakening":"long-study"},
+"jobs":{
+"fire":["cook","bake","cure","smith","smelt","charcoal","limeburn","potter","chandle","tend"],
+"water":["fish","brew","mill"],
+"earth":["quarry","mine","mason","build"],
+"air":["scout","hunt","fell","thatch"],
+"life":["farm","herd","forage","heal","beekeep","tan"],
+"mind":["teach","bard","innkeep","weave","tailor","carpentry","craft-tools","craft-wares","cooper"]
+},
+"sites":{"peak":"the high peak","spring":"the spring","wood":"the old wood","lake":"the still lake","cavern":"the great cavern","obsidian":"the black seam"},
+"words":{"tier.faint":"a faint","tier.gifted":"a true","tier.strong":"a strong","tier.exceptional":"a rare","tier.legendary":"a legendary","parent":" like {their} {parent} before {them}","spot":", born a morning's walk from {site}","girl":"daughter","boy":"son","mother":"mother","father":"father","quick":"the work went at twice the pace for an hour","finer":"the next piece will come out a step finer","unknown":"though nobody here knows it"}
+}

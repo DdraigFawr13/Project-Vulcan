@@ -9,6 +9,7 @@
 // to `roll` from the `craft` stream, worded as furniture is. Wants never pull ingots: with none
 // to be had, or with no charcoal, one alert says what is lacking. Open wants also count towards
 // the charcoal the clamp burns (`toolCharcoal`).
+import { knackScore } from '../gift/index.ts';
 import { streamFor, type EntityRow } from '../core/index.ts';
 import { piecesOf, qualityOf } from '../build/index.ts';
 import {
@@ -333,7 +334,8 @@ function made(
 ) {
   const { world, content } = ctx;
   const t = content.tools;
-  const score = tool.level + streamFor(world, t.stream).between(-t.roll, t.roll);
+  const rolled = tool.level + streamFor(world, t.stream).between(-t.roll, t.roll);
+  const score = knackScore(ctx, p, rolled);
   const word = qualityOf(content, score);
   const k = t.kinds.find((x) => x.id === tool.kind)!;
   const m = t.materials.find((x) => x.id === tool.material)!;

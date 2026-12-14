@@ -33,6 +33,7 @@ import { ASKS_SCHEMAS } from './schemas-asks';
 import { TIME_SCHEMAS } from './schemas-time';
 import { TOOLS_SCHEMAS } from './schemas-tools';
 import { TOWNPATHS_SCHEMAS } from './schemas-townpaths';
+import { GIFT_SCHEMAS } from './schemas-gift';
 import { WILD_SCHEMAS } from './schemas-wild';
 import { WORLD_SCHEMAS } from './schemas-world';
 
@@ -53,6 +54,7 @@ export const SCHEMAS = {
   ...LAMP_SCHEMAS,
   ...STAGES_SCHEMAS,
   ...TOWNPATHS_SCHEMAS,
+  ...GIFT_SCHEMAS,
   ...TALES_SCHEMAS,
   ...PASTIMES_SCHEMAS,
   ...LEANS_SCHEMAS,
