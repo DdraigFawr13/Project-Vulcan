@@ -2,13 +2,14 @@
 // stands inside a house's walls it gets a line, and its sleepers sleep on a dry floor elsewhere
 // until it drains (people `mind.ts`, `beds.ts` `bedSpot` never offers a wet floor). Walls of a
 // soft material (`seasons.river.soft`: clay and wattle) that stand under water `fallDays` days
-// fall, with a line, and are plans again for the builders; timber and stone stand. The water is
-// the weather's (`map.wet`).
+// fall, with a line, and are plans again for the builders; timber and stone stand. The household
+// remembers it for a season (rivertook.ts, 6F Slice 7). The water is the weather's (`map.wet`).
 import type { EntityRow } from '../core/index.ts';
 import { addEntity, entityOf, removeEntity, tableOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { mainOf } from './beds.ts';
 import { sizeOf } from './houses.ts';
+import { feelRiver, householdIn } from './rivertook.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
 
@@ -59,6 +60,7 @@ export function floodHomes(ctx: SystemContext): void {
       data: { house: named(ctx, h) },
     });
     addEntity(world, 'flooded', { house: h.id, days: 1, line });
+    feelRiver(ctx, householdIn(ctx, mainOf(world, h)), line);
   }
 }
 

@@ -59,6 +59,15 @@ export interface SeasonsDef {
       drowned: string;
     };
     silt: { years: number; gain: number };
+    /** A great flood moves the river (6F Slice 7, V-304): content schemas-climate.ts. */
+    great: {
+      over: number;
+      around: number;
+      sand: number;
+      apart: number;
+      neck: number;
+      skip: number;
+    };
     spoil: readonly string[];
   };
   /** Hard weather (6F Slice 2, V-283): content schemas-climate.ts. */

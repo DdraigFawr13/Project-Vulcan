@@ -20,6 +20,7 @@
     "soft": ["clay"], "fallDays": 3,
     "crossing": { "reach": 30, "swept": 0.25, "drown": 0.15, "why": "cut off from home at dusk", "what": "the river in spate", "drowned": "Drowned wading the river in spate." },
     "silt": { "years": 3, "gain": 10 },
+    "great": { "over": 50, "around": 13, "sand": 15, "apart": 2, "neck": 12, "skip": 10 },
     "spoil": ["food", "seed", "flour", "cloth", "fleece", "flax", "clothes", "candles", "salt"]
   },
   "storms": {

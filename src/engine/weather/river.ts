@@ -8,6 +8,7 @@ import { TICKS_PER_DAY } from '../core/index.ts';
 import { CHUNK, chunksAcross, raiseChunk } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { corridorOf, underWater, type Corridor } from './corridor.ts';
+import { greatFlood } from './creep.ts';
 
 /** Metres with one decimal, from cm. */
 const metres = (cm: number): string => `${Math.floor(cm / 100)}.${Math.floor((cm % 100) / 10)}`;
@@ -108,7 +109,8 @@ function flood(ctx: SystemContext, corridor: Corridor): void {
   const map = world.map;
   const dials = content.seasons.river;
   const above = state['river']! - dials.bank;
-  const under = above > 0 ? underWater(map, corridor, above, heldBy(world)) : [];
+  const banks = heldBy(world);
+  const under = above > 0 ? underWater(map, corridor, above, banks) : [];
   const today = new Set(under);
   if (under.length && !state['flooding']) startFlood(ctx);
   const changed: number[] = [];
@@ -133,7 +135,17 @@ function flood(ctx: SystemContext, corridor: Corridor): void {
   }
   raiseAll(ctx, changed);
   state['wetTiles'] = wet;
-  floodLines(ctx, under.length, wet);
+  floodLines(ctx, under.length, wet, () => greatAt(ctx, corridor, banks));
+}
+
+/** At a flood's top: a great flood (`great.over` cm past the banks, higher than any the valley
+ * has seen) moves the river (creep.ts), citing the top line. */
+function greatAt(ctx: SystemContext, corridor: Corridor, banks: Map<number, number>): void {
+  const { state, content } = ctx;
+  const { bank, great } = content.seasons.river;
+  const above = state['peak']! - bank;
+  if (above < great.over || state['peak']! <= state['line']!) return;
+  greatFlood(ctx, corridor, above, state['top']!, banks);
 }
 
 /** The flood begins: its line, citing the spell and the spate. */
@@ -147,7 +159,7 @@ function startFlood(ctx: SystemContext): void {
 }
 
 /** The flood's top (the first day it falls) and its end (the last tile drained). */
-function floodLines(ctx: SystemContext, under: number, wet: number): void {
+function floodLines(ctx: SystemContext, under: number, wet: number, great: () => void): void {
   const { state } = ctx;
   if (!state['flooding']) return;
   const level = state['river']!;
@@ -162,6 +174,7 @@ function floodLines(ctx: SystemContext, under: number, wet: number): void {
     });
     // The last top (who saw it, Slice 3); the highest line reached, and the line that says so.
     state['top'] = line;
+    great();
     if (state['peak']! > state['line']!)
       Object.assign(state, { line: state['peak'], lineAt: line });
   }
