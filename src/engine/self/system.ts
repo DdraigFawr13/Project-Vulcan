@@ -2,7 +2,8 @@
 // new ledger lines settle (lines.ts); once a day, at self.json `hour`, everyone alive works out
 // their roles (roles.ts), notes the turns of life they have passed (life.ts) and looks at their
 // ambition (ambitions.ts): reached, a step closer or given up, and, with none, one taken at a turn
-// of life, or every `ambition.checkDays` days by chance. Laws read both (law `weigh.ts`); people
+// of life, or every `ambition.checkDays` days by chance; hard years, the lord's demands and rivals
+// end some in life (blows.ts). Laws read both (law `weigh.ts`); people
 // practise for an ambition in free time (`mind.ts`). Owns `role` and `ambition`; its state holds
 // the last line read (`seen`), the turns passed (`life#<id>`), deaths awaiting a burial line
 // (`died#<ambition>`) and the elder's-seat losses counted (`loss#<ambition>`).

@@ -16,17 +16,24 @@ const fill = (word: string, n: number | string): string => word.replace('{n}', S
 const seasonOf = (world: WorldState, content: EngineContent): number =>
   Math.floor(world.tick / (TICKS_PER_DAY * content.calendar.daysPerMonth * 3));
 
-/** The `walked` test's height above the green, in metres (0 when it sets none). */
-const riseOf = (content: EngineContent): number =>
-  content.callings.callings
-    .flatMap((c) => c.stages.flatMap((s) => s.bar))
-    .find((t) => t.test === 'walked')?.rise ?? 0;
+const RISE = new WeakMap<EngineContent, number>();
+/** The `walked` test's height above the green, in metres (0 when it sets none); the content has
+ * one `walked` test, the wanderer's. */
+function riseOf(content: EngineContent): number {
+  let rise = RISE.get(content);
+  if (rise === undefined) {
+    const bars = content.callings.callings.flatMap((c) => c.stages.flatMap((s) => s.bar));
+    rise = bars.find((t) => t.test === 'walked')?.rise ?? 0;
+    RISE.set(content, rise);
+  }
+  return rise;
+}
 
 /** Whether `p` stands in the hills: `rise` metres or more above the green (V-318 q3). */
 function inHills(world: WorldState, p: EntityRow, rise: number): boolean {
   const map = world.map;
-  if (!rise || !map.elevation) return true;
-  const at = (x: number, y: number) => map.elevation![y * map.width + x] ?? 0;
+  if (!rise) return true;
+  const at = (x: number, y: number) => map.elevation[y * map.width + x] ?? 0;
   return at(p['x'] as number, p['y'] as number) >= at(map.startX, map.startY) + rise;
 }
 

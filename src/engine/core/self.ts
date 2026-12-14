@@ -101,9 +101,10 @@ export interface SelfDef {
   ambitions: readonly AmbitionDef[];
   /** Hard years and the lord's demands (V-318 q3). */
   blows: readonly BlowDef[];
-  /** A rival gets there first (V-318 q3): who counts as one (`memories` about the winner), and
+  /** A rival gets there first (V-318 q3): the kinds it can happen to (skill ambitions: a wedding
+   * or the title is settled by `lines.ts`), who counts as one (`memories` about the winner), and
    * how it was lost ({winner}, {them}). */
-  rivals: { memories: readonly string[]; why: string };
+  rivals: { kinds: readonly AmbitionDef['kind'][]; memories: readonly string[]; why: string };
 }
 
 export interface SelfDefs {

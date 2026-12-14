@@ -7,7 +7,6 @@
 import {
   streamFor,
   TICKS_PER_DAY,
-  WATER,
   type EngineContent,
   type EntityRow,
   type WorldState,
@@ -16,7 +15,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { cropOf, placeOf, tilesOf } from './fields.ts';
 import { yieldAt } from './fieldsoil.ts';
 import { loseRows } from './flooded.ts';
-import { streamsLow, witherLine } from '../weather/index.ts';
+import { shrunkWater, witherLine } from '../weather/index.ts';
 import { byDitch } from './landlaw.ts';
 import { addMemory } from '../needs/index.ts';
 
@@ -43,7 +42,7 @@ export const dryToday = (world: WorldState, content: EngineContent): boolean =>
 export function farFromWater(world: WorldState, content: EngineContent, tile: number): boolean {
   const { width, height, tiles, water } = world.map;
   const near = content.buildings.field.dry.near;
-  const low = streamsLow(world) ? WATER.indexOf('stream') : -1;
+  const low = shrunkWater(world);
   const [x, y] = [tile % width, Math.floor(tile / width)];
   for (let dy = -near; dy <= near; dy += 1)
     for (let dx = -near + Math.abs(dy); dx <= near - Math.abs(dy); dx += 1) {

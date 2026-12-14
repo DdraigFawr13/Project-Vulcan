@@ -35,5 +35,5 @@
     { "id": "hard", "events": ["field.hungryWinter", "field.blight", "field.frostKilled", "field.withered", "field.riverTook", "flock.starved", "weather.snowedIn"], "turning": ["hard"], "kinds": ["learn", "master", "title", "house", "child", "larder"], "stale": 112, "missing": "the hard year took the heart out of it" },
     { "id": "lord", "events": ["lord.tithed", "lord.men", "lord.found", "lord.asked", "lord.marketTaken"], "turning": ["lord"], "kinds": ["learn", "master", "title", "house", "larder"], "stale": 112, "missing": "the lord's demands left nothing over for it" }
   ],
-  "rivals": { "memories": ["ambition-rival", "contest-rival", "feud"], "why": "{winner} got there first" }
+  "rivals": { "kinds": ["learn", "master"], "memories": ["ambition-rival", "contest-rival", "feud"], "why": "{winner} got there first" }
 }

@@ -89,6 +89,10 @@ export const SELF_SCHEMAS = {
       }),
     ),
     // A rival gets there first (V-318 q3): who counts as one, and how it was lost.
-    rivals: obj({ memories: list(ref('memories')), why: str() }),
+    rivals: obj({
+      kinds: list(oneOf(...AMBITION_KINDS)),
+      memories: list(ref('memories')),
+      why: str(),
+    }),
   }),
 };

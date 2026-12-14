@@ -2,7 +2,9 @@
 // year or the lord's demands (self.json `blows`: the lines that strike, the kinds they strike and
 // how long with no step closer an ambition must have stood; each such one is given up, naming the
 // blow and citing its line), and a rival who gets there first (`rivals`: one who holds a rival's
-// memory about the one just fulfilled and wants the same, in the same skill, loses it to them).
+// memory about the one just fulfilled and wants the same, in the same skill, loses it to them;
+// skill ambitions only, as a wedding or the title is already settled in `lines.ts`). Both close
+// with `failed` `gone` (given up) or `lost`, as other endings do.
 import { TICKS_PER_DAY, type BlowDef, type EntityRow, type SimEvent } from '../core/index.ts';
 import { personOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -43,7 +45,7 @@ function rivalsOf(ctx: SystemContext, e: SimEvent): void {
   const won = (ctx.world.entities['ambition'] ?? []).find(
     (a) => a['person'] === winner && a['end'] === e.id,
   );
-  if (!won) return;
+  if (!won || !rivals.kinds.includes(defOf(ctx, won)?.kind ?? 'house')) return;
   const mems = new Set(rivals.memories);
   const grudges = new Set(
     (ctx.world.entities['memory'] ?? [])
