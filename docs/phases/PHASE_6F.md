@@ -17,7 +17,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Slice 7, rivers that move; V-304, V-309, V-311
 - [x] Slice 8, water, weather on screen; V-306, V-315
 - [x] Balance; V-312, V-317
-- [ ] Phase review
+- [x] Phase review
 
 ## The rule all of this keeps (V-041, V-049)
 
