@@ -38,7 +38,8 @@
     { "id": "witchcraft", "about": "colony", "text": "someone here has brought ill luck on the valley" },
     { "id": "elders-wise", "about": "colony", "text": "the old ones knew best" },
     { "id": "valley-hard", "about": "colony", "text": "this valley has known hard times" },
-    { "id": "river-hungry", "about": "place", "text": "the river takes what it is not given" }
+    { "id": "river-hungry", "about": "place", "text": "the river takes what it is not given" },
+    { "id": "knockers", "about": "place", "text": "the knockers in the hill knock to warn of a fall" }
   ],
   "tales": [
     { "id": "beast", "event": "wild.attacked", "truth": 1, "belief": "woods-dangerous", "from": 1, "song": ["The Lay of {name} and the {species}", "When the {Species} Came for {name}", "{name} and the {Species} of {Month}"], "bynames": ["", "", "Lucky", "Wolfbait"], "spares": [[], [], ["Twice-spared", "Wolf-dodger"], ["Wolf-bitten", "Torn-coat"]], "levels": [
@@ -265,6 +266,11 @@
       "The valley raised {name}.",
       "{name} was raised by all of us, stone on stone.",
       "There is nothing like {name} in all the valleys round."
+    ] },
+    { "id": "fell-in", "event": "mine.fellIn", "truth": 1, "belief": "knockers", "from": 1, "word": true, "levels": [
+      "The tunnel on level {level} fell in: {why}.",
+      "The hill came down on level {level}, and there was knocking in the rock before it fell.",
+      "The knockers knocked on level {level} and nobody listened, and the hill came down."
     ] }
   ]
 }

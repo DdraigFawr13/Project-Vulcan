@@ -174,6 +174,17 @@ export const CLIMATE_SCHEMAS = {
         }),
       }),
       flood: obj({ rain: count, dry: count, seep: count, reach: count }),
+      // Bad air past `far` tiles from the shaft on level `level`+ (`hours`, `reach`, 1 in `faint`);
+      // lost past `far` at 1 in `odds` a tile (`dark` times with no candle), sought after `missed`
+      // minutes, found within `sight`, out alone after `days`; knockers (V-272 q8).
+      air: obj({ level: count, far: count, odds: count, reach: count, hours: count, faint: count }),
+      lost: obj({
+        ...{ far: count, odds: count, dark: count, missed: count, sight: count, days: count },
+      }),
+      knock: obj({
+        ...{ belief: text, strength: count, escape: count, heard: text, shrine: count },
+        ...{ near: count, kind: text },
+      }),
     }),
   }),
 };

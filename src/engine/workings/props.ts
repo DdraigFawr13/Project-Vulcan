@@ -12,6 +12,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { cheb, dugOf, held, propsOf } from './tables.ts';
 import { breach } from './flood.ts';
 import { cleared } from './fall.ts';
+import { deepEnd } from './air.ts';
 
 export const dayOf = (world: WorldState): number => Math.floor(world.tick / TICKS_PER_DAY);
 
@@ -70,6 +71,7 @@ export function noteDug(
   }
   addEntity(world, 'dug', { ...at, rock, shaft, line, bare });
   breach(ctx, p, at, line, shaft);
+  deepEnd(ctx, p, at, line, shaft);
 }
 
 /** The nearest stack of logs `p` can reach that no one holds, one in a store before one lying

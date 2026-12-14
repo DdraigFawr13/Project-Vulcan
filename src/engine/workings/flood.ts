@@ -10,13 +10,15 @@ import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { cheb, floodsOf } from './tables.ts';
 import { dayOf, workingName } from './props.ts';
+import { foulAt } from './air.ts';
 
 const wet = (world: WorldState): EntityRow[] => floodsOf(world).filter((f) => f['state'] === 'wet');
 
 /** Whether work at (x, y) on level `z` waits for a flood: a wet one on that level within
- * `reach` tiles, or the shaft `shaft` flooded. */
+ * `reach` tiles, or the shaft `shaft` flooded; or for bad air there (air.ts). */
 export function floodedAt(world: WorldState, content: EngineContent, at: Spot, shaft = 0): boolean {
   const reach = content.seasons.under.flood.reach;
+  if (foulAt(world, content, at)) return true;
   return wet(world).some(
     (f) =>
       (shaft > 0 && f['shaft'] === shaft) ||

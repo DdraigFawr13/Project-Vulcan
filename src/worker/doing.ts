@@ -71,6 +71,9 @@ const DOING_LABELS = new Map<string, Words>([
   ['leave', 'Leaving the valley'],
   // 6D Slice 6: a cart on the green of an evening.
   ['market', ['Going to the carts', 'At the carts']],
+  // 6F Slice 6 (V-272 q8): lost below, and looking for them.
+  ['lost', 'Lost in the dark'],
+  ['search', ['Looking for the lost below', 'Looking for the lost below']],
 ]);
 const IDLE: Words = ['Strolling', 'Idle'];
 /** Free time at the schoolroom (6B Bundle 6): the teacher writing a book, a reader at one. */

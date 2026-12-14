@@ -175,6 +175,18 @@ export interface SeasonsDef {
       hurt: FallHurt;
     };
     flood: { rain: number; dry: number; seep: number; reach: number };
+    /** Bad air, the lost and the knockers (V-272 q8; workings `air.ts`, `lost.ts`, `knock.ts`). */
+    air: { level: number; far: number; odds: number; reach: number; hours: number; faint: number };
+    lost: { far: number; odds: number; dark: number; missed: number; sight: number; days: number };
+    knock: {
+      belief: string;
+      strength: number;
+      escape: number;
+      heard: string;
+      shrine: number;
+      near: number;
+      kind: string;
+    };
   };
 }
 
