@@ -15,7 +15,7 @@ Hard limits (Morgan, design form q6): no harm to children and no sexual violence
 - [x] Slice 5, dark paths on screen, V-263
 - [ ] Slice 6, town paths and the world (engine); V-321; part 1 V-324
 - [ ] Slice 7, the dead law and marks (engine); V-327
-- [ ] Slice 8, dark paths on screen, part 2 (screens)
+- [ ] Slice 8, dark paths on screen, part 2 (screens); V-328
 - [ ] 6E balance and review
 
 ## The rule all of this keeps (V-041, V-049)
