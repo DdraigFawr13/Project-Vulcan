@@ -48,6 +48,6 @@ smoke/2 settled and jumped two years by the jump tray with every stop set to Not
 
 `npm run check` ran 42 to 65 s against its 40 s budget in most 6U and 6F threads (40.8 s on main after #318 with nothing alongside). Two CI browser failures were real slowdowns (#308, #310). Reading caps were hit five times (PHASE_6E 85.9 of 86 KB, PHASE_6F and 6U at 9,000 bytes).
 
-## 7. Proposals
+## 7. Answers (V-318)
 
-On the page and the round; recorded as decisions once answered.
+Morgan answered the round on 2026-12-14: magic is designed now, with 6E's last slices finished beside it (not the recommendation); every other recommendation taken, all five magic dark paths ticked, no default vetoed. Order of work: the fix bundle, then the speed pass; the Phase 7 design thread and the 6E Slice 6 mock-up start beside them; then the divergence pass.
