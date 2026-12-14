@@ -261,3 +261,49 @@
   color: var(--rubric);
   cursor: pointer;
 }
+
+/* The river (6F Slice 8, V-306): the plate between the speeds and Ledger takes the iron plate of
+   every bar button (ember while its sheet is open, like Ledger); the weather words by the clock are
+   a word that opens the same sheet, in the clock line's own colour. */
+#hud button.moodword.skyword {
+  color: inherit;
+  font-weight: 400;
+}
+.rstrip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 56px;
+  margin: 4px 0 2px;
+  border-bottom: 1px solid var(--ink-soft);
+  position: relative;
+}
+.rstrip i {
+  flex: 1;
+  display: block;
+  background: var(--ink-soft);
+}
+.rstrip i.deep {
+  background: var(--rubric);
+}
+.rstrip::before,
+.rstrip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.rstrip::before {
+  bottom: var(--wade);
+  border-top: 1px dashed var(--rubric);
+}
+.rstrip::after {
+  bottom: var(--bank);
+  border-top: 1px dotted var(--ink);
+}
+.rstripkey {
+  display: flex;
+  justify-content: space-between;
+  font: 14px var(--read);
+  color: var(--ink-soft);
+}

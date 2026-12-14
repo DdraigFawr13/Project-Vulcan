@@ -13,7 +13,7 @@ export type { AnswerView, HoursView, LawView, StrangersLawView } from './protoco
 import type { WalkerView } from './protocol-people.ts';
 export type { HealthView, NeedView, StrangerView, WalkerView } from './protocol-people.ts';
 import type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
-import type { FindMark, FindView, TripsView } from './protocol-land.ts';
+import type { AuraView, FindMark, FindView, TripsView, WeatherView } from './protocol-land.ts';
 import type { RegionDetail, ReevePage, ReeveView } from './protocol-lord.ts';
 export type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
 import type {
@@ -122,23 +122,8 @@ export interface ChunkView {
   printDir: Uint8Array;
   /** Surface only (P5.10): how worn the ground is, 0 to the number of wear stages. */
   worn: Uint8Array;
-}
-
-/** Today's weather in the valley, for the top bar. */
-export interface WeatherView {
-  /** The weather in words at today's temperature, e.g. "Snow falls". */
-  words: string;
-  /** Degrees C on the valley floor. */
-  temperature: number;
-}
-
-/** A strong aura spot, for the map's glow: its school id and where it lies. */
-export interface AuraView {
-  school: string;
-  x: number;
-  y: number;
-  z: number;
-  strength: number;
+  /** Surface only (6F Slice 8): 1 where flood water stands on dry ground, plus 2 for silt. */
+  flood: Uint8Array;
 }
 
 /** A ledger line as the page shows it: the worker fills the text from content templates. */
@@ -241,6 +226,7 @@ export interface TileView {
   /** The road the tile is part of: "the green to the field, laid Day 12 of Highsun", or while
    * planned "being laid; why here: the most worn stretch of the way from ...". */
   road?: string;
+  flood?: [key: string, value: string][]; // the river's flats (6F Slice 8): floodtile.ts
   /** A grave or a burial-ground tile (P5.8). */
   place?: PlaceView;
   /** The page of the pasture, fold, hay meadow or rick this tile is part of (Bundle 3). */
@@ -334,6 +320,7 @@ export type FromWorker =
       /** The Asks sheet and its red count (6C Slice 4). */
       asks: AsksView;
       town: import('./protocol-town.ts').TownView; // the stage, town and hall pages (6D Slice 4)
+      river: import('./protocol-land.ts').RiverView; // the river plate and sheet (6F Slice 8)
       clock: ClockView;
       /** Chunks changed since the last snapshot, on every reached level; the first one after
        * `ready`, and the first after a level is reached, carry all of that level's. */

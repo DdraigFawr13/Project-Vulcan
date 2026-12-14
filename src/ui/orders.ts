@@ -13,6 +13,7 @@ const ARG_FIELD: Readonly<Record<string, string>> = {
   sendBackShaft: 'shaft',
   sendBackMill: 'mill',
   findSeam: 'metal',
+  raiseRiver: 'cm',
 };
 
 interface Order {

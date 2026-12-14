@@ -45,7 +45,8 @@ export const CLIMATE_SCHEMAS = {
     // is waded at `wade`; `crosses` still crosses in spate. Water leaves `silt` (fertility `gain` a
     // year left, for `years`) and spoils what lies on the floor of the kinds or goods in `spoil`;
     // a line counts the wet days in the last `days`. Walls of a `soft` material standing in water
-    // `fallDays` days fall (spec form q6).
+    // `fallDays` days fall (spec form q6). The River sheet shows the last `shown` days' levels
+    // (6F Slice 8, V-306), kept in the weather's state.
     river: obj({
       ...{ keep: num({ min: 0, max: 9 }), rain: count, shower: count, melt: count },
       ...{ days: num({ min: 1, max: 30 }), spate: count, ease: count, bank: count },
@@ -53,6 +54,7 @@ export const CLIMATE_SCHEMAS = {
       crosses: list(text),
       soft: list(ref('items')),
       fallDays: num({ min: 1 }),
+      shown: num({ min: 1, max: 60 }),
       // Wading it in spate (mock-up q3): a grown-up cut off from home at dusk (`why`) wades from
       // a bank within `reach`; `swept` of them are swept down and hurt by `what`, `drown` of those drown.
       crossing: obj({

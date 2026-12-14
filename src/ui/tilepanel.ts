@@ -62,10 +62,14 @@ const factsOf = (tile: TileView, debug: boolean): string[][] => [
   ...(tile.piece || tile.field || tile.shaft || tile.works || tile.place ? [] : landFacts(tile)),
   ...(tile.feature ? [[tile.z ? 'vein' : 'on it', tile.feature]] : []),
   ...storeFacts(tile),
+  ...floodFacts(tile),
   ...standingFacts(tile),
   ...(tile.below && !tile.piece && !tile.works ? [['below', tile.below]] : []),
   ...(debug ? [['chunk', `${tile.chunkX}, ${tile.chunkY} · version ${tile.version}`]] : []),
 ];
+
+/** A tile on the river's flats (6F Slice 8): flooded, walking, flood line, silt. */
+const floodFacts = (tile: TileView): string[][] => tile.flood ?? [];
 
 const storeFacts = ({ store }: TileView): string[][] =>
   store

@@ -17,7 +17,7 @@
     "spate": 140, "ease": 30, "bank": 210,
     "spread": 10, "reach": 15, "drain": 30, "wade": 3,
     "crosses": ["bridge-wood", "bridge-stone"],
-    "soft": ["clay"], "fallDays": 3,
+    "soft": ["clay"], "fallDays": 3, "shown": 30,
     "crossing": { "reach": 30, "swept": 0.25, "drown": 0.15, "why": "cut off from home at dusk", "what": "the river in spate", "drowned": "Drowned wading the river in spate." },
     "silt": { "years": 3, "gain": 10 },
     "great": { "over": 50, "around": 13, "sand": 15, "apart": 2, "neck": 12, "skip": 10 },

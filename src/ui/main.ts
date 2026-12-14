@@ -219,7 +219,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       worldTick = message.tick;
       orders.snapshot(panel.kind === 'tile' ? shown : undefined);
       reached = message.reached;
-      renderer.applyChunks(message.chunks);
+      renderer.applyChunks(message.chunks, message.river.floodLine);
       renderer.movePeople(message.walkers, message);
       if (message.animals) renderer.setAnimals(message.animals);
       renderer.setReeve(message.reeve);

@@ -40,6 +40,7 @@ export type PanelKind =
   | 'town'
   | 'hall'
   | 'market'
+  | 'river'
   | 'stops'
   | 'recap';
 

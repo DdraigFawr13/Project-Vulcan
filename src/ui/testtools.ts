@@ -12,7 +12,8 @@ export type TestOrder =
   | 'markFell'
   | 'markStore'
   | 'placeBuilding'
-  | 'deconstruct';
+  | 'deconstruct'
+  | 'raiseRiver';
 
 /** The parts the row offers to plan, with their buttons' words. */
 const PLANS = [
@@ -45,6 +46,8 @@ export function testTools(
     for (const [label, part] of PLANS) add(label, 'placeBuilding', part);
     // Ores are hidden (V-215): the nearest iron seam found, as if spotted.
     add('Find an iron seam', 'findSeam', 'iron');
+    // The river rises 2.5 m at once (6F Slice 8): a spate and a flood to look at.
+    add('Raise the river', 'raiseRiver', 250);
   }
   if (tile.plan && tile.plan.state !== 'down') add('Take down', 'deconstruct');
   if (!tools.length && !tile.marked) return [];

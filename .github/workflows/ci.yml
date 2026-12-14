@@ -44,7 +44,9 @@ jobs:
   browser:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 15, not 10 (6F Slice 8): the job took 9.2 min on #306 and hit 10 on #309 with every test
+    # passing; one more spec tipped it over. Split the job if it nears 15.
+    timeout-minutes: 15
     # Playwright's own image holds Chromium and its system packages, so nothing is installed per
     # run. A cache could not do this: CI never runs on `main`, and a pull request's cache is seen
     # only by that pull request, so the old Chromium cache missed on every run and its install took

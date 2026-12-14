@@ -50,6 +50,8 @@ export interface SeasonsDef {
     crosses: readonly string[];
     soft: readonly string[];
     fallDays: number;
+    /** Days of levels the River sheet shows (6F Slice 8). */
+    shown: number;
     crossing: {
       reach: number;
       swept: number;

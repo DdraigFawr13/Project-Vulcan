@@ -150,7 +150,9 @@ export {
 } from './stages.ts';
 export { noteStrain, buildWork, strainWorks, strainDef, openNear, planWork } from './strains.ts';
 export { feltNow, type Felt } from './felt.ts';
-export { fordsOf } from './fords.ts';
+export { fordsOf, fordWords } from './fords.ts';
+export { floodEdge, floodWitnesses } from './floodseen.ts';
+export { banksOf } from './banks.ts';
 export { CESSPIT, sloppedBy } from './cesspits.ts';
 export { DRAIN, drainedWater } from './drain.ts';
 export { POUND, poundOf } from './pound.ts';
