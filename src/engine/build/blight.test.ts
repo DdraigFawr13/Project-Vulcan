@@ -13,6 +13,7 @@ import {
   templatesOf,
   type SystemContext,
   type WorldState,
+  WATER,
 } from '../index.ts';
 import { farFromWater, tickBlight, tileYield } from './blight.ts';
 import { fieldsOf } from './fields.ts';
@@ -105,5 +106,31 @@ describe('dry spells', () => {
       return;
     }
     throw new Error('no seed gave a field with two tiles far from water');
+  });
+
+  it('a long drought shrinks the streams, so rows beside one go dry where a river would not', () => {
+    const w = createWorld(sim, 'anvil');
+    const { width, height, water } = w.map;
+    const stream = WATER.indexOf('stream');
+    const near = content.buildings.field.dry.near;
+    const beside = (body: number) => {
+      for (let i = 0; i < width * height; i += 1) {
+        if (water[i] || !water[i + 1]) continue;
+        const [x, y] = [i % width, Math.floor(i / width)];
+        let only = true;
+        for (let dy = -near; dy <= near; dy += 1)
+          for (let dx = -near; dx <= near; dx += 1)
+            if (water[(y + dy) * width + x + dx] && water[(y + dy) * width + x + dx] !== body)
+              only = false;
+        if (only && water[i + 1] === body) return i;
+      }
+      return -1;
+    };
+    const [byStream, byRiver] = [beside(stream), beside(WATER.indexOf('river'))];
+    expect(Math.min(byStream, byRiver)).toBeGreaterThan(-1);
+    const far = () => [farFromWater(w, content, byStream), farFromWater(w, content, byRiver)];
+    expect(far()).toEqual([false, false]);
+    w.systems['weather']!['low'] = w.begunEvent;
+    expect(far()).toEqual([true, false]);
   });
 });
