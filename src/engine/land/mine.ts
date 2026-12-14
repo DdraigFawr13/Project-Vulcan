@@ -23,7 +23,7 @@ import { besideReachable, pack, reachFrom, unpack, type Spot } from '../paths/in
 import type { SystemContext } from '../sim/index.ts';
 import { noteFarDig } from '../build/index.ts';
 import { leanTook } from '../lean/index.ts';
-import { cellarWork, dugCellar } from './cellar.ts';
+import { cellarWork, cutWork, dugCellar, dugCut } from './cellar.ts';
 import { fallWork, waits } from './fallwork.ts';
 import { darkVeins, veinShown } from './veinshown.ts';
 import { noteDug } from '../workings/index.ts';
@@ -216,7 +216,7 @@ function anyWork(ctx: SystemContext, p: EntityRow): Task | undefined {
       word: word('tunnel'),
     };
   }
-  return search ?? cellarWork(ctx, p) ?? clayWork(ctx, p);
+  return search ?? cellarWork(ctx, p) ?? cutWork(ctx, p) ?? clayWork(ctx, p);
 }
 
 /** Mining, while an ingot plate is short of ore the colony cannot feed from an open vein, or a
@@ -309,6 +309,17 @@ function clayDug(ctx: SystemContext, p: EntityRow, at: Spot, count: number): num
   return line;
 }
 
+/** The line for rock or earth dug at `at`: a room cut into a face on the surface (6F Slice 6)
+ * says so (`mine.cut`), not "level 0". */
+function dugLine(ctx: SystemContext, p: EntityRow, at: Spot, rock: string, gave: string): number {
+  const cut = p['what'] === 'cut' && at.z === 0;
+  return ctx.emit(cut ? 'mine.cut' : 'mine.dug', {
+    causes: [p['took'] as number],
+    actors: [p.id],
+    data: { name: p['name'] as string, rock, level: at.z, gave },
+  });
+}
+
 /** The tile is dug out (or the vein mined): floor is left, what it gives lies there, the ground
  * around it is shown. */
 function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
@@ -337,12 +348,7 @@ function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
     line = clayDug(ctx, p, at, count);
   } else {
     [item, count] = [kind.digs?.item, kind.digs?.count ?? 0];
-    const gave = item ? `: ${count} ${itemName(content, item)}` : '';
-    line = ctx.emit('mine.dug', {
-      causes: [p['took'] as number],
-      actors: [p.id],
-      data: { ...base, rock: kind.name, level: at.z, gave },
-    });
+    line = dugLine(ctx, p, at, kind.name, item ? `: ${count} ${itemName(content, item)}` : '');
   }
   // A clay bank dug on the surface leaves river sand (V-206).
   const floors = content.work.mine.floors;
@@ -360,6 +366,7 @@ function dig(ctx: SystemContext, p: EntityRow, at: Spot): void {
   openAround(ctx, at.x, at.y, at.z, line);
   for (const f of fresh) veinShown(ctx, p, f, at.z, line);
   if (p['task'] === 'tunnel') dugCellar(ctx, p, line);
+  if (p['task'] === 'tunnel') dugCut(ctx, p, line);
   // A vein's ore keeps the tile it came from (P4.6): the step its ingots and tools carry on.
   const trail = feature?.yields
     ? trailText([{ s: 'mined', who: base.name, tick: world.tick, ...at, k: feature.yields }])

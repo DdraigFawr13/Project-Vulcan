@@ -30,7 +30,10 @@ export const KEEP = obj({
   // The cellar (5B Bundle 3): when `need` of the `kinds` have spoiled at walled stores over the kept
   // weeks and a larder has no cellar, one is dug under it; `why` is its reason ({count}). It keeps
   // at `below` degrees and its place factor is `place.below`.
-  cellar: obj({ kinds: list(ref('items')), need: count, why: text }),
+  cellar: obj({
+    ...{ kinds: list(ref('items')), need: count, why: text, face: count, rock: text },
+    ...{ sizes: list(list(num({ min: 3 }), 2)), word: text },
+  }),
 });
 
 // Cooking (V-090): the jobs.json `job`, the `meal` item laid, the `fuel` item burnt (one a

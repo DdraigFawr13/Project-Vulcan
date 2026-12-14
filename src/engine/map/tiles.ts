@@ -140,6 +140,9 @@ export function setTile(
     throw new Error(`Tile ${x}, ${y} was changed without a ledger line (cause ${cause}).`);
   const i = y * map.width + x;
   if (layer.tiles[i] === kind) return;
+  // Bare rock on the surface bounds rooms (build rooms.ts): a change to it is a change built.
+  if (z === 0 && !!ctx.content.terrain.kinds[layer.tiles[i]!]?.stone !== !!def.stone)
+    raiseBuilt(map);
   layer.tiles[i] = kind;
   layer.tileCauses[i] = cause;
   if (z > 0 && !def.stone) layer.features[i] = 0;

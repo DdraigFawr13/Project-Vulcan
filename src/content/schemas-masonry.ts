@@ -19,6 +19,7 @@ export const MASONRY_SCHEMAS = {
     reed: list(text),
     straw: obj({ per: num({ min: 1 }), crops: list(text) }),
     open: count,
+    rock: obj({ peoples: list(text), why: text, roof: text, word: text, stall: num({ min: 1 }) }),
   }),
   masonry: obj({
     reach: num({ min: 1 }),
