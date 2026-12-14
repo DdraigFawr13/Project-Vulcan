@@ -33,7 +33,10 @@
 {"id":"work-crown","name":"dressed capstone","kind":"floor","material":"stone","cost":5,"minutes":360,"art":"build.floor-stone"},
 {"id":"work-footing-wood","name":"footing timber","kind":"floor","material":"logs","cost":3,"minutes":240,"art":"build.floor-wood"},
 {"id":"work-body-stone","name":"rubble walling","kind":"floor","material":"stone","cost":4,"minutes":300,"art":"build.floor-stone"},
-{"id":"work-crown-wood","name":"roof beam","kind":"floor","material":"logs","cost":5,"minutes":360,"art":"build.floor-wood"}
+{"id":"work-crown-wood","name":"roof beam","kind":"floor","material":"logs","cost":5,"minutes":360,"art":"build.floor-wood"},
+{"id":"river-bed","name":"new river bed","kind":"floor","material":"stone","cost":2,"minutes":2400,"art":"build.floor-stone"},
+{"id":"river-dam","name":"river dam","kind":"road","material":"stone","cost":8,"minutes":2400,"art":"build.road-stone"},
+{"id":"river-sluice","name":"sluice","kind":"road","material":"logs","cost":4,"minutes":1200,"art":"build.bridge-wood"}
 ],
 "house":{"name":"Houses","start":1,"near":14,"reach":40,"walls":["wall-stone","wall-wood","wall-daub","wall-brick"],"door":"door-wood","floor":"floor-wood",
 "sizes":[
@@ -42,7 +45,7 @@
 {"id":"longhouse","name":"longhouse","w":8,"h":6,"sleeps":8}
 ],
 "stage":{"id":"room","name":"room","w":5,"h":4,"sleeps":2},"private":4},
-"roofs":{"job":"thatch","skilled":10,"thatch":{"name":"thatch","per":4,"cut":20,"lay":15,"reach":40,"wears":6,"worn":40},"reed":["marsh"],"straw":{"per":4,"crops":["barley","oats"]},"open":60},
+"roofs":{"job":"thatch","skilled":10,"thatch":{"name":"thatch","per":4,"cut":20,"lay":15,"reach":40,"wears":6,"worn":40},"reed":["marsh"],"straw":{"per":4,"crops":["barley","oats"]},"open":60,"rock":{"peoples":["dvergar","cewri","redcap"],"why":"a home cut into the rock face, as the {people} live: the land law lets the hill be cut","roof":"rock","word":"cutting a home into the rock face","stall":28}},
 "masonry":{"reach":40,"mason":{"job":"mason","skilled":10,"dress":{"stone":2,"minutes":60},"split":{"rock":"slate","near":3,"slate":10,"stone":10,"minutes":180},"slate":{"per":4,"lay":15},"wall":{"minutes":60}},"lime":{"job":"limeburn","skilled":10,"kiln":"a wall wants lime, and lime can be burned from limestone","rock":"limestone","near":3,"break":{"limestone":10,"stone":10,"minutes":180},"burn":{"limestone":2,"fuel":2,"lime":4,"minutes":240}},"stages":{"stone":{"name":"stone walls","burned":150,"from":["wall-wood","wall-daub"],"lime":"wall-ashlar-lime","clay":"wall-ashlar-clay","dry":"wall-ashlar-dry","dryAfter":168},"slate":{"name":"slate roof"},"wash":{"name":"limewash","from":"wall-daub","to":"wall-daub-washed","per":4,"minutes":20}}},
 "roads":{"name":"Roads","start":4,"part":"road-stone","stretch":10,"least":192,"shortest":3,"places":12},
 "smithy":{"name":"Smithy","start":2,"depth":3,"length":4,"near":20,"floor":"floor-stone","pieces":["forge","anvil","tub"]},

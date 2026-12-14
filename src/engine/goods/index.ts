@@ -32,6 +32,7 @@ export {
   insideDepot,
   onDepot,
   storeKindOf,
+  cutStore,
 } from './depots.ts';
 export { noteTrip, rollTrips, TRIP_CELL, TRIP_TABLES, tripsFor, tripsOf } from './trips.ts';
 export {

@@ -214,6 +214,8 @@ export const peopleSystem: System = {
     ...['health.hurt', 'health.found', 'health.missed', 'health.carried', 'health.bound'],
     'work.tookUpBurial',
     'keep.cellarDug',
+    'keep.rockStoreDug',
+    'mine.cut',
     ...['work.tookUpHunting', 'work.tookUpFishing', 'work.followedTracks', 'work.trackingPack'],
     ...['wild.tracksFound', 'wild.sighted', 'wild.cry', 'wild.attacked', 'wild.killed'],
     ...['wild.predatorWounded', 'wild.predatorKilled', 'wild.packDrewOff'],

@@ -12,8 +12,19 @@ export interface KeepDef {
   history: number;
   /** A barrel cuts the rate of the food it covers to `times` of it; `holds` food a barrel. */
   barrel: { times: number; holds: number };
-  /** The cellar dug under a larder that loses `need` of `kinds` (keep/cellar.ts). */
-  cellar: { kinds: readonly string[]; need: number; why: string };
+  /** The cellar dug under a larder that loses `need` of `kinds` (keep/cellar.ts); with a deep rock
+   * face within `face` tiles of the green it is cut sideways into the face instead (6F Slice 6,
+   * V-295 q3), `rock` the words for where, the first of `sizes` (across the face, into the rock,
+   * rock walls included) that the rock holds; `word` the miners' work cutting it. */
+  cellar: {
+    kinds: readonly string[];
+    need: number;
+    why: string;
+    face: number;
+    rock: string;
+    sizes: readonly (readonly number[])[];
+    word: string;
+  };
 }
 
 export interface CookDef {

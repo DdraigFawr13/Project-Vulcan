@@ -2,7 +2,7 @@
 // yields. Under the wood (stone) stock level, someone able picks a tree (a fallen log first, then
 // the standing one nearest the store, never close to the camp) or a boulder and leaves its logs
 // (stone) where it stood. Test-mode marks and a house's site come first (`takeUpMarked`).
-import { houseName } from '../build/index.ts';
+import { houseName, inCut } from '../build/index.ts';
 import { clearFace, deepFace, eachKnown, raiseChunk, seamAt } from '../map/index.ts';
 import { setTile, workAreas } from '../map/index.ts';
 import { noteFelled } from './regrow.ts';
@@ -77,6 +77,8 @@ function faceAt(world: WorldState, content: EngineContent, i: number): Source | 
   // An adit's mouth is the miners'.
   const [x, y] = [i % map.width, Math.floor(i / map.width)];
   if (shaftsOf(world).some((s) => s['x'] === x && s['y'] === y)) return undefined;
+  // A room cut into the rock, or being cut, is the miners' (6F Slice 6 part 3).
+  if (inCut(world, x, y)) return undefined;
   return { kind: 'face', name: 'rock face', yields: digs.item, amount: digs.count };
 }
 

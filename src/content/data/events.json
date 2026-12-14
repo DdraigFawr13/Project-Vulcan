@@ -89,6 +89,8 @@
 {"id":"cure.houseBuilt","importance":2,"template":"{name} built the smokehouse {where}."},
 {"id":"keep.cellarPlanned","importance":2,"template":"The colony plans a cellar {where}: {why}."},
 {"id":"keep.cellarDug","importance":2,"template":"{name} dug out the last of the cellar under the larder: it keeps the roots cool."},
+{"id":"keep.rockStoreDug","importance":2,"template":"{name} cut out the last of the store in the rock face: it keeps the roots as cool as a cellar."},
+{"id":"build.cutLeft","importance":2,"template":"The colony leaves off cutting {what} into the rock face: nobody has cut into it for {days} days."},
 {"id":"work.tookUpCuring","importance":1,"template":"{name} took up curing at the smokehouse: {why}."},
 {"id":"cure.cured","importance":1,"template":"{name} cured {count} {what} at the smokehouse."},
 {"id":"work.tookUpCoopering","importance":1,"template":"{name} took up coopering: {why}."},
@@ -119,6 +121,7 @@
 {"id":"mine.drove","importance":2,"template":"{name} drove the adit at {x}, {y} down to level {level} by a stair{gave}."},
 {"id":"mine.sank","importance":2,"template":"{name} sank the shaft at {x}, {y} to level {level}{ladder}."},
 {"id":"mine.dug","importance":1,"template":"{name} dug out {rock} on level {level}{gave}."},
+{"id":"mine.cut","importance":1,"template":"{name} cut {rock} out of the rock face{gave}."},
 {"id":"mine.propped","importance":1,"template":"{name} set a prop of one log in the tunnel on level {level}."},
 {"id":"mine.unpropped","importance":2,"template":"{name} dug on with no logs to prop the tunnel on level {level}: it stands unpropped."},
 {"id":"mine.propsRotted","importance":2,"template":"{count} in the {what} on level {level} rotted, and nobody renews them: the tunnel stands unpropped."},
@@ -662,5 +665,6 @@
 {"id":"bigwork.stage","importance":2,"template":"{name}: the {stage} is laid, {parts} parts.{next}","stop":"works","notable":{}},
 {"id":"bigwork.warned","importance":3,"template":"Nothing has been laid on {name} for {days} days. Left so {left} days more, it will be given up.","stop":"turns","notable":{}},
 {"id":"bigwork.ruined","importance":3,"template":"{name} is given up after {days} days with nothing laid: {laid} of {all} parts stand, a ruin now.{spoke}","stop":"turns","notable":{}},
+{"id":"bigwork.riverGone","importance":3,"template":"{name} is given up: the river has moved since its course was laid out, and the new bed would not take it. {laid} of {all} parts stand, a ruin now.{spoke}","stop":"turns","notable":{}},
 {"id":"bigwork.finished","importance":3,"template":"{name} is finished, {all} parts in all: {words}.","stop":"turns","notable":{}}
 ]

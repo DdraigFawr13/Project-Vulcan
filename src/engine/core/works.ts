@@ -7,9 +7,13 @@ export interface WorkKindDef {
   title: string;
   lean?: string;
   trouble?: string;
-  by: 'lean' | 'store' | 'green' | 'burial' | 'bridge';
+  by: 'lean' | 'store' | 'green' | 'burial' | 'bridge' | 'river';
+  /** Offered only while law `law` stands at setting `to` (the turned river: The land, Bend it). */
+  law?: { law: string; to: string };
+  /** Its own stages in place of the works' (the turned river: bed, dam, letting in). */
+  stages?: readonly { name: string; parts: readonly string[] }[];
   answer: {
-    kind: 'quick' | 'fish' | 'meat' | 'pilgrim' | 'spoil' | 'fade' | 'bridge' | 'none';
+    kind: 'quick' | 'fish' | 'meat' | 'pilgrim' | 'spoil' | 'fade' | 'bridge' | 'river' | 'none';
     jobs: readonly string[];
   };
   words: string;
@@ -30,6 +34,10 @@ export interface WorksDef {
   ruined: { by: number; days: number; text: string };
   memory: string;
   elder: string;
+  /** The turned river (6F Slice 7, V-304 q2): the river within `reach` of the green is turned; the
+   * stretch runs `margin` tiles of river past it each way; its new bed is dug on ground at most
+   * `rise` metres over the river where it leaves, away from the homes, at most `longest` tiles. */
+  river: { reach: number; margin: number; rise: number; longest: number };
   kinds: readonly WorkKindDef[];
 }
 
