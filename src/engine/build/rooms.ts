@@ -86,6 +86,19 @@ function flood(world: WorldState, content: EngineContent, start: number): Shape 
   return doors.length ? { tiles, doors, inside: new Set(tiles) } : null;
 }
 
+/** The tiles of the room surface tile (x, y) lies in, as `roomAt` finds them, without working out
+ * the rest of the room (its beds, beauty and the items in it). */
+export function roomTilesAt(
+  world: WorldState,
+  content: EngineContent,
+  x: number,
+  y: number,
+): readonly number[] | undefined {
+  const map = world.map;
+  if (x < 0 || y < 0 || x >= map.width || y >= map.height) return undefined;
+  return shapeAt(world, content, y * map.width + x)?.tiles;
+}
+
 /** The room surface tile (x, y) lies in, or undefined when it is outdoors, a wall or a door. */
 export function roomAt(
   world: WorldState,

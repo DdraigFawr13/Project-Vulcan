@@ -8,7 +8,7 @@
 // said once a week (system.ts).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { cutStore, depotAt, inHomeStore, itemsOf, takeFrom } from '../goods/index.ts';
-import { roomsOf } from '../build/index.ts';
+import { roomFloors } from '../build/index.ts';
 import { heatAt } from '../fire/index.ts';
 import { tileTemperature } from '../weather/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -109,7 +109,7 @@ export function rateOf(
 
 /** House floor tiles (rooms of built houses), for `placeOf`. */
 export const floorsOf = (world: WorldState, content: EngineContent): Set<number> =>
-  new Set(roomsOf(world, content).flatMap((r) => r.room.tiles));
+  roomFloors(world, content);
 
 /** The key a loss is counted under: a store of a kind's id, the home store (0) or the open (-1). */
 function keyOf(world: WorldState, i: EntityRow, place: Place): number {

@@ -50,13 +50,17 @@ export interface ToolWant {
 
 /** The best material a tool of `kind` can be made of now from the ingots the colony holds
  * (charcoal is burned for it, not required to be on hand). */
-export function makeable(ctx: SystemContext, kind: string): string | undefined {
+export function makeable(
+  ctx: SystemContext,
+  kind: string,
+  have: (ingot: string) => number = (ingot) => haveOf(ctx.world, ctx.content, ingot),
+): string | undefined {
   const { content } = ctx;
   const k = content.tools.kinds.find((t) => t.id === kind)!;
   return [...content.tools.materials]
     .filter((m) => m.ingot)
     .sort((a, b) => b.speed - a.speed)
-    .find((m) => haveOf(ctx.world, content, m.ingot!) >= k.ingots)?.id;
+    .find((m) => have(m.ingot!) >= k.ingots)?.id;
 }
 
 /** Who wants a tool now, whoever works longest at the kind first; ties by kind order, person id.
@@ -73,8 +77,14 @@ function wantsNow(ctx: SystemContext, all: boolean): ToolWant[] {
     .filter((q) => q['job'] === JOB)
     .map((q) => `${q['plan']}:${String(q['making']).split(':')[0]}`);
   const out: (ToolWant & { minutes: number })[] = [];
+  // Ingots held, counted once for every kind (nothing changes while the wants are worked out).
+  const ingots = new Map<string, number>();
+  const have = (ingot: string) => {
+    if (!ingots.has(ingot)) ingots.set(ingot, haveOf(world, content, ingot));
+    return ingots.get(ingot)!;
+  };
   for (const kind of content.tools.kinds) {
-    const material = makeable(ctx, kind.id);
+    const material = makeable(ctx, kind.id, have);
     const best = material ? content.tools.materials.find((m) => m.id === material)!.speed : 0;
     const free = freeTools(world, content, kind.id)[0];
     for (const row of mostUsed(ctx, kind.id).slice(0, kind.holders ?? Infinity)) {

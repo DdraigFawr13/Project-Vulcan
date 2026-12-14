@@ -2,11 +2,23 @@
 // its own wear (hours left) and worth (`quality`). One a slot is worn: held by its owner with
 // state `worn`, lying on no tile. Spares lie in a store; the Clothes plate counts them.
 import type { EngineContent, EntityRow, GarmentDef, WorldState } from '../core/index.ts';
-import { itemsOf, layItem } from './stacks.ts';
+import { itemsByKind, itemsOf, layItem } from './stacks.ts';
 import { inStore, wantOf } from './store.ts';
 
 export const garmentOf = (content: EngineContent, kind: string): GarmentDef | undefined =>
-  content.clothes.garments.find((g) => g.item === kind);
+  garmentsBy(content).get(kind);
+
+/** Garments by item id (the first for an id), once per content: asked of every item. */
+const garmentCache = new WeakMap<EngineContent, Map<string, GarmentDef>>();
+function garmentsBy(content: EngineContent): Map<string, GarmentDef> {
+  let by = garmentCache.get(content);
+  if (!by) {
+    by = new Map();
+    for (const g of content.clothes.garments) if (!by.has(g.item)) by.set(g.item, g);
+    garmentCache.set(content, by);
+  }
+  return by;
+}
 
 /** Hours a new garment of `kind` lasts at worth `quality`. */
 export function lifeOf(content: EngineContent, kind: string, quality: string): number {
@@ -88,8 +100,12 @@ export function shortOf(world: WorldState, content: EngineContent, slot: string)
     const worn = wornIn(world, content, p.id, slot);
     return !worn || leftOf(content, worn) < content.clothes.change;
   }).length;
-  const spares = itemsOf(world).filter(
-    (i) => i['state'] !== 'worn' && garmentOf(content, i['kind'] as string)?.slot === slot,
-  ).length;
+  // Only garment kinds are read (speed pass); a count, so their order does not matter.
+  const by = itemsByKind(world);
+  let spares = 0;
+  for (const [kind, g] of garmentsBy(content)) {
+    if (g.slot !== slot) continue;
+    for (const i of by.get(kind) ?? []) if (i['state'] !== 'worn') spares += 1;
+  }
   return Math.max(0, share + due - spares);
 }

@@ -33,6 +33,14 @@ function indexOf(rows: readonly EntityRow[], id: number): number {
   return -1;
 }
 
+/** How many rows each table array has gained or lost through `addEntity` and `removeEntity`: an
+ * index worked out from a table (goods' items by kind) is kept until it changes. Kept beside the
+ * world, not in it, so saves and digests are untouched; a table replaced by a new array starts
+ * again at 0 and is indexed afresh. */
+const versions = new WeakMap<readonly EntityRow[], number>();
+export const rowsVersion = (rows: readonly EntityRow[]): number => versions.get(rows) ?? 0;
+const bump = (rows: readonly EntityRow[]) => versions.set(rows, rowsVersion(rows) + 1);
+
 /** Adds a row of `kind` with the next entity id, and returns the id. */
 export function addEntity(world: WorldState, kind: string, fields: Fields): number {
   const id = world.nextEntityId;
@@ -40,7 +48,9 @@ export function addEntity(world: WorldState, kind: string, fields: Fields): numb
   const row: EntityRow = { id };
   for (const [name, value] of Object.entries(fields))
     row[name] = Array.isArray(value) ? [...value] : (value as number | string);
-  (world.entities[kind] ??= []).push(row);
+  const rows = (world.entities[kind] ??= []);
+  rows.push(row);
+  bump(rows);
   return id;
 }
 
@@ -56,6 +66,7 @@ export function removeEntity(world: WorldState, kind: string, id: number): void 
   const at = rows ? indexOf(rows, id) : -1;
   if (at < 0) throw new Error(`No ${kind} ${id} to remove.`);
   rows!.splice(at, 1);
+  bump(rows!);
 }
 
 const isInt = (v: unknown): v is number => Number.isSafeInteger(v);

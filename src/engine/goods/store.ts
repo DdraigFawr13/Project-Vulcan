@@ -7,7 +7,7 @@ import { addEntity, type Schemas, tableOf } from '../entity/index.ts';
 import { canReach, reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { cutStore, depotAt, depotsFor, depotsOf, depotTiles, onDepot } from './depots.ts';
-import { itemsAt, itemsOf, stackSize } from './stacks.ts';
+import { itemsAt, itemsByKind, itemsOf, stackSize } from './stacks.ts';
 
 export const STORE_TABLES: Schemas = {
   /** A tile of the store, and the line that set it up or grew it. */
@@ -105,6 +105,12 @@ export function growSpot(world: WorldState, content: EngineContent): Spot | unde
   const tiles = storeOf(world);
   if (!tiles.length || tiles.length >= content.work.store.most) return undefined;
   const [ox, oy] = [tiles[0]!['x'] as number, tiles[0]!['y'] as number];
+  // A store tile is never free (freeTile), so its neighbours inside the store are passed over
+  // before the costly test (speed pass).
+  const width = world.map.width;
+  const own = new Set(
+    tiles.filter((s) => s['z'] === 0).map((s) => (s['y'] as number) * width + (s['x'] as number)),
+  );
   let best: [number, number] | undefined;
   let far = Infinity;
   for (const s of tiles)
@@ -116,7 +122,12 @@ export function growSpot(world: WorldState, content: EngineContent): Spot | unde
     ] as const) {
       const [x, y] = [(s['x'] as number) + dx, (s['y'] as number) + dy];
       const d = Math.max(Math.abs(x - ox), Math.abs(y - oy)) * 1000 + y * 150 + x;
-      if (d < far && freeTile(world, content, x, y)) [best, far] = [[x, y], d];
+      if (
+        d < far &&
+        !(x >= 0 && x < width && own.has(y * width + x)) &&
+        freeTile(world, content, x, y)
+      )
+        [best, far] = [[x, y], d];
     }
   return best && { x: best[0], y: best[1], z: 0 };
 }
@@ -134,6 +145,35 @@ export function growStore(ctx: SystemContext, cause: number): Spot | undefined {
   return best;
 }
 
+/** The stacks lying on the map (not carried) by tile (`tileKey`), each tile's in item order:
+ * worked out once for a run of slot searches that change nothing between them (speed pass). */
+export type StacksByTile = Map<number, EntityRow[]>;
+const NONE: EntityRow[] = [];
+const tileKey = (world: WorldState, x: number, y: number, z: number): number =>
+  (z * world.map.height + y) * world.map.width + x;
+export function stacksByTile(world: WorldState): StacksByTile {
+  const on: StacksByTile = new Map();
+  for (const i of itemsOf(world)) {
+    if (i['holder'] || (i['x'] as number) < 0) continue;
+    const k = tileKey(world, i['x'] as number, i['y'] as number, i['z'] as number);
+    const list = on.get(k);
+    if (list) list.push(i);
+    else on.set(k, [i]);
+  }
+  return on;
+}
+
+/** The stacks on each of `tiles` alone, in one pass over the items. */
+function stacksOn(world: WorldState, tiles: readonly EntityRow[]): StacksByTile {
+  const on: StacksByTile = new Map();
+  const key = (r: EntityRow) =>
+    tileKey(world, r['x'] as number, r['y'] as number, r['z'] as number);
+  for (const s of tiles) on.set(key(s), []);
+  for (const i of itemsOf(world))
+    if (!i['holder'] && (i['x'] as number) >= 0) on.get(key(i))?.push(i);
+  return on;
+}
+
 /** Where `count` of `kind` can go among `tiles` (the home store's, or a store of a kind's): a matching stack
  * with room, else an empty tile, nearest `from`; undefined when they are full for this load. */
 export function slotAmong(
@@ -144,20 +184,18 @@ export function slotAmong(
   count: number,
   from: Spot,
   quality = 'plain',
+  stacks?: StacksByTile,
 ): Spot | undefined {
   const size = stackSize(content, kind);
-  // The stacks on each of `tiles`, in one pass over the items (this is hot: every load asks).
-  const key = (x: number, y: number, z: number) => (z * world.map.height + y) * world.map.width + x;
-  const on = new Map<number, EntityRow[]>();
-  for (const s of tiles) on.set(key(s['x'] as number, s['y'] as number, s['z'] as number), []);
-  for (const i of itemsOf(world))
-    if (!i['holder'] && (i['x'] as number) >= 0)
-      on.get(key(i['x'] as number, i['y'] as number, i['z'] as number))?.push(i);
+  // The stacks on each of `tiles`, in one pass over the items (this is hot: every load asks), or
+  // read from `stacks` when a run of searches shares them.
+  const key = (x: number, y: number, z: number) => tileKey(world, x, y, z);
+  const on = stacks ?? stacksOn(world, tiles);
   let best: Spot | undefined;
   let far = Infinity;
   for (const s of tiles) {
     const spot = { x: s['x'] as number, y: s['y'] as number, z: s['z'] as number };
-    const here = on.get(key(spot.x, spot.y, spot.z))!;
+    const here = on.get(key(spot.x, spot.y, spot.z)) ?? NONE;
     const fits = here.length
       ? here.length === 1 &&
         here[0]!['kind'] === kind &&
@@ -183,6 +221,7 @@ export const depotSlot = (
   count: number,
   from: Spot,
   quality = 'plain',
+  stacks?: StacksByTile,
 ): Spot | undefined => {
   // The nearest store of the kind first: a matching stack in a far one does not draw the load. A
   // cellar shares its larder's middle and keeps cooler, so it comes first of the two.
@@ -193,14 +232,16 @@ export const depotSlot = (
       Math.abs((d['y'] as number) + ((d['h'] as number) >> 1) - from.y),
     );
   // A store cut into a rock face (6F Slice 6) keeps as cool as a cellar and comes first too.
-  const depots = [...depotsFor(world, content, kind)].sort(
+  const all = depotsFor(world, content, kind);
+  const cut = new Map(all.map((d) => [d, cutStore(world, d)]));
+  const depots = [...all].sort(
     (a, b) =>
-      Number(!cutStore(world, a)) - Number(!cutStore(world, b)) ||
+      Number(!cut.get(a)) - Number(!cut.get(b)) ||
       near(a) - near(b) ||
       (b['z'] as number) - (a['z'] as number),
   );
   for (const d of depots) {
-    const slot = slotAmong(world, content, depotTiles(d), kind, count, from, quality);
+    const slot = slotAmong(world, content, depotTiles(d), kind, count, from, quality, stacks);
     if (slot) return slot;
   }
   return undefined;
@@ -215,9 +256,10 @@ export const slotFor = (
   count: number,
   from: Spot,
   quality = 'plain',
+  stacks?: StacksByTile,
 ): Spot | undefined =>
-  depotSlot(world, content, kind, count, from, quality) ??
-  slotAmong(world, content, storeOf(world), kind, count, from, quality);
+  depotSlot(world, content, kind, count, from, quality, stacks) ??
+  slotAmong(world, content, storeOf(world), kind, count, from, quality, stacks);
 
 /** Each item kind's `good` (items.json), worked out once per content: `haveOf` is hot. */
 const goodCache = new WeakMap<EngineContent, Map<string, string | undefined>>();
@@ -225,6 +267,29 @@ function goodsOf(content: EngineContent): Map<string, string | undefined> {
   let m = goodCache.get(content);
   if (!m) goodCache.set(content, (m = new Map(content.items.map((d) => [d.id, d.good]))));
   return m;
+}
+
+/** The item kinds that count as `good`: itself and those whose items.json `good` it is. */
+const goodKinds = new WeakMap<EngineContent, Map<string, string[]>>();
+function kindsOfGood(
+  content: EngineContent,
+  goods: Map<string, string | undefined>,
+  good: string,
+): string[] {
+  let by = goodKinds.get(content);
+  if (!by) goodKinds.set(content, (by = new Map()));
+  let kinds = by.get(good);
+  if (!kinds) {
+    kinds = [good, ...[...goods].filter(([k, g]) => g === good && k !== good).map(([k]) => k)];
+    by.set(good, kinds);
+  }
+  return kinds;
+}
+
+/** The items of `kinds`, by kind in turn (each kind's in table order). */
+function* itemsOfKinds(world: WorldState, kinds: readonly string[]): Generator<EntityRow> {
+  const by = itemsByKind(world);
+  for (const k of kinds) yield* by.get(k) ?? [];
 }
 
 /** How much of a good the colony has: in the store, lying about where someone can get to it, or
@@ -236,7 +301,8 @@ export function haveOf(world: WorldState, content: EngineContent, good: string):
   const goods = goodsOf(content);
   let reach: ((to: Spot) => boolean) | undefined;
   let n = 0;
-  for (const i of itemsOf(world)) {
+  // Only the item kinds that are the good or belong to it (speed pass: every item was read).
+  for (const i of itemsOfKinds(world, kindsOfGood(content, goods, good))) {
     if (i['kind'] !== good && goods.get(i['kind'] as string) !== good) continue;
     // Clothes being worn are nobody's spares (P5.5).
     if (i['state'] === 'worn') continue;

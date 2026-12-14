@@ -65,14 +65,15 @@ export function reasonsOf(
  * last to the harvest, at any Rations setting. */
 export function hungerWhy(world: WorldState, content: EngineContent, person: number): Why {
   const st = content.defy.starving;
-  if (storeLasts(world, content, 0)) return {};
   const mem = memoriesOf(world, person)
     .filter((m) => m['memory'] === st.memory)
     .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
   const belief = beliefsOf(world, person).find(
     (b) => b['belief'] === st.belief && (b['strength'] as number) >= content.defy.belief,
   );
-  return mem && belief ? { mem, belief } : {};
+  // The store's reckoning (every item) only for someone who holds both.
+  if (!mem || !belief || storeLasts(world, content, 0)) return {};
+  return { mem, belief };
 }
 
 /** "went to bed hungry; thinks the store is kept for the few". */

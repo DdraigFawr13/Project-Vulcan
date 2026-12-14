@@ -77,6 +77,7 @@ export {
 export {
   lacks as roomLacks,
   nextWant,
+  roomFloors,
   roomName,
   roomsOf,
   siteFor,

@@ -19,7 +19,7 @@ import {
   rowsOf,
   sizeOf,
 } from './houses.ts';
-import { roomAt, type Room } from './rooms.ts';
+import { roomAt, roomTilesAt, type Room } from './rooms.ts';
 import { loomWant } from './loom.ts';
 import { householdOf } from './beds.ts';
 import { whoseOf } from './homes.ts';
@@ -51,6 +51,17 @@ export function roomsOf(world: WorldState, content: EngineContent): RoomRow[] {
       const room = roomAt(world, content, r.x + 1, r.y + 1);
       return room ? [{ h, room }] : [];
     });
+}
+
+/** The floor tiles of every room `roomsOf` gives, as one set (speed pass: their tiles alone). */
+export function roomFloors(world: WorldState, content: EngineContent): Set<number> {
+  const out = new Set<number>();
+  for (const h of housesOf(world)) {
+    if (h['state'] !== 'built') continue;
+    const r = rectOf(h);
+    for (const i of roomTilesAt(world, content, r.x + 1, r.y + 1) ?? []) out.add(i);
+  }
+  return out;
 }
 
 /** "cottage", or "cottage's second room" for a room added to it. */
