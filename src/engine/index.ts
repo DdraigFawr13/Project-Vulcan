@@ -1,6 +1,5 @@
-// The engine's one public surface. The engine is pure: same seed, content and commands, same
-// ledger, tick for tick (DECISIONS V-002, V-006). The worker is the only place it is run.
-// Each system's index.ts is passed on whole; a new system adds an export and a SYSTEMS entry.
+// The engine's one public surface; pure: same seed, content and commands, same ledger (V-002,
+// V-006). Only the worker runs it. A new system adds an export and a SYSTEMS entry.
 import { annalsSystem } from './annals/index.ts';
 import { beesSystem } from './bees/index.ts';
 import { buildSystem } from './build/index.ts';
@@ -37,6 +36,7 @@ import { teachSystem } from './teach/index.ts';
 import { callingSystem } from './calling/index.ts';
 import { darkSystem } from './dark/index.ts';
 import { turningSystem } from './turning/index.ts';
+import { townPathSystem } from './townpath/index.ts';
 import { bigworkSystem } from './bigwork/index.ts';
 import { outlawSystem } from './outlaw/index.ts';
 import { cellSystem } from './cell/index.ts';
@@ -86,6 +86,7 @@ export * from './teach/index.ts';
 export * from './calling/index.ts';
 export * from './dark/index.ts';
 export * from './turning/index.ts';
+export * from './townpath/index.ts';
 export * from './bigwork/index.ts';
 export { spareOf } from './pastime/index.ts';
 export * from './cell/index.ts';
@@ -141,6 +142,7 @@ export const SYSTEMS: readonly System[] = [
   callingSystem,
   darkSystem,
   turningSystem,
+  townPathSystem,
   bigworkSystem,
   innSystem,
   contestSystem,

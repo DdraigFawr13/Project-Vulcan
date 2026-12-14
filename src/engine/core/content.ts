@@ -17,6 +17,7 @@ import type { CallingsDefs } from './callings.ts';
 import type { DefyDefs } from './defy.ts';
 import type { TavernDefs } from './tavern.ts';
 import type { TownDefs } from './town.ts';
+import type { TownPathsDefs } from './townpaths.ts';
 import type { LordDefs } from './lord.ts';
 import type { ContestsDefs } from './contests.ts';
 import type { MethodsDefs } from './methods.ts';
@@ -50,6 +51,7 @@ export interface EngineContent
     CallingsDefs,
     TavernDefs,
     TownDefs,
+    TownPathsDefs,
     LordDefs,
     ContestsDefs,
     MethodsDefs,

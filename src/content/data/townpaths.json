@@ -1,0 +1,96 @@
+{
+  "keep": 400,
+  "takes": ["defy.took", "dark.robbed"],
+  "gone": ["defy.left", "defy.fled"],
+  "shares": {
+    "law": "{n} of {of} grown-ups keep the law",
+    "trouble": "{n} of {of} grown-ups feel it",
+    "houses": "{n} of {of} grown-ups are of the two houses",
+    "gone": "{n} of the {of} who lived here at most are gone"
+  },
+  "paths": [
+    {
+      "id": "hard",
+      "test": "hard",
+      "epithet": "the hard town",
+      "why": "the Punishment law has stood at {setting} a year, and {faction} asked it softer and went unheard",
+      "lean": "Nobody will bring a petition against it now",
+      "ends": {
+        "law": "the Punishment law is eased to {setting}",
+        "gone": "{n} of the {of} who lived here when it began have left"
+      },
+      "behind": "law",
+      "law": "punishment",
+      "from": "stocks",
+      "share": 25,
+      "hush": true,
+      "child": "grew-hard"
+    },
+    {
+      "id": "lawless",
+      "test": "lawless",
+      "epithet": "the lawless town",
+      "why": "{n} things were taken this season, and a season after {trouble} asked the Punishment law harder it still stands at None",
+      "lean": "The honest look for a law again",
+      "ends": {
+        "law": "the Punishment law is set to {setting}",
+        "quiet": "a season has passed with nothing taken"
+      },
+      "behind": "trouble",
+      "law": "punishment",
+      "at": "none",
+      "n": 5,
+      "trouble": "theft",
+      "mark": "lawless-town",
+      "child": "grew-lawless"
+    },
+    {
+      "id": "tight",
+      "test": "tight",
+      "epithet": "the tight-fisted town",
+      "why": "{n} strangers came this year and none stayed, {while}",
+      "lean": "The kin of those who came before stop coming",
+      "ends": {
+        "stayed": "strangers stay again"
+      },
+      "behind": "trouble",
+      "law": "strangers",
+      "to": "closed",
+      "n": 3,
+      "trouble": "hunger",
+      "path": "miser",
+      "stops": ["kin"],
+      "child": "grew-tight"
+    },
+    {
+      "id": "feud",
+      "test": "feud",
+      "epithet": "the feuding town",
+      "why": "{a}'s house and {b}'s house have come to blows {n} times this year",
+      "lean": "Each house keeps its grudge",
+      "ends": {
+        "quiet": "a year has passed with no blow between {a}'s house and {b}'s",
+        "gone": "one of the two houses is gone"
+      },
+      "behind": "houses",
+      "n": 5,
+      "mark": "feud",
+      "child": "grew-feud"
+    },
+    {
+      "id": "emptying",
+      "test": "emptying",
+      "epithet": "the emptying town",
+      "why": "{gone} have gone this year and {stayed} stayed; {now} live here, where once {peak} did",
+      "lean": "The last few hold on",
+      "ends": {
+        "grew": "the valley grows again"
+      },
+      "behind": "gone",
+      "n": 6,
+      "share": 25,
+      "mark": "emptying-town",
+      "child": "grew-emptying"
+    }
+  ]
+}

@@ -24,12 +24,21 @@ import { addCause } from './standing.ts';
 import { factionsOf } from './tables.ts';
 import { feltMap } from './trouble.ts';
 
+/** The law a town path hushes (6E Slice 6, V-321 q5: in a hard town nobody petitions against
+ * the Punishment law), read from the town path system's state as data. */
+function hushed(world: WorldState, content: EngineContent): string | undefined {
+  const d = content.townpaths.paths[(world.systems['townpath']?.['path'] ?? 0) - 1];
+  return d?.hush ? d.law : undefined;
+}
+
 /** Laws everyone answers while they stand away from the custom, and that a faction could ask to
- * step back (never onto an `unset` setting: the Lord law before the lord, 6C). */
+ * step back (never onto an `unset` setting: the Lord law before the lord, 6C; never one a town
+ * path hushes). */
 const asking = (world: WorldState, content: EngineContent): LawDef[] =>
   content.laws.laws.filter((d) => {
     const now = settingOf(world, content, d.id).id;
     if (d.split || now === d.start || keptByCustom(world, d.id)) return false;
+    if (hushed(world, content) === d.id) return false;
     return !d.settings.find((s) => s.id === stepBack(d, now))?.unset;
   });
 
