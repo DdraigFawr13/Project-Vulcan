@@ -1,0 +1,53 @@
+# Phase 6 review (6U and 6F), 2026-12-14
+
+The `phase-review` for the last two Phase 6 tracks, 6U (every valley its own) and 6F (water and weather), run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Earlier Phase 6 tracks had their own reviews (6A, 6B, 6C, 6D, 6W). Data: `/mnt/project-files/vulcan/p6-review/`. Morgan's page: https://claude.ai/artifact/2TekdJhHKZWj2npLVLSvx5. Round: `questions-p6-review-1` on the form inbox. Decision row: after the round is answered.
+
+## 1. Not finished: 6E Slices 6 to 8
+
+`docs/phases/PHASE_6E.md` Status has four open lines, and no PR or branch exists for them (search: `git log origin/main` for "6E", open PRs): Slice 6 town paths and the world (grave-robber; miser, lawless and pilgrim towns), Slice 7 the dead law and marks on the land, Slice 8 dark paths on screen part 2, and 6E's balance and review. The plan's 6E row says "later slices wait on 6D"; 6D finished on 2026-11-29 and nothing restarted them, so Phase 6 is not done. Phase 7 leans on Slice 7 (the dead law decides what a necromancer can raise, `docs/DARK_PATHS.md`).
+
+## 2. Measured
+
+Main `840e48a`, `npm run same -- 3` on anvil/1, smoke/2, tallow/1, ledger/1 (snapshot worktree; table in the data folder as `same-3y.md`), beside the 6U Slice 1 baseline (`9acc7a4`, 2 years, crow/1 in place of ledger/1) and the 6U Slice 9 run (`9abb94b`, crow/1).
+
+| Check | Before 6U (`9acc7a4`, 2 yrs) | 6U S9 (`9abb94b`) | Now (`840e48a`, 3 yrs; Smoke 2) | Target |
+| --- | --- | --- | --- | --- |
+| Most alike pair, story order | 0.90 (all kinds) | 0.81 Smoke~Tallow | 0.88 Smoke~Ledger | 0.6 or less |
+| Lean kinds across the four | 0 | 8 | 8 | 3 or more |
+| Ambitions failed in life | 0% | 15% | 5% (Tallow 0 of 28 ended) | 23 to 43% |
+| Nothing to do in work hours, worst valley | 47% | 10% | 4% | under 15% |
+| Turning points a year, fewest | - | 1 | 1.3 | 1 or more |
+| Factions a year, Tallow | 3.5 | 5.7 | 6.3 | - |
+
+Year times in this run (four processes on 4 cores): Anvil 105 to 191 s a year (5 living); Ledger 135 to 548 s (11); Tallow 142 to 1,027 s (22); Smoke 150 s, 729 s, then its third year (16 living) was stopped unfinished after 29 minutes. Smoke's great work, a standing stone, took 64 days (129 in the S9 run).
+
+## 3. Playtest at 390 px (production build, no `?debug`)
+
+smoke/2 settled and jumped two years by the jump tray with every stop set to Note: the River sheet, Build, Laws, Asks, Ledger and a person sheet opened with no page error. A year's jump took 98 to 182 s for year 1 and 673 s for year 2 (16 living), measured with four sim processes sharing the 4 cores, so slower than a phone alone but in the same order. Seen on the way: the five founders' portraits are one face; the Laws sheet reads Standing 33 (Low) from three unanswered factions in year 1, two of them with names other valleys also use (each trouble has two names in `colony.json`).
+
+## 4. Misses carried from the balance slices
+
+- Story order: most alike pair 0.81 (Smoke and Tallow, `docs/VALLEY_BALANCE.md`); target 0.6 or less.
+- Ambitions failed in life 15% (target 23 to 43%); the wanderer calling comes in every valley (its bar is absolute hill hours).
+- Floods reach homes or fields only on Smoke; no drought withered a row in 16 colony-years (`docs/WATER_BALANCE.md`). Rivers that move: only Smoke of six start maps has ground for a turned river. Bad air rare, no cave-in or knocker seen in the balance runs.
+- Speed: a big valley's colony year takes 10 to 35 min in the container once 20 to 40 live; Smoke's third year here ran over 25 min.
+
+## 5. Whole-diff review (18,844 lines added under `src`, 407 files)
+
+`design-reviewer` and `shepherd:reviewer` (no lens agents could start; read by hand). Checked against the code before listing; rejected: "gales and thunder cannot fire" (the S9 weather runs counted gales and lightning as commonest in four valleys).
+
+- `weather/events.ts` drought starts only when the dry run equals `drought.days` inside its months, so a dry spell begun before Seedmonth never becomes one; part of why no row withered.
+- Cause gaps (V-006): `colony.mootAway` has no causes (`colony/moot.ts` `sayAway`); a trouble joining a standing faction adds members with no line (`colony/trouble.ts`); `people.sweptAway` can cite line 0 (`people/wade.ts`); tiles a moved river leaves dry get no tile cause (`weather/corridor.ts` `forgetCorridor`).
+- Two chance routes to the same near-miss dark path: `dark.luck` daily and the turning point's nudge (`dark/open.ts`).
+- Turning-point kinds branch on ids in the engine (`turning/causes.ts`, `marks.ts`); the brawl event list is kept three times (`dark/blood.ts`, `dark/hear.ts`, `turning`). GAME-04, SRC-01.
+- Lightning always takes the highest lone tree (`weather/sky.ts` `tallest`).
+- The map's flood line is resent only when the line moves, not when more land is known (`worker/riverview.ts`).
+- Tidy: exports only tests read (`ditch/want.ts` `fieldWords`, `build/storms.ts` `stormDamage` and others); `weather/MODULE.md` misses six exports.
+
+## 6. Overruns (thread-times, 6U and 6F lines)
+
+`npm run check` ran 42 to 65 s against its 40 s budget in most 6U and 6F threads (40.8 s on main after #318 with nothing alongside). Two CI browser failures were real slowdowns (#308, #310). Reading caps were hit five times (PHASE_6E 85.9 of 86 KB, PHASE_6F and 6U at 9,000 bytes).
+
+## 7. Answers (V-318)
+
+Morgan answered the round on 2026-12-14: magic is designed now, with 6E's last slices finished beside it (not the recommendation); every other recommendation taken, all five magic dark paths ticked, no default vetoed. Order of work: the fix bundle, then the speed pass; the Phase 7 design thread and the 6E Slice 6 mock-up start beside them; then the divergence pass.
