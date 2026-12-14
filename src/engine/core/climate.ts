@@ -81,6 +81,7 @@ export interface SeasonsDef {
       witherTo: string;
       streams: number;
       well: number;
+      carry: number;
     };
     gale: {
       weather: string;

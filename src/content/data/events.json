@@ -76,6 +76,7 @@
 {"id":"field.soil","importance":1,"template":"The soil of the field at {x}, {y} {what}: fertility {from} to {to}."},
 {"id":"field.blight","importance":3,"template":"Blight took the {crop} at {x}, {y}: {wet} wet days in {span}{again}.{early}","stop":"danger","notable":{}},
 {"id":"work.tookUpWatering","importance":1,"template":"{name} took up watering the {crop} at {x}, {y}: the dry spell parches its far rows."},
+{"id":"work.tookUpWateringDrought","importance":1,"template":"{name} took up watering the {crop} at {x}, {y}: the drought has the streams low, and each pail waters fewer rows than it did."},
 {"id":"field.muckReady","importance":2,"template":"The fold and the midden give {loads} loads of muck for the fields."},
 {"id":"work.tookUpReaping","importance":1,"template":"{name} took up reaping {crop} at {x}, {y}."},
 {"id":"field.harvested","importance":2,"template":"The {crop} harvest at {x}, {y} is in: {count} {what}, {kept} of it kept as seed."},

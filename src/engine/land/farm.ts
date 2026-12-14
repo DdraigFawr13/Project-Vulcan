@@ -104,11 +104,13 @@ function sayTask(
     water: 'work.tookUpWatering',
   };
   const said = mode === 'water' ? (f['wline'] as number) : 0;
+  // In a drought the line says each trip goes half as far, citing the drought (V-312 q1).
+  const drought = mode === 'water' ? (world.systems['weather']?.['drought'] ?? 0) : 0;
   return (
     said ||
-    ctx.emit(line[mode], {
+    ctx.emit(drought ? 'work.tookUpWateringDrought' : line[mode], {
       causes: [
-        ...[f['last'] as number, priorityLine(world, p.id, job)].filter(
+        ...[f['last'] as number, priorityLine(world, p.id, job), drought].filter(
           (l): l is number => l !== undefined && l > 0,
         ),
       ],

@@ -19,8 +19,9 @@ export interface FieldDef {
   /** The item sown, one a tile (P4.7). */
   seed: string;
   /** Siting: a block's score weights (`near` is per tile past the ring's edge), and how many of
-   * the best are tried for a way in (fieldsite.ts). */
-  weigh: { fertility: number; water: number; near: number; tries: number };
+   * the best are tried for a way in (fieldsite.ts); `silt` is added per tile a flood silted, so
+   * after a flood the next field is drawn down onto the silt (6F Slice 9, V-312 q2). */
+  weigh: { fertility: number; water: number; near: number; tries: number; silt: number };
   start: number;
   perMouth: number;
   /** A hungry winter breaks new ground (V-162, build/hungry.ts): after a winter with `days`

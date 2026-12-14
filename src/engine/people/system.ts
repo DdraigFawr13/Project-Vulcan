@@ -161,6 +161,7 @@ export const peopleSystem: System = {
       'work.tookUpReaping',
       'work.tookUpMucking',
       'work.tookUpWatering',
+      'work.tookUpWateringDrought',
       'field.harvested',
       'farm.harvestHome',
     ],
