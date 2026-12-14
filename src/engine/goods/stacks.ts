@@ -2,7 +2,7 @@
 // it) and the ledger line that made or brought it. One stack of a kind and quality a tile, up to
 // the kind's stack size (life.json `stacks`); an item used up is removed (entity MODULE.md).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, removeEntity, rowsVersion, type Schemas } from '../entity/index.ts';
 import { noteUse } from './trips.ts';
 
 export const GOODS_TABLES: Schemas = {
@@ -39,6 +39,25 @@ export const GOODS_TABLES: Schemas = {
 };
 
 export const itemsOf = (world: WorldState): EntityRow[] => world.entities['item'] ?? [];
+
+/** The items by kind, each kind's in table order; worked out again only once an item is added or
+ * removed (an item's kind never changes). */
+const byKind = new WeakMap<readonly EntityRow[], { v: number; by: Map<string, EntityRow[]> }>();
+export function itemsByKind(world: WorldState): ReadonlyMap<string, readonly EntityRow[]> {
+  const rows = itemsOf(world);
+  const v = rowsVersion(rows);
+  let kept = byKind.get(rows);
+  if (kept?.v !== v) {
+    const by = new Map<string, EntityRow[]>();
+    for (const i of rows) {
+      const list = by.get(i['kind'] as string);
+      if (list) list.push(i);
+      else by.set(i['kind'] as string, [i]);
+    }
+    byKind.set(rows, (kept = { v, by }));
+  }
+  return kept.by;
+}
 
 type ItemDef = EngineContent['items'][number];
 const defsBy = new WeakMap<readonly ItemDef[], Map<string, ItemDef>>();
@@ -94,10 +113,9 @@ export function layItem(
 }
 
 /** What `person` is carrying to put down somewhere: the item they hold, not the clothes they wear. */
+const NOT_LOADS = new Set(['worn', 'hid', 'hoard']);
 export const loadOf = (world: WorldState, person: number): EntityRow | undefined =>
-  itemsOf(world).find(
-    (i) => i['holder'] === person && !['worn', 'hid', 'hoard'].includes(i['state'] as string),
-  );
+  itemsOf(world).find((i) => i['holder'] === person && !NOT_LOADS.has(i['state'] as string));
 
 /** Takes up to `count` from a stack; the stack goes when emptied. Returns how many were taken. A
  * carried load used up by someone not hauling it is a trip's end (trips.ts). */

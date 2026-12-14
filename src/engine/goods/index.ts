@@ -46,6 +46,8 @@ export {
   inStore,
   raiseStock,
   slotFor,
+  stacksByTile,
+  type StacksByTile,
   stockOf,
   storeOf,
   STORE_TABLES,

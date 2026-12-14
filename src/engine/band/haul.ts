@@ -19,6 +19,8 @@ import {
   mergeTrails,
   noteTrip,
   slotFor,
+  stacksByTile,
+  type StacksByTile,
   storedEnough,
   takeFrom,
   trailOf,
@@ -31,7 +33,7 @@ import {
   middensOf,
   planTiles,
   roomAt,
-  roomsOf,
+  roomFloors,
 } from '../build/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import { dailyOf } from '../keep/index.ts';
@@ -244,6 +246,9 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
   // it would only set it down again (seen on a forest seed once a house's site was cleared).
   // Worked out only for a load that would be nearest, once per kind and size.
   let grows: boolean | undefined;
+  // Nothing moves during the look, so the stacks by tile are worked out once for its slot searches.
+  let stacks: StacksByTile | undefined;
+  const index = () => (stacks ??= stacksByTile(world));
   const fits = new Map<string, boolean>();
   const room = (i: EntityRow) => {
     grows ??= growSpot(world, content) !== undefined;
@@ -251,7 +256,10 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
     const q = (i['quality'] as string) || 'plain';
     const key = `${i['kind']}:${i['count']}:${q}`;
     if (!fits.has(key))
-      fits.set(key, !!slotFor(world, content, i['kind'] as string, i['count'] as number, from, q));
+      fits.set(
+        key,
+        !!slotFor(world, content, i['kind'] as string, i['count'] as number, from, q, index()),
+      );
     return fits.get(key)!;
   };
   // Goods in the home store are carried over to a store of their kind with room for the load.
@@ -262,7 +270,8 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
     if (!slots.has(key))
       slots.set(
         key,
-        depotSlot(world, content, i['kind'] as string, i['count'] as number, from, q) !== undefined,
+        depotSlot(world, content, i['kind'] as string, i['count'] as number, from, q, index()) !==
+          undefined,
       );
     return slots.get(key)!;
   };
@@ -274,7 +283,15 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
     if (!cellared || at.z !== 0) return false;
     const key = `${i['kind']}:${i['count']}`;
     if (!cool.has(key)) {
-      const slot = depotSlot(world, content, i['kind'] as string, i['count'] as number, from);
+      const slot = depotSlot(
+        world,
+        content,
+        i['kind'] as string,
+        i['count'] as number,
+        from,
+        'plain',
+        index(),
+      );
       cool.set(key, slot !== undefined && slot.z > 0);
     }
     return cool.get(key)!;
@@ -286,7 +303,7 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
   let floors: Set<number> | undefined;
   const cluttered = (i: EntityRow, at: Spot) => {
     if (at.z !== 0 || content.life.eat[i['kind'] as string] !== undefined) return false;
-    floors ??= new Set(roomsOf(world, content).flatMap((r) => r.room.tiles));
+    floors ??= roomFloors(world, content);
     return floors.has(at.y * world.map.width + at.x);
   };
   // Goods on a planned house's tiles are carried off whatever the Stock level (clearing.ts).

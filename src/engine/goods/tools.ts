@@ -4,7 +4,7 @@
 // the store; a tool someone has taken is theirs (`owner`, `state` `held`) and lies on no tile.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { wayEffect } from '../entity/index.ts';
-import { itemDef, itemsOf, layItem } from './stacks.ts';
+import { itemDef, itemsByKind, itemsOf, layItem } from './stacks.ts';
 
 /** Where a tool someone holds "lies": on no tile of the map. */
 export const HELD = { x: -1, y: -1, z: 0 } as const;
@@ -144,15 +144,38 @@ export const wornIngots = (world: WorldState, content: EngineContent, ingot: str
 
 /** The tools of a kind lying free (not held), best first, ties by id. */
 export const freeTools = (world: WorldState, content: EngineContent, kind: string): EntityRow[] =>
-  memoTools(world, content, `free:${kind}`, () =>
-    itemsOf(world)
-      .filter((i) => toolOf(content, i)?.kind === kind && !isHeld(i) && !i['holder'])
-      .sort((a, b) => speedOf(content, b) - speedOf(content, a) || a.id - b.id),
-  );
+  memoTools(world, content, 'free', () => freeByKind(world, content)).get(kind) ?? [];
+
+/** Every kind's free tools in one pass over the items (each kind asked in turn would scan them
+ * all again), best first, ties by id. */
+function freeByKind(world: WorldState, content: EngineContent): Map<string, EntityRow[]> {
+  const by = new Map<string, EntityRow[]>();
+  // Only tool item kinds are read; each list is sorted below, so the order read does not matter.
+  for (const [kind, items] of itemsByKind(world)) {
+    const t = itemDef(content, kind)?.tool;
+    if (!t) continue;
+    for (const i of items) {
+      if (isHeld(i) || i['holder']) continue;
+      const list = by.get(t.kind);
+      if (list) list.push(i);
+      else by.set(t.kind, [i]);
+    }
+  }
+  for (const list of by.values())
+    list.sort((a, b) => speedOf(content, b) - speedOf(content, a) || a.id - b.id);
+  return by;
+}
 
 /** The tools `person` holds. */
-export const heldBy = (world: WorldState, content: EngineContent, person: number): EntityRow[] =>
-  itemsOf(world).filter((i) => isHeld(i) && i['owner'] === person && toolOf(content, i));
+export function heldBy(world: WorldState, content: EngineContent, person: number): EntityRow[] {
+  // Only tool kinds are read, then put back in table (id) order.
+  const out: EntityRow[] = [];
+  for (const [kind, items] of itemsByKind(world)) {
+    if (!itemDef(content, kind)?.tool) continue;
+    for (const i of items) if (isHeld(i) && i['owner'] === person) out.push(i);
+  }
+  return out.sort((a, b) => a.id - b.id);
+}
 
 /** Lays a new tool on a spot (the store); returns the item. */
 export function layTool(

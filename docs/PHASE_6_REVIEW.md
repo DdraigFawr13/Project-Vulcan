@@ -61,3 +61,15 @@ The defaults of section 7 in one PR, measured 2026-12-14:
 - Wanderer: unchanged. The bar was never absolute: 50 hours and twice the next walker (`callings.json`, V-293), so only the valley's top walker can hold it.
 - Quick check: 45 to 60 s before; 35.6, 35.9 and 38.2 s after, with the fifteen slowest quick-tier files moved to the full tier (`vitest.config.ts`).
 
+
+## 9. Speed pass (V-318 q2)
+
+Part 1, same stories (V-322), measured 2026-12-14 in a thread container with `npm run speed` (main 0e7644b's engine against the branch, one run at a time):
+
+| Run | Living | main ms a day | branch ms a day | digest |
+| --- | --- | --- | --- | --- |
+| smoke/2 days 1-60 | 5 | 205-206 | 194-205 | same |
+| smoke/2 year 3, 20 days | 14 | 1,315 | 911 | same |
+| smoke/2 year 4, 10 days | 18 | 2,436 | 1,532 | same |
+
+Smoke's third whole year took 943 s (15.7 min) on main. The profile has no single hot spot: people looking for work take 47% of a late day, and each look runs every job kind's test, most of them reading every item or colony-wide wants; 78% of looks find nothing and are tried again 30 minutes later. Looking again after 60 minutes instead was 24% faster on its own in one trial (not kept: it changes stories). The Story Generator world built on a loaded world's first stranger month costs about 2 s once.

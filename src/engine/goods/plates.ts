@@ -7,6 +7,13 @@ import { inStore, wantOf } from './store.ts';
 
 /** The Stock plate a kind counts towards: its own, else its good's. */
 function plateOf(content: EngineContent, kind: string): string | undefined {
+  let by = plates.get(content);
+  if (!by) plates.set(content, (by = new Map()));
+  if (!by.has(kind)) by.set(kind, plateFound(content, kind));
+  return by.get(kind);
+}
+const plates = new WeakMap<EngineContent, Map<string, string | undefined>>();
+function plateFound(content: EngineContent, kind: string): string | undefined {
   if (content.work.stock.some((s) => s.good === kind)) return kind;
   const g = itemDef(content, kind)?.good;
   return g && content.work.stock.some((s) => s.good === g) ? g : undefined;
@@ -20,10 +27,11 @@ function plateOf(content: EngineContent, kind: string): string | undefined {
 export function storedEnough(world: WorldState, content: EngineContent): (i: EntityRow) => boolean {
   const stored = new Map<string, number>();
   for (const i of itemsOf(world)) {
-    if (i['holder'] || !inStore(world, i['x'] as number, i['y'] as number, i['z'] as number))
-      continue;
+    // The plate first: it is looked up, where the store test reads every store tile.
     const plate = plateOf(content, i['kind'] as string);
-    if (plate) stored.set(plate, (stored.get(plate) ?? 0) + (i['count'] as number));
+    if (!plate || i['holder']) continue;
+    if (!inStore(world, i['x'] as number, i['y'] as number, i['z'] as number)) continue;
+    stored.set(plate, (stored.get(plate) ?? 0) + (i['count'] as number));
   }
   return (i) => {
     const kind = i['kind'] as string;

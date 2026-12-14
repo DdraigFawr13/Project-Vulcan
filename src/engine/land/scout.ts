@@ -54,6 +54,8 @@ export function needOf(ctx: SystemContext): Need | undefined {
     const want = wantOf(world, content, def.good);
     if (want <= 0) continue;
     const have = haveOf(world, content, def.good);
+    // Known sources only add to what is had: with enough had, the land need not be read.
+    if (have >= want) continue;
     let known = 0;
     eachKnown(world.map, areas, (i) => (known += sourceAt(ctx, def, i)));
     if (have + known >= want) continue;

@@ -7,8 +7,8 @@
 // millionths) for the next day. Carried food does not spoil. What each store loses is counted and
 // said once a week (system.ts).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { cutStore, depotAt, inHomeStore, itemsOf, takeFrom } from '../goods/index.ts';
-import { roomsOf } from '../build/index.ts';
+import { cutStore, depotAt, inHomeStore, itemDef, itemsOf, takeFrom } from '../goods/index.ts';
+import { roomFloors } from '../build/index.ts';
 import { heatAt } from '../fire/index.ts';
 import { tileTemperature } from '../weather/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -21,7 +21,7 @@ export type Place = 'open' | 'store' | 'house' | 'walled' | 'below';
 
 /** The item's own loss a day, as a share, or 0 for what does not spoil. */
 export function dailyOf(content: EngineContent, kind: string): number {
-  const def = content.items.find((i) => i.id === kind);
+  const def = itemDef(content, kind);
   if (!def || content.life.eat[kind] === undefined) return 0;
   return def.spoilPerDay ?? (def.spoilPerMonth ?? 0) / MONTH;
 }
@@ -109,7 +109,7 @@ export function rateOf(
 
 /** House floor tiles (rooms of built houses), for `placeOf`. */
 export const floorsOf = (world: WorldState, content: EngineContent): Set<number> =>
-  new Set(roomsOf(world, content).flatMap((r) => r.room.tiles));
+  roomFloors(world, content);
 
 /** The key a loss is counted under: a store of a kind's id, the home store (0) or the open (-1). */
 function keyOf(world: WorldState, i: EntityRow, place: Place): number {

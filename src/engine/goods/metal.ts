@@ -77,16 +77,25 @@ const recipeOf = (content: EngineContent, metal: string): RecipeDef | undefined 
 /** The ingots colony wants made of `metal` (a recipe id: copper, tin, iron, bronze): its plate's
  * level less the ingots held, never below 0; for the metals a recipe mixes, also the inputs the
  * short alloy needs (whole mixes) less what is held. */
-export function ingotWant(world: WorldState, content: EngineContent, metal: string): number {
+export function ingotWant(
+  world: WorldState,
+  content: EngineContent,
+  metal: string,
+  kept?: Map<string, number>,
+): number {
+  const hit = kept?.get(metal);
+  if (hit !== undefined) return hit;
   const r = recipeOf(content, metal);
   if (!r) return 0;
   // The plate's level, and the ingots worn tools ask for (P4.9).
   let want = wantOf(world, content, r.makes) + wornIngots(world, content, r.makes);
   for (const alloy of content.metal.recipes) {
     const use = alloy.alloy && alloy.inputs.find((i) => i.kind === r.makes);
-    if (use) want += Math.ceil(ingotWant(world, content, alloy.id) / alloy.out) * use.count;
+    if (use) want += Math.ceil(ingotWant(world, content, alloy.id, kept) / alloy.out) * use.count;
   }
-  return Math.max(0, want - haveOf(world, content, r.makes));
+  const out = Math.max(0, want - haveOf(world, content, r.makes));
+  kept?.set(metal, out);
+  return out;
 }
 
 /** Runs each recipe would be made now, in recipe order: as many as are wanted that the ore (or
@@ -95,11 +104,18 @@ export function plannedRuns(world: WorldState, content: EngineContent): Map<stri
   const fuel = content.metal.clamp.item;
   const runs = new Map<string, number>();
   const made = new Map<string, number>();
+  // Each metal's want and each input's stock, worked out once for the plan (nothing changes in it).
+  const kept = new Map<string, number>();
+  const held = new Map<string, number>();
+  const have = (kind: string) => {
+    if (!held.has(kind)) held.set(kind, haveOf(world, content, kind));
+    return held.get(kind)!;
+  };
   for (const r of content.metal.recipes) {
-    const wanted = Math.ceil(ingotWant(world, content, r.id) / r.out);
+    const wanted = Math.ceil(ingotWant(world, content, r.id, kept) / r.out);
     const fill = r.inputs
       .filter((i) => i.kind !== fuel)
-      .map((i) => Math.floor((haveOf(world, content, i.kind) + (made.get(i.kind) ?? 0)) / i.count));
+      .map((i) => Math.floor((have(i.kind) + (made.get(i.kind) ?? 0)) / i.count));
     const n = Math.max(0, Math.min(wanted, ...fill));
     runs.set(r.id, n);
     made.set(r.makes, n * r.out);
