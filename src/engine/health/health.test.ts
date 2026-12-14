@@ -170,10 +170,12 @@ describe('health', () => {
     // day 17; gwerin's is on day 9 (searched 13 seeds 2026-11-30). Since pastimes (6U Slice 2)
     // gwerin's healer falls in the same shaft an hour after binding, and the first faller waits;
     // crow's miner falls on day 4 and is carried and bound, as are glen's and gwerin/2's (searched
-    // 11 seeds 2026-12-02), so crow leads.
+    // 11 seeds 2026-12-02), so crow leads. By 2026-12-14 crow and glen had no fall in 16 days
+    // (32 wasted days, 11 s alone, CI timeouts on #328 and #332) and gwerin/2's miner falls on
+    // day 5, so gwerin/2 leads.
     const sim = createSim(falls);
-    let world = createWorld(sim, 'crow');
-    for (const seed of ['crow', 'glen', 'gwerin/2', 'tallow']) {
+    let world = createWorld(sim, 'gwerin/2');
+    for (const seed of ['gwerin/2', 'crow', 'glen', 'tallow']) {
       world = createWorld(sim, seed);
       send(world, 'setStock', { good: 'iron-ingot', level: 'some' });
       for (let d = 0; d < 16 && !lines(world, 'health.hurt').length; d += 1) step(world, sim, DAY);
