@@ -1,6 +1,6 @@
 # 6U balance (Slice 9)
 
-The last 6U slice: `npm run same` on four picker valleys against the Slice 1 baseline, held to the spec form's q9 numbers (V-267), with the balance notes earlier slices left. Decision V-314; form round `questions-6u-s9-1` on the inbox, answered by Morgan 2026-12-14 at both recommendations, no veto. Data: `/mnt/project-files/vulcan/6u-s9/` (`main-a9047ee`, `pass1-0ef4756`, `final`).
+The last 6U slice: `npm run same` on four picker valleys against the Slice 1 baseline, held to the spec form's q9 numbers (V-267), with the balance notes earlier slices left. Decision V-314; form round `questions-6u-s9-1` on the inbox, answered by Morgan 2026-12-14 at both recommendations, no veto. Data: `/mnt/project-files/vulcan/6u-s9/` (`main-a9047ee`, `pass1-0ef4756`, `final-835d660`, `ice-9abb94b`).
 
 ## Before (main `a9047ee`)
 
@@ -19,25 +19,23 @@ Anvil 1 and Tallow 1 five years, Crow 1 and Smoke 2 four (a big valley's fifth y
 
 Anvil and Tallow 4 years, Crow and Smoke 3 (`tmp/same/table.md` in the data folder).
 
-| Check | Main | After | Target | Met |
-| --- | --- | --- | --- | --- |
-| Story order match, most alike pair | 0.79 | 0.73 (Smoke, Tallow) | 0.6 or less | no |
-| Every kind's order, most alike | 0.82 | 0.85 | (was the measure) | - |
-| Lean kinds across the four | 8 | 8 | 3 or more | yes |
-| Ambitions failed in life | 22% | 13% | 23 to 43% | no (too few) |
-| Ambitions failed, deaths counted | 57% | 42% | (was the measure) | - |
-| Nothing to do, worst valley | 10% | 7% | under 15% | yes |
-| Turning points a year, fewest | 1.3 | 1.3 | 1 or more | yes |
+| Check | Main | After | With ice fix | Target | Met |
+| --- | --- | --- | --- | --- | --- |
+| Story order match, most alike pair | 0.79 | 0.73 (Smoke, Tallow) | 0.81 (Smoke, Tallow) | 0.6 or less | no |
+| Every kind's order, most alike | 0.82 | 0.85 | 0.86 | (was the measure) | - |
+| Lean kinds across the four | 8 | 8 | 8 | 3 or more | yes |
+| Ambitions failed in life | 22% | 13% | 15% | 23 to 43% | no (too few) |
+| Ambitions failed, deaths counted | 57% | 42% | 17% | (was the measure) | - |
+| Nothing to do, worst valley | 10% | 7% | 10% | under 15% | yes |
+| Turning points a year, fewest | 1.3 | 1.3 | 1 | 1 or more | yes |
 
 Big works: Smoke a barrow in 123 days and a stone bridge in 48; Tallow a well-house in 379; Crow a forge in 112; Anvil (4 people) a salting house, ruined after 167 days. Lord factions now form in all four valleys (Anvil none on main). The master calling came in three valleys.
 
-**Tainted numbers.** Both runs had the rotten river ice bug the 6F Slice 9 mock-up found on main (`people/ice.ts`, V-297: 42 of 47 deaths across six valleys). Deaths, ambitions "died wanting" and failed (both measures), the alive counts and anything that follows from who lived are not to be trusted; re-measure with `npm run same` once its fix merges. The Crow felling trace, the lord's year, the big-work days and the camp lines do not hang on it.
+**With the river ice fix.** Main and After both had the rotten river ice bug (`people/ice.ts`, V-297: 42 of 47 deaths across six valleys), so their deaths, "died wanting" and alive counts are not to be trusted. The last column is merged head `9abb94b` with the fix (#317, V-313): Anvil 4 years, Crow 3, Tallow 3, Smoke 2 (the run was cut at 30 minutes; each valley's finished years are kept). One holder died wanting in 110 ambitions (was 30 of 126); Tallow keeps 28 alive and Crow 26 (were 12 and 21). Failed in life stays too low (15%, Tallow highest at 19%) and story order goes the wrong way (0.81, Smoke and Tallow): with fewer deaths, the bigger valleys tell more of the same story. Big works: Smoke a standing stone in 129 days, Tallow a well-house in 311, Crow a forge in 110; Anvil's weir still building after 484 days.
 
 ## Left for the Phase 6 review
 
-- Re-measure all of the above after the river ice fix.
-
-- Valleys still keep a similar story order (0.73): Smoke and Tallow most alike.
-- Ambitions now fail in life too seldom (13%); the child ambition fails mostly by death, the title is wanted less.
+- Valleys still keep a similar story order (0.81 with the ice fix): Smoke and Tallow most alike.
+- Ambitions now fail in life too seldom (15% with the ice fix); the child ambition fails mostly by death, the title is wanted less.
 - The wanderer comes in every valley (its bar: 50 hours in the hills a year, twice anyone else).
 - A big valley's fifth year takes over an hour to simulate in the container (hauling, noted 2026-12-03).
