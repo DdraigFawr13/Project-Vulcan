@@ -11,7 +11,8 @@ import { mootsOf } from '../colony/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { chooseWork, offersOf, seasonNo } from './choose.ts';
 import { answers, fadeMemories, layStage, siteChosen, tendWork } from './progress.ts';
-import { BIGWORK_TABLES, liveWork, worksOf } from './tables.ts';
+import { BIGWORK_TABLES, liveWork, workDef, worksOf } from './tables.ts';
+import { courseHolds, courseOf } from './turn.ts';
 
 /** Daily: fed winters since the last work ended (colony's `fedWinter` causes). */
 function fedTally(ctx: SystemContext): void {
@@ -55,7 +56,16 @@ function atMoot(ctx: SystemContext): void {
   if (!latest && !offers.length) return;
   const id = chooseWork(ctx, moot, offers, latest, state['fedLine'] ?? 0);
   const w = worksOf(world).find((r) => r.id === id);
-  if (w?.['state'] === 'building') layStage(ctx, w, w['line'] as number, true);
+  if (w?.['state'] === 'building') takeUp(ctx, w);
+}
+
+/** A ruin chosen again is raised where it stands; a turned river's whose course the river has
+ * left is sited afresh, from its first stage. */
+function takeUp(ctx: SystemContext, w: EntityRow): void {
+  const { world, content } = ctx;
+  if (workDef(content, w['kind'] as string)?.by === 'river' && !courseHolds(world.map, courseOf(w)))
+    return void Object.assign(w, { state: 'chosen', stage: 0, tried: 0, laid: world.tick });
+  layStage(ctx, w, w['line'] as number, true);
 }
 
 /** `sendBackWork {work}`: a sited work with nothing laid, once: its plans go and another site is
@@ -70,7 +80,9 @@ function sendBack(ctx: SystemContext, data: Readonly<Record<string, unknown>>, c
       ? 'its building has begun'
       : w['sent']
         ? 'it was sent back once already'
-        : '';
+        : workDef(ctx.content, w['kind'] as string)?.by === 'river'
+          ? 'the river can be turned only one way'
+          : '';
   if (why || !w) {
     ctx.emit('command.refused', { causes: [cause], data: { kind: 'sendBackWork', reason: why } });
     return;
@@ -114,12 +126,13 @@ export const bigworkSystem: System = {
     'bigwork.stage',
     'bigwork.warned',
     'bigwork.ruined',
+    'bigwork.riverGone',
     'bigwork.finished',
     'colony.standing',
     'command.refused',
   ],
   tables: BIGWORK_TABLES,
-  refs: ['fedLine'],
+  refs: ['fedLine', 'turned'],
   run,
   commands: { sendBackWork: (ctx, command, cause) => sendBack(ctx, command.data, cause) },
 };

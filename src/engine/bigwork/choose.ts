@@ -18,6 +18,7 @@ import { fordsOf } from '../build/index.ts';
 import { cameTo, elderOf } from '../colony/index.ts';
 import { addEntity, alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
+import { settingOf } from '../law/index.ts';
 import { leanWord } from '../lean/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -92,6 +93,8 @@ export function offersOf(ctx: SystemContext, open: boolean): Offer[] {
   const leans = new Set<string>();
   return content.works.kinds.flatMap((def) => {
     if (done.has(def.id) || leans.has(def.lean ?? '')) return [];
+    // The turned river is offered only under its law's setting (The land, Bend it: V-304 q3).
+    if (def.law && settingOf(world, content, def.law.law).id !== def.law.to) return [];
     const o = def.lean ? leanOffer(world, content, def, open) : troubleOffer(ctx, def);
     if (o && def.lean) leans.add(def.lean);
     return o ? [o] : [];

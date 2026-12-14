@@ -665,5 +665,6 @@
 {"id":"bigwork.stage","importance":2,"template":"{name}: the {stage} is laid, {parts} parts.{next}","stop":"works","notable":{}},
 {"id":"bigwork.warned","importance":3,"template":"Nothing has been laid on {name} for {days} days. Left so {left} days more, it will be given up.","stop":"turns","notable":{}},
 {"id":"bigwork.ruined","importance":3,"template":"{name} is given up after {days} days with nothing laid: {laid} of {all} parts stand, a ruin now.{spoke}","stop":"turns","notable":{}},
+{"id":"bigwork.riverGone","importance":3,"template":"{name} is given up: the river has moved since its course was laid out, and the new bed would not take it. {laid} of {all} parts stand, a ruin now.{spoke}","stop":"turns","notable":{}},
 {"id":"bigwork.finished","importance":3,"template":"{name} is finished, {all} parts in all: {words}.","stop":"turns","notable":{}}
 ]

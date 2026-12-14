@@ -16,6 +16,7 @@
   "ruined": { "by": -5, "days": 336, "text": "a great work given up" },
   "memory": "work-given-up",
   "elder": "the elder chose it",
+  "river": { "reach": 20, "margin": 4, "rise": 12, "longest": 120 },
   "kinds": [
     { "id": "weir", "title": "Weir", "lean": "fish", "by": "lean", "answer": { "kind": "fish", "jobs": [] }, "words": "the fish come back to the lakes faster" },
     { "id": "fulling", "title": "Fulling Mill", "lean": "wool", "by": "lean", "answer": { "kind": "quick", "jobs": ["weave", "tailor"] }, "words": "cloth takes less work" },
@@ -28,6 +29,7 @@
     { "id": "wellhouse", "title": "Well-House", "lean": "spring", "by": "lean", "answer": { "kind": "pilgrim", "jobs": [] }, "words": "pilgrims come more often" },
     { "id": "granary", "title": "Great Granary", "trouble": "hunger", "by": "store", "answer": { "kind": "spoil", "jobs": [] }, "words": "food keeps longer" },
     { "id": "wall", "title": "Wall", "trouble": "fear", "by": "green", "answer": { "kind": "fade", "jobs": [] }, "words": "fear of the wild fades sooner for all who live by it" },
-    { "id": "barrow", "title": "Barrow", "trouble": "grief", "by": "burial", "answer": { "kind": "fade", "jobs": [] }, "words": "grief fades sooner" }
+    { "id": "barrow", "title": "Barrow", "trouble": "grief", "by": "burial", "answer": { "kind": "fade", "jobs": [] }, "words": "grief fades sooner" },
+    { "id": "river", "title": "Turned River", "trouble": "river", "by": "river", "law": { "law": "land", "to": "bend" }, "stages": [{ "name": "new bed", "parts": ["river-bed"] }, { "name": "dam", "parts": ["river-dam"] }, { "name": "letting in", "parts": ["river-sluice"] }], "answer": { "kind": "river", "jobs": [] }, "words": "the river runs beyond the homes now, and its old stretch lies still as a pond" }
   ]
 }

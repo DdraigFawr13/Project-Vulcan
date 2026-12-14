@@ -16,7 +16,7 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 - [x] Slice 6, troubles and turning points (engine): mock-up 12-03, all recs (V-285); built 12-13 (V-298)
 - [x] Slice 7, big works: mock-up, all recs (V-288); built 12-13 (V-300)
 - [x] Slice 8, every valley on screen: all recs (V-290); V-302, V-303
-- [x] Balance: V-311, `docs/VALLEY_BALANCE.md`
+- [x] Balance: V-312, `docs/VALLEY_BALANCE.md`
 
 ## The rule all of this keeps (V-041, V-049)
 

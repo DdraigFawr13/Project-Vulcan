@@ -18,6 +18,9 @@ export const BIGWORK_TABLES: Schemas = {
     ...{ sh: 'count', sent: 'count', voices: 'ints', laid: 'int', built: 'count', tried: 'int' },
     ...{ line: 'event', sited: 'event', staged: 'event', warned: 'event', ended: 'event' },
     at: 'int',
+    /** A turned river's course (turn.ts, 6F Slice 7): the new bed, the dam, the sluices, the
+     * stretch to lie still as a pond. */
+    ...{ bed: 'ints', dam: 'ints', gate: 'ints', pond: 'ints' },
   },
 };
 
@@ -29,6 +32,10 @@ export const liveWork = (world: WorldState): EntityRow | undefined =>
 
 export const workDef = (content: EngineContent, kind: string): WorkKindDef | undefined =>
   content.works.kinds.find((k) => k.id === kind);
+
+/** The stages of a kind: its own (the turned river's), else the works'. */
+export const stagesOf = (content: EngineContent, kind: string) =>
+  workDef(content, kind)?.stages ?? content.works.stages;
 
 /** The footprint of a sited work. */
 export const rectOfWork = (w: EntityRow) => ({

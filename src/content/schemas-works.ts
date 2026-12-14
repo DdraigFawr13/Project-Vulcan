@@ -30,15 +30,38 @@ export const WORKS_SCHEMAS = {
     // The bitter memory of those who spoke for a work given up; the words when the elder chose.
     memory: ref('memories'),
     elder: text,
+    // The turned river (6F Slice 7, V-304 q2): the river within `reach` of the green, `margin`
+    // tiles of river past it each way; a new bed on ground at most `rise` m over the river,
+    // away from the homes, at most `longest` tiles.
+    river: obj({
+      reach: num({ min: 1 }),
+      margin: num({ min: 1 }),
+      rise: num({ min: 0 }),
+      longest: num({ min: 1 }),
+    }),
     kinds: list(
       obj({
         id,
         title: text,
         lean: opt(str()),
         trouble: opt(str()),
-        by: oneOf('lean', 'store', 'green', 'burial', 'bridge'),
+        by: oneOf('lean', 'store', 'green', 'burial', 'bridge', 'river'),
+        // Offered only while a law stands at a setting (the turned river: Bend it, V-304 q3), and
+        // its own stages (bed, dam, letting in: q4).
+        law: opt(obj({ law: str(), to: str() })),
+        stages: opt(list(obj({ name: text, parts: list(str()) }))),
         answer: obj({
-          kind: oneOf('quick', 'fish', 'meat', 'pilgrim', 'spoil', 'fade', 'bridge', 'none'),
+          kind: oneOf(
+            'quick',
+            'fish',
+            'meat',
+            'pilgrim',
+            'spoil',
+            'fade',
+            'bridge',
+            'river',
+            'none',
+          ),
           jobs: list(str()),
         }),
         words: text,
