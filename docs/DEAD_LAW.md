@@ -4,7 +4,7 @@ Detail for Slice 7 of `docs/phases/PHASE_6E.md`; the design is `docs/DARK_PATHS.
 
 ## Mock-up (2026-12-14)
 
-Round `questions-6e-s7-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/36rAw7MWiuJjwWUxBWR4B4. Recommendations taken as answers (Morgan 2026-12-14 21:29: "Continue with your recommendations"; round left open for vetoes). Source, runner and data: `/mnt/project-files/vulcan/p6e-s7-mockup/` (`data/run.mjs`, `gen.py`, `round.py`, `data/leans.json`, `data/goods.json`).
+Round `questions-6e-s7-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/36rAw7MWiuJjwWUxBWR4B4. Every recommendation, no default vetoed: Morgan answered the round 2026-12-14 22:14 UTC ("Form done"); round closed. Source, runner and data: `/mnt/project-files/vulcan/p6e-s7-mockup/` (`data/run.mjs`, `gen.py`, `round.py`, `data/leans.json`, `data/goods.json`).
 
 - **Measured (main `f2a155e`), levers left alone:** Anvil 3 years, Smoke 2, Tallow 3, Crow 2 (Crow's year 3 stopped unfinished; runs of about 45 minutes). Faiths: Anvil the Blood Moon (5) and the Ancestor Stones (2), Smoke the Ancestor Stones, Tallow the Hall, Crow the Wells.
 - **Deaths:** 3 in 10 valley-years (Throkk of Anvil day 320, Donnchad of Crow day 82, Stena of Tallow day 793), all the bloody flux, each buried in the burial ground with a wooden marker. None held a tool at death (health returns tools to the cart); each held a tunic and a cloak, Stena also two skeps.
