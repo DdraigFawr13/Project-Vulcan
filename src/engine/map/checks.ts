@@ -24,7 +24,7 @@ export function waterNearStart(content: EngineContent, map: MapState, radius: nu
  * Water tiles of a river, stream or spring that no edge-to-edge path through water joins to the
  * map's edge or a lake: a course that ends inland. Should be 0.
  */
-export function strandedWater(map: MapState): number {
+export function strandedWater(map: Pick<MapState, 'width' | 'height' | 'water'>): number {
   const { width, height, water } = map;
   const reached = new Uint8Array(width * height);
   const queue: number[] = [];

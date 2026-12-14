@@ -66,6 +66,16 @@ export const CLIMATE_SCHEMAS = {
         drowned: text,
       }),
       silt: obj({ years: num({ min: 0, max: 255 }), gain: count }),
+      // A great flood (6F Slice 7, V-304): `over` cm or more past the banks and higher than any
+      // the valley has seen. It takes a tile of low bank it covers beside the river across from a
+      // point of land with `bend` or more river tiles in its 25 than the bank has (the bank on a
+      // bend's outside), at most one within `apart` tiles of another, and leaves the river tile
+      // beside the point as sand; a neck of flooded ground at most `neck` tiles across that skips
+      // `skip` or more tiles of river is cut, the stretch left a pond.
+      great: obj({
+        ...{ over: count, bend: num({ min: 1, max: 25 }), apart: count },
+        ...{ neck: num({ min: 1 }), skip: num({ min: 1 }) },
+      }),
       spoil: list(text),
     }),
     // Hard weather (6F Slice 2, V-283; weather events.ts): a drought after `days` without rain
