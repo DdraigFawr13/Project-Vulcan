@@ -15,7 +15,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Slice 5, shaping the land; V-292, V-301
 - [x] Slice 6, mountains; V-295, V-305, V-307, V-310, V-314
 - [x] Slice 7, rivers that move; V-304, V-309, V-311
-- [x] Slice 8, water and weather on screen; V-306, V-315
+- [x] Slice 8, water, weather on screen; V-306, V-315
 - [ ] 6F balance and review; V-312
 
 ## The rule all of this keeps (V-041, V-049)
