@@ -2,8 +2,9 @@
 // is; the player only says the colony needs fields. A field is one compact block, a rectangle as
 // near square as fits, every tile good soil outside the town ring and within `field.reach` of the
 // green. Blocks are scored by how close they lie to the ring's edge (weighed strongly), then
-// average fertility and distance to water; ties go in tile order, so the same seed gives the
-// same fields. Nothing is drawn from a stream.
+// average fertility and distance to water, and each tile a flood silted (6F Slice 9, V-312 q2:
+// silt is rich, so after a flood the next field goes down onto it and the river may take it);
+// ties go in tile order, so the same seed gives the same fields. Nothing is drawn from a stream.
 import type { EngineContent, WorldState } from '../core/index.ts';
 import { isKnown } from '../map/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
@@ -20,6 +21,8 @@ export interface FieldSite {
   fert: number;
   far: number;
   wet: number;
+  /** Tiles of it a flood silted. */
+  silt: number;
 }
 
 interface Box {
@@ -206,6 +209,8 @@ const fertOf = (s: FieldSurvey, tiles: readonly number[]): number =>
   Math.round(tiles.reduce((n, i) => n + s.world.map.fertility[i]!, 0) / tiles.length);
 const waterOf = (s: FieldSurvey, tiles: readonly number[]): number =>
   Math.min(...tiles.map((i) => s.wet.get(i) ?? s.def.water + 1));
+const siltIn = (s: FieldSurvey, tiles: readonly number[]): number =>
+  tiles.filter((i) => s.world.map.silt[i]! > 0).length;
 const treesIn = (s: FieldSurvey, tiles: readonly number[]): number[] =>
   tiles.filter((i) => s.kinds.get(i) === 'tree');
 
@@ -215,7 +220,8 @@ function scoreOf(s: FieldSurvey, tiles: readonly number[]): number {
   return (
     fertOf(s, tiles) * w.fertility -
     waterOf(s, tiles) * w.water -
-    gap * w.near -
+    gap * w.near +
+    siltIn(s, tiles) * w.silt -
     treesIn(s, tiles).length
   );
 }
@@ -233,5 +239,6 @@ function fieldFrom(s: FieldSurvey, tiles: number[]): FieldSite {
     fert: fertOf(s, tiles),
     far: Math.min(...tiles.map((i) => farOf(s, i))),
     wet: waterOf(s, tiles),
+    silt: siltIn(s, tiles),
   };
 }

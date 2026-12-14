@@ -24,8 +24,8 @@
     "spoil": ["food", "seed", "flour", "cloth", "fleece", "flax", "clothes", "candles", "salt"]
   },
   "storms": {
-    "drought": { "days": 21, "from": "Seedmonth", "to": "Leaffall", "wither": 14, "witherTo": "Harvestmonth", "streams": 5, "well": 14 },
-    "gale": { "weather": "harsh", "warm": 1, "chance": 0.3, "trees": 0.003, "thatch": 0.1, "hurdles": 0.1, "parts": ["hurdle", "gate-hurdle"] },
+    "drought": { "days": 21, "from": "Seedmonth", "to": "Leaffall", "wither": 14, "witherTo": "Harvestmonth", "streams": 5, "well": 14, "carry": 0.5 },
+    "gale": { "weather": "harsh", "warm": 1, "chance": 0.2, "trees": 0.003, "thatch": 0.1, "hurdles": 0.1, "parts": ["hurdle", "gate-hurdle"] },
     "thunder": { "from": "Highsun", "to": "Harvestmonth", "heat": 20, "hail": 0.05, "flatten": 33, "bolt": 0.1, "roof": 0.1, "burn": 0.5 },
     "snowedIn": { "share": 0.7, "days": 42 },
     "rockfall": { "cold": -2, "warm": 2, "rainDays": 3, "perThousand": 0.015, "most": 0.5, "roll": 4 },
@@ -45,6 +45,6 @@
     "ice": { "days": 5, "thin": 10, "breaks": 0.1, "drown": 0.1, "what": "the rotten ice on the river", "drowned": "Drowned when the rotten river ice gave way." }
   },
 "ditch":{"carry":200,"most":40,"dig":30,"clear":12,"near":2,"remember":40,"memory":"carried-water","withered":"field-withered","pond":4,"silt":"Thawmonth"},
-"shape":{"drain":{"tiles":30,"least":12,"reach":32,"days":84,"back":3,"ground":"dirt","refuse":["wells","river-mothers"]},"level":{"part":"level-ground"},"wash":{"days":3,"rise":6,"soil":5},"terrace":{"part":"terrace-drystone"}},
-"under":{"prop":{"item":"logs","hold":3,"rot":1008},"fall":{"odds":200000,"wet":3,"times":3,"thaw":7,"killed":10,"hurt":{"wound":"crush","parts":["body","head","left-arm","right-arm","left-leg","right-leg"],"what":"was hurt when the tunnel fell in","where":"mine","at":"in","died":"was crushed when the tunnel fell in"}},"flood":{"rain":10,"dry":3,"seep":28,"reach":12},"air":{"level":2,"far":14,"odds":60,"reach":3,"hours":12,"faint":8},"lost":{"far":10,"odds":400,"dark":4,"missed":120,"sight":3,"days":2},"knock":{"belief":"knockers","strength":2,"escape":50,"heard":" {names} heard the knockers and stepped clear.","shrine":2,"near":3,"kind":"knocker-shrine"}}
+"shape":{"drain":{"tiles":30,"least":6,"reach":32,"days":84,"back":3,"ground":"dirt","refuse":["wells","river-mothers"]},"level":{"part":"level-ground"},"wash":{"days":3,"rise":6,"soil":5},"terrace":{"part":"terrace-drystone"}},
+"under":{"prop":{"item":"logs","hold":3,"rot":1008},"fall":{"odds":200000,"wet":3,"times":3,"thaw":7,"killed":10,"hurt":{"wound":"crush","parts":["body","head","left-arm","right-arm","left-leg","right-leg"],"what":"was hurt when the tunnel fell in","where":"mine","at":"in","died":"was crushed when the tunnel fell in"}},"flood":{"rain":14,"dry":3,"seep":28,"reach":12},"air":{"level":2,"far":14,"odds":60,"reach":3,"hours":12,"faint":8},"lost":{"far":10,"odds":400,"dark":4,"missed":120,"sight":3,"days":2},"knock":{"belief":"knockers","strength":2,"escape":50,"heard":" {names} heard the knockers and stepped clear.","shrine":2,"near":3,"kind":"knocker-shrine"}}
 }

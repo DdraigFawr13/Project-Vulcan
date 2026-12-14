@@ -9,7 +9,10 @@ export const TOWN_SCHEMAS = {
   field: obj({
     name: text,
     seed: ref('items'),
-    weigh: obj({ fertility: count, water: count, near: count, tries: num({ min: 1 }) }),
+    weigh: obj({
+      ...{ fertility: count, water: count, near: count, tries: num({ min: 1 }) },
+      silt: count,
+    }),
     start: num({ min: 1, max: 4 }),
     perMouth: num({ min: 1 }),
     hungry: obj({

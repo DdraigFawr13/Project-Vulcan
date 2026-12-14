@@ -91,8 +91,9 @@ export const CLIMATE_SCHEMAS = {
     storms: obj({
       drought: obj({
         ...{ days: count, from: text, to: text, wither: count, witherTo: text },
-        // Days into a drought that streams shrink to pools and the well runs dry (part 3).
-        ...{ streams: count, well: count },
+        // Days into a drought that streams shrink to pools and the well runs dry (part 3); the share
+        // of a pail's rows one trip waters in a drought (6F Slice 9, V-312 q1).
+        ...{ streams: count, well: count, carry: share },
       }),
       gale: obj({
         ...{ weather: ref('weather'), warm: num(), chance: share },

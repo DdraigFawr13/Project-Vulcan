@@ -209,6 +209,7 @@ export function planFields(ctx: SystemContext, green: Spot, causes: number[], se
     `the nearest good soil outside the town ring, ${site.far} tiles from the green, ` +
     `${site.wet <= 1 ? 'by' : site.wet > water ? 'far from' : `${site.wet} tiles from`} water: ` +
     `fertility ${site.fert}, ` +
+    (site.silt ? `the flood's silt on ${site.silt} of its tiles, ` : '') +
     (site.trees.length
       ? `${site.trees.length} tree${site.trees.length > 1 ? 's' : ''} on it`
       : 'no trees on it');
