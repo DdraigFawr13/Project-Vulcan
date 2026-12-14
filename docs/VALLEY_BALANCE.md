@@ -31,7 +31,11 @@ Anvil and Tallow 4 years, Crow and Smoke 3 (`tmp/same/table.md` in the data fold
 
 Big works: Smoke a barrow in 123 days and a stone bridge in 48; Tallow a well-house in 379; Crow a forge in 112; Anvil (4 people) a salting house, ruined after 167 days. Lord factions now form in all four valleys (Anvil none on main). The master calling came in three valleys.
 
+**Tainted numbers.** Both runs had the rotten river ice bug the 6F Slice 9 mock-up found on main (`people/ice.ts`, V-297: 42 of 47 deaths across six valleys). Deaths, ambitions "died wanting" and failed (both measures), the alive counts and anything that follows from who lived are not to be trusted; re-measure with `npm run same` once its fix merges. The Crow felling trace, the lord's year, the big-work days and the camp lines do not hang on it.
+
 ## Left for the Phase 6 review
+
+- Re-measure all of the above after the river ice fix.
 
 - Valleys still keep a similar story order (0.73): Smoke and Tallow most alike.
 - Ambitions now fail in life too seldom (13%); the child ambition fails mostly by death, the title is wanted less.
