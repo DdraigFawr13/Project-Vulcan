@@ -38,7 +38,7 @@ Built before Slices 6 and 7 finish (adit mouths and the turned river need them),
 - **Checks:** `src/worker/riverview.test.ts`, `src/render/overview-colours.test.ts`, `tests/browser/river.spec.ts`.
 
 
-## Part 2 built (2026-12-14, V-314)
+## Part 2 built (2026-12-14, V-315)
 
 - **Map:** the worker's `landworks.ts` lists `goods.landworks` by `tiles-world` frame, drawn by `render/fields.ts` just over the fields (depth 3.5): a ditch's dug tiles as `ditch.<dug|silted|choked>.<mask>`, joined to ditches and any water beside them (the silted run is its last `silt` tiles; unfed, it is choked); a broken bank's fallen stretch as `bank.broken`; a driven adit's mouth as `adit.mouth.<side>`, opening to its lowest neighbour. Built parts of kind `road` draw joined to the same part beside them (`render/build.ts`, `<art>.<mask>` when the sheet has it): flood bank, terrace, a turned river's dam. Bridge, levelling and sluice are one frame each. A turned river's bed and its old stretch (a pond) are the map's own water.
 - **Tile pages:** `landwork` rows (`tilepanel.ts` under the flood rows): a ditch, drain or leat (where to, from what water), dug when and by whom or how far along, its state, the line that wanted it; a standing or broken flood bank, terrace, levelling, stone bridge, river bed, dam or sluice, built when and by whom, the line that wanted it; an adit, its level and why. A plan's own page still says it is planned.

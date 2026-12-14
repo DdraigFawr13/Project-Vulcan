@@ -27,12 +27,25 @@ export const WORKINGS_TABLES: Schemas = {
     ...{ x: 'int', y: 'int', z: 'int', shaft: 'entity', how: 'text', until: 'int' },
     ...{ state: 'text', line: 'event' },
   },
+  /** Bad air at the far end of a working (V-272 q8): where, the shaft, the tick it clears, and
+   * the line. */
+  air: { ...{ x: 'int', y: 'int', z: 'int', shaft: 'entity', until: 'int', line: 'event' } },
+  /** Someone lost in the dark below: who, the tick they were lost, `lost` until found (`found`)
+   * or out on their own (`out`), the searcher (0 for none), the line, and the tick a searcher was
+   * last looked for (or set out). */
+  lost: {
+    ...{ person: 'entity', since: 'int', state: 'text', by: 'entity', line: 'event' },
+    tried: 'int',
+  },
 };
 
 export const dugOf = (world: WorldState): EntityRow[] => world.entities['dug'] ?? [];
 export const propsOf = (world: WorldState): EntityRow[] => world.entities['prop'] ?? [];
 export const fallsOf = (world: WorldState): EntityRow[] => world.entities['fall'] ?? [];
 export const floodsOf = (world: WorldState): EntityRow[] => world.entities['flood'] ?? [];
+export const airOf = (world: WorldState): EntityRow[] => world.entities['air'] ?? [];
+export const lostOf = (world: WorldState): EntityRow[] =>
+  (world.entities['lost'] ?? []).filter((r) => r['state'] === 'lost');
 
 export { cheb };
 

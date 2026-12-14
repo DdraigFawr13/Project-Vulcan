@@ -117,6 +117,8 @@ const longFiles = [
   'src/engine/keep/cellar.test.ts',
   // 6F Slice 6 part 3: a rock store and a rock home cut out on anvil/1 (about 15 s).
   'src/engine/land/rockcut.test.ts',
+  // Eight tests of three days' setup each: 15 s alone (6F Slice 6 part 4, 2026-12-14).
+  'src/engine/workings/workings.test.ts',
   'src/engine/crafts/mason.test.ts',
   'src/engine/defy/hard.test.ts',
   // 220 days on the 250-tile valley (V-202): 40 s alone, past its 60 s hook under load.

@@ -11,6 +11,7 @@ import { diggable, layerOf, setTile } from '../map/index.ts';
 import { reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { cheb, dugOf, fallsOf, held, propsOf } from './tables.ts';
+import { stepClear } from './knock.ts';
 
 /** The living people standing on level 1 or below. */
 const below = (ctx: SystemContext): EntityRow[] =>
@@ -145,20 +146,30 @@ function fallIn(ctx: SystemContext, d: EntityRow, rng: RngStream, wet: boolean):
   setTile(ctx, at.x, at.y, d['rock'] as number, d['line'] as number, at.z);
   shift(ctx, at, under);
   const cut = cutOff(ctx).filter((q) => !before.has(q.id));
+  const { hurt: struck, clear } = stepClear(ctx, under, rng);
   const line = ctx.emit('mine.fellIn', {
     causes,
     actors: [...under, ...cut].map((q) => q.id),
     data: {
       ...{ level: at.z, x: at.x, y: at.y, why },
       logs: logs ? `${logs} logs are held` : 'no logs are held',
-      hurt: under.length ? ` ${names(under)} ${under.length > 1 ? 'were' : 'was'} under it.` : '',
+      hurt: hurtWords(ctx, struck, clear),
       cut: cut.length ? ` ${names(cut)} ${cut.length > 1 ? 'are' : 'is'} cut off beyond it.` : '',
     },
   });
   layerOf(world.map, at.z)!.tileCauses[at.y * world.map.width + at.x] = line;
   removeEntity(world, 'dug', d.id);
   addEntity(world, 'fall', { ...at, line, state: 'open', cut: cut.map((q) => q.id) });
-  for (const q of under) hurt(ctx, q, at, line, rng);
+  for (const q of struck) hurt(ctx, q, at, line, rng);
+}
+
+/** Who was under it, and who heard the knockers and stepped clear (V-272 q8). */
+function hurtWords(ctx: SystemContext, struck: readonly EntityRow[], clear: readonly EntityRow[]) {
+  const under = struck.length
+    ? ` ${names(struck)} ${struck.length > 1 ? 'were' : 'was'} under it.`
+    : '';
+  const heard = ctx.content.seasons.under.knock.heard.replace('{names}', names(clear));
+  return under + (clear.length ? heard : '');
 }
 
 /** Someone under a fall is hurt, or killed one time in `killed`. */
