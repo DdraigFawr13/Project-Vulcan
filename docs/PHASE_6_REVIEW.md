@@ -94,3 +94,23 @@ Grown-ups' share of their own work hours (`npm run timeuse`, 2 years each; Smoke
 | crow/1 y2 | 5.4% | 4.4% | 56.3% | 53.7% |
 
 Mean idle 3.6% before, 2.8% after; the runs diverge from day 1, so each row is a different story. Together the two parts take a late Smoke day from 2.44 s to 1.36 s here: about 7.6 minutes for a year at 18 people (an estimate: 336 days at the 10-day rate), against Morgan's aim of about 2 minutes. Reusing colony wants for an hour was not built (under 5% of a late day after part 1); what is left is spread over many systems that each read whole tables.
+
+
+## 10. Divergence pass (V-318 q3, q4; V-326)
+
+Built in one PR: hard years and the lord's demands give up an ambition with no step closer in 84 days (`self.json` `blows`); a rival holding a grudge loses a skill ambition to the one who gets there first (`rivals`); a trouble tied to a lean the valley holds is heard at a lighter bar (2 people, 10%, 7 days; `troubles.land`; new troubles "the dark below" for ore, salt and stone and "the uncanny" for a holy spring; fear for game and timber, the cold for wool); the wanderer's hours count only 30 m or more above the green; in a long drought the streams shrink to pools and stop watering the rows beside them (`farFromWater`), as they already stopped serving as drinking water.
+
+Measured with `npm run same -- 2` on anvil/1, smoke/2, tallow/1 and ledger/1 (snapshot worktrees, data `/mnt/project-files/vulcan/p6-div/`):
+
+| Check | Main `32d1acd` | Final | Target |
+| --- | --- | --- | --- |
+| Story order, most alike pair | 0.93 Smoke~Ledger | 0.95 Smoke~Ledger | 0.6 or less |
+| Ambitions failed in life | 0% (0 of 34) | 31% (11 of 36) | 23 to 43% |
+| By valley: Anvil, Smoke, Tallow, Ledger | 0, 0, 0, 0% | 17, 29, 29, 40% | |
+| Wanderer | Smoke, Tallow | Smoke, Tallow | not every valley |
+| Nothing to do, worst valley | 4% | 5% | under 15% |
+| Withered rows | none (3 droughts) | none | |
+
+- Not kept: offering the open leans for a great work from the first fed winter put all four valleys' choice on day 342, the same day, so it was taken out; the works already answer each valley's lean (forge, well-house, standing stone or bridge).
+- Story order did not move. Of the 37 story kinds Smoke and Ledger both see, 16 first fall within 3 days of each other: the first turning point (day 84), the hall, town stage and feast, the mill (93 to 98), the shrine's ask, the hall feast and the lord's naming (142), the tavern (149), the first stranger (176), the lord's plea, tithe and ask (506), and the first ambition given up at the first winter's end (336). These follow the calendar, not the land; a follow-up has to move them.
+- No drought in the two years ran 7 days past its start inside Harvestmonth, so no row withered either way; the rule stands for a long one.
