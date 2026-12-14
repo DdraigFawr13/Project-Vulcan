@@ -13,7 +13,6 @@ import {
   jobsInOrder,
   levelOf,
   lineOf,
-  LOOK_AGAIN,
   spotOf,
   stormFirst,
   takeUpHauling,
@@ -89,7 +88,7 @@ function takeUp(ctx: SystemContext, p: EntityRow, dark = false): boolean {
   const small = childJobs(world, content, p);
   // Lessons at the schoolroom (V-189 q7): the teacher and children of school age, by daylight.
   if (!dark && takeUpLessons(ctx, p)) return true;
-  if (small && !small.length) return idle(world, p);
+  if (small && !small.length) return idle(ctx, p);
   if (!dark && firsts(ctx, p, small)) return true;
   for (const job of kindsFor(ctx, p, small)) {
     if (dark && !workableInDark(ctx, job)) continue;
@@ -101,7 +100,7 @@ function takeUp(ctx: SystemContext, p: EntityRow, dark = false): boolean {
   // Nothing else to do: carry in the food past its plate that would spoil out there (outdoor
   // work, so not after dusk).
   if (!dark && mayDo(small, 'haul') && takeUpHauling(ctx, p, true)) return true;
-  return idle(world, p);
+  return idle(ctx, p);
 }
 
 /** Before the Work sheet: a test-mode marked tree, a draught to give, changing clothes, then (a
@@ -135,10 +134,10 @@ function withAsks(ctx: SystemContext, p: EntityRow, kinds: string[]): string[] {
 const mayDo = (small: readonly string[] | undefined, job: string): boolean =>
   !small || small.includes(job);
 
-/** Nothing taken up: look again later. */
-function idle(world: SystemContext['world'], p: EntityRow): boolean {
+/** Nothing taken up: look again `work.look.again` minutes later (speed pass part 2). */
+function idle(ctx: SystemContext, p: EntityRow): boolean {
   p['job'] = '';
   p['target'] = -1;
-  p['next'] = world.tick + LOOK_AGAIN;
+  p['next'] = ctx.world.tick + ctx.content.work.look.again;
   return false;
 }

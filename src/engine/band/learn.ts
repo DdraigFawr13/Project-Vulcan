@@ -101,6 +101,8 @@ export function teacherOf(
     if (s['skill'] !== skill || s['person'] === p.id) continue;
     const qLevel = s['level'] as number;
     if (best && qLevel <= best.level) continue;
+    // Too low to teach at all (as `teaches` asks): no need to find the person.
+    if (qLevel < t.master || qLevel < level + t.ahead) continue;
     const q = people.find((x) => x.id === s['person']);
     if (q && teaches(content, p, q, { skill, level, qLevel, reach: t.reach, ahead: t.ahead }))
       best = { person: q, level: qLevel, pace: t.beside };
