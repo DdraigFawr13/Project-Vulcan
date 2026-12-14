@@ -129,11 +129,16 @@ export const CLIMATE_SCHEMAS = {
       lose: list(obj({ part: text, over: count, chance: share })),
       // Part 2 (V-287): a wooden bridge `years` old wants stone once someone of `trade` lives
       // here; a flooded well wants `minutes` of cleaning; a flood over `tiles` leaves a `kind`
-      // find at `chance`; river ice fails at the wading odds `days` into a thaw.
+      // find at `chance`. River ice is rotten where it is under `thin` degree-days past freezing
+      // and melting today; a first step on it breaks at `breaks`, `drown` of those drown, and
+      // once it has broken the colony steps warily on it for `days` days (V-313).
       stone: obj({ years: count, trade: text }),
       foul: obj({ minutes: count, how: text }),
       finds: obj({ tiles: count, chance: share, kind: text, list: list(text) }),
-      ice: obj({ days: count, what: text, drowned: text }),
+      ice: obj({
+        ...{ days: count, thin: count, breaks: share, drown: share },
+        ...{ what: text, drowned: text },
+      }),
     }),
     // Ditches and the mill leat (6F Slice 4, V-291): a year's water carrying past `carry` hours
     // wants a ditch to the field that carried most, at most `most` tiles from water at least as

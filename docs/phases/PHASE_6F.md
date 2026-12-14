@@ -13,10 +13,10 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Slice 3, living with the river; V-287, V-294, V-297
 - [x] Slice 4, land law, ditches, leat; V-291, V-299
 - [x] Slice 5, shaping the land; V-292, V-301
-- [x] Slice 6, mountains; V-295, V-305, V-307, V-310, V-312
+- [x] Slice 6, mountains; V-295, V-305, V-307, V-310, V-314
 - [x] Slice 7, rivers that move; V-304, V-309, V-311
 - [ ] Slice 8, water and weather on screen; V-306
-- [ ] 6F balance and review
+- [ ] 6F balance and review; V-312
 
 ## The rule all of this keeps (V-041, V-049)
 
@@ -39,7 +39,7 @@ Left out: a lever naming a tile, bridge, ditch or tunnel; flowing water on every
 
 ## Slices and order
 
-Each slice gets a mock-up form, then a fresh build thread (VR-74); over 1,200 lines it splits (VR-58). Balance runs use picker valleys.
+Each slice gets a mock-up form, then a fresh build thread (VR-74); over 1,200 lines it splits (VR-58).
 
 ### Slice 1: the river's level and floods
 
@@ -99,4 +99,6 @@ Mock-up: UI at 390 px (the weather chip with a warning, the river's level, the f
 
 ### 6F balance and review
 
-Ten years on six picker valleys with 6U's sameness check, held to the spec form's q2 numbers. Then `phase-review`.
+Ten years on six picker valleys with 6U's sameness check, held to q2 (V-272). Then `phase-review`.
+
+- Reading list: `docs/WATER_BALANCE.md`

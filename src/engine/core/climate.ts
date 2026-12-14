@@ -131,7 +131,14 @@ export interface SeasonsDef {
     stone: { years: number; trade: string };
     foul: { minutes: number; how: string };
     finds: { tiles: number; chance: number; kind: string; list: readonly string[] };
-    ice: { days: number; what: string; drowned: string };
+    ice: {
+      days: number;
+      thin: number;
+      breaks: number;
+      drown: number;
+      what: string;
+      drowned: string;
+    };
   };
   /** Ditches and the mill leat (6F Slice 4, V-291). */
   ditch: {

@@ -1,6 +1,6 @@
 # workings
 
-Mine dangers (V-295, V-312).
+Mine dangers (V-295, V-314).
 
 - **Public API:** `index.ts`: `workingsSystem` (in `SYSTEMS` after mine, daily, stream `threats`, unused before), `WORKINGS_TABLES`, `fallsOf`, `noteDug(ctx, p, at, line, rock)` (land `mine.ts` `dig`, for every tile dug on level 1 or below, before `openAround`), `floodedAt(world, content, at, shaft)` (land `fallwork.ts`: work waits there).
 - **Props (`props.ts`, q5):** each dug tile is a `dug` row (the kind it was, its shaft: the digger's plan, else the nearest shaft reaching that level). With no `up` prop within `seasons.under.prop.hold` tiles on its level, the digger takes one `item` (logs) from the nearest stack they can reach (a store first) and sets a `prop` (`mine.propped`); with none to be had the tile stays unpropped (`mine.unpropped`, one line for a stretch, kept in the row's `bare`). Daily a prop `rot` days old rots; in a working still in use (a shaft not `sent` or `spent`, or a cellar) the living miner with most mining skill renews rotted props from logs in store (`mine.propsRenewed`); those left are `mine.propsRotted`.
