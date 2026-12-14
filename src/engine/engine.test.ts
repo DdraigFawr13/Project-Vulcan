@@ -37,6 +37,7 @@ const fixtureContent: EngineContent = {
   leans: content.leans,
   works: content.works,
   town: content.town,
+  townpaths: content.townpaths,
   terrain: content.terrain,
   biomes: content.biomes,
   features: content.features,
