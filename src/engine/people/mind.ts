@@ -7,6 +7,7 @@ import { clockAt, type EntityRow } from '../core/index.ts';
 import { haveOf, itemsAt, itemsOf } from '../goods/index.ts';
 import { armOut } from '../health/index.ts';
 import { needOf } from '../needs/index.ts';
+import { lostMinute } from '../workings/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isDark } from '../lamp/index.ts';
 import { hoursOf, rationed } from '../law/index.ts';
@@ -178,6 +179,8 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
   if (danger(ctx, p)) return;
   // Leaving the valley (P6.7): nothing else until they are gone.
   if (departing(ctx, p)) return;
+  // Lost in the dark below, or looking for someone who is (6F Slice 6, V-272 q8).
+  if (lostMinute(ctx, p)) return;
   const walking = (p['path'] as number[]).length > 0;
   if (p['doing'] === 'moveBed') {
     if (!walking) carryBed(ctx, p);
