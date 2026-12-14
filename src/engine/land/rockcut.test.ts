@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import { addEntity } from '../entity/index.ts';
-import { depotAt, depotSlot, depotsOf, freeTile, layItem } from '../goods/index.ts';
+import { cutStore, depotAt, depotSlot, depotsOf, freeTile, layItem } from '../goods/index.ts';
 import {
   allLines,
   createSim,
@@ -101,11 +101,11 @@ describe('rooms cut into the rock', () => {
     const inside = ((cut['w'] as number) - 2) * ((cut['h'] as number) - 2);
     expect(allLines(w).filter((e) => e.type === 'mine.cut').length).toBe(inside + 1);
     const store = depotsOf(w).find((d) => d['store'] === 'cellar')!;
-    expect([store['z'], store['x'], store['y'], store['cut']]).toEqual([
+    expect([store['z'], store['x'], store['y'], cutStore(w, store)]).toEqual([
       0,
       cut['x'],
       cut['y'],
-      cut.id,
+      true,
     ]);
     // Roots go to it before the larder, and what lies in it keeps as below ground.
     const slot = depotSlot(w, content, 'turnips', 1, greenOf(w))!;

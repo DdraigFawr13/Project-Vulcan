@@ -21,8 +21,6 @@ export const DEPOT_TABLES: Schemas = {
     built: 'event',
     /** The tick it was built, 0 while planned. */
     builtTick: 'int',
-    /** A store cut into a rock face (6F Slice 6): its build `cut` row, kept as cool as below. */
-    cut: 'entity',
   },
 };
 
@@ -41,6 +39,14 @@ export function storeKindOf(content: EngineContent, kind: string): StoreKindDef 
   }
   return m.get(kind);
 }
+
+/** Whether a depot is a store cut into a rock face (6F Slice 6): a dug-out store `cut` row (build
+ * `rockcut.ts`, read as data) lies on its footprint. Kept as cool as below and filled first. */
+export const cutStore = (world: WorldState, d: EntityRow): boolean =>
+  d['z'] === 0 &&
+  (world.entities['cut'] ?? []).some(
+    (c) => c['for'] === 'store' && c['state'] === 'dug' && c['x'] === d['x'] && c['y'] === d['y'],
+  );
 
 /** Whether (x, y) is on the depot's footprint, edge or inside. */
 export const onDepot = (d: EntityRow, x: number, y: number): boolean =>

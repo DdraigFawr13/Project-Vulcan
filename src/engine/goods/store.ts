@@ -6,7 +6,7 @@ import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { addEntity, type Schemas, tableOf } from '../entity/index.ts';
 import { canReach, reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { depotAt, depotsFor, depotsOf, depotTiles, onDepot } from './depots.ts';
+import { cutStore, depotAt, depotsFor, depotsOf, depotTiles, onDepot } from './depots.ts';
 import { itemsAt, itemsOf, stackSize } from './stacks.ts';
 
 export const STORE_TABLES: Schemas = {
@@ -195,7 +195,7 @@ export const depotSlot = (
   // A store cut into a rock face (6F Slice 6) keeps as cool as a cellar and comes first too.
   const depots = [...depotsFor(world, content, kind)].sort(
     (a, b) =>
-      Number(!a['cut']) - Number(!b['cut']) ||
+      Number(!cutStore(world, a)) - Number(!cutStore(world, b)) ||
       near(a) - near(b) ||
       (b['z'] as number) - (a['z'] as number),
   );

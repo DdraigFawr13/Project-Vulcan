@@ -7,7 +7,7 @@
 // millionths) for the next day. Carried food does not spoil. What each store loses is counted and
 // said once a week (system.ts).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { depotAt, inHomeStore, itemsOf, takeFrom } from '../goods/index.ts';
+import { cutStore, depotAt, inHomeStore, itemsOf, takeFrom } from '../goods/index.ts';
 import { roomsOf } from '../build/index.ts';
 import { heatAt } from '../fire/index.ts';
 import { tileTemperature } from '../weather/index.ts';
@@ -38,7 +38,7 @@ export function placeOf(world: WorldState, i: EntityRow, floors: ReadonlySet<num
   if (z > 0) return 'below';
   const d = depotAt(world, x, y, z);
   // A store cut into a rock face keeps as one dug down (6F Slice 6, V-295 q3).
-  if (d) return d['cut'] ? 'below' : 'walled';
+  if (d) return cutStore(world, d) ? 'below' : 'walled';
   if (inHomeStore(world, x, y, z)) return 'store';
   if (floors.has(y * world.map.width + x)) return 'house';
   return 'open';
@@ -47,8 +47,8 @@ export function placeOf(world: WorldState, i: EntityRow, floors: ReadonlySet<num
 /** The temperature a stack keeps at: its tile's, with any fire's heat; below ground, steady. */
 export function keptAt(world: WorldState, content: EngineContent, i: EntityRow): number {
   if ((i['z'] as number) > 0) return content.work.keep.below;
-  if (depotAt(world, i['x'] as number, i['y'] as number, 0)?.['cut'])
-    return content.work.keep.below;
+  const d = depotAt(world, i['x'] as number, i['y'] as number, 0);
+  if (d && cutStore(world, d)) return content.work.keep.below;
   const at = (i['y'] as number) * world.map.width + (i['x'] as number);
   const floor = (world.systems['weather']?.['temp'] as number | undefined) ?? 10;
   return tileTemperature(content, world.map, floor, at) + heatAt(world, content, at);

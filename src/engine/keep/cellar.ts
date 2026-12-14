@@ -147,7 +147,7 @@ function finishRockStore(ctx: SystemContext, c: EntityRow, who: string, dug: num
   addEntity(ctx.world, 'depot', {
     ...{ store: cellarKind(ctx.content), x: c['x'] as number, y: c['y'] as number, z: 0 },
     ...{ w: c['w'] as number, h: c['h'] as number, state: 'built', line: c['line'] as number },
-    ...{ built, builtTick: ctx.world.tick, cut: c.id },
+    ...{ built, builtTick: ctx.world.tick },
   });
 }
 
