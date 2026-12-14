@@ -140,6 +140,8 @@ describe('the gift', () => {
     expect(knackHand(ctx, p)).toBe(false);
     // A made piece: a plain score comes out fine, once.
     g['piece'] = 1;
+    // A masterwork can go no higher: the knack waits for a piece it can lift.
+    expect(knackScore(ctx, p, 30)).toBe(30);
     const fine = content.buildings.furniture.quality.find((q) => q.id === 'fine')!.at;
     expect(knackScore(ctx, p, 3)).toBe(fine);
     expect(knackScore(ctx, p, 3)).toBe(3);

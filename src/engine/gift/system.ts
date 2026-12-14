@@ -54,7 +54,7 @@ function tell(
   const data = { name: p['name'] as string, tier: w[`tier.${r.tier}`] ?? r.tier, school };
   if (!p['bornLine']) {
     const came = Math.max((p['stranger'] as number) || 0, (p['arrived'] as number) || 0);
-    const causes = came > 0 ? [came] : [];
+    const causes = [came > 0 ? came : world.begunEvent];
     const unknown = w['unknown'] ?? '';
     return ctx.emit('gift.came', { causes, actors: [p.id], data: { ...data, unknown } });
   }
@@ -72,8 +72,7 @@ function tell(
 /** Rolls `p`'s gift and keeps it. */
 function roll(ctx: SystemContext, p: EntityRow): void {
   const { world, content } = ctx;
-  const race = content.races.find((r) => r.id === p['race']);
-  if (!race) return;
+  const race = content.races.find((r) => r.id === p['race']) ?? content.races[0]!;
   const parents = giftedParents(ctx, p);
   const at = birthplace(ctx, p);
   const spot = p['bornLine'] ? spotNear(content, world.map.auraSpots, at.x, at.y) : undefined;

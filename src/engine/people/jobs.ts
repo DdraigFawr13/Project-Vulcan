@@ -29,9 +29,10 @@ import { JOBS } from './jobtable.ts';
 const rowOf = (p: EntityRow) => JOBS[p['job'] as string];
 
 /** A knack (P7 Slice 1, gift `knackHand`): the minute just worked goes again, so the work runs at
- * twice the pace. Always true: a minute was worked. */
-function twice(ctx: SystemContext, p: EntityRow, again: () => unknown): true {
-  if (knackHand(ctx, p)) again();
+ * twice the pace, while they are still at it. Always true: a minute was worked. */
+function twice(ctx: SystemContext, p: EntityRow, again: () => unknown, target = false): true {
+  const still = p['doing'] === 'work' && (!target || (p['target'] as number) >= 0);
+  if (still && knackHand(ctx, p)) again();
   return true;
 }
 
@@ -85,7 +86,7 @@ export function working(ctx: SystemContext, p: EntityRow, hours: boolean): boole
   // By daylight, a minute at the tree, boulder, bush or load they chose.
   const row = rowOf(p);
   if (row?.atTarget && (p['target'] as number) >= 0 && row.atTarget(ctx, p))
-    return twice(ctx, p, () => row.atTarget!(ctx, p));
+    return twice(ctx, p, () => row.atTarget!(ctx, p), true);
   return freeForNew(ctx, p) && takeUp(ctx, p);
 }
 

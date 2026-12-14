@@ -27,8 +27,11 @@ function say(ctx: SystemContext, g: EntityRow, p: EntityRow, job: string, made: 
   if (g['said'] === key) return;
   g['said'] = key;
   const w = content.gift.words;
+  // Their work's line, else their gift's, else how they came to be here.
+  const why = [p['took'], g['line'], p['bornLine'], p['stranger'], p['arrived']] as number[];
+  const first = why.filter((l) => l > 0);
   ctx.emit('gift.knack', {
-    causes: [p['took'] as number, g['line'] as number].filter((l) => l > 0),
+    causes: first.length ? first.slice(0, 2) : [ctx.world.begunEvent],
     actors: [p.id],
     data: {
       name: p['name'] as string,
@@ -48,10 +51,15 @@ export function knackHour(ctx: SystemContext): number {
   for (const g of world.entities['gift'] ?? []) {
     const p = personOf(world, g['person'] as number);
     if (!p || p['status'] !== 'alive' || rankOf(content, g['tier'] as string) < from) continue;
+    // A knack left when the work stopped is gone.
+    if (g['hand'] && g['handJob'] !== p['job']) g['hand'] = 0;
     if (linked(content, p, g['school'] as string) && rng.int(k.perHours) === 0) {
       const job = p['job'] as string;
+      const made = k.made.includes(job);
+      // A made trade's knack waits for the next piece; one already waiting is not doubled.
+      if (made && g['piece']) continue;
       g['knacks'] = (g['knacks'] as number) + 1;
-      if (k.made.includes(job)) g['piece'] = 1;
+      if (made) g['piece'] = 1;
       else Object.assign(g, { hand: k.minutes, handJob: job, shown: 0 });
     }
     if ((g['hand'] as number) > 0) hands++;
@@ -84,10 +92,12 @@ export function knackScore(ctx: SystemContext, maker: EntityRow, score: number):
   const { world, content } = ctx;
   const g = giftOf(world, maker.id);
   if (!g?.['piece']) return score;
-  g['piece'] = 0;
   const steps = content.buildings.furniture.quality;
   const at = steps.findIndex((q) => score >= q.at);
   const up = at > 0 ? steps[at - 1] : undefined;
-  if (up) say(ctx, g, maker, maker['job'] as string, true);
-  return up ? Math.max(score, up.at) : score;
+  // At the top already: the knack waits for a piece it can lift.
+  if (!up) return score;
+  g['piece'] = 0;
+  say(ctx, g, maker, maker['job'] as string, true);
+  return Math.max(score, up.at);
 }
