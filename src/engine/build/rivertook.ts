@@ -1,5 +1,5 @@
 // What the river takes (6F Slice 7, V-304 q1, q3): when the river moves (the weather's `moved`
-// line: a great flood's bank or cut, creep.ts), field rows now under water are the river's, with
+// line: a great flood's bank or cut, creep.ts; bigwork's `turned`: a turned river), field rows now under water are the river's, with
 // a line naming the move, and a field left with none is dropped. Those whose home, field or mill
 // the river reached remember it for a season (`river-took`, the trouble `river`): the household of
 // a flooded home; the valley's farmers for a field's rows drowned or taken, or a mill stranded.
@@ -35,9 +35,16 @@ export const householdIn = (ctx: SystemContext, h: EntityRow): number[] =>
 /** Each hour: once the river has moved since the last look, field rows now under water are lost. */
 export function riverTook(ctx: SystemContext): void {
   const { world, state } = ctx;
-  const moved = world.systems['weather']?.['moved'] ?? 0;
-  if (world.tick % TICKS_PER_HOUR || !moved || moved === state['movedSeen']) return;
-  state['movedSeen'] = moved;
+  if (world.tick % TICKS_PER_HOUR) return;
+  const flood = world.systems['weather']?.['moved'] ?? 0;
+  const turned = world.systems['bigwork']?.['turned'] ?? 0;
+  if (flood && flood !== state['movedSeen']) takeFields(ctx, (state['movedSeen'] = flood));
+  if (turned && turned !== state['turnedSeen']) takeFields(ctx, (state['turnedSeen'] = turned));
+}
+
+/** Field rows under water now are the river's, with a line citing `moved`. */
+function takeFields(ctx: SystemContext, moved: number): void {
+  const { world } = ctx;
   const water = world.map.water;
   for (const f of [...fieldsOf(world)]) {
     const gone = tilesOf(f).filter((i) => water[i]);

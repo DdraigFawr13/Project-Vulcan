@@ -119,7 +119,7 @@ export const bigworkSystem: System = {
     'command.refused',
   ],
   tables: BIGWORK_TABLES,
-  refs: ['fedLine'],
+  refs: ['fedLine', 'turned'],
   run,
   commands: { sendBackWork: (ctx, command, cause) => sendBack(ctx, command.data, cause) },
 };

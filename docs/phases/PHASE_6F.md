@@ -14,7 +14,7 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 - [x] Slice 4, land law, ditches, leat; V-291, V-299
 - [x] Slice 5, shaping the land; V-292, V-301
 - [ ] Slice 6, mountains; V-295, parts V-305, V-307
-- [ ] Slice 7, rivers that move; V-304, V-309
+- [x] Slice 7, rivers that move; V-304, V-309, V-310
 - [ ] Slice 8, water and weather on screen; V-306
 - [ ] 6F balance and review
 
@@ -87,7 +87,7 @@ Mock-up: Engine (ten years on four valleys, two walled by mountains: adits and w
 
 Mock-up: Engine (twenty years on four valleys: great floods that cut a new course, the old bend left as a pond, a mill or field stranded; a turned river as a big work, how far it got). Done when: a new course needs a great flood and a low bank, with a line; the river still reaches the map's edge or a lake (the map's water check holds); the turned river is a big-work kind under 6U's rules.
 
-- Waits for: Slices 1 and 3; 6U Slice 7 (big works).
+- Waits for: Slices 1, 3; 6U Slice 7.
 - Reading list: `docs/DECISIONS.md` V-266 V-304; `src/engine/map/MODULE.md`; `docs/BIG_WORKS.md`; `docs/RIVERS_THAT_MOVE.md`
 
 ### Slice 8: water and weather on screen
