@@ -228,13 +228,16 @@ function tradesman(ctx: SystemContext): void {
 
 /** Kin following a newcomer family (6U Slice 6, a turning point: the turning system's state
  * `kin`, `kinAt`, `kinFrom`, read as data), from the family's old home, once its day has come and
- * no other stranger is on the way or waiting; the Strangers law answers. State `kin`: the turning
- * point answered. */
+ * no other stranger is on the way or waiting, and no town path stops them; the Strangers law
+ * answers. State `kin`: the turning point answered. */
 function kinFollow(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const t = world.systems['turning'];
   const line = t?.['kin'] ?? 0;
   if (line <= (state['kin'] ?? 0) || world.tick < (t?.['kinAt'] ?? 0)) return;
+  // A tight-fisted town (6E Slice 6, V-321 q5): kin wait until it ends (town path state as data).
+  const town = content.townpaths.paths[(world.systems['townpath']?.['path'] ?? 0) - 1];
+  if (town?.stops?.includes('kin')) return;
   if (strangersOf(world).some((p) => (p['waits'] as number) >= 0)) return;
   state['kin'] = line;
   const n = neighboursOf(world.seed, content)[(t?.['kinFrom'] ?? 0) - 1];

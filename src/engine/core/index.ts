@@ -42,6 +42,7 @@ export * from './teach.ts';
 export * from './callings.ts';
 export * from './tavern.ts';
 export * from './town.ts';
+export * from './townpaths.ts';
 export * from './lord.ts';
 export * from './contests.ts';
 export * from './methods.ts';
