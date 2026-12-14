@@ -24,6 +24,7 @@ export class GoodsSprites {
     skeps: [],
     work: [],
     fields: [],
+    landworks: [],
     middens: [],
     lanes: [],
     ruins: [],

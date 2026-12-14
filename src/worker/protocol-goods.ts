@@ -32,6 +32,10 @@ export interface GoodsView {
   /** Field tiles (P4.7) grouped by the art frame they show (planned, sown, ripe, fallow), as
    * tile indices (y * width + x); level 0 only. */
   fields: { frame: string; tiles: number[] }[];
+  /** Works on the land (6F Slice 8), tile indices by `tiles-world` frame: ditches
+   * (`ditch.<dug|silted|choked>.<mask>`), broken flood banks (`bank.broken`), adit mouths
+   * (`adit.mouth.<side>`); level 0 only. */
+  landworks: { frame: string; tiles: number[] }[];
   /** Shaft plans (planned or being sunk) on the surface, for the map's faint plan layer. */
   shafts: (Spot3 & { state: string })[];
   /** Bee skeps (P5.13): planned (`plan`), `empty` or with `bees`; drawn as `skep.<state>`. */

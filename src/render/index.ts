@@ -340,7 +340,7 @@ function goodsHandle(l: Layers) {
     setGoods: (view: GoodsView, sky: { speed: Speed; skipping: boolean; clock: ClockView }) => {
       l.goods.set(view);
       l.build.setPlans(view.plans, view.lanes, view.ruins);
-      l.fields.set(view.fields);
+      l.fields.set(view.fields, view.landworks);
       l.scene.setFields(view.fields);
       l.shafts.set(view.shafts);
       l.burial.set(view);
