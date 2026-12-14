@@ -68,8 +68,12 @@ const factsOf = (tile: TileView, debug: boolean): string[][] => [
   ...(debug ? [['chunk', `${tile.chunkX}, ${tile.chunkY} · version ${tile.version}`]] : []),
 ];
 
-/** A tile on the river's flats (6F Slice 8): flooded, walking, flood line, silt. */
-const floodFacts = (tile: TileView): string[][] => tile.flood ?? [];
+/** A tile on the river's flats (6F Slice 8): flooded, walking, flood line, silt; then the works
+ * made on it (a ditch, bank, terrace, bridge, adit). */
+const floodFacts = (tile: TileView): string[][] => [
+  ...(tile.flood ?? []),
+  ...(tile.landwork ?? []),
+];
 
 const storeFacts = ({ store }: TileView): string[][] =>
   store

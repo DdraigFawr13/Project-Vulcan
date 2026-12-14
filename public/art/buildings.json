@@ -1,9 +1,709 @@
 {
   "frames": {
-    "build.bridge-wood": {
+    "build.bank-earth": {
       "frame": {
         "x": 1,
         "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.0": {
+      "frame": {
+        "x": 35,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.1": {
+      "frame": {
+        "x": 69,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.10": {
+      "frame": {
+        "x": 103,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.11": {
+      "frame": {
+        "x": 137,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.12": {
+      "frame": {
+        "x": 171,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.13": {
+      "frame": {
+        "x": 205,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.14": {
+      "frame": {
+        "x": 239,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.15": {
+      "frame": {
+        "x": 273,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.2": {
+      "frame": {
+        "x": 307,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.3": {
+      "frame": {
+        "x": 341,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.4": {
+      "frame": {
+        "x": 375,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.5": {
+      "frame": {
+        "x": 409,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.6": {
+      "frame": {
+        "x": 443,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.7": {
+      "frame": {
+        "x": 477,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.8": {
+      "frame": {
+        "x": 511,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bank-earth.9": {
+      "frame": {
+        "x": 545,
+        "y": 1,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bridge-stone": {
+      "frame": {
+        "x": 1,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.bridge-wood": {
+      "frame": {
+        "x": 35,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam": {
+      "frame": {
+        "x": 69,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.0": {
+      "frame": {
+        "x": 103,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.1": {
+      "frame": {
+        "x": 137,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.10": {
+      "frame": {
+        "x": 171,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.11": {
+      "frame": {
+        "x": 205,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.12": {
+      "frame": {
+        "x": 239,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.13": {
+      "frame": {
+        "x": 273,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.14": {
+      "frame": {
+        "x": 307,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.15": {
+      "frame": {
+        "x": 341,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.2": {
+      "frame": {
+        "x": 375,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.3": {
+      "frame": {
+        "x": 409,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.4": {
+      "frame": {
+        "x": 443,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.5": {
+      "frame": {
+        "x": 477,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.6": {
+      "frame": {
+        "x": 511,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.7": {
+      "frame": {
+        "x": 545,
+        "y": 35,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.8": {
+      "frame": {
+        "x": 1,
+        "y": 69,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.dam.9": {
+      "frame": {
+        "x": 35,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -22,8 +722,8 @@
     },
     "build.door-stone.h": {
       "frame": {
-        "x": 35,
-        "y": 1,
+        "x": 69,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -42,8 +742,8 @@
     },
     "build.door-stone.v": {
       "frame": {
-        "x": 69,
-        "y": 1,
+        "x": 103,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -62,8 +762,8 @@
     },
     "build.door-wood.h": {
       "frame": {
-        "x": 103,
-        "y": 1,
+        "x": 137,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -82,8 +782,8 @@
     },
     "build.door-wood.v": {
       "frame": {
-        "x": 137,
-        "y": 1,
+        "x": 171,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -102,8 +802,8 @@
     },
     "build.floor-stone": {
       "frame": {
-        "x": 171,
-        "y": 1,
+        "x": 205,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -122,8 +822,8 @@
     },
     "build.floor-stone.half.e": {
       "frame": {
-        "x": 205,
-        "y": 1,
+        "x": 239,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -142,8 +842,8 @@
     },
     "build.floor-stone.half.n": {
       "frame": {
-        "x": 239,
-        "y": 1,
+        "x": 273,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -162,8 +862,8 @@
     },
     "build.floor-stone.half.s": {
       "frame": {
-        "x": 273,
-        "y": 1,
+        "x": 307,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -182,8 +882,8 @@
     },
     "build.floor-stone.half.w": {
       "frame": {
-        "x": 307,
-        "y": 1,
+        "x": 341,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -202,8 +902,8 @@
     },
     "build.floor-stone.q.ne": {
       "frame": {
-        "x": 341,
-        "y": 1,
+        "x": 375,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -222,8 +922,8 @@
     },
     "build.floor-stone.q.nw": {
       "frame": {
-        "x": 375,
-        "y": 1,
+        "x": 409,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -242,8 +942,8 @@
     },
     "build.floor-stone.q.se": {
       "frame": {
-        "x": 409,
-        "y": 1,
+        "x": 443,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -262,8 +962,8 @@
     },
     "build.floor-stone.q.sw": {
       "frame": {
-        "x": 443,
-        "y": 1,
+        "x": 477,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -282,8 +982,8 @@
     },
     "build.floor-wood": {
       "frame": {
-        "x": 477,
-        "y": 1,
+        "x": 511,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -302,8 +1002,8 @@
     },
     "build.floor-wood.half.e": {
       "frame": {
-        "x": 1,
-        "y": 35,
+        "x": 545,
+        "y": 69,
         "w": 32,
         "h": 32
       },
@@ -322,8 +1022,8 @@
     },
     "build.floor-wood.half.n": {
       "frame": {
-        "x": 35,
-        "y": 35,
+        "x": 1,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -342,8 +1042,8 @@
     },
     "build.floor-wood.half.s": {
       "frame": {
-        "x": 69,
-        "y": 35,
+        "x": 35,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -362,8 +1062,8 @@
     },
     "build.floor-wood.half.w": {
       "frame": {
-        "x": 103,
-        "y": 35,
+        "x": 69,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -382,8 +1082,8 @@
     },
     "build.floor-wood.q.ne": {
       "frame": {
-        "x": 137,
-        "y": 35,
+        "x": 103,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -402,8 +1102,8 @@
     },
     "build.floor-wood.q.nw": {
       "frame": {
-        "x": 171,
-        "y": 35,
+        "x": 137,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -422,8 +1122,8 @@
     },
     "build.floor-wood.q.se": {
       "frame": {
-        "x": 205,
-        "y": 35,
+        "x": 171,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -442,8 +1142,8 @@
     },
     "build.floor-wood.q.sw": {
       "frame": {
-        "x": 239,
-        "y": 35,
+        "x": 205,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -462,8 +1162,8 @@
     },
     "build.gate-hurdle.h": {
       "frame": {
-        "x": 273,
-        "y": 35,
+        "x": 239,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -482,8 +1182,8 @@
     },
     "build.gate-hurdle.v": {
       "frame": {
-        "x": 307,
-        "y": 35,
+        "x": 273,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -502,8 +1202,8 @@
     },
     "build.herb-bed": {
       "frame": {
-        "x": 341,
-        "y": 35,
+        "x": 307,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -522,8 +1222,8 @@
     },
     "build.hurdle.0": {
       "frame": {
-        "x": 375,
-        "y": 35,
+        "x": 341,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -542,8 +1242,8 @@
     },
     "build.hurdle.1": {
       "frame": {
-        "x": 409,
-        "y": 35,
+        "x": 375,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -562,8 +1262,8 @@
     },
     "build.hurdle.10": {
       "frame": {
-        "x": 443,
-        "y": 35,
+        "x": 409,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -582,8 +1282,8 @@
     },
     "build.hurdle.11": {
       "frame": {
-        "x": 477,
-        "y": 35,
+        "x": 443,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -602,8 +1302,8 @@
     },
     "build.hurdle.12": {
       "frame": {
-        "x": 1,
-        "y": 69,
+        "x": 477,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -622,8 +1322,8 @@
     },
     "build.hurdle.13": {
       "frame": {
-        "x": 35,
-        "y": 69,
+        "x": 511,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -642,8 +1342,8 @@
     },
     "build.hurdle.14": {
       "frame": {
-        "x": 69,
-        "y": 69,
+        "x": 545,
+        "y": 103,
         "w": 32,
         "h": 32
       },
@@ -662,8 +1362,8 @@
     },
     "build.hurdle.15": {
       "frame": {
-        "x": 103,
-        "y": 69,
+        "x": 1,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -682,8 +1382,8 @@
     },
     "build.hurdle.2": {
       "frame": {
-        "x": 137,
-        "y": 69,
+        "x": 35,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -702,8 +1402,8 @@
     },
     "build.hurdle.3": {
       "frame": {
-        "x": 171,
-        "y": 69,
+        "x": 69,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -722,8 +1422,8 @@
     },
     "build.hurdle.4": {
       "frame": {
-        "x": 205,
-        "y": 69,
+        "x": 103,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -742,8 +1442,8 @@
     },
     "build.hurdle.5": {
       "frame": {
-        "x": 239,
-        "y": 69,
+        "x": 137,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -762,8 +1462,8 @@
     },
     "build.hurdle.6": {
       "frame": {
-        "x": 273,
-        "y": 69,
+        "x": 171,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -782,8 +1482,8 @@
     },
     "build.hurdle.7": {
       "frame": {
-        "x": 307,
-        "y": 69,
+        "x": 205,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -802,8 +1502,8 @@
     },
     "build.hurdle.8": {
       "frame": {
-        "x": 341,
-        "y": 69,
+        "x": 239,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -822,8 +1522,28 @@
     },
     "build.hurdle.9": {
       "frame": {
-        "x": 375,
-        "y": 69,
+        "x": 273,
+        "y": 137,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.level": {
+      "frame": {
+        "x": 307,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -842,8 +1562,8 @@
     },
     "build.road-lane": {
       "frame": {
-        "x": 409,
-        "y": 69,
+        "x": 341,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -862,8 +1582,28 @@
     },
     "build.road-stone": {
       "frame": {
-        "x": 443,
-        "y": 69,
+        "x": 375,
+        "y": 137,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.sluice": {
+      "frame": {
+        "x": 409,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -882,8 +1622,8 @@
     },
     "build.stair-stone": {
       "frame": {
-        "x": 477,
-        "y": 69,
+        "x": 443,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -902,8 +1642,8 @@
     },
     "build.stair-wood": {
       "frame": {
-        "x": 1,
-        "y": 103,
+        "x": 477,
+        "y": 137,
         "w": 32,
         "h": 32
       },
@@ -922,8 +1662,348 @@
     },
     "build.stepping-stones": {
       "frame": {
+        "x": 511,
+        "y": 137,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace": {
+      "frame": {
+        "x": 545,
+        "y": 137,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.0": {
+      "frame": {
+        "x": 1,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.1": {
+      "frame": {
         "x": 35,
-        "y": 103,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.10": {
+      "frame": {
+        "x": 69,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.11": {
+      "frame": {
+        "x": 103,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.12": {
+      "frame": {
+        "x": 137,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.13": {
+      "frame": {
+        "x": 171,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.14": {
+      "frame": {
+        "x": 205,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.15": {
+      "frame": {
+        "x": 239,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.2": {
+      "frame": {
+        "x": 273,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.3": {
+      "frame": {
+        "x": 307,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.4": {
+      "frame": {
+        "x": 341,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.5": {
+      "frame": {
+        "x": 375,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.6": {
+      "frame": {
+        "x": 409,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.7": {
+      "frame": {
+        "x": 443,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.8": {
+      "frame": {
+        "x": 477,
+        "y": 171,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "build.terrace.9": {
+      "frame": {
+        "x": 511,
+        "y": 171,
         "w": 32,
         "h": 32
       },
@@ -942,8 +2022,8 @@
     },
     "build.wall-daub.0": {
       "frame": {
-        "x": 69,
-        "y": 103,
+        "x": 545,
+        "y": 171,
         "w": 32,
         "h": 32
       },
@@ -962,8 +2042,8 @@
     },
     "build.wall-daub.1": {
       "frame": {
-        "x": 103,
-        "y": 103,
+        "x": 1,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -982,8 +2062,8 @@
     },
     "build.wall-daub.10": {
       "frame": {
-        "x": 137,
-        "y": 103,
+        "x": 35,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1002,8 +2082,8 @@
     },
     "build.wall-daub.11": {
       "frame": {
-        "x": 171,
-        "y": 103,
+        "x": 69,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1022,8 +2102,8 @@
     },
     "build.wall-daub.12": {
       "frame": {
-        "x": 205,
-        "y": 103,
+        "x": 103,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1042,8 +2122,8 @@
     },
     "build.wall-daub.13": {
       "frame": {
-        "x": 239,
-        "y": 103,
+        "x": 137,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1062,8 +2142,8 @@
     },
     "build.wall-daub.14": {
       "frame": {
-        "x": 273,
-        "y": 103,
+        "x": 171,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1082,8 +2162,8 @@
     },
     "build.wall-daub.15": {
       "frame": {
-        "x": 307,
-        "y": 103,
+        "x": 205,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1102,8 +2182,8 @@
     },
     "build.wall-daub.2": {
       "frame": {
-        "x": 341,
-        "y": 103,
+        "x": 239,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1122,8 +2202,8 @@
     },
     "build.wall-daub.3": {
       "frame": {
-        "x": 375,
-        "y": 103,
+        "x": 273,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1142,8 +2222,8 @@
     },
     "build.wall-daub.4": {
       "frame": {
-        "x": 409,
-        "y": 103,
+        "x": 307,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1162,8 +2242,8 @@
     },
     "build.wall-daub.5": {
       "frame": {
-        "x": 443,
-        "y": 103,
+        "x": 341,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1182,8 +2262,8 @@
     },
     "build.wall-daub.6": {
       "frame": {
-        "x": 477,
-        "y": 103,
+        "x": 375,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1202,8 +2282,8 @@
     },
     "build.wall-daub.7": {
       "frame": {
-        "x": 1,
-        "y": 137,
+        "x": 409,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1222,8 +2302,8 @@
     },
     "build.wall-daub.8": {
       "frame": {
-        "x": 35,
-        "y": 137,
+        "x": 443,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1242,8 +2322,8 @@
     },
     "build.wall-daub.9": {
       "frame": {
-        "x": 69,
-        "y": 137,
+        "x": 477,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1262,8 +2342,8 @@
     },
     "build.wall-drystone.0": {
       "frame": {
-        "x": 103,
-        "y": 137,
+        "x": 511,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1282,8 +2362,8 @@
     },
     "build.wall-drystone.1": {
       "frame": {
-        "x": 137,
-        "y": 137,
+        "x": 545,
+        "y": 205,
         "w": 32,
         "h": 32
       },
@@ -1302,8 +2382,8 @@
     },
     "build.wall-drystone.10": {
       "frame": {
-        "x": 171,
-        "y": 137,
+        "x": 1,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1322,8 +2402,8 @@
     },
     "build.wall-drystone.11": {
       "frame": {
-        "x": 205,
-        "y": 137,
+        "x": 35,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1342,8 +2422,8 @@
     },
     "build.wall-drystone.12": {
       "frame": {
-        "x": 239,
-        "y": 137,
+        "x": 69,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1362,8 +2442,8 @@
     },
     "build.wall-drystone.13": {
       "frame": {
-        "x": 273,
-        "y": 137,
+        "x": 103,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1382,8 +2462,8 @@
     },
     "build.wall-drystone.14": {
       "frame": {
-        "x": 307,
-        "y": 137,
+        "x": 137,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1402,8 +2482,8 @@
     },
     "build.wall-drystone.15": {
       "frame": {
-        "x": 341,
-        "y": 137,
+        "x": 171,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1422,8 +2502,8 @@
     },
     "build.wall-drystone.2": {
       "frame": {
-        "x": 375,
-        "y": 137,
+        "x": 205,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1442,8 +2522,8 @@
     },
     "build.wall-drystone.3": {
       "frame": {
-        "x": 409,
-        "y": 137,
+        "x": 239,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1462,8 +2542,8 @@
     },
     "build.wall-drystone.4": {
       "frame": {
-        "x": 443,
-        "y": 137,
+        "x": 273,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1482,8 +2562,8 @@
     },
     "build.wall-drystone.5": {
       "frame": {
-        "x": 477,
-        "y": 137,
+        "x": 307,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1502,8 +2582,8 @@
     },
     "build.wall-drystone.6": {
       "frame": {
-        "x": 1,
-        "y": 171,
+        "x": 341,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1522,8 +2602,8 @@
     },
     "build.wall-drystone.7": {
       "frame": {
-        "x": 35,
-        "y": 171,
+        "x": 375,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1542,8 +2622,8 @@
     },
     "build.wall-drystone.8": {
       "frame": {
-        "x": 69,
-        "y": 171,
+        "x": 409,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1562,8 +2642,8 @@
     },
     "build.wall-drystone.9": {
       "frame": {
-        "x": 103,
-        "y": 171,
+        "x": 443,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1582,8 +2662,8 @@
     },
     "build.wall-stone.0": {
       "frame": {
-        "x": 137,
-        "y": 171,
+        "x": 477,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1602,8 +2682,8 @@
     },
     "build.wall-stone.1": {
       "frame": {
-        "x": 171,
-        "y": 171,
+        "x": 511,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1622,8 +2702,8 @@
     },
     "build.wall-stone.10": {
       "frame": {
-        "x": 205,
-        "y": 171,
+        "x": 545,
+        "y": 239,
         "w": 32,
         "h": 32
       },
@@ -1642,8 +2722,8 @@
     },
     "build.wall-stone.11": {
       "frame": {
-        "x": 239,
-        "y": 171,
+        "x": 1,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1662,8 +2742,8 @@
     },
     "build.wall-stone.12": {
       "frame": {
-        "x": 273,
-        "y": 171,
+        "x": 35,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1682,8 +2762,8 @@
     },
     "build.wall-stone.13": {
       "frame": {
-        "x": 307,
-        "y": 171,
+        "x": 69,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1702,8 +2782,8 @@
     },
     "build.wall-stone.14": {
       "frame": {
-        "x": 341,
-        "y": 171,
+        "x": 103,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1722,8 +2802,8 @@
     },
     "build.wall-stone.15": {
       "frame": {
-        "x": 375,
-        "y": 171,
+        "x": 137,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1742,8 +2822,8 @@
     },
     "build.wall-stone.2": {
       "frame": {
-        "x": 409,
-        "y": 171,
+        "x": 171,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1762,8 +2842,8 @@
     },
     "build.wall-stone.3": {
       "frame": {
-        "x": 443,
-        "y": 171,
+        "x": 205,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1782,8 +2862,8 @@
     },
     "build.wall-stone.4": {
       "frame": {
-        "x": 477,
-        "y": 171,
+        "x": 239,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1802,8 +2882,8 @@
     },
     "build.wall-stone.5": {
       "frame": {
-        "x": 1,
-        "y": 205,
+        "x": 273,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1822,8 +2902,8 @@
     },
     "build.wall-stone.6": {
       "frame": {
-        "x": 35,
-        "y": 205,
+        "x": 307,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1842,8 +2922,8 @@
     },
     "build.wall-stone.7": {
       "frame": {
-        "x": 69,
-        "y": 205,
+        "x": 341,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1862,8 +2942,8 @@
     },
     "build.wall-stone.8": {
       "frame": {
-        "x": 103,
-        "y": 205,
+        "x": 375,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1882,8 +2962,8 @@
     },
     "build.wall-stone.9": {
       "frame": {
-        "x": 137,
-        "y": 205,
+        "x": 409,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1902,8 +2982,8 @@
     },
     "build.wall-wood.0": {
       "frame": {
-        "x": 171,
-        "y": 205,
+        "x": 443,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1922,8 +3002,8 @@
     },
     "build.wall-wood.1": {
       "frame": {
-        "x": 205,
-        "y": 205,
+        "x": 477,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1942,8 +3022,8 @@
     },
     "build.wall-wood.10": {
       "frame": {
-        "x": 239,
-        "y": 205,
+        "x": 511,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1962,8 +3042,8 @@
     },
     "build.wall-wood.11": {
       "frame": {
-        "x": 273,
-        "y": 205,
+        "x": 545,
+        "y": 273,
         "w": 32,
         "h": 32
       },
@@ -1982,8 +3062,8 @@
     },
     "build.wall-wood.12": {
       "frame": {
-        "x": 307,
-        "y": 205,
+        "x": 1,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2002,8 +3082,8 @@
     },
     "build.wall-wood.13": {
       "frame": {
-        "x": 341,
-        "y": 205,
+        "x": 35,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2022,8 +3102,8 @@
     },
     "build.wall-wood.14": {
       "frame": {
-        "x": 375,
-        "y": 205,
+        "x": 69,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2042,8 +3122,8 @@
     },
     "build.wall-wood.15": {
       "frame": {
-        "x": 409,
-        "y": 205,
+        "x": 103,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2062,8 +3142,8 @@
     },
     "build.wall-wood.2": {
       "frame": {
-        "x": 443,
-        "y": 205,
+        "x": 137,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2082,8 +3162,8 @@
     },
     "build.wall-wood.3": {
       "frame": {
-        "x": 477,
-        "y": 205,
+        "x": 171,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2102,8 +3182,8 @@
     },
     "build.wall-wood.4": {
       "frame": {
-        "x": 1,
-        "y": 239,
+        "x": 205,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2122,8 +3202,8 @@
     },
     "build.wall-wood.5": {
       "frame": {
-        "x": 35,
-        "y": 239,
+        "x": 239,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2142,8 +3222,8 @@
     },
     "build.wall-wood.6": {
       "frame": {
-        "x": 69,
-        "y": 239,
+        "x": 273,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2162,8 +3242,8 @@
     },
     "build.wall-wood.7": {
       "frame": {
-        "x": 103,
-        "y": 239,
+        "x": 307,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2182,8 +3262,8 @@
     },
     "build.wall-wood.8": {
       "frame": {
-        "x": 137,
-        "y": 239,
+        "x": 341,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2202,8 +3282,8 @@
     },
     "build.wall-wood.9": {
       "frame": {
-        "x": 171,
-        "y": 239,
+        "x": 375,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2222,8 +3302,8 @@
     },
     "field.blight": {
       "frame": {
-        "x": 205,
-        "y": 239,
+        "x": 409,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2242,8 +3322,8 @@
     },
     "field.fallow": {
       "frame": {
-        "x": 239,
-        "y": 239,
+        "x": 443,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2262,8 +3342,8 @@
     },
     "field.plan": {
       "frame": {
-        "x": 273,
-        "y": 239,
+        "x": 477,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2282,8 +3362,8 @@
     },
     "field.ripe.barley": {
       "frame": {
-        "x": 307,
-        "y": 239,
+        "x": 511,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2302,8 +3382,8 @@
     },
     "field.ripe.beans": {
       "frame": {
-        "x": 341,
-        "y": 239,
+        "x": 545,
+        "y": 307,
         "w": 32,
         "h": 32
       },
@@ -2322,8 +3402,8 @@
     },
     "field.ripe.cabbages": {
       "frame": {
-        "x": 375,
-        "y": 239,
+        "x": 1,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2342,8 +3422,8 @@
     },
     "field.ripe.flax": {
       "frame": {
-        "x": 409,
-        "y": 239,
+        "x": 35,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2362,8 +3442,8 @@
     },
     "field.ripe.oats": {
       "frame": {
-        "x": 443,
-        "y": 239,
+        "x": 69,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2382,8 +3462,8 @@
     },
     "field.ripe.turnips": {
       "frame": {
-        "x": 477,
-        "y": 239,
+        "x": 103,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2402,8 +3482,8 @@
     },
     "field.sown": {
       "frame": {
-        "x": 1,
-        "y": 273,
+        "x": 137,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2422,8 +3502,8 @@
     },
     "furn.ale-cask": {
       "frame": {
-        "x": 35,
-        "y": 273,
+        "x": 171,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2442,8 +3522,8 @@
     },
     "furn.anvil": {
       "frame": {
-        "x": 69,
-        "y": 273,
+        "x": 205,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2462,8 +3542,8 @@
     },
     "furn.bed.h": {
       "frame": {
-        "x": 103,
-        "y": 273,
+        "x": 239,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2482,8 +3562,8 @@
     },
     "furn.bed.v": {
       "frame": {
-        "x": 137,
-        "y": 273,
+        "x": 273,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2502,8 +3582,8 @@
     },
     "furn.bench": {
       "frame": {
-        "x": 171,
-        "y": 273,
+        "x": 307,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2522,8 +3602,8 @@
     },
     "furn.board": {
       "frame": {
-        "x": 205,
-        "y": 273,
+        "x": 341,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2542,8 +3622,8 @@
     },
     "furn.brew-tub": {
       "frame": {
-        "x": 239,
-        "y": 273,
+        "x": 375,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2562,8 +3642,8 @@
     },
     "furn.cesspit": {
       "frame": {
-        "x": 273,
-        "y": 273,
+        "x": 409,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2582,8 +3662,8 @@
     },
     "furn.chair.e": {
       "frame": {
-        "x": 307,
-        "y": 273,
+        "x": 443,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2602,8 +3682,8 @@
     },
     "furn.chair.n": {
       "frame": {
-        "x": 341,
-        "y": 273,
+        "x": 477,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2622,8 +3702,8 @@
     },
     "furn.chair.s": {
       "frame": {
-        "x": 375,
-        "y": 273,
+        "x": 511,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2642,8 +3722,8 @@
     },
     "furn.chair.w": {
       "frame": {
-        "x": 409,
-        "y": 273,
+        "x": 545,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2662,8 +3742,8 @@
     },
     "furn.chest": {
       "frame": {
-        "x": 443,
-        "y": 273,
+        "x": 1,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2682,8 +3762,8 @@
     },
     "furn.clamp.lit.ne": {
       "frame": {
-        "x": 477,
-        "y": 273,
+        "x": 35,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2702,8 +3782,8 @@
     },
     "furn.clamp.lit.ne.1": {
       "frame": {
-        "x": 1,
-        "y": 307,
+        "x": 69,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2722,8 +3802,8 @@
     },
     "furn.clamp.lit.ne.2": {
       "frame": {
-        "x": 35,
-        "y": 307,
+        "x": 103,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2742,8 +3822,8 @@
     },
     "furn.clamp.lit.ne.3": {
       "frame": {
-        "x": 69,
-        "y": 307,
+        "x": 137,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2762,8 +3842,8 @@
     },
     "furn.clamp.lit.nw": {
       "frame": {
-        "x": 103,
-        "y": 307,
+        "x": 171,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2782,8 +3862,8 @@
     },
     "furn.clamp.lit.nw.1": {
       "frame": {
-        "x": 137,
-        "y": 307,
+        "x": 205,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2802,8 +3882,8 @@
     },
     "furn.clamp.lit.nw.2": {
       "frame": {
-        "x": 171,
-        "y": 307,
+        "x": 239,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2822,8 +3902,8 @@
     },
     "furn.clamp.lit.nw.3": {
       "frame": {
-        "x": 205,
-        "y": 307,
+        "x": 273,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2842,8 +3922,8 @@
     },
     "furn.clamp.lit.se": {
       "frame": {
-        "x": 239,
-        "y": 307,
+        "x": 307,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2862,8 +3942,8 @@
     },
     "furn.clamp.lit.se.1": {
       "frame": {
-        "x": 273,
-        "y": 307,
+        "x": 341,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2882,8 +3962,8 @@
     },
     "furn.clamp.lit.se.2": {
       "frame": {
-        "x": 307,
-        "y": 307,
+        "x": 375,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2902,8 +3982,8 @@
     },
     "furn.clamp.lit.se.3": {
       "frame": {
-        "x": 341,
-        "y": 307,
+        "x": 409,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2922,8 +4002,8 @@
     },
     "furn.clamp.lit.sw": {
       "frame": {
-        "x": 375,
-        "y": 307,
+        "x": 443,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2942,8 +4022,8 @@
     },
     "furn.clamp.lit.sw.1": {
       "frame": {
-        "x": 409,
-        "y": 307,
+        "x": 477,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2962,8 +4042,8 @@
     },
     "furn.clamp.lit.sw.2": {
       "frame": {
-        "x": 443,
-        "y": 307,
+        "x": 511,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -2982,8 +4062,8 @@
     },
     "furn.clamp.lit.sw.3": {
       "frame": {
-        "x": 477,
-        "y": 307,
+        "x": 545,
+        "y": 375,
         "w": 32,
         "h": 32
       },
@@ -3003,7 +4083,7 @@
     "furn.clamp.ne": {
       "frame": {
         "x": 1,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3023,7 +4103,7 @@
     "furn.clamp.nw": {
       "frame": {
         "x": 35,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3043,7 +4123,7 @@
     "furn.clamp.se": {
       "frame": {
         "x": 69,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3063,7 +4143,7 @@
     "furn.clamp.sw": {
       "frame": {
         "x": 103,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3083,7 +4163,7 @@
     "furn.counter": {
       "frame": {
         "x": 137,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3103,7 +4183,7 @@
     "furn.drain": {
       "frame": {
         "x": 171,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3123,7 +4203,7 @@
     "furn.drying-rack": {
       "frame": {
         "x": 205,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3143,7 +4223,7 @@
     "furn.forge": {
       "frame": {
         "x": 239,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3163,7 +4243,7 @@
     "furn.fulling-floor": {
       "frame": {
         "x": 273,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3183,7 +4263,7 @@
     "furn.hearth": {
       "frame": {
         "x": 307,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3203,7 +4283,7 @@
     "furn.hearth.banked": {
       "frame": {
         "x": 341,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3223,7 +4303,7 @@
     "furn.hearth.lit.1": {
       "frame": {
         "x": 375,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3243,7 +4323,7 @@
     "furn.hearth.lit.2": {
       "frame": {
         "x": 409,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3263,7 +4343,7 @@
     "furn.hearth.lit.3": {
       "frame": {
         "x": 443,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3283,7 +4363,7 @@
     "furn.lamp-post": {
       "frame": {
         "x": 477,
-        "y": 341,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3302,8 +4382,8 @@
     },
     "furn.loom": {
       "frame": {
-        "x": 1,
-        "y": 375,
+        "x": 511,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3322,8 +4402,8 @@
     },
     "furn.market-cross": {
       "frame": {
-        "x": 35,
-        "y": 375,
+        "x": 545,
+        "y": 409,
         "w": 32,
         "h": 32
       },
@@ -3342,8 +4422,8 @@
     },
     "furn.millstones": {
       "frame": {
-        "x": 69,
-        "y": 375,
+        "x": 1,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3362,8 +4442,8 @@
     },
     "furn.ore-floor": {
       "frame": {
-        "x": 103,
-        "y": 375,
+        "x": 35,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3382,8 +4462,8 @@
     },
     "furn.oven": {
       "frame": {
-        "x": 137,
-        "y": 375,
+        "x": 69,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3402,8 +4482,8 @@
     },
     "furn.pits": {
       "frame": {
-        "x": 171,
-        "y": 375,
+        "x": 103,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3422,8 +4502,8 @@
     },
     "furn.pound": {
       "frame": {
-        "x": 205,
-        "y": 375,
+        "x": 137,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3442,8 +4522,8 @@
     },
     "furn.quern": {
       "frame": {
-        "x": 239,
-        "y": 375,
+        "x": 171,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3462,8 +4542,8 @@
     },
     "furn.ring-stones": {
       "frame": {
-        "x": 273,
-        "y": 375,
+        "x": 205,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3482,8 +4562,8 @@
     },
     "furn.salt-shed": {
       "frame": {
-        "x": 307,
-        "y": 375,
+        "x": 239,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3502,8 +4582,8 @@
     },
     "furn.saw-pit": {
       "frame": {
-        "x": 341,
-        "y": 375,
+        "x": 273,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3522,8 +4602,8 @@
     },
     "furn.shelf.e": {
       "frame": {
-        "x": 375,
-        "y": 375,
+        "x": 307,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3542,8 +4622,8 @@
     },
     "furn.shelf.n": {
       "frame": {
-        "x": 409,
-        "y": 375,
+        "x": 341,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3562,8 +4642,8 @@
     },
     "furn.shelf.s": {
       "frame": {
-        "x": 443,
-        "y": 375,
+        "x": 375,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3582,8 +4662,8 @@
     },
     "furn.shelf.w": {
       "frame": {
-        "x": 477,
-        "y": 375,
+        "x": 409,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3602,8 +4682,8 @@
     },
     "furn.shrine": {
       "frame": {
-        "x": 1,
-        "y": 409,
+        "x": 443,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3622,8 +4702,8 @@
     },
     "furn.shrine-stone": {
       "frame": {
-        "x": 35,
-        "y": 409,
+        "x": 477,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3642,8 +4722,8 @@
     },
     "furn.sign": {
       "frame": {
-        "x": 69,
-        "y": 409,
+        "x": 511,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3662,8 +4742,8 @@
     },
     "furn.smelter": {
       "frame": {
-        "x": 103,
-        "y": 409,
+        "x": 545,
+        "y": 443,
         "w": 32,
         "h": 32
       },
@@ -3682,8 +4762,8 @@
     },
     "furn.smoke-rack": {
       "frame": {
-        "x": 137,
-        "y": 409,
+        "x": 1,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3702,8 +4782,8 @@
     },
     "furn.stall": {
       "frame": {
-        "x": 171,
-        "y": 409,
+        "x": 35,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3722,8 +4802,8 @@
     },
     "furn.stone-yard": {
       "frame": {
-        "x": 205,
-        "y": 409,
+        "x": 69,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3742,8 +4822,8 @@
     },
     "furn.table": {
       "frame": {
-        "x": 239,
-        "y": 409,
+        "x": 103,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3762,8 +4842,8 @@
     },
     "furn.tub": {
       "frame": {
-        "x": 273,
-        "y": 409,
+        "x": 137,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3782,8 +4862,8 @@
     },
     "furn.well": {
       "frame": {
-        "x": 307,
-        "y": 409,
+        "x": 171,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3802,8 +4882,8 @@
     },
     "furn.wheel.1": {
       "frame": {
-        "x": 341,
-        "y": 409,
+        "x": 205,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3822,8 +4902,8 @@
     },
     "furn.wheel.2": {
       "frame": {
-        "x": 375,
-        "y": 409,
+        "x": 239,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3842,8 +4922,8 @@
     },
     "furn.wheel.3": {
       "frame": {
-        "x": 409,
-        "y": 409,
+        "x": 273,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3862,8 +4942,8 @@
     },
     "furn.wheel.ice": {
       "frame": {
-        "x": 443,
-        "y": 409,
+        "x": 307,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3882,8 +4962,8 @@
     },
     "pasture.cocks": {
       "frame": {
-        "x": 477,
-        "y": 409,
+        "x": 341,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3902,8 +4982,8 @@
     },
     "pasture.meadow": {
       "frame": {
-        "x": 1,
-        "y": 443,
+        "x": 375,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3922,8 +5002,8 @@
     },
     "pasture.rick.1": {
       "frame": {
-        "x": 35,
-        "y": 443,
+        "x": 409,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3942,8 +5022,8 @@
     },
     "pasture.rick.2": {
       "frame": {
-        "x": 69,
-        "y": 443,
+        "x": 443,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3962,8 +5042,8 @@
     },
     "pasture.rick.3": {
       "frame": {
-        "x": 103,
-        "y": 443,
+        "x": 477,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -3982,8 +5062,8 @@
     },
     "pasture.stubble": {
       "frame": {
-        "x": 137,
-        "y": 443,
+        "x": 511,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -4002,8 +5082,8 @@
     },
     "pasture.swath": {
       "frame": {
-        "x": 171,
-        "y": 443,
+        "x": 545,
+        "y": 477,
         "w": 32,
         "h": 32
       },
@@ -4022,8 +5102,8 @@
     },
     "pasture.tuft": {
       "frame": {
-        "x": 205,
-        "y": 443,
+        "x": 1,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4042,8 +5122,8 @@
     },
     "work.barn": {
       "frame": {
-        "x": 239,
-        "y": 443,
+        "x": 35,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4062,8 +5142,8 @@
     },
     "work.barrow": {
       "frame": {
-        "x": 273,
-        "y": 443,
+        "x": 69,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4082,8 +5162,8 @@
     },
     "work.bridge": {
       "frame": {
-        "x": 307,
-        "y": 443,
+        "x": 103,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4102,8 +5182,8 @@
     },
     "work.forge": {
       "frame": {
-        "x": 341,
-        "y": 443,
+        "x": 137,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4122,8 +5202,8 @@
     },
     "work.fulling": {
       "frame": {
-        "x": 375,
-        "y": 443,
+        "x": 171,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4142,8 +5222,8 @@
     },
     "work.granary": {
       "frame": {
-        "x": 409,
-        "y": 443,
+        "x": 205,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4162,8 +5242,8 @@
     },
     "work.lodge": {
       "frame": {
-        "x": 443,
-        "y": 443,
+        "x": 239,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4182,8 +5262,8 @@
     },
     "work.salting": {
       "frame": {
-        "x": 477,
-        "y": 443,
+        "x": 273,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4202,8 +5282,8 @@
     },
     "work.stone": {
       "frame": {
-        "x": 1,
-        "y": 477,
+        "x": 307,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4222,8 +5302,8 @@
     },
     "work.wall": {
       "frame": {
-        "x": 35,
-        "y": 477,
+        "x": 341,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4242,8 +5322,8 @@
     },
     "work.weir": {
       "frame": {
-        "x": 69,
-        "y": 477,
+        "x": 375,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4262,8 +5342,8 @@
     },
     "work.wellhouse": {
       "frame": {
-        "x": 103,
-        "y": 477,
+        "x": 409,
+        "y": 511,
         "w": 32,
         "h": 32
       },
@@ -4285,9 +5365,44 @@
     "tile": 32,
     "margin": 1,
     "spacing": 2,
-    "columns": 15,
+    "columns": 17,
     "order": [
+      "build.bank-earth",
+      "build.bank-earth.0",
+      "build.bank-earth.1",
+      "build.bank-earth.10",
+      "build.bank-earth.11",
+      "build.bank-earth.12",
+      "build.bank-earth.13",
+      "build.bank-earth.14",
+      "build.bank-earth.15",
+      "build.bank-earth.2",
+      "build.bank-earth.3",
+      "build.bank-earth.4",
+      "build.bank-earth.5",
+      "build.bank-earth.6",
+      "build.bank-earth.7",
+      "build.bank-earth.8",
+      "build.bank-earth.9",
+      "build.bridge-stone",
       "build.bridge-wood",
+      "build.dam",
+      "build.dam.0",
+      "build.dam.1",
+      "build.dam.10",
+      "build.dam.11",
+      "build.dam.12",
+      "build.dam.13",
+      "build.dam.14",
+      "build.dam.15",
+      "build.dam.2",
+      "build.dam.3",
+      "build.dam.4",
+      "build.dam.5",
+      "build.dam.6",
+      "build.dam.7",
+      "build.dam.8",
+      "build.dam.9",
       "build.door-stone.h",
       "build.door-stone.v",
       "build.door-wood.h",
@@ -4329,11 +5444,30 @@
       "build.hurdle.7",
       "build.hurdle.8",
       "build.hurdle.9",
+      "build.level",
       "build.road-lane",
       "build.road-stone",
+      "build.sluice",
       "build.stair-stone",
       "build.stair-wood",
       "build.stepping-stones",
+      "build.terrace",
+      "build.terrace.0",
+      "build.terrace.1",
+      "build.terrace.10",
+      "build.terrace.11",
+      "build.terrace.12",
+      "build.terrace.13",
+      "build.terrace.14",
+      "build.terrace.15",
+      "build.terrace.2",
+      "build.terrace.3",
+      "build.terrace.4",
+      "build.terrace.5",
+      "build.terrace.6",
+      "build.terrace.7",
+      "build.terrace.8",
+      "build.terrace.9",
       "build.wall-daub.0",
       "build.wall-daub.1",
       "build.wall-daub.10",
@@ -4505,8 +5639,8 @@
   },
   "meta": {
     "size": {
-      "w": 510,
-      "h": 510
+      "w": 578,
+      "h": 544
     },
     "scale": "1",
     "image": "buildings.png"

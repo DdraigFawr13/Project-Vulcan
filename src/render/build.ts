@@ -146,7 +146,13 @@ export class BuildSprites {
       const [x, y] = [i % this.width, Math.floor(i / this.width)];
       const { kind } = s.part;
       if (kind === 'floor' || kind === 'stair' || kind === 'road') {
-        this.put(x, y, kind === 'road' && this.lanes.has(i) ? LANE_ART : s.part.art, s, 4);
+        this.put(
+          x,
+          y,
+          kind === 'road' && this.lanes.has(i) ? LANE_ART : this.joined(s, x, y, at),
+          s,
+          4,
+        );
         continue;
       }
       // A wall or door: the floor beside it shows on its side, then the band.
@@ -177,6 +183,17 @@ export class BuildSprites {
       if (!this.ruins.has(i)) this.put(x, y, `${s.part.art}.${run}`, s, 7);
     }
     this.drawGhosts();
+  }
+
+  /** A part drawn joined to the same part beside it (6F Slice 8: flood banks, terraces, a dam),
+   * `<art>.<mask>` (sides 1 n, 2 e, 4 s, 8 w) when the sheet has that frame, else its one frame. */
+  private joined(s: Shown, x: number, y: number, at: (x: number, y: number) => Shown | undefined) {
+    const mask = SIDES.reduce(
+      (m, [, dx, dy, bit]) => (at(x + dx, y + dy)?.part.id === s.part.id ? m | bit : m),
+      0,
+    );
+    const frame = `${s.part.art}.${mask}`;
+    return this.scene.textures.get(BUILDINGS).has(frame) ? frame : s.part.art;
   }
 
   /** The plans, stamped at full strength into one texture over their tiles, which is then shown

@@ -37,6 +37,7 @@ import {
 } from '../engine/index.ts';
 import { clothesPlate } from './clothesview.ts';
 import { fieldFrames } from './fields.ts';
+import { landWorks } from './landworks.ts';
 import { pastureFrames } from './flock.ts';
 import { fireGoods, workBars } from './fires.ts';
 import { jobBars } from './jobbars.ts';
@@ -103,6 +104,7 @@ export function goodsOf(world: WorldState): GoodsView {
     lit: litGoods(world),
     work: [...workBars(world), ...jobBars(world)],
     fields: [...fieldFrames(world), ...pastureFrames(world)],
+    landworks: landWorks(world),
     shafts: shaftPlans(world),
     skeps: (world.entities['skep'] ?? []).map((s) => ({ ...at(s), state: s['state'] as string })),
     middens: middensOf(world).map(({ x, y, z }) => ({ x, y, z })),
