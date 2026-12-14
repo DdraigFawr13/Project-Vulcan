@@ -154,13 +154,16 @@ export interface TurningKind {
 }
 
 export interface TurningDefs {
-  /** The hour of the day turning points are looked at. */
+  /** The hour of each day turning points are looked at. */
   hour: number;
   /** Seasons after the last before the next; at most `most` a year; causes from the last
    * `recall` days. */
   gap: number;
   most: number;
   recall: number;
+  /** What has to happen first (V-330): `lines` ledger lines of at least `importance` (lines a
+   * recap would tell) since the last turning point, or since the start, before one is drawn. */
+  heap: { lines: number; importance: number };
   /** Lines of fists thrown: the feud's causes and the dark paths' brawls. */
   blows: readonly string[];
   kinds: readonly TurningKind[];

@@ -63,8 +63,20 @@ function read(world: WorldState, content: EngineContent, e: SimEvent, elder: num
   return '';
 }
 
+/** Event types a recap would tell (importance at least `least`), per content. */
+const told = new WeakMap<EngineContent, Set<string>>();
+function toldOf(content: EngineContent, least: number): Set<string> {
+  let set = told.get(content);
+  if (!set) {
+    set = new Set(content.events.filter((e) => (e.importance ?? 0) >= least).map((e) => e.id));
+    told.set(content, set);
+  }
+  return set;
+}
+
 /** Reads the lines since the last look (state `seen`); the kinds asked for at once, in order.
- * State `elder`: the elder at the last look. */
+ * State `elder`: the elder at the last look; `heap`: the lines a recap would tell since the last
+ * turning point (V-330). */
 export function readCauses(
   world: WorldState,
   content: EngineContent,
@@ -72,7 +84,9 @@ export function readCauses(
 ): string[] {
   const now: string[] = [];
   const fresh = linesAfter(world.log, state['seen'] ?? 0);
+  const story = toldOf(content, content.colony.turning.heap.importance);
   for (const e of fresh) {
+    if (story.has(e.type)) state['heap'] = (state['heap'] ?? 0) + 1;
     const k = read(world, content, e, state['elder'] ?? 0);
     if (k) now.push(k);
   }

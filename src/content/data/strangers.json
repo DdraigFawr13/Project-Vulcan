@@ -1,6 +1,6 @@
 {
 "home":{"after":84,"toward":2,"work":{"farming":"field","mining":"shaft","stoneworking":"shaft","smithing":"smithy"}},
-"draw":{"base":30,"food":[{"days":120,"rate":100},{"days":60,"rate":60},{"days":0,"rate":20}],"noBed":50,"name":10,"winter":30,"eat":4,"hour":7,"first":{"month":"Leaffall","day":9},"fame":{"song":3,"byname":2,"most":24,"charter":6,"words":"word of its charter"}},
+"draw":{"base":30,"food":[{"days":120,"rate":100},{"days":60,"rate":60},{"days":0,"rate":20}],"noBed":50,"name":10,"winter":30,"eat":4,"hour":7,"first":{"hall":true},"fame":{"song":3,"byname":2,"most":24,"charter":6,"words":"word of its charter"}},
 "way":{"days":[4,12],"kind":"hamlet","words":"the songs sung"},
 "couple":33,
 "animal":20,

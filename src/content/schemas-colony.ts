@@ -139,6 +139,8 @@ export const COLONY_SCHEMAS = {
       gap: num({ min: 1 }),
       most: num({ min: 1 }),
       recall: num({ min: 1 }),
+      // What has to happen before one is drawn (V-330): recap lines since the last.
+      heap: obj({ lines: num({ min: 1 }), importance: num({ min: 1, max: 3 }) }),
       // Fists thrown (`blows`): read by the feud's causes and the dark paths (one list, V-318).
       blows: list(text),
       // `title` heads its season's recap and `left` says what it left (6U Slice 8), slots from

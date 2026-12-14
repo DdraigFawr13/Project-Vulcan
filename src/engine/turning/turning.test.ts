@@ -1,6 +1,6 @@
 // 6U Slice 6 done-when (V-285 q4 to q6): every turning point cites a cause line already in the
-// ledger; with nothing to draw from, nothing turns; the elder's death brings one at once; at a
-// season's turn three seasons after the last, at most two a year; the feud marks two households;
+// ledger; with nothing to draw from, nothing turns; the elder's death brings one at once; at the
+// hour of a day three seasons after the last, once enough has happened (V-330), at most two a year; the feud marks two households;
 // the storyteller's push is a turning point and no longer fires on its own; a kind is a content
 // entry (V-318).
 import { describe, expect, it } from 'vitest';
@@ -34,18 +34,25 @@ const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === t
 const adults = (w: World) =>
   (w.entities['person'] ?? []).filter((p) => p['status'] === 'alive' && grown(w, content, p));
 
-/** Content whose only turning point is `kind`, so a draw is certain. */
-const only = (kind: string): EngineContent => ({
+/** Content whose only turning point is `kind`, drawn after any one recap line (the world's
+ * begun line is one), so a draw is certain. */
+const only = (kind: string, lines = 1): EngineContent => ({
   ...content,
-  colony: { ...content.colony, turning: { ...T, kinds: T.kinds.filter((k) => k.id === kind) } },
+  colony: {
+    ...content.colony,
+    turning: {
+      ...T,
+      heap: { ...T.heap, lines },
+      kinds: T.kinds.filter((k) => k.id === kind),
+    },
+  },
 });
 
-/** Ticks to the next season's first day at the turning hour. */
-function toSeasonTurn(w: World): void {
-  const season = 84 * TICKS_PER_DAY;
-  const next = (Math.floor(w.tick / season) + 1) * season + T.hour * 60;
-  w.tick = next;
-  expect(clockAt(w.tick, content.calendar).day).toBe(1);
+/** Ticks to the next day's turning hour. */
+function toTurnHour(w: World): void {
+  const day = TICKS_PER_DAY;
+  w.tick = (Math.floor(w.tick / day) + 1) * day + T.hour * 60;
+  expect(clockAt(w.tick, content.calendar).hour).toBe(T.hour);
 }
 
 /** Two grown-ups of different households who came to blows: a feud's cause line. */
@@ -65,7 +72,7 @@ describe('turning points', () => {
     const sim = createSim(only('feud'));
     const w = createWorld(sim, 'anvil');
     const ctx = contextFor(w, sim, turningSystem);
-    toSeasonTurn(w);
+    toTurnHour(w);
     turningSystem.run!(ctx);
     expect(lines(w, 'turning.point')).toEqual([]);
   });
@@ -75,7 +82,7 @@ describe('turning points', () => {
     const w = createWorld(sim, 'anvil');
     const ctx = contextFor(w, sim, turningSystem);
     const [a, b, cause] = blows(w, sim);
-    toSeasonTurn(w);
+    toTurnHour(w);
     turningSystem.run!(ctx);
     const [tp] = lines(w, 'turning.point');
     expect([tp!.data['kind'], tp!.causes]).toEqual(['feud', [cause]]);
@@ -84,16 +91,36 @@ describe('turning points', () => {
         (m) => m['person'] === p.id && m['memory'] === T.feud && m['about'] === about.id,
       );
     expect([feud(a, b), feud(b, a)]).toEqual([true, true]);
-    // New blows the next season: too soon. Three seasons on: the next.
+    // New blows the next day: too soon. Three seasons on: the next.
     blows(w, sim);
-    toSeasonTurn(w);
+    toTurnHour(w);
     turningSystem.run!(ctx);
     expect(lines(w, 'turning.point')).toHaveLength(1);
-    toSeasonTurn(w);
-    toSeasonTurn(w);
+    w.tick += T.gap * 84 * TICKS_PER_DAY - 2 * TICKS_PER_DAY;
+    toTurnHour(w);
     blows(w, sim);
     turningSystem.run!(ctx);
     expect(lines(w, 'turning.point')).toHaveLength(2);
+  });
+
+  it('waits for enough to have happened since the last, not for a date (V-330)', () => {
+    // The lines a recap tells from the founding, and two fights more.
+    const told = new Set(content.events.filter((e) => (e.importance ?? 0) >= 3).map((e) => e.id));
+    const founded = allLines(createWorld(createSim(content), 'anvil')).filter((e) =>
+      told.has(e.type),
+    ).length;
+    const sim = createSim(only('feud', founded + 2));
+    const w = createWorld(sim, 'anvil');
+    const ctx = contextFor(w, sim, turningSystem);
+    blows(w, sim);
+    toTurnHour(w);
+    turningSystem.run!(ctx);
+    expect(lines(w, 'turning.point')).toEqual([]);
+    blows(w, sim);
+    toTurnHour(w);
+    turningSystem.run!(ctx);
+    expect(lines(w, 'turning.point')).toHaveLength(1);
+    expect(ctx.state['heap']).toBe(0);
   });
 
   it("the elder's death brings one at once, citing it", () => {
@@ -126,7 +153,7 @@ describe('turning points', () => {
     w.tick += 100 * TICKS_PER_DAY;
     openDay(contextFor(w, sim, darkSystem));
     expect(lines(w, 'dark.opened')).toEqual([]);
-    toSeasonTurn(w);
+    toTurnHour(w);
     turningSystem.run!(contextFor(w, sim, turningSystem));
     const [opened] = lines(w, 'dark.opened');
     const [tp] = lines(w, 'turning.point');
@@ -152,7 +179,7 @@ describe('turning points', () => {
       actors: [b!.id, c!.id],
       data: { kind: 'lord', share: 'x', trouble: 'y', names: 'z', answer: '' },
     });
-    toSeasonTurn(w);
+    toTurnHour(w);
     turningSystem.run!(contextFor(w, sim, turningSystem));
     const [tp] = lines(w, 'turning.point');
     expect([tp?.data['kind'], tp?.causes]).toEqual(['lord', [felt]]);
@@ -171,7 +198,10 @@ describe('turning points', () => {
     const winter = { ...hard, id: 'bitter-winter', weight: 1, troubles: ['cold'] };
     const sim = createSim({
       ...content,
-      colony: { ...content.colony, turning: { ...T, kinds: [winter] } },
+      colony: {
+        ...content.colony,
+        turning: { ...T, heap: { ...T.heap, lines: 1 }, kinds: [winter] },
+      },
     });
     const w = createWorld(sim, 'anvil');
     const [a] = adults(w);
@@ -181,11 +211,11 @@ describe('turning points', () => {
         data: { kind, share: 'x', trouble: 'y', names: 'z', answer: '' },
       });
     say('hunger');
-    toSeasonTurn(w);
+    toTurnHour(w);
     turningSystem.run!(contextFor(w, sim, turningSystem));
     expect(lines(w, 'turning.point')).toHaveLength(0);
     const cold = say('cold');
-    toSeasonTurn(w);
+    toTurnHour(w);
     turningSystem.run!(contextFor(w, sim, turningSystem));
     const [tp] = lines(w, 'turning.point');
     expect([tp?.data['kind'], tp?.causes]).toEqual(['bitter-winter', [cold]]);

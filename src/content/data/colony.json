@@ -104,6 +104,7 @@
     "gap": 3,
     "most": 2,
     "recall": 336,
+    "heap": { "lines": 12, "importance": 3 },
     "kinds": [
       { "id": "feud", "weight": 3, "what": "the blows between {a}'s house and {b}'s house are not forgotten, and there is a feud between them now", "title": "The {season} of the feud", "left": "A feud: {a}'s house and {b}'s house each hold a grudge against the other.", "mark": "feud", "from": ["contest.rival", "self.lost", "dark.killed"], "blows": true, "now": ["dark.killed"] },
       { "id": "lean", "weight": 3, "what": "the valley's {lean} is gone, its work place stands empty, and the valley tells of what it lost", "title": "The {season} the {lean} was lost", "left": "The {lean}'s work place standing empty, and a tale of what was lost.", "mark": "lean", "from": ["lean.gone"] },
