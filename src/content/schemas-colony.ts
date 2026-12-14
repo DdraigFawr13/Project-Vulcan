@@ -117,6 +117,9 @@ export const COLONY_SCHEMAS = {
       days: num({ min: 1 }),
       ask: text,
       none: text,
+      // The valley's own troubles (V-318 q3): one of the trouble's `leans` open or known in the
+      // valley is heard at this lighter bar (`least` people, `share` per cent, `days` running).
+      land: obj({ least: num({ min: 1 }), share: count, days: num({ min: 1 }) }),
       kinds: list(
         obj({
           id,
@@ -125,6 +128,7 @@ export const COLONY_SCHEMAS = {
           asks: list(obj({ law: text, to: text })),
           names: list(text),
           turning: opt(bool()),
+          leans: opt(list(text)),
         }),
       ),
     }),

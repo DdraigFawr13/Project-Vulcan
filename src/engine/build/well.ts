@@ -15,8 +15,7 @@ import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { isFrozen, streamsLow } from '../weather/index.ts';
-import { WATER } from '../core/index.ts';
+import { isFrozen, shrunkWater } from '../weather/index.ts';
 import { furnitureOf, piecesOf } from './furniture.ts';
 import { HEARTH, openGround } from './hearths.ts';
 
@@ -57,7 +56,7 @@ export function waterSpots(world: WorldState, content: EngineContent): Spot[] {
   const map = world.map;
   const tiles = drinkable(world, content);
   const at = (i: number): Spot => ({ x: i % map.width, y: Math.floor(i / map.width), z: 0 });
-  const low = streamsLow(world) ? WATER.indexOf('stream') : -1;
+  const low = shrunkWater(world);
   const dry = new Set((world.entities['dryWell'] ?? []).map((r) => r['well']));
   const wells = wellsOf(world).filter((w) => !dry.has(w.id));
   return [

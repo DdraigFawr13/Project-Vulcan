@@ -15,7 +15,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { cropOf, placeOf, tilesOf } from './fields.ts';
 import { yieldAt } from './fieldsoil.ts';
 import { loseRows } from './flooded.ts';
-import { witherLine } from '../weather/index.ts';
+import { shrunkWater, witherLine } from '../weather/index.ts';
 import { byDitch } from './landlaw.ts';
 import { addMemory } from '../needs/index.ts';
 
@@ -36,16 +36,20 @@ export const dryToday = (world: WorldState, content: EngineContent): boolean =>
     content.buildings.field.dry.weather;
 
 /** Whether surface tile `tile` is more than `dry.near` tiles from drinkable water (frozen or not)
- * and from a running ditch. */
+ * and from a running ditch. In a long drought the streams have shrunk to pools (weather
+ * `streamsLow`) and no longer water the rows beside them, so a valley that farms by its streams
+ * can lose them where a river or lake valley does not (V-318 q4). */
 export function farFromWater(world: WorldState, content: EngineContent, tile: number): boolean {
-  const { width, height, tiles } = world.map;
+  const { width, height, tiles, water } = world.map;
   const near = content.buildings.field.dry.near;
+  const low = shrunkWater(world);
   const [x, y] = [tile % width, Math.floor(tile / width)];
   for (let dy = -near; dy <= near; dy += 1)
     for (let dx = -near + Math.abs(dy); dx <= near - Math.abs(dy); dx += 1) {
       const [a, b] = [x + dx, y + dy];
-      if (a >= 0 && b >= 0 && a < width && b < height)
-        if (content.terrain.kinds[tiles[b * width + a]!]!.drinkable) return false;
+      const j = b * width + a;
+      if (a >= 0 && b >= 0 && a < width && b < height && water[j] !== low)
+        if (content.terrain.kinds[tiles[j]!]!.drinkable) return false;
     }
   // 6F Slice 4: rows beside a running ditch never dry.
   return !byDitch(world, content, tile);

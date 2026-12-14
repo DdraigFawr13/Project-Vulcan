@@ -2,7 +2,8 @@
 // new ledger lines settle (lines.ts); once a day, at self.json `hour`, everyone alive works out
 // their roles (roles.ts), notes the turns of life they have passed (life.ts) and looks at their
 // ambition (ambitions.ts): reached, a step closer or given up, and, with none, one taken at a turn
-// of life, or every `ambition.checkDays` days by chance. Laws read both (law `weigh.ts`); people
+// of life, or every `ambition.checkDays` days by chance; hard years, the lord's demands and rivals
+// end some in life (blows.ts). Laws read both (law `weigh.ts`); people
 // practise for an ambition in free time (`mind.ts`). Owns `role` and `ambition`; its state holds
 // the last line read (`seen`), the turns passed (`life#<id>`), deaths awaiting a burial line
 // (`died#<ambition>`) and the elder's-seat losses counted (`loss#<ambition>`).
@@ -11,6 +12,7 @@ import { alive } from '../entity/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { System } from '../sim/index.ts';
 import { takeUp, tend } from './ambitions.ts';
+import { settleBlows } from './blows.ts';
 import { passTurns } from './life.ts';
 import { settleLines, sweep } from './lines.ts';
 import { settleRoles } from './roles.ts';
@@ -38,6 +40,7 @@ export const selfSystem: System = {
     if (fresh.length) {
       state['seen'] = fresh.at(-1)!.id;
       settleLines(ctx, fresh);
+      settleBlows(ctx, fresh);
     }
     if (clockAt(world.tick, content.calendar).hour !== content.self.hour) return;
     const day = Math.floor(world.tick / TICKS_PER_DAY);

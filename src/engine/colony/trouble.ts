@@ -6,7 +6,9 @@
 // petitions for the step its members' memories already favour (hunger: Feasts few, else Strangers
 // one step shut; cold: Hearths roaring; theft and blows: Punishment one step harder). One with no
 // step or no law left (grief, fear of the wild, cold at roaring) stands in the ledger, for turning
-// points. The lord's burden (`turning`) forms a faction only through its turning point.
+// points. The lord's burden (`turning`) forms a faction only through its turning point. A trouble
+// the valley's leans make its own (`leans`: fear where game is, the dark below where ore, salt or
+// stone is dug) is heard at the lighter `land` bar, so the land picks the first troubles (V-318).
 import {
   list,
   type EngineContent,
@@ -119,21 +121,34 @@ export function troubleFaction(
   return standing['line'] as number;
 }
 
+/** Whether the valley holds one of `t`'s leans, open or known (lean rows, read as data). */
+const ownTrouble = (world: WorldState, t: TroubleDef): boolean =>
+  (world.entities['lean'] ?? []).some(
+    (r) => r['state'] !== 'gone' && !!t.leans?.includes(r['kind'] as string),
+  );
+
+/** The bar `t` is heard at: V-159's faction bar and `days`, or the lighter `land` bar for a
+ * trouble the valley's leans make its own (V-318 q3). */
+function barOf(world: WorldState, content: EngineContent, t: TroubleDef) {
+  const { troubles: tr, faction: fd } = content.colony;
+  return ownTrouble(world, t) ? tr.land : { least: fd.least, share: fd.share, days: tr.days };
+}
+
 /** Daily, after the law factions: each trouble's run of days over the bar; on its `days`th, its
  * line, and a faction if it asks a step no faction already stands on. State `trouble:<id>`: the
  * days running; `said:<id>`: 1 once this run has its line. */
 export function troublesDay(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const tr = content.colony.troubles;
-  const fd = content.colony.faction;
   const n = alive(world).filter((p) => grown(world, content, p)).length;
   for (const t of tr.kinds) {
+    const bar = barOf(world, content, t);
     const felt = feelers(world, content, t);
-    const over = felt.size >= fd.least && felt.size * 100 >= fd.share * n;
+    const over = felt.size >= bar.least && felt.size * 100 >= bar.share * n;
     const key = `trouble:${t.id}`;
     state[key] = over ? (state[key] ?? 0) + 1 : 0;
     if (!over) state[`said:${t.id}`] = 0;
-    if (!over || state[key]! < tr.days || state[`said:${t.id}`]) continue;
+    if (!over || state[key]! < bar.days || state[`said:${t.id}`]) continue;
     const ask = t.turning ? undefined : askOf(world, content, t);
     // A faction already stands on that law: the trouble waits its turn, unspoken.
     if (ask && factionsOf(world).some((f) => f['law'] === ask.def.id)) continue;

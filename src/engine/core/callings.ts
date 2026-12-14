@@ -79,6 +79,8 @@ export interface CallingTest {
   easier?: { lean: string; from: number };
   /** 6U Slice 5, `walked`: how many times the next walker's hours. */
   times?: number;
+  /** `walked`: only hours on ground this many metres above the green count (V-318 q3). */
+  rise?: number;
 }
 
 /** What a dark path's stage changes in what its holder does, read where it bites (engine

@@ -59,6 +59,7 @@ const testFields = {
   within: opt(num({ min: 1 })),
   easier: opt(obj({ lean: str(), from: count })),
   times: opt(num({ min: 1 })),
+  rise: opt(count),
 };
 const test = obj({ ...testFields, or: opt(list(obj(testFields))) });
 

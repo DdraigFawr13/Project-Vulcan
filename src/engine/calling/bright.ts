@@ -2,7 +2,8 @@
 // and easier in a valley known for a lean (the hunter, the healer, the troublemaker); `walked`,
 // the most hours on long walks over the last year and `times` the next walker's (the wanderer);
 // `path`, walking a dark path now (`not` for none). The wanderer's hours are tallied hourly here
-// by season (`walk#<person>@<season>`, the last four seasons kept).
+// by season (`walk#<person>@<season>`, the last four seasons kept), only on ground `rise` metres
+// above the green ("in the hills", V-318 q3), so a flat valley seldom has one.
 import { lower, TICKS_PER_DAY, type CallingTest, type EntityRow } from '../core/index.ts';
 import type { EngineContent, WorldState } from '../core/index.ts';
 import { alive, pathOf } from '../entity/index.ts';
@@ -15,7 +16,28 @@ const fill = (word: string, n: number | string): string => word.replace('{n}', S
 const seasonOf = (world: WorldState, content: EngineContent): number =>
   Math.floor(world.tick / (TICKS_PER_DAY * content.calendar.daysPerMonth * 3));
 
-/** Each hour: one more hour for everyone out on a long walk, by season. */
+const RISE = new WeakMap<EngineContent, number>();
+/** The `walked` test's height above the green, in metres (0 when it sets none); the content has
+ * one `walked` test, the wanderer's. */
+function riseOf(content: EngineContent): number {
+  let rise = RISE.get(content);
+  if (rise === undefined) {
+    const bars = content.callings.callings.flatMap((c) => c.stages.flatMap((s) => s.bar));
+    rise = bars.find((t) => t.test === 'walked')?.rise ?? 0;
+    RISE.set(content, rise);
+  }
+  return rise;
+}
+
+/** Whether `p` stands in the hills: `rise` metres or more above the green (V-318 q3). */
+function inHills(world: WorldState, p: EntityRow, rise: number): boolean {
+  const map = world.map;
+  if (!rise) return true;
+  const at = (x: number, y: number) => map.elevation[y * map.width + x] ?? 0;
+  return at(p['x'] as number, p['y'] as number) >= at(map.startX, map.startY) + rise;
+}
+
+/** Each hour: one more hour for everyone out on a long walk in the hills, by season. */
 export function tallyWalks(
   world: WorldState,
   content: EngineContent,
@@ -23,8 +45,10 @@ export function tallyWalks(
 ) {
   const season = seasonOf(world, content);
   if (state['walk@'] !== season) forget(state, season);
+  const rise = riseOf(content);
   for (const p of alive(world)) {
     if (p['doing'] !== 'pastime' || p['pastime'] !== 'walk') continue;
+    if (!inHills(world, p, rise)) continue;
     state[`walk#${p.id}@${season}`] = (state[`walk#${p.id}@${season}`] ?? 0) + 1;
   }
 }

@@ -9,6 +9,7 @@ import {
   clockAt,
   streamFor,
   TICKS_PER_DAY,
+  WATER,
   type EngineContent,
   type MapState,
   type RngStream,
@@ -41,6 +42,11 @@ export const passShut = (world: WorldState): boolean => !!world.systems['weather
 
 /** In a long drought: the line that shrank the streams to pools, else 0. */
 export const streamsLow = (world: WorldState): number => world.systems['weather']?.['low'] ?? 0;
+
+/** The water body code that no longer counts as water: the streams while they are low, else -1
+ * (build `well.ts` drinking and `blight.ts` rows). */
+export const shrunkWater = (world: WorldState): number =>
+  streamsLow(world) ? WATER.indexOf('stream') : -1;
 
 /** Days a drought has run past its start (0 its first day), else -1 (build `welldry.ts`). */
 export function droughtInto(world: WorldState, content: EngineContent): number {
