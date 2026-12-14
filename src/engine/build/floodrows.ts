@@ -37,6 +37,9 @@ export const FLOOD_TABLES: Schemas = {
 /** The lines of 6F Slice 3's build side (floodline.ts, bridgelost.ts, banks.ts, stonebridge.ts, foulwell.ts). */
 export const FLOOD_LINES = [
   'build.floodAbove',
+  // 6F Slice 7 (rivertook.ts, mill.ts).
+  'field.riverTook',
+  'mill.stranded',
   'build.floodBelow',
   'build.bridgeLost',
   'build.bankWanted',

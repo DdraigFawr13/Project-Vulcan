@@ -135,6 +135,7 @@ export const weatherSystem: System = {
     'weather.snowMelted',
     ...['weather.spate', 'weather.spateOver', 'weather.flood', 'weather.floodTop'],
     'weather.floodFell',
+    ...['weather.bankTaken', 'weather.cutOff'],
     ...['weather.drought', 'weather.droughtEnded', 'weather.gale', 'weather.hail'],
     'weather.streamsLow',
     ...['weather.lightning', 'weather.snowedIn', 'weather.passOpen', 'weather.rockfall'],
@@ -147,10 +148,12 @@ export const weatherSystem: System = {
     ...{ river: 0, spate: 0, rainDays: 0, meltDays: 0, wetTiles: 0, spateLine: 0 },
     ...{ flooding: 0, floodLine: 0, peak: 0, peakTiles: 0, topped: 0, silted: 0 },
     ...{ line: 0, lineAt: 0, top: 0 },
+    // The last line the river moved under (6F Slice 7, creep.ts).
+    moved: 0,
     // Hard weather (6F Slice 2, events.ts).
     ...STORM_STATE,
   },
-  refs: ['spell', 'snowLine', 'spateLine', 'floodLine', 'lineAt', 'top', ...STORM_REFS],
+  refs: ['spell', 'snowLine', 'spateLine', 'floodLine', 'lineAt', 'top', 'moved', ...STORM_REFS],
   // Test mode only (V-041): the river rises at once (river.ts `surge`).
   commands: { raiseRiver: (ctx, command) => surge(ctx, Number(command.data['cm'] ?? 0)) },
   init(ctx) {

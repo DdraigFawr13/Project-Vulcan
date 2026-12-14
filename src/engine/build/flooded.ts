@@ -1,12 +1,14 @@
 // Fields under flood water (6F Slice 1, V-275, mock-up q4): only the rows the river is over lose
 // their crop (`drowned`, yielding nothing at the reaping, blight.ts `tileYield`; hail and drought
 // put their lost rows there too, 6F Slice 2); a field whose every growing row is lost goes
-// fallow. Each field gets one line a day the water takes rows, citing the flood. The water itself is the weather's (`map.wet`).
+// fallow. Each field gets one line a day the water takes rows, citing the flood, and the farmers
+// remember it for a season (rivertook.ts, 6F Slice 7). The water itself is the weather's (`map.wet`).
 import type { EntityRow } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { clearBlight } from './blight.ts';
 import { leaveField } from './fieldlife.ts';
 import { cropOf, doneOf, fieldsOf, placeOf, tilesOf } from './fields.ts';
+import { farmers, feelRiver } from './rivertook.ts';
 
 /** The tiles of `f` with a crop in the ground: all while it grows, the unreaped while ripe, the
  * sown while it is still being sown. */
@@ -56,6 +58,8 @@ export function drownFields(ctx: SystemContext): void {
   const wet = world.map.wet;
   for (const f of [...fieldsOf(world)]) {
     const fresh = f['crop'] ? standing(f).filter((i) => wet[i]) : [];
-    if (fresh.length) loseRows(ctx, f, fresh, 'field.drowned', weather['floodLine'] ?? 0);
+    if (!fresh.length) continue;
+    loseRows(ctx, f, fresh, 'field.drowned', weather['floodLine'] ?? 0);
+    feelRiver(ctx, farmers(ctx), f['last'] as number);
   }
 }
