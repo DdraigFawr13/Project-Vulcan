@@ -30,8 +30,8 @@ export function setWater(
 }
 
 /** Whether `water`, laid over `map`, still takes every river, stream and spring to the map's edge
- * or a lake as well as `map.water` does now. */
-export function stillReaches(map: MapState, water: Uint8Array): boolean {
+ * or a lake as well as `map.water` does now (`base`: its stranded tiles, when already counted). */
+export function stillReaches(map: MapState, water: Uint8Array, base = strandedWater(map)): boolean {
   const { width, height } = map;
-  return strandedWater({ width, height, water }) <= strandedWater(map);
+  return strandedWater({ width, height, water }) <= base;
 }

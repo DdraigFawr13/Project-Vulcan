@@ -76,6 +76,30 @@ describe('rivers that move (6F Slice 7)', () => {
     expect(lines(seen, 'weather.bankTaken')).toHaveLength(0);
   });
 
+  it('takes the bank on the outside of a bend and leaves sand on the inside', () => {
+    // A river two tiles wide down from the top edge, turning east to the right edge.
+    const [width, height] = [30, 30];
+    const water = new Uint8Array(width * height);
+    for (let y = 0; y < 16; y += 1) water[y * width + 10] = water[y * width + 11] = RIVER;
+    for (let x = 10; x < width; x += 1) water[14 * width + x] = water[15 * width + x] = RIVER;
+    const w = { map: { width, height, water } } as unknown as WorldState;
+    const under = [...water.keys()].filter((i) => !water[i]);
+    const { take, sand } = creepOf(w, game, under, new Set());
+    expect(take.length).toBeGreaterThan(0);
+    expect(sand.length).toBe(take.length);
+    const xy = (i: number) => [i % width, Math.floor(i / width)] as const;
+    // The outside is south-west of the turn, the inside the corner of land north-east of it.
+    for (const i of take) {
+      const [x, y] = xy(i);
+      expect(x < 10 || y > 15).toBe(true);
+      expect(Math.abs(x - 10) + Math.abs(y - 15)).toBeLessThan(8);
+    }
+    for (const i of sand) {
+      const [x, y] = xy(i);
+      expect(x >= 11 && y <= 14).toBe(true);
+    }
+  });
+
   it('never leaves sand where it would cut water off from the edge', () => {
     // A spring feeding a river two tiles wide down to the bottom edge, every bank tile flooded:
     // sand at the river's head beside the spring would cut the spring off.
@@ -84,7 +108,7 @@ describe('rivers that move (6F Slice 7)', () => {
     water[3 * width + 10] = WATER.indexOf('spring');
     for (let y = 4; y < height; y += 1) water[y * width + 10] = water[y * width + 11] = RIVER;
     const w = { map: { width, height, water } } as unknown as WorldState;
-    const loose = { ...dials, great: { ...dials.great, around: 3 } };
+    const loose = { ...dials, great: { ...dials.great, bend: 1 } };
     const content = { ...game, seasons: { ...game.seasons, river: loose } };
     const under = [...water.keys()].filter((i) => !water[i]);
     const { take, sand } = creepOf(w, content, under, new Set());

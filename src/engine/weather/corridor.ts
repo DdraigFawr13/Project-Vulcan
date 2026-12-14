@@ -5,6 +5,7 @@
 // water). Worked out once a map from its elevation and water and never saved; worked out anew when
 // the river moves (6F Slice 7, `forgetCorridor`).
 import { WATER, type EngineContent, type MapState } from '../core/index.ts';
+import { raiseChunk } from '../map/index.ts';
 
 const RIVER = WATER.indexOf('river');
 
@@ -65,7 +66,11 @@ export function corridorOf(content: EngineContent, map: MapState): Corridor {
 export function forgetCorridor(content: EngineContent, map: MapState, old: Corridor): void {
   corridors.delete(map);
   const now = corridorOf(content, map);
-  for (const i of old.tiles) if (now.over[i]! < 0 && !map.water[i]) map.wet[i] = 0;
+  for (const i of old.tiles)
+    if (now.over[i]! < 0 && !map.water[i] && map.wet[i]) {
+      map.wet[i] = 0;
+      raiseChunk(map, i % map.width, Math.floor(i / map.width));
+    }
 }
 
 /** The corridor tiles under water when the river stands `above` cm over its banks: those whose

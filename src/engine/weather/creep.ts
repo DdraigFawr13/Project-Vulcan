@@ -1,14 +1,14 @@
 // Rivers that move (6F Slice 7, V-304 q1): a great flood (`river.great.over` cm or more past the
 // banks and higher than any the valley has seen) takes a tile of low bank it covers on the outside
-// of each bend (beside the river, `around` of the 25 tiles round it river), and leaves sand on the
-// inside across from it (a river tile with `sand` of its 25 dry), so the river creeps but never
-// widens; a bank with no such sand across from it stands. Where the
+// of each bend and leaves sand on the inside across from it, so the river creeps but never widens:
+// a bend is a bank tile across the river from a point of land with `bend` or more river tiles in
+// its 25 than the bank has; the river tile beside the point is left as sand. Where the
 // flood covers a neck at most `neck` tiles across that skips `skip` or more tiles of river, it cuts
 // across and the stretch it skipped lies still as a pond. Ground a building, plan or piece stands
 // on is never taken. No change that would leave any water short of the map's edge or a lake is
 // made (map course.ts). Each changed tile cites the line; the corridor is worked out anew.
 import { WATER, type EngineContent, type WorldState } from '../core/index.ts';
-import { setWater, stillReaches } from '../map/index.ts';
+import { setWater, stillReaches, strandedWater } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { forgetCorridor, sides, underWater, type Corridor } from './corridor.ts';
 
@@ -50,71 +50,84 @@ function round(world: WorldState, i: number, test: (j: number) => boolean): numb
   return n;
 }
 
+/** Whether `p`, beside `j`, lies on from `t` past `j` (across the river from `t`, not along it). */
+const beyond = (w: number, t: number, j: number, p: number): boolean =>
+  ((j % w) - (t % w)) * ((p % w) - (j % w)) +
+    (Math.floor(j / w) - Math.floor(t / w)) * (Math.floor(p / w) - Math.floor(j / w)) >
+  0;
+
+/** Within 2 tiles of the map's edge, where the 25 tiles round it run off the map. */
+const nearEdge = (map: WorldState['map'], i: number): boolean => {
+  const [x, y] = [i % map.width, Math.floor(i / map.width)];
+  return x < 2 || y < 2 || x >= map.width - 2 || y >= map.height - 2;
+};
+
 const apartBy = (w: number, a: number, b: number): number =>
   Math.max(Math.abs((a % w) - (b % w)), Math.abs(Math.floor(a / w) - Math.floor(b / w)));
 
 /** The bank tiles a flood over `under` takes, each with the river tile left as sand across from
- * it (the river creeps, no wider), outside `held`; tested one by one so the river still reaches.
- * A bank with no sand to leave across from it stands. */
+ * it (the river creeps, no wider), outside `held`; tested one by one so the river still reaches
+ * as well as at `base` stranded tiles. A bank with no point of land across from it stands. */
 export function creepOf(
   world: WorldState,
   content: EngineContent,
   under: readonly number[],
   held: ReadonlySet<number>,
+  base = strandedWater(world.map),
 ): { take: number[]; sand: number[] } {
   const map = world.map;
-  const w = map.width;
   const g = content.seasons.river.great;
   const isRiver = (j: number) => map.water[j] === RIVER;
-  const dry = (j: number) => !map.water[j];
-  const outside = under
-    .filter((i) => !held.has(i) && sides(map.width, map.height, i).some(isRiver))
-    .map((i) => ({ i, n: round(world, i, isRiver) }))
-    .filter((c) => c.n >= g.around)
-    .sort((a, b) => b.n - a.n || a.i - b.i);
+  const riverRound = (j: number) => round(world, j, isRiver);
+  const banks = under
+    .filter(
+      (i) => !held.has(i) && !nearEdge(map, i) && sides(map.width, map.height, i).some(isRiver),
+    )
+    .map((i) => ({ i, ...innerOf(world, i, held, riverRound, g.bend) }))
+    .filter((c) => c.sand >= 0)
+    .sort((a, b) => b.gap - a.gap || a.i - b.i);
   const water = Uint8Array.from(map.water);
   const take: number[] = [];
   const sand: number[] = [];
-  for (const { i } of outside) {
-    if (take.some((t) => apartBy(w, t, i) <= g.apart)) continue;
-    water[i] = RIVER;
-    const inside = innerOf(world, i, held, (j) => round(world, j, dry), g.sand, water);
-    if (inside >= 0) water[inside] = 0;
-    if (inside >= 0 && stillReaches(map, water)) {
-      take.push(i);
-      sand.push(inside);
+  for (const c of banks) {
+    if (take.some((t) => apartBy(map.width, t, c.i) <= g.apart) || water[c.sand] !== RIVER)
       continue;
-    }
-    water[i] = map.water[i]!;
-    if (inside >= 0) water[inside] = RIVER;
+    [water[c.i], water[c.sand]] = [RIVER, 0];
+    if (stillReaches(map, water, base)) {
+      take.push(c.i);
+      sand.push(c.sand);
+    } else [water[c.i], water[c.sand]] = [map.water[c.i]!, RIVER];
   }
   return { take, sand };
 }
 
-/** The river tile across from bank tile `t` with the most dry ground round it (at least `least`),
- * within 3 tiles and not beside it, beside dry ground, outside `held`; -1 for none. */
+/** For bank tile `t`: the river tile across from it (within 3 tiles, not beside it, outside
+ * `held`) beside the point of land on the far side with the most river round it, if that point has at least
+ * `bend` more river tiles in its 25 than `t` has (a bend: `t` on its outside, the point inside);
+ * `sand` -1 for none. */
 function innerOf(
   world: WorldState,
   t: number,
   held: ReadonlySet<number>,
-  dryRound: (j: number) => number,
-  least: number,
-  water: Uint8Array,
-): number {
+  riverRound: (j: number) => number,
+  bend: number,
+): { sand: number; gap: number } {
   const map = world.map;
   const w = map.width;
-  let best = -1;
-  let most = least - 1;
+  const own = riverRound(t);
+  let out = { sand: -1, gap: bend - 1 };
   const [x, y] = [t % w, Math.floor(t / w)];
   for (let yy = Math.max(0, y - 3); yy <= Math.min(map.height - 1, y + 3); yy += 1)
     for (let xx = Math.max(0, x - 3); xx <= Math.min(w - 1, x + 3); xx += 1) {
       const j = yy * w + xx;
-      if (water[j] !== RIVER || held.has(j) || apartBy(w, j, t) <= 1) continue;
-      if (!sides(w, map.height, j).some((k) => !water[k])) continue;
-      const n = dryRound(j);
-      if (n > most) [best, most] = [j, n];
+      if (map.water[j] !== RIVER || held.has(j) || apartBy(w, j, t) <= 1) continue;
+      for (const p of sides(w, map.height, j)) {
+        if (map.water[p] || !beyond(w, t, j, p) || nearEdge(map, p)) continue;
+        const gap = riverRound(p) - own;
+        if (gap > out.gap) out = { sand: j, gap };
+      }
     }
-  return best;
+  return out;
 }
 
 /** Steps along the river (and lakes) from where it leaves the map; -1 off it. */
@@ -210,9 +223,14 @@ export function neckOf(
   if (!best) return undefined;
   const cut: number[] = [];
   for (const start of [best.a, best.b])
-    for (let t = start; t >= 0 && map.water[t] !== RIVER; t = back[t]!) cut.push(t);
-  const [lo, hi] = [d[from[best.a]!]!, d[from[best.b]!]!].sort((p, q) => p - q);
-  return { cut, pond: stretchOf(map, d, lo!, hi!, [from[best.a]!, from[best.b]!]) };
+    for (let t = start; t >= 0 && map.water[t] !== RIVER; t = back[t]!)
+      if (!cut.includes(t)) cut.push(t);
+  const ends = [from[best.a]!, from[best.b]!];
+  const [lo, hi] = ends.map((e) => d[e]!).sort((p, q) => p - q);
+  const pond = stretchOf(map, d, lo!, hi!, ends);
+  // The skipped stretch must run from one end to the other, not off up a side branch.
+  const joins = (e: number) => sides(map.width, map.height, e).some((j) => pond.includes(j));
+  return pond.length && ends.every(joins) ? { cut, pond } : undefined;
 }
 
 /** River tiles joined to `ends` through river tiles whose chainage lies between `lo` and `hi`. */
@@ -250,7 +268,9 @@ export function greatFlood(
   const held = standing(world);
   const under = underWater(world.map, corridor, above, banks);
   const shallow = kindOf(content, 'water-shallow');
-  const { take, sand } = creepOf(world, content, under, held);
+  const wet = new Set(under);
+  const base = strandedWater(world.map);
+  const { take, sand } = creepOf(world, content, under, held, base);
   let moved = 0;
   if (take.length) {
     const line = ctx.emit('weather.bankTaken', {
@@ -262,7 +282,8 @@ export function greatFlood(
     for (const i of take) world.map.wet[i] = state['spate'] ? 1 : 0;
     moved = line;
   }
-  moved = cutNeck(ctx, new Set(underWater(world.map, corridor, above, banks)), held, top) || moved;
+  for (const i of take) wet.delete(i);
+  moved = cutNeck(ctx, wet, held, top) || moved;
   if (!moved) return;
   state['moved'] = moved;
   forgetCorridor(content, world.map, corridor);
