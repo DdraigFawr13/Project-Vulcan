@@ -286,7 +286,7 @@ export function greatFlood(
   moved = cutNeck(ctx, wet, held, top) || moved;
   if (!moved) return;
   state['moved'] = moved;
-  forgetCorridor(content, world.map, corridor);
+  forgetCorridor(content, world.map, corridor, moved);
 }
 
 /** A neck the flood covers is cut, if any, keeping the river reaching; its line, or 0. */

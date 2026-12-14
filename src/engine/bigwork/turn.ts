@@ -217,6 +217,6 @@ export function turnRiver(ctx: SystemContext, w: EntityRow, line: number): void 
   for (const p of workRows(world, w.id))
     if (bed.has((p['y'] as number) * map.width + (p['x'] as number)))
       removeEntity(world, 'plan', p.id);
-  forgetCorridor(content, map, old);
+  forgetCorridor(content, map, old, line);
   state['turned'] = line;
 }

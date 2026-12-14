@@ -11,6 +11,8 @@ import {
   type EngineContent,
   type EntityRow,
   type EventData,
+  type TurningKind,
+  type TurningMark,
   type WorldState,
 } from '../core/index.ts';
 import { householdOf } from '../build/index.ts';
@@ -38,13 +40,18 @@ function houses(world: WorldState, c: EntityRow): [number[], number[]] | undefin
   return [ha, hb];
 }
 
-const lordTrouble = (content: EngineContent) =>
-  content.colony.troubles.kinds.find((k) => k.id === 'lord');
+/** The trouble a kept cause names (its content index in `a`). */
+const troubleOf = (content: EngineContent, c: EntityRow) =>
+  content.colony.troubles.kinds[(c['a'] as number) - 1];
 
-/** The Lord law has a step left and no faction stands on it asking another (one asking the same
- * step is joined, colony `troubleFaction`). */
-function lordOpen(world: WorldState, content: EngineContent): boolean {
-  const t = lordTrouble(content);
+/** The kind's entry; every kind the system asks for is one (`colony.turning.kinds`). */
+const kindDef = (content: EngineContent, k: string): TurningKind =>
+  content.colony.turning.kinds.find((x) => x.id === k)!;
+
+/** The cause's trouble (the lord's burden) has a law step left and no faction stands on it asking
+ * another (one asking the same step is joined, colony `troubleFaction`). */
+function lordOpen(world: WorldState, content: EngineContent, c: EntityRow): boolean {
+  const t = troubleOf(content, c);
   const ask = t && askOf(world, content, t);
   return (
     !!ask &&
@@ -56,19 +63,20 @@ function lordOpen(world: WorldState, content: EngineContent): boolean {
 
 /** Whether kind `k` has a cause within `recall` days that still stands. */
 export function ready(world: WorldState, content: EngineContent, k: string): boolean {
-  if (k === 'path') return !!nearestPath(world, content);
+  const mark = kindDef(content, k).mark;
+  if (mark === 'path') return !!nearestPath(world, content);
   const c = causeOf(world, k);
   const recall = content.colony.turning.recall * TICKS_PER_DAY;
   if (!c || !c['line'] || world.tick - (c['at'] as number) > recall) return false;
-  if (k === 'feud') return !!houses(world, c);
-  if (k === 'family') return living(world, c['a'] as number);
-  if (k === 'lord')
+  if (mark === 'feud') return !!houses(world, c);
+  if (mark === 'family') return living(world, c['a'] as number);
+  if (mark === 'lord')
     return (
-      lordOpen(world, content) &&
+      lordOpen(world, content, c) &&
       (c['who'] as number[]).some((id) => grownLiving(world, content, id))
     );
-  if (k === 'hard') {
-    const t = content.colony.troubles.kinds[(c['a'] as number) - 1];
+  if (mark === 'hard') {
+    const t = troubleOf(content, c);
     const heard = world.systems['colony']?.[`heard:${t?.id ?? ''}`] ?? -1;
     return !!t && heard < (c['at'] as number);
   }
@@ -76,7 +84,7 @@ export function ready(world: WorldState, content: EngineContent, k: string): boo
 }
 
 /** The words a kind's line fills in, and whom it is about. */
-function words(world: WorldState, content: EngineContent, k: string, c: EntityRow) {
+function words(world: WorldState, content: EngineContent, k: TurningMark, c: EntityRow) {
   const [a, b] = [c['a'] as number, c['b'] as number];
   if (k === 'feud') return { data: { a: nameOf(world, a), b: nameOf(world, b) }, actors: [a, b] };
   if (k === 'elder') return { data: { name: nameOf(world, a) }, actors: [a] };
@@ -102,10 +110,10 @@ const fill = (text: string, data: EventData): string =>
 /** Kind `k`'s turning point now: its line, citing its cause, and its mark; 0 if none came. */
 export function turn(ctx: SystemContext, k: string): number {
   const { world, content } = ctx;
-  const def = content.colony.turning.kinds.find((x) => x.id === k)!;
-  if (k === 'path') return pathTurn(ctx, def.what);
+  const def = kindDef(content, k);
+  if (def.mark === 'path') return pathTurn(ctx, def);
   const c = causeOf(world, k)!;
-  const { data, actors } = words(world, content, k, c);
+  const { data, actors } = words(world, content, def.mark, c);
   const cause = c['line'] as number;
   const line = ctx.emit('turning.point', {
     causes: [cause],
@@ -113,12 +121,18 @@ export function turn(ctx: SystemContext, k: string): number {
     data: { kind: k, what: fill(def.what, data), ...data },
   });
   addEntity(world, 'turning', { kind: k, line, cause, at: world.tick });
-  markOf(ctx, k, c, line, actors);
+  markOf(ctx, def.mark, c, line, actors);
   c['line'] = 0;
   return line;
 }
 
-function markOf(ctx: SystemContext, k: string, c: EntityRow, line: number, actors: number[]): void {
+function markOf(
+  ctx: SystemContext,
+  k: TurningMark,
+  c: EntityRow,
+  line: number,
+  actors: number[],
+): void {
   const { world, content, state } = ctx;
   const t = content.colony.turning;
   const grownUp = (id: number) => grown(world, content, personOf(world, id)!);
@@ -134,11 +148,17 @@ function markOf(ctx: SystemContext, k: string, c: EntityRow, line: number, actor
     const kinAt = world.tick + t.kin * TICKS_PER_DAY;
     if (at >= 0) Object.assign(state, { kin: line, kinAt, kinFrom: at + 1 });
   } else if (k === 'lord')
-    troubleFaction(ctx, 'lord', actors, line, world.tick + t.lordHold * TICKS_PER_DAY);
+    troubleFaction(
+      ctx,
+      troubleOf(content, c)?.id ?? '',
+      actors,
+      line,
+      world.tick + t.lordHold * TICKS_PER_DAY,
+    );
 }
 
 /** Someone steps onto a path: their opening, then the turning point citing it. */
-function pathTurn(ctx: SystemContext, what: string): number {
+function pathTurn(ctx: SystemContext, def: TurningKind): number {
   const opened = pushPath(ctx);
   if (!opened) return 0;
   const p = ctx.world.log.at(-1)!.actors?.[0] ?? 0;
@@ -146,8 +166,8 @@ function pathTurn(ctx: SystemContext, what: string): number {
   const line = ctx.emit('turning.point', {
     causes: [opened],
     actors: [p],
-    data: { kind: 'path', what: fill(what, { name }), name },
+    data: { kind: def.id, what: fill(def.what, { name }), name },
   });
-  addEntity(ctx.world, 'turning', { kind: 'path', line, cause: opened, at: ctx.world.tick });
+  addEntity(ctx.world, 'turning', { kind: def.id, line, cause: opened, at: ctx.world.tick });
   return line;
 }

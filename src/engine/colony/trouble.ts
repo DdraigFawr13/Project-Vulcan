@@ -9,7 +9,6 @@
 // points. The lord's burden (`turning`) forms a faction only through its turning point.
 import {
   list,
-  TICKS_PER_DAY,
   type EngineContent,
   type LawDef,
   type TroubleDef,
@@ -20,7 +19,8 @@ import { grown } from '../family/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { addFaction, pastName } from './faction.ts';
+import { addFaction } from './faction.ts';
+import { nameFaction } from './factionname.ts';
 import { factionsOf } from './tables.ts';
 
 const MOST_CAUSES = 4;
@@ -83,16 +83,10 @@ function formFrom(
   causes: number[],
   holds = 0,
 ): number {
-  const { world } = ctx;
-  const taken = new Set(factionsOf(world).map((f) => f['name'] as string));
-  const free = t.names.filter((n) => !taken.has(n));
-  const day = Math.floor(world.tick / TICKS_PER_DAY);
-  const name =
-    pastName(ctx, ask.def.id, `trouble.${t.id}`) ??
-    free[day % Math.max(1, free.length)] ??
-    `Those who feel ${t.name}`;
+  const fallback = `Those who feel ${t.name}`;
+  const named = nameFaction(ctx, ask.def.id, `trouble.${t.id}`, t.names, members, fallback);
   return addFaction(ctx, ask.def, members, {
-    ...{ name, days: t.name, causes, asks: ask.asks, trouble: t.id, holds },
+    ...{ ...named, days: t.name, causes, asks: ask.asks, trouble: t.id, holds },
   });
 }
 
@@ -113,7 +107,14 @@ export function troubleFaction(
   const standing = factionsOf(ctx.world).find((f) => f['law'] === ask.def.id);
   if (!standing) return formFrom(ctx, t, ask, members, [cause], holds);
   if (standing['asks'] !== ask.asks) return 0;
-  standing['members'] = [...new Set([...(standing['members'] as number[]), ...members])];
+  const had = standing['members'] as number[];
+  for (const p of alive(ctx.world).filter((q) => members.includes(q.id) && !had.includes(q.id)))
+    ctx.emit('colony.joined', {
+      causes: [standing['line'] as number, cause].filter((l) => l > 0),
+      actors: [p.id],
+      data: { name: p['name'] as string, faction: standing['name'] as string },
+    });
+  standing['members'] = [...new Set([...had, ...members])];
   standing['holds'] = Math.max(standing['holds'] as number, holds);
   return standing['line'] as number;
 }

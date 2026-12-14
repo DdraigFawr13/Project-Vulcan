@@ -1,7 +1,8 @@
 // 6U Slice 6 done-when (V-285 q4 to q6): every turning point cites a cause line already in the
 // ledger; with nothing to draw from, nothing turns; the elder's death brings one at once; at a
 // season's turn three seasons after the last, at most two a year; the feud marks two households;
-// the storyteller's push is a turning point and no longer fires on its own.
+// the storyteller's push is a turning point and no longer fires on its own; a kind is a content
+// entry (V-318).
 import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import {
@@ -159,5 +160,34 @@ describe('turning points', () => {
     expect([...(f['members'] as number[])].sort()).toEqual([a!.id, b!.id, c!.id].sort());
     expect(f['holds']).toBe(w.tick + T.lordHold * TICKS_PER_DAY);
     expect(w.entities['faction']).toHaveLength(1);
+    // Each newcomer to the faction gets a line citing it and the turning point (V-318).
+    const joined = lines(w, 'colony.joined');
+    expect(joined.map((l) => l.actors[0]).sort()).toEqual([b!.id, c!.id].sort());
+    for (const l of joined) expect(l.causes).toEqual([1, tp!.id]);
+  });
+
+  it('a new kind is a content entry: a hard winter of the cold alone (V-318)', () => {
+    const hard = T.kinds.find((k) => k.id === 'hard')!;
+    const winter = { ...hard, id: 'bitter-winter', weight: 1, troubles: ['cold'] };
+    const sim = createSim({
+      ...content,
+      colony: { ...content.colony, turning: { ...T, kinds: [winter] } },
+    });
+    const w = createWorld(sim, 'anvil');
+    const [a] = adults(w);
+    const say = (kind: string) =>
+      emit(w, templatesOf(content.events), 'colony.trouble', {
+        actors: [a!.id],
+        data: { kind, share: 'x', trouble: 'y', names: 'z', answer: '' },
+      });
+    say('hunger');
+    toSeasonTurn(w);
+    turningSystem.run!(contextFor(w, sim, turningSystem));
+    expect(lines(w, 'turning.point')).toHaveLength(0);
+    const cold = say('cold');
+    toSeasonTurn(w);
+    turningSystem.run!(contextFor(w, sim, turningSystem));
+    const [tp] = lines(w, 'turning.point');
+    expect([tp?.data['kind'], tp?.causes]).toEqual(['bitter-winter', [cold]]);
   });
 });

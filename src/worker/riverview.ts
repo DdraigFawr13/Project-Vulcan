@@ -1,6 +1,6 @@
 // The river on screen (6F Slice 8, V-306): the top bar's plate (Spate, Flood or Storm; none when
 // the river is only high), the read-only River sheet, and the highest remembered flood's line for
-// the map, sent only when it changes. A pure read of the weather's state and the engine's answers
+// the map, sent only when it or the known land under it changes. A pure read of the weather's state and the engine's answers
 // (GAME-02); nothing here is a lever (V-041).
 import { content } from '../content/index.ts';
 import {
@@ -158,14 +158,23 @@ export function riverView(w: WorldState, line: Line): RiverView {
 }
 
 /** The flood line for the map, only when it changed since the last snapshot of this world (a
- * world adopted afresh sends it again). */
-const sent: { world?: WorldState; key: string } = { key: '' };
+ * world adopted afresh sends it again), or when more of its tiles become known (V-318). The whole
+ * edge is worked out once a line; each snapshot counts its known tiles. */
+const sent: { world?: WorldState; key: string; edge: ReturnType<typeof floodEdge>; known: number } =
+  { key: '', edge: [], known: -1 };
 
 function floodLineOf(w: WorldState, seen: Seen): { floodLine?: FloodLineView } {
   const key = seen ? `${seen.note.line}:${seen.note.over}` : 'none';
-  if (sent.world === w && key === sent.key) return {};
-  Object.assign(sent, { world: w, key });
+  if (sent.world !== w || key !== sent.key)
+    Object.assign(sent, {
+      world: w,
+      key,
+      known: -1,
+      edge: seen ? floodEdge(w, content, seen.note.over) : [],
+    });
   // Unseen ground shows no line (V-213).
-  const edge = (seen ? floodEdge(w, content, seen.note.over) : []).filter((e) => w.map.known[e.i]);
+  const edge = sent.edge.filter((e) => w.map.known[e.i]);
+  if (edge.length === sent.known) return {};
+  sent.known = edge.length;
   return { floodLine: { tiles: edge.map((e) => e.i), sides: edge.map((e) => e.sides) } };
 }

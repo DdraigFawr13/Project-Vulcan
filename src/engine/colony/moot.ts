@@ -146,7 +146,7 @@ function awayWhy(world: WorldState, content: EngineContent, p: EntityRow): strin
   return away[p['doing'] as string] ?? away['else']!;
 }
 
-/** One line naming who was called and missed it, and why. */
+/** One line naming who was called and missed it, and why, citing the moot they missed (V-319). */
 function sayAway(ctx: SystemContext, m: EntityRow, came: number[]): void {
   const { world, content } = ctx;
   const missed = alive(world).filter(
@@ -154,6 +154,7 @@ function sayAway(ctx: SystemContext, m: EntityRow, came: number[]): void {
   );
   if (!missed.length) return;
   ctx.emit('colony.mootAway', {
+    causes: [m['line'] as number].filter((l) => l > 0),
     actors: missed.map((p) => p.id),
     data: {
       list: missed.map((p) => `${p['name'] as string}, ${awayWhy(world, content, p)}`).join('; '),
@@ -234,15 +235,16 @@ export function holdMoot(ctx: SystemContext, hour: number): void {
   m['at'] = world.tick;
   const living = new Set(alive(world).map((p) => p.id));
   const came = cameTo(m).filter((id) => living.has(id));
-  sayAway(ctx, m, came);
   if (!came.length) {
     quietMoot(ctx, m);
+    sayAway(ctx, m, came);
     return;
   }
   const voters = alive(world).filter((p) => came.includes(p.id));
   const count = countVote(ctx, voters);
   const line = mootLine(ctx, m, came, voteWords(world, count));
   m['line'] = line;
+  sayAway(ctx, m, came);
   applyVote(ctx, count, line);
   speakPetitions(ctx, m, line);
   const before = mootsOf(world)

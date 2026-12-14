@@ -63,6 +63,22 @@ function throughMoot(w: World): void {
 }
 
 describe('the moot', () => {
+  it('names who was called and missed it, citing the moot they missed (V-319)', () => {
+    const w = longDays('anvil');
+    toEve(w, moot.on);
+    step(w, sim, 1);
+    const m = lastOf(w, 'moot')!;
+    const away = alive(w).find((p) => (m['called'] as number[]).includes(p.id))!;
+    // Kept from the hall all the moot long: out working a field.
+    for (let k = 0; k < (moot.hours + moot.wait + 1) * 60; k += 1) {
+      Object.assign(away, { doing: 'farm', path: [] });
+      step(w, sim, 1);
+    }
+    const missed = lines(w, 'colony.mootAway').at(-1)!;
+    expect(missed.actors).toContain(away.id);
+    expect(missed.causes).toEqual([m['line']]);
+  });
+
   it('keeps a grudge holder home with a line, and counts the vote among those who came', () => {
     const w = longDays('anvil');
     toEve(w, moot.on);

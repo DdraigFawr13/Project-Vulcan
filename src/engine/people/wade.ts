@@ -84,11 +84,17 @@ function wade(ctx: SystemContext, p: EntityRow, c: Crossing): void {
   const { world, content } = ctx;
   const dials = content.seasons.river.crossing;
   const rng = streamFor(world, 'river');
-  const spate = (world.systems['weather']?.['spateLine'] as number) || 0;
+  // The spate's line, else the weather spell behind it: never line 0 (V-318).
+  const w = world.systems['weather'];
+  const spate = ((w?.['spateLine'] as number) || (w?.['spell'] as number)) ?? 0;
   const data = { name: p['name'] as string, why: dials.why };
   const swept = rng.chance(dials.swept);
   if (swept && rng.chance(dials.drown)) {
-    const line = ctx.emit('people.sweptAway', { causes: [spate], actors: [p.id], data });
+    const line = ctx.emit('people.sweptAway', {
+      causes: [spate].filter((l) => l > 0),
+      actors: [p.id],
+      data,
+    });
     die(ctx, p, dials.drowned, [line]);
     return;
   }

@@ -19,6 +19,7 @@ import {
 import { addEntity, removeEntity, alive } from '../entity/index.ts';
 import { keptByCustom, lawDef, settingOf, weigh } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { keepName, nameFaction, type FactionName } from './factionname.ts';
 import { addCause } from './standing.ts';
 import { factionsOf } from './tables.ts';
 import { feltMap } from './trouble.ts';
@@ -57,19 +58,15 @@ const answerLine = (world: WorldState, law: string, person: number): number =>
 function form(ctx: SystemContext, def: LawDef, members: number[]): void {
   const { world, content } = ctx;
   const s = settingOf(world, content, def.id);
-  const taken = new Set(factionsOf(world).map((f) => f['name'] as string));
-  const names = (s.faction ?? []).filter((n) => !taken.has(n));
-  const day = Math.floor(world.tick / TICKS_PER_DAY);
-  const old = pastName(ctx, def.id, s.id);
-  const name = old ?? names[day % Math.max(1, names.length)] ?? `Those against ${s.days}`;
+  const named = nameFaction(ctx, def.id, s.id, s.faction ?? [], members, `Those against ${s.days}`);
   const causes = members.map((m) => answerLine(world, def.id, m)).filter((l) => l > 0);
-  addFaction(ctx, def, members, { name, days: s.days, causes, asks: stepBack(def, s.id) });
+  addFaction(ctx, def, members, { ...named, days: s.days, causes, asks: stepBack(def, s.id) });
 }
 
-/** What a new faction is: its name, what it stands against in words, the lines it formed from,
- * the setting it asks for; a trouble's (6U Slice 6) its trouble and the tick it holds to. */
-export interface NewFaction {
-  name: string;
+/** What a new faction is: its name and what it was made from, what it stands against in words,
+ * the lines it formed from, the setting it asks for; a trouble's (6U Slice 6) its trouble and the
+ * tick it holds to. */
+export interface NewFaction extends FactionName {
   days: string;
   causes: number[];
   asks: string;
@@ -107,40 +104,15 @@ export function addFaction(
       state: 'open',
       spoken: 0,
     },
-    ...{ trouble: o.trouble ?? '', holds: o.holds ?? 0 },
+    ...{ trouble: o.trouble ?? '', holds: o.holds ?? 0, stock: o.stock, how: o.how, lead: o.lead },
   });
   return line;
 }
 
-/** The names a faction against `law`'s `setting` goes by: the setting's, or for a trouble's
- * (setting `trouble.<id>` in the name key) the trouble's. */
-function namesOf(content: EngineContent, law: string, setting: string): readonly string[] {
-  if (setting.startsWith('trouble.'))
-    return content.colony.troubles.kinds.find((t) => `trouble.${t.id}` === setting)?.names ?? [];
-  return lawDef(content, law)?.settings.find((x) => x.id === setting)?.faction ?? [];
-}
-
-/** State keys for the name a faction against `law`'s `setting` last went by and when it broke up. */
-const nameKey = (law: string, setting: string): string => `faction:${law}.${setting}`;
-
-/** The name of a faction against this setting that broke up within `keepName` days, if it is
- * free. */
-export function pastName(ctx: SystemContext, law: string, setting: string): string | undefined {
-  const key = nameKey(law, setting);
-  const at = ctx.state[`${key}:at`];
-  const k = ctx.state[key];
-  if (at === undefined || !k) return undefined;
-  if (ctx.world.tick - at > ctx.content.colony.faction.keepName * TICKS_PER_DAY) return undefined;
-  const name = namesOf(ctx.content, law, setting)[k - 1];
-  return name && !factionsOf(ctx.world).some((f) => f['name'] === name) ? name : undefined;
-}
-
 export function breakUp(ctx: SystemContext, f: EntityRow, why: string, causes: number[]): void {
   const setting = f['trouble'] ? `trouble.${f['trouble'] as string}` : (f['setting'] as string);
-  const key = nameKey(f['law'] as string, setting);
-  ctx.state[key] =
-    namesOf(ctx.content, f['law'] as string, setting).indexOf(f['name'] as string) + 1;
-  ctx.state[`${key}:at`] = ctx.world.tick;
+  const [stock, how, lead] = [f['stock'], f['how'], f['lead']] as number[];
+  keepName(ctx, f['law'] as string, setting, { stock: stock!, how: how!, lead: lead! });
   ctx.emit('colony.disbanded', {
     causes: [f['line'] as number, ...causes],
     actors: f['members'] as number[],
