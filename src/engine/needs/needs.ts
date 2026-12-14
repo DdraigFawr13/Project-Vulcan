@@ -14,7 +14,7 @@ import { foodGoneLine, itemsAt } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { heatAt } from '../fire/index.ts';
 import { tileTemperature } from '../weather/index.ts';
-import { bedOwnedBy, houseAt, type Room } from '../build/index.ts';
+import { bedOwnedBy, houseAt, inRockHome, type Room } from '../build/index.ts';
 import { comfortOf, roomHere } from './comfort.ts';
 import { clothesWarmth, outdoors, wearClothes } from './clothes.ts';
 import { DIET_TABLES } from './diet.ts';
@@ -107,9 +107,13 @@ const inBed = (world: WorldState, p: EntityRow): boolean => {
 };
 
 /** The temperature felt at surface tile `i`: the tile's own (weather) plus what lit fires add
- * there (fire, P3.6). */
+ * there (fire, P3.6); in a home cut into the rock, the even warmth below ground instead of the
+ * weather (6F Slice 6, V-295 q4). */
 export function feltAt(world: WorldState, content: EngineContent, i: number): number {
-  const temp = tileTemperature(content, world.map, world.systems['weather']?.['temp'] ?? 0, i);
+  const [x, y] = [i % world.map.width, Math.floor(i / world.map.width)];
+  const temp = inRockHome(world, content, x, y)
+    ? content.life.warmth.below
+    : tileTemperature(content, world.map, world.systems['weather']?.['temp'] ?? 0, i);
   return temp + heatAt(world, content, i);
 }
 

@@ -4,6 +4,7 @@
 // 1 are dug out one by one, each beside an open tile. What the digging gives is hauled to the
 // stores as for any mine; the last tile dug makes the cellar a store (keep `finishCellar`).
 import type { EntityRow } from '../core/index.ts';
+import { cutDone, cutting, cutToDig, finishRockHome } from '../build/index.ts';
 import { cellarKind, finishCellar, toDig } from '../keep/index.ts';
 import { layerOf } from '../map/index.ts';
 import { shaftFor } from '../mine/index.ts';
@@ -59,4 +60,46 @@ export function dugCellar(ctx: SystemContext, p: EntityRow, line: number): void 
   const shaft = shaftFor(ctx.world, cellarKind(ctx.content));
   if (shaft && p['what'] === cellarKind(ctx.content))
     finishCellar(ctx, shaft, p['name'] as string, line);
+}
+
+/** The next tile of the room being cut into a face (6F Slice 6, build `rockcut.ts`) for `p`: the
+ * mouth first, then a tile beside open ground, the nearest the mouth. */
+export function cutWork(ctx: SystemContext, p: EntityRow): Task | undefined {
+  const { world, content } = ctx;
+  const c = cutting(world);
+  if (!c) return undefined;
+  const map = world.map;
+  const taken = takenBy(ctx, p);
+  const open = (i: number): boolean => walkAt(content, map, 0, i) > 0;
+  const mouth = c['mouth'] as number;
+  const [mx, my] = [mouth % map.width, Math.floor(mouth / map.width)];
+  let best: number | undefined;
+  let score = Infinity;
+  for (const i of cutToDig(world, content, c)) {
+    const [x, y] = [i % map.width, Math.floor(i / map.width)];
+    const beside = [i - 1, i + 1, i - map.width, i + map.width].some((j) => open(j));
+    if (!beside || taken.has(i)) continue;
+    const s = (i === mouth ? 0 : 1 + Math.max(Math.abs(x - mx), Math.abs(y - my))) * 1e6 + i;
+    if (s < score) [best, score] = [i, s];
+  }
+  if (best === undefined) return undefined;
+  const what = c['for'] === 'home' ? 'a home' : 'a store';
+  return {
+    ...{ what: 'cut', plan: c.id, causes: [c['line'] as number], good: `${what} in the rock` },
+    ...{ have: 0, want: 1, kind: 'tunnel', minutes: content.work.mine.dig },
+    target: pack(map, { x: best % map.width, y: Math.floor(best / map.width), z: 0 }),
+    word: c['for'] === 'home' ? content.buildings.roofs.rock.word : content.work.keep.cellar.word,
+  };
+}
+
+/** A surface tile was dug by `p` at a cut task under `line`: if it was the last, the store or
+ * the home is finished. */
+export function dugCut(ctx: SystemContext, p: EntityRow, line: number): void {
+  if (p['what'] !== 'cut') return;
+  const c = cutting(ctx.world);
+  if (!c || c.id !== p['plan']) return;
+  c['last'] = ctx.world.tick;
+  if (!cutDone(ctx, c, line)) return;
+  if (c['for'] === 'store') finishCellar(ctx, c, p['name'] as string, line);
+  else finishRockHome(ctx, c);
 }

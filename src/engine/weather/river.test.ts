@@ -28,14 +28,19 @@ import { weatherSystem } from './index.ts';
 const RIVER = WATER.indexOf('river');
 const dials = game.seasons.river;
 const sim = createSim(game);
+/** The same content with no great floods (6F Slice 7), for the drain and silt alone. */
+const calm = createSim({
+  ...game,
+  seasons: { ...game.seasons, river: { ...dials, great: { ...dials.great, over: 100_000 } } },
+});
 /** The smoke valley, five days into its first year (a year's first day fades silt). */
 const fresh = () => Object.assign(createWorld(sim, 'smoke'), { tick: 5 * TICKS_PER_DAY });
 const lines = (w: WorldState, type: string) => w.log.filter((l) => l.type === type);
 const sides = (w: WorldState, i: number) => [i - 1, i + 1, i - w.map.width, i + w.map.width];
 
 /** One weather midnight of the river alone, with today's rain set. */
-function day(w: WorldState, wet: 0 | 1) {
-  const ctx = contextFor(w, sim, weatherSystem);
+function day(w: WorldState, wet: 0 | 1, on = sim) {
+  const ctx = contextFor(w, on, weatherSystem);
   ctx.state['wet'] = wet;
   ctx.state['kind'] = game.weather.findIndex((k) => k.id === 'wet');
   riverDay(ctx, 0);
@@ -114,17 +119,18 @@ describe('the river level (6F Slice 1)', () => {
   });
 
   it('drains a day for each 30 cm, leaves silt and a richer yield, and says so', () => {
-    const w = fresh();
-    let ctx = day(w, 0);
+    // No flood is great enough to move the river here (a great flood: creep.test.ts).
+    const w = Object.assign(createWorld(calm, 'smoke'), { tick: 5 * TICKS_PER_DAY });
+    let ctx = day(w, 0, calm);
     ctx.state['river'] = Math.floor(((dials.bank + 120) * 10) / dials.keep) + 1;
-    ctx = day(w, 0);
+    ctx = day(w, 0, calm);
     const flood = lines(w, 'weather.flood')[0]!;
     const wet = corridorOf(game, w.map).tiles.filter((i) => w.map.wet[i]! > 0);
     expect(wet.length).toBe(ctx.state['wetTiles']);
     expect(w.map.tileCauses[wet[0]!]).toBe(flood.id);
     const poor = wet.find((i) => w.map.fertility[i]! < 30)!;
     const before = yieldAt(w, game, 100, poor);
-    for (let k = 0; k < 40 && ctx.state['wetTiles']; k += 1) ctx = day(w, 0);
+    for (let k = 0; k < 40 && ctx.state['wetTiles']; k += 1) ctx = day(w, 0, calm);
     expect(ctx.state['wetTiles']).toBe(0);
     expect(lines(w, 'weather.floodTop')).toHaveLength(1);
     const fell = lines(w, 'weather.floodFell')[0]!;

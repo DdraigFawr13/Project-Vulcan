@@ -20,6 +20,7 @@ import { drownFields, loseRows, standing } from './flooded.ts';
 import { floodHomes, named } from './floodhomes.ts';
 import { wellsDry } from './welldry.ts';
 import { seeFlood } from './floodline.ts';
+import { riverTook } from './rivertook.ts';
 import { tendBanks, wantBanks } from './banks.ts';
 import { tendLevels } from './level.ts';
 import { shapeFields } from './terrace.ts';
@@ -27,7 +28,7 @@ import { foulWellsDaily } from './foulwell.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
 
-export const STORM_SEEN = { galeSeen: 0, hailSeen: 0, boltSeen: 0, topSeen: 0 };
+export const STORM_SEEN = { galeSeen: 0, hailSeen: 0, boltSeen: 0, topSeen: 0, movedSeen: 0 };
 
 const thatchedOf = (ctx: SystemContext): EntityRow[] =>
   housesOf(ctx.world).filter((h) => h['state'] === 'built' && h['roof'] === 'thatch');
@@ -91,7 +92,8 @@ function burnRoof(ctx: SystemContext, rng: RngStream, line: number): void {
 }
 
 /** What the weather did to built things and fields: floods daily (6F Slice 1), wells in a drought,
- * storms hourly; washed fields and terraces daily, levelled plots hourly (6F Slice 5). */
+ * storms hourly; washed fields and terraces daily, levelled plots hourly (6F Slice 5); fields the
+ * river moved onto (6F Slice 7). */
 export function weatherDamage(ctx: SystemContext): void {
   if (ctx.world.tick % TICKS_PER_DAY === 0) {
     drownFields(ctx);
@@ -105,6 +107,7 @@ export function weatherDamage(ctx: SystemContext): void {
   wellsDry(ctx);
   stormDamage(ctx);
   seeFlood(ctx);
+  riverTook(ctx);
 }
 
 /** Each hour: answers a gale, hail or lightning line the weather has not had answered yet. */

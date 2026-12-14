@@ -16,6 +16,8 @@ export {
   withBuiltAll,
 } from './tiles.ts';
 export { auraAt } from './aura.ts';
+export { setWater, stillReaches } from './course.ts';
+export { strandedWater } from './checks.ts';
 export { tread, walksADay, wearStage } from './wear.ts';
 export { cutStairsAt, openAround, sinkShaftAt } from './levels.ts';
 export { makeLevel } from './underground.ts';

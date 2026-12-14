@@ -159,3 +159,14 @@ export { POUND, poundOf } from './pound.ts';
 export { LAMP_POST } from './lampposts.ts';
 export { isRuin, ruinsOf } from './ruins.ts';
 export { foulWellAt, foulWells, wellCleaned, wellOfFoul } from './foulwell.ts';
+export {
+  cutDone,
+  cutsOf,
+  cutting,
+  cutToDig,
+  faceRoom,
+  inCut,
+  leaveStalledCuts,
+} from './rockcut.ts';
+export { planCut, type CutSite } from './rockcut.ts';
+export { cutsHome, finishRockHome, inRockHome, planRockHome } from './rockhome.ts';

@@ -27,6 +27,7 @@ import { hallOf } from './homes.ts';
 import { dirFrom } from './houses.ts';
 import { standMill, stoppedBy, turnMill } from './millpond.ts';
 import { planPart, plansOf } from './plans.ts';
+import { farmers, feelRiver } from './rivertook.ts';
 import { doorOf, groundOf, outsideOf, scoreRect, type Rect } from './site.ts';
 import { shutsOff } from './site.ts';
 import { placeEdge } from './stores.ts';
@@ -34,9 +35,10 @@ import { roomsOf, siteFor } from './wants.ts';
 import { inRect, isTreeAt, wayFrom, wayTo } from './way.ts';
 
 export const MILL_TABLES: Schemas = {
-  /** The mill: its footprint, the water tile its wheel turns in, `plan`, `built` or `sent`, the
-   * lines that sited and built it, why it was wanted, `sent` 1 for a replacement (it cannot be sent
-   * back), the millstones piece, and the line its wheel last stood on (0 while it turns). */
+  /** The mill: its footprint, the water tile its wheel turns in, `plan`, `built`, `sent` or
+   * `stranded` (the river left its wheel, 6F Slice 7), the lines that sited and built it, why it
+   * was wanted, `sent` 1 for a replacement (it cannot be sent back), the millstones piece, and the
+   * line its wheel last stood on (0 while it turns). */
   mill: {
     ...{ x: 'int', y: 'int', w: 'count', h: 'count', wheel: 'int', state: 'text' },
     ...{ line: 'event', built: 'event', why: 'text', sent: 'count', stones: 'entity' },
@@ -48,9 +50,9 @@ export const MILL_TABLES: Schemas = {
 
 export const millsOf = (world: WorldState): EntityRow[] => world.entities['mill'] ?? [];
 
-/** The colony's mill, planned or built (not one sent back). */
+/** The colony's mill, planned or built (not one sent back, nor one the river left). */
 export const millOf = (world: WorldState): EntityRow | undefined =>
-  millsOf(world).find((m) => m['state'] !== 'sent');
+  millsOf(world).find((m) => m['state'] !== 'sent' && m['state'] !== 'stranded');
 
 /** Whether the mill stands and its wheel turns (its water is not frozen, nor low: millpond.ts). */
 export const turning = (world: WorldState, m: EntityRow | undefined): boolean =>
@@ -252,11 +254,25 @@ function watchMill(ctx: SystemContext): void {
     });
   }
   const why = stoppedBy(world, m);
-  if (why && !m['stood']) m['stood'] = standMill(ctx, m, why);
+  if (why === 'still') strandMill(ctx, m);
+  else if (why && !m['stood']) m['stood'] = standMill(ctx, m, why);
   else if (!why && m['stood']) {
     turnMill(ctx, m);
     m['stood'] = 0;
   }
+}
+
+/** The river has left the mill's wheel (6F Slice 7): it stands for good, `stranded`, a line citing
+ * what moved the water, and a new mill is wanted as any first one is (`millOf` passes it by); the
+ * farmers remember it for a season. */
+function strandMill(ctx: SystemContext, m: EntityRow): void {
+  const wheel = m['wheel'] as number;
+  const line = ctx.emit('mill.stranded', {
+    causes: [ctx.world.map.tileCauses[wheel]!, m['built'] as number].filter((l) => l > 0),
+    data: {},
+  });
+  Object.assign(m, { state: 'stranded', stood: line });
+  feelRiver(ctx, farmers(ctx), line);
 }
 
 /** Flour at its plate on `oven.days` days since the mill was built, and no oven: plan one beside
