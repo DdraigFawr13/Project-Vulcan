@@ -201,6 +201,8 @@ function roomWords(world: WorldState, room: Room, house: string): string {
  * once walls and a door close it in, its room as `roomAt` works it out. */
 /** A house row's roof in words (6B, P6.11): none yet, or thatch and its age, worn or not. */
 function roofWords(world: WorldState, h: EntityRow): string {
+  // A home cut into the rock (6F Slice 6): the hill is its roof.
+  if (h['roof'] === content.buildings.roofs.rock.roof) return 'the rock of the hill, cut out';
   if (h['state'] === 'plan') return 'none yet: a thatcher lays it once the walls stand';
   if (!h['roof']) return 'none yet: it waits for a thatcher, and the warmth gets out';
   const age = roofAge(world, content, h);

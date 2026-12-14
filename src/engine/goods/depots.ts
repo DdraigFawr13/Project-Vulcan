@@ -21,6 +21,8 @@ export const DEPOT_TABLES: Schemas = {
     built: 'event',
     /** The tick it was built, 0 while planned. */
     builtTick: 'int',
+    /** A store cut into a rock face (6F Slice 6): its build `cut` row, kept as cool as below. */
+    cut: 'entity',
   },
 };
 

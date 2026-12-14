@@ -22,6 +22,11 @@ export interface RoofsDef {
   reed: readonly string[];
   straw: { per: number; crops: readonly string[] };
   open: number;
+  /** 6F Slice 6 (V-295 q4, build/rockhome.ts): the peoples who cut homes into a deep rock face
+   * inside the town ring, under a land law whose `works` hold `rock`; `why` is the home line's
+   * reason ({people}); `roof` the roof word the rock is written as (no thatch, no slate); `word`
+   * the miners' work cutting it. */
+  rock: { peoples: readonly string[]; why: string; roof: string; word: string };
 }
 
 /** The mason and the lime burner, and the stages a house grows by (`buildings.masonry`, 6B

@@ -8,7 +8,7 @@
 // work waits for morning. Candles come from the store without the walk being modelled.
 import { the, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { addEntity, type Schemas } from '../entity/index.ts';
-import { houseAt, piecesOf, roomAt, roomName, type Room } from '../build/index.ts';
+import { houseAt, inRockHome, piecesOf, roomAt, roomName, type Room } from '../build/index.ts';
 import { inStore, itemsOf, stockOf, takeFrom } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isDark } from './daylight.ts';
@@ -74,13 +74,20 @@ export function canLight(world: WorldState, content: EngineContent, job: string)
   return (!!row && (row['left'] as number) > 0) || !!storeCandle(world, content);
 }
 
+/** Whether it is dark where `p` works `cls` work: after dusk, or by day in a home cut into the
+ * rock, where the finer trades want a candle too (6F Slice 6, V-295 q4). */
+const darkFor = (world: WorldState, content: EngineContent, p: EntityRow, cls: LightClass) =>
+  isDark(content, world.tick) ||
+  (cls === 'candle' && inRockHome(world, content, p['x'] as number, p['y'] as number));
+
 /** Whether `p` may go on with `job` this minute, as far as light goes. Burns or lights the room's
  * candle when they stand in it after dusk; writes the went-dark line when there is none. Their
  * minutes away from the workplace (fetching) are not lit and burn nothing. */
 export function lit(ctx: SystemContext, p: EntityRow, job: string): boolean {
   const { world, content } = ctx;
-  if ((p['z'] as number) > 0 || !isDark(content, world.tick)) return true;
+  if ((p['z'] as number) > 0) return true;
   const cls = lightClass(content, job);
+  if (!darkFor(world, content, p, cls)) return true;
   if (cls === 'dark' || cls === 'dim') return true;
   if (cls === 'out') return false;
   const at = placeOf(world, content, job);

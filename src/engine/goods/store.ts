@@ -186,13 +186,18 @@ export const depotSlot = (
 ): Spot | undefined => {
   // The nearest store of the kind first: a matching stack in a far one does not draw the load. A
   // cellar shares its larder's middle and keeps cooler, so it comes first of the two.
+
   const near = (d: EntityRow) =>
     Math.max(
       Math.abs((d['x'] as number) + ((d['w'] as number) >> 1) - from.x),
       Math.abs((d['y'] as number) + ((d['h'] as number) >> 1) - from.y),
     );
+  // A store cut into a rock face (6F Slice 6) keeps as cool as a cellar and comes first too.
   const depots = [...depotsFor(world, content, kind)].sort(
-    (a, b) => near(a) - near(b) || (b['z'] as number) - (a['z'] as number),
+    (a, b) =>
+      Number(!a['cut']) - Number(!b['cut']) ||
+      near(a) - near(b) ||
+      (b['z'] as number) - (a['z'] as number),
   );
   for (const d of depots) {
     const slot = slotAmong(world, content, depotTiles(d), kind, count, from, quality);

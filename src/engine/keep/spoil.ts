@@ -36,7 +36,9 @@ export function warmthTimes(content: EngineContent, temp: number): number {
 export function placeOf(world: WorldState, i: EntityRow, floors: ReadonlySet<number>): Place {
   const [x, y, z] = [i['x'] as number, i['y'] as number, i['z'] as number];
   if (z > 0) return 'below';
-  if (depotAt(world, x, y, z)) return 'walled';
+  const d = depotAt(world, x, y, z);
+  // A store cut into a rock face keeps as one dug down (6F Slice 6, V-295 q3).
+  if (d) return d['cut'] ? 'below' : 'walled';
   if (inHomeStore(world, x, y, z)) return 'store';
   if (floors.has(y * world.map.width + x)) return 'house';
   return 'open';
@@ -45,6 +47,8 @@ export function placeOf(world: WorldState, i: EntityRow, floors: ReadonlySet<num
 /** The temperature a stack keeps at: its tile's, with any fire's heat; below ground, steady. */
 export function keptAt(world: WorldState, content: EngineContent, i: EntityRow): number {
   if ((i['z'] as number) > 0) return content.work.keep.below;
+  if (depotAt(world, i['x'] as number, i['y'] as number, 0)?.['cut'])
+    return content.work.keep.below;
   const at = (i['y'] as number) * world.map.width + (i['x'] as number);
   const floor = (world.systems['weather']?.['temp'] as number | undefined) ?? 10;
   return tileTemperature(content, world.map, floor, at) + heatAt(world, content, at);

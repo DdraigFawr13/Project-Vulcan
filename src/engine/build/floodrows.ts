@@ -24,6 +24,13 @@ export const FLOOD_TABLES: Schemas = {
   /** Terraces for a washed field (terrace.ts, 6F Slice 5): `plan` or `built`, the line that
    * wanted them, the line saying they wait for stone, and the line they were finished under. */
   terrace: { field: 'entity', state: 'text', line: 'event', waits: 'event', done: 'event' },
+  /** A room cut into a deep rock face (rockcut.ts, 6F Slice 6): its footprint, its mouth's tile,
+   * `for` (`store`, `home`), the row it is for, `plan` or `dug`, the line that planned it and the
+   * line its last tile was dug under; `sent` for a home sent back before it was cut out. */
+  cut: {
+    ...{ x: 'int', y: 'int', w: 'int', h: 'int', mouth: 'int', for: 'text', of: 'entity' },
+    ...{ state: 'text', line: 'event', dug: 'event' },
+  },
 };
 
 /** The lines of 6F Slice 3's build side (floodline.ts, bridgelost.ts, banks.ts, stonebridge.ts, foulwell.ts). */
