@@ -220,6 +220,8 @@ export interface WorkDef {
   doing: Readonly<Record<string, string>>;
   haul: { load: number; kinds: readonly string[]; midden: readonly string[] };
   store: { width: number; height: number; most: number };
+  /** Minutes before someone who found no work looks for it again (speed pass part 2). */
+  look: { again: number; child: number };
   hours: { from: number; to: number };
   priority: {
     jobs: readonly string[];

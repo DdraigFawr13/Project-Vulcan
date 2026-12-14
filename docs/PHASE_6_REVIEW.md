@@ -73,3 +73,24 @@ Part 1, same stories (V-322), measured 2026-12-14 in a thread container with `np
 | smoke/2 year 4, 10 days | 18 | 2,436 | 1,532 | same |
 
 Smoke's third whole year took 943 s (15.7 min) on main. The profile has no single hot spot: people looking for work take 47% of a late day, and each look runs every job kind's test, most of them reading every item or colony-wide wants; 78% of looks find nothing and are tried again 30 minutes later. Looking again after 60 minutes instead was 24% faster on its own in one trial (not kept: it changes stories). The Story Generator world built on a loaded world's first stranger month costs about 2 s once.
+
+Part 2, a small recorded change (V-323, Morgan's card): grown-ups who find no work look again after 60 minutes instead of 30; children still after 30. Measured with `npm run speed` from the same saved worlds (part 1's engine against part 2's):
+
+| Run | Living | part 1 ms a day | part 2 ms a day |
+| --- | --- | --- | --- |
+| smoke/2 year 3, 20 days | 14 | 967 | 854 |
+| smoke/2 year 4, 10 days | 18 | 1,558 | 1,362 |
+
+Grown-ups' share of their own work hours (`npm run timeuse`, 2 years each; Smoke's part 2 run stopped after year 1):
+
+| Valley-year | idle before | idle after | work before | work after |
+| --- | --- | --- | --- | --- |
+| anvil/1 y1 | 9.0% | 2.8% | 58.8% | 56.4% |
+| anvil/1 y2 | 0.0% | 5.2% | 89.3% | 81.2% |
+| smoke/2 y1 | 5.6% | 3.5% | 35.1% | 37.0% |
+| tallow/1 y1 | 2.0% | 2.3% | 33.9% | 31.6% |
+| tallow/1 y2 | 1.4% | 0.5% | 63.8% | 76.0% |
+| crow/1 y1 | 1.7% | 1.2% | 51.9% | 62.7% |
+| crow/1 y2 | 5.4% | 4.4% | 56.3% | 53.7% |
+
+Mean idle 3.6% before, 2.8% after; the runs diverge from day 1, so each row is a different story. Together the two parts take a late Smoke day from 2.44 s to 1.36 s here: about 7.6 minutes for a year at 18 people (an estimate: 336 days at the 10-day rate), against Morgan's aim of about 2 minutes. Reusing colony wants for an hour was not built (under 5% of a late day after part 1); what is left is spread over many systems that each read whole tables.

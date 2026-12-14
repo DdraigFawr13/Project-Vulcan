@@ -254,6 +254,8 @@ export const LIFE_SCHEMAS = {
     // The colony's day as it starts (P2.5, a lever since): work is taken up from `from` o'clock
     // until `to`; bedtime is `life.sleep.from`, and they are up for work at `from`.
     hours: obj({ from: count, to: count }),
+    // Speed pass part 2: minutes before someone who found no work looks for it again (a child sooner).
+    look: obj({ again: num({ min: 1 }), child: num({ min: 1 }) }),
     // Work priorities (P2.5): the kinds of work on the Work sheet, the level everyone starts at
     // (1 first to 4 last) and the word for each level.
     priority: obj({

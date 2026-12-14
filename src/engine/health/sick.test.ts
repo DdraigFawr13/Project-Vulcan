@@ -64,9 +64,14 @@ describe('sickness', () => {
   });
 
   it('kills a grave case untended, naming the grave illness; a healer cuts the chance', () => {
+    // Untended for sure: a healer's draught or nursing cuts nothing here, so death is certain.
     const deadly: Content = {
       ...calm,
-      health: { ...h, ills: ills({ chill: { grave: 100, dies: 100 } }) },
+      health: {
+        ...h,
+        sick: { ...h.sick, skillCut: 0, nurseCut: 0 },
+        ills: ills({ chill: { grave: 100, dies: 100 } }),
+      },
     };
     const sim = createSim(deadly);
     const world = createWorld(sim, 'anvil');

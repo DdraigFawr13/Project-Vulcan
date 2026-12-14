@@ -48,14 +48,14 @@ describe('pastimes', () => {
     const who = people(w).find((p) => p.id === took.actors?.[0])!;
     const trait = traitsOf(w, who).find((t) => took.data?.['why'] === `being ${t}`);
     expect(trait, String(took.data?.['why'])).toBeDefined();
-    // Wood wanted: the pastimes stop for felling by the next look for work (30 minutes).
+    // Wood wanted: the pastimes stop for felling by the next look for work (`work.look.again`).
     const idle = atPastime(w).map((p) => p.id);
     submitCommand(w, {
       tick: w.tick + 1,
       kind: 'setStock',
       data: { good: 'logs', level: 'plenty' },
     });
-    step(w, sim, 31);
+    step(w, sim, content.work.look.again + 1);
     const now = people(w).filter((p) => idle.includes(p.id));
     expect(now.some((p) => p['doing'] === 'work')).toBe(true);
   });

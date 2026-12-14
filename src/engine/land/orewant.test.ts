@@ -124,12 +124,18 @@ describe('a far shaft (V-227)', () => {
   });
 
   it('goes to the next free miner when held two days with nothing sunk', () => {
-    // A valley where more than one is able to mine (smoke has one).
-    const seed = ['anvil', 'tallow', 'ledger-1'].find(
-      (k) =>
-        people(createWorld(createSim(base), k)).filter((q) => able(base, q, 'mine')).length > 1,
-    )!;
-    const { sim, w, sinker } = untilSinking(base, seed);
+    // A valley where more than one is able to mine (smoke has one) and someone takes up sinking
+    // within 8 days: tallow on 2026-12-14 (day 5; anvil sank none once the idle looked again
+    // hourly, V-323), then gwerin and glen/1 (days 4 and 3).
+    let run: ReturnType<typeof untilSinking> | undefined;
+    for (const k of ['tallow', 'anvil', 'gwerin', 'glen/1']) {
+      const w0 = createWorld(createSim(base), k);
+      if (people(w0).filter((q) => able(base, q, 'mine')).length < 2) continue;
+      run = untilSinking(base, k);
+      if (run.sinker) break;
+    }
+    expect(run?.sinker).toBeDefined();
+    const { sim, w, sinker } = run!;
     const shaft = shaftsOf(w)[0]!;
     const holds = w.systems['minefar']!;
     holds[`t${shaft.id}`] = w.tick - 3 * DAY;
