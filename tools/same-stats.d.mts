@@ -4,7 +4,13 @@ export type Run = {
   alive: number[];
   first: Record<string, number>;
   moments: Record<string, number | null>;
-  ambitions: { set: number; met: number; failed: number; open: number };
+  ambitions: {
+    set: number;
+    met: number;
+    failed: number;
+    open: number;
+    how?: Record<string, number>;
+  };
   factions: { name: string; members: number; cause: string; state: string }[];
   leans: string[] | null;
   time: { work: number; pastime: number; nothing: number; other: number };
@@ -25,6 +31,7 @@ export function orderMatch(
 export function pairs(
   runs: Run[],
   before: number,
-): { a: string; b: string; r: number | null; n: number }[];
+  story?: Set<string>,
+): { a: string; b: string; r: number | null; n: number; all: number | null }[];
 export function pct(part: number, whole: number): number | null;
-export function tableOf(runs: Run[], before: number): string;
+export function tableOf(runs: Run[], before: number, story?: Set<string>): string;

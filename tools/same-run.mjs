@@ -36,6 +36,14 @@ const first = {};
 const factions = new Map(); // faction line id -> { name, members, cause, state }
 const time = { work: 0, pastime: 0, nothing: 0, other: 0 };
 const alive = [];
+const works = []; // the big work's lines: [day, chosen | stage | finished | ruined | dropped, name]
+const WORK_LINES = new Set([
+  'bigwork.chosen',
+  'bigwork.stage',
+  'bigwork.finished',
+  'bigwork.ruined',
+  'bigwork.dropped',
+]);
 
 /** Where one grown-up's minute in their own work hours goes. */
 function timeKind(p) {
@@ -51,6 +59,7 @@ function readLines(lines) {
     first[line.type] ??= day;
     const m = momentOf.get(line.type);
     if (m && moments[m] !== null) moments[m] += 1;
+    if (WORK_LINES.has(line.type)) works.push([day, line.type.slice(8), line.data.name ?? '']);
     if (line.type === 'colony.faction')
       factions.set(line.id, { name: line.data.faction, members: line.actors.length, cause: '?' });
     if (line.type === 'colony.petition') {
@@ -100,7 +109,10 @@ function save(yearsDone) {
   }));
   const run = { valley, years: yearsDone, alive, first, moments, ambitions: ambitions() };
   run.callings = (w.entities.calling ?? []).map((c) => ({ calling: c.calling, ended: c.ended }));
-  writeFileSync(out, JSON.stringify({ ...run, factions: fs, leans: leans(), time }, null, 1));
+  writeFileSync(
+    out,
+    JSON.stringify({ ...run, factions: fs, leans: leans(), time, works }, null, 1),
+  );
 }
 
 const t0 = Date.now();

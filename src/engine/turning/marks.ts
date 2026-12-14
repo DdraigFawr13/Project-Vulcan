@@ -41,11 +41,17 @@ function houses(world: WorldState, c: EntityRow): [number[], number[]] | undefin
 const lordTrouble = (content: EngineContent) =>
   content.colony.troubles.kinds.find((k) => k.id === 'lord');
 
-/** The Lord law has a step left and no faction stands on it. */
+/** The Lord law has a step left and no faction stands on it asking another (one asking the same
+ * step is joined, colony `troubleFaction`). */
 function lordOpen(world: WorldState, content: EngineContent): boolean {
   const t = lordTrouble(content);
   const ask = t && askOf(world, content, t);
-  return !!ask && !(world.entities['faction'] ?? []).some((f) => f['law'] === ask.def.id);
+  return (
+    !!ask &&
+    !(world.entities['faction'] ?? []).some(
+      (f) => f['law'] === ask.def.id && f['asks'] !== ask.asks,
+    )
+  );
 }
 
 /** Whether kind `k` has a cause within `recall` days that still stands. */

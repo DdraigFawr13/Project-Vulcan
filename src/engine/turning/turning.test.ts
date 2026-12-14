@@ -22,6 +22,7 @@ import {
 } from '../index.ts';
 import { openDay } from '../dark/open.ts';
 import { darkSystem } from '../dark/system.ts';
+import { askOf } from '../colony/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { turningSystem } from './system.ts';
@@ -133,5 +134,30 @@ describe('turning points', () => {
       'path',
       [opened!.id],
     ]);
+  });
+
+  it("the lord's hard year joins a faction already asking the same step, held a year", () => {
+    const sim = createSim(only('lord'));
+    const w = createWorld(sim, 'anvil/1');
+    const t = content.colony.troubles.kinds.find((k) => k.id === 'lord')!;
+    addEntity(w, 'law', { law: 'lord', setting: 'loyal', line: 0, changed: 0 });
+    const ask = askOf(w, content, t)!;
+    const [a, b, c] = adults(w);
+    const id = addEntity(w, 'faction', {
+      ...{ law: ask.def.id, setting: 'x', name: 'The Full Sack', members: [a!.id], line: 1 },
+      ...{ since: w.tick, asks: ask.asks, state: 'open', holds: 0 },
+    });
+    const felt = emit(w, templatesOf(content.events), 'colony.trouble', {
+      actors: [b!.id, c!.id],
+      data: { kind: 'lord', share: 'x', trouble: 'y', names: 'z', answer: '' },
+    });
+    toSeasonTurn(w);
+    turningSystem.run!(contextFor(w, sim, turningSystem));
+    const [tp] = lines(w, 'turning.point');
+    expect([tp?.data['kind'], tp?.causes]).toEqual(['lord', [felt]]);
+    const f = w.entities['faction']!.find((r) => r.id === id)!;
+    expect([...(f['members'] as number[])].sort()).toEqual([a!.id, b!.id, c!.id].sort());
+    expect(f['holds']).toBe(w.tick + T.lordHold * TICKS_PER_DAY);
+    expect(w.entities['faction']).toHaveLength(1);
   });
 });

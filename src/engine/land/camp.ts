@@ -160,6 +160,15 @@ function woodNear(ctx: SystemContext, x: number, y: number): boolean {
 const tempAt = (ctx: SystemContext, p: EntityRow): number =>
   feltAt(ctx.world, ctx.content, (p['y'] as number) * ctx.world.map.width + (p['x'] as number));
 
+/** Whether `p` already has a camp line within the last half day: a scout who gets up and lies
+ * down again in one night told it 31 to 53 times a day (6U balance, Crow 1 day 350). */
+function campedTonight(ctx: SystemContext, p: EntityRow): boolean {
+  const { log, tick } = ctx.world;
+  for (let k = log.length - 1; k >= 0 && log[k]!.tick > tick - TICKS_PER_DAY / 2; k -= 1)
+    if (log[k]!.type === 'land.camped' && log[k]!.actors?.[0] === p.id) return true;
+  return false;
+}
+
 /** Lies down for the night where they are, on the bedroll from the pack, lighting a fire when
  * it is cold and wood is near; one line at night. A camp near the den draws a hungry pack. */
 export function makeCamp(ctx: SystemContext, p: EntityRow, night: boolean): void {
@@ -171,7 +180,7 @@ export function makeCamp(ctx: SystemContext, p: EntityRow, night: boolean): void
   const fire = temp < def.fire && woodNear(ctx, p['x'] as number, p['y'] as number);
   p['fire'] = fire ? world.tick + TICKS_PER_DAY / 2 : 0;
   Object.assign(p, { doing: 'sleep', path: [], stride: 0 });
-  if (!night) return;
+  if (!night || campedTonight(ctx, p)) return;
   const { far, dir } = awayFrom(ctx, p);
   ctx.emit('land.camped', {
     causes: [p['took'] as number].filter((l) => l > 0),
