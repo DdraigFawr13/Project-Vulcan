@@ -8,7 +8,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 
 - [x] Magic dark paths chosen (V-318 q5)
 - [x] Spec round `questions-p7-spec-1` answered 2026-12-14, every rec (V-320)
-- [ ] Slice 1, the gift (engine); mock-up V-325, `docs/THE_GIFT.md`
+- [x] Slice 1, the gift (engine); mock-up V-325, built V-328, `docs/THE_GIFT.md`
 - [ ] Slice 2, learning and the hedge-witch (engine)
 - [ ] Slice 3, spells at work and the burnt-out (engine)
 - [ ] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine)

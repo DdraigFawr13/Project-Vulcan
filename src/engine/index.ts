@@ -37,6 +37,7 @@ import { callingSystem } from './calling/index.ts';
 import { darkSystem } from './dark/index.ts';
 import { turningSystem } from './turning/index.ts';
 import { townPathSystem } from './townpath/index.ts';
+import { giftSystem } from './gift/index.ts';
 import { bigworkSystem } from './bigwork/index.ts';
 import { outlawSystem } from './outlaw/index.ts';
 import { cellSystem } from './cell/index.ts';
@@ -87,6 +88,7 @@ export * from './calling/index.ts';
 export * from './dark/index.ts';
 export * from './turning/index.ts';
 export * from './townpath/index.ts';
+export * from './gift/index.ts';
 export * from './bigwork/index.ts';
 export { spareOf } from './pastime/index.ts';
 export * from './cell/index.ts';
@@ -137,6 +139,7 @@ export const SYSTEMS: readonly System[] = [
   cellSystem,
   talesSystem,
   familySystem,
+  giftSystem,
   faithSystem,
   teachSystem,
   callingSystem,

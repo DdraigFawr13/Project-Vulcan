@@ -3,6 +3,7 @@
 // law's `grumble`) never touch the lord's asks, and grumblers take `asks.grumble` minutes in 100.
 // The piece lies with the cart for a carrier to set apart in the tithe barn (band askhaul.ts),
 // if it is as good as the ask wants.
+import { knackScore } from '../gift/index.ts';
 import { streamFor, type EntityRow } from '../core/index.ts';
 import { qualityOf } from '../build/index.ts';
 import { fitsAsk, layTool, restOf } from '../goods/index.ts';
@@ -57,7 +58,8 @@ export function madeForAsk(
 ): void {
   const { world, content } = ctx;
   const t = content.tools;
-  const score = tool.level + streamFor(world, t.stream).between(-t.roll, t.roll);
+  const rolled = tool.level + streamFor(world, t.stream).between(-t.roll, t.roll);
+  const score = knackScore(ctx, p, rolled);
   const word = qualityOf(content, score);
   const k = t.kinds.find((x) => x.id === tool.kind)!;
   const m = t.materials.find((x) => x.id === tool.material)!;

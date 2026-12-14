@@ -49,6 +49,7 @@ import defy from './data/defy.json';
 import family from './data/family.json';
 import terrain from './data/terrain.json';
 import tiers from './data/tiers.json';
+import gift from './data/gift.json';
 import tools from './data/tools.json';
 import tavern from './data/tavern.json';
 import town from './data/town.json';
@@ -127,6 +128,7 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
   tavern,
   town,
   townpaths,
+  gift,
   lord,
   contests,
   methods,

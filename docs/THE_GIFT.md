@@ -28,3 +28,12 @@ Round `questions-p7-s1-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - About one knack per 80 hours at a linked job (a guess to tune).
 - A long read at the schoolroom (168 days) may wake a faint gift at 8% a month (`awakenings.json` `long-study`); waking from a kept item (`bound-item`) waits for artifacts (Slice 7).
 - Earth and fire never come from the land; only a parent or a person's people give them.
+
+## Build (V-328)
+
+Engine module `src/engine/gift` (contract in its `MODULE.md`), `gift.json`. Choices made in the build, each a small default:
+
+- **Home** is where the child's bedroll was laid at birth, at the mother's side (births come at 6 am, mostly at home).
+- **Knacks for every tier from faint up**, since nobody casts until Slice 3. In a made trade (carpentry, smith) the next piece is a step finer; in any other linked job the next 60 minutes of that work run at twice the pace (the job's minute runs again), which is how "gathered gives one more" and "finishes sooner" are built. The line comes when the knack first shows.
+- **Long study** counts days read at the schoolroom; waking from a kept item waits for Slice 7.
+- **Measured** (2 years on anvil/1, glen/1, smoke/2, tallow/1, run before the review fixes): 37 people, 2 Gifted (Tallow, both came in), 13 faint, 47 knacks, 18 knack lines; about 77 to 196 s a year per valley with four at once, not compared with main.
