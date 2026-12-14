@@ -28,7 +28,14 @@ import { foulWellsDaily } from './foulwell.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
 import { housesOf, rectOf } from './site.ts';
 
-export const STORM_SEEN = { galeSeen: 0, hailSeen: 0, boltSeen: 0, topSeen: 0, movedSeen: 0 };
+export const STORM_SEEN = {
+  galeSeen: 0,
+  hailSeen: 0,
+  boltSeen: 0,
+  topSeen: 0,
+  movedSeen: 0,
+  turnedSeen: 0,
+};
 
 const thatchedOf = (ctx: SystemContext): EntityRow[] =>
   housesOf(ctx.world).filter((h) => h['state'] === 'built' && h['roof'] === 'thatch');

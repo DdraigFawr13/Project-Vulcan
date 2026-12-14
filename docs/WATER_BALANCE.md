@@ -1,6 +1,6 @@
 # Water and weather balance (6F Slice 9)
 
-Detail for the balance slice of `docs/phases/PHASE_6F.md`. The checks are spec form q2 (V-272, `docs/WATER_AND_WEATHER.md`). Decision row: V-311.
+Detail for the balance slice of `docs/phases/PHASE_6F.md`. The checks are spec form q2 (V-272, `docs/WATER_AND_WEATHER.md`). Decision row: V-312.
 
 ## The mock-up (2026-12-14)
 
@@ -21,7 +21,7 @@ Measured on main `759803d` (before 6F S7 part 1 and S6 part 3): ten years of wea
 - **Other findings:** no field drowned in any run; no marsh drained (Anvil and Tallow refuse by their law, Smoke's marsh is under 12 tiles); one plot levelled (Anvil year 6); one cave-in (Glen year 4, props rotted, no logs); Anvil 120 field washings and 4 fields terraced in 8 years.
 - **Bug, its own fix (not balance):** 46 of 51 deaths were "Drowned when the rotten river ice gave way" (`people/ice.ts`, V-297); Tallow lost 10 in 45 days. Spec form q3 says drowning is rare. The balance build counts deaths only after that fix.
 
-## Answers (recommendations, V-311)
+## Answers (recommendations, V-312)
 
 - **q1 Drought:** in a drought each trip from a well or stream carries half as much water, so big or far fields lose rows unless a ditch reaches them (new rule).
 - **q2 Floods:** after a flood leaves silt, the next new field prefers silted ground, so some years the river takes the crop (new rule); check q2's second line becomes "a flood reaches homes or fields on at least two".

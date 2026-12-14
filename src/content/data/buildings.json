@@ -33,7 +33,10 @@
 {"id":"work-crown","name":"dressed capstone","kind":"floor","material":"stone","cost":5,"minutes":360,"art":"build.floor-stone"},
 {"id":"work-footing-wood","name":"footing timber","kind":"floor","material":"logs","cost":3,"minutes":240,"art":"build.floor-wood"},
 {"id":"work-body-stone","name":"rubble walling","kind":"floor","material":"stone","cost":4,"minutes":300,"art":"build.floor-stone"},
-{"id":"work-crown-wood","name":"roof beam","kind":"floor","material":"logs","cost":5,"minutes":360,"art":"build.floor-wood"}
+{"id":"work-crown-wood","name":"roof beam","kind":"floor","material":"logs","cost":5,"minutes":360,"art":"build.floor-wood"},
+{"id":"river-bed","name":"new river bed","kind":"floor","material":"stone","cost":2,"minutes":2400,"art":"build.floor-stone"},
+{"id":"river-dam","name":"river dam","kind":"road","material":"stone","cost":8,"minutes":2400,"art":"build.road-stone"},
+{"id":"river-sluice","name":"sluice","kind":"road","material":"logs","cost":4,"minutes":1200,"art":"build.bridge-wood"}
 ],
 "house":{"name":"Houses","start":1,"near":14,"reach":40,"walls":["wall-stone","wall-wood","wall-daub","wall-brick"],"door":"door-wood","floor":"floor-wood",
 "sizes":[

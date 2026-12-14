@@ -24,7 +24,8 @@ import { storeOf } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { rectOfWork, workDef, worksOf } from './tables.ts';
+import { rectOfWork, stagesOf, workDef, worksOf } from './tables.ts';
+import { courseHolds, courseOf, siteRiver, stageTiles, turnRiver } from './turn.ts';
 
 /** Where a work is sited from, and the words for it. */
 function anchorOf(ctx: SystemContext, def: WorkKindDef): { at: Spot; by: string } {
@@ -65,9 +66,23 @@ function anchorOf(ctx: SystemContext, def: WorkKindDef): { at: Spot; by: string 
  * taken up again (`again`) in the part it was building. */
 export function layStage(ctx: SystemContext, w: EntityRow, line: number, again = false): void {
   const { world, content } = ctx;
-  const stage = content.works.stages[w['stage'] as number]!;
+  const n = w['stage'] as number;
+  const stage = stagesOf(content, w['kind'] as string)[n]!;
   if (!again || !w['part']) w['part'] = plentiful(world, content, stage.parts);
-  planStage(ctx, w.id, rectOfWork(w), w['part'] as string, line, w['name'] as string);
+  const where = isRiver(content, w) ? stageTiles(w, n) : rectOfWork(w);
+  planStage(ctx, w.id, where, w['part'] as string, line, w['name'] as string);
+}
+
+/** Whether `w` is a turned river (sited by its course, turn.ts). */
+const isRiver = (content: SystemContext['content'], w: EntityRow): boolean =>
+  workDef(content, w['kind'] as string)?.by === 'river';
+
+/** Parts in its first `n` stages (all of them by default): a footprint's `all` a stage, a
+ * turned river's bed, dam and sluices. */
+function partsInAll(ctx: SystemContext, w: EntityRow, all: number, n?: number): number {
+  const k = n ?? stagesOf(ctx.content, w['kind'] as string).length;
+  if (!isRiver(ctx.content, w)) return all * k;
+  return [0, 1, 2].slice(0, k).reduce((s, j) => s + stageTiles(w, j).length, 0);
 }
 
 /** Whole days from tick `from` to the world's now. */
@@ -85,7 +100,10 @@ export function siteChosen(ctx: SystemContext, w: EntityRow): void {
   const avoid = w['sw']
     ? { x: w['sx'] as number, y: w['sy'] as number, w: w['sw'] as number, h: w['sh'] as number }
     : undefined;
-  const site = siteWork(world, content, at, content.works.size, avoid);
+  const site =
+    def.by === 'river'
+      ? siteRiver(ctx, w)
+      : wordsFor(world, siteWork(world, content, at, content.works.size, avoid));
   if (!site) {
     if (daysFrom(ctx, w['laid'] as number) >= content.works.abandon) return dropWork(ctx, w);
     if (!tried)
@@ -96,15 +114,29 @@ export function siteChosen(ctx: SystemContext, w: EntityRow): void {
     w['tried'] = world.tick;
     return;
   }
-  const dir = `${site.y + site.h / 2 < greenOf(world).y ? 'north' : 'south'}${site.x + site.w / 2 < greenOf(world).x ? 'west' : 'east'}`;
-  const where = `${site.far} tiles from it${site.trees.length ? `, ${site.trees.length} trees to fell first` : ''}`;
   const line = ctx.emit('bigwork.sited', {
     causes: [w['line'] as number],
-    data: { name: w['name'] as string, dir, by, where },
+    data: { name: w['name'] as string, dir: site.dir, by, where: site.where },
   });
   Object.assign(w, { x: site.x, y: site.y, w: site.w, h: site.h, state: 'building', sited: line });
   Object.assign(w, { laid: world.tick, built: 0, warned: 0, tried: world.tick });
   layStage(ctx, w, line);
+}
+
+/** A footprint site with the words for its sited line: which way from the green, how far. */
+function wordsFor(world: SystemContext['world'], site: ReturnType<typeof siteWork>) {
+  if (!site) return undefined;
+  const g = greenOf(world);
+  const dir = `${site.y + site.h / 2 < g.y ? 'north' : 'south'}${site.x + site.w / 2 < g.x ? 'west' : 'east'}`;
+  const trees = site.trees.length ? `, ${site.trees.length} trees to fell first` : '';
+  return {
+    x: site.x,
+    y: site.y,
+    w: site.w,
+    h: site.h,
+    dir,
+    where: `${site.far} tiles from it${trees}`,
+  };
 }
 
 /** A chosen work no ground would take for `abandon` days is let go: nothing was laid, so no
@@ -122,10 +154,8 @@ function dropWork(ctx: SystemContext, w: EntityRow): void {
 function counted(ctx: SystemContext, w: EntityRow): { built: number; all: number } {
   const part = w['part'] as string;
   const rows = workRows(ctx.world, w.id);
-  return {
-    built: rows.filter((r) => r['state'] === 'built' && r['part'] === part).length,
-    all: rows.length,
-  };
+  const now = rows.filter((r) => r['part'] === part);
+  return { built: now.filter((r) => r['state'] === 'built').length, all: now.length };
 }
 
 /** Daily: a building work counts what stands; a stage done, the next is laid or it is finished;
@@ -146,7 +176,7 @@ export function tendWork(ctx: SystemContext, w: EntityRow): void {
 
 function stageDone(ctx: SystemContext, w: EntityRow, all: number): void {
   const { content } = ctx;
-  const stages = content.works.stages;
+  const stages = stagesOf(content, w['kind'] as string);
   const n = w['stage'] as number;
   const next = stages[n + 1];
   const line = ctx.emit('bigwork.stage', {
@@ -159,7 +189,10 @@ function stageDone(ctx: SystemContext, w: EntityRow, all: number): void {
     },
   });
   Object.assign(w, { staged: line, built: 0, laid: ctx.world.tick, warned: 0 });
-  if (!next) return finishWork(ctx, w, all * stages.length);
+  // A great flood may have moved the river since the course was sited: the work cannot finish.
+  if (!next && isRiver(content, w) && !courseHolds(ctx.world.map, courseOf(w)))
+    return ruinWork(ctx, w, 'bigwork.riverGone');
+  if (!next) return finishWork(ctx, w, partsInAll(ctx, w, all));
   Object.assign(w, { stage: n + 1, last: w['part'] });
   layStage(ctx, w, line);
 }
@@ -177,26 +210,31 @@ function finishWork(ctx: SystemContext, w: EntityRow, all: number): void {
   });
   Object.assign(w, { state: 'done', ended: line, at: ctx.world.tick });
   Object.assign(state, { endedAt: ctx.world.tick, fed: 0 });
+  if (def.answer.kind === 'river') turnRiver(ctx, w, line);
   addCause(ctx, 'bigWork', content.works.finished, content.works.finished.text, [line]);
   answers(ctx);
 }
 
-/** `abandon` days with nothing laid: the plans left go, a ruin stands; standing falls and those
- * who spoke for it take it hard. */
-function ruinWork(ctx: SystemContext, w: EntityRow): void {
+/** `abandon` days with nothing laid (or, `bigwork.riverGone`, a turned river whose course the
+ * river has left): the plans left go, a ruin stands; standing falls and those who spoke for it
+ * take it hard. */
+function ruinWork(ctx: SystemContext, w: EntityRow, type = 'bigwork.ruined'): void {
   const { world, content, state } = ctx;
   const n = w['stage'] as number;
   const { built, all } = counted(ctx, w);
   const alive = (w['voices'] as number[]).filter((p) => personOf(world, p)?.['status'] === 'alive');
   const names = alive.map((p) => personOf(world, p)!['name'] as string);
-  const line = ctx.emit('bigwork.ruined', {
-    causes: [w['warned'] as number, w['line'] as number].filter((l) => l > 0),
+  const line = ctx.emit(type, {
+    causes: [
+      w[type === 'bigwork.ruined' ? 'warned' : 'staged'] as number,
+      w['line'] as number,
+    ].filter((l) => l > 0),
     actors: alive,
     data: {
       name: cap(w['name'] as string),
       days: content.works.abandon,
-      laid: n * all + built,
-      all: all * content.works.stages.length,
+      laid: partsInAll(ctx, w, all, n) + built,
+      all: partsInAll(ctx, w, all),
       spoke: names.length ? ` ${list(names)}, who spoke for it, take it hard.` : '',
     },
   });

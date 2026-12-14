@@ -47,13 +47,21 @@ export function plentiful(world: WorldState, content: EngineContent, parts: read
   return parts.reduce((best, id) => (have(id) > have(best) ? id : best));
 }
 
-/** Lays stage part `part` on every tile of `rect` for work `owner` under `line`: a new plan on a
+/** The tiles of `r`, row by row. */
+const rectTiles = (width: number, r: Rect): number[] =>
+  Array.from(
+    { length: r.w * r.h },
+    (_, k) => (r.y + Math.floor(k / r.w)) * width + r.x + (k % r.w),
+  );
+
+/** Lays stage part `part` on every tile of `where` (a footprint, or tiles: a turned river's bed,
+ * dam or sluices, 6F Slice 7) for work `owner` under `line`: a new plan on a
  * bare tile (a tree on it marked to fell), the next part over a tile built in the last stage;
  * tiles another plan holds are left out. Raises the stock level of the part's materials. */
 export function planStage(
   ctx: SystemContext,
   owner: number,
-  rect: Rect,
+  where: Rect | readonly number[],
   part: string,
   line: number,
   name: string,
@@ -61,8 +69,9 @@ export function planStage(
   const { world, content } = ctx;
   const map = world.map;
   const fresh = { part, have: 0, also: 0, work: -1, state: 'plan', line, done: 0, waited: 0 };
-  for (let k = 0; k < rect.w * rect.h; k += 1) {
-    const [x, y] = [rect.x + (k % rect.w), rect.y + Math.floor(k / rect.w)];
+  const tiles = Array.isArray(where) ? where : rectTiles(map.width, where as Rect);
+  for (const i of tiles) {
+    const [x, y] = [i % map.width, Math.floor(i / map.width)];
     const p = planAt(world, x, y);
     if (!p) {
       addEntity(world, 'plan', { ...fresh, x, y, z: 0, shut: 0, held: 0, house: owner });
