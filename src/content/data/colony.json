@@ -92,7 +92,7 @@
       { "id": "grief", "name": "grief", "memories": ["grief", "lost-spouse", "lost-child", "lost-parent", "lost-sibling", "lost-friend"], "asks": [], "names": [] },
       { "id": "fear", "name": "fear of the wild", "memories": ["fear-attack", "saw-attack", "saw-tracks", "met-beast", "saw-body"], "asks": [], "names": [] },
       { "id": "lord", "name": "the lord's burden", "memories": ["lord-bitter", "lean-tithe", "grumbled-lord"], "asks": [{ "law": "lord", "to": "defiant" }], "names": ["The Short Sack", "The Kept Harvest"], "turning": true },
-      { "id": "river", "name": "the river", "memories": ["river-took"], "asks": [], "names": [] }
+      { "id": "river", "name": "floods", "memories": ["river-took"], "asks": [], "names": [] }
     ]
   },
   "turning": {
