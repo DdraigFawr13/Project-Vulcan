@@ -17,6 +17,8 @@ import {
   type Stub,
   type WorldState,
 } from '../engine/index.ts';
+import { seeFlood } from '../engine/build/floodline.ts';
+import { buildSystem } from '../engine/build/system.ts';
 import { riverDay } from '../engine/weather/river.ts';
 import { contextFor } from '../engine/sim/system.ts';
 import { riverView } from './riverview.ts';
@@ -81,5 +83,20 @@ describe('the river on screen (6F Slice 8)', () => {
       if ((sides & 1) === 1)
         expect(over[i - w.map.width]! < 0 || over[i - w.map.width]! >= 60).toBe(true);
     }
+  });
+
+  it('sends the flood line again as more of its ground becomes known (V-318)', () => {
+    const w = createWorld(sim, 'smoke');
+    const wx = contextFor(w, sim, weatherSystem);
+    const top = wx.emit('weather.floodTop', { data: { rise: '2.0', tiles: 1 } });
+    Object.assign(wx.state, { top, peak: dials.bank + 60 });
+    seeFlood(contextFor(w, sim, buildSystem));
+    const edge = floodEdge(w, content, 60).map((e) => e.i);
+    w.map.known.fill(0);
+    expect(riverView(w, line).floodLine?.tiles).toEqual([]);
+    expect(riverView(w, line).floodLine).toBeUndefined();
+    w.map.known[edge[0]!] = 1;
+    expect(riverView(w, line).floodLine?.tiles).toEqual([edge[0]]);
+    expect(riverView(w, line).floodLine).toBeUndefined();
   });
 });

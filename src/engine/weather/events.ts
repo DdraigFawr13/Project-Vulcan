@@ -144,7 +144,8 @@ function runsDry(ctx: SystemContext): void {
     });
 }
 
-/** A drought begins after `days` without rain in the growing months, and ends on rain. */
+/** A drought begins once a dry run of `days` or more reaches the growing months, counting the
+ * dry days before them too (V-318 q4), and ends on rain. */
 function drought(ctx: SystemContext, month: number): void {
   const { content, state } = ctx;
   const d = content.seasons.storms.drought;
@@ -157,11 +158,11 @@ function drought(ctx: SystemContext, month: number): void {
     Object.assign(state, { drought: 0, low: 0 });
     return;
   }
-  if (state['dryRun'] !== d.days || !within(content, month, d.from, d.to)) return;
-  state['droughtDays'] = d.days;
+  if (state['dryRun']! < d.days || !within(content, month, d.from, d.to)) return;
+  state['droughtDays'] = state['dryRun']!;
   state['drought'] = ctx.emit('weather.drought', {
     causes: [state['spell']!],
-    data: { days: d.days, words: weatherWords(content, state['kind']!, state['temp']!) },
+    data: { days: state['dryRun']!, words: weatherWords(content, state['kind']!, state['temp']!) },
   });
 }
 

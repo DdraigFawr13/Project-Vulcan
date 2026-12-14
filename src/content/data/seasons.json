@@ -26,7 +26,7 @@
   "storms": {
     "drought": { "days": 21, "from": "Seedmonth", "to": "Leaffall", "wither": 7, "witherTo": "Harvestmonth", "streams": 5, "well": 14, "carry": 0.5 },
     "gale": { "weather": "harsh", "warm": 1, "chance": 0.2, "trees": 0.003, "thatch": 0.1, "hurdles": 0.1, "parts": ["hurdle", "gate-hurdle"] },
-    "thunder": { "from": "Highsun", "to": "Harvestmonth", "heat": 20, "hail": 0.05, "flatten": 33, "bolt": 0.1, "roof": 0.1, "burn": 0.5 },
+    "thunder": { "from": "Highsun", "to": "Harvestmonth", "heat": 20, "hail": 0.05, "flatten": 33, "bolt": 0.1, "roof": 0.1, "burn": 0.5, "among": 5 },
     "snowedIn": { "share": 0.7, "days": 42 },
     "rockfall": { "cold": -2, "warm": 2, "rainDays": 3, "perThousand": 0.015, "most": 0.5, "roll": 4 },
     "hurt": { "chance": 0.5, "deep": 0.25 },

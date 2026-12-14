@@ -61,14 +61,21 @@ export function corridorOf(content: EngineContent, map: MapState): Corridor {
   return corridor;
 }
 
-/** The river has moved: the corridor is worked out anew, and flood water standing on ground the
- * old one held and the new does not drains at once (nothing would count it down). */
-export function forgetCorridor(content: EngineContent, map: MapState, old: Corridor): void {
+/** The river has moved under `line`: the corridor is worked out anew, and flood water standing on
+ * ground the old one held and the new does not drains at once (nothing would count it down); each
+ * tile left dry cites `line` (V-318). */
+export function forgetCorridor(
+  content: EngineContent,
+  map: MapState,
+  old: Corridor,
+  line: number,
+): void {
   corridors.delete(map);
   const now = corridorOf(content, map);
   for (const i of old.tiles)
     if (now.over[i]! < 0 && !map.water[i] && map.wet[i]) {
       map.wet[i] = 0;
+      map.tileCauses[i] = line;
       raiseChunk(map, i % map.width, Math.floor(i / map.width));
     }
 }

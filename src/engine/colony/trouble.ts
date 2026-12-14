@@ -113,7 +113,14 @@ export function troubleFaction(
   const standing = factionsOf(ctx.world).find((f) => f['law'] === ask.def.id);
   if (!standing) return formFrom(ctx, t, ask, members, [cause], holds);
   if (standing['asks'] !== ask.asks) return 0;
-  standing['members'] = [...new Set([...(standing['members'] as number[]), ...members])];
+  const had = standing['members'] as number[];
+  for (const p of alive(ctx.world).filter((q) => members.includes(q.id) && !had.includes(q.id)))
+    ctx.emit('colony.joined', {
+      causes: [standing['line'] as number, cause].filter((l) => l > 0),
+      actors: [p.id],
+      data: { name: p['name'] as string, faction: standing['name'] as string },
+    });
+  standing['members'] = [...new Set([...had, ...members])];
   standing['holds'] = Math.max(standing['holds'] as number, holds);
   return standing['line'] as number;
 }

@@ -159,5 +159,9 @@ describe('turning points', () => {
     expect([...(f['members'] as number[])].sort()).toEqual([a!.id, b!.id, c!.id].sort());
     expect(f['holds']).toBe(w.tick + T.lordHold * TICKS_PER_DAY);
     expect(w.entities['faction']).toHaveLength(1);
+    // Each newcomer to the faction gets a line citing it and the turning point (V-318).
+    const joined = lines(w, 'colony.joined');
+    expect(joined.map((l) => l.actors[0]).sort()).toEqual([b!.id, c!.id].sort());
+    for (const l of joined) expect(l.causes).toEqual([1, tp!.id]);
   });
 });

@@ -1,7 +1,13 @@
 // The storm hour (6F Slice 2 part 2, V-283 q4): a gale or thunder decided at midnight (events.ts)
 // breaks at `seasons.storms.hour`, so a sky-reader's dawn warning (band `sky.ts`) has the morning
 // to answer it. Each line cites the spell, and the warning when one was given today.
-import { streamFor, TICKS_PER_DAY, TICKS_PER_HOUR, type WorldState } from '../core/index.ts';
+import {
+  streamFor,
+  TICKS_PER_DAY,
+  TICKS_PER_HOUR,
+  type RngStream,
+  type WorldState,
+} from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { around, fell, kindsOf, treeTiles } from './events.ts';
 import { weatherWords } from './words.ts';
@@ -19,27 +25,28 @@ export function stormDue(world: WorldState): boolean {
   return !!(w?.['galeDue'] || w?.['hailDue'] || w?.['boltDue']);
 }
 
-/** The tallest thing for lightning: the highest tree with no tree beside it, else the highest tree. */
-function tallest(ctx: SystemContext): number | undefined {
+/** The tallest thing for lightning: one of the `among` highest trees with no tree beside it, else
+ * of the highest trees (V-318: not always the one highest). */
+function tallest(ctx: SystemContext, rng: RngStream): number | undefined {
   const map = ctx.world.map;
   const { tree } = kindsOf(ctx.content);
   const trees = treeTiles(ctx);
   const lone = trees.filter((i) => !around(map, i).some((j) => tree.has(map.features[j]!)));
-  const pool = lone.length ? lone : trees;
-  let best: number | undefined;
-  for (const i of pool)
-    if (best === undefined || map.elevation[i]! > map.elevation[best]!) best = i;
-  return best;
+  const pool = (lone.length ? lone : trees).sort(
+    (a, b) => map.elevation[b]! - map.elevation[a]! || a - b,
+  );
+  if (!pool.length) return undefined;
+  return rng.pick(pool.slice(0, ctx.content.seasons.storms.thunder.among));
 }
 
 const thatched = (world: WorldState): boolean =>
   (world.entities['house'] ?? []).some((h) => h['state'] === 'built' && h['roof'] === 'thatch');
 
-/** Lightning on the tallest thing: a lone tree, or (`boltDue` 2) a thatched roof if one stands. */
-function lightning(ctx: SystemContext, causes: number[]): void {
+/** Lightning on one of the tallest things: a lone tree, or (`boltDue` 2) a thatched roof if one stands. */
+function lightning(ctx: SystemContext, causes: number[], rng: RngStream): void {
   const { content, world, state } = ctx;
   const roof = state['boltDue'] === 2 && thatched(world);
-  const tree = roof ? undefined : tallest(ctx);
+  const tree = roof ? undefined : tallest(ctx, rng);
   if (!roof && tree === undefined) return;
   const name = tree === undefined ? '' : content.features[world.map.features[tree]! - 1]!.name;
   state['roof'] = roof ? 1 : 0;
@@ -67,6 +74,6 @@ export function stormHour(ctx: SystemContext): void {
   }
   if (state['hailDue'])
     state['hail'] = ctx.emit('weather.hail', { causes, data: { hot: state['hot']! } });
-  if (state['boltDue']) lightning(ctx, causes);
+  if (state['boltDue']) lightning(ctx, causes, rng);
   Object.assign(state, { galeDue: 0, hailDue: 0, boltDue: 0 });
 }

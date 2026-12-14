@@ -1,5 +1,6 @@
 // 6F Slice 2 done-whens (V-283): every hard-weather line cites the spell behind it and fires only
-// in its own weather (a drought in the growing months after three dry weeks, a gale on a harsh
+// in its own weather (a drought in the growing months after three dry weeks, counting dry days
+// before them, a gale on a harsh
 // spell's warm wet day, once a spell); the pass shuts after weeks of snow and opens after; built
 // things and fields answer the lines (thatch torn off, a strip of a field flattened, rows withered
 // in a long drought; streams, then the wells, highest first, fail in a longer one); a rockfall leaves its stone below the crag.
@@ -16,7 +17,7 @@ import { placeHouse } from '../build/houses.ts';
 import { roofsWanted } from '../build/roofs.ts';
 import { createSim, createWorld, SYSTEMS } from '../index.ts';
 import { contextFor } from '../sim/system.ts';
-import { stormDay } from './events.ts';
+import { around, kindsOf, stormDay, treeTiles } from './events.ts';
 import { stormHour } from './sky.ts';
 import { passShut, weatherSystem } from './index.ts';
 
@@ -81,6 +82,18 @@ describe('hard weather (6F Slice 2)', () => {
     expect(drought!.data['days']).toBe(d.days);
     night(w, { kind: 'wet', wet: 1, temp: 15 });
     expect(lines(w, 'weather.droughtEnded')[0]!.causes).toContain(drought!.id);
+  });
+
+  it('a dry spell begun before the growing months is a drought on their first day (V-318)', () => {
+    const d = game.seasons.storms.drought;
+    const w = createWorld(sim, 'anvil');
+    w.tick = inMonth(d.from) - (d.days + 4) * TICKS_PER_DAY;
+    while (months[clockAt(w.tick, game.calendar).month] !== d.from)
+      night(w, { kind: 'dry', wet: 0, temp: 20 });
+    expect(lines(w, 'weather.drought')).toHaveLength(0);
+    night(w, { kind: 'dry', wet: 0, temp: 20 });
+    const [drought] = lines(w, 'weather.drought');
+    expect(drought!.data['days']).toBe(d.days + 5);
   });
 
   it('a long drought shrinks the streams to pools, then dries the wells highest first', () => {
@@ -264,5 +277,29 @@ describe('hard weather (6F Slice 2)', () => {
     const [withered] = lines(w, 'field.withered');
     expect(withered!.causes[0]).toBe(drought);
     expect(f['drowned']).toEqual([dry + 1, dry + 2, dry + 3]);
+  });
+
+  it('lightning strikes one of the few highest lone trees, not always the highest (V-318)', () => {
+    const among = game.seasons.storms.thunder.among;
+    const w = fresh('Highsun');
+    const ctx = contextFor(w, sim, weatherSystem);
+    const map = w.map;
+    const { tree } = kindsOf(game);
+    const ranks: number[] = [];
+    for (let k = 0; k < 8; k += 1) {
+      const trees = treeTiles(ctx);
+      const lone = trees.filter((i) => !around(map, i).some((j) => tree.has(map.features[j]!)));
+      const pool = (lone.length ? lone : trees).sort(
+        (a, b) => map.elevation[b]! - map.elevation[a]! || a - b,
+      );
+      w.tick = Math.floor(w.tick / TICKS_PER_DAY + 1) * TICKS_PER_DAY;
+      w.tick += game.seasons.storms.hour * TICKS_PER_HOUR;
+      ctx.state['boltDue'] = 1;
+      stormHour(ctx);
+      const bolt = ctx.state['bolt']!;
+      ranks.push(pool.findIndex((i) => map.tileCauses[i] === bolt));
+    }
+    expect(ranks.every((r) => r >= 0 && r < among)).toBe(true);
+    expect(ranks.some((r) => r > 0)).toBe(true);
   });
 });

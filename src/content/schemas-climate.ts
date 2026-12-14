@@ -102,6 +102,8 @@ export const CLIMATE_SCHEMAS = {
       thunder: obj({
         ...{ from: text, to: text, heat: num(), hail: share, flatten: num({ min: 0, max: 100 }) },
         ...{ bolt: share, roof: share, burn: share },
+        // Lightning strikes one of the `among` highest lone trees (V-318).
+        among: count,
       }),
       snowedIn: obj({ share, days: count }),
       rockfall: obj({

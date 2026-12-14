@@ -154,6 +154,7 @@ function sayAway(ctx: SystemContext, m: EntityRow, came: number[]): void {
   );
   if (!missed.length) return;
   ctx.emit('colony.mootAway', {
+    causes: m['said'] as number[],
     actors: missed.map((p) => p.id),
     data: {
       list: missed.map((p) => `${p['name'] as string}, ${awayWhy(world, content, p)}`).join('; '),

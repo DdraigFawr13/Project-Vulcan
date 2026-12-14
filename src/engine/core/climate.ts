@@ -101,6 +101,8 @@ export interface SeasonsDef {
       bolt: number;
       roof: number;
       burn: number;
+      /** Lightning picks among this many of the highest lone trees (V-318). */
+      among: number;
     };
     snowedIn: { share: number; days: number };
     rockfall: {
