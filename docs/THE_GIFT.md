@@ -4,7 +4,7 @@ Detail for Slice 1 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "T
 
 ## Mock-up (2026-12-14)
 
-Round `questions-p7-s1-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/JzjH6sNKDZwNPPxmzjmScf. Recommendations taken as answers (Morgan 2026-11-28); round left open for vetoes. Source and data: `/mnt/project-files/vulcan/p7-s1-mockup/` (`data/run.mjs` the runner, `data/model.py` the estimate, `gen.py`, `lines.py`, `pics.py` the page, `round.py` the round).
+Round `questions-p7-s1-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/JzjH6sNKDZwNPPxmzjmScf. Every recommendation, confirmed by Morgan 2026-12-14 21:29 UTC; round closed. Source and data: `/mnt/project-files/vulcan/p7-s1-mockup/` (`data/run.mjs` the runner, `data/model.py` the estimate, `gen.py`, `lines.py`, `pics.py` the page, `round.py` the round).
 
 - **Measured (main `ade758d`):** Anvil, Glen, Ledger 4 years; Smoke, Tallow, Crow 3 (about 35 minutes, six at once). 120 people lived in the six valleys over 21 valley-years: 30 founders, 10 born, 80 came. Every hour each living person's job, and their 2 am place (trip camps more than 25 tiles from the town's middle left out).
 - **Aura spots:** 2 to 4 surface spots a valley (air peak, water spring, life wood, mind lake); earth and fire spots only on the deepest level. A spot's aura reaches 5 tiles (`terrain.json` `aura.radius`), the background is 15 at most against a spot's 70 to 100. Only 2 of 120 people slept within 5 tiles of a spot (both in Glen, 1 tile from the spring); 24 slept within 30 tiles, all in Glen and Tallow. Under 1 night in 100 was spent below ground.
