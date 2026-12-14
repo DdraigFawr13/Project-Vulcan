@@ -13,7 +13,7 @@ Hard limits (Morgan, design form q6): no harm to children and no sexual violence
 - [x] Slice 3, outlaws (engine), V-261
 - [x] Slice 4, faith's shadow (engine), V-262, V-264
 - [x] Slice 5, dark paths on screen, V-263
-- [ ] Slice 6, town paths and the world (engine); V-319
+- [ ] Slice 6, town paths and the world (engine); V-321
 - [ ] Slice 7, the dead law and marks on the land (engine)
 - [ ] Slice 8, dark paths on screen, part 2 (screens)
 - [ ] 6E balance and review

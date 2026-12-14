@@ -1,6 +1,6 @@
 # Town paths (6E Slice 6)
 
-Detail for Slice 6 of `docs/phases/PHASE_6E.md` ("town paths and the world"); the design is `docs/DARK_PATHS.md` "Town paths and the world (Slice 6)" and "More paths" (V-250, V-252). This file holds the mock-up's measurements and answers (V-319).
+Detail for Slice 6 of `docs/phases/PHASE_6E.md` ("town paths and the world"); the design is `docs/DARK_PATHS.md` "Town paths and the world (Slice 6)" and "More paths" (V-250, V-252). This file holds the mock-up's measurements and answers (V-321).
 
 ## Mock-up (2026-12-14)
 
@@ -12,7 +12,7 @@ Round `questions-6e-s6-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **Not measured:** the spec's ten years on six valleys, endings, and the world's answer (lord's favour, traders, strangers): big valleys run 9 to 20 minutes a year here.
 - **Findings for the 6E balance check:** prophecies never come true; the coward opens in waves (8 in Tallow's third year within about four months, each "since running and leaving" someone); groups asking for law changes form and break up within days under hard laws (hard Anvil 70 formed, 65 broke up in 3 years with 3 to 4 living); Anvil grows slowly (13 living after 6 years) and turns away 14 of 19 strangers under Strangers: when needed.
 
-## Answers (V-319)
+## Answers (V-321)
 
 - **q1 Each town path has its own test.** Read from the valley's record and looked at on each season's first day, not the first plan's "a person's path gathers a share of the grown-ups, or a faction holds the elder's seat two years" (never met in the runs: no person's path gathers a group, and elders are chosen by trust).
 - **q2 The hard town.** The Punishment law at the stocks or harsher (stocks, flogging, branding, cast out) for a year while a faction asking it softer is let stand. Ends when the law is eased below the stocks, or a quarter of the valley has left. The bully's way waits for bullies.
