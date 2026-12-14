@@ -4,6 +4,7 @@
 // wood, bring it to the bench (the bench's own plan, for the bench), work there for the piece's
 // minutes (shorter with crafting skill, which they practise), and the piece is set at the spot
 // chosen when it was taken up. Its quality is their crafting level plus a seeded roll.
+import { knackScore } from '../gift/index.ts';
 import { isShrine, shrineBuilt } from '../faith/index.ts';
 import { streamFor, type EntityRow, type FurnitureKind } from '../core/index.ts';
 import {
@@ -282,7 +283,8 @@ function setStation(ctx: SystemContext, p: EntityRow, piece: EntityRow): void {
 function finish(ctx: SystemContext, p: EntityRow, piece: EntityRow, level: number): void {
   const { world, content } = ctx;
   const def = content.buildings.furniture;
-  const score = level + streamFor(world, def.stream).between(-def.roll, def.roll);
+  const rolled = level + streamFor(world, def.stream).between(-def.roll, def.roll);
+  const score = knackScore(ctx, p, rolled);
   const word = qualityOf(content, score).word;
   const kind = furnitureKind(content, piece);
   const what = `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word} ${kind.name}`;

@@ -23,9 +23,18 @@ import { draughtFirst, nursing } from '../care/index.ts';
 import { endHunt, herding } from '../herding/index.ts';
 import { takeUpMarked } from '../land/index.ts';
 import { takeUpHelping, takeUpLessons } from '../teach/index.ts';
+import { knackHand } from '../gift/index.ts';
 import { JOBS } from './jobtable.ts';
 
 const rowOf = (p: EntityRow) => JOBS[p['job'] as string];
+
+/** A knack (P7 Slice 1, gift `knackHand`): the minute just worked goes again, so the work runs at
+ * twice the pace, while they are still at it. Always true: a minute was worked. */
+function twice(ctx: SystemContext, p: EntityRow, again: () => unknown, target = false): true {
+  const still = p['doing'] === 'work' && (!target || (p['target'] as number) >= 0);
+  if (still && knackHand(ctx, p)) again();
+  return true;
+}
 
 /** The work in hand goes on: herding's dusk and dawn jobs, a walk to work, the job table's minute
  * of the work they are at (in the work hours, by the light it needs: outdoor work stops at dusk,
@@ -37,10 +46,11 @@ function inHand(ctx: SystemContext, p: EntityRow, hours: boolean): boolean {
     endHunt(p);
     p['path'] = [];
   }
-  if (herding(ctx, p, hours)) return true;
+  if (herding(ctx, p, hours)) return twice(ctx, p, () => herding(ctx, p, hours));
   if (p['doing'] === 'work' && (p['path'] as number[]).length > 0) return true;
   const row = rowOf(p);
-  if (row?.work && (row.always || can(p['job'] as string)) && row.work(ctx, p)) return true;
+  if (row?.work && (row.always || can(p['job'] as string)) && row.work(ctx, p))
+    return twice(ctx, p, () => row.work!(ctx, p));
   return nursing(ctx, p, hours);
 }
 
@@ -75,7 +85,8 @@ export function working(ctx: SystemContext, p: EntityRow, hours: boolean): boole
   if (isDark(ctx.content, ctx.world.tick) && spotOf(p).z === 0) return afterDusk(ctx, p, takeUp);
   // By daylight, a minute at the tree, boulder, bush or load they chose.
   const row = rowOf(p);
-  if (row?.atTarget && (p['target'] as number) >= 0 && row.atTarget(ctx, p)) return true;
+  if (row?.atTarget && (p['target'] as number) >= 0 && row.atTarget(ctx, p))
+    return twice(ctx, p, () => row.atTarget!(ctx, p), true);
   return freeForNew(ctx, p) && takeUp(ctx, p);
 }
 

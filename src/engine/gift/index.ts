@@ -1,0 +1,4 @@
+// Public surface of the gift (P7 Slice 1, V-320, V-325).
+export { giftSystem } from './system.ts';
+export { giftOf, isGifted } from './tables.ts';
+export { knackHand, knackScore } from './knack.ts';

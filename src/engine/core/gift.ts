@@ -1,0 +1,46 @@
+// What the gift reads from content (gift.json, tiers.json, awakenings.json and the races' weights;
+// P7 Slice 1, V-320, V-325). What each dial does: docs/THE_GIFT.md and src/engine/gift/MODULE.md.
+
+export interface GiftDef {
+  /** Tiles from a surface aura spot within which a child born there is "near" (q1). */
+  near: number;
+  /** Near a spot: the odds of `raised` or stronger times `times`; `school` per cent the spot's. */
+  spot: { times: number; school: number };
+  /** A parent of `raised` or stronger: the odds times `times`; `school` per cent their school. */
+  parent: { times: number; school: number };
+  /** The first tier the raises and the lines speak of ("Gifted or stronger"). */
+  raised: string;
+  /** Tiers never rolled, whatever the weights say. */
+  never: readonly string[];
+  /** Never more than `most` in `of` rolled `raised` or stronger, whatever raises the odds. */
+  cap: { most: number; of: number };
+  /** Knacks: from tier `from`, about one per `perHours` hours at a linked job; a knack doubles
+   * `minutes` minutes of that work, and in a `made` trade the next piece is a step finer. */
+  knack: { from: string; perHours: number; minutes: number; made: readonly string[] };
+  /** The awakening (awakenings.json id) long study at the schoolroom can bring. */
+  study: { awakening: string };
+  /** The jobs linked to each school (q3's knacks). */
+  jobs: Readonly<Record<string, readonly string[]>>;
+  /** Each aura site's name in a line. */
+  sites: Readonly<Record<string, string>>;
+  words: Readonly<Record<string, string>>;
+}
+
+export interface TierDef {
+  id: string;
+  minPower: number;
+  maxPower: number;
+}
+
+export interface AwakeningDef {
+  id: string;
+  afterDays: number;
+  monthlyChance: number;
+  maxFromTier: string;
+}
+
+export interface GiftDefs {
+  gift: GiftDef;
+  tiers: readonly TierDef[];
+  awakenings: readonly AwakeningDef[];
+}
