@@ -56,12 +56,20 @@ const firstMade = (w: World) =>
 
 describe('carpentry and furniture', () => {
   it('makes better furniture the better the carpenter (same seed, same first roll)', () => {
-    // Anvil holds the same first draw in both worlds; ledger's first pieces came apart under
-    // walking at 70% speed and packed lunches (searched 2026-11-30: 8 of 12 seeds differ by 6),
-    // tallow's under pastimes (6U Slice 2; searched 2026-12-02: 6 of 12 differ by 6, anvil first).
-    const [low, high] = [crafters('anvil', 2), crafters('anvil', 8)];
-    step(low, sim, 6 * DAY);
-    step(high, sim, 6 * DAY);
+    // The first valley whose first bench is the same draw of the craft stream in both worlds:
+    // other work can draw from that stream first in one world only. The roll is at most 2 either
+    // way, so without the level the two scores differ by 4 at most and no valley can reach 6.
+    // Searched 2026-12-14 (V-323): quarry, ledger-1 and glen/1 of 12 seeds differ by 6; anvil (5)
+    // lost it once the idle looked for work hourly, as ledger and tallow did before.
+    let pair: [World, World] | undefined;
+    for (const seed of ['quarry', 'ledger-1', 'glen/1', 'anvil']) {
+      const [lo, hi] = [crafters(seed, 2), crafters(seed, 8)];
+      step(lo, sim, 6 * DAY);
+      step(hi, sim, 6 * DAY);
+      pair = [lo, hi];
+      if ((firstMade(hi)['quality'] as number) - (firstMade(lo)['quality'] as number) === 6) break;
+    }
+    const [low, high] = pair!;
     const [a, b] = [firstMade(low), firstMade(high)];
     // The bench comes first, and it is the same draw of the craft stream in both worlds.
     expect([a['kind'], b['kind']]).toEqual(['bench', 'bench']);

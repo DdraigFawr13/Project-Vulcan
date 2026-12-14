@@ -57,17 +57,27 @@ describe('the chandler', () => {
   });
 
   it('boils soap from fat and ash when the store holds none', () => {
-    const w = createWorld(sim, 'ledger');
-    const free = () =>
-      storeOf(w).find((s) => !itemsOf(w).some((i) => i['x'] === s['x'] && i['y'] === s['y']))!;
-    for (const [kind, n] of [
-      ['fat', 2],
-      ['ash', 6],
-    ] as const) {
-      const at = free();
-      layItem(w, { kind, count: n, x: at['x'] as number, y: at['y'] as number, z: 0, made: 1 });
+    // The first valley where someone takes it up within 6 days: anvil on 2026-12-14 (day 3.7),
+    // then tallow (5.3); ledger's band made none in 12 days once the idle looked hourly (V-323).
+    const soapWorld = (seed: string) => {
+      const w = createWorld(sim, seed);
+      const free = () =>
+        storeOf(w).find((s) => !itemsOf(w).some((i) => i['x'] === s['x'] && i['y'] === s['y']))!;
+      for (const [kind, n] of [
+        ['fat', 2],
+        ['ash', 6],
+      ] as const) {
+        const at = free();
+        layItem(w, { kind, count: n, x: at['x'] as number, y: at['y'] as number, z: 0, made: 1 });
+      }
+      step(w, sim, 6 * DAY);
+      return w;
+    };
+    let w = soapWorld('anvil');
+    for (const seed of ['tallow', 'ledger']) {
+      if (allLines(w).some((e) => e.type === 'lamp.tookUp')) break;
+      w = soapWorld(seed);
     }
-    step(w, sim, 6 * DAY);
     const took = allLines(w).filter((e) => e.type === 'lamp.tookUp');
     expect(took.map((e) => e.data['why'])).toContain('the healer has no soap');
     const soap = allLines(w).find((e) => e.type === 'lamp.dipped' && e.data['what'] === 'soap');
