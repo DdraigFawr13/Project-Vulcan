@@ -131,7 +131,7 @@ export const CLIMATE_SCHEMAS = {
       // here; a flooded well wants `minutes` of cleaning; a flood over `tiles` leaves a `kind`
       // find at `chance`. River ice is rotten where it is under `thin` degree-days past freezing
       // and melting today; a first step on it breaks at `breaks`, `drown` of those drown, and
-      // once it has broken the colony steps warily on it for `days` days (V-312).
+      // once it has broken the colony steps warily on it for `days` days (V-313).
       stone: obj({ years: count, trade: text }),
       foul: obj({ minutes: count, how: text }),
       finds: obj({ tiles: count, chance: share, kind: text, list: list(text) }),
