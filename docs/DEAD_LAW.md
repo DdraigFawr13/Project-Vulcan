@@ -1,6 +1,6 @@
 # The dead law and marks on the land (6E Slice 7)
 
-Detail for Slice 7 of `docs/phases/PHASE_6E.md`; the design is `docs/DARK_PATHS.md` "The dead law and marks (Slice 7)", and the grave-robber moved here from Slice 6 (V-321 q4, `docs/TOWN_PATHS.md`). This file holds the mock-up's measurements and answers (V-326).
+Detail for Slice 7 of `docs/phases/PHASE_6E.md`; the design is `docs/DARK_PATHS.md` "The dead law and marks (Slice 7)", and the grave-robber moved here from Slice 6 (V-321 q4, `docs/TOWN_PATHS.md`). This file holds the mock-up's measurements and answers (V-327).
 
 ## Mock-up (2026-12-14)
 
@@ -12,7 +12,7 @@ Round `questions-6e-s7-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **Greedy and visions:** 12 different people opened a greedy path (the grave-robber's first test is not the limit; graves are); 7 began having visions and none led to a cult (as in Slice 6).
 - **Not measured:** the spec's ten years on four valleys; big valleys run 10 minutes or more a year here.
 
-## Answers (V-326)
+## Answers (V-327)
 
 - **q1 Faith leans: each faith's own entry.** Each faith leans for or against each setting with its own words, by devotion like any law (`law/faith.ts`), the way the river faiths lean on the Land law. The build makes that lean's line data per setting (today `faith.ts` writes "keeps the river holy" for every `faiths` lean). Proposed entries (+ for, - against): Wells Bury+ Burn-; Ancestor Stones Cairn+ Bury+ Burn-; Hall Cairn+ Burn+; Blood Moon Burn+ Bury-; Eternal Sky Burn+ Bury-; River Mothers Bury+; Grove Bury+ Burn-; Scales none; Mother Hills Cairn+ Bury+; Wild Hunt Burn+; Drowned Kings Cairn+; Sleepers Bury+ Burn-; Hearth Burn+; Moon Hag Burn+ Bury-.
 - **q2 Grave goods by faith:** a tool of the dead's trade from the store (Hall, Blood Moon, Eternal Sky, Wild Hunt, Drowned Kings); their cloak and bread for the road (Wells, Ancestor Stones, River Mothers, Mother Hills, Sleepers, Hearth); two of the store's goods (Scales, Moon Hag); nothing (Grove).
