@@ -40,8 +40,7 @@ function feltTally(ctx: SystemContext): void {
 }
 
 /** A newly held moot: with no work under way, a year after the last ended and a fed winter
- * since, it may choose one; the open leans are offered from the first fed winter, so the land
- * picks the first work (V-318 q3), and at the second the elder chooses if nobody speaks. */
+ * since, it may choose one; at the second fed winter the open leans are offered too. */
 function atMoot(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const held = mootsOf(world).filter((m) => m['kind'] === 'moot' && m['state'] === 'held');
@@ -53,8 +52,8 @@ function atMoot(ctx: SystemContext): void {
   if (liveWork(world) || !fed) return;
   if (ended && world.tick - ended < content.works.after * TICKS_PER_DAY) return;
   const latest = fed >= 2;
-  const offers = offersOf(ctx, true);
-  if (!offers.length) return;
+  const offers = offersOf(ctx, latest);
+  if (!latest && !offers.length) return;
   const id = chooseWork(ctx, moot, offers, latest, state['fedLine'] ?? 0);
   const w = worksOf(world).find((r) => r.id === id);
   if (w?.['state'] === 'building') takeUp(ctx, w);

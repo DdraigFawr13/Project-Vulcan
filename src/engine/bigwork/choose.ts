@@ -1,6 +1,6 @@
 // Choosing a big work (6U Slice 7, V-288 q1, q2, q6). After a winter nobody went hungry, the first
 // moot once a lean is known or a trouble has been felt at V-159's bar `felt` days in this season
-// or the last chooses one; the open leans are offered too (from the first fed winter, V-318 q3).
+// or the last chooses one; at the second fed winter at the latest the open leans are offered too.
 // Each grown-up at the moot speaks for the known lean whose trade is theirs, else the trouble
 // they feel, else an open lean whose trade is theirs; most voices win, the elder breaks a tie, and
 // with nobody speaking at the latest moot the elder chooses. A finished kind is not offered again;
