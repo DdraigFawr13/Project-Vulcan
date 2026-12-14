@@ -1,0 +1,22 @@
+# The dead law and marks on the land (6E Slice 7)
+
+Detail for Slice 7 of `docs/phases/PHASE_6E.md`; the design is `docs/DARK_PATHS.md` "The dead law and marks (Slice 7)", and the grave-robber moved here from Slice 6 (V-321 q4, `docs/TOWN_PATHS.md`). This file holds the mock-up's measurements and answers (V-326).
+
+## Mock-up (2026-12-14)
+
+Round `questions-6e-s7-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/36rAw7MWiuJjwWUxBWR4B4. Recommendations taken as answers (Morgan 2026-12-14 21:29: "Continue with your recommendations"; round left open for vetoes). Source, runner and data: `/mnt/project-files/vulcan/p6e-s7-mockup/` (`data/run.mjs`, `gen.py`, `round.py`, `data/leans.json`, `data/goods.json`).
+
+- **Measured (main `f2a155e`), levers left alone:** Anvil 3 years, Smoke 2, Tallow 3, Crow 2 (Crow's year 3 stopped unfinished; runs of about 45 minutes). Faiths: Anvil the Blood Moon (5) and the Ancestor Stones (2), Smoke the Ancestor Stones, Tallow the Hall, Crow the Wells.
+- **Deaths:** 3 in 10 valley-years (Throkk of Anvil day 320, Donnchad of Crow day 82, Stena of Tallow day 793), all the bloody flux, each buried in the burial ground with a wooden marker. None held a tool at death (health returns tools to the cart); each held a tunic and a cloak, Stena also two skeps.
+- **Marks:** besides those 3 graves, none: no hermit's cell, outlaw camp, cult's stone, ruin or hanging in any run.
+- **Greedy and visions:** 12 different people opened a greedy path (the grave-robber's first test is not the limit; graves are); 7 began having visions and none led to a cult (as in Slice 6).
+- **Not measured:** the spec's ten years on four valleys; big valleys run 10 minutes or more a year here.
+
+## Answers (V-326)
+
+- **q1 Faith leans: each faith's own entry.** Each faith leans for or against each setting with its own words, by devotion like any law (`law/faith.ts`), the way the river faiths lean on the Land law. The build makes that lean's line data per setting (today `faith.ts` writes "keeps the river holy" for every `faiths` lean). Proposed entries (+ for, - against): Wells Bury+ Burn-; Ancestor Stones Cairn+ Bury+ Burn-; Hall Cairn+ Burn+; Blood Moon Burn+ Bury-; Eternal Sky Burn+ Bury-; River Mothers Bury+; Grove Bury+ Burn-; Scales none; Mother Hills Cairn+ Bury+; Wild Hunt Burn+; Drowned Kings Cairn+; Sleepers Bury+ Burn-; Hearth Burn+; Moon Hag Burn+ Bury-.
+- **q2 Grave goods by faith:** a tool of the dead's trade from the store (Hall, Blood Moon, Eternal Sky, Wild Hunt, Drowned Kings); their cloak and bread for the road (Wells, Ancestor Stones, River Mothers, Mother Hills, Sleepers, Hearth); two of the store's goods (Scales, Moon Hag); nothing (Grove).
+- **q3 The gibbet:** after a hanging the body hangs on a gibbet on the green a season as a warning, then goes to the dead law; the empty gibbet stands a year. Those who pass feel dread and are slower to steal for a season; the hanged one's kin grieve again.
+- **q4 Carved stones:** once a year, the year's most-told tale, if most grown-ups hold it and there is stone in the store, is carved on a stone (V-140).
+- **q5 What a mark does:** once a season it brings back its tale to those who pass and a feeling by kind (dread at a gibbet, comfort at kin's grave or cairn, sorrow at a ruin); marks age and fall: gibbet a season hanged then a year, wooden marker ten years, cairn and carved stone for good (words wear), a cult's stone five years after the cult, a camp a season after, a cell five years after, a ruin until mended.
+- **Defaults (veto list):** Bury stays the start; a child who dies is always buried, never gibbeted or robbed; Burn is a pyre of 4 logs by the burial ground (no grave, nothing to rob or raise), a cairn 6 stones over the grave (stands, too heavy to rob in a night), short of either they are buried with a line (amounts to tune); someone whose faith is against the setting will not help and buries their own kin their faith's way by night with a line, keepers grumble, nobody is heard for it; the grave-robber (greedy, owning little, a grave with goods) digs by night and sells to the pedlar's cart; a mourner finds a robbed grave, a robber seen is heard as a thief under the Punishment law and the mourner holds a grudge for life; Burn or a cairn ends the path; existing places (cult's stone, camp, cell, ruin, grave marker) become marks; built in one go, else the dead law and goods first, then the robber and marks; rare deaths go to the 6E balance check.
