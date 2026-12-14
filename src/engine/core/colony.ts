@@ -79,6 +79,8 @@ export interface ColonyDef {
     hold: number;
     /** Days after breaking up within which a faction against the same setting keeps its name. */
     keepName: number;
+    /** Patterns that make a stock name the valley's own: `{stock}`, `{who}`, `{place}` (V-318). */
+    named: readonly string[];
   };
   petition: { days: number };
   /** The weekly moot and the elder's chair (6D Slice 3, V-248). */
@@ -127,7 +129,12 @@ export interface TroubleDef {
   turning?: boolean;
 }
 
-/** One kind of turning point: its weight in the draw and its words. */
+/** What a turning point does (V-318): each is one engine mark (`turning/marks.ts`). */
+export type TurningMark = 'feud' | 'lean' | 'elder' | 'family' | 'hard' | 'lord' | 'path';
+
+/** One kind of turning point: its weight in the draw and its words; its mark, the lines kept as
+ * its cause (`from`, and `blows` when set; `colony.trouble` lines only of `troubles`) and those
+ * that ask for it at once (`now`). */
 export interface TurningKind {
   id: string;
   weight: number;
@@ -135,6 +142,11 @@ export interface TurningKind {
   /** Heads its season's recap, and what it left (6U Slice 8): the line's slots and `{season}`. */
   title: string;
   left: string;
+  mark: TurningMark;
+  from?: readonly string[];
+  blows?: boolean;
+  now?: readonly string[];
+  troubles?: readonly string[];
 }
 
 export interface TurningDefs {
@@ -145,6 +157,8 @@ export interface TurningDefs {
   gap: number;
   most: number;
   recall: number;
+  /** Lines of fists thrown: the feud's causes and the dark paths' brawls. */
+  blows: readonly string[];
   kinds: readonly TurningKind[];
   /** The feud's memory, given each grown-up of one household about the other's head. */
   feud: string;

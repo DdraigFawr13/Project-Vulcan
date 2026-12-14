@@ -12,7 +12,6 @@ import { defOf, openPaths } from './tables.ts';
 
 /** Tiles from the one set upon within which a friend could have stepped in. */
 const NEAR = 2;
-const BLOWS = new Set(['defy.brawled', 'tavern.brawled']);
 
 /** A brawl: the nearest grown friend of the one set upon who saw it and did not step in. */
 function stoodBy(ctx: SystemContext, e: SimEvent): void {
@@ -49,6 +48,6 @@ function toldThem(ctx: SystemContext, e: SimEvent): void {
 
 /** One new line. */
 export function hear(ctx: SystemContext, e: SimEvent): void {
-  if (BLOWS.has(e.type)) stoodBy(ctx, e);
+  if (ctx.content.colony.turning.blows.includes(e.type)) stoodBy(ctx, e);
   else if (e.type === 'tale.told') toldThem(ctx, e);
 }

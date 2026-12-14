@@ -9,17 +9,16 @@ import { allLines, findEvent } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
-const BRAWLS = new Set(['defy.brawled', 'tavern.brawled']);
-
 /** The brawl line behind the wound `dead` died of, if any. */
 function brawlOf(ctx: SystemContext, e: SimEvent, dead: number): SimEvent | undefined {
   const lines = allLines(ctx.world);
+  const blows = ctx.content.colony.turning.blows;
   for (const c of e.causes) {
     const hurt = findEvent(lines, c);
     if (hurt?.type !== 'health.hurt') continue;
     for (const b of hurt.causes) {
       const brawl = findEvent(lines, b);
-      if (brawl && BRAWLS.has(brawl.type) && brawl.actors.includes(dead)) return brawl;
+      if (brawl && blows.includes(brawl.type) && brawl.actors.includes(dead)) return brawl;
     }
   }
   return undefined;

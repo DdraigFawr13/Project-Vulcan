@@ -51,7 +51,7 @@
       "passed": "passed-over"
     }
   },
-  "faction": { "least": 3, "share": 20, "strong": 10, "lean": 10, "stands": "stands with {faction}", "hold": 28, "keepName": 84 },
+  "faction": { "least": 3, "share": 20, "strong": 10, "lean": 10, "stands": "stands with {faction}", "hold": 28, "keepName": 84, "named": ["{who}'s {stock}", "The {stock} of {place}"] },
   "petition": { "days": 7 },
   "moot": {
     "every": 7,
@@ -97,17 +97,18 @@
   },
   "turning": {
     "hour": 7,
+    "blows": ["defy.brawled", "tavern.brawled"],
     "gap": 3,
     "most": 2,
     "recall": 336,
     "kinds": [
-      { "id": "feud", "weight": 3, "what": "the blows between {a}'s house and {b}'s house are not forgotten, and there is a feud between them now", "title": "The {season} of the feud", "left": "A feud: {a}'s house and {b}'s house each hold a grudge against the other." },
-      { "id": "lean", "weight": 3, "what": "the valley's {lean} is gone, its work place stands empty, and the valley tells of what it lost", "title": "The {season} the {lean} was lost", "left": "The {lean}'s work place standing empty, and a tale of what was lost." },
-      { "id": "elder", "weight": 3, "what": "{name}, the elder, is gone, and the moot will tell of them for years", "title": "The {season} {name} died", "left": "A tale of {name}, the elder, told at the moot." },
-      { "id": "family", "weight": 2, "what": "{names} have stayed, and word goes back to their kin in {place}", "title": "The {season} {names} stayed", "left": "Kin on the road from {place}." },
-      { "id": "hard", "weight": 3, "what": "nobody will forget the {season} of {trouble}", "title": "The {season} of {trouble}", "left": "A hard memory for all who felt {trouble}." },
-      { "id": "lord", "weight": 2, "what": "the lord's hard year: {names} will not carry his share as they did", "title": "The lord's hard {season}", "left": "A faction set against the lord's share." },
-      { "id": "path", "weight": 2, "what": "{name} turns down a dark road", "title": "The {season} {name} turned", "left": "{name} on a dark road." }
+      { "id": "feud", "weight": 3, "what": "the blows between {a}'s house and {b}'s house are not forgotten, and there is a feud between them now", "title": "The {season} of the feud", "left": "A feud: {a}'s house and {b}'s house each hold a grudge against the other.", "mark": "feud", "from": ["contest.rival", "self.lost", "dark.killed"], "blows": true, "now": ["dark.killed"] },
+      { "id": "lean", "weight": 3, "what": "the valley's {lean} is gone, its work place stands empty, and the valley tells of what it lost", "title": "The {season} the {lean} was lost", "left": "The {lean}'s work place standing empty, and a tale of what was lost.", "mark": "lean", "from": ["lean.gone"] },
+      { "id": "elder", "weight": 3, "what": "{name}, the elder, is gone, and the moot will tell of them for years", "title": "The {season} {name} died", "left": "A tale of {name}, the elder, told at the moot.", "mark": "elder", "from": ["health.died"], "now": ["health.died"] },
+      { "id": "family", "weight": 2, "what": "{names} have stayed, and word goes back to their kin in {place}", "title": "The {season} {names} stayed", "left": "Kin on the road from {place}.", "mark": "family", "from": ["people.strangerStays"] },
+      { "id": "hard", "weight": 3, "what": "nobody will forget the {season} of {trouble}", "title": "The {season} of {trouble}", "left": "A hard memory for all who felt {trouble}.", "mark": "hard", "from": ["colony.trouble"], "troubles": ["hunger", "cold", "theft", "grief", "fear", "river"] },
+      { "id": "lord", "weight": 2, "what": "the lord's hard year: {names} will not carry his share as they did", "title": "The lord's hard {season}", "left": "A faction set against the lord's share.", "mark": "lord", "from": ["colony.trouble"], "troubles": ["lord"] },
+      { "id": "path", "weight": 2, "what": "{name} turns down a dark road", "title": "The {season} {name} turned", "left": "{name} on a dark road.", "mark": "path" }
     ],
     "feud": "feud",
     "hard": "hard-season",

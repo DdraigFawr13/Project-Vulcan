@@ -9,7 +9,6 @@
 // points. The lord's burden (`turning`) forms a faction only through its turning point.
 import {
   list,
-  TICKS_PER_DAY,
   type EngineContent,
   type LawDef,
   type TroubleDef,
@@ -20,7 +19,8 @@ import { grown } from '../family/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { addFaction, pastName } from './faction.ts';
+import { addFaction } from './faction.ts';
+import { nameFaction } from './factionname.ts';
 import { factionsOf } from './tables.ts';
 
 const MOST_CAUSES = 4;
@@ -83,16 +83,10 @@ function formFrom(
   causes: number[],
   holds = 0,
 ): number {
-  const { world } = ctx;
-  const taken = new Set(factionsOf(world).map((f) => f['name'] as string));
-  const free = t.names.filter((n) => !taken.has(n));
-  const day = Math.floor(world.tick / TICKS_PER_DAY);
-  const name =
-    pastName(ctx, ask.def.id, `trouble.${t.id}`) ??
-    free[day % Math.max(1, free.length)] ??
-    `Those who feel ${t.name}`;
+  const fallback = `Those who feel ${t.name}`;
+  const named = nameFaction(ctx, ask.def.id, `trouble.${t.id}`, t.names, members, fallback);
   return addFaction(ctx, ask.def, members, {
-    ...{ name, days: t.name, causes, asks: ask.asks, trouble: t.id, holds },
+    ...{ ...named, days: t.name, causes, asks: ask.asks, trouble: t.id, holds },
   });
 }
 

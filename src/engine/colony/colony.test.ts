@@ -23,6 +23,7 @@ import {
   weigh,
   type EntityRow,
 } from '../index.ts';
+import { localName } from './factionname.ts';
 import { trustBy } from './vote.ts';
 
 const sim = createSim(content);
@@ -74,9 +75,12 @@ describe('standing, the elder and factions', () => {
     );
     // The members are exactly the people the table says hold the grievance strongly.
     expect(names.sort()).toEqual(strong.sort());
-    expect(content.laws.laws.find((l) => l.id === 'rations')!.settings[2]!.faction).toContain(
-      f['name'],
-    );
+    // Named from the setting's stock names after one of its members (V-318; a plain seed has no
+    // valley name for the other pattern).
+    const stocks = content.laws.laws.find((l) => l.id === 'rations')!.settings[2]!.faction!;
+    const stock = stocks.find((n) => (f['name'] as string).endsWith(n.replace(/^The /, '')));
+    expect(stock).toBeDefined();
+    expect(names.some((n) => f['name'] === `${n}'s ${stock!.replace(/^The /, '')}`)).toBe(true);
     const formed = lines(w, 'colony.faction').at(-1)!;
     const petition = lines(w, 'colony.petition').at(-1)!;
     expect(petition.causes).toContain(formed.id);
@@ -113,6 +117,17 @@ describe('standing, the elder and factions', () => {
     expect(elderOf(w)).toBe(0);
     expect(standingOf(w, content)).toBe(was + content.colony.standing.elderDied.by);
     expect(lines(w, 'colony.standing').at(-1)!.data['text']).toMatch(/the elder, died/);
+  });
+
+  it("names a faction after one of its members or the valley's name (V-318)", () => {
+    const w = createWorld(sim, 'anvil/1');
+    const p = alive(w)[0]!;
+    const name = p['name'] as string;
+    expect(localName(w, content, 'The Lean Mouths', 0, p.id)).toBe(`${name}'s Lean Mouths`);
+    expect(localName(w, content, 'The Lean Mouths', 1, p.id)).toMatch(/^The Lean Mouths of \S/);
+    expect(localName(createWorld(sim, 'anvil'), content, 'The Lean Mouths', 1, 0)).toBe(
+      'The Lean Mouths',
+    );
   });
 
   it('holds a faction together for its first days, and one formed again keeps its name', () => {

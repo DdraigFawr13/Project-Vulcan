@@ -16,7 +16,8 @@ export const COLONY_TABLES: Schemas = {
   /** A faction against a law's setting: its name, members, the line it formed with and when;
    * its petition: the setting it asks for, its line, the tick it is due and its state (`open`,
    * `stood`, `ignored`); a trouble's faction (6U Slice 6) its trouble id and the tick it holds
-   * together to (0: `hold` days). */
+   * together to (0: `hold` days); its stock name (1-based in the setting's or trouble's names, 0
+   * none), the `named` pattern and the member it is named after (V-318). */
   faction: {
     law: 'text',
     setting: 'text',
@@ -31,6 +32,9 @@ export const COLONY_TABLES: Schemas = {
     spoken: 'count',
     trouble: 'text',
     holds: 'int',
+    stock: 'int',
+    how: 'int',
+    lead: 'int',
   },
   /** A moot or the elder's chair (6D Slice 3, V-248): `kind` (`moot`, `chair`), the day, its
    * state (`called`, `held`), who was called, who came into the hall (`there`) and who stood

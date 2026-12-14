@@ -1,6 +1,6 @@
 // Shape of Vulcan's colony file (src/content/data/colony.json, P6.6, V-158, V-159): the colony's
 // standing and its causes, the elder, factions and their petitions, and the mood word's causes.
-import { bool, list, map, num, obj, opt, ref } from './schema';
+import { bool, list, map, num, obj, oneOf, opt, ref } from './schema';
 import { count, id, text } from './schema-fields';
 
 // A cause of standing: `by` points for `days` days, in words.
@@ -68,7 +68,9 @@ export const COLONY_SCHEMAS = {
     }),
     // A faction: at least `least` people and `share` per cent of the colony each `strong` points
     // short of keeping one law; its members' answers lean `lean` more against it. It holds
-    // together `hold` days, and one formed again within `keepName` days keeps its old name.
+    // together `hold` days, and one formed again within `keepName` days keeps its old name. Its
+    // name is a stock name made the valley's own by a `named` pattern (V-318): `{stock}` the stock
+    // name without "The", `{who}` a member's name, `{place}` the valley's name.
     faction: obj({
       least: num({ min: 2 }),
       share: num({ min: 0, max: 100 }),
@@ -77,6 +79,7 @@ export const COLONY_SCHEMAS = {
       stands: text,
       hold: count,
       keepName: count,
+      named: list(text),
     }),
     petition: obj({ days: num({ min: 1 }) }),
     // The moot (6D Slice 3, V-248): every `every` days, on day `on` of the week, at `hour`, for
@@ -132,9 +135,20 @@ export const COLONY_SCHEMAS = {
       gap: num({ min: 1 }),
       most: num({ min: 1 }),
       recall: num({ min: 1 }),
+      // Fists thrown (`blows`): read by the feud's causes and the dark paths (one list, V-318).
+      blows: list(text),
       // `title` heads its season's recap and `left` says what it left (6U Slice 8), slots from
-      // the line's own words and `{season}`.
-      kinds: list(obj({ id, weight: num({ min: 1 }), what: text, title: text, left: text })),
+      // the line's own words and `{season}`. What a kind does (V-318, content not code): its
+      // `mark`, the lines kept as its cause (`from`, plus `blows`; a trouble's only for
+      // `troubles`), and the lines that ask for it at once (`now`).
+      kinds: list(
+        obj({
+          ...{ id, weight: num({ min: 1 }), what: text, title: text, left: text },
+          mark: oneOf('feud', 'lean', 'elder', 'family', 'hard', 'lord', 'path'),
+          ...{ from: opt(list(text)), blows: opt(bool()), now: opt(list(text)) },
+          troubles: opt(list(text)),
+        }),
+      ),
       feud: ref('memories'),
       hard: ref('memories'),
       kin: num({ min: 1 }),
