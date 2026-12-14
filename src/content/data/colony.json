@@ -85,14 +85,17 @@
     "days": 14,
     "ask": "They mean to ask that the {law} be {setting}.",
     "none": "No law answers it, and it stands.",
+    "land": { "least": 2, "share": 10, "days": 7 },
     "kinds": [
       { "id": "hunger", "name": "hunger", "memories": ["went-hungry", "short-meals", "short-meals-hard"], "asks": [{ "law": "feasts", "to": "few" }, { "law": "strangers", "to": "closed" }], "names": ["The Lean Mouths", "The Empty Bowls"] },
-      { "id": "cold", "name": "the cold", "memories": ["cold-night", "slept-rough"], "asks": [{ "law": "hearths", "to": "roaring" }], "names": ["The Frost Benches", "The Cold Feet"] },
+      { "id": "cold", "name": "the cold", "memories": ["cold-night", "slept-rough"], "asks": [{ "law": "hearths", "to": "roaring" }], "names": ["The Frost Benches", "The Cold Feet"], "leans": ["wool"] },
       { "id": "theft", "name": "theft and blows", "memories": ["saw-theft", "robbed-by", "saw-brawl", "brawled"], "asks": [{ "law": "punishment", "to": "away" }], "names": ["The Locked Doors", "The Barred Gate"] },
       { "id": "grief", "name": "grief", "memories": ["grief", "lost-spouse", "lost-child", "lost-parent", "lost-sibling", "lost-friend"], "asks": [], "names": [] },
-      { "id": "fear", "name": "fear of the wild", "memories": ["fear-attack", "saw-attack", "saw-tracks", "met-beast", "saw-body"], "asks": [], "names": [] },
+      { "id": "fear", "name": "fear of the wild", "memories": ["fear-attack", "saw-attack", "saw-tracks", "met-beast", "saw-body"], "asks": [], "names": [], "leans": ["game", "timber"] },
       { "id": "lord", "name": "the lord's burden", "memories": ["lord-bitter", "lean-tithe", "grumbled-lord"], "asks": [{ "law": "lord", "to": "defiant" }], "names": ["The Short Sack", "The Kept Harvest"], "turning": true },
-      { "id": "river", "name": "floods", "memories": ["river-took"], "asks": [], "names": [] }
+      { "id": "river", "name": "floods", "memories": ["river-took"], "asks": [], "names": [] },
+      { "id": "below", "name": "the dark below", "memories": ["bad-air", "lost-dark"], "asks": [], "names": [], "leans": ["ore", "salt", "stone"] },
+      { "id": "uncanny", "name": "the uncanny out in the wild", "memories": ["unease"], "asks": [], "names": [], "leans": ["spring"] }
     ]
   },
   "turning": {
@@ -106,7 +109,7 @@
       { "id": "lean", "weight": 3, "what": "the valley's {lean} is gone, its work place stands empty, and the valley tells of what it lost", "title": "The {season} the {lean} was lost", "left": "The {lean}'s work place standing empty, and a tale of what was lost.", "mark": "lean", "from": ["lean.gone"] },
       { "id": "elder", "weight": 3, "what": "{name}, the elder, is gone, and the moot will tell of them for years", "title": "The {season} {name} died", "left": "A tale of {name}, the elder, told at the moot.", "mark": "elder", "from": ["health.died"], "now": ["health.died"] },
       { "id": "family", "weight": 2, "what": "{names} have stayed, and word goes back to their kin in {place}", "title": "The {season} {names} stayed", "left": "Kin on the road from {place}.", "mark": "family", "from": ["people.strangerStays"] },
-      { "id": "hard", "weight": 3, "what": "nobody will forget the {season} of {trouble}", "title": "The {season} of {trouble}", "left": "A hard memory for all who felt {trouble}.", "mark": "hard", "from": ["colony.trouble"], "troubles": ["hunger", "cold", "theft", "grief", "fear", "river"] },
+      { "id": "hard", "weight": 3, "what": "nobody will forget the {season} of {trouble}", "title": "The {season} of {trouble}", "left": "A hard memory for all who felt {trouble}.", "mark": "hard", "from": ["colony.trouble"], "troubles": ["hunger", "cold", "theft", "grief", "fear", "river", "below", "uncanny"] },
       { "id": "lord", "weight": 2, "what": "the lord's hard year: {names} will not carry his share as they did", "title": "The lord's hard {season}", "left": "A faction set against the lord's share.", "mark": "lord", "from": ["colony.trouble"], "troubles": ["lord"] },
       { "id": "path", "weight": 2, "what": "{name} turns down a dark road", "title": "The {season} {name} turned", "left": "{name} on a dark road.", "mark": "path" }
     ],

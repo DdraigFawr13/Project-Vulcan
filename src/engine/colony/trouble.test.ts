@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import {
+  addEntity,
   allLines,
   createSim,
   createWorld,
@@ -95,5 +96,22 @@ describe('troubles', () => {
     feel(w, ctx, 'went-hungry', T.days);
     const f = factionsOf(w)[0]!;
     expect([f['law'], f['asks'], f['trouble']]).toEqual(['strangers', 'closed', 'hunger']);
+  });
+
+  it("the valley's own trouble is heard by two in a week; elsewhere it waits for V-159's bar", () => {
+    const heard = (lean: string) => {
+      const w = createWorld(sim, 'anvil');
+      const ctx = contextFor(w, sim, colonySystem);
+      addEntity(w, 'lean', { kind: lean, state: 'open' });
+      const two = grownUps(w).slice(0, T.land.least);
+      for (let d = 0; d < T.land.days; d++) {
+        w.tick += TICKS_PER_DAY;
+        for (const p of two) addMemory(ctx, p.id, 'bad-air', w.begunEvent);
+        troublesDay(ctx);
+      }
+      return lines(w, 'colony.trouble').map((e) => e.data['kind']);
+    };
+    expect(heard('ore')).toEqual(['below']);
+    expect(heard('fish')).toEqual([]);
   });
 });

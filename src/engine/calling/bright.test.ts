@@ -16,6 +16,7 @@ import {
   type EntityRow,
 } from '../index.ts';
 import { contextFor } from '../sim/system.ts';
+import { tallyWalks } from './bright.ts';
 import { callingDay } from './take.ts';
 
 const sim = createSim(content);
@@ -70,6 +71,26 @@ describe('the 6U callings', () => {
     ctx.state[`walk#${b.id}@${season - 1}`] = 60;
     callingDay(ctx);
     expect(callingOf(w, a.id)?.['calling']).toBe('wanderer');
+  });
+
+  it("counts a walk's hours only up in the hills, 30 m or more above the green", () => {
+    const { w, a, b, ctx } = valley();
+    const m = w.map;
+    const green = m.elevation![m.startY * m.width + m.startX]!;
+    const tile = (high: boolean) => {
+      for (let i = 0; i < m.width * m.height; i += 1)
+        if (m.elevation![i]! >= green + 30 === high)
+          return { x: i % m.width, y: Math.floor(i / m.width) };
+      throw new Error('no such tile');
+    };
+    Object.assign(a, { doing: 'pastime', pastime: 'walk', ...tile(true) });
+    Object.assign(b, { doing: 'pastime', pastime: 'walk', ...tile(false) });
+    tallyWalks(w, content, ctx.state);
+    const hours = (p: EntityRow) =>
+      Object.entries(ctx.state)
+        .filter(([k]) => k.startsWith(`walk#${p.id}@`))
+        .map(([, n]) => n);
+    expect([hours(a), hours(b)]).toEqual([[1], []]);
   });
 
   it('makes a troublemaker at two brawls in a year, stirs a friend, and gives it up on a dark path', () => {

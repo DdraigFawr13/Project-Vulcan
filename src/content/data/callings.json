@@ -145,7 +145,7 @@
           "id": "held",
           "sign": "Always off over the hills: their long walks go twice as far, and what they see becomes known.",
           "bar": [
-            { "test": "walked", "from": 50, "times": 2, "word": "walked {n} hours in the hills this year, twice anyone else" }
+            { "test": "walked", "from": 50, "times": 2, "rise": 30, "word": "walked {n} hours in the hills this year, twice anyone else" }
           ]
         }
       ],

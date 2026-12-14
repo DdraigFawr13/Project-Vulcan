@@ -1,7 +1,8 @@
 // How an ambition ends (6U Slice 5, V-282 q2, q4, q5): met (a line and `memory`), given up after
 // two years with no step closer (a line naming what was missing and `gaveUp`), lost to another
 // after one prize (a line naming the winner, `lost` about them, and `rival` both ways), or with
-// its holder in the ground (a line at the burial). Each sets `ended`; `failed` says how it failed.
+// its holder in the ground (a line at the burial). Each sets `ended`; `failed` says how it failed
+// (`gone` for one ended by what it needed going, or by a blow, `blows.ts`: both read "given up").
 import { pronouns, type AmbitionDef, type EntityRow } from '../core/index.ts';
 import { personName } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
