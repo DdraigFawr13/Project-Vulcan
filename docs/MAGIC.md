@@ -1,6 +1,6 @@
 # Magic
 
-Detail for Phase 7 (`docs/phases/PHASE_7.md`). Each slice's build thread reads its own section. From the plan's Phase 7 file (P7.1 to P7.7), V-073 (magic joins ordinary trades; stations are enchanting, the still, the ward-carver and a stone circle), V-252 and V-318 q5 (the eight magic dark paths), and the spec round `questions-p7-spec-1` (answers recorded as a DECISIONS row when Morgan sends them). Research: `docs/research/2026-12-14-magic-design.md`.
+Detail for Phase 7 (`docs/phases/PHASE_7.md`). Each slice's build thread reads its own section. From the plan's Phase 7 file (P7.1 to P7.7), V-073 (magic joins ordinary trades; stations are enchanting, the still, the ward-carver and a stone circle), V-252 and V-318 q5 (the eight magic dark paths), and the spec round `questions-p7-spec-1` (every recommendation, V-320). Research: `docs/research/2026-12-14-magic-design.md`.
 
 What the game already has, read from the code on 2026-12-14 (main `aea17b9`): `tiers.json` (none, faint, gifted, strong, exceptional, legendary, each with power and caps); per-race `magicTierWeights` in `races.json` (humans 35% faint, 5% gifted or more; elves 18% gifted or more); six schools in `schools.json` (fire, water, earth, air, life, mind, each `castingCost.fatigue` 5); 24 magic abilities in `abilities.json` (kindle, mend, soothe, calm, read the rain at power 1; call the rain, warm wind at 8; dread, call the storm at 13; each with a school and `learnFrom` teacher or book); `awakenings.json` (long study of a book to faint, long keeping of an item to gifted); aura spots on every map (`map/aura.ts`: 2 to 4 surface spots by school, one deep, `auraAt`); each culture's `magic` attitude (wary, licensed, respected, honoured, sacred), already leaning the Strange ways law (`laws.json`); the needs `rest`, `faith`, `purpose`; books, scribes and the schoolroom (`teach`); wandering masters (`asks/masters.ts`); the quack, the zealot, the strange one and the prophet (6E); great works including standing stones (6U). Nobody in the game has a tier yet: no engine code reads tiers or schools.
 
@@ -36,7 +36,7 @@ Each is a `callings.json` dark entry on 6E's frame (bar, feed, hold, sign, acts,
 
 ## Balance (Slice 10)
 
-Ten years on six picker valleys: at least 5 of the 8 magic paths seen; a valley with a Gifted and one without differ on `npm run same`; the Gifted are rare (spec q1); every spell, sign and path stage carries a cause.
+Morgan's aim (V-320): a Gifted person shapes the colony's story, and the phase fails if magic is boring or its impacts are all alike. Ten years on six picker valleys: at least 5 of the 8 magic paths seen; no two valleys' Gifted leave the same kind of mark (school, trade, path and ending differ); a valley with a Gifted and one without differ on `npm run same`; the Gifted are rare (spec q1); every spell, sign and path stage carries a cause.
 
 ## Left out on purpose
 

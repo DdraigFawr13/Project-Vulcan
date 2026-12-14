@@ -1,13 +1,13 @@
 # Phase 7: Magic
 
-Rare, consequential, visible (plan pillar: "One Gifted hedge-witch changes a decade; an artifact always costs something"). Built from the plan's Phase 7 file (P7.1 to P7.7), V-073, and the eight magic dark paths Morgan chose (V-252, V-318 q5): the necromancer, the fey-touched, hunting the Gifted, the weather-caller, the bargain-witch, the hungry stone, the false Gifted and the burnt-out. Morgan chose to design magic now, with 6E's last slices finished beside it (V-318 q1). The spec's forks go to Morgan as round `questions-p7-spec-1` on the form inbox; page https://claude.ai/artifact/P1RipFenGF5k5AFPMb6fga. Detail: `docs/MAGIC.md`.
+Rare, consequential, visible (plan pillar: "One Gifted hedge-witch changes a decade; an artifact always costs something"). Built from the plan's Phase 7 file (P7.1 to P7.7), V-073, and the eight magic dark paths Morgan chose (V-252, V-318 q5): the necromancer, the fey-touched, hunting the Gifted, the weather-caller, the bargain-witch, the hungry stone, the false Gifted and the burnt-out. Morgan chose to design magic now, with 6E's last slices finished beside it (V-318 q1). The spec's forks were settled on round `questions-p7-spec-1` (every recommendation, V-320); page https://claude.ai/artifact/P1RipFenGF5k5AFPMb6fga. Detail: `docs/MAGIC.md`.
 
 Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 
 ## Status
 
 - [x] Magic dark paths chosen (V-318 q5)
-- [ ] Spec round `questions-p7-spec-1` answered (DECISIONS row when answered)
+- [x] Spec round `questions-p7-spec-1` answered 2026-12-14, every rec (V-320)
 - [ ] Slice 1, the gift (engine)
 - [ ] Slice 2, learning and the hedge-witch (engine)
 - [ ] Slice 3, spells at work and the burnt-out (engine)
@@ -45,7 +45,7 @@ Each slice gets a mock-up round, then a fresh build thread (VR-74); over 1,200 l
 Mock-up: Engine (100 births by race; ten years on six valleys: who was Gifted, where, which school, knacks seen). Done when: tier counts across 100 births match the race weights (P7.1); a Gifted parent and an aura spot raise the odds, each with a line; faint never casts.
 
 - Waits for: the speed pass.
-- Reading list: `docs/MAGIC.md`; `src/engine/family/MODULE.md`; `src/engine/map/MODULE.md`; `src/engine/people/MODULE.md`; `docs/DECISIONS.md` V-073 V-318
+- Reading list: `docs/MAGIC.md`; `src/engine/family/MODULE.md`; `src/engine/map/MODULE.md`; `src/engine/people/MODULE.md`; `docs/DECISIONS.md` V-073 V-318 V-320
 
 ### Slice 2: learning and the hedge-witch
 
@@ -105,7 +105,7 @@ Screen mock-up: stations and circle on the map, path signs, artifacts in the ins
 
 ### Balance and review
 
-Ten years on six picker valleys with `npm run same`. Done when: at least 5 of the 8 magic paths seen; valleys with and without a Gifted differ; the playtest: a Gifted child taught by a hedge-witch warms the hall through a hard winter, and a Skarn-born faction wants her banished.
+Ten years on six picker valleys with `npm run same`. Done when: at least 5 of the 8 magic paths seen; valleys with and without a Gifted differ, and no two valleys' Gifted leave the same kind of mark (Morgan, V-320); the playtest: a Gifted child taught by a hedge-witch warms the hall through a hard winter, and a Skarn-born faction wants her banished.
 
 - Waits for: Slice 9.
 - Reading list: `docs/MAGIC.md`; `docs/VALLEY_BALANCE.md`; `tools/same.mjs`
