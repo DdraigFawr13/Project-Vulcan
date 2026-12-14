@@ -6,8 +6,8 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 
 ## Status
 
-- [x] Runs-same review answered, 2026-11-23, every recommendation (V-266)
-- [x] Spec form answered, 2026-11-30, every rec (V-267, https://claude.ai/artifact/4aRrTzKkzXYRuojjaKMajs)
+- [x] Runs-same review answered 2026-11-23, every rec (V-266)
+- [x] Spec form answered 2026-11-30, every rec (V-267, https://claude.ai/artifact/4aRrTzKkzXYRuojjaKMajs)
 - [x] Slice 1, the sameness check (tool): `npm run same`, built 2026-12-02
 - [x] Slice 2, pastimes and home projects (engine): mock-up form 2026-12-02, https://claude.ai/artifact/EHVUGsowci41TANxX2kVSs answered 2026-12-02, every rec (V-273); built 2026-12-02, idle 2 to 8% (V-274)
 - [x] Slice 3, valley leans, part 1 (engine): mock-up form 2026-12-02, https://claude.ai/artifact/GGPgpoQcWovRq7TAm6AyVD answered 2026-12-02, every rec (V-276); built 2026-12-03, 3 known (V-280)
@@ -15,8 +15,8 @@ What runs show today (6D review runs, main `c7480c4`, six picker valleys, 4 to 5
 - [x] Slice 5, ambitions through life and new callings (engine): mock-up 12-03, all recs (V-282); built 12-03, 35% fail (V-293)
 - [x] Slice 6, troubles and turning points (engine): mock-up 12-03, all recs (V-285); built 12-13 (V-298)
 - [x] Slice 7, big works: mock-up, all recs (V-288); built 12-13 (V-300)
-- [x] Slice 8, every valley on screen: every rec (V-290); V-302, V-303
-- [ ] 6U balance and review
+- [x] Slice 8, every valley on screen: all recs (V-290); V-302, V-303
+- [x] Balance: V-309, `docs/VALLEY_BALANCE.md`
 
 ## The rule all of this keeps (V-041, V-049)
 
