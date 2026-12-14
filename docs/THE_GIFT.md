@@ -1,6 +1,6 @@
 # The gift (Phase 7 Slice 1)
 
-Detail for Slice 1 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "The gift (Slice 1)" (V-320). This file holds the mock-up's measurements and answers (V-324).
+Detail for Slice 1 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "The gift (Slice 1)" (V-320). This file holds the mock-up's measurements and answers (V-325).
 
 ## Mock-up (2026-12-14)
 
@@ -12,7 +12,7 @@ Round `questions-p7-s1-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **Estimate on the run people (proposed rules below):** 5.2 Gifted or stronger expected, 38 faint; at one knack per 80 hours of linked work, 38 faint people in one draw had about 375 knacks in 21 valley-years.
 - **Found:** the spec's "aura at the home" (`auraAt`) almost never fires; `races.json` already holds each people's `affinityWeights` for schools, unused until now; few births in the first years, so a Gifted line shows only after about year five.
 
-## Answers (V-324)
+## Answers (V-325)
 
 - **q1 Near a spot means a morning's walk.** A child born in a home within 30 tiles of a surface spot gets twice the odds of Gifted or stronger, and half the time that spot's school. Founders and newcomers roll by their people only. Replaces "the home's `auraAt`" (MAGIC.md).
 - **q2 A Gifted parent triples the odds** of Gifted or stronger (a human child 1 in 20 to about 1 in 7; both raises about 3 in 10).
