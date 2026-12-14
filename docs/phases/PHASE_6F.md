@@ -8,15 +8,16 @@ What exists today is in `docs/WATER_AND_WEATHER.md` "Today".
 
 - [x] Design form answered, 2026-11-20, every recommendation (V-271)
 - [x] Spec form answered, 2026-11-30, every recommendation (V-272)
-- [x] Slice 1, the river's level and floods, 2026-12-02 (V-275)
-- [x] Slice 2, weather events, 2026-12-03 (V-283, V-284, V-286, V-289)
+- [x] Slice 1, the river's level and floods; V-275
+- [x] Slice 2, weather events; V-283, V-284, V-286, V-289
 - [x] Slice 3, living with the river; V-287, V-294, V-297
 - [x] Slice 4, land law, ditches, leat; V-291, V-299
 - [x] Slice 5, shaping the land; V-292, V-301
 - [x] Slice 6, mountains; V-295, V-305, V-307, V-310, V-314
 - [x] Slice 7, rivers that move; V-304, V-309, V-311
 - [x] Slice 8, water, weather on screen; V-306, V-315
-- [ ] 6F balance and review; V-312
+- [x] Balance; V-312, V-317
+- [ ] Phase review
 
 ## The rule all of this keeps (V-041, V-049)
 

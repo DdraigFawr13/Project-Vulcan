@@ -29,3 +29,25 @@ Measured on main `759803d` (before 6F S7 part 1 and S6 part 3): ten years of wea
 - **q4 Drains:** `shape.drain.least` 12 to 6 tiles.
 - **q5 Gales:** `storms.gale.chance` 0.3 to 0.2 (amends V-283).
 - **Defaults kept:** cave-ins, washing and terraces, levelling as built; ten years of weather on six valleys plus as many colony years as fit in 90 minutes a valley; 6U's sameness check beside; the same build ends with the 6F `phase-review`.
+
+## As built (V-317)
+
+- **q1:** a trip from the water in a drought waters `storms.drought.carry` (0.5) of a pail's rows: 2 rows, not 4 (`land/water-fields.ts` `pailOf`); the line taking it up says so and cites the drought (`work.tookUpWateringDrought`).
+- **q1 tuning:** unwatered rows now wither `storms.drought.wither` 7 days into a drought (was 14). Ten years of weather on six valleys gave 25 droughts, only 2 of them long enough for the old gate (35 dry days); 5, on four valleys, reach the new one (28).
+- **q2:** a field block scores `field.weigh.silt` (20) per tile a flood silted (`build/fieldsite.ts`), about a fifth of a tile nearer the green each; the siting line names the silt.
+- **q3 to q5:** `under.flood.rain` 14, `shape.drain.least` 6, `storms.gale.chance` 0.2, as answered.
+
+## Measured after the build (main `2a572f8` plus this slice)
+
+Weather only, ten years, six valleys: kinds 5 to 7 each; commonest lightning (Anvil), flood (Smoke, Tallow), drought (Ledger), gale (Crow), rockfall (Glen): five leaders, met. Colonies cut at 90 minutes (Ledger 5 years, Tallow and Glen 4, Smoke 3); data `/mnt/project-files/vulcan/6f-s9-build/`.
+
+| Valley | Floods | Homes flooded | Rows drowned | Fields on silt | Droughts (days) | Rows withered | Mine floods | Deaths |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ledger | 0 | 0 | 0 | 0 | 4 (21-47) | 0 | 1 | 0 |
+| Smoke | 7 | 35 | 3 | 3 | 1 (41) | 0 | 3 | 0 |
+| Tallow | 7 | 0 | 0 | 0 | 2 | 0 | 0 | 1 (a burn) |
+| Glen | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 1 (flux) |
+
+- **Still missed:** a flood reaching homes or fields (Smoke only; Tallow's 7 floods stayed off its fields and homes) and a drought costing rows (none withered). Ledger's 47-day drought, probed day by day: its 30-tile field had 13 parched rows nobody watered for 9 days (farmers were reaping), then was reaped one day before the rows would have withered. Unwatered rows still lose yield each dry day.
+- No death came from water or weather. Mine floods fell (Anvil had 13 in 8 years before). No marsh drained (each refused by its law); no cave-in.
+- These two go to the 6F phase review with the 6U numbers, not more tuning here (time box spent).
