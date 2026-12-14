@@ -1,4 +1,4 @@
-// 6F Slice 3 part 2 (spec form q3), fixed by V-310: a frozen river walks as ground, but where its
+// 6F Slice 3 part 2 (spec form q3), fixed by V-312: a frozen river walks as ground, but where its
 // ice is thin and melting a grown-up stepping onto it from the bank may break through, with a line
 // citing the weather, once a day a walker; thick ice holds through a mild day, and once it has
 // broken the colony steps warily on it for a few days.
@@ -50,7 +50,7 @@ function riverside() {
   return { w, map, r, grown, day, step, bank: [bx, by] };
 }
 
-describe('the frozen river road (6F Slice 3, V-310)', () => {
+describe('the frozen river road (6F Slice 3, V-312)', () => {
   it('thin ice breaks on a melting day, once a day a walker, not on a freezing one', () => {
     const { map, r, grown, day, step, bank } = riverside();
     map.ice[r] = 0x80 | (game.seasons.ice.river + 2);

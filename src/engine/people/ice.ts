@@ -1,11 +1,11 @@
-// The frozen river road (6F Slice 3 part 2, V-287's defaults; spec form q3; fixed by V-310): a
+// The frozen river road (6F Slice 3 part 2, V-287's defaults; spec form q3; fixed by V-312): a
 // frozen river is walked like any ice (paths `grid.ts`). Where its ice is rotten, thin (under
 // `living.ice.thin` freezing degree-days past what freezes it) and melting today, a grown-up
 // stepping onto it from the bank breaks through at `ice.breaks`, drags themselves back out hurt,
 // and `ice.drown` of those the water takes. The ice is tried once a day a person, and once it has
 // broken the colony steps warily on it for `ice.days` days, so it takes nobody in that time.
 // Children are light enough that it holds them. Each line cites the day's weather spell.
-// V-310: the first rule counted every day above freezing after a frosty one as a thaw, so mild
+// V-312: the first rule counted every day above freezing after a frosty one as a thaw, so mild
 // winters kept the ice rotten for weeks while the river was walked daily as a road.
 import { TICKS_PER_DAY, WATER, streamFor, type EntityRow } from '../core/index.ts';
 import { grown } from '../family/index.ts';
