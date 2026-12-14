@@ -51,3 +51,13 @@ smoke/2 settled and jumped two years by the jump tray with every stop set to Not
 ## 7. Answers (V-318)
 
 Morgan answered the round on 2026-12-14: magic is designed now, with 6E's last slices finished beside it (not the recommendation); every other recommendation taken, all five magic dark paths ticked, no default vetoed. Order of work: the fix bundle, then the speed pass; the Phase 7 design thread and the 6E Slice 6 mock-up start beside them; then the divergence pass.
+
+## 8. Fix bundle built (V-319)
+
+The defaults of section 7 in one PR, measured 2026-12-14:
+
+- Droughts: start from any dry run of 21 days or more inside their months. Weather alone, 10 years on anvil/1, ledger/1, tallow/1 and smoke/2: the same 16 droughts as before (no dry run crossed into Seedmonth); unwatered rows could wither on 14 days at Ledger and 17 at Smoke, none at Anvil or Tallow. Whether farmers lose rows is for the divergence pass.
+- Causes, lightning among the five highest lone trees, the flood line on newly known land, faction names from a member or the valley, turning kinds in content: as V-319; each has a test that fails on the old code.
+- Wanderer: unchanged. The bar was never absolute: 50 hours and twice the next walker (`callings.json`, V-293), so only the valley's top walker can hold it.
+- Quick check: 45 to 60 s before; 35.6, 35.9 and 38.2 s after, with the fifteen slowest quick-tier files moved to the full tier (`vitest.config.ts`).
+
