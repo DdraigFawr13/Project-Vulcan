@@ -86,6 +86,24 @@ const slowFiles = [
   // regions (17 s under load) and a 40-day hard winter (8 s).
   'src/engine/region/region.test.ts',
   'src/engine/defy/defy.test.ts',
+  // The quick tier's fifteen slowest files (Phase 6 review, V-318), 5 to 13 s each and about 95 s
+  // of its 138 s of test time under load as measured 2026-12-14, which had taken `npm run check`
+  // to 45 to 60 s against its 40 s (38 to 40 s with the first eleven out, so four more).
+  'src/engine/law/laws6.test.ts',
+  'src/engine/bigwork/bigwork.test.ts',
+  'src/engine/herding/cry.test.ts',
+  'src/engine/ditch/ditch.test.ts',
+  'src/engine/law/law.test.ts',
+  'src/engine/land/face.test.ts',
+  'src/engine/fire/air.test.ts',
+  'src/engine/self/self.test.ts',
+  'src/engine/lean/part2.test.ts',
+  'src/engine/turning/turning.test.ts',
+  'src/engine/mine/adit.test.ts',
+  'src/engine/town/names.test.ts',
+  'src/engine/ditch/drain.test.ts',
+  'src/engine/build/pains.test.ts',
+  'src/engine/build/shape.test.ts',
 ];
 
 // The longest files (6T fix A, P5, 2026-11-21): 25 files of 8 to 40 s each, 400 s of the full
