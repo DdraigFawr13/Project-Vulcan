@@ -5,5 +5,5 @@ export { corridorOf } from './corridor.ts';
 export { droughtInto, passShut, streamsLow, witherLine } from './events.ts';
 export { stormDue, warningToday } from './sky.ts';
 export { bitsSet, dryDaysToWade, riverDays } from './riverlog.ts';
-export { forgetCorridor } from './corridor.ts';
+export { forgetCorridor, sides } from './corridor.ts';
 export { chainage, standing } from './creep.ts';

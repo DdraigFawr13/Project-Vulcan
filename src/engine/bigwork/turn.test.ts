@@ -99,4 +99,37 @@ describe('the turned river', () => {
     // Turned once, there is no second course by the homes to dig.
     expect(courseFor(w, content)).toBeUndefined();
   });
+
+  it('sent back, it is refused: the river can be turned only one way', () => {
+    const { w, ctx } = riverValley('bend');
+    bigworkSystem.run!(ctx);
+    bigworkSystem.run!(ctx);
+    bigworkSystem.commands!['sendBackWork']!(
+      ctx,
+      { tick: w.tick, asked: w.tick, seq: 0, kind: 'sendBackWork', data: { work: work(w).id } },
+      w.begunEvent,
+    );
+    expect(lines(w, 'command.refused').at(-1)!.data['reason']).toBe(
+      'the river can be turned only one way',
+    );
+  });
+
+  it('if the river has left its course by the last stage, it is a ruin, not finished', () => {
+    const { w, ctx } = riverValley('bend');
+    bigworkSystem.run!(ctx);
+    bigworkSystem.run!(ctx);
+    const c = courseOf(work(w));
+    const stages = content.works.kinds.find((k) => k.id === 'river')!.stages!;
+    for (const [n] of stages.entries()) {
+      // A great flood (stood in for here) leaves part of the stretch dry before the letting in.
+      if (n === stages.length - 1) w.map.water[c.pond[0]!] = 0;
+      for (const p of plansOf(w, work(w).id)) finishPlan(ctx, p, w.begunEvent);
+      days(w, ctx, 1);
+    }
+    expect(lines(w, 'bigwork.finished')).toEqual([]);
+    const [gone] = lines(w, 'bigwork.riverGone');
+    expect(gone!.data['laid']).toBe(gone!.data['all']);
+    expect(work(w)['state']).toBe('ruin');
+    expect(ctx.state['turned']).toBeUndefined();
+  });
 });

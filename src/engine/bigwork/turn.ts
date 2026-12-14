@@ -2,8 +2,8 @@
 // `river` while The land stands at Bend it (choose.ts). It is sited by the river's course, not a
 // footprint: the stretch of river within `river.reach` of the green, `margin` tiles of river past
 // it each way, is to lie still as a pond; a new bed is dug from above it to below it over dry
-// ground on the far side of the river from the green, at most `rise` metres over the river where
-// it leaves and `longest` tiles long, with nothing standing on it; a dam closes the pond above.
+// ground on the far side of the river from the green, at most `rise` metres over the river at the
+// stretch's top and `longest` tiles long, with nothing standing on it; a dam closes the pond above.
 // Its stages are the bed, the dam and the sluices where the bed meets the river. Finished, the
 // river runs in the new bed (map `setWater`), the old stretch is a pond and the dam stands on dry
 // ground; nothing is done that would leave water short of the map's edge or a lake.
@@ -12,7 +12,7 @@ import { greenOf, workRows } from '../build/index.ts';
 import { removeEntity } from '../entity/index.ts';
 import { setBuilt, setWater, stillReaches } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { chainage, corridorOf, forgetCorridor, standing } from '../weather/index.ts';
+import { chainage, corridorOf, forgetCorridor, sides, standing } from '../weather/index.ts';
 
 const RIVER = WATER.indexOf('river');
 const LAKE = WATER.indexOf('lake');
@@ -25,13 +25,6 @@ export interface Course {
   gate: number[];
   pond: number[];
 }
-
-const sides = (w: number, h: number, i: number): number[] => {
-  const x = i % w;
-  return [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w < w * h ? i + w : -1].filter(
-    (j) => j >= 0,
-  );
-};
 
 const apart = (w: number, i: number, x: number, y: number): number =>
   Math.max(Math.abs((i % w) - x), Math.abs(Math.floor(i / w) - y));
@@ -141,10 +134,22 @@ export function courseFor(world: WorldState, content: EngineContent): Course | u
   if (!bed) return undefined;
   const ends = new Set([...s.top, ...s.foot]);
   const still = s.all.filter((i) => !ends.has(i));
-  const dam = still.filter((i) => sides(map.width, map.height, i).some((j) => s.top.includes(j)));
+  const tops = new Set(s.top);
+  const dam = still.filter((i) => sides(map.width, map.height, i).some((j) => tops.has(j)));
   const pond = still.filter((i) => !dam.includes(i));
   const course = { bed, dam, gate: [bed[0]!, bed.at(-1)!], pond };
   return dam.length && pond.length && reaches(map, course) ? course : undefined;
+}
+
+/** Whether a course sited earlier still fits the river now (a great flood may have moved it):
+ * the pond and dam still river, the bed still dry ground or stream, and the turn still reaches. */
+export function courseHolds(map: WorldState['map'], c: Course): boolean {
+  return (
+    !!c.bed.length &&
+    [...c.pond, ...c.dam].every((i) => map.water[i] === RIVER) &&
+    c.bed.every((i) => !map.water[i] || map.water[i] === STREAM) &&
+    reaches(map, c)
+  );
 }
 
 /** Whether the river, once turned, still takes all water to the edge or a lake. */
@@ -193,14 +198,13 @@ export const stageTiles = (w: EntityRow, n: number): number[] => {
   return [c.bed, c.dam, c.gate][n] ?? [];
 };
 
-/** The turned river is finished under `line`: the river runs in the new bed, the old stretch is a
- * pond, the dam stands on dry ground. Returns false (nothing moved) if the course would now leave
- * water short of the edge or a lake. State `turned`: the line, for those who read the move. */
-export function turnRiver(ctx: SystemContext, w: EntityRow, line: number): boolean {
+/** The turned river is finished under `line` (its course checked by `courseHolds` first): the
+ * river runs in the new bed (its parts give way to the water), the old stretch is a pond, the dam
+ * stands on dry ground. State `turned`: the line, for those who read the move. */
+export function turnRiver(ctx: SystemContext, w: EntityRow, line: number): void {
   const { world, content, state } = ctx;
   const map = world.map;
   const c = courseOf(w);
-  if (!reaches(map, c)) return false;
   const old = corridorOf(content, map);
   const kind = (id: string) => content.terrain.kinds.findIndex((k) => k.id === id);
   for (const i of [...c.bed]) {
@@ -215,5 +219,4 @@ export function turnRiver(ctx: SystemContext, w: EntityRow, line: number): boole
       removeEntity(world, 'plan', p.id);
   forgetCorridor(content, map, old);
   state['turned'] = line;
-  return true;
 }
