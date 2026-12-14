@@ -26,10 +26,11 @@ export const FLOOD_TABLES: Schemas = {
   terrace: { field: 'entity', state: 'text', line: 'event', waits: 'event', done: 'event' },
   /** A room cut into a deep rock face (rockcut.ts, 6F Slice 6): its footprint, its mouth's tile,
    * `for` (`store`, `home`), the row it is for, `plan` or `dug`, the line that planned it and the
-   * line its last tile was dug under; `sent` for a home sent back before it was cut out. */
+   * line its last tile was dug under, the tick a tile was last dug (or it was planned); `sent` when
+   * left or sent back before it was cut out. */
   cut: {
     ...{ x: 'int', y: 'int', w: 'int', h: 'int', mouth: 'int', for: 'text', of: 'entity' },
-    ...{ state: 'text', line: 'event', dug: 'event' },
+    ...{ state: 'text', line: 'event', dug: 'event', last: 'int' },
   },
 };
 
@@ -47,4 +48,6 @@ export const FLOOD_LINES = [
   // 6F Slice 5 (level.ts, terrace.ts).
   ...['build.levelWanted', 'build.levelLeft', 'build.plotLevelled', 'field.washed'],
   ...['build.terraceWanted', 'build.terraceLeft', 'build.terraceWaits', 'build.terraced'],
+  // 6F Slice 6 (rockcut.ts).
+  'build.cutLeft',
 ];

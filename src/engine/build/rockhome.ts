@@ -6,6 +6,7 @@
 // out (land `cellar.ts`); then builders hang its door, and it is built.
 import type { EngineContent, EntityRow, SizeDef, WorldState } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
+import { raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { houseAt } from './beds.ts';
@@ -20,9 +21,13 @@ import { housesOf } from './site.ts';
  * the land law allows it. */
 export function cutsHome(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
+  const def = content.buildings.roofs.rock;
+  // A household whose rock home was left or sent back builds a house instead.
+  const left = housesOf(world).some(
+    (h) => h['owner'] === p.id && h['roof'] === def.roof && h['state'] === 'sent',
+  );
   return (
-    content.buildings.roofs.rock.peoples.includes(p['culture'] as string) &&
-    landAllows(world, content, 'rock')
+    !left && def.peoples.includes(p['culture'] as string) && landAllows(world, content, 'rock')
   );
 }
 
@@ -82,11 +87,14 @@ export function finishRockHome(ctx: SystemContext, c: EntityRow): void {
   const h = housesOf(world).find((r) => r.id === c['of']);
   if (!h || h['state'] !== 'plan') return;
   const mouth = c['mouth'] as number;
+  const line = (c['dug'] as number) || (h['line'] as number);
+  const door = partOf(content, content.buildings.house.door)!;
   addEntity(world, 'plan', {
-    ...{ part: content.buildings.house.door, x: mouth % world.map.width, z: 0 },
+    ...{ part: door.id, x: mouth % world.map.width, z: 0 },
     ...{ y: Math.floor(mouth / world.map.width), have: 0, also: 0, work: -1, state: 'plan' },
-    ...{ house: h.id, line: h['line'] as number, done: 0, waited: 0, shut: 0, held: 0 },
+    ...{ house: h.id, line, done: 0, waited: 0, shut: 0, held: 0 },
   });
+  raiseStock(ctx, door.material, door.name, line);
 }
 
 /** Whether surface tile (x, y) lies inside a built home cut into the rock (warmth, light). */

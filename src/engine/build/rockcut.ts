@@ -5,7 +5,12 @@
 // row, rockhome.ts) and the row it is for. Miners dig it like a tunnel (land `cellar.ts`), one
 // cut at a time; the last tile dug finishes it. Nothing here reads mine or keep: shafts are read
 // as data.
-import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
+import {
+  TICKS_PER_DAY,
+  type EngineContent,
+  type EntityRow,
+  type WorldState,
+} from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
 import { deepFace, eachKnown, seamAt } from '../map/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
@@ -32,6 +37,11 @@ const SIDES: readonly [number, number][] = [
   [0, 1],
   [-1, 0],
 ];
+
+/** Whether surface tile (x, y) lies in a room cut or being cut into the rock (not sent back):
+ * quarriers leave it be (land `gather.ts`). */
+export const inCut = (world: WorldState, x: number, y: number): boolean =>
+  cutsOf(world).some((c) => c['state'] !== 'sent' && inRect(rectOf(c), x, y));
 
 /** Whether surface tile `i` is taken by a cut, a house, a store, a plan, a shaft's mouth or
  * anything built. */
@@ -119,8 +129,30 @@ export function planCut(
   const mouth = site.mouth.y * world.map.width + site.mouth.x;
   return addEntity(world, 'cut', {
     ...{ x: site.x, y: site.y, w: site.w, h: site.h, mouth, for: kind, of, line },
-    ...{ state: 'plan', dug: 0 },
+    ...{ state: 'plan', dug: 0, last: world.tick },
   });
+}
+
+/** Hourly: a room being cut that nobody has cut into for `roofs.rock.stall` days is left
+ * (`build.cutLeft`, citing its plan), and a home with it is sent back, so homes are sited again;
+ * a home sent back from the Build sheet is cut no further. */
+export function leaveStalledCuts(ctx: SystemContext): void {
+  const { world, content } = ctx;
+  const c = cutting(world);
+  if (!c) return;
+  const h = c['for'] === 'home' ? housesOf(world).find((r) => r.id === c['of']) : undefined;
+  if (h?.['state'] === 'sent') {
+    c['state'] = 'sent';
+    return;
+  }
+  const days = content.buildings.roofs.rock.stall;
+  if (world.tick - (c['last'] as number) < days * TICKS_PER_DAY) return;
+  ctx.emit('build.cutLeft', {
+    causes: [c['line'] as number],
+    data: { what: c['for'] === 'home' ? 'a home' : 'a store', days },
+  });
+  c['state'] = 'sent';
+  if (h?.['state'] === 'plan') h['state'] = 'sent';
 }
 
 /** The tiles of a cut still to dig: its mouth, then its inside, those still stone, as surface

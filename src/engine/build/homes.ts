@@ -19,6 +19,7 @@ import { widenRing } from './ring.ts';
 import { freeHome, takeHome } from './ruins.ts';
 import { siteByWays } from './lanes.ts';
 import { cutsHome, planRockHome } from './rockhome.ts';
+import { leaveStalledCuts } from './rockcut.ts';
 import { waysFor, type Fit } from './streets.ts';
 
 const list = (items: readonly string[]): string =>
@@ -220,6 +221,7 @@ function becomeHall(ctx: SystemContext): void {
 /** Each hour: wants said, a home grown or outgrown and left, a home planned, the hall opened. */
 export function planHomes(ctx: SystemContext, green: Spot): void {
   sayWants(ctx);
+  leaveStalledCuts(ctx);
   growHomes(ctx, green);
   leaveOutgrown(ctx);
   planHome(ctx, green);

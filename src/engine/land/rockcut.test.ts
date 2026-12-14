@@ -24,7 +24,7 @@ import {
 import { shaftsOf } from '../mine/index.ts';
 import { feltAt } from '../needs/index.ts';
 import { contextFor } from '../sim/system.ts';
-import { buildSystem, cutsHome, planRockHome } from '../build/index.ts';
+import { buildSystem, cutsHome, leaveStalledCuts, planRockHome } from '../build/index.ts';
 import { floorsOf, placeOf } from '../keep/index.ts';
 
 const content = withoutAccidents({
@@ -144,4 +144,25 @@ describe('rooms cut into the rock', () => {
     const i = y * w.map.width + x;
     expect(feltAt(w, content, i)).toBeGreaterThanOrEqual(content.life.warmth.below);
   }, 90_000);
+
+  it('leaves a home nobody cuts into, and the household builds a house instead', () => {
+    const w = valley();
+    const ctx = contextFor(w, sim, buildSystem);
+    const p = (w.entities['person'] ?? []).find((q) => q['status'] === 'alive')!;
+    Object.assign(p, { culture: 'dvergar' });
+    setLand(w, 'bend');
+    const size = content.buildings.house.sizes[0]!;
+    expect(planRockHome(ctx, greenOf(w), [p.id], size, [], 'their')).toBe('planned');
+    const cut = cutsOf(w).find((c) => c['for'] === 'home')!;
+    const days = content.buildings.roofs.rock.stall;
+    cut['last'] = w.tick - days * DAY + 1;
+    leaveStalledCuts(ctx);
+    expect(cut['state']).toBe('plan');
+    cut['last'] = w.tick - days * DAY;
+    leaveStalledCuts(ctx);
+    expect(cut['state']).toBe('sent');
+    expect(housesOf(w).find((h) => h.id === cut['of'])!['state']).toBe('sent');
+    expect(allLines(w).filter((e) => e.type === 'build.cutLeft')).toHaveLength(1);
+    expect(cutsHome(ctx, p)).toBe(false);
+  });
 });

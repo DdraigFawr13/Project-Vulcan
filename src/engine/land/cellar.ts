@@ -4,7 +4,7 @@
 // 1 are dug out one by one, each beside an open tile. What the digging gives is hauled to the
 // stores as for any mine; the last tile dug makes the cellar a store (keep `finishCellar`).
 import type { EntityRow } from '../core/index.ts';
-import { cutDone, cutting, cutToDig, finishRockHome, housesOf } from '../build/index.ts';
+import { cutDone, cutting, cutToDig, finishRockHome } from '../build/index.ts';
 import { cellarKind, finishCellar, toDig } from '../keep/index.ts';
 import { layerOf } from '../map/index.ts';
 import { shaftFor } from '../mine/index.ts';
@@ -68,11 +68,6 @@ export function cutWork(ctx: SystemContext, p: EntityRow): Task | undefined {
   const { world, content } = ctx;
   const c = cutting(world);
   if (!c) return undefined;
-  // A home sent back (Build sheet) is cut no further.
-  if (c['for'] === 'home' && housesOf(world).find((h) => h.id === c['of'])?.['state'] === 'sent') {
-    c['state'] = 'sent';
-    return undefined;
-  }
   const map = world.map;
   const taken = takenBy(ctx, p);
   const open = (i: number): boolean => walkAt(content, map, 0, i) > 0;
@@ -102,7 +97,9 @@ export function cutWork(ctx: SystemContext, p: EntityRow): Task | undefined {
 export function dugCut(ctx: SystemContext, p: EntityRow, line: number): void {
   if (p['what'] !== 'cut') return;
   const c = cutting(ctx.world);
-  if (!c || c.id !== p['plan'] || !cutDone(ctx, c, line)) return;
+  if (!c || c.id !== p['plan']) return;
+  c['last'] = ctx.world.tick;
+  if (!cutDone(ctx, c, line)) return;
   if (c['for'] === 'store') finishCellar(ctx, c, p['name'] as string, line);
   else finishRockHome(ctx, c);
 }

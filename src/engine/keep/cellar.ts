@@ -39,7 +39,7 @@ export const larderOf = (world: WorldState, shaft: EntityRow): EntityRow | undef
 function hasCellar(world: WorldState, content: EngineContent, d: EntityRow): boolean {
   const kind = cellarKind(content);
   return (
-    cutsOf(world).some((c) => c['for'] === 'store' && c['of'] === d.id) ||
+    cutsOf(world).some((c) => c['for'] === 'store' && c['of'] === d.id && c['state'] !== 'sent') ||
     depotsOf(world).some((c) => c['store'] === kind && c['x'] === d['x'] && c['y'] === d['y']) ||
     shaftsOf(world).some(
       (s) => s['metal'] === kind && insideDepot(d, s['x'] as number, s['y'] as number),
@@ -119,6 +119,8 @@ export function planCellar(ctx: SystemContext): void {
 function rockStore(ctx: SystemContext, larder: EntityRow, lost: number): boolean {
   const { world, content } = ctx;
   const def = content.work.keep.cellar;
+  // A store cut left unfinished: this larder's cellar is dug down instead.
+  if (cutsOf(world).some((c) => c['for'] === 'store' && c['of'] === larder.id)) return false;
   const green = greenOf(world);
   let site: CutSite | undefined;
   for (const size of def.sizes) if ((site = faceRoom(world, content, green, def.face, size))) break;
