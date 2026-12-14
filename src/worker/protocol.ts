@@ -227,6 +227,7 @@ export interface TileView {
    * planned "being laid; why here: the most worn stretch of the way from ...". */
   road?: string;
   flood?: [key: string, value: string][]; // the river's flats (6F Slice 8): floodtile.ts
+  landwork?: [key: string, value: string][]; // works on the land (6F Slice 8): landworks.ts
   /** A grave or a burial-ground tile (P5.8). */
   place?: PlaceView;
   /** The page of the pasture, fold, hay meadow or rick this tile is part of (Bundle 3). */

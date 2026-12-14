@@ -1,6 +1,6 @@
 # 6U balance (Slice 9)
 
-The last 6U slice: `npm run same` on four picker valleys against the Slice 1 baseline, held to the spec form's q9 numbers (V-267), with the balance notes earlier slices left. Decision V-314; form round `questions-6u-s9-1` on the inbox, answered by Morgan 2026-12-14 at both recommendations, no veto. Data: `/mnt/project-files/vulcan/6u-s9/` (`main-a9047ee`, `pass1-0ef4756`, `final-835d660`, `ice-9abb94b`).
+The last 6U slice: `npm run same` on four picker valleys against the Slice 1 baseline, held to the spec form's q9 numbers (V-267), with the balance notes earlier slices left. Decision V-316; form round `questions-6u-s9-1` on the inbox, answered by Morgan 2026-12-14 at both recommendations, no veto. Data: `/mnt/project-files/vulcan/6u-s9/` (`main-a9047ee`, `pass1-0ef4756`, `final-835d660`, `ice-9abb94b`).
 
 ## Before (main `a9047ee`)
 

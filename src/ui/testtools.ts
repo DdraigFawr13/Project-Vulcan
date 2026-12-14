@@ -22,6 +22,9 @@ const PLANS = [
   ['Plan floor (wood)', 'floor-wood'],
   ['Plan door (wood)', 'door-wood'],
   ['Plan stair down (wood)', 'stair-wood'],
+  // 6F Slice 8: the joined works' pictures, to look at.
+  ['Plan flood bank', 'bank-earth'],
+  ['Plan terrace', 'terrace-drystone'],
 ] as const;
 
 /** The row for `tile`, or nothing when no tool applies there; `depth` levels lie below. */

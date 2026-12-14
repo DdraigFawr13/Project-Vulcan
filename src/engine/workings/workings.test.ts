@@ -54,7 +54,13 @@ const miner = (world: WorldState): EntityRow =>
   world.entities['person']!.find((p) => p['status'] === 'alive')!;
 
 /** Digs out the tile (x, y) on level 2 as a miner would, and notes it. */
-function dig(sim: ReturnType<typeof createSim>, world: WorldState, x: number, y: number): number {
+function dig(
+  sim: ReturnType<typeof createSim>,
+  world: WorldState,
+  x: number,
+  y: number,
+  plan = 0,
+): number {
   const ctx = contextFor(world, sim, workingsSystem);
   const layer = layerOf(world.map, 2)!;
   const i = y * world.map.width + x;
@@ -66,7 +72,7 @@ function dig(sim: ReturnType<typeof createSim>, world: WorldState, x: number, y:
   });
   setTile(ctx, x, y, floor, line, 2);
   const p = miner(world);
-  p['plan'] = 0;
+  p['plan'] = plan;
   noteDug(ctx, p, { x, y, z: 2 }, line, rock);
   return line;
 }
@@ -193,3 +199,118 @@ describe('mine floods', () => {
     expect(lines(world, 'mine.floodedGround').length).toBe(1);
   });
 });
+
+/** The content with the `under` dials changed as `patch` says. */
+function dials(base: Content, patch: Partial<Content['seasons']['under']>): Content {
+  return { ...base, seasons: { ...base.seasons, under: { ...base.seasons.under, ...patch } } };
+}
+
+describe('bad air, the lost and the knockers (V-272 q8)', () => {
+  const under = quiet.seasons.under;
+
+  it('bad air at the far end makes work there wait, and a miner may faint', () => {
+    const air = { ...under.air, far: 3, faint: 1, odds: 1 };
+    const { sim, world, foot } = sunk(dials(quiet, { air, lost: { ...under.lost, far: 99 } }));
+    for (let k = 1; k <= 4; k += 1) dig(sim, world, foot.x + k, foot.y, shaftId(world));
+    const bad = lines(world, 'mine.badAir');
+    expect(bad.map((e) => e.data['far'])).toEqual([3]);
+    expect(renderEvent(bad[0]!, sim.templates)).toContain('Work there waits 12 hours');
+    expect(floodedAt(world, sim.content, { x: foot.x + 4, y: foot.y, z: 2 })).toBe(true);
+    expect(floodedAt(world, sim.content, { x: foot.x - 3, y: foot.y, z: 2 })).toBe(false);
+    const faint = lines(world, 'mine.fainted');
+    expect(faint.length).toBe(1);
+    expect(faint[0]!.causes).toEqual([bad[0]!.id]);
+    const p = miner(world);
+    expect(
+      world.entities['memory']!.some((m) => m['person'] === p.id && m['memory'] === 'bad-air'),
+    ).toBe(true);
+    step(world, sim, air.hours * 60 + 1);
+    expect(floodedAt(world, sim.content, { x: foot.x + 4, y: foot.y, z: 2 })).toBe(false);
+  });
+
+  it('a miner whose light goes out waits in the dark until a searcher finds them', () => {
+    const lost = { ...under.lost, far: 1, odds: 1 };
+    const { sim, world, foot } = sunk(dials(quiet, { lost, air: { ...under.air, level: 9 } }));
+    // To the morning, so the searcher is awake.
+    step(world, sim, 8 * 60);
+    for (let k = 1; k <= 8; k += 1) dig(sim, world, foot.x + k, foot.y, shaftId(world));
+    const gone = lines(world, 'mine.lost');
+    expect(gone.length).toBe(1);
+    const p = miner(world);
+    expect(gone[0]!.actors).toEqual([p.id]);
+    // The lost one stands at the far end; another is below, out of sight of them.
+    Object.assign(p, { x: foot.x + 8, y: foot.y, z: 2, path: [] });
+    const q = world.entities['person']!.find((r) => r['status'] === 'alive' && r.id !== p.id)!;
+    Object.assign(q, { x: foot.x + 1, y: foot.y, z: 2, path: [], doing: '' });
+    step(world, sim, 60);
+    expect([p['x'], p['z']]).toEqual([foot.x + 8, 2]);
+    expect(lines(world, 'mine.found').length).toBe(0);
+    step(world, sim, lost.missed + 120);
+    const sought = lines(world, 'mine.searching');
+    expect(sought.length).toBe(1);
+    expect(sought[0]!.causes).toEqual([gone[0]!.id]);
+    const found = lines(world, 'mine.found');
+    expect(found.length).toBe(1);
+    expect(found[0]!.actors).toContain(p.id);
+    expect(found[0]!.causes).toEqual([gone[0]!.id]);
+    expect(lostOfAll(world).map((r) => r['state'])).toEqual(['found']);
+    // Both go back to their day: nobody is left standing lost or searching.
+    expect(
+      world.entities['person']!.some((r) => ['lost', 'search'].includes(r['doing'] as string)),
+    ).toBe(false);
+  });
+
+  it('left alone, the lost feel their own way out after days', () => {
+    const lost = { ...under.lost, far: 1, odds: 1, missed: 99999 };
+    const { sim, world, foot } = sunk(dials(quiet, { lost, air: { ...under.air, level: 9 } }));
+    dig(sim, world, foot.x + 1, foot.y, shaftId(world));
+    const p = miner(world);
+    Object.assign(p, { x: foot.x + 1, y: foot.y, z: 2, path: [] });
+    step(world, sim, lost.days * 1440 + 2);
+    expect(lines(world, 'mine.foundWay').length).toBe(1);
+    expect(lostOfAll(world).map((r) => r['state'])).toEqual(['out']);
+  });
+
+  it('a believer under a fall hears the knockers; believers raise a shrine at the shaft head', () => {
+    const knock = { ...under.knock, escape: 100 };
+    const fall = { ...under.fall, odds: 1 };
+    const { sim, world, foot } = sunk(dials(quiet, { knock, fall }));
+    for (const i of itemsOf(world).filter((r) => r['kind'] === 'logs'))
+      removeEntity(world, 'item', i.id);
+    dig(sim, world, foot.x + 1, foot.y);
+    const alive = world.entities['person']!.filter((r) => r['status'] === 'alive');
+    for (const r of alive.slice(0, 2))
+      addEntity(world, 'belief', {
+        ...{ person: r.id, belief: 'knockers', strength: 2, line: world.begunEvent },
+        fed: world.tick,
+      });
+    const p = alive[0]!;
+    Object.assign(p, { x: foot.x + 1, y: foot.y, z: 2, path: [] });
+    // Day 7: the shrine is looked for on the first day of each week.
+    world.tick = 7 * 1440;
+    workingsSystem.run!(contextFor(world, sim, workingsSystem));
+    const fell = lines(world, 'mine.fellIn');
+    expect(fell.length).toBe(1);
+    expect(renderEvent(fell[0]!, sim.templates)).toContain(`${p['name']} heard the knockers`);
+    expect(allLines(world).some((e) => e.type === 'health.hurt' && e.actors.includes(p.id))).toBe(
+      false,
+    );
+    const shrine = world.entities['furniture']!.filter((f) => f['kind'] === 'knocker-shrine');
+    expect(shrine.length).toBe(1);
+    expect(
+      Math.max(
+        Math.abs((shrine[0]!['x'] as number) - foot.x),
+        Math.abs((shrine[0]!['y'] as number) - foot.y),
+      ),
+    ).toBeLessThanOrEqual(3);
+    expect(lines(world, 'mine.shrinePlanned').length).toBe(1);
+    expect(renderEvent(fell[0]!, sim.templates)).not.toContain('under it');
+    // A week on, the shrine planned is not planned again.
+    world.tick = 14 * 1440;
+    workingsSystem.run!(contextFor(world, sim, workingsSystem));
+    expect(lines(world, 'mine.shrinePlanned').length).toBe(1);
+  });
+});
+
+const lostOfAll = (world: WorldState): EntityRow[] => world.entities['lost'] ?? [];
+const shaftId = (world: WorldState): number => world.entities['shaft']!.at(-1)!.id;

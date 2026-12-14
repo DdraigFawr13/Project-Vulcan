@@ -216,6 +216,8 @@ export const peopleSystem: System = {
     'keep.cellarDug',
     'keep.rockStoreDug',
     'mine.cut',
+    ...['mine.badAir', 'mine.fainted', 'mine.lost', 'mine.searching', 'mine.found'],
+    'mine.foundWay',
     ...['work.tookUpHunting', 'work.tookUpFishing', 'work.followedTracks', 'work.trackingPack'],
     ...['wild.tracksFound', 'wild.sighted', 'wild.cry', 'wild.attacked', 'wild.killed'],
     ...['wild.predatorWounded', 'wild.predatorKilled', 'wild.packDrewOff'],

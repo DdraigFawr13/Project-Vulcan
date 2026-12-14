@@ -4,6 +4,8 @@
 import type { System } from '../sim/index.ts';
 import { caveIns } from './fall.ts';
 import { floodDay } from './flood.ts';
+import { knockShrines } from './knock.ts';
+import { clearDark } from './air.ts';
 import { rotProps } from './props.ts';
 import { WORKINGS_TABLES } from './tables.ts';
 
@@ -14,12 +16,14 @@ export const workingsSystem: System = {
   emits: [
     ...['mine.propped', 'mine.unpropped', 'mine.propsRotted', 'mine.propsRenewed'],
     ...['mine.fellIn', 'mine.dugThrough', 'mine.flooded', 'mine.floodedGround'],
-    'mine.floodDrained',
+    ...['mine.floodDrained', 'mine.shrinePlanned'],
   ],
   tables: WORKINGS_TABLES,
   run(ctx) {
     rotProps(ctx);
     caveIns(ctx);
     floodDay(ctx);
+    knockShrines(ctx);
+    clearDark(ctx.world);
   },
 };

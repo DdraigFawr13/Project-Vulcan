@@ -213,6 +213,11 @@
       { "event": "mine.fellIn", "weight": 5, "title": "a tunnel fell in", "many": "Tunnels fell in {times}.", "item": "one" },
       { "event": "mine.flooded", "weight": 3, "title": "rain flooded {what}", "many": "Rain flooded the mines {times}.", "item": "one" },
       { "event": "mine.floodedGround", "weight": 3, "title": "groundwater filled the {what}", "many": "Groundwater broke into the workings {times}.", "item": "one" },
+      { "event": "mine.badAir", "weight": 2, "title": "the air went bad below", "many": "The air went bad in the workings {times}.", "item": "one" },
+      { "event": "mine.fainted", "weight": 3, "fold": "someone fainted in the bad air", "many": "{Count} fainted in the bad air: {list}.", "item": "{name}" },
+      { "event": "mine.lost", "weight": 4, "fold": "someone was lost in the dark below", "many": "{Count} were lost in the dark below: {list}.", "item": "{name}" },
+      { "event": "mine.found", "weight": 3, "fold": "someone lost below was found", "many": "{Count} lost below were found: {list}.", "item": "{lost}" },
+      { "event": "mine.foundWay", "weight": 3, "fold": "someone felt their way out of the dark", "many": "{Count} felt their way out of the dark alone: {list}.", "item": "{name}" },
       { "event": "weather.spate", "weight": 2, "title": "the river ran too deep to wade", "many": "The river ran too deep to wade {times}.", "item": "one" }
     ] },
     { "id": "leads", "max": 3, "lines": [
