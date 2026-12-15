@@ -50,6 +50,9 @@ const testFields = {
     // P7 Slice 6: a taught Gifted of the schools in `id` ("a|b"); a piece `id` stands.
     'taught',
     'station',
+    // P7 Slice 6 part 4b: a kindness from one she cursed; her name carried off by the pedlar.
+    'kindness',
+    'pedlar',
   ),
   word: text,
   any: opt(list(ref('traits'))),

@@ -3,12 +3,13 @@
 // dark module need not know the still or the ward. Daily at callings.json `hour`:
 // - `cunning` (every `every` days): a sick grown-up who is not her kin and not under a warded
 //   roof pays `count` goods from the store into her stash, and she eases the sickness a day
-//   sooner with the gift (`cunning.eased`), at one cast of rest;
+//   sooner with the gift (`cunning.eased`), at one cast of rest; with nobody to ease, she finds a
+//   thief's stash or sees a weak young beast through (services.ts), the same line;
 // - `curse` (every `every` days): a buyer, a grown-up of cunning.json `curse.buyers`' tempers
 //   holding a fresh grudge (`curse.grudges`: bad blood and the avenger's wrongs) about another
-//   living grown-up, pays
-//   `count` goods; the one named gets a wasting fever that never kills by itself
-//   (`cunning.cursed`, Secret until traced), unless a ward against witchcraft stands over their
+//   living grown-up, pays `count` goods; the one named takes one harm (harm.ts: a wasting fever
+//   that never kills by itself, a field row soured, a beast lamed; `cunning.cursed`, Secret
+//   until traced), unless a ward against witchcraft stands over their
 //   door: then it is turned aside and the carver names witch and buyer (`cunning.stopped`).
 // Never on a child: buyer and cursed are both grown, checked here. Tracing is trace.ts.
 import type { EntityRow } from '../core/index.ts';
@@ -17,13 +18,15 @@ import { homeName } from '../build/index.ts';
 import { addEntity, alive, darkActs, entityOf, kinOf, pathOf, personOf } from '../entity/index.ts';
 import { wardOn, type Schemas } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { boutOf, expose, homeHouse } from '../health/index.ts';
+import { boutOf, homeHouse } from '../health/index.ts';
 import { layItem, takeFrom } from '../goods/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { traitsOf } from '../band/index.ts';
 import { inStoreOf, storeStacks, tired } from './still.ts';
 import { traced } from './trace.ts';
+import { doHarm, pickHarm } from './harm.ts';
+import { serviceFor, type Service } from './services.ts';
 
 export const CURSE_TABLES: Schemas = {
   /** A curse sold: by `witch` to `buyer` against `target` (`line` its line, `fee` and `reason` in
@@ -31,7 +34,7 @@ export const CURSE_TABLES: Schemas = {
    * ward). */
   curse: {
     ...{ witch: 'entity', buyer: 'entity', target: 'entity', line: 'event', fee: 'text' },
-    ...{ reason: 'text', traced: 'event', how: 'text' },
+    ...{ reason: 'text', traced: 'event', how: 'text', harm: 'text' },
   },
 };
 
@@ -73,30 +76,39 @@ function due(ctx: SystemContext, w: EntityRow, kind: 'cunning' | 'curse'): numbe
 const underWard = (ctx: SystemContext, q: EntityRow, against?: string): EntityRow | undefined =>
   wardOn(ctx.world, homeHouse(ctx.world, ctx.content, q), against);
 
-/** She eases a sick grown-up for goods. */
-function ease(ctx: SystemContext, w: EntityRow, n: number): void {
+/** A sick grown-up to ease: not kin, not under a ward, not with a curse's fever or eased. */
+function sickService(ctx: SystemContext, w: EntityRow): Service | undefined {
   const { world, content } = ctx;
   const sick = alive(world)
     .filter((x) => x.id !== w.id && grown(world, content, x) && !kinOf(world, w, x.id))
     .filter((x) => boutOf(world, x.id)?.['state'] === 'sick' && !underWard(ctx, x))
     .filter((x) => boutOf(world, x.id)!['ill'] !== content.cunning.curse.ill)
     .find((x) => !String(boutOf(world, x.id)!['magic']).includes('cunning'));
-  if (!sick) return;
+  if (!sick) return undefined;
+  const bout = boutOf(world, sick.id)!;
+  const ill = content.health.ills.find((d) => d.id === bout['ill'])?.name ?? 'sickness';
+  const deed = content.cunning.curse.deeds.ease
+    .replace('{other}', sick['name'] as string)
+    .replace('{ill}', ill.replace(/^(the|a) /, ''));
+  const apply = () => {
+    bout['ends'] = Math.max(world.tick + 60, (bout['ends'] as number) - TICKS_PER_DAY);
+    bout['magic'] = [String(bout['magic'] ?? ''), 'cunning'].filter((x) => x).join('|');
+  };
+  return { deed, causes: [bout['line'] as number], actors: [w.id, sick.id], apply };
+}
+
+/** She eases a sick grown-up for goods; with none to ease, does her other cunning work. */
+function ease(ctx: SystemContext, w: EntityRow, n: number): void {
+  const { world } = ctx;
+  const s = sickService(ctx, w) ?? serviceFor(ctx, w);
+  if (!s) return;
   const fee = paid(ctx, w, n);
   if (!fee) return;
-  const bout = boutOf(world, sick.id)!;
-  bout['ends'] = Math.max(world.tick + 60, (bout['ends'] as number) - TICKS_PER_DAY);
-  bout['magic'] = [String(bout['magic'] ?? ''), 'cunning'].filter((x) => x).join('|');
-  const ill = content.health.ills.find((d) => d.id === bout['ill'])?.name ?? 'sickness';
+  s.apply();
   ctx.emit('cunning.eased', {
-    causes: [pathOf(world, w.id)?.['line'] as number, bout['line'] as number].filter((l) => l > 0),
-    actors: [w.id, sick.id],
-    data: {
-      name: w['name'] as string,
-      other: sick['name'] as string,
-      ill: ill.replace(/^(the|a) /, ''),
-      fee,
-    },
+    causes: [pathOf(world, w.id)?.['line'] as number, ...s.causes].filter((l) => l > 0),
+    actors: s.actors,
+    data: { name: w['name'] as string, deed: s.deed, fee },
   });
   spend(ctx, w);
   ctx.state[`cunning@${w.id}`] = world.tick;
@@ -142,6 +154,8 @@ function curse(ctx: SystemContext, w: EntityRow, n: number): void {
   const found = buyerOf(ctx, w);
   if (!found) return;
   const { buyer, target, m } = found;
+  const harm = pickHarm(ctx, target);
+  if (!harm) return;
   const fee = paid(ctx, w, n);
   if (!fee) return;
   const def = content.memories.find((d) => d.id === m['memory']);
@@ -175,13 +189,13 @@ function curse(ctx: SystemContext, w: EntityRow, n: number): void {
   const line = ctx.emit('cunning.cursed', {
     causes,
     actors: [w.id, target.id, buyer.id],
-    data: { ...names, fee, reason, secret: row?.['known'] ? '' : ' Secret: nobody knows yet.' },
+    data: {
+      ...{ ...names, fee, reason, harm: harm.words },
+      secret: row?.['known'] ? '' : ' Secret: nobody knows yet.',
+    },
   });
-  addRow(ctx, w, buyer, target, line, fee, reason);
-  expose(ctx, target, content.cunning.curse.ill, content.cunning.curse.fell, [line], {
-    sure: true,
-    shows: 0,
-  });
+  addRow(ctx, w, buyer, target, line, fee, reason)['harm'] = harm.kind;
+  doHarm(ctx, target, harm, line);
 }
 
 function addRow(
@@ -195,7 +209,7 @@ function addRow(
 ): EntityRow {
   const id = addEntity(ctx.world, 'curse', {
     ...{ witch: w.id, buyer: buyer.id, target: target.id, line, fee, reason },
-    ...{ traced: 0, how: '' },
+    ...{ traced: 0, how: '', harm: '' },
   });
   return cursesOf(ctx).find((r) => r.id === id)!;
 }

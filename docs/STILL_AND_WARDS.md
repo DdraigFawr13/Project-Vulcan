@@ -82,7 +82,13 @@ Engine `src/engine/cunning/bargain.ts` and `trace.ts`, table `curse`; content `c
 - **The curse:** a wasting fever at once, 7 days abed, which never turns grave and never kills (`cunning.cursed`, naming buyer, reason and price, Secret until traced). Never a child: buyer and cursed are both checked grown.
 - **Witchcraft wards:** asked after a wasting fever in the household, or under Watch or Drive out by a household one of whom fears a Gifted of another house. A carver who sells curses carves none. A curse on someone under one is turned aside: `cunning.stopped`, the carver naming witch and buyer.
 - **Traced:** by the ward; by the buyer boasting at the tavern (1 in 10 evenings they drink there); by a moot hearing or accusation of the witch since the curse. `cunning.traced` (annals); the buyer charged under the Punishment law (`cursed`, "buying a curse"); the witch's gift counts as a spell seen outside her house, so the Strange ways law hears her at the next moot under Watch; she holds `curse-traced`, her turning point (a step back); the cursed and their grown kin hold `kin-cursed` about both, which is bad blood and one of the avenger's openings.
-- **Left for part 4b:** the soured row and lamed beast curses, the beast salve, a kindness from one she cursed as a turn, the pedlar ending, finding stolen things and easing a birthing beast.
 - **Measured (one year each, default levers):** Tallow, Smoke and Anvil: no grown-up held a grudge on any day, so no buyer (the mock-up's bad-blood pairs came in later years). Tallow (forced taught, greedy): the path opened on day 140, eased 3 sick, reached curses on day 199, sold none, gave the trade up on day 255.
 - **Traced (forced grudge, Tallow):** Ingild cursed Vigvald on day 7 for 3 fare ("Robbed of all I put by, by Vigvald"); he fell to the fever. No carver there, so no ward.
-- **Review fixes:** one curse a grudge; she never eases a curse's fever; the witchcraft carver is the first who sells no curses. Kept: a warded curse does not feed her stage; any moot hearing of her traces all her open curses.
+- **Review fixes:** one curse a grudge; she never eases a curse's fever; a curse-seller carves no ward. A warded curse does not feed her stage; a moot hearing traces all her curses.
+
+## Part 4b as built (V-355, which holds the rest)
+
+- **Harms:** the fever, a row by their home soured to half, or a beast they tamed lamed (put down in 21 days unless salved).
+- **Cunning work:** a thief's stash found, or a weak lamb saved, as an easing.
+- **Turn, end:** a kindness from one she cursed; known and feared, the pedlar carries her name off.
+- **Measured:** nothing new; no grudges, so no curses (for Phase 7 balance).

@@ -26,6 +26,16 @@
      "bone": 1
     },
     "name": "a sleeping draught"
+   },
+   {
+    "id": "salve",
+    "makes": "draught-salve",
+    "from": {
+     "herbs": 2,
+     "fat": 1
+    },
+    "name": "a beast salve",
+    "only": "lame"
    }
   ],
   "sleep": {
@@ -150,6 +160,19 @@
    "boast": "{buyer} boasted of it at {tavern}",
    "moot": "the moot named {name}",
    "ward": "the ward turned it aside"
+  },
+  "harms": {
+   "fever": "a wasting fever",
+   "row": "a row of the {crop} soured to half",
+   "beast": "{a} {animal} {they} tamed lamed"
+  },
+  "sour": 50,
+  "lame": { "days": 21, "salve": 8 },
+  "find": ["light-fingered"],
+  "deeds": {
+   "ease": "eased {other}'s {ill} with the gift",
+   "find": "found {count} {what} hidden away and gave it back to the store",
+   "birth": "saw a weak {young} through its first days"
   }
  }
 }
