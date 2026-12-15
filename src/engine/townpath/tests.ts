@@ -12,12 +12,15 @@ import { openPaths } from '../dark/index.ts';
 import { alive, personName, personOf } from '../entity/index.ts';
 import { lawDef, lawRow, settingOf } from '../law/index.ts';
 import { countSince, signsSince } from './signs.ts';
+import { worldTest } from './world.ts';
 
 export interface Met {
   words: Record<string, string | number>;
   causes: number[];
   a?: number;
   b?: number;
+  /** Who stands behind it, for `behind: 'actors'` (who saw, who agreed). */
+  ids?: readonly number[];
 }
 
 export interface Span {
@@ -159,17 +162,18 @@ function emptying(world: WorldState, d: TownPathDef, sp: Span, peak: number): Me
   return { words: { gone, stayed, now, peak }, causes: last ? [last['line'] as number] : [] };
 }
 
-/** Whether `d`'s test is met now. */
+/** Whether `d`'s test is met now (state `peak`: the most ever living; part 2's in world.ts). */
 export function testOf(
   world: WorldState,
   content: EngineContent,
   d: TownPathDef,
-  peak: number,
+  st: Record<string, number>,
 ): Met | undefined {
   const sp = spanOf(content);
   if (d.test === 'hard') return hard(world, content, d, sp);
   if (d.test === 'lawless') return lawless(world, content, d, sp);
   if (d.test === 'tight') return tight(world, d, sp);
   if (d.test === 'feud') return feud(world, content, d, sp);
-  return emptying(world, d, sp, peak);
+  if (d.test === 'emptying') return emptying(world, d, sp, st['peak'] ?? 0);
+  return worldTest(world, content, d, st);
 }

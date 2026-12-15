@@ -2,7 +2,8 @@
 // the new ledger lines once and keeps the ones its tests count in table `townSign`, for
 // townpaths.json `keep` days (the lines themselves are sealed after a week): takings, blows,
 // strangers come, staying and gone, troubles (with the law step each asked), factions (softer or
-// not) and feud turning points.
+// not) and feud turning points; part 2 adds prophecies come true, accusations, camps found,
+// killings and sentences.
 import {
   TICKS_PER_DAY,
   type EngineContent,
@@ -16,7 +17,8 @@ import { linesAfter } from '../log/index.ts';
 
 export const TOWNPATH_TABLES: Schemas = {
   /** A counted line: its kind, tick and line, how many it touched (`n`), the first two actors
-   * (`a`, `b`) and what it was about (`what`: a trouble's `kind:law:step`, a faction's law; `name`: the faction's). */
+   * (`a`, `b`) and what it was about (`what`: a trouble's `kind:law:step`, a faction's law, a
+   * prophecy's; `name`: the faction's, the prophet's, the accused's). */
   townSign: {
     kind: 'text',
     at: 'int',
@@ -26,12 +28,21 @@ export const TOWNPATH_TABLES: Schemas = {
     b: 'int',
     what: 'text',
     name: 'text',
+    /** Part 2: who saw a prophecy come true, who agreed to an accusation. */
+    ids: 'ints',
   },
   /** Each town path: its id, the line that began it and its tick, the line that ended it. */
   townPath: { path: 'text', line: 'event', at: 'int', ended: 'event' },
 };
 
-type Sign = { kind: string; n?: number; what?: string; name?: string };
+type Sign = {
+  kind: string;
+  n?: number;
+  what?: string;
+  name?: string;
+  a?: number;
+  ids?: readonly number[];
+};
 
 /** What the trouble on line `e` asked, as `kind:law:step` (`kind` alone when it asked nothing). */
 function troubleWhat(world: WorldState, content: EngineContent, e: SimEvent): string {
@@ -52,6 +63,24 @@ function factionSign(world: WorldState, content: EngineContent, e: SimEvent): Si
   return { kind: 'faction', n: softer ? 1 : 0, what: def.id, name: f['name'] as string };
 }
 
+/** Part 2's signs (6E Slice 6 part 2): a prophecy come true, an accusation at the moot (`n` 1 when
+ * agreed), an outlaws' camp found, a killing (`a` the killer) and a sentence (`a` the one punished). */
+function worldSign(content: EngineContent, e: SimEvent): Sign | undefined {
+  const [first = 0, second = 0] = e.actors ?? [];
+  const words = { name: String(e.data['name'] ?? ''), what: String(e.data['what'] ?? '') };
+  if (e.type === 'dark.foretold') return { kind: 'foretold', ...words, ids: e.actors!.slice(1) };
+  if (e.type === 'dark.accused') {
+    const yes =
+      Number(e.data['n']) * 100 >= content.callings.dark.accuse.share * Number(e.data['of']);
+    return { kind: 'accused', n: yes ? 1 : 0, ...words, ids: e.actors!.slice(2) };
+  }
+  if (e.type === 'outlaw.found') return { kind: 'camp' };
+  if (e.type === 'dark.killed') return { kind: 'killed', a: first };
+  if (e.type === 'dark.blood') return { kind: 'killed', a: second };
+  if (e.type === 'defy.punished') return { kind: 'punished', a: first };
+  return undefined;
+}
+
 function signOf(world: WorldState, content: EngineContent, e: SimEvent): Sign | undefined {
   const tp = content.townpaths;
   const many = e.actors?.length ?? 0;
@@ -63,7 +92,7 @@ function signOf(world: WorldState, content: EngineContent, e: SimEvent): Sign | 
   if (e.type === 'colony.trouble') return { kind: 'trouble', what: troubleWhat(world, content, e) };
   if (e.type === 'colony.faction') return factionSign(world, content, e);
   if (e.type === 'turning.point' && e.data['kind'] === 'feud') return { kind: 'feud' };
-  return undefined;
+  return worldSign(content, e);
 }
 
 /** Reads the lines since the last look (state `seen`) and drops signs older than `keep` days.
@@ -78,7 +107,8 @@ export function readSigns(
     const s = signOf(world, content, e);
     if (!s) continue;
     const [a = 0, b = 0] = e.actors ?? [];
-    addEntity(world, 'townSign', { n: 1, what: '', name: '', ...s, at: e.tick, line: e.id, a, b });
+    const row = { n: 1, what: '', name: '', a, b, ids: [] as readonly number[], ...s };
+    addEntity(world, 'townSign', { ...row, at: e.tick, line: e.id });
     if (s.kind === 'gone' || s.kind === 'stayed') {
       state[`${s.kind}All`] = (state[`${s.kind}All`] ?? 0) + (s.n ?? 0);
       state[`${s.kind}Line`] = e.id;

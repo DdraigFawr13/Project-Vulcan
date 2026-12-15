@@ -1,12 +1,15 @@
 // What town paths read from content (townpaths.json, 6E Slice 6, V-321). What each dial does:
 // docs/TOWN_PATHS.md and src/engine/townpath/MODULE.md.
+import type { WorldState } from './types.ts';
 
 /** Which test a town path keeps (each its own, V-321 q1). */
-export type TownTest = 'hard' | 'lawless' | 'tight' | 'feud' | 'emptying';
+export type TownTest =
+  'hard' | 'lawless' | 'tight' | 'feud' | 'emptying' | 'cult' | 'pilgrim' | 'witch' | 'free';
 
 /** Who stands behind a town path, for its line's share: those who keep its law, those who feel
- * its trouble, the grown-ups of the two feuding houses, or those gone from the peak. */
-export type TownBehind = 'law' | 'trouble' | 'houses' | 'gone';
+ * its trouble, the grown-ups of the two feuding houses, those gone from the peak, those who hold
+ * the cult's creed, or the grown-ups among the test's lines' actors (who saw, who agreed). */
+export type TownBehind = 'law' | 'trouble' | 'houses' | 'gone' | 'cult' | 'actors';
 
 export interface TownPathDef {
   id: string;
@@ -41,6 +44,15 @@ export interface TownPathDef {
   /** Each season it holds: the grown-ups behind it gain `mark`, each living child `child`. */
   mark?: string;
   child?: string;
+  /** Part 2, the world's answer: the lord's favour cause (lord.json) at each visit while it holds;
+   * the pedlar's cart keeps away one visit in `shun`; strangers on a path of these kinds
+   * (strangers.json `onPath`) seek it out; `draw` more per cent a month that a stranger comes. */
+  favour?: string;
+  /** Why it began, by the way its test was met (the free valley: `law` or `camp`). */
+  whys?: Readonly<Record<string, string>>;
+  shun?: number;
+  seek?: readonly string[];
+  draw?: number;
 }
 
 export interface TownPathsDef {
@@ -56,4 +68,15 @@ export interface TownPathsDef {
 
 export interface TownPathsDefs {
   townpaths: TownPathsDef;
+}
+
+/** The town path that holds now in `world`, read from the town path system's state as data (for
+ * the systems it leans: colony, band, lord, market), with the line that began it. */
+export function heldTownPath(
+  world: WorldState,
+  content: { townpaths: TownPathsDef },
+): { def: TownPathDef; line: number; since: number } | undefined {
+  const st = world.systems['townpath'];
+  const def = content.townpaths.paths[(st?.['path'] ?? 0) - 1];
+  return def && { def, line: st!['line'] ?? 0, since: st!['since'] ?? 0 };
 }

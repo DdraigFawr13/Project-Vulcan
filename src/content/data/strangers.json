@@ -16,6 +16,11 @@
 },
 "market":"market",
 "kin":"kin",
+"onPath":{"odds":25,"kinds":[
+{"id":"deserter","path":"coward","from":"war","words":"ran from the war at {home}"},
+{"id":"fugitive","path":"light-fingered","from":"feud","words":"fled {home} with what was not theirs"},
+{"id":"heretic","path":"prophet","from":"","words":"driven from {home} for a heresy"}
+]},
 "kinds":[
 {"id":"hunger","name":"hunger","words":"has gone hungry","need":true},
 {"id":"sickness","name":"sickness","words":"is sick","need":true},

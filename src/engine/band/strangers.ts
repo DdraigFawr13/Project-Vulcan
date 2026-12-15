@@ -7,6 +7,7 @@
 // (V-041): the Strangers law only settles a split. All numbers are content (strangers.json).
 import { expose, illDef } from '../health/index.ts';
 import {
+  heldTownPath,
   clockAt,
   list,
   type EngineContent,
@@ -20,6 +21,7 @@ import { neighboursOf, type Neighbour } from '../region/index.ts';
 import type { RngStream } from '../core/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { bringKnown, drawStranger, knownOf } from './band.ts';
+import { comeOnPath } from './onpath.ts';
 import { addPerson } from './row.ts';
 import { drawSmithing } from './smithing.ts';
 import { stepAlong } from './walk.ts';
@@ -63,6 +65,8 @@ export function oddsOf(ctx: SystemContext) {
   let pct = (near * step.rate) / 100 + fame;
   if (!beds && !floor) pct = (pct * d.noBed) / 100;
   pct += d.name * (state['stayed'] ?? 0);
+  // A town path that draws pilgrims (6E Slice 6 part 2): its `draw` more a month.
+  pct += heldTownPath(world, content)?.def.draw ?? 0;
   if (isWinter(world, content)) pct = (pct * d.winter) / 100;
   return { percent: Math.floor(pct), food, days, mouths, beds, floor, fame };
 }
@@ -167,6 +171,7 @@ function come(
   for (const p of rows)
     for (const kind of content.clothes.newcomer) putOn(world, content, p, kind, drawn);
   if (rows.length > 1) [rows[0]!['partner'], rows[1]!['partner']] = [ids[1]!, ids[0]!];
+  if (!market && !trade) comeOnPath(ctx, rows[0]!, reason.kind, drawn, n.name);
   for (const p of rows) toGreen(ctx, p);
   // A neighbour struck lately (P5.7): each of its people may carry the disease, showing later.
   const def = n.sick && illDef(content, n.sick.ill);
@@ -234,8 +239,7 @@ function kinFollow(ctx: SystemContext): void {
   const line = t?.['kin'] ?? 0;
   if (line <= (state['kin'] ?? 0) || world.tick < (t?.['kinAt'] ?? 0)) return;
   // A tight-fisted town (6E Slice 6, V-321 q5): kin wait until it ends (town path state as data).
-  const town = content.townpaths.paths[(world.systems['townpath']?.['path'] ?? 0) - 1];
-  if (town?.stops?.includes('kin')) return;
+  if (heldTownPath(world, content)?.def.stops?.includes('kin')) return;
   if (strangersOf(world).some((p) => (p['waits'] as number) >= 0)) return;
   state['kin'] = line;
   const n = neighboursOf(world.seed, content)[(t?.['kinFrom'] ?? 0) - 1];

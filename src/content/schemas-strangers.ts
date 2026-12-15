@@ -12,6 +12,11 @@ export const STRANGERS_SCHEMAS = {
     market: str(),
     // The `kinds` id of kin following a newcomer family (6U Slice 6).
     kin: str(),
+    // Strangers already on a path (6E Slice 6 part 2, V-332).
+    onPath: obj({
+      odds: num({ min: 0, max: 100 }),
+      kinds: list(obj({ id, path: str(), from: str(), words: text })),
+    }),
     // A founder wants a home `after` days in the colony, a newcomer from the day they stay; a home
     // is sited leaning toward their work: every `toward` tiles nearer it count as one tile nearer
     // the green. `work` names the table whose first row is the work of each trade (skill).

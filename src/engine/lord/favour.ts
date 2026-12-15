@@ -7,13 +7,14 @@
 // behind may be reached again.
 import {
   clamp,
+  heldTownPath,
   list,
   TICKS_PER_DAY,
   type EngineContent,
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, alive, removeEntity } from '../entity/index.ts';
+import { addEntity, alive, personName, removeEntity } from '../entity/index.ts';
 import { weigh, settingOf } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { charterDue, grantCharter } from './charter.ts';
@@ -116,6 +117,18 @@ export function favourFor(ctx: SystemContext, t: Take): void {
   else if (t.owedN > 0 || lord['free']) addFavour(ctx, 'full', [t.line]);
   if (fined && t.shortN > 0) addFavour(ctx, 'fine', [t.line]);
   Object.assign(lord, { fine: 0, free: 0 });
+  townFavour(ctx, t.line);
+}
+
+/** The world's answer (6E Slice 6 part 2, V-332): a town path's favour cause (the free valley),
+ * and a killer left unpunished, read from the town path system's state as data. */
+function townFavour(ctx: SystemContext, line: number): void {
+  const { world, content } = ctx;
+  const town = heldTownPath(world, content);
+  if (town?.def.favour) addFavour(ctx, town.def.favour, [town.line, line]);
+  const st = world.systems['townpath'];
+  const words = { name: personName(world, st?.['killer'] ?? 0, 'someone') };
+  if (st?.['unpunished']) addFavour(ctx, 'killer', [st['unpunished'], line], words);
 }
 
 /** At a visit, someone Loyal who saw a poacher since the last tells the reeve: one line and one
