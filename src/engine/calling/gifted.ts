@@ -9,7 +9,7 @@
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { lower } from '../core/index.ts';
 import { piecesOf } from '../build/index.ts';
-import { pathOf, personOf, skyNeed } from '../entity/index.ts';
+import { holyStone, pathOf, personOf, skyNeed, stoneName } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { giftOf, isGifted } from '../gift/index.ts';
 import type { Measure } from './bar.ts';
@@ -80,8 +80,20 @@ function skyTest(world: WorldState, content: EngineContent, p: EntityRow, t: Cal
   return { pass: true, score: 1, word: t.word.replace('{n}', words), skill: '', cite: need.cite };
 }
 
+/** Part 4: the hungry stone's ground stands (entity `holyStone`); {n} it in words, citing its
+ * finishing. */
+function stoneTest(world: WorldState, content: EngineContent, t: CallingTest): Measure {
+  const s = holyStone(world, content);
+  if (!s) return none();
+  const words = content.callings.dark.stone.words.stone
+    .replace('{what}', stoneName(content, s.row))
+    .replace('{school}', lower(content.schools.find((x) => x.id === s.school)?.name ?? s.school));
+  const word = t.word.replace('{n}', words);
+  return { pass: true, score: 1, word, skill: '', cite: (s.row['ended'] as number) ?? 0 };
+}
+
 /** The tests this file answers. */
-export const CUNNING = new Set(['taught', 'station', 'kindness', 'pedlar', 'sky']);
+export const CUNNING = new Set(['taught', 'station', 'kindness', 'pedlar', 'sky', 'stone']);
 
 /** One of `CUNNING`'s tests. */
 export function cunningTest(
@@ -94,5 +106,6 @@ export function cunningTest(
   if (t.test === 'kindness') return kindnessTest(world, p, t);
   if (t.test === 'pedlar') return pedlarTest(world, content, p, t);
   if (t.test === 'sky') return skyTest(world, content, p, t);
+  if (t.test === 'stone') return stoneTest(world, content, t);
   return stationTest(world, t);
 }

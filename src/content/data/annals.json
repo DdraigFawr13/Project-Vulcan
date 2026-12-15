@@ -93,6 +93,7 @@
       { "event": "relic.stolen", "weight": 6, "title": "{name} took the old {thing} from {from}" },
       { "event": "relic.woke", "weight": 7, "title": "the old {thing} woke a gift of {school} in {name}" },
       { "event": "rite.called", "weight": 7, "title": "{name} {did}" },
+      { "event": "rite.thrown", "weight": 6, "title": "the moot threw down {name}'s {stone}" },
       { "event": "school.book", "weight": 5, "title": "{teacher} wrote {book}" },
       { "event": "pasture.built", "weight": 5, "title": "the pasture was fenced" },
       { "event": "furniture.benchPlaced", "weight": 2 },

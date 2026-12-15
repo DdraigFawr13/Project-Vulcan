@@ -55,6 +55,8 @@ const testFields = {
     'pedlar',
     // P7 Slice 7 part 3: a drought `from` days old (water) or a hard frost (air), by their school.
     'sky',
+    // Part 4: a finished stone circle, or a standing stone by an aura spot (entity `holyStone`).
+    'stone',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -123,6 +125,9 @@ const acts = obj({
   // P7 Slice 7 part 3, the weather-caller (engine rite `call.ts`): calls once in `every` days of
   // need, `harder` power more, overcasting.
   call: opt(obj({ every: num({ min: 1 }), harder: opt(count) })),
+  // Part 4, the hungry stone (engine rite `stone.ts`): offerings of `count` goods, a beast.
+  offer: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  beast: opt(obj({ every: num({ min: 1 }) })),
 });
 const stage = obj({
   id,
@@ -308,6 +313,14 @@ export const CALLINGS_SCHEMAS = {
           ...{ rain: text, shower: text, warm: text, breath: text, circle: text, harder: text },
           ...{ drought: text, frost: text },
         }),
+      }),
+      // Part 4, the hungry stone (engine rite `stone.ts`): offerings of the `pay` kind the store
+      // holds most; a blessed row yields `row` per cent; the life asked is one the keeper holds a
+      // `grudges` memory about, else an outsider.
+      stone: obj({
+        ...{ hour: num({ min: 0, max: 23 }), pay: list(ref('items')), row: num({ min: 100 }) },
+        grudges: list(ref('memories')),
+        words: obj({ row: text, lamb: text, none: text, stone: text, thrown: text }),
       }),
     }),
   }),

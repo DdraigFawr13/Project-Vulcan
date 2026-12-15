@@ -18,6 +18,7 @@ import { loseRows } from './flooded.ts';
 import { shrunkWater, witherLine } from '../weather/index.ts';
 import { byDitch } from './landlaw.ts';
 import { addMemory } from '../needs/index.ts';
+import { rowBlessed } from '../entity/index.ts';
 
 const ints = (f: EntityRow, key: string): number[] => f[key] as number[];
 
@@ -81,9 +82,15 @@ export function tileYield(
   );
   // A row soured by a bought curse (P7 Slice 6 part 4b, cunning `harm.ts`).
   const soured = ((f['soured'] as number[] | undefined) ?? []).includes(tile);
-  const got = soured ? Math.round((whole * content.cunning.curse.sour) / 100) : whole;
+  // A row blessed by the hungry stone (P7 Slice 7 part 4, entity `rowBlessed`).
+  const by = (soured ? content.cunning.curse.sour : 100) * luckOf(world, content, f, tile);
+  const got = Math.round((whole * by) / 10000);
   return f['cut'] ? Math.round((got * (f['cut'] as number)) / 100) : got;
 }
+
+/** Per cent a tile yields for the hungry stone's luck: callings.json `dark.stone.row` blessed. */
+const luckOf = (world: WorldState, content: EngineContent, f: EntityRow, tile: number): number =>
+  rowBlessed(world, f, tile) ? content.callings.dark.stone.row : 100;
 
 /** Per cent more a tile yields for the hours pastime tenders gave the field (6U Slice 2, V-273
  * q4): pastimes.json `tend.perHour` an hour shared over its tiles, at most `tend.most`. */

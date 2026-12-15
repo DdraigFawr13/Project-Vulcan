@@ -141,7 +141,20 @@ export interface DarkDef {
     blame: number;
     words: Readonly<Record<SkyWord, string>>;
   };
+  /** Part 4, the hungry stone (rite `stone.ts`): offerings of the `pay` kind the store holds most;
+   * a blessed row yields `row` per cent; the life asked: one the keeper holds a `grudges` memory
+   * about, else an outsider. */
+  stone: {
+    hour: number;
+    pay: readonly string[];
+    row: number;
+    grudges: readonly string[];
+    words: Readonly<Record<StoneWord, string>>;
+  };
 }
+
+/** Part 4, the hungry stone's words (callings.json `dark.stone.words`). */
+export type StoneWord = 'row' | 'lamb' | 'none' | 'stone' | 'thrown';
 
 /** The weather-caller's words (callings.json `dark.sky.words`). */
 export type SkyWord =

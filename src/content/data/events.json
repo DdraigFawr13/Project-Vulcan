@@ -739,5 +739,9 @@
 {"id":"circle.trip","importance":1,"template":"{teacher} took {pupil} to the stone circle for a day of lessons."},
 {"id":"rite.called","importance":3,"template":"{name} {did}{where}{harder}.","stop":"world","notable":{}},
 {"id":"rite.strained","importance":2,"template":"{name} {did}{where}{harder}."},
-{"id":"rite.blamed","importance":2,"template":"{blamer} says {name} brought the flood down on the valley: {they} called the weather {days} days before it."}
+{"id":"rite.blamed","importance":2,"template":"{blamer} says {name} brought the flood down on the valley: {they} called the weather {days} days before it."},
+{"id":"rite.offered","importance":2,"template":"{name} left {what} at the {stone}: {luck}."},
+{"id":"rite.beast","importance":2,"template":"{name} gave {a} {kind} from the flock to the {stone}: {luck}."},
+{"id":"rite.asked","importance":2,"template":"{name} believes the {stone} asks a life of the valley: {other}'s."},
+{"id":"rite.thrown","importance":3,"template":"At the moot the valley turned on {name}'s keeping of the {stone}: {did}."}
 ]
