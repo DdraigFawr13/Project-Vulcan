@@ -206,5 +206,8 @@
   {"id":"bank-eased","mood":2,"decayDays":56,"text":"The flood bank is built, and the blame has gone quiet","weight":4,"thoughts":["Let the river rise now. It will not be laid at my door."]},
   {"id":"spoke-dead","mood":6,"decayDays":14,"text":"Spoke with {about} at the grave","weight":2,"thoughts":["{about} answered me. I know it."]},
   {"id":"dread-dead","mood":-6,"decayDays":84,"text":"Saw the dead walk by night","weight":3,"thoughts":["It had no business walking.","I bar the door at night now."]},
-  {"id":"raised-kin","mood":-8,"decayDays":33600,"text":"{about} raised my kin from the grave","weight":8,"thoughts":["{about} would not let my dead lie."]}
+  {"id":"raised-kin","mood":-8,"decayDays":33600,"text":"{about} raised my kin from the grave","weight":8,"thoughts":["{about} would not let my dead lie."]},
+  {"id":"fey-strange","mood":-4,"decayDays":7,"text":"Lost a night, and cannot say where","weight":2,"thoughts":["There was music. I am sure there was music."]},
+  {"id":"fey-luck","mood":5,"decayDays":28,"text":"The household has luck this month","weight":1},
+  {"id":"fey-back","mood":-2,"decayDays":33600,"text":"Was a year and a day with the Fair Folk","weight":8,"thoughts":["It was only a night. It was only a night."]}
 ]

@@ -176,6 +176,36 @@ export interface DarkDef {
     beasts: readonly string[];
     words: Readonly<Record<DeadWord, string>>;
   };
+  /** Part 2, the fey-touched (rite `fey.ts`; dials in docs/THE_DEAD_AND_FEY.md "Part 2 as built"). */
+  fey: FeyDials;
+}
+
+/** The fey-touched's dials (callings.json `dark.fey`). */
+export interface FeyDials {
+  path: string;
+  schools: readonly string[];
+  places: Readonly<Record<string, string>>;
+  near: number;
+  alone: number;
+  dusk: number;
+  dawn: number;
+  season: number;
+  hour: number;
+  finds: readonly string[];
+  count: number;
+  luck: number;
+  rot: readonly string[];
+  pay: readonly string[];
+  tier: string;
+  away: number;
+  never: number;
+  strange: string;
+  lucky: string;
+  back: string;
+  grief: string;
+  words: Readonly<
+    Record<'hours' | 'find' | 'rot' | 'woke' | 'stronger' | 'watched' | 'alone' | 'same', string>
+  >;
 }
 
 /** P7 Slice 8, the necromancer's words (callings.json `dark.dead.words`). */

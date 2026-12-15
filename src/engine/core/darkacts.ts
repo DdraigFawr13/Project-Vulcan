@@ -77,4 +77,10 @@ export interface DarkActs {
   sit?: { every: number };
   speak?: { every: number };
   raise?: { every: number };
+  /** Part 2, the fey-touched (rite `fey.ts`): lost a night, gifts at the door, bargains of `count`
+   * goods, each once in `every` days; `taken` for a year and a day. */
+  lost?: { every: number };
+  gifts?: { every: number };
+  bargain?: { every: number; count: number };
+  taken?: boolean;
 }
