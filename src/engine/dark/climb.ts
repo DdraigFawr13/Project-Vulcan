@@ -139,7 +139,7 @@ export function pathDay(ctx: SystemContext): void {
     if (victimGone(ctx, row, def)) continue;
     const [fedAt, fedLine] = lastFed(ctx, row, def);
     const fed = def.stages[row['stage'] as number]?.feed;
-    if (fed && daysSince(ctx, fedAt) >= content.callings.dark.starve) {
+    if (fed && daysSince(ctx, fedAt) >= (def.starve ?? content.callings.dark.starve)) {
       const lack = def.stages[row['stage'] as number]?.feed?.lack ?? 'has let it lie for {n} days';
       stepBack(ctx, row, lack.replace('{n}', String(daysSince(ctx, fedAt))), fedLine);
       continue;

@@ -75,6 +75,11 @@ export interface GiftDef {
   cast: {
     rest: number;
     over: number;
+    /** The burnt-out (part 2): each overcast, `burn` in 100 gives memory `toll` (the path's feed);
+     * a spent gift leaves memory `gone` for life. */
+    burn: number;
+    toll: string;
+    gone: string;
     frost: number;
     hard: number;
     nights: readonly number[];

@@ -195,6 +195,7 @@
                   "kin": true,
                   "word": "since {about} left the valley"
                 },
+                { "test": "memory", "id": "gift-lost", "fresh": true, "word": "since the gift left them" },
                 { "test": "misery", "from": 28, "word": "low in spirits {n} days" }
               ]
             },
@@ -952,6 +953,52 @@
         "dry": { "text": "has given up on the elder's seat" },
         "elder": { "text": "is elder now, by gifts and whispers" },
         "shamed": { "text": "is known for buying friends", "breaks": "gift-from" }
+      }
+    },
+    {
+      "id": "burnt-out",
+      "kind": "dark",
+      "name": "the burnt-out",
+      "endsIf": "They take a pupil and teach what they knew; or {starve} days with no overcast that costs them ease them back. Spent, they may grow bitter.",
+      "known": "burning out their gift",
+      "starve": 84,
+      "stages": [
+        {
+          "id": "worn",
+          "sign": "is worn by the gift: sleep never quite rests them, and they are grey at the temples",
+          "bar": [{ "test": "memory", "id": "overcast-toll", "fresh": true, "must": true, "word": "since reaching past their strength" }],
+          "hold": 7,
+          "feed": { "memory": "overcast-toll", "word": "reached past their strength again", "lack": "has not paid for an overcast in {n} days" },
+          "acts": { "worn": 75 },
+          "seen": { "where": "any", "text": "grey at the temples and worn to the bone" }
+        },
+        {
+          "id": "dimmed",
+          "sign": "has a dimmed gift: weaker than it was, and now and then a spell fizzles",
+          "bar": [],
+          "hold": 7,
+          "feed": { "memory": "overcast-toll", "word": "reached past their strength again", "lack": "has not paid for an overcast in {n} days" },
+          "acts": { "worn": 75, "dim": 2, "fizzle": 20 },
+          "seen": { "where": "any", "text": "reaching for a spell that would not come" }
+        },
+        {
+          "id": "spent",
+          "sign": "has spent the gift: it is gone",
+          "bar": [],
+          "feed": { "memory": "overcast-toll", "word": "reached past their strength again", "lack": "has not paid for an overcast in {n} days" },
+          "acts": { "worn": 75, "spent": true }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "pupil", "end": "peace", "word": "teaches {about} what they knew" },
+        { "test": "memory", "id": "gift-gone", "fresh": true, "end": "bitter", "odds": 4, "word": "could not bear the gift's going" }
+      ],
+      "ends": {
+        "dry": { "text": "has let the gift rest, and it came back to them" },
+        "peace": { "text": "has made peace with what the gift cost, and teaches", "memory": "at-peace" },
+        "bitter": { "text": "is bitter at the gift that left them", "memory": "gift-lost" }
       }
     }
   ],

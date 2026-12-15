@@ -1,7 +1,9 @@
 // Overcasting (P7 Slice 3, V-332 q3): a life, a house or a harvest at stake pushes a grown Gifted
 // past the day's casts or their tiredness, once for each such trouble, never one a day. The spell
 // works at half strength and costs gift.json `cast.over` times the rest. Never a child (cast.ts).
+// Each takes a toll `cast.burn` in 100 (burnt.ts).
 import { pronouns, type EntityRow } from '../core/index.ts';
+import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { spend, type Target } from './cast.ts';
 
@@ -37,6 +39,8 @@ export function overcast(
       ...{ half: say('half'), need: hard.need, why: say(why), what },
     },
   });
+  // The toll (part 2): `burn` in 100 a step on the burnt-out path (engine dark reads the memory).
+  if (ctx.rng().int(100) < c.burn) addMemory(ctx, p.id, c.toll, line);
   Object.assign(g, {
     over: (g['over'] as number) + 1,
     overLine: line,

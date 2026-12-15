@@ -115,6 +115,13 @@ function tavernTest(s: Seen, t: CallingTest): Measure {
   const name = (tavern?.['name'] as string) ?? 'the tavern';
   return { pass: !!tavern && pours, score: 1, word: fill(t.word, name), skill: '', cite: 0 };
 }
+/** P7 Slice 3: teaches a pupil in the gift now (gift's `giftbond` rows, read as data); no cite,
+ * so a turn waits its hold. */
+function pupilTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
+  const b = rows(s.world, 'giftbond').find((r) => r['teacher'] === p.id && !r['ended']);
+  const word = t.word.replace('{about}', personName(s.world, b?.['pupil'], 'a pupil'));
+  return { pass: !!b, score: b ? 1 : 0, word, skill: '', cite: 0 };
+}
 /** 6E: a friend (colony `talkersOf`) holds a calling that cools grievances (the peacemaker). */
 function befriendedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const friends = new Set(talkersOf(s.world, s.content, p));
@@ -278,6 +285,7 @@ function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (t.test === 'feared') return fearedTest(s, p, t);
   if (t.test === 'lean' || t.test === 'sick') return hardTest(s, p, t);
   if (t.test === 'tavern') return tavernTest(s, t);
+  if (t.test === 'pupil') return pupilTest(s, p, t);
   if (t.test === 'befriended') return befriendedTest(s, p, t);
   if (t.test === 'talker') return talkerTest(s, p, t);
   return darkCount(s, p, t);
@@ -291,6 +299,7 @@ const FAITH = new Set(['scar', 'followers', 'magic', 'misfortune']);
 const DARK = new Set([
   ...FAITH,
   'tavern',
+  'pupil',
   'befriended',
   'misery',
   'unseen',
