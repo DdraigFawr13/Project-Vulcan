@@ -68,12 +68,27 @@ export interface GiftDef {
     level: readonly number[];
     reach: number;
   };
+  /** Spells at work (Slice 3, V-332): a cast costs `rest` of the 10,000 rest, an overcast `over`
+   * times it; a frost is a house tile at `frost` degrees or under, a hard one at `hard` (pushes an
+   * overcast); warm a room is cast in the `nights` hours; what each spell does (`does`) and at
+   * which `jobs`, for how many `minutes`. */
+  cast: {
+    rest: number;
+    over: number;
+    frost: number;
+    hard: number;
+    nights: readonly number[];
+    spells: Readonly<Record<string, { does: string; jobs?: readonly string[]; minutes?: number }>>;
+    words: Readonly<Record<string, string>>;
+  };
 }
 
 export interface TierDef {
   id: string;
   minPower: number;
   maxPower: number;
+  /** Casts a day in all (Slice 3). */
+  caps?: { maxUsesPerDay: number };
 }
 
 export interface AwakeningDef {

@@ -23,6 +23,11 @@ export const GIFT_TABLES: Schemas = {
     ...{ signs: 'count', signLine: 'event', burst: 'event' },
     // Part 2: `read` days read in their school's book toward the next spell, `readDay` the last.
     ...{ read: 'count', readDay: 'int' },
+    // Slice 3 (V-332): `casts` in all, `castDay` the day `uses` (`spell=n|…`, today's) counts,
+    // `cast` the spells ever cast ('|'), `castLine` the last cast's line; `over` overcasts, the
+    // last's line `overLine`, `troubles` the keys of the last few troubles overcast for.
+    ...{ casts: 'count', castDay: 'int', uses: 'text', cast: 'text', castLine: 'event' },
+    ...{ over: 'count', overLine: 'event', troubles: 'text' },
   },
   /** A taught Gifted teaching one pupil of their school (Slice 2 q3), under the Apprentices law;
    * `ended` the tick it ended (0 while it holds). */
@@ -36,7 +41,8 @@ export const GIFT_TABLES: Schemas = {
 export const FRESH = {
   ...{ knacks: 0, said: 0, hand: 0, handJob: '', shown: 0, piece: 0, study: 0, studyDay: 0 },
   ...{ book: 0, taught: 0, spells: '', lesson: 0, by: 0, last: 0, signs: 0, signLine: 0 },
-  ...{ burst: 0, read: 0, readDay: 0 },
+  ...{ burst: 0, read: 0, readDay: 0, casts: 0, castDay: -1, uses: '', cast: '', castLine: 0 },
+  ...{ over: 0, overLine: 0, troubles: '' },
 };
 
 /** The gift row of person `id`, if the gift system has rolled one. */

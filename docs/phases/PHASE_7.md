@@ -10,10 +10,10 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Spec round `questions-p7-spec-1` answered 2026-12-14, every rec (V-320)
 - [x] Slice 1, the gift (engine); mock-up V-325, built V-328, `docs/THE_GIFT.md`
 - [x] Slice 2, learning and the hedge-witch (engine); mock-up V-330, `docs/LEARNING_MAGIC.md`; part 1 (signs, outburst, hedge-witch, teachers) built V-336; part 2 (books, person sheet) built V-339
-- [ ] Slice 3, spells at work and the burnt-out (engine); mock-up V-332, `docs/SPELLS_AT_WORK.md`
+- [ ] Slice 3, spells at work and the burnt-out (engine); mock-up V-332, `docs/SPELLS_AT_WORK.md`; part 1 (casting at work, warm a room, the frost overcast) built V-341
 - [ ] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine); mock-up V-334, `docs/MAGIC_SEEN.md`
 - [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56); mock-up V-338, `docs/MAGIC_SCREENS.md`
-- [ ] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-341, `docs/STILL_AND_WARDS.md`
+- [ ] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-343, `docs/STILL_AND_WARDS.md`
 - [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller
 - [ ] Slice 8, the necromancer and the fey-touched
 - [ ] Slice 9, magic on screen, part 2 (UI)
@@ -77,7 +77,7 @@ Taste board for how magic looks (VR-56), then a screen mock-up: the gift on the 
 
 ### Slice 6: the still, the ward-carver, enchanting, the bargain-witch
 
-Mock-up: Engine and UI rows. Done when: an enchanted item names its source materials in the inspector (P7.4); a warded door's inspector names its carver and what it wards against (P7.7); every curse names its buyer in the ledger; no curse touches a child (V-341).
+Mock-up: Engine and UI rows. Done when: an enchanted item names its source materials in the inspector (P7.4); a warded door's inspector names its carver and what it wards against (P7.7); every curse names its buyer in the ledger; no curse touches a child (V-343).
 
 - Waits for: Slice 5.
 - Reading list: `docs/MAGIC.md`; `docs/STILL_AND_WARDS.md`; `src/engine/crafts/MODULE.md`; `src/engine/care/MODULE.md`; `docs/DARK_PATHS.md`

@@ -1,6 +1,6 @@
 # The still, the ward-carver, enchanting and the bargain-witch (Phase 7 Slice 6)
 
-Detail for Slice 6 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "Stations" and "The bargain-witch" (V-320), built on the gift (V-328), learning (V-330, V-336, V-339), spells (V-332), magic seen (V-334) and the screens (V-338). This file holds the mock-up's measurements and answers (V-341).
+Detail for Slice 6 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "Stations" and "The bargain-witch" (V-320), built on the gift (V-328), learning (V-330, V-336, V-339), spells (V-332), magic seen (V-334) and the screens (V-338). This file holds the mock-up's measurements and answers (V-343).
 
 ## Mock-up (2026-12-15)
 
@@ -10,7 +10,7 @@ Round `questions-p7-s6-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **Found:** a rare-ore-only enchanting would wait years or never come; herbs and beast parts never limit the still; nobody in any valley fits the bargain-witch, so it will be rare and mostly in big valleys; curse buyers are few.
 - **Estimated (not measured; nobody casts yet):** every draught, enchantment, ward and curse in the pictures; Vigvald is shown taught and as if greedy, Bjornil as if taught.
 
-## Answers (V-341; recommendations)
+## Answers (V-343; recommendations)
 
 - **q1 The still:** worked only by a taught Gifted of life, water or mind, or a hedge-witch who stayed (widens MAGIC.md's "the hedge-witch's still"). Draughts from herbs and a beast part: fever (a sickness eases as if soothed), sleeping (a full night's rest), beast salve (a hurt beast). Each costs the maker one cast of rest; anyone can give one.
 - **q2 Enchanting:** a taught Gifted and the smith together at the smithy, from a finished tool or blade, a beast part (bone, hide or fat) and one rare thing: silver, gold, a gem, obsidian, or stone dug at an aura spot; at most one a season per Gifted.
