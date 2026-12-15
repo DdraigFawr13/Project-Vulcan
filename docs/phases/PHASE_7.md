@@ -15,7 +15,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56); mock-up V-338, `docs/MAGIC_SCREENS.md`; part 1 built V-346
 - [x] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-343, `docs/STILL_AND_WARDS.md`; built V-348 (still), V-350 (enchanting), V-351 (wards), V-353, V-355 (bargain-witch)
 - [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller, find water; mock-up V-354, `docs/STONES_AND_SKY.md`
-- [ ] Slice 8, the necromancer and the fey-touched
+- [ ] Slice 8, the necromancer and the fey-touched; mock-up V-356, `docs/THE_DEAD_AND_FEY.md`
 - [ ] Slice 9, magic on screen, part 2 (UI)
 - [ ] Balance and phase review
 
@@ -38,7 +38,7 @@ Left out on purpose: combat spells (Phase 8), the restless-dead host (Phase 8), 
 
 ## Slices and order
 
-Each slice gets a mock-up round, then a fresh build thread (VR-74); over 1,200 lines it splits (VR-58). Builds start after the Phase 6 fix bundle and speed pass (V-318 q2). Slices 1 to 4 touch new systems and can build beside 6E Slices 6 to 8; Slice 8 waits for 6E's dead law.
+Each slice gets a mock-up round, then a fresh build thread (VR-74); over 1,200 lines it splits (VR-58). Builds start after the Phase 6 fix bundle and speed pass (V-318 q2); Slice 8 waits for 6E's dead law.
 
 ### Slice 1: the gift
 
@@ -94,7 +94,7 @@ Mock-up: Engine. Done when: every artifact in content has a cost and it fires (P
 Mock-up: Engine (ten years on six valleys). Done when: under Burn the necromancer has nothing to raise; nobody under grown is taken, raised against or bargained for; each path ends at least three ways in content.
 
 - Waits for: Slice 7 and 6E Slices 6 and 7 (grave-robber, the dead law).
-- Reading list: `docs/MAGIC.md`; `docs/DARK_PATHS.md`; `src/engine/dark/MODULE.md`; `src/engine/care/MODULE.md`
+- Reading list: `docs/MAGIC.md`; `docs/THE_DEAD_AND_FEY.md`; `docs/DARK_PATHS.md`; `src/engine/dark/MODULE.md`; `src/engine/care/MODULE.md`
 
 ### Slice 9: magic on screen, part 2
 
