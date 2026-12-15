@@ -7,6 +7,7 @@
 import { list, pronouns, type EntityRow } from '../core/index.ts';
 import { burialGround, freePlots, gravesOf, toBury } from '../build/index.ts';
 import { addEntity } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
 import { inStore, itemsOf, takeFrom } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -126,6 +127,7 @@ export function burying(ctx: SystemContext, p: EntityRow): boolean {
     ...{ person: dead.id, x: plot.x, y: plot.y, by: p.id, line: p['took'] as number },
     ...{ marker: rite === 'bury' && woodenMarker(ctx) ? 1 : 0, state: 'dug', buried: 0 },
     ...{ rite, goods: goods.names.join('|'), worth: goods.worth },
+    ...{ young: grown(world, content, dead) ? 0 : 1, robbed: 0, robber: 0, found: 0 },
   });
   stop(p);
   return true;

@@ -4,7 +4,7 @@
   "bend": { "chance": 25, "traits": { "hot-tempered": 15, "melancholic": 15, "sociable": 10, "greedy": 10 }, "softer": 30 },
   "beliefFadeDays": 56,
   "forgetDays": 112,
-"marks": {"near": 2, "season": 84,
+"marks": {"near": 2, "season": 84, "robbed": "grave-robbed",
   "gibbet": {"hangs": 84, "stands": 336, "slow": 2},
   "stone": {"item": "stone", "count": 2, "share": 50, "day": 335, "hour": 17},
   "kinds": {

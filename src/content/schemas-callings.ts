@@ -38,6 +38,9 @@ const testFields = {
     // 6U Slice 5: the wanderer's long walks; a dark path walked now.
     'walked',
     'path',
+    // 6E Slice 7: graves with goods to rob (build `graves`); things owned (goods `itemsOf`).
+    'graves',
+    'owns',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -86,6 +89,8 @@ const acts = obj({
   blame: opt(bool()),
   accuse: opt(bool()),
   gift: opt(num({ min: 1 })),
+  // 6E Slice 7: the grave-robber opens a grave with goods once in this many days (defy `rob.ts`).
+  rob: opt(obj({ every: num({ min: 1 }) })),
 });
 const stage = obj({
   id,

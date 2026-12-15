@@ -1,7 +1,7 @@
 // The world's answer at the pedlar's cart (6E Slice 6 part 2, V-333): a town path that the
 // pedlar shuns (townpaths.json `shun`, the cult town) sees his cart keep away one visit in `shun`
 // (state `shunned` counts the visits since it began), read from the town path system's state as
-// data (the count starts with the first visit, so that one keeps away); and a light-fingered holder
+// data (the count starts with the first visit, so that one keeps away); and a light-fingered holder or a grave-robber
 // with a stash sells it to a cart that comes, a line; the stash leaves with the cart and nothing is laid in its place (so nothing is sold twice).
 // Only the pedlar's own carts: once the lord grants a market, market days bring the carts.
 import { heldTownPath } from '../core/index.ts';
@@ -28,11 +28,13 @@ export function shuns(ctx: SystemContext, src: Source): boolean {
   return true;
 }
 
-/** Each light-fingered holder with a stash sells it to the cart on line `line`. */
+/** Each light-fingered holder or grave-robber (town.json `fence.paths`) with a stash sells it to
+ * the cart on line `line`. */
 export function fence(ctx: SystemContext, src: Source, line: number): void {
   const { world, content } = ctx;
   for (const p of alive(world)) {
-    if (pathOf(world, p.id)?.['path'] !== content.town.market.fence.path) continue;
+    if (!content.town.market.fence.paths.includes(pathOf(world, p.id)?.['path'] as string))
+      continue;
     const stash = stashOf(world, p.id);
     // Food hidden from the tithe barn stays for the reeve to find (lord `tithe.ts`).
     const barn = (world.entities['hidden'] ?? []).some((h) => h['item'] === stash?.id);

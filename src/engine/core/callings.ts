@@ -40,7 +40,9 @@ export type CallingTestKind =
   // 6U Slice 5: the most hours on long walks over the last year, `times` the next walker's and
   // `from` at least (`walked`, the wanderer); walks a dark path now (`path`, `not` for none).
   | 'walked'
-  | 'path';
+  | 'path'
+  | 'graves'
+  | 'owns';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -126,6 +128,9 @@ export interface DarkActs {
   accuse?: boolean;
   /** 6E Slice 4 part B (engine dark `schemer.ts`): gives a gift once in this many days. */
   gift?: number;
+  /** 6E Slice 7 (the grave-robber, engine defy `rob.ts`): opens a grave with goods in it by night,
+   * once in `every` days. */
+  rob?: { every: number };
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,

@@ -47,7 +47,8 @@ function heard(ctx: SystemContext, e: SimEvent): void {
 
 /** A take caught, or a hearing at the moot. */
 function judged(ctx: SystemContext, e: SimEvent, fresh: readonly SimEvent[]): void {
-  if (e.type === 'defy.caught' && e.data['act'] === 'took') caught(ctx, e, fresh);
+  if (e.type === 'defy.caught' && (e.data['act'] === 'took' || e.data['act'] === 'robbed'))
+    caught(ctx, e, fresh);
   else if ((e.type === 'defy.punished' && e.data['heard']) || e.type === 'defy.unpunished')
     heard(ctx, e);
 }

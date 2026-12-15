@@ -174,6 +174,8 @@
       { "event": "wild.packWarded", "weight": 2, "many": "The watch fire turned the pack away {times}.", "item": "one" },
       { "event": "defy.brawled", "weight": 7, "title": "{name} came to blows with {other}", "many": "{Count} brawls broke out: {list}.", "item": "{name} with {other}" },
       { "event": "tavern.brawled", "weight": 5, "title": "{name} came to blows with {other} at {tavern}", "many": "{Count} brawls broke out at the tavern: {list}.", "item": "{name} with {other}" },
+      { "event": "defy.robbed", "weight": 5, "many": "{Times} a grave was opened by night: {list}.", "item": "{dead}'s" },
+      { "event": "mark.foundRobbed", "weight": 4, "many": "{Times} a mourner found a grave robbed: {list}.", "item": "{name} at {dead}'s" },
       { "event": "defy.took", "weight": 4, "many": "{Times} food went missing from the store: {list}.", "item": "{name} took {count} {food}" },
       { "event": "defy.caught", "weight": 4, "many": "{Count} were caught: {list}.", "item": "{name}" },
       { "event": "defy.hidTithe", "weight": 4, "many": "{Times} the tithe barn was robbed: {list}.", "item": "{name} took {count} {food}" },

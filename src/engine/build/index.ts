@@ -51,6 +51,7 @@ export {
   gravesOf,
   inBurial,
   onGround,
+  robbable,
   toBury,
 } from './burial.ts';
 export { groundOf, housesOf, inRect, rectOf, type Rect } from './site.ts';
