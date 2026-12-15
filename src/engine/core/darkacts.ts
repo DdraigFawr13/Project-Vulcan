@@ -68,4 +68,8 @@ export interface DarkActs {
   /** P7 Slice 7 part 3, the weather-caller (rite `call.ts`): calls once in `every` days of need,
    * `harder` power more, overcasting. */
   call?: { every: number; harder?: number };
+  /** Part 4, the hungry stone (rite `stone.ts`): offerings of `count` goods once in `every` days;
+   * a beast from the flock once in `every`. */
+  offer?: { every: number; count: number };
+  beast?: { every: number };
 }

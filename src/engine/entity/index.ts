@@ -12,7 +12,8 @@ export { alive, awake, far, people, personName, personOf, skillLine, tableOf } f
 export { pushers, pushOf, type Pusher } from './callings.ts';
 export { cellOf, darkActs, inCell, kinOf, pathOf } from './dark.ts';
 export { charmHeld, charmOn, wardOn } from './charm.ts';
-export { byCircle, circleNear } from './circle.ts';
+export { byCircle, circleNear, holyStone, stoneName } from './circle.ts';
 export { relicGift, relicsHeld } from './relic.ts';
 export { lessMinutes, wayBy, wayEffect } from './ways.ts';
 export { skyCallsOn, skyNeed, type SkyNeed } from './skycall.ts';
+export { lambsBlessed, rowBlessed } from './blessing.ts';

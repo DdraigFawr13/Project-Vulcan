@@ -59,7 +59,8 @@ export type CallingTestKind =
   | 'station'
   | 'kindness'
   | 'pedlar'
-  | 'sky'; // P7 Slice 7 part 3 (calling `gifted.ts`): a drought or a hard frost, by school
+  | 'sky' // P7 Slice 7 part 3 (calling `gifted.ts`): a drought or a hard frost, by school
+  | 'stone'; // part 4: a circle or a standing stone by an aura spot (entity `holyStone`)
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
