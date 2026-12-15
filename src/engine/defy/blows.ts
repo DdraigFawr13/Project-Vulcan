@@ -1,7 +1,8 @@
 // Who won a brawl (6E Slice 2, V-256 q3, q2): each side draws its hurt (`blows.unhurt` per cent
 // none, else light or `deep` per cent deep); the lighter wound wins, alike is a draw. The beaten
 // grown-up is cowed by the winner, and so is a grown-up watcher who has seen the same winner win
-// before (`blows.saw`); one cut deep remembers who did it for life (`blows.deep`).
+// before (`blows.saw`); one cut deep remembers who did it for life (`blows.deep`), and so does one
+// beaten again by a winner they were already cowed by (`blows.shamed`, 6E balance).
 import type { EntityRow } from '../core/index.ts';
 import { grown } from '../family/index.ts';
 import { addMemory, heldMemoriesOf, seenBy } from '../needs/index.ts';
@@ -46,7 +47,14 @@ export function settleBlows(
       cowed: cowed.length ? `, and ${cowed.length} who saw it again are wary of them` : '',
     },
   });
-  if (grown(world, content, lost)) addMemory(ctx, lost.id, b.cowed, beat, won.id);
+  if (grown(world, content, lost)) {
+    // Beaten again by one they already stood cowed by: held for life (an avenger's wrong).
+    const again = heldMemoriesOf(world, lost.id).some(
+      (m) => m['memory'] === b.cowed && m['about'] === won.id,
+    );
+    if (again) addMemory(ctx, lost.id, b.shamed, beat, won.id);
+    addMemory(ctx, lost.id, b.cowed, beat, won.id);
+  }
   for (const q of watchers) addMemory(ctx, q.id, cowed.includes(q) ? b.cowed : b.saw, beat, won.id);
   return won;
 }

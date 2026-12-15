@@ -18,6 +18,7 @@ import {
   type EntityRow,
 } from '../index.ts';
 import { houseAt } from '../build/index.ts';
+import { settleBlows } from '../defy/blows.ts';
 import { charge, hearCrimes } from '../defy/hear.ts';
 import { contextFor } from '../sim/system.ts';
 import { killings } from './kill.ts';
@@ -91,6 +92,24 @@ describe('the avenger', () => {
     const crime = (w.entities['crime'] ?? []).find((r) => r['person'] === a.id);
     expect([crime?.['act'], crime?.['victim']]).toEqual(['killed', b.id]);
     expect(w.entities['path']?.[0]?.['end']).toBe('killed');
+  });
+});
+
+describe("the avenger's wrongs under the default laws", () => {
+  it('opens on being beaten twice by the same one, held against them for life', () => {
+    const { w, a, b } = valley();
+    const ctx = contextFor(w, sim, darkSystem);
+    w.entities['trait'] = [{ id: 9999, person: b.id, trait: 'melancholic' }];
+    const brawl = () => ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
+    settleBlows(ctx, brawl(), [a, 'none'], [b, 'light']);
+    expect(held(w, b, content.defy.blows.shamed)).toEqual([]);
+    openDay(ctx);
+    expect((w.entities['path'] ?? []).some((r) => r['path'] === 'avenger')).toBe(false);
+    settleBlows(ctx, brawl(), [a, 'none'], [b, 'light']);
+    expect(held(w, b, content.defy.blows.shamed)[0]?.['about']).toBe(a.id);
+    openDay(ctx);
+    const row = (w.entities['path'] ?? []).find((r) => r['person'] === b.id);
+    expect([row?.['path'], row?.['about']]).toEqual(['avenger', a.id]);
   });
 });
 

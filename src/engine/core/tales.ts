@@ -47,6 +47,8 @@ export interface MarksDef {
   season: number;
   /** The memory a kin who finds a grave robbed holds for life (about the robber, if seen). */
   robbed: string;
+  /** Also held for life when the robber was seen (an avenger's wrong, 6E balance). */
+  robbedBy: string;
   gibbet: { hangs: number; stands: number; slow: number };
   /** 6E Slice 8: the stocks come down `stands` days after they were last used. */
   stocks: { stands: number };

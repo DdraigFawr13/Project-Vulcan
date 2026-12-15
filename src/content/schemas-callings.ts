@@ -267,6 +267,7 @@ export const CALLINGS_SCHEMAS = {
         share: percent,
         watch: num({ min: 1 }),
         shunned: ref('memories'),
+        kin: ref('memories'),
         act: text,
         roles: list(str()),
         outcomes: obj({ shun: text, watch: text, drive: text, again: text, none: text }),

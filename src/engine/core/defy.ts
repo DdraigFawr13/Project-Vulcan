@@ -38,7 +38,15 @@ export interface DefyDef {
   /** 6E Slice 2 (V-256 q3, q2, q5): `unhurt` per cent a side of a brawl takes no wound; the
    * lighter wound wins; the memories of the beaten (`cowed`), a watcher (`saw`; twice about the
    * same winner, cowed), the one cut deep (`deep`) and the kin of one who died of it (`killed`). */
-  blows: { unhurt: number; cowed: string; saw: string; deep: string; killed: string };
+  /** `shamed`: the beaten one, already cowed by the same winner, holds it for life (6E balance). */
+  blows: {
+    unhurt: number;
+    cowed: string;
+    saw: string;
+    deep: string;
+    killed: string;
+    shamed: string;
+  };
   leave: { misery: number; mood: number; household: boolean; every: number };
   /** Hard times without a law (6A review P2): the memory and the belief that let someone take
    * from a store that will not last, at any Rations setting. */

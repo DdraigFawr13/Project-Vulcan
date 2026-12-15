@@ -105,5 +105,6 @@ export function findsRobbed(ctx: SystemContext): void {
       },
     });
     addMemory(ctx, p.id, content.tales.marks.robbed, g['found'] as number, robber?.id ?? 0);
+    if (robber) addMemory(ctx, p.id, content.tales.marks.robbedBy, g['found'] as number, robber.id);
   }
 }
