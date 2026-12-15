@@ -5,7 +5,6 @@ type Files = Readonly<Record<string, unknown>>;
 // a kind, the animals flock species and the law a law.
 export function checkStrangers(files: Files): string[] {
   const f = files['strangers'] as {
-    draw: { first: { month: string } };
     weigh: { harvest: string };
     reasons: Record<string, string>;
     kinds: { id: string }[];
@@ -16,11 +15,8 @@ export function checkStrangers(files: Files): string[] {
   const species = (files['flock'] as { kinds: { species: string }[] }).kinds.map((k) => k.species);
   const laws = (files['laws'] as { laws: { id: string }[] }).laws.map((l) => l.id);
   const errors: string[] = [];
-  for (const [at, m] of [
-    ['draw.first.month', f.draw.first.month],
-    ['weigh.harvest', f.weigh.harvest],
-  ])
-    if (!months.includes(m!)) errors.push(`strangers.${at}: "${m}" is no month`);
+  if (!months.includes(f.weigh.harvest))
+    errors.push(`strangers.weigh.harvest: "${f.weigh.harvest}" is no month`);
   for (const [k, kind] of Object.entries(f.reasons))
     if (!f.kinds.some((d) => d.id === kind))
       errors.push(`strangers.reasons.${k}: no kind "${kind}"`);

@@ -1,6 +1,7 @@
 // Strangers (P5.9, V-117, V-118, V-028). Each month there is a chance someone comes from one of
 // the valley's neighbours, drawn by food in the store, a free bed and the colony's name, a third
-// as often in winter; the first always comes in the first autumn. They come with a reason from
+// as often in winter; the first comes by the same odds once the valley has a hall (V-331), so
+// each valley's own building and stores set its day, not the calendar. They come with a reason from
 // that place's record (region/record.ts) and walk in from its side of the map to the green, where
 // the band speaks for or against them (verdict.ts). Nobody is placed or admitted by the player
 // (V-041): the Strangers law only settles a split. All numbers are content (strangers.json).
@@ -12,7 +13,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { bedSpot, houseAt, mainOf, piecesOf } from '../build/index.ts';
+import { bedSpot, hallOf, houseAt, mainOf, piecesOf } from '../build/index.ts';
 import { isWinter } from '../law/index.ts';
 import { foodDays, putOn } from '../goods/index.ts';
 import { neighboursOf, type Neighbour } from '../region/index.ts';
@@ -174,7 +175,7 @@ function come(
       expose(ctx, p, def.id, `came from ${n.name}, where ${def.name} was lately`, [drawn]);
 }
 
-/** At the hour, on the month's first day (the first stranger's own day in the first autumn). */
+/** At the hour, on the month's first day; the first not before the hall stands (V-331). */
 function drawMonth(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const d = content.strangers.draw;
@@ -183,17 +184,14 @@ function drawMonth(ctx: SystemContext): void {
   // One at a time: nobody comes while a stranger is on their way or waiting.
   if (strangersOf(world).some((p) => (p['waits'] as number) >= 0)) return;
   const known = neighboursOf(world.seed, content);
-  // The first stranger's own day is for a valley with neighbours; the road waits for songs.
-  const first = !state['first'] && known.length > 0;
-  if (first) {
-    const month = content.calendar.monthNames.indexOf(d.first.month);
-    if (c.month !== month || c.day !== d.first.day) return;
-  } else if (c.day !== 1) return;
+  if (c.day !== 1) return;
+  // Neighbours hear once a hall stands; the road (no neighbours) waits for songs instead.
+  if (!state['first'] && known.length && d.first.hall && !hallOf(world)) return;
   if (!known.length && !famePercent(world, content)) return;
   const rng = ctx.rng();
   const near = known.length ? known : roadOf(world, content, rng);
   if (!near.length) return;
-  if (!first && rng.int(100) >= oddsOf(ctx).percent) return;
+  if (rng.int(100) >= oddsOf(ctx).percent) return;
   state['first'] = 1;
   come(ctx, rng, near);
 }

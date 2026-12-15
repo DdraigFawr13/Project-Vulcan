@@ -28,7 +28,7 @@ export const STRANGERS_SCHEMAS = {
       winter: percent,
       eat: num({ min: 1 }),
       hour: num({ min: 0, max: 23 }),
-      first: obj({ month: text, day: num({ min: 1 }) }),
+      first: obj({ hall: bool() }),
       // The valley's name abroad (road.ts, V-214): percent a song made here and a living byname
       // holder add to the draw, to at most `most`; a charter (V-242) `charter` more, its `words`.
       fame: obj({ song: percent, byname: percent, most: percent, charter: percent, words: text }),
