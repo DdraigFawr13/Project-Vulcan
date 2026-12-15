@@ -7,7 +7,7 @@
 // and depth drawn by weight into the health system. One line, `wild.attacked`, tells it all and
 // cites the sighting; the pack then draws off to its den. Witnesses within `witness` remember.
 import { streamFor, type EntityRow, list, cheb } from '../core/index.ts';
-import { charmHeld } from '../entity/index.ts';
+import { charmHeld, relicGift } from '../entity/index.ts';
 import { heldSpeed, people, skillOf, spotOf } from '../band/index.ts';
 import { pronouns, wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -147,7 +147,10 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
       const weapon = armedWith(ctx, d)!;
       const base = Math.min(
         folk.strike.most,
-        folk.strike.base + folk.strike.perLevel * skillOf(world, d, jobSkill),
+        folk.strike.base +
+          // An old blade, bow or helm (P7 Slice 7) strikes as so many levels more of skill.
+          folk.strike.perLevel *
+            (skillOf(world, d, jobSkill) + relicGift(world, content, d.id, 'combat')),
       );
       if (rng.int(100) < Math.floor((base * (heldSpeed(ctx, d.id, weapon) || 100)) / 100)) {
         hit = { by: d, weapon };

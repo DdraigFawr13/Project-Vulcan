@@ -1,7 +1,7 @@
 // The gift's table (P7 Slice 1, V-320): one row per person, made the hour they first count as one
 // of the valley (born, founding or admitted). The person row is band's; the gift is kept apart.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { byCircle, type Schemas } from '../entity/index.ts';
+import { byCircle, relicGift, type Schemas } from '../entity/index.ts';
 
 export const GIFT_TABLES: Schemas = {
   /** A person's gift: `tier` (tiers.json id, `none` for most), `school` ('' for none), `power`;
@@ -82,10 +82,12 @@ export const spellsOf = (g: EntityRow): string[] =>
     .split('|')
     .filter((x) => x);
 
-/** How much stronger `p` counts where they stand: works.json `circle.power` by a finished stone
- * circle (V-354 q2), else 0. */
-export const circleLift = (ctx: { world: WorldState; content: EngineContent }, p: EntityRow) =>
-  byCircle(ctx.world, ctx.content, p) ? ctx.content.works.circle.power : 0;
+/** How much stronger `p` counts: works.json `circle.power` by a finished stone circle, or an
+ * artifact's power they hold (a ring), whichever is the greater, never both (V-354 q2, q3). */
+export function liftOf(ctx: { world: WorldState; content: EngineContent }, p: EntityRow): number {
+  const circle = byCircle(ctx.world, ctx.content, p) ? ctx.content.works.circle.power : 0;
+  return Math.max(circle, relicGift(ctx.world, ctx.content, p.id, 'power'));
+}
 
 /** The next spell gift row `g` could learn, if Gifted and any is left within its power. */
 export function nextSpell(content: EngineContent, g: EntityRow) {

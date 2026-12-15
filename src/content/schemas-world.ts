@@ -180,7 +180,8 @@ export const WORLD_SCHEMAS = {
           }),
         ),
       ),
-      downsides: opt(texts),
+      // An artifact's costs (P7 Slice 7, V-354 q3): each fires (engine cunning `relic.ts`).
+      downsides: opt(list(oneOf('envy', 'theftDraw', 'curse'))),
     }),
   ),
   // Vulcan's own, not forked: the ledger text of every event type the engine may emit; slots are {actorN}, {subjectN} and data keys, and an event that leaves one empty is refused.

@@ -13,4 +13,5 @@ export { pushers, pushOf, type Pusher } from './callings.ts';
 export { cellOf, darkActs, inCell, kinOf, pathOf } from './dark.ts';
 export { charmHeld, charmOn, wardOn } from './charm.ts';
 export { byCircle, circleNear } from './circle.ts';
+export { relicGift, relicsHeld } from './relic.ts';
 export { lessMinutes, wayBy, wayEffect } from './ways.ts';

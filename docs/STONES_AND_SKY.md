@@ -48,3 +48,15 @@ Engine `src/engine/bigwork/circle.ts`, entity `circle.ts`, gift `water.ts`; cont
 - **A work begun stands:** a circle chosen or building goes on if the law later moves to Drive out (the law's hearing of the Gifted is Slice 4's); only the offer is barred.
 - **Left for later parts:** a teacher taking a pupil to the circle a day a fortnight and the weather-caller calling there (part 3), artifacts (part 2), the hungry stone (part 4). Until the teacher's trip, lessons count twice only when teacher and pupil happen to be by the circle.
 - **Not measured on a real run:** no valley grew a taught Gifted in the mock-up's 3-year runs, so no circle was offered there; tested on forced valleys only. Flagged for the balance slice.
+
+## Part 2 as built (V-357): artifacts
+
+Engine cunning `relic.ts`, `relicost.ts`, entity `relic.ts`; content cunning.json `relic`, items.json `downsides` (helm envy, harp theft), memories.json `covets`, events `relic.*`.
+
+- **Found only:** 1 in 12 curios come on out on the land, 1 in 6 great floods' wrack found, 1 in 3 first reaching the deepest level, 1 in 10 graves robbed; never two within 672 days (two years). It is one of the 8 artifact kinds in one of its forms (a sword or an axe, a crown or a torc). The finder keeps it if grown and of the valley, else it goes to the store; the line says where and what it gives ("a blow 2 steps surer in a fight").
+- **Gifts:** a blade, bow or helm makes its holder's blow surer in a fight (herding `fight.ts`, as skill levels); a ring lifts a Gifted's power by 3 for what they may cast, the greater of it and a circle, never both. The attribute gifts (charisma, willpower, perception, endurance) are recorded but nothing reads them yet: left for the balance slice.
+- **Costs (every kind has one):** envy, once a season at most and 1 in 28 a day, a grown-up not of the holder's kin (the greedy first) comes to covet it, a grudge the bargain-witch can sell a curse on; theft, the same odds, one on the light-fingered path takes it from its holder or the store, and the holder holds it against them; the curse (ring, cup), 1 in 84 a day, ill luck on its holder: a fall (a light cut to a leg) or a wasting fever or a soured row, as a bought curse lays them.
+- **Holder dead:** it goes to the store, with a line; whoever keeps it next is the thief or the next finder.
+- **Waking:** kept a year by a grown-up, at each month's turn 1 in 20 (awakenings.json `bound-item`) a gift wakes in its holder, up to the Gifted tier, once a thing.
+- **Not on a page yet:** lines and annals carry it; a held thing on the person sheet waits for the magic screens slice.
+
