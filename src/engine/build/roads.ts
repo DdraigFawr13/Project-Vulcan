@@ -69,7 +69,7 @@ const spotOf = (world: WorldState, i: number): Spot => ({
 });
 
 /** A home's name for a line: "the hall", "Gwallog's house", or "the cottage". */
-function homeName(world: WorldState, content: EngineContent, h: EntityRow): string {
+export function homeName(world: WorldState, content: EngineContent, h: EntityRow): string {
   if (h['hall']) return 'the hall';
   if (h['owner']) return `${whoseOf(world, [h['owner'] as number])} house`;
   return `the ${sizeOf(content, h).name}`;

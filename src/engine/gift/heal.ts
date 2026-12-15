@@ -6,8 +6,9 @@
 // the gravest severity) or a sickness turned grave pushes an overcast once (overcast.ts), at half
 // strength. Each wound and bout keeps the spells laid on it (`magic`).
 import { TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
-import { boutOf, illDef, openWounds, severityOf, woundName } from '../health/index.ts';
-import { personOf } from '../entity/index.ts';
+import { houseAt, mainOf } from '../build/index.ts';
+import { boutOf, homeHouse, illDef, openWounds, severityOf, woundName } from '../health/index.ts';
+import { personOf, wardOn } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import type { Target } from './cast.ts';
 
@@ -24,6 +25,17 @@ const laid = (r: EntityRow, spell: string): boolean =>
 const lay = (r: EntityRow, spell: string): void => {
   r['magic'] = [...String(r['magic'] ?? '').split('|'), spell].filter((x) => x).join('|');
 };
+
+/** Whether a ward keeps `caster`'s spell off `q` (P7 Slice 6): `q` lies under a warded roof
+ * that is not the caster's own home, so the spell would cross its door. */
+export function warded(ctx: SystemContext, caster: EntityRow, q: EntityRow): boolean {
+  const { world, content } = ctx;
+  if (q['z'] !== 0) return false;
+  const h = houseAt(world, q['x'] as number, q['y'] as number);
+  if (!h) return false;
+  const main = mainOf(world, h).id;
+  return !!wardOn(world, main) && homeHouse(world, content, caster) !== main;
+}
 
 /** The wound (worst first) or showing sickness of `q` that `spell` has not yet touched. */
 export function hurtOf(ctx: SystemContext, q: EntityRow, spell: string) {
@@ -93,7 +105,7 @@ function beside(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
 /** What soothe or healing touch would do now for whoever `p` sits beside. */
 export function healTarget(ctx: SystemContext, p: EntityRow, spell: string): Target | undefined {
   const q = beside(ctx, p);
-  const hurt = q && hurtOf(ctx, q, spell);
+  const hurt = q && !warded(ctx, p, q) && hurtOf(ctx, q, spell);
   if (!q || !hurt) return undefined;
   const { content } = ctx;
   const w = content.gift.cast.words;

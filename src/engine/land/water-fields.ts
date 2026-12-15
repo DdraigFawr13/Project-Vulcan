@@ -8,6 +8,7 @@
 // The person's `task` is `water`; `pail` is the tiles' worth of water carried (0 while fetching),
 // `target` the water tile while fetching and the tile to water while carrying.
 import type { EntityRow } from '../core/index.ts';
+import { charmHeld } from '../entity/index.ts';
 import { thirsty, wellsOf } from '../build/index.ts';
 import { reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -57,9 +58,12 @@ function nextThirsty(ctx: SystemContext, p: EntityRow, f: EntityRow): number | u
 }
 
 /** Rows one full pail waters: fewer in a drought, when the streams are low (V-312 q1). */
-export function pailOf(ctx: SystemContext): number {
+export function pailOf(ctx: SystemContext, p?: EntityRow): number {
   const { world, content } = ctx;
-  const tiles = content.buildings.field.dry.tiles;
+  // A water-enchanted tool's holder waters twice the rows (P7 Slice 6, V-343).
+  const ench = content.cunning.enchant;
+  const charm = p && ench.schools[charmHeld(world, p.id)]?.gift === 'pail' ? ench.pail : 1;
+  const tiles = content.buildings.field.dry.tiles * charm;
   if (!world.systems['weather']?.['drought']) return tiles;
   return Math.max(1, Math.round(tiles * content.seasons.storms.drought.carry));
 }
@@ -89,7 +93,7 @@ export function watering(ctx: SystemContext, p: EntityRow, f: EntityRow): boolea
     const [x, y] = [tile % width, Math.floor(tile / width)];
     if (!besideOnSurface(p, x, y)) return goBeside(ctx, p, x, y);
     if (nextThirsty(ctx, p, f) === undefined) return false;
-    Object.assign(p, { pail: pailOf(ctx), target: -1 });
+    Object.assign(p, { pail: pailOf(ctx, p), target: -1 });
     return true;
   }
   if (tile < 0 || !thirsty(world, content, f).includes(tile)) {

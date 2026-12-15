@@ -35,6 +35,7 @@
   {"id":"silver-ore","name":"silver ore","good":"luxury","per":0.01,"kind":"material"},
   {"id":"gems","name":"rough gems","good":"luxury","per":0.01,"kind":"material"},
   {"id":"obsidian","name":"obsidian","good":"luxury","per":0.01,"kind":"material"},
+  {"id":"aura-stone","name":"aura stones","good":"luxury","per":0.01,"kind":"material"},
   {"id":"salt","name":"salt","good":"salt","per":0.01,"kind":"material"},
   {"id":"barrel","name":"barrel","good":"timber","per":0.02,"kind":"material"},
   {"id":"pot","name":"pot","good":"pots","per":0.02,"kind":"material"},

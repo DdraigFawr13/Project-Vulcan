@@ -7,11 +7,12 @@
 // and depth drawn by weight into the health system. One line, `wild.attacked`, tells it all and
 // cites the sighting; the pack then draws off to its den. Witnesses within `witness` remember.
 import { streamFor, type EntityRow, list, cheb } from '../core/index.ts';
+import { charmHeld } from '../entity/index.ts';
 import { heldSpeed, people, skillOf, spotOf } from '../band/index.ts';
 import { pronouns, wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { middensOf } from '../build/index.ts';
+import { housesOf, middensOf } from '../build/index.ts';
 import {
   animalsOf,
   approach,
@@ -25,12 +26,30 @@ import { armedWith, isNight, sheltered, shelterFor, upAndAbout } from './flee.ts
 import { cryMinute, startCry } from './cry.ts';
 import { grown } from '../family/index.ts';
 
+/** Whether `t` stands on the ground of a home warded against beasts (P7 Slice 6): within
+ * `ward.ground` tiles of its door. */
+function wardedGround(ctx: SystemContext, t: EntityRow): boolean {
+  const { world, content } = ctx;
+  const width = world.map.width;
+  const near = content.cunning.ward.ground;
+  return (world.entities['ward'] ?? []).some((w) => {
+    if (w['against'] !== 'beasts' || w['state'] !== 'carved' || w['ended']) return false;
+    const door = (housesOf(world).find((h) => h.id === w['house'])?.['door'] as number) ?? -1;
+    return (
+      door >= 0 && cheb(spotOf(t), { x: door % width, y: Math.floor(door / width), z: 0 }) <= near
+    );
+  });
+}
+
 /** Whether a wolf may go for `t`: out of shelter, not standing, and alone or the last of those
  * fleeing to shelter. */
 function exposed(ctx: SystemContext, t: EntityRow): boolean {
   const { world, content } = ctx;
   if (t['status'] !== 'alive' || t['z'] !== 0 || t['doing'] === 'stand' || sheltered(ctx, t))
     return false;
+  // A mind-enchanted tool's holder is never caught off guard (P7 Slice 6, V-343).
+  if (content.cunning.enchant.schools[charmHeld(world, t.id)]?.gift === 'beasts') return false;
+  if (wardedGround(ctx, t)) return false;
   const mates = people(world).filter(
     (q) =>
       q.id !== t.id &&

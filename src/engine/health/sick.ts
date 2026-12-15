@@ -9,10 +9,10 @@
 import { TICKS_PER_DAY, WATER, clockAt, type EntityRow, type WorldState } from '../core/index.ts';
 import type { EngineContent, IllDef } from '../core/index.ts';
 import { roomAt } from '../build/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, wardOn, type Schemas } from '../entity/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { die } from './death.ts';
+import { die, homeHouse } from './death.ts';
 import { soapCut, soapWeek } from './soap.ts';
 import { bodyOf, ensureBody, pronouns, stopFor } from './wounds.ts';
 
@@ -117,7 +117,10 @@ export function expose(
   const def = illDef(content, id);
   if (!def || guarded(ctx, p.id, def)) return undefined;
   const soap = content.health.sick.soap;
-  const odds = soap.ills.includes(id) ? (def.catch * (100 - soapCut(world))) / 100 : def.catch;
+  const soaped = soap.ills.includes(id) ? (def.catch * (100 - soapCut(world))) / 100 : def.catch;
+  // A ward against sickness over their home's door (P7 Slice 6) keeps it out more often.
+  const ward = wardOn(world, homeHouse(world, content, p), 'sickness');
+  const odds = ward ? soaped / content.cunning.ward.sick : soaped;
   if (!opts.sure && ctx.rng().int(content.health.sick.per) >= odds) return undefined;
   const shows = world.tick + (opts.shows ?? def.shows) * TICKS_PER_DAY;
   const row = addEntity(world, 'ill', {

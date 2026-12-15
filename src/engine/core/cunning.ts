@@ -24,6 +24,51 @@ export interface CunningDef {
     sleep: { hour: number; below: number; till: number };
     words: Readonly<Record<string, string>>;
   };
+  enchant: EnchantDef;
+  ward: WardDef;
+}
+
+/** One school's enchantment (V-343 defaults): what it `gives` and what it `costs` (words for the
+ * item page and the made line), the `gift` and `cost` kinds the engine knows, 1 in `odds` hours
+ * that the cost fires (0: it never rolls), and `what` the cost line says the holder suffered. */
+export interface CharmDef {
+  gift: string;
+  cost: string;
+  odds: number;
+  gives: string;
+  costs: string;
+  what: string;
+}
+
+/** Enchanting at the smithy (V-343 q2): `minutes` at the forge, `dig` within `near` tiles of an
+ * aura spot for a `stone`; one of `rare` and one of `parts` from the store; the gifts' sizes: `warm` degrees,
+ * `speed` per cent, `slow` the walking pace per cent, `pail` times the rows watered. */
+export interface EnchantDef {
+  minutes: number;
+  dig: number;
+  near: number;
+  stone: string;
+  rare: readonly string[];
+  parts: readonly string[];
+  warm: number;
+  speed: number;
+  slow: number;
+  pail: number;
+  schools: Readonly<Record<string, CharmDef>>;
+}
+
+/** Wards (V-343 q3 and defaults): carved by a taught Gifted of `schools`, `minutes` beside the
+ * door, one a season; a household asks at `hour` after a misfortune (`after`: its words by what
+ * it wards against) and pays one of `pay` from the store; beasts keep `ground` tiles off the door,
+ * a catching sickness gets in 1 in `sick` as often. */
+export interface WardDef {
+  schools: readonly string[];
+  minutes: number;
+  hour: number;
+  ground: number;
+  sick: number;
+  pay: readonly string[];
+  after: Readonly<Record<string, string>>;
 }
 
 export interface CunningDefs {

@@ -105,6 +105,25 @@ describe('the metal screens', () => {
     expect(itemView(world, 999999, nobody)).toBeUndefined();
   });
 
+  it("names an enchanted tool's makers, what it took, its gift and its cost (P7 Slice 6)", () => {
+    const world = fresh();
+    const [p, q] = world.entities['person']!;
+    const tool = layTool(world, content, restOf(world, content), {
+      ...{ kind: 'axe', material: 'iron', quality: 'plain', made: 0 },
+    });
+    addEntity(world, 'charm', {
+      ...{ item: tool.id, caster: p!.id, smith: q!.id, school: 'fire', rare: 'gems', part: 'bone' },
+      ...{ line: world.begunEvent, season: 0, costs: 2, costLine: 0 },
+    });
+    const facts = Object.fromEntries(itemView(world, tool.id, nobody)!.facts);
+    expect(facts['enchanted']).toBe(
+      `by ${p!['name'] as string} (fire) with ${q!['name'] as string} the smith, Day 1 of Thawmonth`,
+    );
+    expect(facts['enchanted from']).toBe('rough gem and bone, at the forge');
+    expect(facts['gift']).toBe('it warms its holder in any cold');
+    expect(facts['cost']).toBe('scorches its holder now and then: 2 times so far');
+  });
+
   it("lists a person's tools with their hours left and gives tools and ingots a page link", () => {
     const world = fresh();
     const [person] = world.entities['person']!;
