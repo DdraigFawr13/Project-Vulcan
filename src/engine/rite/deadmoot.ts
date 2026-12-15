@@ -35,13 +35,8 @@ function book(ctx: SystemContext, e: SimEvent): void {
   const { world, content } = ctx;
   const [by, dead] = [personOf(world, e.actors[0]), personOf(world, e.actors[1])];
   const g = dead && giftOf(world, dead.id);
-  // The schools the necromancer's own opening asks for (its `gifted` test).
-  const schools = (
-    content.callings.callings
-      .find((c) => c.id === 'necromancer')
-      ?.stages[0]?.bar.find((t) => t.test === 'gifted')?.id ?? ''
-  ).split('|');
   const tier = (g?.['tier'] as string) ?? '';
+  const schools = content.callings.dark.dead.schools;
   if (!by || !g || !schools.includes(g['school'] as string) || ['', 'none'].includes(tier)) return;
   const line = ctx.emit('rite.deadBook', {
     causes: [e.id],
@@ -71,16 +66,21 @@ function heard(ctx: SystemContext, row: EntityRow, m: SimEvent): void {
   const line = ctx.emit(warned ? 'rite.deadCast' : 'rite.deadWarned', {
     causes: [r['line'] as number, m.id],
     actors: [p.id, ...(dead ? [dead.id] : [])],
-    data: {
-      ...{ name: p['name'] as string, them: pronouns(p).them },
-      dead: (dead?.['name'] as string) ?? r['what'],
-    },
+    data: { name: p['name'] as string, them: pronouns(p).them, laid: laidWords(ctx, r, dead) },
   });
   for (const x of tableOf(world, 'raised').filter((y) => y['by'] === p.id && !y['heard']))
     Object.assign(x, { heard: line, until: Math.min(x['until'] as number, world.tick) });
   if (dead) blame(ctx, p, dead, line);
   if (warned) castOut(ctx, p, [undefined, undefined], line, ctx.content.callings.dark.dead.act);
   else state[`deadWarn#${p.id}`] = line;
+}
+
+/** What the warning did, in words: the worker's grave filled in, the beast laid back. */
+function laidWords(ctx: SystemContext, r: EntityRow, dead: EntityRow | undefined): string {
+  const w = ctx.content.callings.dark.dead.words;
+  return dead
+    ? w.filled.replace('{dead}', dead['name'] as string)
+    : w.laid.replace('{what}', r['what'] as string);
 }
 
 /** The raised one's grown kin hold it against `p` for life. */

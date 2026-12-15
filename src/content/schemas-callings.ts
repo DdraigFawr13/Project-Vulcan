@@ -332,6 +332,7 @@ export const CALLINGS_SCHEMAS = {
       }),
       // P7 Slice 8, the necromancer (engine rite `dead.ts`, docs/THE_DEAD_AND_FEY.md).
       dead: obj({
+        ...{ path: str(), schools: list(ref('schools')) },
         ...{ hour: num({ min: 0, max: 23 }), close: list(ref('memories')), grave: num({ min: 1 }) },
         ...{ beast: num({ min: 1 }), guard: num({ min: 1 }), near: num({ min: 1 }), ease: count },
         labour: obj({ hours: num({ min: 1 }), kind: ref('items') }),
@@ -340,6 +341,7 @@ export const CALLINGS_SCHEMAS = {
         words: obj({
           ...{ grave: text, cairn: text, robber: text, hidden: text, tale: text, none: text },
           ...{ beast: text, worker: text, guards: text, works: text, seen: text },
+          ...{ filled: text, laid: text },
         }),
       }),
     }),

@@ -2,9 +2,10 @@
 // path; the acts of the stages reached (entity `darkActs`) are worked once a day at callings.json
 // `dark.dead.hour`, at the grave of the one they mourn (the path's `about`): `sit` (a line, the
 // first stage's feed), `speak` (one true thing the dead knew: who robbed their grave, where they
-// hid something, a tale of theirs grown in the telling put right; the grief eases `ease` days and
+// hid something (left free for the haulers), a tale of theirs grown in the telling put right; the grief eases `ease` days and
 // they hold `spoke`), and `raise` (raise.ts). Nothing is said at a child's grave, and none of it
-// under the dead law at Burn (the pyre leaves no grave).
+// under the dead law at Burn (the pyre leaves no grave). All of it, a beast's raising too, waits
+// on the mourned one's grave: the path is about that grave.
 import { clockAt, pronouns, TICKS_PER_DAY, type DarkActs, type EntityRow } from '../core/index.ts';
 import { gravesOf } from '../build/index.ts';
 import { darkActs, personOf, tableOf } from '../entity/index.ts';
@@ -15,8 +16,6 @@ import { settingOf } from '../law/index.ts';
 import { addMemory, memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { raise } from './raise.ts';
-
-const PATH = 'necromancer';
 
 export const DEAD_TABLES: Schemas = {
   /** One raised (raise.ts): `kind` beast or worker, the dead person `of` (0 for a beast), `what`
@@ -30,7 +29,9 @@ export const DEAD_TABLES: Schemas = {
 
 /** Every necromancer's path row still walked. */
 export const necromancers = (ctx: SystemContext): EntityRow[] =>
-  tableOf(ctx.world, 'path').filter((r) => r['path'] === PATH && !r['ended']);
+  tableOf(ctx.world, 'path').filter(
+    (r) => r['path'] === ctx.content.callings.dark.dead.path && !r['ended'],
+  );
 
 /** The pyre law stands: no grave is left to sit at or raise from. */
 export const burning = (ctx: SystemContext): boolean =>

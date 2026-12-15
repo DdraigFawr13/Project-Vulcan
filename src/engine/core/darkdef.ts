@@ -157,6 +157,9 @@ export interface DarkDef {
    * `labour.kind`); seen within `near` tiles leaves `dread`; speaking eases grief `ease` days and
    * leaves `spoke`; the raised one's kin hold `kin`; cast out for `act`; `book` the item. */
   dead: {
+    /** The path's id, and the schools whose robbed graves hold a book of the dead. */
+    path: string;
+    schools: readonly string[];
     hour: number;
     close: readonly string[];
     grave: number;
@@ -187,7 +190,9 @@ export type DeadWord =
   | 'worker'
   | 'guards'
   | 'works'
-  | 'seen';
+  | 'seen'
+  | 'filled'
+  | 'laid';
 
 /** Part 4, the hungry stone's words (callings.json `dark.stone.words`). */
 export type StoneWord = 'row' | 'lamb' | 'none' | 'stone' | 'thrown';

@@ -148,6 +148,14 @@ describe('the necromancer', () => {
     expect(grown(w, content, kid)).toBe(false);
     deadDay(ctx);
     expect(lines(w, 'rite.raised').length).toBe(0);
+    // A child at play by the door stops it too.
+    const W = w.map.width;
+    const door = w.entities['house']!.find((h) => h.id === homeHouse(w, content, p))![
+      'door'
+    ] as number;
+    Object.assign(kid, { ...was, born: w.tick, x: door % W, y: Math.floor(door / W) });
+    deadDay(ctx);
+    expect(lines(w, 'rite.raised').length).toBe(0);
     Object.assign(kid, was);
     deadDay(ctx);
     const [raised] = lines(w, 'rite.raised');
@@ -199,9 +207,18 @@ describe('the necromancer', () => {
       (m) => m['person'] === kin.id && m['memory'] === dead.kin,
     );
     expect(held?.['about']).toBe(p.id);
-    // Seen again: cast out.
+    expect(said(lines(w, 'rite.deadWarned')[0])).toContain(`${d['name'] as string}'s grave`);
+    // The grave gave up its dead once; a beast raised and seen again: cast out.
     w.tick += 84 * DAY;
     deadDay(ctx);
+    expect(lines(w, 'rite.raised').length).toBe(1);
+    ctx.emit('wild.killed', {
+      actors: [p.id],
+      data: { who: 'x', a: 'a', species: 'deer', where: 'here' },
+    });
+    deadLines(ctx);
+    deadDay(ctx);
+    expect(lines(w, 'rite.raised').length).toBe(2);
     ctx.emit('colony.moot', { data: { where: 'in the hall', words: 'all came' } });
     deadLines(ctx);
     expect(lines(w, 'rite.deadCast').length).toBe(1);

@@ -1,6 +1,6 @@
 // A raising (P7 Slice 8 part 1, V-357 q3 and defaults): at most one a season (the act's `every`),
-// never under the pyre law, and not while a child sleeps under the necromancer's roof (a raised
-// dead never goes near a child). A beast dead within `dark.dead.beast` days (a line of `beasts`)
+// never under the pyre law, and not while a child lives under the necromancer's roof or is within
+// `near` tiles of the door (a raised dead never goes near a child); a grave gives up its dead once. A beast dead within `dark.dead.beast` days (a line of `beasts`)
 // walks the lane by their home and guards it a season (`guard` days: herding reads the `raised`
 // row as ground warded against beasts); else a grown-up's grave under `grave` days old (theirs
 // first, never a cairn) gives up a worker, who does one night's labour at the necromancer's trade
@@ -53,11 +53,15 @@ function beastOf(ctx: SystemContext, p: EntityRow): Raised | undefined {
 function workerOf(ctx: SystemContext, row: EntityRow, p: EntityRow): Raised | undefined {
   const { world, content } = ctx;
   const d = content.callings.dark.dead;
+  const used = new Set(
+    (world.entities['raised'] ?? []).filter((r) => r['of']).map((r) => r['of'] as number),
+  );
   const young = (g: EntityRow) =>
     world.tick - (recordOf(world, g['buried'] as number)?.tick ?? -Infinity) <
     d.grave * TICKS_PER_DAY;
   const graves = onGround(world)
     .filter((g) => g['state'] === 'filled' && !g['young'] && g['rite'] !== 'cairn' && young(g))
+    .filter((g) => !used.has(g['person'] as number))
     .sort(
       (a, b) =>
         Number(b['person'] === row['about']) - Number(a['person'] === row['about']) ||
@@ -93,16 +97,29 @@ function labourOf(ctx: SystemContext, p: EntityRow): { kind: string; n: number }
 const doorOf = (ctx: SystemContext, home: number): number =>
   (housesOf(ctx.world).find((h) => h.id === home)?.['door'] as number) ?? -1;
 
+/** A child lives under `p`'s roof, or is within `near` tiles of the door. */
+function childNear(ctx: SystemContext, p: EntityRow, door: number): boolean {
+  const { world, content } = ctx;
+  const W = world.map.width;
+  const home = new Set(householdOf(world, p.id));
+  const near = content.callings.dark.dead.near;
+  return alive(world).some(
+    (q) =>
+      !grown(world, content, q) &&
+      (home.has(q.id) ||
+        Math.max(
+          Math.abs((q['x'] as number) - (door % W)),
+          Math.abs((q['y'] as number) - Math.floor(door / W)),
+        ) <= near),
+  );
+}
+
 /** One raising by `p` at `row`'s stage, if anything can be raised: whether it was. */
 export function raise(ctx: SystemContext, row: EntityRow, p: EntityRow): boolean {
   const { world, content } = ctx;
   const home = homeHouse(world, content, p);
   const door = doorOf(ctx, home);
-  const child = householdOf(world, p.id).some((id) => {
-    const q = personOf(world, id);
-    return !!q && !grown(world, content, q);
-  });
-  if (door < 0 || child) return false;
+  if (door < 0 || childNear(ctx, p, door)) return false;
   const r = beastOf(ctx, p) ?? workerOf(ctx, row, p);
   if (!r) return false;
   const line = ctx.emit('rite.raised', {
@@ -155,7 +172,7 @@ function witness(ctx: SystemContext, p: EntityRow, door: number, line: number): 
     causes: [line],
     actors: [p.id, ...saw.map((q) => q.id)],
     data: {
-      ...{ name: p['name'] as string, path: 'necromancer' },
+      ...{ name: p['name'] as string, path: d.path },
       seen: fill(d.words.seen, { their: pronouns(p).their }),
       names: saw.map((q) => q['name'] as string).join(', '),
     },
