@@ -16,7 +16,8 @@ Hard limits (Morgan, design form q6): no harm to children and no sexual violence
 - [x] Slice 6, town paths and the world (engine); V-321, V-324, V-333
 - [x] Slice 7, the dead law and marks (engine), V-327, V-335, V-337, V-340
 - [x] Slice 8, dark paths on screen, part 2 (screens); V-329, V-344
-- [ ] 6E balance and review
+- [x] 6E balance, V-359
+- [ ] 6E review
 
 ## The rule all of this keeps (V-041, V-049)
 
@@ -94,4 +95,4 @@ Mock-up: UI at 390 px (the town's epithet beside the mood word and in recaps, th
 
 ### 6E balance and review
 
-Ten game years on the six balance valleys (V-243) against the 6D numbers, held to the spec form's q9 numbers and V-252's variety target. A valley where a bully rules, a cult takes the town or everyone leaves is a story, not a bug, as long as its ledger says why (VR-34). Then the `phase-review` skill.
+Six valleys (V-243) held to q9 and V-252's variety target: `docs/DARK_BALANCE.md`. A valley where a bully rules, a cult takes the town or everyone leaves is a story, not a bug, as long as its ledger says why (VR-34). Then the `phase-review` skill.

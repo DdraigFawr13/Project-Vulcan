@@ -1,0 +1,126 @@
+// What the dark paths read from content (callings.json `dark`, 6E): split from `callings.ts`,
+// which passed its 400-line limit in the 6E balance pass.
+
+export interface DarkDef {
+  /** 6E Slice 5: how a path began, by its opening's `how`, for the person sheet. */
+  began: { history: string; luck: string; nudge: string };
+  /** The paths the Strange ways law's page lists, by callings.json id. */
+  strange: readonly string[];
+  /** The player's map marks' words (6E Slice 5 part 2): camp smoke, night lights at a cult's
+   * stone, a stash and a hoard, and the secret and known tails. */
+  marks: {
+    camp: string;
+    lights: string;
+    stash: string;
+    hoard: string;
+    secret: string;
+    known: string;
+  };
+  /** Per cent each look that someone missing one test that is not `must` starts anyway. */
+  luck: number;
+  /** 6E balance: days a path opened by history or luck stays shut to anyone else. */
+  apart: number;
+  /** Days on a stage before the next (a stage's `hold` overrides). */
+  hold: number;
+  /** Days with no feed before they step back a stage. */
+  starve: number;
+  /** Per cent of the other grown-ups holding a tale of a sign before the valley knows. */
+  known: number;
+  /** Days between signs seen of one path. */
+  seen: number;
+  /** A light-fingered stash this big at the last stage, `days` held, is quietly rich. */
+  rich: { count: number; days: number };
+  /** The memory a holder keeps once the valley knows. */
+  shamed: string;
+  /** The hour of a winter night a drunkard walks home from the tavern (a stage's `snow`). */
+  snowHour: number;
+  /** The words when a light-fingered holder is caught and let off, a stage back. */
+  letOff: string;
+  /** The memories of a slanderer caught in a lie, and of the one lied about (dark `hear.ts`). */
+  lied: { caught: string; about: string };
+  /** The tale level (0 mildest) a grown-up must hold a sign's tale at to believe it. */
+  believe: number;
+  /** 6E Slice 2, the quack (dark `cure.ts`): a sickness passing within `days` of a cure is their
+   * credit, unless a healer's draught came first (`shownUp`, the memory about that healer); at
+   * `trusted` credits on the last stage they are trusted for life; `what` the cures' words. */
+  cure: { days: number; trusted: number; shownUp: string; what: readonly string[] };
+  /** 6E Slice 2, the miser (dark `hoard.ts`): the memory for life about whoever robbed the hoard. */
+  robbedBy: string;
+  /** 6E Slice 4 (engine cell): a grown-up with one of `traits`, no spouse, `misery` days low or
+   * a fresh loss of close kin (`losses`) builds a cell `past` tiles beyond the town ring, `trees`
+   * trees within `near`, water within `water`, `apart` from another cell, in `minutes` of free
+   * time. */
+  cell: {
+    traits: readonly string[];
+    misery: number;
+    losses: readonly string[];
+    /** Fresh memories about anyone that drive one apart too (a friend lost, shame, a refusal). */
+    wounds: readonly string[];
+    past: number;
+    trees: number;
+    near: number;
+    water: number;
+    apart: number;
+    minutes: number;
+    /** The dark path ending that brings a hermit home. */
+    home: string;
+    /** The Strange ways setting a founding people starts at, by its culture's magic. */
+    ways: Readonly<Record<string, string>>;
+  };
+  /** 6E Slice 4 part B: the prophet's prophecy kinds (`memories` the ones each grows from), its
+   * day `days` on; the tales whose holders may follow; a rite every `rite` days; `folk` the cult's
+   * name when its faith has no schism name left ("{name}'s folk"); `recall` days back, a kind whose
+   * lines the valley saw may be foretold again. */
+  prophecy: {
+    days: number;
+    recall: number;
+    kinds: readonly {
+      id: string;
+      word: string;
+      /** The prophecy failed: "no wolves came down on the valley". */
+      none: string;
+      events: readonly string[];
+      memories?: readonly string[];
+    }[];
+    tales: readonly string[];
+    rite: number;
+    folk: string;
+    /** Traits that draw a holder of the tale to follow. */
+    drawn: readonly string[];
+  };
+  /** A strange misfortune: a line of `event` (with a cause of type `after`), in words. */
+  misfortune: readonly { event: string; word: string; after?: string }[];
+  /** An accusation at the moot: `share` per cent agreeing; under Watch a second within `watch`
+   * days casts out; the `shunned` memory under Welcome; `act` in the casting out's words; the
+   * `roles` that make someone the zealot's mark (besides a hermit). */
+  accuse: {
+    share: number;
+    watch: number;
+    shunned: string;
+    act: string;
+    roles: readonly string[];
+    /** A zealot ready to accuse with nobody to blame: the path's dry reason. */
+    nobody: string;
+    outcomes: Record<'shun' | 'watch' | 'drive' | 'again' | 'none', string>;
+  };
+  /** The memory a schemer's gift leaves, about them. */
+  gift: string;
+  /** The witch-hunter's tests, in order, one a season (`season` days): each a line's words and the
+   * memory it leaves the tested; `days` the hunt's window for a spell or sign seen. */
+  hunt: {
+    season: number;
+    days: number;
+    tests: readonly { id: string; word: string; memory: string }[];
+  };
+  /** The false Gifted's tricks: `fail` per cent a trick fails before the one who paid (exposed,
+   * charged as a cheat); `wise` tricks on the last stage, taken for a wise one for life; the words
+   * of a claimed gift (`claims`, for those who think magic no harm) and of a charm against witches
+   * (`charms`, for those who fear it); `failed` the reason a failed trick gives. */
+  trick: {
+    fail: number;
+    wise: number;
+    claims: readonly string[];
+    charms: readonly string[];
+    failed: string;
+  };
+}

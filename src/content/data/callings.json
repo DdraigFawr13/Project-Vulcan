@@ -655,7 +655,7 @@
         {
           "id": "waits",
           "sign": "waits in the dark for the one who wronged them",
-          "bar": [{ "test": "misery", "from": 3, "word": "low in spirits {n} days" }],
+          "bar": [{ "test": "misery", "from": 7, "word": "low in spirits {n} days" }],
           "hold": 14,
           "acts": { "bend": 60, "kill": 20 },
           "seen": { "where": "any", "text": "out alone after dark, watching a door" }
