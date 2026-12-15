@@ -28,6 +28,10 @@ export const NEWCOMER_FIELDS = {
   /** The skill their home is known for and the key that says why (strangers.json `known`). */
   known: 'text',
   knownWhy: 'text',
+  /** A stranger come already on a path (strangers.json `onPath`, 6E Slice 6 part 2): its kind
+   * and why, until the dark system opens it once they stay; '' else. */
+  onPath: 'text',
+  onPathWhy: 'text',
   /** While a stranger: the tick the band will have spoken by, -1 once turned away; else 0. */
   waits: 'int',
   /** The tick from which they want a home of their own (P5.14), and the line that said so. */
@@ -109,14 +113,8 @@ export function addPerson(
       ...{ packed: 0, rollAt: 0, fire: 0, astray: 0 },
     },
     ...{
-      partner: 0,
-      stranger: 0,
-      reason: '',
-      sent: 0,
-      brings: '',
-      known: '',
-      knownWhy: '',
-      waits: 0,
+      ...{ partner: 0, stranger: 0, reason: '', sent: 0, brings: '', waits: 0 },
+      ...{ known: '', knownWhy: '', onPath: '', onPathWhy: '' },
     },
     ...{
       wantsFrom: 0,

@@ -9,6 +9,7 @@
 // it holds together `hold` days once formed whatever its members feel (6A review P5), and one
 // that forms again against the same setting within `keepName` days takes its old name.
 import {
+  heldTownPath,
   list,
   TICKS_PER_DAY,
   type EngineContent,
@@ -27,7 +28,7 @@ import { feltMap } from './trouble.ts';
 /** The law a town path hushes (6E Slice 6, V-321 q5: in a hard town nobody petitions against
  * the Punishment law), read from the town path system's state as data. */
 function hushed(world: WorldState, content: EngineContent): string | undefined {
-  const d = content.townpaths.paths[(world.systems['townpath']?.['path'] ?? 0) - 1];
+  const d = heldTownPath(world, content)?.def;
   return d?.hush ? d.law : undefined;
 }
 

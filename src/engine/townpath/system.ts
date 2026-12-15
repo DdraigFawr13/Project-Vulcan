@@ -13,6 +13,8 @@ import { endOf } from './ends.ts';
 import { behind, lean } from './leans.ts';
 import { readSigns, TOWNPATH_TABLES } from './signs.ts';
 import { spanOf, testOf, type Met } from './tests.ts';
+import { unpunishedOf } from './world.ts';
+import { liveCamp } from '../outlaw/index.ts';
 
 const fill = (text: string, words: Record<string, string | number>): string =>
   text.replace(/\{(\w+)\}/g, (_, k: string) => String(words[k] ?? ''));
@@ -30,7 +32,7 @@ function begin(ctx: SystemContext, i: number, d: TownPathDef, met: Met): void {
   const n = alive(world).length;
   Object.assign(state, { path: i + 1, since: world.tick, a: met.a ?? 0, b: met.b ?? 0, n0: n });
   Object.assign(state, { gone0: state['goneAll'] ?? 0, stayed0: state['stayedAll'] ?? 0, low: n });
-  const share = behind(world, content, d, state);
+  const share = behind(world, content, d, state, met.ids);
   const line = ctx.emit('town.path', {
     causes: [...new Set(met.causes.filter((l) => l > 0))].sort((x, y) => y - x),
     data: {
@@ -90,7 +92,7 @@ function season(ctx: SystemContext): void {
   for (const [i, d] of paths.entries()) {
     const ended = state[`ended${i}`];
     if (ended !== undefined && world.tick - ended < year) continue;
-    const met = testOf(world, content, d, state['peak'] ?? 0);
+    const met = testOf(world, content, d, state);
     if (met) return begin(ctx, i, d, met);
   }
 }
@@ -100,10 +102,16 @@ export const townPathSystem: System = {
   every: 'day',
   emits: ['town.path', 'town.pathEnded'],
   tables: TOWNPATH_TABLES,
-  refs: ['line', 'goneLine', 'stayedLine'],
+  refs: ['line', 'goneLine', 'stayedLine', 'unpunished'],
   run(ctx) {
     const { world, content, state } = ctx;
     readSigns(world, content, state);
+    // Part 2: when an outlaws' camp was found (the free valley's shelter), and a killer left
+    // unpunished, which the lord reads as data at his visit.
+    const camp = liveCamp(world);
+    if (!camp?.['known']) delete state['campAt'];
+    else state['campAt'] ??= world.tick;
+    Object.assign(state, unpunishedOf(world, content));
     const n = alive(world).length;
     state['peak'] = Math.max(state['peak'] ?? 0, n);
     if (state['path']) state['low'] = Math.min(state['low'] ?? n, n);

@@ -9,6 +9,7 @@ import type { EngineContent, TownPathDef, WorldState } from '../core/index.ts';
 import { alive } from '../entity/index.ts';
 import { signsSince } from './signs.ts';
 import { blowsOf, housesOf, lawNow, spanOf } from './tests.ts';
+import { worldEnd } from './world.ts';
 
 export interface End {
   kind: string;
@@ -51,6 +52,8 @@ export function endOf(
 ): End | undefined {
   if (d.test === 'hard' || d.test === 'lawless') return lawEnd(world, content, d, st);
   if (d.test === 'feud') return feudEnd(world, content, st);
+  if (!['hard', 'lawless', 'feud', 'tight', 'emptying'].includes(d.test))
+    return worldEnd(world, content, d, st);
   if (d.test === 'tight') {
     const stayed = (st['stayedAll'] ?? 0) > (st['stayed0'] ?? 0);
     return stayed ? { kind: 'stayed', words: {}, causes: [st['stayedLine']!] } : undefined;

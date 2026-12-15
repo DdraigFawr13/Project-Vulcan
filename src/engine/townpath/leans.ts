@@ -9,20 +9,26 @@ import { grown } from '../family/index.ts';
 import { addMemory, memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { housesOf, spanOf } from './tests.ts';
+import { holdersOf } from './world.ts';
 
 /** The living, grown or not. */
 const living = (world: WorldState, content: EngineContent, isGrown: boolean): EntityRow[] =>
   alive(world).filter((p) => grown(world, content, p) === isGrown);
 
-/** Those behind `d` among the grown-ups (state `a`, `b`: the feud's two; `peak`). */
+/** Those behind `d` among the grown-ups (state `a`, `b`: the feud's two, the cult's creed;
+ * `peak`; `ids`: who saw or agreed). */
 export function behind(
   world: WorldState,
   content: EngineContent,
   d: TownPathDef,
   st: Record<string, number>,
+  ids: readonly number[] = [],
 ): { n: number; of: number } {
   const all = living(world, content, true);
   if (d.behind === 'gone') return { n: st['peak']! - alive(world).length, of: st['peak']! };
+  if (d.behind === 'cult') return { n: holdersOf(world, content, st['a']!).length, of: all.length };
+  if (d.behind === 'actors')
+    return { n: all.filter((p) => ids.includes(p.id)).length, of: all.length };
   if (d.behind === 'houses') {
     const h = housesOf(world, st['a']!, st['b']!) ?? [[], []];
     return {

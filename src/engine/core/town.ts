@@ -226,6 +226,9 @@ export interface MarketDef {
     none: string;
     little: string;
   };
+  /** 6E Slice 6 part 2: the dark path whose holders sell their stash to a cart (the
+   * light-fingered). */
+  fence: { path: string };
   /** Each stock good's or ware's worth in a swap. */
   values: Readonly<Record<string, number>>;
   /** Goods with no stock level the cart takes all of from the store (6U Slice 2). */

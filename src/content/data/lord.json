@@ -19,6 +19,8 @@
     "full": {"by": 6, "text": "the tithe paid in full"},
     "tenth": {"by": -1, "text": "{short} short of the tithe: {owed} owed, {there} counted"},
     "defiant": {"by": -10, "text": "the valley defiant of the lord"},
+    "free": {"by": -6, "text": "a free valley that shelters those who defy {him}"},
+    "killer": {"by": -6, "text": "{name} killed in the valley and has not been punished"},
     "fine": {"by": -10, "text": "the lord's fine unpaid"},
     "found": {"by": -8, "text": "{what} found hidden from the barn"},
     "told": {"by": -4, "text": "poaching in the lord's forest told to the reeve"},
