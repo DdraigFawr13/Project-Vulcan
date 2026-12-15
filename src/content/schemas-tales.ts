@@ -1,7 +1,7 @@
 // Shape of Vulcan's tales file (src/content/data/tales.json, P6.3, V-140, V-155, V-162): which
 // ledger events become tales, the words of each at every telling's level, how tales pass and bend,
 // the beliefs they leave and the winter evening by the hearth.
-import { bool, list, map, num, obj, oneOf, opt, str } from './schema';
+import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, id, text } from './schema-fields';
 
 const percent = num({ min: 0, max: 100 });
@@ -27,6 +27,34 @@ export const TALES_SCHEMAS = {
     beliefFadeDays: num({ min: 1 }),
     // A tale nobody has told or heard again for this many days is forgotten.
     forgetDays: num({ min: 1 }),
+    // 6E Slice 7 (V-327 q3 to q5): marks on the land. Once a `season` (days) a mark brings back its
+    // tale to each awake person within `near` tiles (checked each hour) and its
+    // kind's `feel` memory (to kin only when `kin`; `grief` to the hanged one's kin); a kind ages
+    // away after `lasts` days (0 for good). A hanged body hangs `gibbet.hangs` days, the gibbet
+    // stands `stands` days; a fresh dread slows a thief's takes `slow` times. Once a year (`day`,
+    // `hour`) the most-told tale held by over `share` per cent of the grown-ups is carved on a
+    // stone, if the store has `count` of `item`.
+    marks: obj({
+      near: num({ min: 1 }),
+      season: num({ min: 1 }),
+      gibbet: obj({ hangs: num({ min: 1 }), stands: num({ min: 1 }), slow: num({ min: 1 }) }),
+      stone: obj({
+        item: ref('items'),
+        count: num({ min: 1 }),
+        share: percent,
+        day: num({ min: 0 }),
+        hour: num({ min: 0, max: 23 }),
+      }),
+      kinds: map(
+        obj({
+          name: text,
+          feel: opt(ref('memories')),
+          kin: opt(bool()),
+          grief: opt(ref('memories')),
+          lasts: count,
+        }),
+      ),
+    }),
     // The words for strength 1 to 4: doubting to certain.
     strength: list(str(), 4),
     // Ordinal words for the colony's years in song titles.

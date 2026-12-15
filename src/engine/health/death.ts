@@ -142,13 +142,17 @@ export function die(
 
 /** Each hour: an unburied body unsettles the awake who pass within `mourn.near` tiles, and one
  * lying out `mourn.unburied` days is said once. */
+/** Hanging on the gibbet (6E Slice 7, engine marks' table read as data): not yet "unburied". */
+const onGibbet = (world: WorldState, person: number): boolean =>
+  (world.entities['gibbet'] ?? []).some((g) => g['person'] === person && !g['down']);
+
 export function unburiedHour(ctx: SystemContext): void {
   const { world, content } = ctx;
   const m = content.health.mourn;
   for (const d of world.entities['person'] ?? []) {
     if (d['status'] !== 'dead') continue;
     const body = bodyOf(world, d.id);
-    if (!body || body['away']) continue;
+    if (!body || body['away'] || onGibbet(world, d.id)) continue;
     for (const q of alive(world)) {
       if (q['doing'] === 'sleep' || q['doing'] === 'hurt' || q['z'] !== d['z']) continue;
       const far = Math.max(

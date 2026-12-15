@@ -46,11 +46,14 @@ export const BURIAL_TABLES: Schemas = {
   },
 };
 
-/** The dead lying in the valley: not those who died away from it (P6.5, body `away`). */
+/** The dead lying in the valley: not those who died away from it (P6.5, body `away`), nor the
+ * hanged still on the gibbet. */
 export const toBury = (world: WorldState): EntityRow[] => {
   const away = new Set(
     (world.entities['body'] ?? []).filter((b) => b['away']).map((b) => b['person']),
   );
+  // 6E Slice 7: a body on the gibbet (engine marks' table, read as data) waits till cut down.
+  for (const g of world.entities['gibbet'] ?? []) if (!g['down']) away.add(g['person']);
   return (world.entities['person'] ?? []).filter((p) => p['status'] === 'dead' && !away.has(p.id));
 };
 
