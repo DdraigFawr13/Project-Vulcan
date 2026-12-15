@@ -5,7 +5,7 @@
 // Short of the pyre's or cairn's stuff in the store, the dead are buried, with a line. A grave
 // (not a pyre) holds goods by the dead's faith (health.json `burial.goods`): a tool of their trade
 // from the store, their cloak and bread for the road, two of the store's goods, or nothing.
-import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
+import { pronouns, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { kinOf, removeEntity } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { freeTools, fromStore, storeCounts, toolsChanged, wornOf } from '../goods/index.ts';
@@ -106,7 +106,8 @@ export function layGoods(ctx: SystemContext, dead: EntityRow): { names: string[]
   } else if (how === 'cloak') {
     const cloak = wornOf(world, dead.id).find((i) => i['kind'] === 'cloak');
     if (cloak) {
-      names.push(`their ${content.items.find((i) => i.id === 'cloak')?.name ?? 'cloak'}`);
+      const cloakName = content.items.find((i) => i.id === 'cloak')?.name ?? 'cloak';
+      names.push(`${pronouns(dead).their} ${cloakName}`);
       removeEntity(world, 'item', cloak.id);
     }
     const bread = content.health.burial.bread;
