@@ -26,9 +26,10 @@ Defined once in a token file that every screen reads; no screen writes its own h
 | `ink-soft` | `#5a4630` | labels, times and asides on paper |
 | `rubric` | `#8e2f22` | entry numbers, "why?" headings, the alert badge |
 | `bone` | `#efe2c2` | text on oak and iron |
+| `gilt-leaf` / `gilt` | `#d4ac3c` / `#6b4f12` | magic's school marks only, never text (V-338) |
 | `mood-ok` / `mood-low` / `mood-bad` | `#6f8a3a` / `#d29a2e` / `#c0412c` | mood rings and need warnings only |
 
-Ember means "on" and nothing else. Rubric marks the record (entry numbers, causes, alerts). Mood colours appear only on mood and needs.
+Ember means "on" and nothing else; gilt marks magic and nothing else. Rubric marks the record (entry numbers, causes, alerts). Mood colours appear only on mood and needs.
 
 ## Type
 

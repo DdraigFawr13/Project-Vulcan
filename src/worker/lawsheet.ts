@@ -19,6 +19,7 @@ import { lordView, namedLord } from './lordview.ts';
 import { feastDaysView } from './faithview.ts';
 import { colonyWays } from './waysview.ts';
 import { heardView, STRANGE_WAYS, strangeView } from './darklaws.ts';
+import { knownGifted } from './giftview.ts';
 import { DEAD, deadView } from './deadlaw.ts';
 import type { AnswerView, RuledLawView } from './protocol-law.ts';
 import type { LedgerLine } from './protocol.ts';
@@ -101,7 +102,7 @@ export function ruledView(world: WorldState, id: string, line?: Line): RuledLawV
     ...(id === 'new-ways' && { ways: colonyWays(world) }),
     ...(lord && { lord }),
     ...(HEARD_BY.has(id) && { heard: heardView(world, id, line) }),
-    ...(id === STRANGE_WAYS && { strange: strangeView(world) }),
+    ...(id === STRANGE_WAYS && { strange: strangeView(world), gifted: knownGifted(world) }),
     ...(id === DEAD && { dead: deadView(world, line) }),
   };
 }

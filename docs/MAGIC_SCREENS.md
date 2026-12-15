@@ -37,3 +37,16 @@ Round `questions-p7-s5-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Done when
 
 Each part reads at 390 px with taps at 44 px or more (V-077); nothing on screen recomputes a rule; a secret Gifted's mark and section show to the player only, and the Laws page names them only once known.
+
+## Build (V-346)
+
+Built on the gift (V-328), learning (V-336, V-339) and spells (V-341, V-342, V-345), before Slice 4.
+
+- **Gilt:** tokens `--gilt-leaf` and `--gilt` (`src/ui/tokens.css`, `docs/UI_STYLE.md`); the six school marks and the diamond are inline SVG (`src/ui/giftmarks.ts`).
+- **The gift section** (`src/worker/giftview.ts`, `src/ui/giftrows.ts`; words gift.json `sheet`): at the top of the Skills tab. Gift, Came, Taught (with lesson hours), Spells (casts left today of the tier's most, engine `castsToday`; the rest a cast costs), Cast (counts, overcasts), Secret or Known, Burnt-out step. A faint gift is one row; a spent gift keeps a Gone row and loses the face's mark.
+- **Known:** a living person other than them holds a tale in gift.json `sheet.tales` (today `gift-sign`) about them; the row gives the month first heard, the tale's words and how many hold one.
+- **The face:** the school mark at the lower right, hollow while secret, filled once known; the slot's label says "Gifted (secret)" or "(known)".
+- **Spell lines:** ledger lines of `sheet.marked` events carry the caster's school mark (`LedgerLine.mark`); lines about signs or the moot carry none.
+- **The Strange ways law** lists the Gifted the valley knows of, a row each with the tale and why?; a secret Gifted is never named.
+- **Waits for Slice 4's engine** (not built yet, so not shown rather than guessed, WS-06): how many fear or think well of a Gifted, a naming at the moot, the Gift's words for each setting, the Drive out grace year, and the Rest row naming spells. Slice 4's build adds them to these rows.
+- **Tests:** `src/worker/giftview.test.ts` (secret, known, faint, spent, the list, spell-line marks); `tests/browser/gift.spec.ts` (Tallow's founder Gifted at 390 px: the hollow mark, the Skills section tagged Secret, the Laws list naming nobody).
