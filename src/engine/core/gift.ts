@@ -93,6 +93,27 @@ export interface GiftDef {
     spells: Readonly<Record<string, { does: string; jobs?: readonly string[]; minutes?: number }>>;
     words: Readonly<Record<string, string>>;
   };
+  /** Magic seen (Slice 4, V-334): the Strange ways law (`law`, its `watch` and `drive` settings);
+   * how each people's `magic` view (cultures.json) takes a spell or sign seen (`views`: fear,
+   * leave, well, revere), twice as strong for the `devout` trait, at most `most`, feared from
+   * `fear`; the memory each view leaves the one who saw (`memories`, leaning the law); a grown
+   * Gifted's grace (`graceYears`) after coming of age; a second spell seen under Watch within
+   * `again` days casts out (`act`); the moot's words (`heard`) and the line's (`words`). */
+  seen: {
+    law: string;
+    watch: string;
+    drive: string;
+    views: Readonly<Record<string, 'fear' | 'leave' | 'well' | 'revere'>>;
+    devout: string;
+    most: number;
+    fear: number;
+    memories: Readonly<Record<string, string>>;
+    graceYears: number;
+    again: number;
+    act: string;
+    heard: { warn: string; again: string; drive: string };
+    words: Readonly<Record<string, string>>;
+  };
 }
 
 type Words = Readonly<Record<string, string>>;
@@ -128,6 +149,13 @@ export interface GiftSheetWords {
   listRow: string;
   listNote: string;
   listNone: string;
+  /** Slice 4 (V-334): how many hold each view, moot namings, the Drive out grace, the Rest row's
+   * word on a day of casting, and the Gift's words for each Strange ways setting. */
+  views: Words;
+  named: string;
+  grace: string;
+  restSpells: string;
+  ways: Words;
 }
 
 export interface TierDef {

@@ -6,6 +6,7 @@ import { pronouns, type EntityRow } from '../core/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { spend, type Target } from './cast.ts';
+import { seeCast } from './seen.ts';
 
 /** The troubles kept (keys of the last few overcasts), so one trouble is overcast once. */
 const KEEP = 8;
@@ -47,4 +48,5 @@ export function overcast(
     castLine: line,
     troubles: [...kept, hard.key].slice(-KEEP).join('|'),
   });
+  seeCast(ctx, g, p, spell, t);
 }

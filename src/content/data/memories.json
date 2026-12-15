@@ -189,6 +189,8 @@
   {"id":"grew-cult","mood":0,"decayDays":3360,"text":"Grew up in a cult town","weight":8,"thoughts":["The stone was where we went on feast days. I never knew another way."]},
   {"id":"pilgrim-town","mood":2,"decayDays":84,"text":"Lives where a prophecy came true","weight":6,"thoughts":["People walk days to see where it was foretold. Here."]},
   {"id":"grew-pilgrim","mood":0,"decayDays":3360,"text":"Grew up among pilgrims","weight":8,"thoughts":["Strangers came every season to see our valley. I thought every valley had them."]},
+  {"id":"saw-witchcraft","mood":-2,"decayDays":84,"text":"Saw {about} work witchcraft","weight":3,"thoughts":["I saw what they did. That is not natural."]},
+  {"id":"saw-gift-good","mood":2,"decayDays":84,"text":"Saw {about}'s gift at work","weight":3,"thoughts":["Some here have a gift. The valley is the better for it."]},
   {"id":"witch-hunt","mood":-3,"decayDays":84,"text":"Lives through a witch-hunt","weight":6,"thoughts":["Every moot someone is named. I keep my head down."]},
   {"id":"grew-witch","mood":0,"decayDays":3360,"text":"Grew up in a witch-hunt","weight":8,"thoughts":["I saw them named at the moot, one each season. Strange folk bring trouble."]},
   {"id":"free-valley","mood":1,"decayDays":84,"text":"Lives in a valley free of the lord","weight":6,"thoughts":["No lord's man tells us what to carry. Let him come and try."]},

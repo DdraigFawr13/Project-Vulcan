@@ -1,9 +1,12 @@
 // The gift on the person sheet (P7 Slice 5, V-338): a section at the top of the Skills tab, for
 // the player alone, tagged Secret until the valley holds a tale of the person's magic and Known
-// after; and the school mark on a Gifted face. Every word is gift.json `sheet`'s and every
+// after (with how many fear or think well of them and their namings at the moot, Slice 4); and
+// the school mark on a Gifted face. Every word is gift.json `sheet`'s and every
 // number the engine's rows (GAME-02): a pure read, never a lever (V-041).
 import { content } from '../content/index.ts';
 import {
+  ageOf,
+  allLines,
   castsToday,
   giftOf,
   grown,
@@ -14,6 +17,8 @@ import {
   tableOf,
   taleText,
   TICKS_PER_DAY,
+  viewsOf,
+  waysNow,
   type EntityRow,
   type WorldState,
 } from '../engine/index.ts';
@@ -117,23 +122,51 @@ function burntRow(world: WorldState, p: EntityRow): GiftRow[] {
   ];
 }
 
+/** "3 fear her as a witch; 1 thinks well of her": how many hold each view (engine `viewsOf`). */
+function viewWords(world: WorldState, p: EntityRow): string {
+  const count = new Map<string, number>();
+  for (const v of viewsOf(world, content, p.id).values())
+    count.set(v.view, (count.get(v.view) ?? 0) + 1);
+  const w = words().views;
+  const parts = [...count].map(([k, n]) => fill(w[k] ?? '', { n, ...pronouns(p) }));
+  return parts.length ? `${parts.join('; ')}.` : '';
+}
+
+/** "Heard at the moot 2 times.": accusations and the law's hearings that named them. */
+function namedWords(world: WorldState, id: number): string {
+  const n = allLines(world).filter(
+    (e) => (e.type === 'dark.accused' || e.type === 'dark.gifted') && e.actors[0] === id,
+  ).length;
+  return n ? fill(words().named, { n }) : '';
+}
+
+/** Under Drive out, the year's grace of a child or one newly grown (V-334 q5). */
+function graceWords(world: WorldState, p: EntityRow): string {
+  if (waysNow(world, content) !== content.gift.seen.drive) return '';
+  const race = content.races.find((r) => r.id === p['race']);
+  const of = (race?.maturityYears ?? 0) + content.gift.seen.graceYears;
+  return ageOf(world, content, p) < of ? fill(words().grace, pronouns(p)) : '';
+}
+
 /** The Secret or Known row. */
 function knownRow(world: WorldState, p: EntityRow, g: EntityRow): GiftRow {
   const w = words();
   const known = giftKnown(world, p.id);
-  const child = grown(world, content, p) ? {} : { note: w.child };
+  const child = grown(world, content, p) ? '' : w.child;
+  const grace = graceWords(world, p);
   if (!known)
     return {
       band: w.bands['secret']!,
       text: g['signLine'] ? w.unsaid : w.secret,
       ...(g['signLine'] ? { why: g['signLine'] as number } : {}),
-      note: w.secretNote,
+      note: [w.secretNote, grace].filter((x) => x).join(' '),
     };
+  const said = [fill(w.heard, { n: known.heard }), viewWords(world, p), namedWords(world, p.id)];
   return {
     band: w.bands['known']!,
     text: fill(w.known, { date: dateOf(known.day), tale: known.text }),
     why: known.why,
-    note: [fill(w.heard, { n: known.heard }), child.note].filter((x) => x).join(' '),
+    note: [...said, child, grace].filter((x) => x).join(' '),
   };
 }
 
@@ -198,12 +231,20 @@ export function knownGifted(world: WorldState): KnownGiftedView {
     const known = giftKnown(world, id);
     const p = (world.entities['person'] ?? []).find((r) => r.id === id);
     if (!known || !p) return [];
-    const text = fill(w.listRow, {
+    const row = fill(w.listRow, {
       name: p['name'] as string,
       tier: tierWords(g),
       tale: known.text,
     });
+    const text = [row, viewWords(world, p), namedWords(world, id)].filter((x) => x).join(' ');
     return [{ text, why: known.why, school: g['school'] as string }];
   });
-  return { head: w.list, rows, note: w.listNote, ...(!rows.length && { none: w.listNone }) };
+  const ways = w.ways[waysNow(world, content)] ?? '';
+  return {
+    head: w.list,
+    ...(ways && { ways }),
+    rows,
+    note: w.listNote,
+    ...(!rows.length && { none: w.listNone }),
+  };
 }

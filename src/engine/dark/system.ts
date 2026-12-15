@@ -19,6 +19,7 @@ import { foundingWays } from './ways.ts';
 import { prophetDay, prophetMoot } from './prophet.ts';
 import { schemerDay } from './schemer.ts';
 import { zealotDay, zealotMoot } from './zealot.ts';
+import { giftedMoot } from './gifted.ts';
 
 /** Each hour: a moot held since the last one heard hears the prophecies due and the accusations
  * (6E Slice 4 part B). */
@@ -31,6 +32,7 @@ function atMoot(ctx: SystemContext): void {
   if (!cameTo(m).length) return;
   prophetMoot(ctx, m);
   zealotMoot(ctx, m);
+  giftedMoot(ctx, m);
 }
 
 export const darkSystem: System = {
@@ -60,6 +62,7 @@ export const darkSystem: System = {
     'dark.blamed',
     'dark.accused',
     'dark.gift',
+    'dark.gifted',
   ],
   tables: DARK_TABLES,
   run(ctx) {

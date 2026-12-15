@@ -185,6 +185,7 @@
       { "event": "dark.cult", "weight": 6, "title": "{name}'s followers broke away as {sect}" },
       { "event": "dark.scattered", "weight": 4, "title": "{sect} broke up" },
       { "event": "dark.accused", "weight": 6, "title": "{zealot} accused {name} of witchcraft" },
+      { "event": "dark.gifted", "weight": 6, "title": "{name} heard at the moot for the gift" },
       { "event": "gift.outburst", "weight": 6, "title": "{name}'s gift broke out: {what}" },
       { "event": "dark.robbed", "weight": 5, "title": "{name} robbed {other}'s hoard" },
       { "event": "defy.ropeRefused", "weight": 6, "title": "the moot would not hang {name}" },

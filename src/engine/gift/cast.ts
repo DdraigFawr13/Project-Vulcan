@@ -13,6 +13,7 @@ import { darkActs, pathOf, personOf } from '../entity/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { healTarget } from './heal.ts';
+import { mayCast, seeCast } from './seen.ts';
 import { calmTarget, readTarget, sweetTarget } from './land.ts';
 import { warmTarget } from './warm.ts';
 import { isGifted, spellsOf } from './tables.ts';
@@ -25,8 +26,11 @@ export interface Target {
   cite: number;
   /** Always worth a line (a house warmed in a frost), not only the first time. */
   tell: boolean;
-  /** A trouble that pushes an overcast: its key (one overcast each) and words. */
-  hard?: { key: string; need: string };
+  /** A trouble that pushes an overcast: its key (one overcast each) and words; `life` when a
+   * life is at stake (the Strange ways law's Watch lets that be cast anywhere, Slice 4). */
+  hard?: { key: string; need: string; life?: boolean };
+  /** The one the spell is for, if a person (Slice 4: helped, they think one step softer). */
+  helps?: number;
 }
 
 /** Uses of each spell today, `spell=n|…`. */
@@ -196,11 +200,21 @@ export function spend(
 function cast(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: Target): void {
   const first = spend(ctx, g, p, spell, 1);
   const what = t.run(false);
-  if (!first && !t.tell) return;
+  if (first || t.tell) castLine(ctx, g, p, { spell, cite: t.cite, first, what });
+  seeCast(ctx, g, p, spell, t);
+}
+
+/** The cast's line. */
+function castLine(
+  ctx: SystemContext,
+  g: EntityRow,
+  p: EntityRow,
+  { spell, cite, first, what }: { spell: string; cite: number; first: boolean; what: string },
+): void {
   const w = ctx.content.gift.cast.words;
   const name = ctx.content.abilities.find((a) => a.id === spell)?.name ?? spell;
   const line = ctx.emit('gift.cast', {
-    causes: [...new Set([t.cite, g['taught'] as number].filter((l) => l > 0))],
+    causes: [...new Set([cite, g['taught'] as number].filter((l) => l > 0))],
     actors: [p.id],
     data: {
       ...{ name: p['name'] as string, spell: name.toLowerCase(), what },
@@ -222,7 +236,7 @@ function castFor(ctx: SystemContext, g: EntityRow, p: EntityRow, over: Overcast)
   const isGrown = grown(ctx.world, ctx.content, p);
   for (const spell of castable(ctx, g, p)) {
     const t = targetOf(ctx, g, p, spell);
-    if (!t) continue;
+    if (!t || !mayCast(ctx, p, t)) continue;
     const spent = left(ctx, g, spell) <= 0;
     const worn = tired(ctx, p);
     const may = !spent && !worn;

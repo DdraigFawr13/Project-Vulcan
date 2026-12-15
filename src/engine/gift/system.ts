@@ -107,7 +107,7 @@ export const giftSystem: System = {
   emits: [
     ...['gift.born', 'gift.came', 'gift.knack', 'gift.awoke', 'gift.sign', 'gift.taught'],
     ...['gift.spell', 'gift.bond', 'gift.outburst', 'field.burst', 'gift.cast', 'gift.overcast'],
-    ...['gift.fizzle', 'gift.spent'],
+    ...['gift.fizzle', 'gift.spent', 'gift.seen'],
   ],
   tables: GIFT_TABLES,
   run(ctx) {

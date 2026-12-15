@@ -1,6 +1,7 @@
 // 6E Slice 4 part B (V-262): the prophet names a day that comes true at the moot, and the
 // followers break away as a sect named from the faith's schism names; the zealot blames an
-// outsider (never a child) and accuses them at the moot, the line naming who agreed, and the
+// outsider (never a child) and accuses them at the moot, the line naming who agreed (those who
+// fear the named one from a sign or spell of theirs, V-334 q2), and the
 // Strange ways law deciding what follows; the schemer's gifts lean the vote and are undone when
 // the valley finds them out.
 import { describe, expect, it } from 'vitest';
@@ -161,9 +162,12 @@ describe("faith's shadow, part B", () => {
     expect(row['about']).toBe(out.id);
     const [blamed] = lines(w, 'dark.blamed');
     expect(blamed?.causes).toContain(blight);
-    // At the moot: b holds the tale, c does not; half agree, so under Welcome they are shunned.
+    // At the moot: b, of a people wary of magic, saw a sign of out's gift and fears them (V-334
+    // q2); c holds only the blame tale. Half agree, so under Welcome they are shunned.
     row['stage'] = 2;
-    holds(b, blamed!.id, 'blame', out.id, 1);
+    b['culture'] = 'skarn';
+    holds(b, day(), 'gift-sign', out.id, 1);
+    holds(c, blamed!.id, 'blame', out.id, 1);
     zealotMoot(ctx, moot([b, c, out]));
     const [said] = lines(w, 'dark.accused');
     expect(said?.data['agreed']).toBe(b['name']);
@@ -214,8 +218,11 @@ describe("faith's shadow, part B", () => {
     addEntity(w, 'law', { law: 'strange-ways', setting: 'drive', line: day(), changed: w.tick });
     const again = rowOf(walk(b, 'zealot', 2, day()));
     zealotDay(ctx);
-    const told = lines(w, 'dark.blamed').at(-1)!;
-    for (const q of [c, d]) holds(q, told.id, 'blame', out.id, 1);
+    const sign = day();
+    for (const q of [c, d]) {
+      q['culture'] = 'skarn';
+      holds(q, sign, 'gift-sign', out.id, 1);
+    }
     zealotMoot(ctx, moot([c, d, z]));
     expect(again['end']).toBe('named');
     expect(lines(w, 'dark.accused').at(-1)!.data['then']).toBe(

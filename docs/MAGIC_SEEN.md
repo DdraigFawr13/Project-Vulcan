@@ -35,3 +35,7 @@ Round `questions-p7-s4-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Done when (P7.6)
 
 A Skarn-born colonist's belief about a caster moves after seeing a spell; no accusation names a child; the hunt and the false Gifted each end three ways in content.
+
+## Build
+
+- **Part 1 (V-348):** gift `seen.ts` (`gift.seen`, tale `gift-seen`, `viewsOf`, `fearsOf`, `mayCast`), dark `gifted.ts` (`dark.gifted` at the moot), zealot agreeing by fear; words in gift.json `seen` and `sheet` (`views`, `named`, `grace`, `restSpells`, `ways`); memories `saw-witchcraft`, `saw-gift-good` lean the Strange ways settings. Views are not stored: they are read from the tales of the Gifted's magic each person holds, so they fade as the tales are forgotten. Assumptions (WS-06): faith counts only as the devout trait; a Gifted cast out goes alone until part 2. Tests: gift `seen.test.ts`, dark `shadow.test.ts`, worker `giftview.test.ts`.

@@ -195,6 +195,11 @@
       "{name} was seen {seen}.",
       "{name} has been robbing the store for months."
     ] },
+    { "id": "gift-seen", "event": "gift.seen", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
+      "{name} has a way with things.",
+      "{seers} saw {name} cast {spell}{outside}.",
+      "{name} works spells, and worse besides."
+    ] },
     { "id": "gift-sign", "event": "gift.sign", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
       "Odd things happen around {name}.",
       "There is something about {name}: {sign}.",
