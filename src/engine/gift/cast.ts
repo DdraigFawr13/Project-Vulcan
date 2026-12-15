@@ -13,6 +13,7 @@ import { darkActs, pathOf, personOf } from '../entity/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { healTarget } from './heal.ts';
+import { calmTarget, readTarget, sweetTarget } from './land.ts';
 import { warmTarget } from './warm.ts';
 import { isGifted, spellsOf } from './tables.ts';
 
@@ -124,8 +125,11 @@ function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string)
   if (!def) return undefined;
   if (def.does === 'warm') return warmTarget(ctx, p);
   if (def.does === 'heal') return healTarget(ctx, p, spell);
+  if (def.does === 'sweeten') return sweetTarget(ctx, p);
   const atWork = p['doing'] === 'work' && !!def.jobs?.includes(p['job'] as string);
   if (!atWork) return undefined;
+  if (def.does === 'read') return readTarget(ctx, p);
+  if (def.does === 'calm') return calmTarget(ctx, p);
   if (def.does === 'kindle') return kindleTarget(ctx, p, def.minutes ?? 0);
   return handTarget(ctx, g, p, def.minutes ?? 0);
 }

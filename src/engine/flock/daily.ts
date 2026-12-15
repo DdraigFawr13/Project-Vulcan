@@ -207,7 +207,8 @@ export function dailyFlock(ctx: SystemContext): void {
   for (const flock of flocksOf(world)) {
     if (first && clock.month === 0)
       Object.assign(flock, { spoiled: 0, mown: [], year: yearNow(world, content) });
-    hayDay(ctx, flock, wet);
+    // The rain spoils at the end of the day it fell (P7 Slice 3: a read of it can cover the hay).
+    hayDay(ctx, flock, state['wetPrev'] === 1);
     if (first) monthStart(ctx, flock, name);
     bear(ctx, flock, clock.day);
     youngDie(ctx, flock);

@@ -81,7 +81,9 @@ export function hayDay(ctx: SystemContext, flock: EntityRow, wet: boolean): void
     dry.forEach((d, k) => (dry[k] = d + 1));
     return;
   }
-  const permille = Math.round(content.flock.hay.spoil * 1000);
+  // Swaths a read of the rain covered (gift `land.ts`) lose that much less.
+  const saved = world.tick <= (flock['covered'] as number) ? (flock['coverBy'] as number) : 0;
+  const permille = Math.floor((Math.round(content.flock.hay.spoil * 1000) * (1000 - saved)) / 1000);
   const hay = list(flock, 'swathHay');
   let lost = 0;
   for (let k = hay.length - 1; k >= 0; k -= 1) {

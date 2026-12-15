@@ -17,7 +17,9 @@ export const FLOCK_TABLES: Schemas = {
    * (0 female, 1 male), days the weak one lives (0 for a healthy one); `watch` tonight's watch
    * fire's line while it burns (Bundle 6, herding `watch.ts`), `watchBy` the herder sitting up
    * by it (0 when nobody is), `watchPiece` the hearth piece it burns in, laid at the first watch
-   * and kept. */
+   * and kept. Magic (P7 Slice 3): `covered` the midnight until which a read of the rain covers
+   * the swaths and `coverBy` the per mille of a wet day's spoil it saves; `calmed` the tick until
+   * which a calm keeps the pack from the flock, `calmBy` the Gifted who laid it. */
   flock: {
     pasture: 'entity',
     hay: 'count',
@@ -38,6 +40,10 @@ export const FLOCK_TABLES: Schemas = {
     line: 'event',
     year: 'count',
     births: 'ints',
+    covered: 'int',
+    coverBy: 'count',
+    calmed: 'int',
+    calmBy: 'entity',
     watch: 'event',
     watchBy: 'entity',
     watchPiece: 'entity',

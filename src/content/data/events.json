@@ -516,6 +516,7 @@
 {"id":"gift.taught","importance":2,"template":"{name} learnt {spell} at {teacher}'s side, the first spell of {their} gift."},
 {"id":"gift.spell","importance":2,"template":"{name} learnt {spell} from {teacher}."},
 {"id":"gift.bond","importance":2,"template":"{teacher} takes {name} as a pupil in the gift of {school}{why}."},
+{"id":"flock.calmHeld","importance":2,"template":"The pack came to the flock in the night, but the flock lay quiet under the calm, and the pack passed it by."},
 {"id":"gift.cast","importance":1,"template":"{name} cast {spell}: {what}{first}."},
 {"id":"gift.overcast","importance":2,"template":"{name} reached past {their} strength to cast {spell}{half}: {need}, and {why}; {what}."},
 {"id":"gift.fizzle","importance":1,"template":"{name} reached for {spell}, but {what}."},
