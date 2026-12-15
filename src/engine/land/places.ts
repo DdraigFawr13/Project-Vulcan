@@ -66,6 +66,8 @@ function found(ctx: SystemContext, place: Place, p: EntityRow | undefined, trip:
       magic: magic ? def.magicWords : '',
       then: kind.then,
       sort: kind.tale,
+      // Which kind of find (P7 Slice 7: a flood's wrack may hold an old thing).
+      kind: kind.id,
     },
   });
   Object.assign(place, { by: p?.id ?? 0, line, tick: world.tick });

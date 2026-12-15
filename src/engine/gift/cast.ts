@@ -17,7 +17,7 @@ import { mayCast, seeCast } from './seen.ts';
 import { calmTarget, readTarget, sweetTarget } from './land.ts';
 import { findTarget } from './water.ts';
 import { warmTarget } from './warm.ts';
-import { circleLift, isGifted, spellsOf } from './tables.ts';
+import { isGifted, liftOf, spellsOf } from './tables.ts';
 
 /** What a cast would do now and the line it hangs on; `hard` when need pushes an overcast. */
 export interface Target {
@@ -142,7 +142,7 @@ function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string)
 
 /** The spells `p` may cast: a child only their first (V-332). */
 export function castable(ctx: SystemContext, g: EntityRow, p: EntityRow): string[] {
-  const power = (g['power'] as number) + circleLift(ctx, p);
+  const power = (g['power'] as number) + liftOf(ctx, p);
   const within = (id: string) =>
     (ctx.content.abilities.find((a) => a.id === id)?.requirements?.['power'] ?? 0) <= power;
   // A dimmed gift (the burnt-out, burnt.ts) loses the spells past its power.

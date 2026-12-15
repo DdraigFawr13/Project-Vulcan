@@ -152,7 +152,7 @@
  "curse": {
   "ill": "witch-fever",
   "buyers": ["greedy", "hot-tempered", "melancholic"],
-  "grudges": ["brawled", "insulted", "humiliated", "wronged", "kin-cursed", "robbed-by", "flogged-by", "branded-by", "stocks-by", "kin-cast-out", "kin-hanged", "kin-killed", "deep-wound", "blood-debt", "cowed"],
+  "grudges": ["brawled", "insulted", "humiliated", "wronged", "kin-cursed", "robbed-by", "flogged-by", "branded-by", "stocks-by", "kin-cast-out", "kin-hanged", "kin-killed", "deep-wound", "blood-debt", "cowed", "covets"],
   "pay": ["smoked", "bread", "meal", "honey", "salt", "candle", "cloak", "tunic", "smock"],
   "boast": 10,
   "fell": "fell to it out of nowhere, and wastes",
@@ -174,5 +174,16 @@
    "find": "found {count} {what} hidden away and gave it back to the store",
    "birth": "saw a weak {young} through its first days"
   }
+ },
+ "relic": {
+  "odds": {"curio": 12, "wrack": 6, "deep": 3, "grave": 10},
+  "gap": 672,
+  "hour": 10,
+  "days": 28,
+  "curse": 84,
+  "envy": "covets",
+  "awaken": "bound-item",
+  "fall": "fell hard, the old {thing}'s ill luck on {them}",
+  "words": {"curio": "out on the land", "wrack": "in what the flood left", "deep": "in the deepest dark below", "grave": "in a robbed grave"}
  }
 }
