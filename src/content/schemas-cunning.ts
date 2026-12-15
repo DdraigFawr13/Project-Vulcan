@@ -1,6 +1,6 @@
 // Shape of the cunning crafts file (src/content/data/cunning.json, P7 Slice 6, V-343). What each
 // dial does: engine/core/cunning.ts and docs/STILL_AND_WARDS.md.
-import { list, map, num, obj, ref } from './schema';
+import { list, map, num, obj, ref, str } from './schema';
 import { count, id, text } from './schema-fields';
 
 export const CUNNING_SCHEMAS = {
@@ -42,6 +42,16 @@ export const CUNNING_SCHEMAS = {
       sick: num({ min: 1 }),
       pay: list(ref('items')),
       after: map(text),
+      feared: text,
+    }),
+    curse: obj({
+      ill: str(),
+      buyers: list(ref('traits')),
+      grudges: list(ref('memories')),
+      pay: list(ref('items')),
+      boast: num({ min: 1, max: 100 }),
+      fell: text,
+      how: obj({ boast: text, moot: text, ward: text }),
     }),
   }),
 };

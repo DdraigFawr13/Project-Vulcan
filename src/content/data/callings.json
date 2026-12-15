@@ -635,6 +635,7 @@
               "word": "{n}",
               "or": [
                 { "test": "memory", "id": "kin-killed", "word": "since {about} killed their kin" },
+                { "test": "memory", "id": "kin-cursed", "word": "since {about} cursed their kin" },
                 { "test": "memory", "id": "kin-hanged", "word": "since {about} had their kin hanged" },
                 { "test": "memory", "id": "kin-cast-out", "word": "since {about} had their kin cast out" },
                 { "test": "memory", "id": "flogged-by", "word": "flogged on {about}'s word" },
@@ -1122,6 +1123,64 @@
         "dry": { "text": "has let the gift rest, and it came back to them" },
         "peace": { "text": "has made peace with what the gift cost, and teaches", "memory": "at-peace" },
         "bitter": { "text": "is bitter at the gift that left them", "memory": "gift-lost" }
+      }
+    },
+    {
+      "id": "bargain-witch",
+      "kind": "dark",
+      "name": "the bargain-witch",
+      "endsIf": "A curse of hers traced back eases her a step; going {starve} days without a bargain eases her too. She ends rich and feared, cast out, or killed by a cursed one's kin.",
+      "known": "a bargain-witch",
+      "starve": 84,
+      "stages": [
+        {
+          "id": "cunning",
+          "sign": "is the valley's cunning one: eases the sick with the gift, for goods",
+          "bar": [
+            { "test": "taught", "id": "mind|life", "must": true, "word": "taught in {n}" },
+            { "test": "station", "id": "still", "must": true, "word": "a still in the valley" },
+            {
+              "test": "either",
+              "word": "{n}",
+              "or": [
+                { "test": "trait", "any": ["greedy"], "word": "{n}" },
+                { "test": "memory", "id": "wronged", "word": "bad blood with {about}" },
+                { "test": "memory", "id": "insulted", "word": "bad blood with {about}" },
+                { "test": "memory", "id": "humiliated", "word": "bad blood with {about}" },
+                { "test": "memory", "id": "brawled", "word": "bad blood with {about}" }
+              ]
+            }
+          ],
+          "hold": 28,
+          "feed": { "event": "cunning.eased", "actor": 0, "word": "eased another for goods", "lack": "has eased nobody for goods in {n} days" },
+          "acts": { "cunning": { "every": 7, "count": 2 } },
+          "seen": { "where": "any", "text": "taking goods at a sickbed" }
+        },
+        {
+          "id": "curses",
+          "sign": "sells curses to those with a grudge, for goods",
+          "bar": [{ "test": "lines", "event": "cunning.eased", "actor": 0, "from": 3, "word": "paid for {n} easings" }],
+          "hold": 28,
+          "feed": { "event": "cunning.cursed", "actor": 0, "word": "sold another curse", "lack": "has sold no curse in {n} days" },
+          "acts": { "cunning": { "every": 7, "count": 2 }, "curse": { "every": 14, "count": 3 } },
+          "seen": { "where": "any", "text": "muttering over a knot of someone's hair by night" }
+        },
+        {
+          "id": "feared",
+          "sign": "is feared and owed: doors shut fast behind her",
+          "bar": [{ "test": "lines", "event": "cunning.cursed", "actor": 0, "from": 2, "word": "{n} curses sold" }],
+          "hold": 28,
+          "feed": { "event": "cunning.cursed", "actor": 0, "word": "sold another curse", "lack": "has sold no curse in {n} days" },
+          "acts": { "cunning": { "every": 7, "count": 3 }, "curse": { "every": 10, "count": 4 } },
+          "seen": { "where": "any", "text": "passing a door that shut fast behind her" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [{ "test": "memory", "id": "curse-traced", "fresh": true, "word": "a curse she sold was traced back to her" }],
+      "ends": {
+        "dry": { "text": "has given up the cunning trade" },
+        "rich": { "text": "is rich and feared" }
       }
     }
   ],

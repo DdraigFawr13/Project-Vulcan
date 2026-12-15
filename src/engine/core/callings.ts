@@ -52,7 +52,10 @@ export type CallingTestKind =
   | 'giftseen'
   | 'law'
   | 'gifted'
-  | 'casters';
+  | 'casters'
+  // P7 Slice 6: a taught grown Gifted of a school in `id` ("a|b"); a made piece `id` stands.
+  | 'taught'
+  | 'station';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -156,6 +159,9 @@ export interface DarkActs {
   /** Part 3, the false Gifted (engine dark `trick.ts`): once in `every` days a trick for a grown-up
    * (not kin), paid `count` food. */
   trick?: { every: number; count: number };
+  /** P7 Slice 6, the bargain-witch (cunning `bargain.ts`): eases the sick; sells curses. */
+  cunning?: { every: number; count: number };
+  curse?: { every: number; count: number };
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,

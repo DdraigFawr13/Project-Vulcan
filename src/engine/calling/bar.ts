@@ -13,6 +13,7 @@ import { heldMemoriesOf, memoriesOf } from '../needs/index.ts';
 import { ambitionsOf, rolesOf } from '../self/index.ts';
 import { linesTest, pathTest, walkedTest } from './bright.ts';
 import { castersTest, giftedTest, giftSeenTest, lawTest } from './giftbar.ts';
+import { CUNNING, cunningTest } from './gifted.ts';
 
 export interface Measure {
   pass: boolean;
@@ -293,6 +294,7 @@ function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (t.test === 'law') return lawTest(s, t);
   if (t.test === 'gifted') return giftedTest(s, p, t);
   if (t.test === 'casters') return castersTest(s, p, t);
+  if (CUNNING.has(t.test)) return cunningTest(s.world, s.content, p, t);
   return darkCount(s, p, t);
 }
 /** One test of `p`; a `not` test passes when the test fails. */
@@ -319,6 +321,8 @@ const DARK = new Set([
   'law',
   'gifted',
   'casters',
+  'taught',
+  'station',
 ]);
 function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (DARK.has(t.test)) return darkTest(s, p, t);
