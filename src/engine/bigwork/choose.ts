@@ -166,7 +166,11 @@ export function chooseWork(
   }
   if (!heard.size && !latest) return 0;
   const most = Math.max(0, ...[...heard.values()].map((v) => v.length));
-  const top = offers.filter((o) => (heard.get(o)?.length ?? 0) === most);
+  // The stone circle is raised only if someone speaks for it: the elder never chooses it alone.
+  const top = offers.filter(
+    (o) => (heard.get(o)?.length ?? 0) === most && (most > 0 || o.def.by !== 'aura'),
+  );
+  if (!top.length) return 0;
   const elder = elderOf(world);
   const pick = top.find((o) => heard.get(o)?.some((p) => p.id === elder)) ?? top[0]!;
   const voices = (heard.get(pick) ?? []).map((p) => p.id);

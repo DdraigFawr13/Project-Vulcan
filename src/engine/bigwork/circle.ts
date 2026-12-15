@@ -5,7 +5,8 @@
 // that anyone can walk to: its footprint never lies more than `circle.near` tiles from the spot.
 // What it does is read where it bends things (entity `circle.ts`: the gift's power, lessons, rest).
 import { list, type EngineContent, type EntityRow, type WorkKindDef } from '../core/index.ts';
-import { greenOf, householdOf, siteWork } from '../build/index.ts';
+import { greenOf, householdOf, siteWork, type Rect } from '../build/index.ts';
+import { grown } from '../family/index.ts';
 import { alive } from '../entity/index.ts';
 import { isKnown } from '../map/index.ts';
 import { giftOf, waysNow } from '../gift/index.ts';
@@ -14,17 +15,22 @@ import type { SystemContext } from '../sim/index.ts';
 
 type AuraSpot = SystemContext['world']['map']['auraSpots'][number];
 
-/** The taught Gifted living in the valley (not a hedge-witch passing through as a guest). */
+/** The grown, taught Gifted living in the valley (not a hedge-witch passing through as a guest;
+ * no child is the reason for a circle). */
 export function taughtGifted(ctx: SystemContext): EntityRow[] {
-  const { world } = ctx;
+  const { world, content } = ctx;
   return alive(world).filter(
-    (p) => !((p['guest'] as number) > 0) && !!giftOf(world, p.id)?.['taught'],
+    (p) =>
+      !((p['guest'] as number) > 0) &&
+      !!giftOf(world, p.id)?.['taught'] &&
+      grown(world, content, p),
   );
 }
 
-/** The aura spot a circle would stand by: the surface spot nearest the green with a known,
- * walkable tile within `circle.near` reachable from it, and that tile (nearest the spot). */
-export function circleSpot(ctx: SystemContext): { spot: AuraSpot; at: Spot } | undefined {
+/** The ground a circle would stand on (never over `avoid`): by the first surface aura spot,
+ * nearest the green, with known walkable ground within `circle.near` reachable from the green
+ * and a footprint that fits there, its every tile at most `circle.near` from the spot. */
+export function circleSite(ctx: SystemContext, avoid?: Rect) {
   const { world, content } = ctx;
   const map = world.map;
   const green = greenOf(world);
@@ -35,21 +41,37 @@ export function circleSpot(ctx: SystemContext): { spot: AuraSpot; at: Spot } | u
     .filter((s) => s.z === 0)
     .sort((a, b) => far(a, green) - far(b, green) || a.y - b.y || a.x - b.x);
   for (const spot of spots) {
-    const tiles: Spot[] = [];
-    for (let dy = -near; dy <= near; dy++)
-      for (let dx = -near; dx <= near; dx++) {
-        const [x, y] = [spot.x + dx, spot.y + dy];
-        if (x < 0 || y < 0 || x >= map.width || y >= map.height) continue;
-        const i = y * map.width + x;
-        // Only ground the colony knows (V-205): an unscouted spot waits to be found.
-        if (isKnown(map, i) && walkAt(content, map, 0, i) > 0) tiles.push({ x, y, z: 0 });
-      }
-    const at = tiles
-      .sort((a, b) => far(a, spot) - far(b, spot) || a.y - b.y || a.x - b.x)
-      .find((t) => canReach(content, map, green, t));
-    if (at) return { spot, at };
+    const at = approach(ctx, spot, green);
+    const byIt = (r: Rect) => {
+      const dx = Math.max(r.x - spot.x, 0, spot.x - (r.x + r.w - 1));
+      const dy = Math.max(r.y - spot.y, 0, spot.y - (r.y + r.h - 1));
+      return Math.max(dx, dy) <= near;
+    };
+    const site = at && siteWork(world, content, at, content.works.circle.size, avoid, byIt);
+    if (site) return { spot, site };
   }
   return undefined;
+}
+
+/** The known, walkable tile within `circle.near` of `spot` nearest it that the green reaches. */
+function approach(ctx: SystemContext, spot: AuraSpot, green: Spot): Spot | undefined {
+  const { world, content } = ctx;
+  const map = world.map;
+  const near = content.works.circle.near;
+  const far = (t: { x: number; y: number }) =>
+    Math.max(Math.abs(spot.x - t.x), Math.abs(spot.y - t.y));
+  const tiles: Spot[] = [];
+  for (let dy = -near; dy <= near; dy++)
+    for (let dx = -near; dx <= near; dx++) {
+      const [x, y] = [spot.x + dx, spot.y + dy];
+      if (x < 0 || y < 0 || x >= map.width || y >= map.height) continue;
+      const i = y * map.width + x;
+      // Only ground the colony knows (V-205): an unscouted spot waits to be found.
+      if (isKnown(map, i) && walkAt(content, map, 0, i) > 0) tiles.push({ x, y, z: 0 });
+    }
+  return tiles
+    .sort((a, b) => far(a) - far(b) || a.y - b.y || a.x - b.x)
+    .find((t) => canReach(content, map, green, t));
 }
 
 /** The circle's offer: its Gifted named, citing the first one's teaching; none under Drive out,
@@ -58,7 +80,7 @@ export function circleOffer(ctx: SystemContext, def: WorkKindDef) {
   const { world, content } = ctx;
   if (waysNow(world, content) === content.gift.seen.drive) return undefined;
   const gifted = taughtGifted(ctx);
-  if (!gifted.length || !circleSpot(ctx)) return undefined;
+  if (!gifted.length || !circleSite(ctx)) return undefined;
   const line = (giftOf(world, gifted[0]!.id)?.['taught'] as number) ?? 0;
   const why = `Gifted ${list(gifted.map((p) => p['name'] as string))}`;
   return { def, why, line, open: false };
@@ -78,27 +100,11 @@ export function speaksForCircle(ctx: SystemContext, p: EntityRow): boolean {
 const magicOf = (content: EngineContent, p: EntityRow): string =>
   content.cultures.find((c) => c.id === p['culture'])?.magic ?? '';
 
-/** The circle's footprint beside its aura spot, with the words for its sited line; none when no
- * dry ground within `circle.near` of the spot will take it (never over `avoid`). */
-export function siteCircle(
-  ctx: SystemContext,
-  avoid?: { x: number; y: number; w: number; h: number },
-) {
-  const { world, content } = ctx;
-  const c = circleSpot(ctx);
-  if (!c) return undefined;
-  const { spot, at } = c;
-  const near = content.works.circle.near;
-  const byIt = (r: { x: number; y: number; w: number; h: number }) => {
-    const dx = Math.max(r.x - spot.x, 0, spot.x - (r.x + r.w - 1));
-    const dy = Math.max(r.y - spot.y, 0, spot.y - (r.y + r.h - 1));
-    return Math.max(dx, dy) <= near;
-  };
-  const site = siteWork(world, content, at, content.works.circle.size, avoid, byIt);
-  if (!site) return undefined;
-  const words = content.terrain.generator.aura.sites.find((d) => d.site === spot.site)?.words;
-  return {
-    site,
-    by: `the ${spot.school} aura spot at ${words ?? spot.site}`,
-  };
+/** The circle's footprint beside its aura spot, with the words for its sited line. */
+export function siteCircle(ctx: SystemContext, avoid?: Rect) {
+  const found = circleSite(ctx, avoid);
+  if (!found) return undefined;
+  const { spot, site } = found;
+  const words = ctx.content.terrain.generator.aura.sites.find((d) => d.site === spot.site)?.words;
+  return { site, by: `the ${spot.school} aura spot at ${words ?? spot.site}` };
 }
