@@ -1,6 +1,6 @@
 # Magic seen, the hunt and the false Gifted (Phase 7 Slice 4)
 
-Detail for Slice 4 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "Magic seen (Slice 4)", "Hunting the Gifted" and "The false Gifted" (V-320), built on the gift (V-328), learning (V-330) and spells (V-332). This file holds the mock-up's measurements and answers (V-333).
+Detail for Slice 4 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "Magic seen (Slice 4)", "Hunting the Gifted" and "The false Gifted" (V-320), built on the gift (V-328), learning (V-330) and spells (V-332). This file holds the mock-up's measurements and answers (V-334).
 
 ## Mock-up (2026-12-15)
 
@@ -10,7 +10,7 @@ Round `questions-p7-s4-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **Found:** with today's agreeing rule (V-262 q6: holders of the blame tale and the zealot's friends) a moot never agrees, so hunts always fail and the witch-hunt town (`docs/TOWN_PATHS.md`) cannot start. Small valleys have no Gifted, so a false Gifted is the magic most will see.
 - **Estimated (not measured; nobody casts yet):** every belief, hearing and path stage in the page's sample lines.
 
-## Answers (V-333; recommendations)
+## Answers (V-334; recommendations)
 
 - **q1 A spell seen:** a tale whose belief about the caster follows the seer's people's `magic` view: wary fear them as a witch, licensed want the law's leave, respected and honoured think well of them, sacred revere them; twice as strong for the devout; one step softer when the spell helped the one who saw it.
 - **q2 Agreeing at the moot:** anyone who fears the named person from a spell or sign of theirs seen or heard of, plus the hunter's friends; the named one's kin and friends never. Amends V-262 q6 (the blame tale alone).
