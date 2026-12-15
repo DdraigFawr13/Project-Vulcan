@@ -31,16 +31,39 @@ function morning(ctx: SystemContext): number {
   return today > ctx.world.tick ? today : today + TICKS_PER_DAY;
 }
 
-/** What warm a room would do for `p` now: only lying down in the `nights` hours in a frost, in a
- * closed room with a hearth not already warmed tonight. */
+/** What warm a room would do for `p` now: lying down in the `nights` hours in a frost, in a closed
+ * room with a hearth not already warmed tonight; or at the work of the gift, at the hearth. */
 export function warmTarget(ctx: SystemContext, p: EntityRow): Target | undefined {
   const { world, content } = ctx;
-  const c = content.gift.cast;
   const hour = Math.floor((world.tick % TICKS_PER_DAY) / TICKS_PER_HOUR);
-  if (p['doing'] !== 'sleep' || p['z'] !== 0 || !c.nights.includes(hour)) return undefined;
-  const f = roomFire(ctx, p);
-  if (!f || ((f['warm'] as number) ?? 0) > world.tick) return undefined;
   const i = (p['y'] as number) * world.map.width + (p['x'] as number);
+  if (atHearth(ctx, p)) {
+    const f = firesOf(world).find((x) => x.id === p['target']);
+    const piece = f && pieceOfFire(world, f);
+    // The frost read at the hearth, as when the house was chosen (job.ts).
+    return (
+      piece && warmFire(ctx, f, (piece['y'] as number) * world.map.width + (piece['x'] as number))
+    );
+  }
+  if (p['doing'] !== 'sleep' || p['z'] !== 0 || !content.gift.cast.nights.includes(hour))
+    return undefined;
+  const f = roomFire(ctx, p);
+  return f && warmFire(ctx, f, i);
+}
+
+/** At the work of the gift, arrived at the hearth they went to warm (job.ts). */
+const atHearth = (ctx: SystemContext, p: EntityRow): boolean =>
+  p['job'] === ctx.content.gift.cast.job.id &&
+  p['what'] === 'warm' &&
+  p['doing'] === 'work' &&
+  !(p['path'] as number[]).length;
+
+/** Warming fire `f`'s room till morning, in a frost at tile `i` (the work of the gift warms
+ * another's house by day, job.ts); none once warmed tonight. */
+export function warmFire(ctx: SystemContext, f: EntityRow, i: number): Target | undefined {
+  const { world, content } = ctx;
+  const c = content.gift.cast;
+  if (((f['warm'] as number) ?? 0) > world.tick) return undefined;
   const weather = world.systems['weather'];
   const temp = tileTemperature(content, world.map, weather?.['temp'] ?? 0, i);
   if (temp > c.frost) return undefined;

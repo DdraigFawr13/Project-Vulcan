@@ -17,7 +17,8 @@ export const HEALTH_TABLES: Schemas = {
    * line of care (found, carried, bound); `fevered` the festering line; `state` `open`,
    * `healed` or `closed` (at death); `at` the tick it was taken; `where` and `place` ("shaft",
    * "in") from the accident; `sewn` the per cent a healer's stitching or setting takes off its
-   * festering or crooked healing (P5.7), and `sewnBy` who (0 not yet). */
+   * festering or crooked healing (P5.7), and `sewnBy` who (0 not yet); `magic` the spells cast on
+   * it (P7 Slice 3, gift `heal.ts`), `a|b`. */
   wound: {
     person: 'entity',
     part: 'text',
@@ -43,6 +44,7 @@ export const HEALTH_TABLES: Schemas = {
     place: 'text',
     sewn: 'count',
     sewnBy: 'entity',
+    magic: 'text',
   },
   /** A lasting mark (content `marks`) on a part, and the line it healed under. */
   scar: { person: 'entity', mark: 'text', part: 'text', line: 'event' },
@@ -224,7 +226,7 @@ export function wound(
     ...{ mortal: mortal ? 1 : 0, bound: 0, dressed: 0, healer: 0, progress: 0, fester: 0 },
     ...{ herbed: 0, herbless: 0, washed: 0 },
     ...{ feverEnd: 0, line: 0, care: 0, fevered: 0, state: 'open', at: world.tick },
-    ...{ where: w.where, place: w.place, sewn: 0, sewnBy: 0 },
+    ...{ where: w.where, place: w.place, sewn: 0, sewnBy: 0, magic: '' },
   });
   const row = woundsOf(world).find((r) => r.id === id)!;
   const { their } = pronouns(p);

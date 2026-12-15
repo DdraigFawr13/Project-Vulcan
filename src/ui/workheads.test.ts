@@ -39,7 +39,7 @@ describe('Work sheet headings', () => {
       ['Mill', ['mill', 'bake']],
       ['Metal', ['charcoal', 'smelt', 'smith']],
       ['Loom', ['weave', 'tan', 'tailor']],
-      ['Care', ['heal']],
+      ['Care', ['heal', 'gift']],
       ['Lamp', ['chandle', 'beekeep']],
       ['Tavern', ['brew', 'innkeep', 'bard']],
       ['School', ['teach']],

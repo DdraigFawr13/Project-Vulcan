@@ -71,9 +71,10 @@ export const GIFT_SCHEMAS = {
       frost: num(),
       hard: num(),
       nights: list(num({ min: 0, max: 23 })),
+      job: obj({ id: ref('jobs'), sit: count, warmFrom: num({ min: 0, max: 23 }) }),
       spells: map(
         obj({
-          does: oneOf('kindle', 'warm', 'hand'),
+          does: oneOf('kindle', 'warm', 'hand', 'heal'),
           jobs: opt(list(ref('jobs'))),
           minutes: opt(count),
         }),

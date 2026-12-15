@@ -1,6 +1,6 @@
 // Which Work rows exist yet (V-071): a row appears once its station does. A pure read, like works.ts.
 import { content } from '../content/index.ts';
-import { livePastures, piecesOf, stationsOf, type WorldState } from '../engine/index.ts';
+import { isGifted, livePastures, piecesOf, stationsOf, type WorldState } from '../engine/index.ts';
 
 /** Whether a Work row's station exists (the pasture for herding): the clamp once marked, the smelter, the smokehouse, the forge and
  * a bench once built. Rows with no station are left off the sheet (V-071). */
@@ -19,5 +19,10 @@ export function jobShown(world: WorldState, job: string): boolean {
   if (job === content.clothes.tan.job)
     return stationsOf(world).some((s) => s['kind'] === 'pits' && s['state'] === 'built');
   if (job === 'smith') return piecesOf(world, 'forge').some((f) => f['state'] === 'built');
+  // The work of the gift (P7 Slice 3) waits for someone taught a gift.
+  if (job === content.gift.cast.job.id)
+    return (world.entities['gift'] ?? []).some(
+      (g) => !!g['taught'] && isGifted(content, g['tier'] as string),
+    );
   return true;
 }
