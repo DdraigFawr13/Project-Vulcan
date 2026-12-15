@@ -53,6 +53,8 @@ const testFields = {
     // P7 Slice 6 part 4b: a kindness from one she cursed; her name carried off by the pedlar.
     'kindness',
     'pedlar',
+    // P7 Slice 7 part 3: a drought `from` days old (water) or a hard frost (air), by their school.
+    'sky',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -118,6 +120,9 @@ const acts = obj({
   // P7 Slice 6, the bargain-witch (engine cunning `bargain.ts`): eases the sick, sells curses.
   cunning: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
   curse: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  // P7 Slice 7 part 3, the weather-caller (engine rite `call.ts`): calls once in `every` days of
+  // need, `harder` power more, overcasting.
+  call: opt(obj({ every: num({ min: 1 }), harder: opt(count) })),
 });
 const stage = obj({
   id,
@@ -284,6 +289,25 @@ export const CALLINGS_SCHEMAS = {
         claims: list(text),
         charms: list(text),
         failed: text,
+      }),
+      // P7 Slice 7 part 3, the weather-caller (engine rite `call.ts`): at power `strong` a rain or
+      // the warm wind (`warm` degrees), under it a shower that eases a drought `ease` days or a
+      // breath (`breath` degrees); `minutes` at the circle; a flood within `blame` days of a call
+      // is laid at the caller's door. A call needs a drought `after` days old; memories `thanks` (a
+      // called rain ended it), `bank` (a flood bank laid after a blame), `strained` (a weak call).
+      sky: obj({
+        ...{
+          after: count,
+          thanks: ref('memories'),
+          bank: ref('memories'),
+          strained: ref('memories'),
+        },
+        ...{ strong: num({ min: 1 }), ease: num({ min: 1 }), warm: num({ min: 1 }) },
+        ...{ breath: num({ min: 1 }), minutes: num({ min: 1 }), blame: num({ min: 1 }) },
+        words: obj({
+          ...{ rain: text, shower: text, warm: text, breath: text, circle: text, harder: text },
+          ...{ drought: text, frost: text },
+        }),
       }),
     }),
   }),

@@ -123,4 +123,26 @@ export interface DarkDef {
     charms: readonly string[];
     failed: string;
   };
+  /** P7 Slice 7 part 3, the weather-caller (rite `call.ts`): a call needs a drought `after` days
+   * past its start; at power `strong` a rain or the warm wind (`warm` degrees); under it a shower
+   * easing a drought `ease` days or a `breath`; `minutes` at the circle; a flood within `blame` days
+   * of a call is laid at the caller's door; memories `thanks` (a called rain ended a drought),
+   * `bank` (a bank laid after a blame), `strained` (a weak call). */
+  sky: {
+    after: number;
+    thanks: string;
+    bank: string;
+    strained: string;
+    strong: number;
+    ease: number;
+    warm: number;
+    breath: number;
+    minutes: number;
+    blame: number;
+    words: Readonly<Record<SkyWord, string>>;
+  };
 }
+
+/** The weather-caller's words (callings.json `dark.sky.words`). */
+export type SkyWord =
+  'rain' | 'shower' | 'warm' | 'breath' | 'circle' | 'harder' | 'drought' | 'frost';

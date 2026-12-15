@@ -40,6 +40,7 @@ export * from './family.ts';
 export * from './worship.ts';
 export * from './teach.ts';
 export * from './callings.ts';
+export * from './darkacts.ts';
 export * from './darkdef.ts';
 export * from './tavern.ts';
 export * from './town.ts';

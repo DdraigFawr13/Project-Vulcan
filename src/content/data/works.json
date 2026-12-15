@@ -17,7 +17,7 @@
   "memory": "work-given-up",
   "elder": "the elder chose it",
   "river": { "reach": 20, "margin": 4, "rise": 12, "longest": 120 },
-  "circle": { "near": 6, "size": { "w": 5, "h": 5 }, "power": 2, "lessons": 2, "rest": 50, "speak": ["honoured", "sacred"] },
+  "circle": { "near": 6, "size": { "w": 5, "h": 5 }, "power": 2, "lessons": 2, "rest": 50, "speak": ["honoured", "sacred"], "trip": 14 },
   "kinds": [
     { "id": "weir", "title": "Weir", "lean": "fish", "by": "lean", "answer": { "kind": "fish", "jobs": [] }, "words": "the fish come back to the lakes faster" },
     { "id": "fulling", "title": "Fulling Mill", "lean": "wool", "by": "lean", "answer": { "kind": "quick", "jobs": ["weave", "tailor"] }, "words": "cloth takes less work" },

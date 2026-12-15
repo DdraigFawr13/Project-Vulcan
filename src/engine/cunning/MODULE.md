@@ -1,6 +1,6 @@
 # cunning
 
-The cunning crafts (P7 Slice 6): the still and its draughts, enchanting, wards, the bargain-witch's trade; old things found (P7 Slice 7).
+Cunning crafts (P7): the still, enchanting, wards, the bargain-witch, old things.
 
 - **Detail:** `docs/STILL_AND_WARDS.md` (V-343, "Part 1/2/3/4a/4b as built"); content `cunning.json` (schema `schemas-cunning.ts`, types `core/cunning.ts`).
 - **Public API:** `index.ts`: `cunningSystem` (hourly, stream `cunning`, after gift), `canStill(ctx, p)`, `takeUpStill` and `stillMinute` (people `jobtable.ts`: the gift row's takeUp after `takeUpGift`, `what` = `STILL`), `sleptUntil(ctx, p)` (people `mind.ts`).
