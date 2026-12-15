@@ -5,7 +5,7 @@
 // the tier's `maxUsesPerDay` in all, and none once Tired. A hard frost on a lived-in house pushes
 // a grown caster past that once (an overcast, overcast.ts). A child casts only their first spell
 // and never overcasts (V-250 q6).
-import { pronouns, TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
+import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { grown } from '../family/index.ts';
 import { firesOf, pieceOfFire, placeOf } from '../fire/index.ts';
 import { personOf } from '../entity/index.ts';
@@ -56,6 +56,7 @@ function fireNear(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   for (const f of firesOf(ctx.world)) {
     if (!f['lit']) continue;
     const piece = pieceOfFire(ctx.world, f);
+    if (!piece) continue;
     const d = Math.max(
       Math.abs((piece['x'] as number) - (p['x'] as number)),
       Math.abs((piece['y'] as number) - (p['y'] as number)),
@@ -68,7 +69,8 @@ function fireNear(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
 /** Kindle: the fire they work at burns on `minutes` without wood. */
 function kindleTarget(ctx: SystemContext, p: EntityRow, minutes: number): Target | undefined {
   const f = fireNear(ctx, p);
-  if (!f) return undefined;
+  // Nothing to save while the fire holds more than a tender would top it to.
+  if (!f || (f['fuel'] as number) > ctx.content.work.fire.tend.top) return undefined;
   const where = placeOf(ctx.world, ctx.content, pieceOfFire(ctx.world, f)).where;
   return {
     run: (half) => {
@@ -119,7 +121,8 @@ function castable(ctx: SystemContext, g: EntityRow, p: EntityRow): string[] {
   return grown(ctx.world, ctx.content, p) ? known : known.slice(0, 1);
 }
 
-/** Spends the rest and counts the cast; returns whether it is the first of this spell. */
+/** Spends the rest and counts the cast; returns whether it is the first of this spell (an
+ * overcast ignores it: its own line always tells). */
 export function spend(
   ctx: SystemContext,
   g: EntityRow,
@@ -160,7 +163,7 @@ function cast(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: 
 }
 
 /** Whether `p` is too tired to cast (rest under its warning line). */
-export function tired(ctx: SystemContext, p: EntityRow): boolean {
+function tired(ctx: SystemContext, p: EntityRow): boolean {
   const rest = needOf(ctx.world, p.id, 'rest');
   const low = ctx.content.life.needs.find((n) => n.id === 'rest')?.low ?? 0;
   return !!rest && (rest['value'] as number) < low;
@@ -200,6 +203,3 @@ export function castHour(ctx: SystemContext, over: Overcast): void {
     castFor(ctx, g, p, over);
   }
 }
-
-/** The hour of the day, 0 to 23. */
-export const hourOf = (tick: number): number => Math.floor((tick % TICKS_PER_DAY) / TICKS_PER_HOUR);

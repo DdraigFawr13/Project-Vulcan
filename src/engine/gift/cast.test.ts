@@ -119,12 +119,18 @@ describe('spells at work', () => {
     Object.assign(fire, { lit: 1, fuel: 100, kind: 'firewood' });
     Object.assign(p, { doing: 'work', job: 'cook' });
     for (let h = 0; h < 6; h++) {
+      fire['fuel'] = 100;
       castHour(ctx, overcast);
       w.tick += 1;
     }
     const kindle = winter.abilities.find((a) => a.id === 'kindle')!.effect!.usesPerDay!;
     expect(g['casts']).toBe(kindle);
-    expect(fire['fuel']).toBe(100 + kindle * winter.gift.cast.spells['kindle']!.minutes!);
+    expect(fire['fuel']).toBe(100);
+    // A fire stocked past a tender's top has nothing to save.
+    Object.assign(g, { castDay: -1, casts: 0 });
+    fire['fuel'] = winter.work.fire.tend.top + 1;
+    castHour(ctx, overcast);
+    expect(g['casts']).toBe(0);
     // Only the first kindle is said.
     expect(lines(w, 'gift.cast')).toHaveLength(1);
     // A child lying down in the hard frost: no warm a room (not their first spell), no overcast.

@@ -28,3 +28,14 @@ Round `questions-p7-s3-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Taught children cast only first spells, never overcast and never walk the burnt-out path (V-250 q6).
 - A line the first time each spell is cast, then only when a cast changes what happens (a house warmed in a frost, a wound healed early, a well sweetened), every overcast and every fizzle; a count of casts on the person sheet.
 - One dark path a person: a Gifted already on another path does not open the burnt-out.
+
+## Build, part 1 (V-340)
+
+Engine `gift/cast.ts`, `warm.ts`, `overcast.ts`; fire `warmRoom` (rows `warm`, `warmBy`); dials gift.json `cast`; abilities.json `warm_room` (fire, power 3, once a day).
+
+- **Where a spell is cast:** in the work already chosen. Kindle at a lit fire within a tender's reach of the cook, baker or tender, adding 360 minutes of fuel, only while the fire holds no more than a tender tops it to. Mend (building, masonry) and shape stone (quarrying, masonry): an hour of that work at twice the pace, as a knack does. Warm a room: lying down at 22:00 or 23:00 when the weather at their tile is 0° or under, in a closed room with a hearth not already warmed tonight, it holds the room's air towards firewood's heat (20°) till 06:00, with no fuel.
+- **What it costs:** 500 rest a cast, at most the spell's `usesPerDay` and the tier's `maxUsesPerDay` in a day, none once Tired (under 3,000).
+- **Overcast (q3, part 1: the hard frost only):** a grown Gifted spent or Tired, lying down at -5° or colder, warms the house once that cold spell at half strength for 1,500 rest (`gift.overcast`, citing the weather spell). Wounds, flux and droughts come with the healing spells (part 3) and the weather-caller (Slice 7).
+- **Lines:** `gift.cast` the first time a person casts each spell and every night a house is warmed in a frost; `gift.overcast` every time. The gift row counts `casts` and `over`.
+- **Children:** cast only their first spell (always a first-power one: kindle, mend, soothe, read the rain or the sky, calm) and never overcast.
+- **Measured (scratch trace, one year each on `tallow/1` and `smoke/2`; a founder made a taught fire Gifted with kindle and warm a room, another a taught earth Gifted with mend and shape stone; 1.5 and 1.2 minutes a valley-year):** the fire Gifted cast 70 and 201 times (30 and 68 warmed nights, -6° the coldest), the earth Gifted 188 and 104; the middle of their lowest rest of the day stayed 4,900, Tired on 2 and 5 days (Tallow), 7 and 0 (Smoke). Overcasts: none on Tallow, 5 on Smoke (a house at -5° on five cold spells, the caster already Tired). In ordinary runs nobody casts yet: the only Gifted in the mock-up's three valleys was untaught, and the job of the gift (part 3) is what lets a life Gifted cast.
