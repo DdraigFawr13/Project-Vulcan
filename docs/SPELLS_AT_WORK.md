@@ -61,3 +61,13 @@ Engine gift `job.ts` (the job), `heal.ts` (soothe, healing touch); people jobtab
 - **Not built:** pain's low mood (soothe's "without pain's low mood": no pain mood exists to lift); a drought's overcast waits for the weather-caller (Slice 7).
 - **Measured** (scratch trace on the code before its review fixes, one year each; founder 0 made a taught life Gifted with soothe and healing touch, founder 1 a taught fire Gifted with kindle and warm a room; 1.1 to 1.3 minutes a valley-year): `smoke/2` at the default priority, the life Gifted spent 16 hours at the job and cast 8 times (2 deep wounds, 2 sicknesses, every one touched), the fire Gifted 0 hours there (25 warmed nights at home); with the job first for both, the life Gifted 3 hours and 4 casts, the fire Gifted 108 hours and 35 warmed nights. `tallow/1`, the job first: 5 hours and 6 casts, 96 hours and 23 warmed nights. No overcasts and no deaths in the three runs.
 
+## Build, part 4 (V-347)
+
+Engine gift `land.ts` (read, calm, sweeten), `job.ts` (the well); flock columns `covered`/`coverBy`, `calmed`/`calmBy`; line `flock.calmHeld`; dials gift.json `cast.spells` (`does` `read`, `calm`, `sweeten`).
+
+- **Read the rain, read the sky:** at farm or herd work on a wet day (not at midnight), the caster sees the turn and every swath of cut hay is covered till the next midnight: that day's spoil (a fifth) is not lost. The wet day's spoil now falls at its end, the midnight after, not the midnight it began.
+- **Calm (q1):** at herd work while the pack is hungry enough to visit, and the flock is out or the pack hungry enough to break a fold, the flock lies quiet till dawn: the pack passes it by, one line citing the cast and the pack's hunger.
+- **Sweeten the well:** beside a foul well, at the cleaning job or the work of the gift (the Gifted walks to the nearest foul well no one holds), the well is clean at once; the line cites the fouling.
+- **Not built:** find water (siting a well that does not run dry needs well siting; waits for Slice 7 with the weather-caller).
+- **Measured** (scratch trace, one year each; founders 0-2 made taught Gifted: water with read the rain and sweeten, mind with calm, air with read the sky; 1.3 minutes a valley-year): `anvil/1` read the rain once and calmed 4 times, the pack never came to a calmed flock; `smoke/2` read the sky once. No well fouled and no hay spoiled in either year.
+

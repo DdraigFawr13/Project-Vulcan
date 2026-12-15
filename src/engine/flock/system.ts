@@ -21,7 +21,14 @@ export const flockSystem: System = {
     ...['flock.tamed', 'flock.full', 'flock.lambed', 'flock.youngDied', 'flock.grown'],
     ...['flock.shorn', 'flock.mowing', 'flock.haySpoiled', 'flock.rick', 'flock.cullSet'],
     ...['flock.cullEarly', 'flock.butchered', 'flock.onHay', 'flock.onGrass'],
-    ...['flock.starved', 'flock.leftOut', 'flock.taken', 'flock.brokeIn', 'flock.strayed'],
+    ...[
+      'flock.starved',
+      'flock.leftOut',
+      'flock.taken',
+      'flock.brokeIn',
+      'flock.strayed',
+      'flock.calmHeld',
+    ],
   ],
   // `wetPrev`, `wetNow`: the weather's wet flag for yesterday and today (a dry night is both dry);
   // `lured`: how many pack lures the flocks set last minute (pack.ts).
@@ -46,6 +53,7 @@ function hourly(ctx: Parameters<NonNullable<System['run']>>[0]): void {
   for (const p of unflocked(world))
     addEntity(world, 'flock', {
       ...{ pasture: p.id, hay: 0, swaths: [], swathHay: [], swathDry: [], mown: [], mowDay: 0 },
+      ...{ covered: 0, coverBy: 0, calmed: 0, calmBy: 0 },
       ...{ mowLog: 0, spoiled: 0, folded: 0, outLine: 0, takenAt: 0, takenLine: 0, onHay: 0 },
       ...{ cullLine: 0, full: 0, line: p['last'] as number, births: [], watch: 0, watchBy: 0 },
       watchPiece: 0,

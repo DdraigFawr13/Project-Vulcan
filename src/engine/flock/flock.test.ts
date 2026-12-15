@@ -219,14 +219,16 @@ describe('the flock', () => {
     (flock['swathDry'] as number[]).push(0);
     w.systems['weather']!['wet'] = 1;
     at(w, 3, 5);
-    expect(flock['swathHay']).toEqual([12]);
-    expect(flock['spoiled']).toBe(3);
-    expect(lines(w, 'flock.haySpoiled')[0]!.data['lost']).toBe(3);
+    // The wet day's loss falls at its end, the midnight after (so a read of the sky can save it).
+    expect(flock['swathHay']).toEqual([15]);
     // A wet day then a dry one: no mowing day. Two dry days: the 06:00 after is one.
     at(w, 3, 5, 6);
     expect(mowable(w, content, flock)).toHaveLength(0);
     w.systems['weather']!['wet'] = 0;
     at(w, 3, 6);
+    expect(flock['swathHay']).toEqual([12]);
+    expect(flock['spoiled']).toBe(3);
+    expect(lines(w, 'flock.haySpoiled')[0]!.data['lost']).toBe(3);
     at(w, 3, 6, 6);
     expect(mowable(w, content, flock)).toHaveLength(0);
     at(w, 3, 7);
@@ -268,7 +270,7 @@ function denNear(w: WorldState, cx: number, cy: number): [number, number] {
 describe('a flock out at night with a hungry pack', () => {
   /** A world an hour before dusk (the pack's `night.from`) with a flock of four, the pack hungry
    * and its den a few tiles off. */
-  function night(folded: boolean, hunger = 14) {
+  function night(folded: boolean, hunger = 14, calm = false) {
     const { w, flock, pasture } = pastureWorld();
     addKept(
       w,
@@ -286,6 +288,9 @@ describe('a flock out at night with a hungry pack', () => {
     // Nobody herds (the people side would otherwise fold it: people herd.test.ts).
     for (const person of w.entities['person']!) person['status'] = 'dead';
     w.tick = 7 * MONTH + (content.wild.pack.night.from - 1) * 60;
+    // A calm (gift `land.ts`) laid till well past the night's hours.
+    if (calm)
+      Object.assign(flock, { calmed: w.tick + 24 * 60, calmBy: w.entities['person']![0]!.id });
     step(w, sim, 4 * 60);
     return { w, flock, pack };
   }
@@ -301,6 +306,16 @@ describe('a flock out at night with a hungry pack', () => {
     expect(headOf(w, flock)).toBe(3);
     expect(pack['hunger']).toBe(0);
     expect(pack['visiting']).toBe(0);
+  });
+
+  it('passes a calmed flock by, with one line citing the hunger of the pack', () => {
+    const { w, flock, pack } = night(false, 14, true);
+    expect(lines(w, 'flock.taken')).toHaveLength(0);
+    expect(headOf(w, flock)).toBe(4);
+    const held = lines(w, 'flock.calmHeld');
+    expect(held).toHaveLength(1);
+    expect(held[0]!.causes).toEqual([pack['hungryLine']]);
+    expect(flock['calmBy']).toBe(0);
   });
 
   it('never takes from a folded flock while the pack is not starving', () => {

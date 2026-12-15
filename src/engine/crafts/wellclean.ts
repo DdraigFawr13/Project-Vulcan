@@ -19,8 +19,11 @@ const stop = (p: EntityRow): false => {
 function chooseWell(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const on = new Set(
     people(ctx.world)
-      .filter((q) => q.id !== p.id && q['job'] === CLEAN_JOB)
-      .map((q) => q['plan']),
+      .filter((q) => q.id !== p.id)
+      // A Gifted gone to sweeten it (gift `job.ts`) has it too.
+      .flatMap((q) =>
+        q['job'] === CLEAN_JOB ? [q['plan']] : q['what'] === 'well' ? [q['target']] : [],
+      ),
   );
   const map = ctx.world.map;
   // A well still under the water waits until it has gone down.
