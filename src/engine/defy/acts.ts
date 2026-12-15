@@ -11,7 +11,7 @@ import { addEntity, awake, darkActs, far, pathOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { barnOf, fromBarn, inStore, layItem, takeFrom } from '../goods/index.ts';
 import { wound } from '../health/index.ts';
-import { addMemory, seenBy } from '../needs/index.ts';
+import { addMemory, memoriesOf, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { hurtOf, settleBlows } from './blows.ts';
 import { charge, willBeHeard } from './hear.ts';
@@ -78,11 +78,20 @@ export function takeWhy(
   return { cites, why };
 }
 
+/** How many times slower `p` takes: a fresh dread of the gibbet (6E Slice 7, V-327 q3, the
+ * gibbet kind's `feel` memory) slows them `marks.gibbet.slow` times for its season. */
+function dreads(ctx: SystemContext, p: EntityRow): number {
+  const m = ctx.content.tales.marks;
+  const feel = m.kinds['gibbet']?.feel;
+  return feel && memoriesOf(ctx.world, p.id).some((r) => r['memory'] === feel) ? m.gibbet.slow : 1;
+}
+
 /** Why `p` takes now, and how many: the law or hunger (`takeWhy`) at defy.json `take`, else a
  * light-fingered path's stage (6E, engine entity `dark.ts`) at its own `take`, fed or not. */
 function takeFor(ctx: SystemContext, p: EntityRow, took: number) {
   const t = ctx.content.defy.take;
-  const reason = due(ctx, took, t.every) ? takeWhy(ctx, p) : undefined;
+  const slow = dreads(ctx, p);
+  const reason = due(ctx, took, t.every * slow) ? takeWhy(ctx, p) : undefined;
   if (reason)
     return {
       cites: reason.cites,
@@ -91,7 +100,7 @@ function takeFor(ctx: SystemContext, p: EntityRow, took: number) {
     };
   const path = darkActs(ctx.world, ctx.content, p.id).take;
   const row = pathOf(ctx.world, p.id);
-  if (!path || !row || !due(ctx, took, path.every)) return undefined;
+  if (!path || !row || !due(ctx, took, path.every * slow)) return undefined;
   // The miser (6E Slice 2) puts it by in a hoard, never eaten.
   const words = path.keep ? 'to put by' : 'not from hunger';
   return { cites: [row['line'] as number], words, count: path.count, keep: !!path.keep };

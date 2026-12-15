@@ -21,6 +21,7 @@ export const defySystem: System = {
     'defy.took',
     'defy.beat',
     'defy.ropeRefused',
+    'mark.gibbet',
     'defy.hidTithe',
     'defy.caught',
     'defy.punished',

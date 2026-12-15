@@ -2,6 +2,7 @@
 export { talesSystem } from './system.ts';
 export { songsOf } from './songs.ts';
 export { feedBelief } from './belief.ts';
+export { recall } from './recall.ts';
 export { bestow, freeWord } from './bynames.ts';
 export {
   beliefsOf,
