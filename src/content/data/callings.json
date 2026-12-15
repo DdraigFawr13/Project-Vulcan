@@ -878,7 +878,7 @@
           "bar": [{ "test": "lines", "event": "dark.trick", "actor": 0, "from": 3, "word": "{n} tricks paid for" }],
           "hold": 56,
           "feed": { "event": "dark.trick", "actor": 0, "word": "another trick paid for", "lack": "has shown no trick in {n} days" },
-          "acts": { "trick": { "every": 10, "count": 2 } },
+          "acts": { "trick": { "every": 14, "count": 2 } },
           "seen": { "where": "any", "text": "knotting charms for a neighbour", "once": true }
         },
         {
@@ -886,14 +886,14 @@
           "sign": "stands as the valley's wise one",
           "bar": [{ "test": "lines", "event": "dark.trick", "actor": 0, "from": 6, "word": "{n} tricks paid for" }],
           "feed": { "event": "dark.trick", "actor": 0, "word": "another trick paid for", "lack": "has shown no trick in {n} days" },
-          "acts": { "trick": { "every": 7, "count": 2 } },
+          "acts": { "trick": { "every": 10, "count": 2 } },
           "seen": { "where": "any", "text": "giving counsel like a wise one", "once": true }
         }
       ],
       "best": 0,
       "push": {},
       "turns": [
-        { "test": "giftseen", "from": 28, "end": "shown", "word": "{n}'s real gift was seen beside the tricks" },
+        { "test": "giftseen", "from": 28, "end": "shown", "word": "word of {n}'s real gift shamed the tricks" },
         { "test": "lines", "event": "dark.accused", "actor": 0, "from": 1, "end": "hunted", "word": "named a witch at the moot" }
       ],
       "ends": {
@@ -1215,7 +1215,7 @@
     },
     "trick": {
       "fail": 6,
-      "wise": 10,
+      "wise": 24,
       "claims": [
         "walked a dowsing rod over the yard and named where water lies",
         "made a flame leap blue from a pinch of dust",

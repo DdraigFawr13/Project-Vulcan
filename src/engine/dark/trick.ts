@@ -48,7 +48,7 @@ function trickFor(ctx: SystemContext, row: EntityRow, p: EntityRow, q: EntityRow
   const act = darkActs(world, content, p.id).trick!;
   const fears = viewOf(content, q) === 'fear';
   const words = fears ? t.charms : t.claims;
-  const what = words[(p.id + q.id + world.tick) % words.length]!;
+  const what = words[ctx.rng().int(words.length)]!;
   const food = (content.items.find((d) => d.id === from['kind'])?.name ?? '').toLowerCase();
   const { n, laid } = takeFee(ctx, p, from, act.count);
   if (!n) return;

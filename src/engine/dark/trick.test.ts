@@ -14,6 +14,7 @@ import { grown } from '../family/index.ts';
 import { fearsOf } from '../gift/index.ts';
 import { itemsOf, layItem } from '../goods/index.ts';
 import { contextFor } from '../sim/system.ts';
+import { pathDay } from './climb.ts';
 import { tricks } from './trick.ts';
 
 type World = ReturnType<typeof createWorld>;
@@ -97,7 +98,7 @@ describe('the false Gifted', () => {
       const before = lines(w, 'dark.trick').length;
       tricks(ctx);
       tally(content, ctx.state, lines(w, 'dark.trick').slice(before));
-      w.tick += 7 * DAY;
+      w.tick += 10 * DAY;
     }
     expect(lines(w, 'dark.trick')).toHaveLength(wise);
     expect(row['end']).toBe('wise');
@@ -115,6 +116,17 @@ describe('the false Gifted', () => {
     Object.assign(gift, { tier: 'gifted', castLine: 9 });
     expect(test('casters')).toBe(true);
     expect(measure(seen, b, { test: 'gifted', word: '' } as CallingTest).pass).toBe(true);
+  });
+
+  it('is shown up when word of a real Gifted at work comes after the path began', () => {
+    const { w, ctx, a, c, row } = valley(0, 'skarn', 0);
+    const event = ctx.emit('calendar.day', { data: { day: 2, month: 'x' } });
+    const story = addEntity(w, 'story', { tale: 'gift-seen', event, words: '', about: c.id });
+    const heard = Math.floor(w.tick / DAY);
+    addEntity(w, 'tale', { person: a.id, story, level: 1, teller: 0, line: event, heard });
+    w.tick += DAY;
+    pathDay(ctx);
+    expect(row['end']).toBe('shown');
   });
 
   it('ends three ways and more in content, one a byname', () => {
