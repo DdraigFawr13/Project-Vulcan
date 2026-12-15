@@ -49,7 +49,7 @@ Engine `src/engine/bigwork/circle.ts`, entity `circle.ts`, gift `water.ts`; cont
 - **Left for later parts:** a teacher taking a pupil to the circle a day a fortnight and the weather-caller calling there (part 3), artifacts (part 2), the hungry stone (part 4). Until the teacher's trip, lessons count twice only when teacher and pupil happen to be by the circle.
 - **Not measured on a real run:** no valley grew a taught Gifted in the mock-up's 3-year runs, so no circle was offered there; tested on forced valleys only. Flagged for the balance slice.
 
-## Part 2 as built (V-357): artifacts
+## Part 2 as built (V-358): artifacts
 
 Engine cunning `relic.ts`, `relicost.ts`, entity `relic.ts`; content cunning.json `relic`, items.json `downsides` (helm envy, harp theft), memories.json `covets`, events `relic.*`.
 
