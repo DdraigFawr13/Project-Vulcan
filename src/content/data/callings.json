@@ -862,7 +862,7 @@
           "bar": [
             { "test": "trait", "any": ["greedy", "restless"], "must": true, "word": "{n}" },
             { "test": "trusted", "top": 5, "must": true, "word": "well trusted" },
-            { "test": "talker", "top": 3, "must": true, "word": "with the valley's ear" },
+            { "test": "talker", "top": 1, "must": true, "word": "the valley's best teller of tales" },
             { "test": "gifted", "not": true, "must": true, "word": "" },
             { "test": "casters", "not": true, "must": true, "word": "" },
             { "test": "law", "id": "strange-ways", "event": "drive", "not": true, "must": true, "word": "" }
