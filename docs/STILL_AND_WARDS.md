@@ -36,3 +36,15 @@ Round `questions-p7-s6-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Done when (P7.4, P7.7)
 
 An enchanted item names its source materials in the inspector; a warded door's inspector names its carver and what it wards against; every curse names its buyer in the ledger; no curse, cost or bargain touches a child.
+
+## Part 1 as built (V-348): the still and its draughts
+
+Engine `src/engine/cunning/` (MODULE.md), content `cunning.json`.
+
+- **Who:** a taught, grown Gifted of life, water or mind, or a hedge-witch who stayed, not Tired, at the work of the gift (the gift row's takeUp, after healing and warming).
+- **The still:** a carpentry piece of 4 wood and a pot (buildings.json `still`), wanted once such a one lives there, against a wall of their room, else the largest. With no pot to be had it waits with one line and leaves the bench to other pieces (carpentry used to take a waiting piece up again every minute).
+- **Draughts:** while draughts held and brewing are under the new Draughts plate (a few 3, plenty 8; starts at a few), the maker works 120 minutes (less with Healing) and makes the one held least whose inputs the store has: fever (2 herbs, 1 fat) or sleeping (2 herbs, 1 bone); a cast of rest; `still.brewed`.
+- **Fever draught:** the healer's draught takes one before herbs: all a herb draught does, and the sickness ends a day sooner (`still.given`); one in 10 goes wrong and it lasts a day longer.
+- **Sleeping draught:** at 22:00 a grown-up asleep with rest under the Tired line (not the burnt-out) takes one: rest to the full (`still.slept`); one in 10 sleeps until noon the next day.
+- **Left for later parts:** beast salve (no hurt beasts yet; part 4's lamed beast brings it), enchanting (part 2), wards (part 3), the bargain-witch and curses (part 4). Art: script-drawn stand-ins (`tools/draw-still.mjs`).
+- **Traced (forced, not a real run):** Tallow 1, its life Gifted Vigvald taught on day 7 and a pot laid in the store: the still was wanted on day 49 and built; no fat or bone was in the store on day 77; 3 draughts made by day 307 (17 fat, 28 bone in store then). Without the pot, Tallow has no kiln and the still waits.
