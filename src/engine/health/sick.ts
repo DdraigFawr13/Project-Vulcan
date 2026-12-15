@@ -81,7 +81,7 @@ export function abedSick(world: WorldState, content: EngineContent, person: numb
 }
 
 /** Whether `person` cannot take `ill` now: already ill, or over it within its immune days. */
-function guarded(ctx: SystemContext, person: number, def: IllDef): boolean {
+export function guarded(ctx: SystemContext, person: number, def: IllDef): boolean {
   if (boutOf(ctx.world, person)) return true;
   return illsOf(ctx.world).some(
     (r) =>

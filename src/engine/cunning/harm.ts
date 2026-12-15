@@ -8,10 +8,11 @@
 // The fever is health's `expose` with no crisis; nothing here touches a child.
 import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { fieldsOf, fieldTiles } from '../build/index.ts';
-import { alive, entityOf, kinOf, removeEntity, addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, alive, entityOf, kinOf, personOf, removeEntity } from '../entity/index.ts';
+import type { Schemas } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { animalWord } from '../flock/index.ts';
-import { expose, homeHouse } from '../health/index.ts';
+import { expose, guarded, homeHouse, illDef } from '../health/index.ts';
 import { takeFrom } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { skillOf } from '../band/index.ts';
@@ -48,7 +49,7 @@ function rowOf(ctx: SystemContext, q: EntityRow): Harm | undefined {
   const home = homeAt(ctx, q);
   const far = (t: number) => Math.abs((t % w) - home.x) + Math.abs(Math.floor(t / w) - home.y);
   for (const f of fieldsOf(world)
-    .filter((x) => x['state'] === 'sown')
+    .filter((x) => x['state'] === 'sown' && fieldTiles(x).length > 0)
     .sort((a, b) => far(fieldTiles(a)[0]!) - far(fieldTiles(b)[0]!) || a.id - b.id)) {
     const sour = (f['soured'] as number[] | undefined) ?? [];
     const free = fieldTiles(f).filter((t) => !sour.includes(t));
@@ -69,6 +70,9 @@ function beastOf(ctx: SystemContext, q: EntityRow): Harm | undefined {
   const a = (world.entities['animal'] ?? []).find((x) => {
     const by = x['tamedBy'] as number;
     if (!by || x['young'] || x['cull'] || lamed.has(x.id)) return false;
+    // Never a child's beast: the one who tamed it is the grown-up named or grown kin.
+    const tamer = personOf(world, by);
+    if (!tamer || !grown(world, content, tamer)) return false;
     return by === q.id || kinOf(world, q, by);
   });
   if (!a) return undefined;
@@ -80,11 +84,14 @@ function beastOf(ctx: SystemContext, q: EntityRow): Harm | undefined {
   return { kind: 'beast', words, animal: a };
 }
 
-/** One harm, drawn from those that can land on `q`. */
-export function pickHarm(ctx: SystemContext, q: EntityRow): Harm {
-  const fever: Harm = { kind: 'fever', words: ctx.content.cunning.curse.harms.fever };
+/** One harm, drawn from those that can land on `q` (the fever not on one immune to it). */
+export function pickHarm(ctx: SystemContext, q: EntityRow): Harm | undefined {
+  const c = ctx.content.cunning.curse;
+  const ill = illDef(ctx.content, c.ill);
+  const fever: Harm | undefined =
+    ill && !guarded(ctx, q.id, ill) ? { kind: 'fever', words: c.harms.fever } : undefined;
   const can = [fever, rowOf(ctx, q), beastOf(ctx, q)].filter((h): h is Harm => !!h);
-  return can.length > 1 ? ctx.rng().pick(can) : fever;
+  return can.length > 1 ? ctx.rng().pick(can) : can[0];
 }
 
 /** The harm lands on `q`, cited by the curse's `line`. */

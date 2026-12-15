@@ -7,6 +7,7 @@ import { itemName, type EntityRow } from '../core/index.ts';
 import { pathOf, personOf } from '../entity/index.ts';
 import { animalWord } from '../flock/index.ts';
 import { itemsOf } from '../goods/index.ts';
+import { grown } from '../family/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 export interface Service {
@@ -24,7 +25,8 @@ function findStash(ctx: SystemContext, w: EntityRow): Service | undefined {
   const stash = itemsOf(world).find((i) => {
     if (i['state'] !== 'hid' || i['holder'] === w.id || barn.has(i.id)) return false;
     const thief = personOf(world, i['holder']);
-    const path = thief && pathOf(world, thief.id)?.['path'];
+    if (!thief || !grown(world, content, thief)) return false;
+    const path = pathOf(world, thief.id)?.['path'];
     return !!path && content.cunning.curse.find.includes(path as string);
   });
   if (!stash) return undefined;

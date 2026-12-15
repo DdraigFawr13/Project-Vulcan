@@ -59,11 +59,11 @@ const hasInputs = (world: WorldState, r: DraughtDef): boolean =>
 export function draughtWanted(ctx: SystemContext, p: EntityRow): DraughtDef | undefined {
   const { world, content } = ctx;
   const brewing = people(world).filter((q) => q.id !== p.id && q['what'] === STILL).length;
-  if (haveOf(world, content, 'draughts') + brewing >= wantOf(world, content, 'draughts'))
-    return undefined;
+  const full = haveOf(world, content, 'draughts') + brewing >= wantOf(world, content, 'draughts');
+  // The salve (`only: lame`) is wanted whenever a beast is lame and none is held, plate or not.
   return content.cunning.still.recipes
     .filter((r) => hasInputs(world, r))
-    .filter((r) => r.only !== 'lame' || (anyLame(world) && !haveOf(world, content, r.makes)))
+    .filter((r) => (r.only ? anyLame(world) && !haveOf(world, content, r.makes) : !full))
     .map((r) => ({ r, held: haveOf(world, content, r.makes) }))
     .sort((a, b) => a.held - b.held)[0]?.r;
 }

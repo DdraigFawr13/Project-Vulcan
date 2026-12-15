@@ -16,7 +16,7 @@ import { contextFor } from '../sim/system.ts';
 import { bargainDay } from './bargain.ts';
 import { cunningSystem } from './system.ts';
 import { mootTrace } from './trace.ts';
-import { doHarm, lameHour } from './harm.ts';
+import { doHarm, lameHour, pickHarm } from './harm.ts';
 import { tileYield } from '../build/index.ts';
 import { byTrust, measure } from '../calling/index.ts';
 
@@ -213,5 +213,15 @@ describe('the bargain-witch', () => {
     expect(measure(s, p, pedlar).pass).toBe(false); // the valley does not know
     path['known'] = 1;
     expect(measure(s, p, pedlar)).toMatchObject({ pass: true, cite: 99998 });
+  });
+
+  it('never lames a beast a child tamed, and lays no fever on one already sick', () => {
+    const { w, b, t } = valley();
+    const ctx = contextFor(w, sim, cunningSystem);
+    add(w, 'animal', { kind: 'ewe', sex: 'f', young: 0, tamedBy: b.id, cull: 0, dies: 0 });
+    Object.assign(b, { born: w.tick, mother: t.id }); // t's child tamed it
+    for (let i = 0; i < 20; i++) expect(pickHarm(ctx, t)?.kind).not.toBe('beast');
+    add(w, 'ill', { person: t.id, ill: 'chill', state: 'sick', ends: w.tick + DAY });
+    expect(pickHarm(ctx, t)).toBeUndefined();
   });
 });

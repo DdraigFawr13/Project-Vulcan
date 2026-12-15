@@ -154,6 +154,8 @@ function curse(ctx: SystemContext, w: EntityRow, n: number): void {
   const found = buyerOf(ctx, w);
   if (!found) return;
   const { buyer, target, m } = found;
+  const harm = pickHarm(ctx, target);
+  if (!harm) return;
   const fee = paid(ctx, w, n);
   if (!fee) return;
   const def = content.memories.find((d) => d.id === m['memory']);
@@ -184,7 +186,6 @@ function curse(ctx: SystemContext, w: EntityRow, n: number): void {
     traced(ctx, r, 'ward', line, carver ? [carver] : []);
     return;
   }
-  const harm = pickHarm(ctx, target);
   const line = ctx.emit('cunning.cursed', {
     causes,
     actors: [w.id, target.id, buyer.id],
