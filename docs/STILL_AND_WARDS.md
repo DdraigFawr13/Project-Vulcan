@@ -1,0 +1,38 @@
+# The still, the ward-carver, enchanting and the bargain-witch (Phase 7 Slice 6)
+
+Detail for Slice 6 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "Stations" and "The bargain-witch" (V-320), built on the gift (V-328), learning (V-330, V-336, V-339), spells (V-332), magic seen (V-334) and the screens (V-338). This file holds the mock-up's measurements and answers (V-341).
+
+## Mock-up (2026-12-15)
+
+Round `questions-p7-s6-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/QjanEcupaDhSnrwwEBBoS2 (the item page, the house page and the ledger drawn into the live game, Tallow valley 1, at 390 px). Recommendations taken as answers (Morgan 2026-12-14 21:29 UTC, "Continue with your recommendations"); the round stays open for vetoes. A fresh reviewer read the page: 8 major and 10 minor findings, all taken but one (the portrait's school mark, V-338 q3, is not drawn in the pictures). Source and data: `/mnt/project-files/vulcan/p7-s6-mockup/` (`data/run.mjs` the runner, `data/an.py`, `data/aura.mjs`, `scenes.py` and `scene.cjs` the pictures, `qs.py`, `gen.py` and `body.html` the page, `round.py` the round).
+
+- **Measured (main `9dc1a8a`; `anvil/1` and `glen/1` 3 years, `smoke/2` 2.8, `tallow/1` 2.3):** 63 people lived there (6, 18, 29; Glen 10). Silver ore, gold ore, gems and obsidian stored: 0 in every valley, though Tallow took up prospecting 143 times. Most stored at once: herbs 54, 61, 26 (Glen 13); bone / hide / fat 218/110/108, 118/59/68 (Smoke hunted from year 2), 318/156/195 (Glen 139/72/64). Nearest surface aura spot from the store: 48, 63, 20 tiles (Glen 23). Smithing taken up 77, 157, 0 times (Glen 74): Tallow had no smithy. Houses 11, 18, 22. Sickness bouts 5, 7, 67 (Glen 12); draughts given 7, 8, 6. Pairs with bad blood, most at once: 0, 0, 4 (Glen 2). Gifted: only Tallow, Vigvald (life 6, cheerful, steady) and Bjornil (earth 6, melancholic, solitary; left late in year 2), both untaught; no hedge-witch came in any run. Tallow had 5 greedy grown-ups, none Gifted.
+- **Found:** a rare-ore-only enchanting would wait years or never come; herbs and beast parts never limit the still; nobody in any valley fits the bargain-witch, so it will be rare and mostly in big valleys; curse buyers are few.
+- **Estimated (not measured; nobody casts yet):** every draught, enchantment, ward and curse in the pictures; Vigvald is shown taught and as if greedy, Bjornil as if taught.
+
+## Answers (V-341; recommendations)
+
+- **q1 The still:** worked only by a taught Gifted of life, water or mind, or a hedge-witch who stayed (widens MAGIC.md's "the hedge-witch's still"). Draughts from herbs and a beast part: fever (a sickness eases as if soothed), sleeping (a full night's rest), beast salve (a hurt beast). Each costs the maker one cast of rest; anyone can give one.
+- **q2 Enchanting:** a taught Gifted and the smith together at the smithy, from a finished tool or blade, a beast part (bone, hide or fat) and one rare thing: silver, gold, a gem, obsidian, or stone dug at an aura spot; at most one a season per Gifted.
+- **q3 Wards:** a ward works on one thing the household asked for after a misfortune: beasts (wolves keep off its ground), sickness (a catching sickness gets in half as often) or witchcraft (no curse lands on its household). No spell crosses the door either way; the hedge-witch will not sleep under that roof.
+- **q4 A curse:** a small real harm to one grown-up the buyer has bad blood with: a week's fever that never kills by itself, a field row soured to half, or a beast of theirs lamed. Never a child, never a death.
+- **q5 A curse traced:** the buyer is heard at the moot under the Punishment law as for a harm done, the witch under the Strange ways law as a Gifted found out; the cursed one's grown kin hold bad blood against both.
+
+## Defaults (the round's veto list; blank means each stands)
+
+- The still is a small Build sheet row (wood and a pot), wanted once someone who can work it lives there; a Draughts stock level on the store, like Candles.
+- Draughts: fever (2 herbs, 1 fat), sleeping (2 herbs, 1 bone), beast salve (2 herbs, 1 fat); about 1 in 10 goes wrong (the drinker sleeps the day away or is sick a day), with a line.
+- Enchanting is a Work sheet row; a Gifted works it only when a smith is free and the rare thing is in the store, on a tool of the trade the valley works most.
+- Grown-ups only: a child never holds an enchanted thing and no cost falls on a child; draughts are not spells, so they cross a warded door, and a child in a warded house is always nursed; a sleeping draught never mends the burnt-out's worn rest.
+- One gift and one cost per school: fire works in any cold, scorches its holder now and then; earth never wears out, its holder walks a tenth slower; water halves its fields' watering, its holder takes chills; air works a tenth faster, its holder sleeps an hour less; life reaps or heals a tenth more, thirsts (cuts its holder now and then); mind keeps its holder from being caught off guard by a beast, bad dreams.
+- An enchanted thing names its maker, caster, rare thing, beast part and cost on its page; each time the cost fires it is a ledger line.
+- The ward-carver is a taught Gifted of earth or mind; one ward a season; paid in goods by the household that asked; a ward stands until the door is taken down.
+- Under Watch or Drive out, a household that fears a Gifted asks for a ward against witchcraft.
+- The bargain-witch (a `callings.json` dark entry on 6E's frame): opens on a taught Gifted of mind or life who is greedy or holds bad blood against someone, with a still in the valley; stages the cunning one (finds lost and stolen things, lifts a blamed curse, eases a birthing beast), charms for goods, curses for goods, feared and owed.
+- A buyer is a grown-up with bad blood against another grown-up, greedy, bitter or vengeful, with goods to pay; the curse line names buyer, reason and price, Secret until traced.
+- A curse is traced when the witch is named at the moot, when the buyer boasts at the tavern, or when a ward against witchcraft stops it and the carver says so.
+- Turns: a kindness from someone she cursed; a curse traced. Ends: rich and feared, cast out, killed by a cursed one's kin (as the avenger), or the pedlar carries her name to other valleys.
+
+## Done when (P7.4, P7.7)
+
+An enchanted item names its source materials in the inspector; a warded door's inspector names its carver and what it wards against; every curse names its buyer in the ledger; no curse, cost or bargain touches a child.
