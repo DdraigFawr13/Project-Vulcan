@@ -6,6 +6,7 @@
 // read through entity `relic.ts`; its costs and the gift it may wake, `relicost.ts`.
 import { list, TICKS_PER_DAY, type EntityRow, type RelicSource } from '../core/index.ts';
 import { grown } from '../family/index.ts';
+import { bodyOf } from '../health/index.ts';
 import { addEntity, personOf, type Schemas } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -55,8 +56,10 @@ function sourceOf(
 /** Each hour: the lines since the last look; a source may hold an old thing. */
 export function findRelics(ctx: SystemContext): void {
   const { world, state } = ctx;
-  const seen = state['relicSeen'] ?? 0;
   const log = world.log;
+  // A first look (a new world, or one saved before artifacts) starts from now, not the past.
+  if (state['relicSeen'] === undefined) state['relicSeen'] = log[log.length - 1]?.id ?? 0;
+  const seen = state['relicSeen'];
   let k = log.length;
   while (k > 0 && log[k - 1]!.id > seen) k -= 1;
   for (const e of log.slice(k)) {
@@ -110,14 +113,19 @@ function giftWords(
   return words.length ? list(words) : 'nothing anyone can see';
 }
 
-/** Daily: an old thing whose holder died, or left, goes to the store, with a line. */
+/** Hourly: an old thing whose holder died, left or is no longer one who may keep it goes to the
+ * store, with a line citing their death where there is one. */
 export function storeRelics(ctx: SystemContext): void {
   const { world } = ctx;
   for (const r of relicsOf(ctx)) {
-    const p = r['holder'] ? personOf(world, r['holder'] as number) : undefined;
-    if (!r['holder'] || (p && p['status'] === 'alive')) continue;
+    if (!r['holder']) continue;
+    const p = personOf(world, r['holder'] as number);
+    const kept: boolean = keeps(ctx, p);
+    if (kept) continue;
+    const died = (p && (bodyOf(world, p.id)?.['died'] as number)) || 0;
     ctx.emit('relic.stored', {
-      causes: [(r['costLine'] as number) || (r['line'] as number)].filter((l) => l > 0),
+      causes: [died || (r['costLine'] as number) || (r['line'] as number)].filter((l) => l > 0),
+      actors: p ? [p.id] : [],
       data: { name: (p?.['name'] as string) ?? 'its keeper', thing: r['form'] as string },
     });
     Object.assign(r, { holder: 0, since: world.tick });

@@ -4,14 +4,14 @@
 // (the greedy first) comes to covet it (memory `relic.envy`, a grudge a curse can be bought on);
 // `theftDraw`, 1 in `days` and once a season, one on the light-fingered's path takes it from its
 // holder or the store; `curse`, 1 in `curse`, ill luck on its holder: a fall, or a fever or a
-// soured row as a bought curse lays them. Kept a year (awakenings.json `bound-item`), at the turn
-// of each month it may wake a gift in its holder, at most to that entry's tier, once a thing.
+// soured row as a bought curse lays them (a witchcraft ward turns the fever, as it does a bought
+// one). Kept a year (awakenings.json `bound-item`), every 28th day of keeping it may wake a gift in
+// its holder, at most to that entry's tier, once a thing.
 import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { seasonKey } from '../build/index.ts';
 import { traitsOf } from '../band/index.ts';
 import { alive, kinOf, pathOf, personOf } from '../entity/index.ts';
-import { grown } from '../family/index.ts';
-import { giftOf } from '../gift/index.ts';
+import { giftOf, rankOf, wakeGift } from '../gift/index.ts';
 import { wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -84,7 +84,10 @@ function theft(ctx: SystemContext, relic: EntityRow, holder: EntityRow | undefin
   if (!thieves.length) return;
   const q = ctx.rng().pick(thieves);
   const line = ctx.emit('relic.stolen', {
-    causes: [(relic['costLine'] as number) || (relic['line'] as number)].filter((l) => l > 0),
+    causes: [
+      (relic['costLine'] as number) || (relic['line'] as number),
+      (pathOf(world, q.id)?.['line'] as number) ?? 0,
+    ].filter((l) => l > 0),
     actors: [q.id, ...(holder ? [holder.id] : [])],
     data: {
       name: q['name'] as string,
@@ -103,7 +106,8 @@ function curse(ctx: SystemContext, relic: EntityRow, holder: EntityRow): void {
   const r = content.cunning.relic;
   if (ctx.rng().int(r.curse) !== 0) return;
   const harm = pickHarm(ctx, holder);
-  const fall = !harm || harm.kind === 'beast' || ctx.rng().int(3) === 0;
+  const third = ctx.rng().int(3) === 0;
+  const fall = !harm || harm.kind === 'beast' || third;
   const pro = pronouns(holder);
   const what = fall
     ? `${holder['name'] as string} ${r.fall.replace('{thing}', relic['form'] as string).replace('{them}', pro.them)}`
@@ -121,25 +125,23 @@ function curse(ctx: SystemContext, relic: EntityRow, holder: EntityRow): void {
   fired(relic, line);
 }
 
-/** Kept a year, at the turn of a month: 1 in its odds, a gift wakes in its holder, once a thing. */
+/** Kept a year, every 28th day of keeping: 1 in its odds, a gift wakes in its holder, once a
+ * thing (gift `wakeGift`, as long study does). A theft starts the keeping afresh. */
 function wake(ctx: SystemContext, relic: EntityRow, holder: EntityRow): void {
   const { world, content } = ctx;
   const a = content.awakenings.find((x) => x.id === content.cunning.relic.awaken);
   const g = giftOf(world, holder.id);
-  if (!a || !g || relic['woke'] || !grown(world, content, holder)) return;
+  if (!a || !g || relic['woke']) return;
   const days = Math.floor((world.tick - (relic['since'] as number)) / TICKS_PER_DAY);
   if (days < a.afterDays || days % 28 !== 0) return;
-  const rank = (t: string) => content.tiers.findIndex((x) => x.id === t);
-  if (rank(g['tier'] as string) >= rank(a.maxFromTier)) return;
-  if (ctx.rng().int(Math.round(1 / a.monthlyChance)) !== 0) return;
-  const tier = content.tiers.find((t) => t.id === a.maxFromTier)!;
-  const school = (g['school'] as string) || ctx.rng().pick(content.schools.map((s) => s.id));
-  const power = ctx.rng().between(tier.minPower, tier.maxPower);
-  const line = ctx.emit('relic.woke', {
-    causes: [relic['line'] as number],
-    actors: [holder.id],
-    data: { thing: relic['form'] as string, school, name: holder['name'] as string },
+  if (rankOf(content, g['tier'] as string) >= rankOf(content, a.maxFromTier)) return;
+  if (!ctx.rng().chance(a.monthlyChance)) return;
+  wakeGift(ctx, g, holder, a.maxFromTier, 'item', (school) => {
+    relic['woke'] = ctx.emit('relic.woke', {
+      causes: [relic['line'] as number],
+      actors: [holder.id],
+      data: { thing: relic['form'] as string, school, name: holder['name'] as string },
+    });
+    return relic['woke'] as number;
   });
-  Object.assign(g, { tier: tier.id, school, power, why: 'study', line });
-  relic['woke'] = line;
 }
