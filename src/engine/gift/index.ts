@@ -4,3 +4,4 @@ export { giftOf, isGifted } from './tables.ts';
 export { knackHand, knackScore } from './knack.ts';
 export { giveWitchGift, witchKeeps, witchPupils, witchReason } from './witch.ts';
 export { isWitch } from './learn.ts';
+export { readsSchool, schoolBookFor } from './books.ts';

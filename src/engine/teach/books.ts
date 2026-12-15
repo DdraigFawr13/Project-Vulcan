@@ -8,16 +8,18 @@
 // book's level less `read.less` (past their gift by up to `past`): a `skill.read` naming the book.
 // A book whose shelf goes (the schoolroom taken down) is lost, and so is one half-written when its
 // master dies or leaves (`school.bookLost` says how). A book keeps a master's skill from
-// being lost when they die (loss.ts).
+// being lost when they die (loss.ts). A taught Gifted's spells are written first, as a book of
+// their school that only a taught Gifted of that school reads (gift books.ts, P7 Slice 2).
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
 import { gain, goBeside, skillRow, traitPace } from '../band/index.ts';
 import { furnitureOf, schoolRoom, type Room } from '../build/index.ts';
 import { addEntity, alive, far } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
+import { giftOf, readsSchool, schoolBookFor } from '../gift/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { goInside, pupils, standingSchool } from './school.ts';
 import { goneLine } from './loss.ts';
-import { bookName, booksOf, keptBooks, skillWord } from './tables.ts';
+import { bookName, booksOf, bookWord, keptBooks } from './tables.ts';
 
 export const SCRIBE = 'scribe';
 export const READ = 'read';
@@ -46,13 +48,20 @@ function shelved(ctx: Ctx): Room | undefined {
   return has ? room : undefined;
 }
 
-/** The book being written, or a new one begun with the master the teacher would write next. */
+/** The book being written, or a new one begun: a taught Gifted's spells first (P7 Slice 2,
+ * gift `schoolBookFor`), else the master the teacher would write next. */
 function bookInHand(ctx: SystemContext, scribe: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
   const people = alive(world);
   const writing = booksOf(world).find((b) => b['state'] === 'writing');
   if (writing && people.some((q) => q.id === writing['master'])) return writing;
   if (writing) loseUnfinished(ctx, writing);
+  const magic = schoolBookFor(ctx, scribe);
+  if (magic)
+    return begin(ctx, scribe, magic.p, {
+      ...{ skill: '', level: magic.spells.length },
+      ...{ school: magic.school, spells: magic.spells.join('|') },
+    });
   // A skill is written once a kept book comes within `near` of its best (as loss.ts keeps it).
   const written = (s: EntityRow) =>
     booksOf(world).some(
@@ -70,19 +79,30 @@ function bookInHand(ctx: SystemContext, scribe: EntityRow): EntityRow | undefine
     .sort((a, b) => lv(b) - lv(a) || (a['person'] as number) - (b['person'] as number))[0];
   if (!best) return undefined;
   const master = people.find((q) => q.id === best['person'])!;
+  const skill = { skill: best['skill'] as string, level: lv(best), school: '', spells: '' };
+  return begin(ctx, scribe, master, skill);
+}
+
+/** The first sitting: a line, and the book's row in `writing`. */
+function begin(
+  ctx: SystemContext,
+  scribe: EntityRow,
+  master: EntityRow,
+  what: { skill: string; level: number; school: string; spells: string },
+): EntityRow | undefined {
   const begun = ctx.emit('school.writing', {
-    causes: [standingSchool(world)!['kept'] as number].filter(Boolean),
+    causes: [standingSchool(ctx.world)!['kept'] as number].filter(Boolean),
     actors: [scribe.id, master.id],
     data: {
       ...{ teacher: scribe['name'] as string, master: master['name'] as string },
-      skill: skillWord(content, best['skill'] as string),
+      skill: bookWord(ctx.content, what),
     },
   });
-  const id = addEntity(world, 'book', {
-    ...{ master: master.id, skill: best['skill'] as string, level: lv(best), scribe: scribe.id },
+  const id = addEntity(ctx.world, 'book', {
+    ...{ master: master.id, ...what, scribe: scribe.id },
     ...{ state: 'writing', minutes: 0, begun, line: 0, lost: 0 },
   });
-  return booksOf(world).find((b) => b.id === id);
+  return booksOf(ctx.world).find((b) => b.id === id);
 }
 
 /** A free minute of the teacher's, with no child of school age: beside a master at leisure, a
@@ -112,6 +132,9 @@ export function scribing(ctx: SystemContext, p: EntityRow): boolean {
 function finish(ctx: SystemContext, book: EntityRow, scribe: EntityRow, m: EntityRow): void {
   const level = lv(skillRow(ctx.world, m.id, book['skill'] as string));
   Object.assign(book, { state: 'kept', level: Math.max(level, lv(book)) });
+  // A book of a school holds every spell its master knows by the last sitting.
+  const spells = book['school'] ? giftOf(ctx.world, m.id)?.['spells'] : undefined;
+  if (spells) Object.assign(book, { spells, level: String(spells).split('|').length });
   book['line'] = ctx.emit('school.book', {
     causes: [book['begun'] as number],
     actors: [scribe.id, m.id],
@@ -131,10 +154,15 @@ const readCap = (ctx: Ctx, row: EntityRow, book: EntityRow): number =>
     lv(book) - ctx.content.teach.school.read.less,
   );
 
-/** The book `p` would read now: one in a skill they work at that can still take them further,
- * the highest first. */
-function bookFor(ctx: Ctx, p: EntityRow): { book: EntityRow; row: EntityRow } | undefined {
-  for (const book of [...keptBooks(ctx.world)].sort((a, b) => lv(b) - lv(a) || a.id - b.id)) {
+/** The book `p` would read now: their school's book while it holds their next spell (gift
+ * `readsSchool`, with no skill row), else one in a skill they work at that can still take them
+ * further, the highest first. */
+function bookFor(ctx: Ctx, p: EntityRow): { book: EntityRow; row?: EntityRow } | undefined {
+  const kept = [...keptBooks(ctx.world)].sort((a, b) => lv(b) - lv(a) || a.id - b.id);
+  const magic = kept.find((b) => b['school'] && readsSchool(ctx, p, b));
+  if (magic) return { book: magic };
+  for (const book of kept) {
+    if (book['school']) continue;
     const row = skillRow(ctx.world, p.id, book['skill'] as string);
     if (row && (row['used'] as number) > 0 && lv(row) < readCap(ctx, row, book))
       return { book, row };
@@ -169,6 +197,8 @@ export function reading(ctx: SystemContext, p: EntityRow): boolean {
   if (!isInside(ctx, room, p))
     return (p['path'] as number[]).length > 0 || goInside(ctx, room, p) || stopReading(p);
   today['minutes'] = (today['minutes'] as number) + 1;
+  // A school's book teaches by days read (gift `bookHour`), not by practice.
+  if (!want.row) return true;
   const master = (world.entities['person'] ?? []).find((q) => q.id === want.book['master'])!;
   const pace = Math.floor((traitPace(world, content, p.id) * content.teach.school.read.pace) / 100);
   const name = bookName(world, content, want.book);
@@ -209,6 +239,7 @@ export function shelveBook(
   addEntity(ctx.world, 'book', {
     ...{ master: master.id, skill: book.skill, level: book.level, scribe: master.id },
     ...{ state: 'kept', minutes: 0, begun: book.line, line: book.line, lost: 0 },
+    ...{ school: '', spells: '' },
   });
   return true;
 }

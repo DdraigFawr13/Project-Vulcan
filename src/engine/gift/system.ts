@@ -6,6 +6,7 @@ import { pronouns, TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core
 import { addEntity, personOf } from '../entity/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { bondsDay } from './bonds.ts';
+import { bookHour } from './books.ts';
 import { knackHour } from './knack.ts';
 import { learnHour } from './learn.ts';
 import { outburstHour } from './outburst.ts';
@@ -119,5 +120,6 @@ export const giftSystem: System = {
     if (world.tick % TICKS_PER_DAY === ctx.content.gift.learn.bondHour * TICKS_PER_HOUR)
       bondsDay(ctx);
     learnHour(ctx);
+    bookHour(ctx);
   },
 };

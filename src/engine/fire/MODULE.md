@@ -1,6 +1,6 @@
 # fire
 
-Hearths and fires (P3.6): a lit fire burns fuel, warms its room or its radius, is banked for the night and goes out with a line saying why.
+Hearths and fires (P3.6): a lit fire burns fuel, warms its room or radius, is banked at night and goes out with a line saying why.
 
 - **Public API:** `index.ts`: `fireSystem`, `FIRE_TABLES`, `heatAt(world, content, i)` (whole degrees lit fires add at surface tile `i`; `needs` `feltAt` adds it to the weather), `heatMap`, `firesOf`, `fireOf(world, pieceId)`, `pieceOfFire`, `fuelOf`, `reachOf` (a fire's room tiles, else the tiles within `fire.radius`), `placeOf` ("in the cottage", "on the green"), `bankFire(ctx, person, spot)`, `layHearth(ctx, builder, piece)` (a finished hearth piece: line, plain quality, an unlit fire).
 - **Read by the screens (P3.6):** the engine's index also exports `fireOf`, `placeOf`, `heatAt` and (from needs) `feltAt`, so the worker's views read a fire's state, its place in words and the felt temperature without working any of them out again.

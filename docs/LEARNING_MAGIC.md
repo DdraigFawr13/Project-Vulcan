@@ -46,3 +46,12 @@ Engine module `gift` (`learn.ts`, `bonds.ts`, `signs.ts`, `outburst.ts`, `burst.
 - **Measured** (4 years on glen/1, anvil/1; 2 on tallow/1; the runner took up every hedge-witch's ask): Glen, no Gifted at first but the spring 25 tiles from the green; Uzgoth, an earth child, born near the spring on day 673, showed 5 signs in 450 days; a hedge-witch came on word of them on day 1120, was taken in, and taught him mend 16 days later; at her season's end she was talked over (he can learn another). Tallow: Vigvald (life, 6) showed 8 signs in 2 years, about one a season; no hedge-witch drew in those 2 years (an earlier run drew one on day 476). Anvil: no Gifted and no spot near, so no signs and no hedge-witch. No outburst in these runs; an earlier Tallow run had one (fear, at a beast, nothing near to harm).
 - **A child of any age** is taught beside her (Uzgoth was about one year old); the spec sets no lower age.
 - **Part 2** adds books of a school (the scribe writes a taught Gifted's spells; a year of reading gives the next spell) and the taught line on the person sheet.
+
+## Build, part 2 (V-339)
+
+Engine `gift/books.ts` (asked by teach `books.ts`) and worker `giftview.ts`; dial `learn.bookDays`.
+
+- **Writing:** with no child at lessons, the schoolroom's scribe writes a taught, grown Gifted of the valley (not a stranger, not the scribe) before any trade master, when no book of that school (kept or being written) holds as many spells; the most spells first. The sittings are a trade book's; the book holds every spell its master knows at the last sitting, and its level is how many.
+- **Reading:** a grown, taught Gifted of the book's school whose next spell is in it reads it at the schoolroom in free time before any trade book. Each day they read counts once; 168 days (`learn.bookDays`, "a year of reading" taken as half a year's days, since nobody reads every evening; a guess to tune) give that spell, `gift.spell` naming the book and citing its line. Untaught, a book teaches nothing: the first spell needs a teacher (q2).
+- **The person sheet:** the Skills tab of a taught Gifted says "Taught earth magic: mend, shape stone." with why? to the last spell's line, which names the teacher, hedge-witch or book. Nothing for the untaught (Slice 4 decides what the valley sees).
+
