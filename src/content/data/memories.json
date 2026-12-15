@@ -38,6 +38,8 @@
   {"id":"humiliated","mood":-10,"decayDays":15,"text":"Was humiliated by {about}","weight":2},
   {"id":"vengeance-taken","mood":8,"decayDays":10,"text":"Took revenge on {about}"},
   {"id":"rejected","mood":-4,"decayDays":10,"text":"Was turned down by {about}"},
+  {"id":"kin-cursed","mood":-10,"decayDays":112,"text":"{about} had a curse laid on us","weight":6,"stacks":2},
+  {"id":"curse-traced","mood":-6,"decayDays":28,"text":"A curse I sold was traced back to me","weight":4},
   {"id":"insulted","mood":-6,"decayDays":10,"text":"Was insulted by {about}"},
   {"id":"helped","mood":4,"decayDays":7,"text":"Was helped by {about}"},
   {"id":"sentenced","mood":-12,"decayDays":28,"text":"Serving a sentence","weight":2},

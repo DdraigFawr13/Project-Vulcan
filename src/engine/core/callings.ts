@@ -49,7 +49,11 @@ export type CallingTestKind =
   // `from` days (`kin`: one about themselves, held by another: their own gift seen); the Strange
   // ways law (`id`) at setting `event`.
   | 'giftseen'
-  | 'law';
+  | 'law'
+  // P7 Slice 6 (the bargain-witch): a taught, grown Gifted of one of the schools in `id` ("a|b");
+  // a furniture piece of kind `id` stands in the valley.
+  | 'gifted'
+  | 'station';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -150,6 +154,10 @@ export interface DarkActs {
   hunt?: boolean;
   test?: boolean;
   track?: number;
+  /** P7 Slice 6 (the bargain-witch, engine cunning `bargain.ts`): eases a sick grown-up with the
+   * gift once in `every` days for `count` goods; sells a curse once in `every` days for `count`. */
+  cunning?: { every: number; count: number };
+  curse?: { every: number; count: number };
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,

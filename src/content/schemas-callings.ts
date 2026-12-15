@@ -45,6 +45,9 @@ const testFields = {
     // P7 Slice 4: a Gifted's spell or sign seen; the Strange ways law's setting.
     'giftseen',
     'law',
+    // P7 Slice 6: a taught Gifted of the schools in `id` ("a|b"); a piece `id` stands.
+    'gifted',
+    'station',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -105,6 +108,9 @@ const acts = obj({
   hunt: opt(bool()),
   test: opt(bool()),
   track: opt(percent),
+  // P7 Slice 6, the bargain-witch (engine cunning `bargain.ts`): eases the sick, sells curses.
+  cunning: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  curse: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
 });
 const stage = obj({
   id,

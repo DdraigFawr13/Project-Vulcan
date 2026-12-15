@@ -26,6 +26,7 @@ export interface CunningDef {
   };
   enchant: EnchantDef;
   ward: WardDef;
+  curse: CurseDef;
 }
 
 /** One school's enchantment (V-343 defaults): what it `gives` and what it `costs` (words for the
@@ -69,6 +70,23 @@ export interface WardDef {
   sick: number;
   pay: readonly string[];
   after: Readonly<Record<string, string>>;
+  /** Part 4: the words of an ask against witchcraft from fear of a Gifted ({name}, {witch}). */
+  feared: string;
+}
+
+/** Bought curses (V-343 q4, q5 and defaults; part 4): the `ill` a curse lays (a wasting fever
+ * that never kills by itself); a buyer holds one of `buyers`' traits; goods of `pay` from the
+ * store go to the witch's stash; a buyer drinking at the tavern boasts of it `boast` per cent an
+ * evening; `fell` is the fever's how; `how` the words of each way a curse is traced. */
+export interface CurseDef {
+  ill: string;
+  buyers: readonly string[];
+  /** Memories that hold a grudge a curse can be bought on: bad blood and the avenger's wrongs. */
+  grudges: readonly string[];
+  pay: readonly string[];
+  boast: number;
+  fell: string;
+  how: Readonly<Record<'boast' | 'moot' | 'ward', string>>;
 }
 
 export interface CunningDefs {
