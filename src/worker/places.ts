@@ -10,6 +10,7 @@ import {
   dirFrom,
   freePlots,
   gravesOf,
+  onGround,
   greenOf,
   houseAt,
   openWounds,
@@ -32,9 +33,6 @@ import type { WalkerView } from './protocol-people.ts';
 export const word = (key: string): string => content.health.words[key] ?? key;
 const fill = (text: string, vars: Record<string, string | number>): string =>
   text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
-
-/** The graves on the ground: not a pyre's row (6E Slice 7), which leaves no grave. */
-const onGround = (world: WorldState) => gravesOf(world).filter((g) => (g['x'] as number) >= 0);
 
 /** The graves and the burial ground's rectangle, for the map. */
 export function burialGoods(world: WorldState): Pick<GoodsView, 'graves' | 'burial'> {

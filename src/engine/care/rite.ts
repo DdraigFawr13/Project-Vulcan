@@ -8,7 +8,15 @@
 import { pronouns, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { kinOf, removeEntity } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { freeTools, fromStore, storeCounts, toolsChanged, wornOf } from '../goods/index.ts';
+import {
+  freeTools,
+  fromStore,
+  inStore,
+  storeCounts,
+  takeFrom,
+  toolsChanged,
+  wornOf,
+} from '../goods/index.ts';
 import { answerTo, settingOf } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -25,11 +33,15 @@ function faithId(world: WorldState, person: number): string | undefined {
 export const refusesDead = (ctx: SystemContext, person: number): boolean =>
   answerTo(ctx.world, ctx.content.health.burial.law, person)?.['answer'] === 'refuses';
 
-/** Whether `p` will take up burying `dead`: a refuser only their own kin. */
+/** Whether `p` will take up burying `dead`: a refuser only their own kin, or anyone once the body
+ * has lain unburied long enough to be said (health `unburied`), so no body lies for ever. */
 export const willBury = (ctx: SystemContext, p: EntityRow, dead: EntityRow): boolean =>
-  !refusesDead(ctx, p.id) || kinOf(ctx.world, p, dead.id);
+  !refusesDead(ctx, p.id) ||
+  kinOf(ctx.world, p, dead.id) ||
+  !!(ctx.world.entities['body'] ?? []).find((b) => b['person'] === dead.id)?.['alerted'];
 
-/** The rite their faith leans to most on the dead law; Bury when it leans to none. */
+/** The rite their faith leans to most on the dead law (a tie to the first listed); Bury when it
+ * leans to none. */
 function faithsWay(content: EngineContent, faith: string | undefined): Rite {
   const law = content.laws.laws.find((l) => l.id === content.health.burial.law);
   const best = (law?.settings ?? [])
@@ -97,10 +109,14 @@ export function layGoods(ctx: SystemContext, dead: EntityRow): { names: string[]
   const names: string[] = [];
   if (how === 'tool') {
     const kind = tradeKind(world, dead.id);
-    const tool = kind ? freeTools(world, content, kind)[0] : undefined;
+    const tool = kind
+      ? freeTools(world, content, kind).find((i) =>
+          inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+        )
+      : undefined;
     if (tool) {
       names.push(nameOf(content, tool['kind'] as string));
-      removeEntity(world, 'item', tool.id);
+      takeFrom(world, tool, 1);
       toolsChanged(world);
     }
   } else if (how === 'cloak') {

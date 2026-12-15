@@ -212,8 +212,8 @@ export function buryAtDayEnd(ctx: SystemContext, hour: number): void {
     mournInHall(ctx, line, d['name'] as string);
     Object.assign(g, { state: 'filled', buried: line });
     // A pyre leaves no grave (6E Slice 7): the row stays, off the ground, and the plot is free.
-    if (rite === 'burn') Object.assign(g, { x: -1, y: -1 });
     Object.assign(d, { status: 'buried', x: g['x'], y: g['y'], z: 0 });
+    if (rite === 'burn') Object.assign(g, { x: -1, y: -1 });
     body['carrier'] = 0;
   }
 }

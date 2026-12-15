@@ -56,6 +56,9 @@ export const toBury = (world: WorldState): EntityRow[] => {
 
 export const burialsOf = (world: WorldState): EntityRow[] => world.entities['burial'] ?? [];
 export const gravesOf = (world: WorldState): EntityRow[] => world.entities['grave'] ?? [];
+/** The graves on the ground: not a pyre's row (6E Slice 7), which leaves none (`x` −1). */
+export const onGround = (world: WorldState): EntityRow[] =>
+  gravesOf(world).filter((g) => (g['x'] as number) >= 0);
 
 /** The burial ground in use, if laid out. */
 export const burialGround = (world: WorldState): EntityRow | undefined =>
@@ -167,7 +170,7 @@ export function sendBackBurial(
       ? 'no such plot'
       : b['sent']
         ? 'it was sent back once already'
-        : gravesOf(world).length
+        : onGround(world).length
           ? 'a grave is dug there'
           : undefined;
   if (why) {
