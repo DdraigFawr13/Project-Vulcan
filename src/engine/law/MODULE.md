@@ -1,6 +1,6 @@
 # law
 
-Laws the colony keeps and how each person answers them (P4.8, V-091): the work-hours law, Strangers (P5.9), Rations, Punishment and Sickness (P6.5, V-157, V-171), Hearths (6B, P6.10, V-184), Feasts (6B, P6.8, V-187), New Ways (6C, V-218), Town ways (6D, V-246) and the land law (6F, V-291).
+Laws the colony keeps and how each person answers them (P4.8, V-091): work hours, Strangers, Rations, Punishment, Sickness (P6.5), Hearths, Feasts (6B), New Ways (6C), Town ways (6D), the land (6F) and the dead (6E, V-335).
 
 - **Public API:** `index.ts`: `lawSystem`, `LAW_TABLES`, `settingOf(world, content, law)`, `lawDef`, `lawRow`, `hoursOf(world, content, person)` (the law's, or the customary when they refuse), `lawHours`, `customaryHours`, `hoursFor`, `isWinter`, `weigh(world, content, person, setting)` (willingness, answer, what weighed for and against, the memory lines), `leanOf(setting, memory)`, `WORK_HOURS`; Rations: `RATIONS`, `rationed(world, content, person)` (keeps the law and has eaten today's share; people `mind.ts` asks before going to eat), `ateFood(ctx, person, gives)` (people `eat.ts` after each meal).
 - **Lever:** `setLaw {law, setting}` (V-041: the only say). A new setting writes `law.set`, then everyone answers with `law.answered` (citing it and the memories that weighed); the `start` setting clears the answers (not a `customs` law's); a `split` law (Strangers) is answered only at a split. A grumbler gains the setting's `grumbled` memory.

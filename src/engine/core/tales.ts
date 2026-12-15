@@ -32,6 +32,24 @@ export interface BeliefDef {
   text: string;
 }
 
+/** A kind of mark: its name ("{name}'s grave"), the feeling it gives those who pass (kin only
+ * when `kin`), the grief it gives kin (the gibbet), and the days it stands (0 for good). */
+export interface MarkKindDef {
+  name: string;
+  feel?: string;
+  kin?: boolean;
+  grief?: string;
+  lasts: number;
+}
+
+export interface MarksDef {
+  near: number;
+  season: number;
+  gibbet: { hangs: number; stands: number; slow: number };
+  stone: { item: string; count: number; share: number; day: number; hour: number };
+  kinds: Readonly<Record<string, MarkKindDef>>;
+}
+
 export interface TalesDef {
   pass: {
     meal: number;
@@ -45,6 +63,8 @@ export interface TalesDef {
   bend: { chance: number; traits: Readonly<Record<string, number>>; softer: number };
   beliefFadeDays: number;
   forgetDays: number;
+  /** 6E Slice 7 (V-327): marks on the land (engine marks). */
+  marks: MarksDef;
   strength: readonly string[];
   /** Ordinal words for the colony's years in song titles ("First", "Second"). */
   ordinals: readonly string[];

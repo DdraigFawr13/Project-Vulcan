@@ -1,0 +1,3 @@
+// Public surface of marks on the land (6E Slice 7, V-327).
+export { marksSystem } from './system.ts';
+export { raiseGibbet } from './gibbet.ts';
