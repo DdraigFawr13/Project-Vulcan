@@ -7,7 +7,7 @@
 import { pronouns, type EntityRow } from '../core/index.ts';
 import { personOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { nextSpell, spellsOf } from './tables.ts';
+import { canTeach, nextSpell, rowOf, spellsOf } from './tables.ts';
 
 /** A teacher for this hour, and the line that made them one. */
 interface Teacher {
@@ -15,11 +15,13 @@ interface Teacher {
   cite: number;
 }
 
+/** Whether `p` is a hedge-witch (person `master` is her noun). */
+export const isWitch = (ctx: { content: SystemContext['content'] }, p: EntityRow): boolean =>
+  p['master'] === ctx.content.gift.witch.noun;
+
 /** Whether `p` is the hedge-witch, staying the season as a guest. */
 export const witchStaying = (ctx: SystemContext, p: EntityRow): boolean =>
-  p['master'] === ctx.content.gift.witch.noun &&
-  p['status'] === 'alive' &&
-  (p['guest'] as number) > 0;
+  isWitch(ctx, p) && p['status'] === 'alive' && (p['guest'] as number) > 0;
 
 /** The gift rows of the hedge-witches staying now. */
 export function stayingWitches(ctx: SystemContext): { p: EntityRow; school: string }[] {
@@ -37,7 +39,10 @@ export const bondFor = (ctx: SystemContext, id: number): EntityRow | undefined =
 
 /** Who teaches gift row `g`'s person this hour: a staying hedge-witch of their school first. */
 function teacherOf(ctx: SystemContext, g: EntityRow, witches: { p: EntityRow; school: string }[]) {
-  const w = witches.find((x) => x.school === g['school'] && x.p.id !== g['person']);
+  const w = witches.find(
+    (x) =>
+      x.school === g['school'] && x.p.id !== g['person'] && canTeach(ctx, rowOf(ctx, x.p.id), g),
+  );
   if (w) return { p: w.p, cite: (w.p['stranger'] as number) || (w.p['arrived'] as number) };
   const b = bondFor(ctx, g['person'] as number);
   const p = b && personOf(ctx.world, b['teacher'] as number);

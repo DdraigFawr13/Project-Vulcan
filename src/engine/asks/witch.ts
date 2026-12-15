@@ -12,7 +12,7 @@
 import { clockAt, list, type EntityRow, type RngStream } from '../core/index.ts';
 import { sendBack, walkIn, type Walker } from '../band/index.ts';
 import { people } from '../entity/index.ts';
-import { giveWitchGift, witchKeeps, witchPupils, witchReason } from '../gift/index.ts';
+import { giveWitchGift, isWitch, witchKeeps, witchPupils, witchReason } from '../gift/index.ts';
 import { pronouns } from '../health/index.ts';
 import { neighboursOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -20,9 +20,7 @@ import { about } from './masters.ts';
 
 type WitchWhy = NonNullable<ReturnType<typeof witchReason>>;
 
-/** Whether `p` is a hedge-witch. */
-export const isWitch = (ctx: SystemContext, p: EntityRow): boolean =>
-  p['master'] === ctx.content.gift.witch.noun;
+export { isWitch };
 
 /** Hourly: on a spring or summer month's first day, at the strangers' hour, a hedge-witch may
  * come. Returns the year the last one came. */

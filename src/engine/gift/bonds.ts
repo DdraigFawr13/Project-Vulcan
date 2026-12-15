@@ -10,15 +10,7 @@ import { grown } from '../family/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { friendOf, wayOf } from '../teach/index.ts';
 import { bondFor, stayingWitches, witchStaying } from './learn.ts';
-import { isGifted, nextSpell, spellsOf } from './tables.ts';
-
-/** Whether teacher row `tg` knows the next spell pupil row `g` has to learn. */
-const canTeach = (ctx: SystemContext, tg: EntityRow | undefined, g: EntityRow | undefined) => {
-  const next = g && nextSpell(ctx.content, g);
-  return !!tg && !!next && spellsOf(tg).includes(next.id);
-};
-const rowOf = (ctx: SystemContext, id: unknown) =>
-  (ctx.world.entities['gift'] ?? []).find((x) => x['person'] === id);
+import { canTeach, isGifted, rowOf } from './tables.ts';
 
 const live = (ctx: SystemContext): EntityRow[] =>
   (ctx.world.entities['giftbond'] ?? []).filter((b) => !b['ended']);

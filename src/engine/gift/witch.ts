@@ -9,7 +9,7 @@ import { greenOf } from '../build/index.ts';
 import { addEntity, personOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { spotNear } from './roll.ts';
-import { FRESH, giftOf, isGifted, nextSpell, spellsWithin } from './tables.ts';
+import { canTeach, FRESH, giftOf, isGifted, spellsWithin } from './tables.ts';
 
 /** Why a hedge-witch would come: her school, the line that sent word, and the words. */
 export interface WitchWhy {
@@ -71,15 +71,14 @@ export function witchPupils(world: WorldState, p: EntityRow, since: number): Ent
     .filter((q): q is EntityRow => !!q && q.id !== p.id);
 }
 
-/** Whether hedge-witch `p` would stay: a pupil of her school unfinished, or a spot near. */
+/** Whether hedge-witch `p` would stay: a pupil she can still teach, or a spot near. */
 export function witchKeeps(world: WorldState, content: EngineContent, p: EntityRow): boolean {
-  const school = giftOf(world, p.id)?.['school'];
+  const mine = giftOf(world, p.id);
   const unfinished = (world.entities['gift'] ?? []).some(
     (g) =>
-      g['school'] === school &&
       g['person'] !== p.id &&
       personOf(world, g['person'] as number)?.['status'] === 'alive' &&
-      !!nextSpell(content, g),
+      canTeach({ content }, mine, g),
   );
   return unfinished || !!spotByGreen(world, content);
 }

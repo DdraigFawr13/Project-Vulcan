@@ -78,6 +78,10 @@ describe('learning the gift', () => {
     expect(taught!.causes).toContain(witch['arrived'] as number);
     expect(g['spells']).not.toBe('');
     expect(g['by']).toBe(witch.id);
+    // She teaches only what she knows: with one spell, the pupil learns no second.
+    giftOf(w, witch.id)!['spells'] = g['spells'] as string;
+    for (let h = 0; h < 4; h++) giftSystem.run!(ctx);
+    expect(lines(w, 'gift.spell')).toHaveLength(0);
   });
 
   it('brings a hedge-witch only on word of a seen sign or to a green near an aura spot', () => {

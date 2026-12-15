@@ -77,3 +77,17 @@ export function nextSpell(content: EngineContent, g: EntityRow) {
     (a) => !known.includes(a.id),
   );
 }
+
+/** The gift row of person `id`, by the system's context. */
+export const rowOf = (ctx: { world: WorldState }, id: unknown): EntityRow | undefined =>
+  (ctx.world.entities['gift'] ?? []).find((x) => x['person'] === id);
+
+/** Whether teacher row `tg` knows the next spell pupil row `g` has to learn. */
+export function canTeach(
+  ctx: { content: EngineContent },
+  tg: EntityRow | undefined,
+  g: EntityRow | undefined,
+): boolean {
+  const next = g && nextSpell(ctx.content, g);
+  return !!tg && !!next && spellsOf(tg).includes(next.id);
+}
