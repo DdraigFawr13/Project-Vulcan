@@ -120,5 +120,8 @@ describe('magic seen', () => {
     expect(heard!.data['kind']).toBe('drive');
     expect(heard!.causes).toContain(g['castLine']);
     expect(lines(w, 'defy.left').at(-1)!.actors[0]).toBe(p.id);
+    // Still walking off at the next moot: not heard again.
+    giftedMoot(dark, moot());
+    expect(lines(w, 'dark.gifted')).toHaveLength(1);
   });
 });

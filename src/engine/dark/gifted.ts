@@ -5,7 +5,7 @@
 // heard. A child is never heard: nothing touches a Gifted until `seen.graceYears` after they come
 // of age (q5).
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { castOut } from '../defy/index.ts';
+import { castOut, leavingOf } from '../defy/index.ts';
 import { alive, personOf, tableOf } from '../entity/index.ts';
 import { ageOf, grown } from '../family/index.ts';
 import { fearsOf, isGifted, waysNow } from '../gift/index.ts';
@@ -43,7 +43,12 @@ function hearingOf(
   }
   if (ways !== s.drive) return undefined;
   const others = alive(world).filter((x) => x.id !== q.id && grown(world, content, x)).length;
-  const n = fearsOf(world, content, q.id).length;
+  const grownIds = new Set(
+    alive(world)
+      .filter((x) => grown(world, content, x))
+      .map((x) => x.id),
+  );
+  const n = fearsOf(world, content, q.id).filter((id) => grownIds.has(id)).length;
   if (!others || n * 2 < others) return undefined;
   const cite = Math.max(g['signLine'] as number, g['castLine'] as number, seen);
   return { kind: 'drive', cite, n, of: others };
@@ -56,7 +61,7 @@ export function giftedMoot(ctx: SystemContext, m: EntityRow): void {
   for (const g of tableOf(world, 'gift')) {
     if (!isGifted(content, g['tier'] as string)) continue;
     const q = personOf(world, g['person']);
-    if (q?.['status'] !== 'alive' || !graced(ctx, q)) continue;
+    if (q?.['status'] !== 'alive' || !graced(ctx, q) || leavingOf(world, q.id)) continue;
     const h = hearingOf(ctx, g, q, m);
     if (!h) continue;
     const name = q['name'] as string;

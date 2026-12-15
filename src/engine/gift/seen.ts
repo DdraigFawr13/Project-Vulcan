@@ -62,16 +62,31 @@ function seersOf(g: EntityRow): Map<number, number> {
   return out;
 }
 
-/** After a cast: those who saw it and have no tale of this Gifted's magic this season get one. */
+/** Whether a spell seen by `seers` breaks Watch: cast outside the household where the law did
+ * not allow it (no life at stake, not lying down), seen by someone not of the house and not the
+ * one helped. */
+function breaksWatch(ctx: SystemContext, p: EntityRow, t: Target, seers: EntityRow[]): boolean {
+  const { world, content } = ctx;
+  if (waysNow(world, content) !== content.gift.seen.watch) return false;
+  if (t.hard?.life || p['doing'] === 'sleep') return false;
+  const home = new Set(householdOf(world, p.id));
+  return seers.some((q) => !home.has(q.id) && q.id !== t.helps);
+}
+
+/** After a cast: those who saw it and have no tale of this Gifted's magic this season get one;
+ * under Watch a spell seen outside the household is marked for the moot even with no new tale. */
 export function seeCast(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: Target) {
   const { world, content } = ctx;
   const season = seasonOf(world, content);
   const told = seersOf(g);
-  const seers = seenBy(world, content, p).filter((q) => told.get(q.id) !== season);
-  if (!seers.length) return;
+  const all = seenBy(world, content, p);
+  const outside = breaksWatch(ctx, p, t, all);
+  const seers = all.filter((q) => told.get(q.id) !== season);
+  if (!seers.length) {
+    if (outside) g['outsideLine'] = (g['castLine'] as number) || t.cite;
+    return;
+  }
   const s = content.gift.seen;
-  const home = new Set(householdOf(world, p.id));
-  const outside = waysNow(world, content) === s.watch && seers.some((q) => !home.has(q.id));
   const helped = seers.find((q) => q.id === t.helps);
   const name = content.abilities.find((a) => a.id === spell)?.name ?? spell;
   const line = ctx.emit('gift.seen', {
@@ -89,7 +104,11 @@ export function seeCast(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: s
     const mem = s.memories[viewOf(content, q) ?? ''];
     if (mem && q.id !== helped?.id) addMemory(ctx, q.id, mem, line, p.id);
   }
-  g['seers'] = [...told].map(([k, n]) => `${k}=${n}`).join('|');
+  // Only this season's seers are kept: older ones may be told again.
+  g['seers'] = [...told]
+    .filter(([, n]) => n === season)
+    .map(([k, n]) => `${k}=${n}`)
+    .join('|');
   if (outside) g['outsideLine'] = line;
 }
 
@@ -122,8 +141,9 @@ export function viewsOf(
       .filter((t) => t['trait'] === s.devout)
       .map((t) => t['person'] as number),
   );
+  const people = new Map(tableOf(world, 'person').map((x) => [x.id, x]));
   for (const [who, n] of sum) {
-    const q = tableOf(world, 'person').find((x) => x.id === who);
+    const q = people.get(who);
     const view = q && q['status'] === 'alive' && q.id !== id ? viewOf(content, q) : undefined;
     if (!view || n <= 0) continue;
     out.set(who, { view, strength: Math.min(s.most, devout.has(who) ? n * 2 : n) });
