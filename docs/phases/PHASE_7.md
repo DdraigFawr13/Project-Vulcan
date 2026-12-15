@@ -14,7 +14,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine); mock-up V-334, `docs/MAGIC_SEEN.md`; built V-349, V-352
 - [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56); mock-up V-338, `docs/MAGIC_SCREENS.md`; part 1 built V-346
 - [ ] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-343, `docs/STILL_AND_WARDS.md`; built V-348 (still), V-350 (enchanting), V-351 (wards), V-353 (bargain-witch)
-- [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller
+- [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller, find water; mock-up V-354, `docs/STONES_AND_SKY.md`
 - [ ] Slice 8, the necromancer and the fey-touched
 - [ ] Slice 9, magic on screen, part 2 (UI)
 - [ ] Balance and phase review
@@ -84,10 +84,10 @@ Mock-up: Engine and UI rows. Done when: an enchanted item names its source mater
 
 ### Slice 7: the stone circle, artifacts, the hungry stone, the weather-caller
 
-Mock-up: Engine (circles raised, artifacts found and their costs firing, a stone fed, rain called in a drought). Done when: every artifact in content has a cost and it fires (P7.5); a circle stands only on an aura spot; a called rain's line cites the caller and the drought.
+Mock-up: Engine. Done when: every artifact in content has a cost and it fires (P7.5); a circle stands only by an aura spot; a called rain cites caller and drought; a found well never runs dry (V-354).
 
 - Waits for: Slice 6.
-- Reading list: `docs/MAGIC.md`; `src/engine/bigwork/MODULE.md`; `src/engine/weather/MODULE.md`; `src/engine/map/MODULE.md`
+- Reading list: `docs/MAGIC.md`; `docs/STONES_AND_SKY.md`; `src/engine/bigwork/MODULE.md`; `src/engine/weather/MODULE.md`; `src/engine/map/MODULE.md`
 
 ### Slice 8: the necromancer and the fey-touched
 
