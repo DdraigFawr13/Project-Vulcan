@@ -24,6 +24,35 @@ export interface CunningDef {
     sleep: { hour: number; below: number; till: number };
     words: Readonly<Record<string, string>>;
   };
+  enchant: EnchantDef;
+}
+
+/** One school's enchantment (V-343 defaults): what it `gives` and what it `costs` (words for the
+ * item page and the made line), the `gift` and `cost` kinds the engine knows, 1 in `odds` hours
+ * that the cost fires (0: it never rolls), and `what` the cost line says the holder suffered. */
+export interface CharmDef {
+  gift: string;
+  cost: string;
+  odds: number;
+  gives: string;
+  costs: string;
+  what: string;
+}
+
+/** Enchanting at the smithy (V-343 q2): `minutes` at the forge, `dig` at an aura spot for a
+ * `stone`; one of `rare` and one of `parts` from the store; the gifts' sizes: `warm` degrees,
+ * `speed` per cent, `slow` the walking pace per cent, `pail` times the rows watered. */
+export interface EnchantDef {
+  minutes: number;
+  dig: number;
+  stone: string;
+  rare: readonly string[];
+  parts: readonly string[];
+  warm: number;
+  speed: number;
+  slow: number;
+  pail: number;
+  schools: Readonly<Record<string, CharmDef>>;
 }
 
 export interface CunningDefs {

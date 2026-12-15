@@ -85,6 +85,7 @@
       { "event": "smithy.built", "weight": 6, "title": "the smithy was built" },
       { "event": "tavern.named", "weight": 6, "title": "{name} opened its doors" },
       { "event": "calling.masterwork", "weight": 6, "title": "{name} made {title}" },
+      { "event": "enchant.made", "weight": 6, "title": "{name} and {smith} enchanted {tool}" },
       { "event": "school.book", "weight": 5, "title": "{teacher} wrote {book}" },
       { "event": "pasture.built", "weight": 5, "title": "the pasture was fenced" },
       { "event": "furniture.benchPlaced", "weight": 2 },

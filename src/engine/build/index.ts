@@ -109,6 +109,7 @@ export {
   fieldsOf,
   liveFields,
   placeOf as fieldPlace,
+  seasonKey,
   tilesOf as fieldTiles,
 } from './fields.ts';
 export { finishReaping, finishSowing } from './fieldlife.ts';

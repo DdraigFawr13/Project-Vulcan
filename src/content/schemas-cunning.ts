@@ -18,5 +18,20 @@ export const CUNNING_SCHEMAS = {
       }),
       words: map(text),
     }),
+    enchant: obj({
+      minutes: num({ min: 1 }),
+      dig: num({ min: 1 }),
+      stone: ref('items'),
+      rare: list(ref('items')),
+      parts: list(ref('items')),
+      warm: count,
+      speed: count,
+      slow: num({ min: 1, max: 100 }),
+      pail: num({ min: 1 }),
+      schools: map(
+        obj({ gift: text, cost: text, odds: count, gives: text, costs: text, what: text }),
+        'schools',
+      ),
+    }),
   }),
 };

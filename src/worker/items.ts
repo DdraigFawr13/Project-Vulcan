@@ -4,7 +4,9 @@
 // Every value is the engine's answer put into words; nothing here decides a rule. Pure reads.
 import { content } from '../content/index.ts';
 import {
+  charmOn,
   heldBy,
+  personName,
   itemsOf,
   lifeFor,
   recordOf,
@@ -141,6 +143,27 @@ function toolFacts(world: WorldState, item: EntityRow): [string, string][] {
         : `as fast as a plain stone ${kind?.name ?? 'tool'}`,
     ],
     ['wear', `${hours(item['wear'] as number)} of ${hours(life)} hours left`],
+    ...charmFacts(world, item),
+  ];
+}
+
+/** An enchanted tool (P7 Slice 6, V-343): its makers, what it took, its gift and its cost. */
+function charmFacts(world: WorldState, item: EntityRow): [string, string][] {
+  const c = charmOn(world, item.id);
+  const def = c && content.cunning.enchant.schools[c['school'] as string];
+  if (!c || !def) return [];
+  const line = recordOf(world, c['line'] as number);
+  const when = line ? `, ${dateOf(line.tick)}` : '';
+  const caster = personName(world, c['caster'] as number, 'a Gifted');
+  const smith = personName(world, c['smith'] as number, 'the smith');
+  const rare = itemName(content, c['rare'] as string).replace(/s$/, '');
+  const part = itemName(content, c['part'] as string).replace(/s$/, '');
+  const n = c['costs'] as number;
+  return [
+    ['enchanted', `by ${caster} (${c['school'] as string}) with ${smith} the smith${when}`],
+    ['enchanted from', `${rare} and ${part}, at the forge`],
+    ['gift', `it ${def.gives}`],
+    ['cost', `${def.costs}: ${n ? `${n} time${n === 1 ? '' : 's'} so far` : 'not yet'}`],
   ];
 }
 

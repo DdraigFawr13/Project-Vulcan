@@ -13,7 +13,8 @@ import { giftOf, isGifted, isWitch } from '../gift/index.ts';
 import { haveOf, inStore, itemsOf, takeFrom, wantOf } from '../goods/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { goBeside, layAround, people, practise, skillOf, spotOf } from '../band/index.ts';
+import { goBeside, layAround, people, practise, skillOf } from '../band/index.ts';
+import { besideWork, stopWork } from './work.ts';
 import type { DraughtDef } from '../core/index.ts';
 
 /** The `what` a still maker's gift job carries. */
@@ -44,7 +45,7 @@ export const storeStacks = (world: WorldState, kind: string): EntityRow[] =>
       inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
 
-const inStoreOf = (world: WorldState, kind: string): number =>
+export const inStoreOf = (world: WorldState, kind: string): number =>
   storeStacks(world, kind).reduce((n, i) => n + (i['count'] as number), 0);
 
 const hasInputs = (world: WorldState, r: DraughtDef): boolean =>
@@ -63,7 +64,7 @@ export function draughtWanted(ctx: SystemContext, p: EntityRow): DraughtDef | un
     .sort((a, b) => a.held - b.held)[0]?.r;
 }
 
-const tired = (ctx: SystemContext, p: EntityRow): boolean => {
+export const tired = (ctx: SystemContext, p: EntityRow): boolean => {
   const rest = needOf(ctx.world, p.id, 'rest');
   const low = ctx.content.life.needs.find((n) => n.id === 'rest')?.low ?? 0;
   return !!rest && (rest['value'] as number) < low;
@@ -83,33 +84,25 @@ export function takeUpStill(ctx: SystemContext, p: EntityRow): boolean {
   return true;
 }
 
-const stop = (p: EntityRow): false => {
-  Object.assign(p, { job: '', what: '', target: -1, work: 0, make: '' });
-  return false;
-};
-
 /** A minute at the still: walk there, work, then make the draught. False when it is over. */
 export function stillMinute(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const still = stillOf(world, content);
   const r = content.cunning.still.recipes.find((x) => x.id === p['make']);
-  if (!still || still.id !== p['target'] || !r || !hasInputs(world, r)) return stop(p);
-  if ((p['path'] as number[]).length) return true;
-  const [x, y, z] = [still['x'] as number, still['y'] as number, still['z'] as number];
-  const here = spotOf(p);
-  if (here.z !== z || Math.abs(here.x - x) + Math.abs(here.y - y) !== 1)
-    return goBeside(ctx, p, x, y, z) || stop(p);
+  if (!still || still.id !== p['target'] || !r || !hasInputs(world, r)) return stopWork(p);
   const care = content.health.care;
   const skill = content.jobs.find((j) => j.id === care.job)?.skill ?? '';
-  if ((p['work'] as number) < 0) {
+  const at = { x: still['x'] as number, y: still['y'] as number, z: still['z'] as number };
+  const step = besideWork(ctx, p, at, () => {
     const level = skillOf(world, p, skill);
-    p['work'] = Math.ceil((content.cunning.still.minutes * care.skilled) / (care.skilled + level));
-  }
-  p['work'] = (p['work'] as number) - 1;
+    return Math.ceil((content.cunning.still.minutes * care.skilled) / (care.skilled + level));
+  });
+  if (step === 'lost') return stopWork(p);
+  if (step === 'go') return true;
   practise(ctx, p, skill, 0);
-  if ((p['work'] as number) > 0) return true;
+  if (step === 'work') return true;
   brew(ctx, p, still, r);
-  return stop(p) || true;
+  return stopWork(p) || true;
 }
 
 /** Takes the inputs, lays the draught beside the still and spends the maker's rest. */

@@ -6,6 +6,7 @@
 // reasons to go somewhere instead. Steps are state, never ledger lines (V-036); since P5.10 each
 // step onto open surface ground wears it (map `tread`).
 import { WATER, type EntityRow } from '../core/index.ts';
+import { charmHeld } from '../entity/index.ts';
 import { markPercent } from '../health/index.ts';
 import { see, tread } from '../map/index.ts';
 import { findPath, pack, stepCost, unpack, walkAt, wayAshore, type Spot } from '../paths/index.ts';
@@ -46,7 +47,10 @@ function floored(ctx: SystemContext, i: number): boolean {
 function strideGain(ctx: SystemContext, p: EntityRow): number {
   const speed = ctx.content.terrain.walking.speed;
   const drag = p['job'] === 'haul' && p['task'] === 'drag' ? ctx.content.town.butcher.drag : 100;
-  const pace = (markPercent(ctx.world, ctx.content, p.id, 'walk') * drag) / 100;
+  // An earth-enchanted tool's holder walks a tenth slower (P7 Slice 6, V-343).
+  const ench = ctx.content.cunning.enchant;
+  const slow = ench.schools[charmHeld(ctx.world, p.id)]?.cost === 'slow' ? ench.slow : 100;
+  const pace = (markPercent(ctx.world, ctx.content, p.id, 'walk') * drag * slow) / 10000;
   return pace < 100 ? Math.floor((speed * pace + (ctx.world.tick % 100)) / 100) : speed;
 }
 

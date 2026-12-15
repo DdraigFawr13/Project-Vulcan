@@ -4,8 +4,14 @@
 // person who has worked a kind most takes a better free tool from the store, then the next most, each
 // whose own tool is beaten by one; the old one goes to whoever holds the worst of the kind (and
 // works it), else back. Hours are each person's own. A tool at no wear left breaks. The work's minutes are divided by the tool's speed.
-import { clockAt, TICKS_PER_DAY, type EngineContent, type EntityRow } from '../core/index.ts';
-import { addEntity, removeEntity, wayBy, type Schemas } from '../entity/index.ts';
+import {
+  clockAt,
+  TICKS_PER_DAY,
+  yearNow,
+  type EngineContent,
+  type EntityRow,
+} from '../core/index.ts';
+import { addEntity, charmOn, removeEntity, wayBy, type Schemas } from '../entity/index.ts';
 import {
   betterTool,
   freeTools,
@@ -56,8 +62,23 @@ export function toolPercent(
   if (!kind) return 100;
   const best = heldBy(world, content, person)
     .filter((i) => toolOf(content, i)?.kind === kind.id)
-    .reduce((n, i) => Math.max(n, speedOf(content, i)), 0);
+    .reduce((n, i) => Math.max(n, speedOf(content, i) + charmSpeed(world, content, i)), 0);
   return best || content.tools.none;
+}
+
+/** An air or life enchantment works a tenth faster (P7 Slice 6, V-343 defaults). */
+function charmSpeed(world: SystemContext['world'], content: EngineContent, item: EntityRow) {
+  const school = charmOn(world, item.id)?.['school'] as string | undefined;
+  return school && content.cunning.enchant.schools[school]?.gift === 'speed'
+    ? content.cunning.enchant.speed
+    : 0;
+}
+
+/** A child never holds an enchanted thing (V-343 defaults). */
+function barred(ctx: SystemContext, p: EntityRow, item: EntityRow): boolean {
+  if (!charmOn(ctx.world, item.id)) return false;
+  const race = ctx.content.races.find((r) => r.id === p['race']);
+  return !!race && yearNow(ctx.world, ctx.content) - (p['born'] as number) < race.maturityYears;
 }
 
 /** How much faster than plain hands-and-stone `person` works at a kind of work (1 for a stone
@@ -97,7 +118,7 @@ function heirOf(ctx: SystemContext, old: EntityRow, giver: number, kind: string)
   let heir: Heir | undefined;
   for (const row of mostUsed(ctx, kind)) {
     const person = people(ctx.world).find((q) => q.id === row['person']);
-    if (!person || person.id === giver) continue;
+    if (!person || person.id === giver || barred(ctx, person, old)) continue;
     const theirs = bestHeld(ctx, person.id, kind);
     if (theirs && !betterTool(ctx.content, old, theirs)) continue;
     if (!heir || (heir.theirs && (!theirs || betterTool(ctx.content, heir.theirs, theirs))))
@@ -154,8 +175,8 @@ export function equip(ctx: SystemContext, p: EntityRow, use: string): void {
   const { world, content } = ctx;
   const kind = kindServing(content, use);
   if (!kind || bestHeld(ctx, p.id, kind.id)) return;
-  const item = freeTools(world, content, kind.id).find((i) =>
-    canReach(content, world.map, spotOf(p), spotOf(i)),
+  const item = freeTools(world, content, kind.id).find(
+    (i) => canReach(content, world.map, spotOf(p), spotOf(i)) && !barred(ctx, p, i),
   );
   if (item) giveTool(ctx, item, p, `they had no ${kind.name} for this work`);
 }
@@ -182,8 +203,12 @@ export function wornHeld(ctx: SystemContext, person: number, use: string): boole
 }
 
 /** The wear one more minute of work puts on a tool: 1, or on a tool made by a smith who knew
- * steel only the share of minutes its way leaves (half as fast: every other minute). */
-function wearOf(content: EngineContent, tool: EntityRow): number {
+ * steel only the share of minutes its way leaves (half as fast: every other minute); none on one
+ * enchanted by earth (P7 Slice 6). */
+function wearOf(ctx: SystemContext, tool: EntityRow): number {
+  const content = ctx.content;
+  const school = charmOn(ctx.world, tool.id)?.['school'] as string | undefined;
+  if (school && content.cunning.enchant.schools[school]?.gift === 'wear') return 0;
   const keep = tool['steel'] ? 100 - wayBy(content, 'steel') : 100;
   const n = tool['worked'] as number;
   return Math.floor((n * keep) / 100) - Math.floor(((n - 1) * keep) / 100);
@@ -201,7 +226,7 @@ export function worked(ctx: SystemContext, p: EntityRow, use: string): void {
   const tool = bestHeld(ctx, p.id, kind.id);
   if (!tool) return;
   tool['worked'] = (tool['worked'] as number) + 1;
-  tool['wear'] = (tool['wear'] as number) - wearOf(content, tool);
+  tool['wear'] = (tool['wear'] as number) - wearOf(ctx, tool);
   if (!tool['worn']) wornLine(ctx, p, tool);
   if ((tool['wear'] as number) > 0) return;
   const broke = ctx.emit('tool.broke', {
@@ -288,7 +313,7 @@ export function toolsDaily(ctx: SystemContext): void {
     for (const row of mostUsed(ctx, kind.id)) {
       const p = people(world).find((q) => q.id === row['person']);
       if (!p || hoursOf(world, content, p.id).workFrom !== c.hour) continue;
-      const free = freeTools(world, content, kind.id)[0];
+      const free = freeTools(world, content, kind.id).find((i) => !barred(ctx, p, i));
       const mine = bestHeld(ctx, p.id, kind.id);
       if (free && (!mine || betterTool(content, free, mine)))
         giveTool(ctx, free, p, `a better ${kind.name} lay at the cart`, true);
