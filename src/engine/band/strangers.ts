@@ -185,8 +185,8 @@ function drawMonth(ctx: SystemContext): void {
   if (strangersOf(world).some((p) => (p['waits'] as number) >= 0)) return;
   const known = neighboursOf(world.seed, content);
   if (c.day !== 1) return;
-  // Word goes out once a hall stands; the road (no neighbours) waits for songs.
-  if (!state['first'] && d.first.hall && !hallOf(world)) return;
+  // Neighbours hear once a hall stands; the road (no neighbours) waits for songs instead.
+  if (!state['first'] && known.length && d.first.hall && !hallOf(world)) return;
   if (!known.length && !famePercent(world, content)) return;
   const rng = ctx.rng();
   const near = known.length ? known : roadOf(world, content, rng);
