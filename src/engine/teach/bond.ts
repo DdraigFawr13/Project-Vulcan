@@ -49,7 +49,12 @@ function talkedTale(world: WorldState, content: EngineContent, a: number, b: num
 }
 
 /** Whether `q` is a friend of the master's: close enough, or one they swap tales with. */
-const friendOf = (world: WorldState, content: EngineContent, master: number, q: number): boolean =>
+export const friendOf = (
+  world: WorldState,
+  content: EngineContent,
+  master: number,
+  q: number,
+): boolean =>
   closeness(world, master, q) >= content.teach.friend || talkedTale(world, content, master, q) > 0;
 
 /** The grown who could learn `skill` from a master at `level`, best first. */

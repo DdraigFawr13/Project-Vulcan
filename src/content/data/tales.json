@@ -187,6 +187,11 @@
       "{name} was seen {seen}.",
       "{name} has been robbing the store for months."
     ] },
+    { "id": "gift-sign", "event": "gift.sign", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
+      "Odd things happen around {name}.",
+      "There is something about {name}: {sign}.",
+      "{name} has the old blood: {sign}, and worse besides."
+    ] },
     { "id": "uncanny", "event": "dark.uncanny", "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{seer} out at the cell said something about {name}.",
       "{seer}, the strange one, says {name} {said}.",

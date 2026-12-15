@@ -30,7 +30,7 @@ The dead law and grave goods; the gibbet, the grave-robber, carved stones and ma
 - **Grave goods:** by the dead's faith (health.json `burial.goods`): the best tool in the store of the kind they worked most this last week, their cloak and a loaf (when the store has bread), two made goods from the store (the most plentiful kinds), or nothing; a line "laid with …", and the grave's `goods` and `worth` for the robber.
 - **Measured (branch, 2 years each, the law set on day 60):** Anvil/1 under Burn: Gorek of the Ancestor Stones "grumbles at burning the dead: the Ancestor Stones holds burning the dead in horror", the Blood Moon four keep it "the Blood Moon takes its dead in fire"; Uzgoth (bitten, day 282) burned on a pyre with four mourners. Smoke/2 under a cairn: all five keep it ("the Ancestor Stones raises stones over its dead"); Modin (flux, day 167) laid under a cairn with his cloak; a faction against cairns formed on day 286 (now named The Open Grave). Tallow/1 under Bury: no death in 2 years. Runs 3.8 to 10.3 minutes.
 
-## Part 2 as built (V-336)
+## Part 2 as built (V-337)
 
 The gibbet, the yearly carved stone and marks that bring tales back; the grave-robber is part 3.
 

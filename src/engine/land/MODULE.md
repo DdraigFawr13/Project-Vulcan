@@ -1,6 +1,6 @@
 # land
 
-Work on the land itself (P2.4, P2.9, P3.1, P4.1, P4.7): felling and quarrying, foraging, mining and the cellar, and farming. Each takes something from the ground for haulers to carry. Uses `band` and `crafts` (a shaft's ladder and a field are build plans; clay is for the potter).
+Work on the land itself (P2.4, P2.9, P3.1, P4.1, P4.7): felling and quarrying, foraging, mining and the cellar, and farming. Uses `band` and `crafts` (a shaft's ladder and a field are build plans; clay is for the potter).
 
 - **Public API:** `index.ts`: `FORAGE_TABLES`, `farming`, `foraging`, `gatherMinute`, `mining`, `needOf`, `scouting`, `takeUp*` (farming, foraging, gathering, marked, mining, scouting), `regrowWoods`; trips (V-206): `SEARCH_TASKS`, `breakCamp`, `campWarm`, `eatPack`, `lookFor`, `makeCamp`, `packOfPerson`, `packUp`, `searching`, `tripHour`, `trouble`, `unpack`.
 - **Known land (V-205):** felling, quarrying and foraging (bushes and herbs) choose only known tiles (map `isKnown`) within their reach of the store or round a find (map `workAreas`).

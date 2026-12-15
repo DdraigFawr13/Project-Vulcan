@@ -62,7 +62,16 @@ export interface PeopleDefs extends MetalDefs, LawDefs, HealthDefs {
     affinityWeights: Readonly<Record<string, number>>;
   }[];
   traits: readonly { id: string; name: string; weight: number; excludes: readonly string[] }[];
-  abilities: readonly { id: string; name: string; learnAttributes: readonly string[] }[];
+  /** Skills and spells (abilities.json); a spell has a `school`, a `power` requirement and an
+   * effect kind (P7 Slice 2 teaches them). */
+  abilities: readonly {
+    id: string;
+    name: string;
+    learnAttributes: readonly string[];
+    school?: string;
+    requirements?: Readonly<Record<string, number>>;
+    effect?: { kind: string };
+  }[];
   /** Bundle 3: tools and how they are smithed (tools.json). */
   tools: ToolsDef;
 }

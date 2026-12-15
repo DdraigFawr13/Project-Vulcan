@@ -24,6 +24,47 @@ export interface GiftDef {
   /** Each aura site's name in a line. */
   sites: Readonly<Record<string, string>>;
   words: Readonly<Record<string, string>>;
+  /** Learning (Slice 2, V-330): `hours` hours beside a teacher (both awake, within `reach` tiles)
+   * make a season of lessons and the next spell; spells of an effect kind in `never` are not
+   * taught (fighting, Phase 8); a valley teacher takes a pupil daily at `bondHour`. */
+  learn: { hours: number; reach: number; never: readonly string[]; bondHour: number };
+  /** Signs (q4): one in `perHours` hours awake, `upset.times` as likely under mood `upset.below`,
+   * `work` times at work of their school; the words by school (`{name}`). */
+  signs: {
+    perHours: number;
+    upset: { below: number; times: number };
+    work: number;
+    words: Readonly<Record<string, readonly string[]>>;
+  };
+  /** The outburst (q5): `chance` per cent at each great strain (events by kind), once a life;
+   * what each school does to things within `near` tiles (`stores` stacks of `burns`, `rows`
+   * rows), the `dread` memory, and the words. */
+  outburst: {
+    chance: number;
+    near: number;
+    stores: number;
+    rows: number;
+    grief: readonly string[];
+    fear: readonly string[];
+    rage: readonly string[];
+    burns: readonly string[];
+    dread: string;
+    schools: Readonly<Record<string, { does: string; words: string }>>;
+    why: Readonly<Record<string, string>>;
+  };
+  /** The hedge-witch (q1, defaults): from year `from`, on a `months` month's first day, `odds` in
+   * 100 while a reason holds; `strong` per cent strong, else gifted; her healing skill, level and
+   * potential `reach`. */
+  witch: {
+    noun: string;
+    from: number;
+    months: readonly number[];
+    odds: number;
+    strong: number;
+    skill: string;
+    level: readonly number[];
+    reach: number;
+  };
 }
 
 export interface TierDef {
