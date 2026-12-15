@@ -11,11 +11,11 @@ import { goBeside, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { firesOf, pieceOfFire } from '../fire/index.ts';
 import { bodyOf, homeHouse } from '../health/index.ts';
-import { people } from '../entity/index.ts';
+import { people, wardOn } from '../entity/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { castable, left, tired } from './cast.ts';
-import { deadly, healTarget, hurtOf } from './heal.ts';
+import { deadly, healTarget, hurtOf, warded } from './heal.ts';
 import { giftOf, isGifted } from './tables.ts';
 import { warmFire } from './warm.ts';
 
@@ -57,7 +57,7 @@ function toHeal(ctx: SystemContext, g: EntityRow, p: EntityRow, may: boolean): b
   const q = people(world)
     .filter((q) => q.id !== p.id && q['status'] === 'alive' && !busy.has(q.id))
     .filter((q) => !bodyOf(world, q.id)?.['carrier'])
-    .filter((q) => worth(q) && canReach(content, world.map, from, spotOf(q)))
+    .filter((q) => !warded(ctx, p, q) && worth(q) && canReach(content, world.map, from, spotOf(q)))
     .sort((a, b) => far(a, p) - far(b, p) || a.id - b.id)[0];
   if (!q || !walkTo(ctx, p, spotOf(q))) return false;
   Object.assign(p, { job: content.gift.cast.job.id, what: 'heal', target: q.id, work: 0 });
@@ -78,7 +78,8 @@ function hearthsToWarm(ctx: SystemContext, p: EntityRow): EntityRow[] {
     const piece = pieceOfFire(world, f);
     if (!piece || ((f['warm'] as number) ?? 0) > world.tick) return false;
     const h = houseAt(world, piece['x'] as number, piece['y'] as number);
-    return !!h && homes.has(mainOf(world, h).id);
+    // A warded door lets no spell across (P7 Slice 6).
+    return !!h && homes.has(mainOf(world, h).id) && !wardOn(world, mainOf(world, h).id);
   });
 }
 

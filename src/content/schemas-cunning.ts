@@ -34,5 +34,14 @@ export const CUNNING_SCHEMAS = {
         'schools',
       ),
     }),
+    ward: obj({
+      schools: list(ref('schools')),
+      minutes: num({ min: 1 }),
+      hour: num({ min: 0, max: 23 }),
+      ground: count,
+      sick: num({ min: 1 }),
+      pay: list(ref('items')),
+      after: map(text),
+    }),
   }),
 };

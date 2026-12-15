@@ -22,6 +22,9 @@ import {
   stillMinute,
   takeUpEnchant,
   takeUpStill,
+  takeUpWard,
+  WARD,
+  wardMinute,
 } from '../cunning/index.ts';
 import { farming, foraging, gatherMinute, mining, takeUpFarming } from '../land/index.ts';
 import { takeUpForaging, takeUpGathering, takeUpMarked, takeUpMining } from '../land/index.ts';
@@ -43,6 +46,14 @@ export interface JobRow {
   atTarget?: Step;
   holds?: true;
 }
+
+/** The work of the gift by what it went to (P7 Slice 6); anything else is a spell's (gift job.ts). */
+const giftWork: Readonly<Record<string, (ctx: SystemContext, p: EntityRow) => boolean>> = {
+  [STILL]: stillMinute,
+  [ENCHANT]: enchantMinute,
+  [DIG]: enchantMinute,
+  [WARD]: wardMinute,
+};
 
 export const JOBS: Readonly<Record<string, JobRow>> = {
   fell: { takeUp: (ctx, p) => takeUpGathering(ctx, p, 'fell'), atTarget: gatherMinute },
@@ -91,16 +102,13 @@ export const JOBS: Readonly<Record<string, JobRow>> = {
   'craft-tools': { takeUp: takeUpKnapping, work: knapping, holds: true },
   heal: { takeUp: takeUpNursing },
   // The work of the gift (P7 Slice 3): the taught Gifted, beside the sick or at a house's hearth.
-  // The still and enchanting at the forge (P7 Slice 6) are the work of the gift too.
+  // The still, wards and enchanting at the forge (P7 Slice 6) are the work of the gift too.
   gift: {
-    takeUp: (ctx, p) => takeUpGift(ctx, p) || takeUpStill(ctx, p) || takeUpEnchant(ctx, p),
-    work: (ctx, p) =>
-      p['what'] === STILL
-        ? stillMinute(ctx, p)
-        : p['what'] === ENCHANT || p['what'] === DIG
-          ? enchantMinute(ctx, p)
-          : giftMinute(ctx, p),
+    takeUp: (ctx, p) =>
+      takeUpGift(ctx, p) || takeUpStill(ctx, p) || takeUpWard(ctx, p) || takeUpEnchant(ctx, p),
+    work: (ctx, p) => giftWork[p['what'] as string]?.(ctx, p) ?? giftMinute(ctx, p),
   },
+
   chandle: { takeUp: takeUpChandling, work: chandling },
   beekeep: { takeUp: takeUpBeekeeping, work: beekeeping },
   brew: { takeUp: takeUpBrewing, work: brewing, holds: true },

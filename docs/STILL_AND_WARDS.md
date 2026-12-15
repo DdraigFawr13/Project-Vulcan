@@ -61,3 +61,13 @@ Engine `src/engine/cunning/enchant.ts` and `cost.ts`, table `charm`; content `cu
 - **Item page:** `enchanted` (Gifted, school, smith, date), `enchanted from` (rare thing and part), `gift`, `cost` (with how often it fired). Done-when P7.4 met.
 - **Art:** stand-in `item.aura-stone` (`tools/draw-still.mjs`).
 - **Traced (forced, not a real run):** Anvil 1, its last founder made a taught fire Gifted on day 7 with the gift row first and 20 bone laid in the store: the forge stood on day 15, and in 180 days they dug 3 aura stones (the mind spot on a lake, from its shore) and enchanted 3 tools, one a season (days 16, 86, 169: a pick, a sickle, a hoe); at 1 in 240 the pick scorched its holder 15 times, so the odds were halved to 1 in 480. Left at the start level, the Gifted never reached the gift row in 300 days (other work always came first), and Anvil held no beast part until day 255.
+
+## Part 3 as built (V-351): wards
+
+Engine `src/engine/cunning/ward.ts`, table `ward`; content `cunning.json` `ward`.
+
+- **The ask:** each day at 09:00, a household in a built home (no hedge-witch among them) asks the first taught, grown Gifted of earth or mind in the valley (not one of their own) for a ward after a misfortune of the day before: one of them fell sick (against sickness) or a wolf went for one of them (against beasts); none while such a ward stands or is asked (`ward.asked`, citing the misfortune).
+- **The carving:** at the work of the gift (after healing, warming and the still, before enchanting), not Tired, one a season, 120 minutes beside the door; the store pays the one of cloak, tunic, smock, candle, wax candle, honey or smoked meat it holds most (`ward.carved`, in the annals). It stands until the house is no longer built.
+- **What it does** (read through entity `wardOn`): against sickness, a sickness is caught by the household half as often; against beasts, no wolf singles out anyone within 4 tiles of the door; either way, no healing or warming spell from a Gifted of another household reaches those under the roof. Draughts still cross. Witchcraft wards come with part 4's curses (and the Watch or Drive out asks).
+- **House page:** a `Ward` row: what it wards against, carver, date, asker, the pay, and that no spell crosses the door (done-when P7.7).
+- **Traced (forced, not a real run):** Tallow 1, its last founder made a taught earth Gifted on day 7 with the gift row first: in 200 days, one ward, against sickness over Vigvald's house after Ketvald's flux, asked and carved on day 130, paid with a wool tunic (only 3 sickness bouts and no wolf attack in those days).
