@@ -98,7 +98,17 @@ export { HEARTH, openGround } from './hearths.ts';
 export { tavernHouse } from './tavern.ts';
 export { barnHouse, barnSpot } from './tithebarn.ts';
 export { schoolHouse, schoolRoom } from './school.ts';
-export { buildWell, noteDrink, planWell, WELL, WELL_TABLES, wellsOf, waterSpots } from './well.ts';
+export {
+  buildWell,
+  findWell,
+  foundOf,
+  noteDrink,
+  planWell,
+  WELL,
+  WELL_TABLES,
+  wellsOf,
+  waterSpots,
+} from './well.ts';
 export { millOf, millRefusal, millsOf, noteGrind, quernToday, turning } from './mill.ts';
 export {
   cropNow,

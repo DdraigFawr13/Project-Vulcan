@@ -23,11 +23,12 @@ import { leanWord } from '../lean/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { townName } from '../town/index.ts';
+import { circleOffer, speaksForCircle, taughtGifted } from './circle.ts';
 import { worksOf } from './tables.ts';
 
 /** A work the valley could choose: its kind, what it answers (`why`) and that line; `open` for a
  * lean not yet known. */
-interface Offer {
+export interface Offer {
   def: WorkKindDef;
   why: string;
   line: number;
@@ -95,7 +96,12 @@ export function offersOf(ctx: SystemContext, open: boolean): Offer[] {
     if (done.has(def.id) || leans.has(def.lean ?? '')) return [];
     // The turned river is offered only under its law's setting (The land, Bend it: V-304 q3).
     if (def.law && settingOf(world, content, def.law.law).id !== def.law.to) return [];
-    const o = def.lean ? leanOffer(world, content, def, open) : troubleOffer(ctx, def);
+    const o =
+      def.by === 'aura'
+        ? circleOffer(ctx, def)
+        : def.lean
+          ? leanOffer(world, content, def, open)
+          : troubleOffer(ctx, def);
     if (o && def.lean) leans.add(def.lean);
     return o ? [o] : [];
   });
@@ -113,8 +119,14 @@ function voiceOf(ctx: SystemContext, p: EntityRow, offers: readonly Offer[]): Of
   const { world, content } = ctx;
   const trade = (o: Offer) =>
     !!o.def.lean && content.leans.kinds.find((k) => k.id === o.def.lean)?.town.by === p['trade'];
+  // The stone circle (P7 Slice 7): the taught Gifted speak for it first; those whose people
+  // honour magic after the known lean of their trade.
+  const circle = offers.find((o) => o.def.by === 'aura');
+  const forCircle = !!circle && speaksForCircle(ctx, p);
+  if (forCircle && taughtGifted(ctx).some((g) => g.id === p.id)) return circle;
   return (
     offers.find((o) => !o.open && trade(o)) ??
+    (forCircle ? circle : undefined) ??
     offers.find((o) => !!o.def.trouble && feels(world, content, p, o.def.trouble)) ??
     offers.find((o) => o.open && trade(o))
   );
@@ -194,7 +206,13 @@ function takeUp(
     return ruin.id;
   }
   return addEntity(world, 'bigwork', {
-    ...{ kind: o.def.id, name, cause: o.def.lean ?? o.def.trouble!, why: o.why, state: 'chosen' },
+    ...{
+      kind: o.def.id,
+      name,
+      cause: o.def.lean ?? o.def.trouble ?? o.def.id,
+      why: o.why,
+      state: 'chosen',
+    },
     ...{ stage: 0, x: 0, y: 0, w: 0, h: 0, sx: 0, sy: 0, sw: 0, sh: 0, sent: 0, tried: 0 },
     ...{ part: '', last: '', at: 0 },
     ...{ sited: 0, staged: 0, ...now },

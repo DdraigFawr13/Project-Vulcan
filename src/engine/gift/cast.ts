@@ -9,14 +9,15 @@
 import { pronouns, TICKS_PER_DAY, type EngineContent, type EntityRow } from '../core/index.ts';
 import { grown } from '../family/index.ts';
 import { firesOf, pieceOfFire, placeOf } from '../fire/index.ts';
-import { darkActs, pathOf, personOf } from '../entity/index.ts';
+import { byCircle, darkActs, pathOf, personOf } from '../entity/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { healTarget } from './heal.ts';
 import { mayCast, seeCast } from './seen.ts';
 import { calmTarget, readTarget, sweetTarget } from './land.ts';
+import { findTarget } from './water.ts';
 import { warmTarget } from './warm.ts';
-import { isGifted, spellsOf } from './tables.ts';
+import { circleLift, isGifted, spellsOf } from './tables.ts';
 
 /** What a cast would do now and the line it hangs on; `hard` when need pushes an overcast. */
 export interface Target {
@@ -130,6 +131,7 @@ function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string)
   if (def.does === 'warm') return warmTarget(ctx, p);
   if (def.does === 'heal') return healTarget(ctx, p, spell);
   if (def.does === 'sweeten') return sweetTarget(ctx, p);
+  if (def.does === 'find') return findTarget(ctx, p);
   const atWork = p['doing'] === 'work' && !!def.jobs?.includes(p['job'] as string);
   if (!atWork) return undefined;
   if (def.does === 'read') return readTarget(ctx, p);
@@ -140,7 +142,7 @@ function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string)
 
 /** The spells `p` may cast: a child only their first (V-332). */
 export function castable(ctx: SystemContext, g: EntityRow, p: EntityRow): string[] {
-  const power = g['power'] as number;
+  const power = (g['power'] as number) + circleLift(ctx, p);
   const within = (id: string) =>
     (ctx.content.abilities.find((a) => a.id === id)?.requirements?.['power'] ?? 0) <= power;
   // A dimmed gift (the burnt-out, burnt.ts) loses the spells past its power.
@@ -171,7 +173,10 @@ function fizzled(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, 
 /** The rest and a use of the day, spent (a cast, an overcast or a fizzle). */
 function tire(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, times: number) {
   const rest = needOf(ctx.world, p.id, 'rest');
-  if (rest) changeNeed(ctx.content, rest, -ctx.content.gift.cast.rest * times);
+  // By a stone circle a cast costs `circle.rest` per cent of its rest (V-354 q2).
+  const share = byCircle(ctx.world, ctx.content, p) ? ctx.content.works.circle.rest : 100;
+  if (rest)
+    changeNeed(ctx.content, rest, -Math.floor((ctx.content.gift.cast.rest * times * share) / 100));
   const uses = usesOf(g);
   uses.set(spell, (uses.get(spell) ?? 0) + 1);
   g['uses'] = [...uses].map(([k, n]) => `${k}=${n}`).join('|');

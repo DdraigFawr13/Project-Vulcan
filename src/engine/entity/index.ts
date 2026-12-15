@@ -12,4 +12,5 @@ export { alive, awake, far, people, personName, personOf, skillLine, tableOf } f
 export { pushers, pushOf, type Pusher } from './callings.ts';
 export { cellOf, darkActs, inCell, kinOf, pathOf } from './dark.ts';
 export { charmHeld, charmOn, wardOn } from './charm.ts';
+export { byCircle, circleNear } from './circle.ts';
 export { lessMinutes, wayBy, wayEffect } from './ways.ts';

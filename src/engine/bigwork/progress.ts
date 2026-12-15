@@ -25,6 +25,7 @@ import { addMemory } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { rectOfWork, stagesOf, workDef, worksOf } from './tables.ts';
+import { siteCircle } from './circle.ts';
 import { courseHolds, courseOf, siteRiver, stageTiles, turnRiver } from './turn.ts';
 
 /** Where a work is sited from, and the words for it. */
@@ -100,10 +101,13 @@ export function siteChosen(ctx: SystemContext, w: EntityRow): void {
   const avoid = w['sw']
     ? { x: w['sx'] as number, y: w['sy'] as number, w: w['sw'] as number, h: w['sh'] as number }
     : undefined;
+  const ring = def.by === 'aura' ? siteCircle(ctx, avoid) : undefined;
   const site =
     def.by === 'river'
       ? siteRiver(ctx, w)
-      : wordsFor(world, siteWork(world, content, at, content.works.size, avoid));
+      : def.by === 'aura'
+        ? wordsFor(world, ring?.site)
+        : wordsFor(world, siteWork(world, content, at, content.works.size, avoid));
   if (!site) {
     if (daysFrom(ctx, w['laid'] as number) >= content.works.abandon) return dropWork(ctx, w);
     if (!tried)
@@ -116,7 +120,7 @@ export function siteChosen(ctx: SystemContext, w: EntityRow): void {
   }
   const line = ctx.emit('bigwork.sited', {
     causes: [w['line'] as number],
-    data: { name: w['name'] as string, dir: site.dir, by, where: site.where },
+    data: { name: w['name'] as string, dir: site.dir, by: ring?.by ?? by, where: site.where },
   });
   Object.assign(w, { x: site.x, y: site.y, w: site.w, h: site.h, state: 'building', sited: line });
   Object.assign(w, { laid: world.tick, built: 0, warned: 0, tried: world.tick });
