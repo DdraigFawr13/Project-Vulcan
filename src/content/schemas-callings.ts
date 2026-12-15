@@ -57,6 +57,9 @@ const testFields = {
     'sky',
     // Part 4: a finished stone circle, or a standing stone by an aura spot (entity `holyStone`).
     'stone',
+    // P7 Slice 8: buried one close (dark.dead `close`) within `from` days; a book of the dead held.
+    'mourns',
+    'deadbook',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -128,6 +131,11 @@ const acts = obj({
   // Part 4, the hungry stone (engine rite `stone.ts`): offerings of `count` goods, a beast.
   offer: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
   beast: opt(obj({ every: num({ min: 1 }) })),
+  // P7 Slice 8, the necromancer (engine rite `dead.ts`): sits at the grave, speaks with the dead,
+  // raises one, each once in `every` days.
+  sit: opt(obj({ every: num({ min: 1 }) })),
+  speak: opt(obj({ every: num({ min: 1 }) })),
+  raise: opt(obj({ every: num({ min: 1 }) })),
 });
 const stage = obj({
   id,
@@ -321,6 +329,20 @@ export const CALLINGS_SCHEMAS = {
         ...{ hour: num({ min: 0, max: 23 }), pay: list(ref('items')), row: num({ min: 100 }) },
         grudges: list(ref('memories')),
         words: obj({ row: text, lamb: text, none: text, stone: text, thrown: text }),
+      }),
+      // P7 Slice 8, the necromancer (engine rite `dead.ts`, docs/THE_DEAD_AND_FEY.md).
+      dead: obj({
+        ...{ path: str(), schools: list(ref('schools')) },
+        ...{ hour: num({ min: 0, max: 23 }), close: list(ref('memories')), grave: num({ min: 1 }) },
+        ...{ beast: num({ min: 1 }), guard: num({ min: 1 }), near: num({ min: 1 }), ease: count },
+        labour: obj({ hours: num({ min: 1 }), kind: ref('items') }),
+        ...{ spoke: ref('memories'), dread: ref('memories'), kin: ref('memories') },
+        ...{ act: text, book: ref('items'), beasts: list(str()) },
+        words: obj({
+          ...{ grave: text, cairn: text, robber: text, hidden: text, tale: text, none: text },
+          ...{ beast: text, worker: text, guards: text, works: text, seen: text },
+          ...{ filled: text, laid: text },
+        }),
       }),
     }),
   }),

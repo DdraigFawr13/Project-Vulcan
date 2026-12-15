@@ -377,8 +377,8 @@ export interface JobDef {
   skill?: string;
   /** The piece or station the work is done at (a furniture kind or a station kind). */
   workplace?: string;
-  /** How many may work one workplace at once (herding: one flock). */
-  perWorkplace?: number;
+  perWorkplace?: number; // how many may work one workplace at once (herding: one flock)
+  outputs?: Readonly<Record<string, number>>; // what an hour of the work yields (jobs.json)
   requirements: Readonly<Record<string, number>>;
 }
 

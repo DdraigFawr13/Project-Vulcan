@@ -743,5 +743,11 @@
 {"id":"rite.offered","importance":2,"template":"{name} left {what} at the {stone}: {luck}."},
 {"id":"rite.beast","importance":2,"template":"{name} gave {a} {kind} from the flock to the {stone}: {luck}."},
 {"id":"rite.asked","importance":2,"template":"{name} believes the {stone} asks a life of the valley: {other}'s."},
-{"id":"rite.thrown","importance":3,"template":"At the moot the valley turned on {name}'s keeping of the {stone}: {did}."}
+{"id":"rite.thrown","importance":3,"template":"At the moot the valley turned on {name}'s keeping of the {stone}: {did}."},
+{"id":"rite.sat","importance":1,"template":"{name} sat by {dead}'s {grave} after dark, talking low."},
+{"id":"rite.spoke","importance":2,"template":"{name} spoke with {dead} at the {grave}, and learned {truth}."},
+{"id":"rite.raised","importance":3,"template":"{name} raised {what}: {does}.","stop":"world","notable":{}},
+{"id":"rite.deadWarned","importance":3,"template":"The moot heard that {name} raised the dead, and warned {them}: {laid}.","stop":"world","notable":{}},
+{"id":"rite.deadCast","importance":3,"template":"The moot heard that {name} raised the dead again, and cast {them} out of the valley.","stop":"world","notable":{}},
+{"id":"rite.deadBook","importance":2,"template":"Among {dead}'s grave goods {name} found a book of the dead."}
 ]

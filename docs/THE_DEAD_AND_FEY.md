@@ -33,3 +33,10 @@ Round `questions-p7-s8-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Done when (Slice 8)
 
 Under Burn the necromancer has nothing to raise; nobody under grown is taken, raised against or bargained for; each path ends at least three ways in content (necromancer: lays the dead down, cast out, worn out; fey-touched: home changed, taken for good, the cunning one).
+
+## Part 1 as built (V-362)
+
+The necromancer, in engine `rite` (`dead.ts`, `raise.ts`, `deadmoot.ts`), callings.json `necromancer` and `dark.dead`. Acts run at 22:00 at the grave of the one mourned. Speaking: the grave's robber first (the speaker holds `grave-robbed` about them), then the dead's hidden things (left unowned for the haulers), then a tale of them grown past its truth (the speaker's copy set right). Raising: a beast whose death line (`dark.dead.beasts`) came within 28 days, else the newest grown-up's grave under a year (the mourned one's first); a worker lays `labour.hours` of their trade's output by the door (jobs.json `outputs`, else logs). Nothing is raised while a child lives in the household or is within 8 tiles of the door, and a grave gives up its dead once. Thieves are kept off only by dread: those who saw a raising take half as often (as after the gibbet). Witnesses: grown-ups awake within 8 tiles of the door. The book of the dead is an item (`dead-book`), hidden with the robber's stash.
+
+- Defaults read this way: "never near a child" as no raising at all while a child lives in the household or is near the door; "their faith's keeper" as the shrine (no keeper role exists), a fresh `worshipped` memory stepping back 4 in 100 a day.
+- Left for later: the burial ground's season of dread to passers; lights at the burial ground and turned earth as signs (the stage signs are talking at the grave and answering the dead); drawing away from the living; a person-sheet row (Slice 9).

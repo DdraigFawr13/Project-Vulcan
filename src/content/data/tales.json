@@ -260,6 +260,11 @@
       "{name} was seen {seen}.",
       "{name} sees witches behind every hedge."
     ] },
+    { "id": "necromancer-seen", "event": "dark.sign", "only": { "path": "necromancer" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} keeps odd hours by the graves.",
+      "{name} was seen {seen}.",
+      "{name} calls the dead up out of the ground."
+    ] },
     { "id": "false-gift", "event": "dark.trick", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has a knack for odd things, they say.",
       "{name} {what} for {other}.",

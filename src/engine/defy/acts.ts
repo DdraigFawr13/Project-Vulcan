@@ -79,11 +79,14 @@ export function takeWhy(
 }
 
 /** How many times slower `p` takes: a fresh dread of the gibbet (6E Slice 7, V-327 q3, the
- * gibbet kind's `feel` memory) slows them `marks.gibbet.slow` times for its season. */
+ * gibbet kind's `feel` memory), or of the dead walking (P7 Slice 8, callings.json
+ * `dark.dead.dread`), slows them `marks.gibbet.slow` times while it lasts. */
 function dreads(ctx: SystemContext, p: EntityRow): number {
   const m = ctx.content.tales.marks;
-  const feel = m.kinds['gibbet']?.feel;
-  return feel && memoriesOf(ctx.world, p.id).some((r) => r['memory'] === feel) ? m.gibbet.slow : 1;
+  const feel = [m.kinds['gibbet']?.feel, ctx.content.callings.dark.dead.dread];
+  return memoriesOf(ctx.world, p.id).some((r) => feel.includes(r['memory'] as string))
+    ? m.gibbet.slow
+    : 1;
 }
 
 /** Why `p` takes now, and how many: the law or hunger (`takeWhy`) at defy.json `take`, else a

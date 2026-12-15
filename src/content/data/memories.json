@@ -203,5 +203,8 @@
   {"id":"grew-free","mood":0,"decayDays":3360,"text":"Grew up in a free valley","weight":8,"thoughts":["We never carried a sack to the lord's barn, and we ate."]},
   {"id":"strained","mood":-2,"decayDays":28,"text":"Called the weather, and only a little came","weight":3,"thoughts":["I called with all I had, and the sky gave a trickle."]},
   {"id":"rain-thanks","mood":4,"decayDays":56,"text":"The valley thanked me for the rain","weight":4,"thoughts":["They came to the door with bread for the rain. It was enough."]},
-  {"id":"bank-eased","mood":2,"decayDays":56,"text":"The flood bank is built, and the blame has gone quiet","weight":4,"thoughts":["Let the river rise now. It will not be laid at my door."]}
+  {"id":"bank-eased","mood":2,"decayDays":56,"text":"The flood bank is built, and the blame has gone quiet","weight":4,"thoughts":["Let the river rise now. It will not be laid at my door."]},
+  {"id":"spoke-dead","mood":6,"decayDays":14,"text":"Spoke with {about} at the grave","weight":2,"thoughts":["{about} answered me. I know it."]},
+  {"id":"dread-dead","mood":-6,"decayDays":84,"text":"Saw the dead walk by night","weight":3,"thoughts":["It had no business walking.","I bar the door at night now."]},
+  {"id":"raised-kin","mood":-8,"decayDays":33600,"text":"{about} raised my kin from the grave","weight":8,"thoughts":["{about} would not let my dead lie."]}
 ]
