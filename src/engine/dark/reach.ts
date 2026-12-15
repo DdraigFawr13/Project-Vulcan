@@ -40,10 +40,14 @@ export function reached(
 /** The one their grudge was against is dead or gone: the path ends `victim`, when it has one. */
 export function victimGone(ctx: SystemContext, row: EntityRow, def: CallingDef): boolean {
   const victim = personOf(ctx.world, row['about']);
-  if (!def.ends?.['victim'] || !victim || victim['status'] === 'alive') return false;
-  // A witch cast out and camping nearby is still hunted (hunt.ts).
+  // A witch cast out and camping nearby is still hunted (hunt.ts); one taken back ends the hunt.
   const track = def.stages[row['stage'] as number]?.acts?.track;
-  if (track && victim['status'] === 'outlaw') return false;
+  if (track && victim?.['status'] === 'outlaw') return false;
+  if (!def.ends?.['victim'] || !victim || (victim['status'] === 'alive' && !track)) return false;
+  if (victim['status'] === 'alive') {
+    endPath(ctx, row, 'victim', row['line'] as number, `${victim['name'] as string} came home`);
+    return true;
+  }
   const gone = victim['status'] === 'dead' ? 'is dead' : 'left the valley';
   endPath(ctx, row, 'victim', row['line'] as number, `${victim['name'] as string} ${gone}`);
   return true;

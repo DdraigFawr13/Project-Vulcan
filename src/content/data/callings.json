@@ -869,7 +869,8 @@
               { "test": "magic", "id": "licensed", "word": "of a people who license magic" }
             ] },
             { "test": "misfortune", "from": 84, "must": true, "word": "after {n}" },
-            { "test": "giftseen", "from": 84, "must": true, "word": "since seeing {n}'s gift" }
+            { "test": "giftseen", "from": 84, "must": true, "word": "since seeing {n}'s gift" },
+            { "test": "law", "id": "strange-ways", "event": "welcome", "not": true, "must": true, "word": "" }
           ],
           "hold": 14,
           "acts": { "hunt": true },
@@ -879,7 +880,7 @@
           "id": "testing",
           "sign": "puts the one they watch to the old tests",
           "bar": [],
-          "hold": 28,
+          "hold": 169,
           "acts": { "hunt": true, "test": true },
           "seen": { "where": "any", "text": "carrying salt and an old horseshoe", "once": true }
         },
@@ -1150,6 +1151,7 @@
     "gift": "gift-from",
     "hunt": {
       "season": 84,
+      "days": 84,
       "tests": [
         { "id": "iron", "word": "hung a horseshoe over {name}'s door to see if {they} would pass under it", "memory": "witch-tested" },
         { "id": "salt", "word": "laid salt on {name}'s step to see if {they} would cross it", "memory": "witch-tested" },

@@ -359,6 +359,7 @@ export interface DarkDef {
    * memory it leaves the tested; `days` the hunt's window for a spell or sign seen. */
   hunt: {
     season: number;
+    days: number;
     tests: readonly { id: string; word: string; memory: string }[];
   };
 }

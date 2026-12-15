@@ -260,6 +260,7 @@ export const CALLINGS_SCHEMAS = {
       gift: ref('memories'),
       hunt: obj({
         season: num({ min: 1 }),
+        days: num({ min: 1 }),
         tests: list(obj({ id, word: text, memory: ref('memories') })),
       }),
     }),

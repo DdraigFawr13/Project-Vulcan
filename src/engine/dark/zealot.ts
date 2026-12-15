@@ -52,7 +52,7 @@ function marked(ctx: SystemContext, q: EntityRow): boolean {
 }
 
 /** The one `p` blames: of the marked, the nearest to the misfortune's first actor (else to `p`). */
-export function markOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
+function markOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const { world, content, state } = ctx;
   const friends = new Set(talkersOf(world, content, p));
   const at = findEvent(world.log, state['misfortune'] ?? 0)?.actors[0];

@@ -1,6 +1,6 @@
 // The witch-hunter (P7 Slice 4, V-334 q3 and defaults): the zealot grown into a hunter of real
 // magic. A stage that acts `hunt` marks the Gifted whose spell or sign they saw or heard of
-// lately (gift.json `sheet.tales`, the newest held), else whom the zealot would (`markOf`); never
+// in the last `dark.hunt.days` (gift.json `sheet.tales`, the newest held); never
 // a child, kin or a friend (`dark.blamed`, the same tale). A stage that acts `test` puts them to
 // callings.json `dark.hunt.tests` in turn, one a `season` (`dark.tested`, a memory for the
 // tested): iron over the door, salt on the step, a ducking in the cold river; they shame and
@@ -17,16 +17,19 @@ import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { kill } from './kill.ts';
 import { openPaths, secretOf } from './tables.ts';
-import { blameOn, markOf } from './zealot.ts';
+import { endPath } from './end.ts';
+import { blameOn } from './zealot.ts';
 
 /** The living grown-up, not kin or a friend, whose magic `p` holds the newest tale of. */
 function giftMark(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
   const tales = new Set(content.gift.sheet.tales);
   const friends = new Set(talkersOf(world, content, p));
+  const day = Math.floor(world.tick / TICKS_PER_DAY);
   const held = new Set(
     tableOf(world, 'tale')
       .filter((t) => t['person'] === p.id)
+      .filter((t) => day - (t['heard'] as number) <= content.callings.dark.hunt.days)
       .map((t) => t['story'] as number),
   );
   const ok = (q: EntityRow | undefined): q is EntityRow =>
@@ -73,9 +76,15 @@ export function huntDay(ctx: SystemContext): void {
     const acts = darkActs(world, content, row['person'] as number);
     if (!acts.hunt) continue;
     const p = personOf(world, row['person'])!;
+    if (p['status'] !== 'alive') continue;
     if (!row['about']) {
-      const q = giftMark(ctx, p) ?? markOf(ctx, p);
+      const q = giftMark(ctx, p);
       if (q) blameOn(ctx, row, p, q);
+      // Ready to name with nobody to name: the witch talk dies away.
+      else if (acts.accuse) {
+        endPath(ctx, row, 'dry', row['line'] as number, content.callings.dark.accuse.nobody);
+        continue;
+      }
     }
     const q = personOf(world, row['about']);
     if (acts.test && q?.['status'] === 'alive' && grown(world, content, q)) testOne(ctx, row, p, q);

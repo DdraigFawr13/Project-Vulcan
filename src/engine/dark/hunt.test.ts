@@ -102,13 +102,24 @@ describe('the witch-hunter', () => {
     expect(lines(w, 'dark.killed').at(-1)!.actors).toEqual([row['person'], g.id]);
   });
 
-  it('is laid down when the law lets strange folk be, and ends many ways in content', () => {
+  it('is laid down by the law at Welcome, with nobody seen, or the witch home; ends many ways', () => {
     const { w, ctx, row } = valley(1);
     const set = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
     addEntity(w, 'law', { law: 'strange-ways', setting: 'welcome', line: set, changed: w.tick });
     w.tick += DAY;
     pathDay(ctx);
     expect(row['end']).toBe('law');
+    // Ready to name with no Gifted seen lately: the witch talk dies away.
+    const late = valley(2);
+    late.w.tick += (content.callings.dark.hunt.days + 1) * DAY;
+    huntDay(late.ctx);
+    expect(late.row['end']).toBe('dry');
+    // Hunting one cast out who was taken back: the hunt ends.
+    const home = valley(3);
+    home.row['about'] = home.g.id;
+    home.w.tick += DAY;
+    pathDay(home.ctx);
+    expect(home.row['end']).toBe('victim');
     const def = content.callings.callings.find((c) => c.id === 'witch-hunter')!;
     expect(Object.keys(def.ends ?? {}).length).toBeGreaterThanOrEqual(3);
   });
