@@ -171,3 +171,6 @@ export {
 } from './rockcut.ts';
 export { planCut, type CutSite } from './rockcut.ts';
 export { cutsHome, finishRockHome, inRockHome, planRockHome } from './rockhome.ts';
+export { loseRows, standing as standingRows } from './flooded.ts';
+export { named as houseCalled } from './floodhomes.ts';
+export { fallPlan } from './plans.ts';

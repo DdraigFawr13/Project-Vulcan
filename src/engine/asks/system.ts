@@ -12,6 +12,7 @@ import { dreamsHour } from './dreams.ts';
 import { guestsAsk, guestsMinute } from './guests.ts';
 import { mastersAsk, mastersCome } from './masters.ts';
 import { harvestAfter, shrineAsks } from './shrine.ts';
+import { witchesCome } from './witch.ts';
 import { REGARD_TABLES, strangersAsk, villagesDue } from './villages.ts';
 
 /** A carrier no longer hauling for the ask is no longer on the way. */
@@ -32,13 +33,15 @@ export const asksSystem: System = {
     ...['ask.done', 'ask.late', 'ask.passed', 'ask.unanswered', 'ask.bookTaken'],
     ...['guest.asked', 'guest.stays', 'guest.tale', 'dream.asked'],
     ...['master.came', 'master.asked', 'master.book', 'master.taught'],
+    ...['witch.came', 'witch.asked', 'witch.taught'],
   ],
   stream: 'asks',
   tables: REGARD_TABLES,
   // `seen` the newest stranger's coming already heard; `home` the last harvest-home supper row
   // the shrine asked at; `guest` the season of the last guest's ask (year × 4 + season); `master`
-  // the year the last wandering master came (masters.ts).
-  initialState: { seen: 0, home: 0, guest: -1, master: 0 },
+  // the year the last wandering master came (masters.ts); `witch` the year the last hedge-witch came
+  // (witch.ts).
+  initialState: { seen: 0, home: 0, guest: -1, master: 0, witch: 0 },
   commands: {
     takeAsk: (ctx, command, cause) => takeAsk(ctx, command.data, cause),
     passAsk: (ctx, command, cause) => passAsk(ctx, command.data, cause),
@@ -51,6 +54,7 @@ export const asksSystem: System = {
     guestsMinute(ctx);
     if (ctx.world.tick % TICKS_PER_HOUR) return;
     state['master'] = mastersCome(ctx, state['master'] ?? 0);
+    state['witch'] = witchesCome(ctx, state['witch'] ?? 0);
     letGo(ctx);
     villagesDue(ctx);
     dreamsHour(ctx);

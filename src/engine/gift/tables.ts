@@ -15,7 +15,26 @@ export const GIFT_TABLES: Schemas = {
     ...{ person: 'entity', tier: 'text', school: 'text', power: 'int', why: 'text' },
     ...{ line: 'event', knacks: 'count', said: 'int', hand: 'count', handJob: 'text' },
     ...{ shown: 'int', piece: 'int', study: 'count', studyDay: 'int', book: 'int' },
+    // Slice 2 (V-330): `taught` the line of the first spell (0 untaught), `spells` learnt ('|'),
+    // `lesson` hours toward the next, `by` the teacher of the last hour of lessons, `last` the
+    // line of the last spell learnt; `signs` shown, `signLine` the last one someone saw; `burst`
+    // the outburst's line (0 none, once a life).
+    ...{ taught: 'event', spells: 'text', lesson: 'count', by: 'entity', last: 'event' },
+    ...{ signs: 'count', signLine: 'event', burst: 'event' },
   },
+  /** A taught Gifted teaching one pupil of their school (Slice 2 q3), under the Apprentices law;
+   * `ended` the tick it ended (0 while it holds). */
+  giftbond: {
+    ...{ teacher: 'entity', pupil: 'entity', school: 'text', line: 'event', since: 'int' },
+    ended: 'int',
+  },
+};
+
+/** The fields a new gift row starts with besides who, tier, school, power, why and line. */
+export const FRESH = {
+  ...{ knacks: 0, said: 0, hand: 0, handJob: '', shown: 0, piece: 0, study: 0, studyDay: 0 },
+  ...{ book: 0, taught: 0, spells: '', lesson: 0, by: 0, last: 0, signs: 0, signLine: 0 },
+  burst: 0,
 };
 
 /** The gift row of person `id`, if the gift system has rolled one. */
@@ -30,3 +49,31 @@ export const rankOf = (content: EngineContent, tier: string): number =>
 /** Whether a tier is `raised` or stronger ("Gifted or stronger"). */
 export const isGifted = (content: EngineContent, tier: string): boolean =>
   rankOf(content, tier) >= rankOf(content, content.gift.raised);
+
+/** The spells a gift of `school` at `power` can reach, weakest first (abilities.json, without the
+ * effect kinds learn `never` teaches). */
+export function spellsWithin(content: EngineContent, school: string, power: number) {
+  return content.abilities
+    .filter(
+      (a) =>
+        a.school === school &&
+        (a.requirements?.['power'] ?? 0) <= power &&
+        !content.gift.learn.never.includes(a.effect?.kind ?? ''),
+    )
+    .sort((a, b) => (a.requirements?.['power'] ?? 0) - (b.requirements?.['power'] ?? 0));
+}
+
+/** The spells a gift row knows. */
+export const spellsOf = (g: EntityRow): string[] =>
+  String(g['spells'] ?? '')
+    .split('|')
+    .filter((x) => x);
+
+/** The next spell gift row `g` could learn, if Gifted and any is left within its power. */
+export function nextSpell(content: EngineContent, g: EntityRow) {
+  if (!isGifted(content, g['tier'] as string)) return undefined;
+  const known = spellsOf(g);
+  return spellsWithin(content, g['school'] as string, g['power'] as number).find(
+    (a) => !known.includes(a.id),
+  );
+}

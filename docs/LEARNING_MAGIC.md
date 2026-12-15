@@ -30,3 +30,15 @@ Round `questions-p7-s2-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - A child's signs make tales, never an accusation (V-250 q6). Only grown-ups break out.
 - Great strain is a spouse, child, parent or sibling dead; a wound or a near escape from a beast; or a fight or a shaming at the moot.
 - A taught Gifted casts nothing until Slice 3; until then being taught shows on the person sheet and in lines only.
+
+## Build, part 1 (V-335)
+
+Engine module `gift` (`learn.ts`, `bonds.ts`, `signs.ts`, `outburst.ts`, `burst.ts`, `witch.ts`) and engine asks `witch.ts`; dials in `gift.json` `learn`, `signs`, `outburst`, `witch`. Small defaults chosen in the build:
+
+- **A season of lessons** is 120 hours with the teacher, both awake within 12 tiles of each other (`learn.hours`, `learn.reach`); a guess to tune. Fighting spells (`effect.kind` `damage`, so flame lash) are never taught (`learn.never`).
+- **A valley teacher** teaches only a spell they know; under By choice (the custom) only their own child, kin (a parent or sibling) or a friend; under Every master anyone of their school.
+- **Signs:** one in 2,000 awake hours, three times as likely in a low mood (under 4,000, Low or Miserable), twice at work of their school (about one a season); a sign nobody saw is still a line, but only a seen sign sends word.
+- **The town's middle** for the witch's spot reason is the green (build `greenOf`), not the median of beds the mock-up measured.
+- **Outburst:** 25 in 100 at each great strain. Grief is `health.died` (the dead's spouse, child, parent or sibling); fear is `health.hurt` or `wild.attacked`; rage is a brawl (`defy.brawled`, `tavern.brawled`), a punishment heard at the moot (`defy.punished`) or a witchcraft accusation (`dark.accused`). What each school does, within 8 tiles: fire takes the thatch of the house they are in or nearest and burns up to 3 stacks of stores in it (food, seed, flour, cloth, fleece, flax, clothes, candles); air strips a roof (the thatcher lays it again); earth drops one wall of the nearest house back to a plan for the builders; water drowns 6 rows of the nearest crop (`field.burst`); life, with a flock kept, has beasts trample 6 rows of the nearest sown field; mind gives every grown-up within reach a day of dread (`dread-day`, mood -3). With nothing near, the outburst is a line only.
+- **The hedge-witch** is a healer (herbalism 8 to 12), Gifted, 15 in 100 strong, with every spell within her power. She uses the masters' ask and guest path (source `wanderer`), asks in her own line (`witch.asked`), and at her season's end (`witch.taught`) is talked over by the band only if she would stay; otherwise she walks home.
+- **Part 2** adds books of a school (the scribe writes a taught Gifted's spells; a year of reading gives the next spell) and the taught line on the person sheet.

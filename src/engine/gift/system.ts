@@ -2,13 +2,17 @@
 // for every living member of the valley who has none yet (the founders in the first hour, a child
 // the hour they are born, a newcomer the hour they are let stay), then the knacks and the days of
 // study. A line only for Gifted or stronger: the player's, the valley does not know (V-320).
-import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
+import { pronouns, TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
 import { addEntity, personOf } from '../entity/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
+import { bondsDay } from './bonds.ts';
 import { knackHour } from './knack.ts';
+import { learnHour } from './learn.ts';
+import { outburstHour } from './outburst.ts';
+import { signsHour } from './signs.ts';
 import { rollGift, spotNear, type Rolled } from './roll.ts';
 import { studyHour, wakeMonth } from './study.ts';
-import { GIFT_TABLES, giftOf, isGifted } from './tables.ts';
+import { FRESH, GIFT_TABLES, giftOf, isGifted } from './tables.ts';
 
 /** Where a child was born: their laid bedroll (put down at their mother's side), else where they
  * stand. */
@@ -88,17 +92,7 @@ function roll(ctx: SystemContext, p: EntityRow): void {
   const line = isGifted(content, r.tier) ? tell(ctx, p, r, parents, site) : 0;
   addEntity(world, 'gift', {
     ...{ person: p.id, tier: r.tier, school: r.school, power: r.power, why, line },
-    ...{
-      knacks: 0,
-      said: 0,
-      hand: 0,
-      handJob: '',
-      shown: 0,
-      piece: 0,
-      study: 0,
-      studyDay: 0,
-      book: 0,
-    },
+    ...FRESH,
   });
 }
 
@@ -106,7 +100,10 @@ export const giftSystem: System = {
   id: 'gift',
   every: 'hour',
   stream: 'magic',
-  emits: ['gift.born', 'gift.came', 'gift.knack', 'gift.awoke'],
+  emits: [
+    ...['gift.born', 'gift.came', 'gift.knack', 'gift.awoke', 'gift.sign', 'gift.taught'],
+    ...['gift.spell', 'gift.bond', 'gift.outburst', 'field.burst'],
+  ],
   tables: GIFT_TABLES,
   run(ctx) {
     const { world } = ctx;
@@ -116,5 +113,11 @@ export const giftSystem: System = {
     ctx.state['hands'] = knackHour(ctx);
     studyHour(ctx);
     if (world.tick % TICKS_PER_DAY === 0) wakeMonth(ctx);
+    // Slice 2 (V-330): signs, outbursts, Gifted teachers and lessons.
+    signsHour(ctx);
+    outburstHour(ctx);
+    if (world.tick % TICKS_PER_DAY === ctx.content.gift.learn.bondHour * TICKS_PER_HOUR)
+      bondsDay(ctx);
+    learnHour(ctx);
   },
 };

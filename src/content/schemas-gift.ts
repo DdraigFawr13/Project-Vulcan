@@ -1,6 +1,6 @@
 // Shape of the gift file (src/content/data/gift.json, P7 Slice 1, V-325). What each dial does:
 // engine/core/gift.ts and docs/THE_GIFT.md.
-import { list, map, num, obj, ref } from './schema';
+import { list, map, num, obj, oneOf, ref } from './schema';
 import { count, text } from './schema-fields';
 
 const times = obj({ times: num({ min: 1 }), school: num({ min: 0, max: 100 }) });
@@ -23,5 +23,43 @@ export const GIFT_SCHEMAS = {
     jobs: map(list(ref('jobs')), 'schools'),
     sites: map(text),
     words: map(text),
+    learn: obj({
+      hours: num({ min: 1 }),
+      reach: count,
+      never: list(text),
+      bondHour: num({ min: 0, max: 23 }),
+    }),
+    signs: obj({
+      perHours: num({ min: 1 }),
+      upset: obj({ below: num(), times: num({ min: 1 }) }),
+      work: num({ min: 1 }),
+      words: map(list(text), 'schools'),
+    }),
+    outburst: obj({
+      chance: num({ min: 0, max: 100 }),
+      near: count,
+      stores: count,
+      rows: count,
+      grief: list(text),
+      fear: list(text),
+      rage: list(text),
+      burns: list(text),
+      dread: ref('memories'),
+      schools: map(
+        obj({ does: oneOf('fire', 'field', 'wall', 'roof', 'flock', 'dread'), words: text }),
+        'schools',
+      ),
+      why: map(text),
+    }),
+    witch: obj({
+      noun: text,
+      from: count,
+      months: list(count),
+      odds: num({ min: 0, max: 100 }),
+      strong: num({ min: 0, max: 100 }),
+      skill: ref('abilities'),
+      level: list(count),
+      reach: count,
+    }),
   }),
 };
