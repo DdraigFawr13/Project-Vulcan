@@ -11,4 +11,5 @@ export type { FieldType, Schemas, TableSchema } from './tables.ts';
 export { alive, awake, far, people, personName, personOf, skillLine, tableOf } from './rows.ts';
 export { pushers, pushOf, type Pusher } from './callings.ts';
 export { cellOf, darkActs, inCell, kinOf, pathOf } from './dark.ts';
+export { charmHeld, charmOn } from './charm.ts';
 export { lessMinutes, wayBy, wayEffect } from './ways.ts';

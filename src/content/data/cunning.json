@@ -41,5 +41,77 @@
    "late": "it went wrong, and {they} will sleep the day away",
    "cost": ", and it wore {them}"
   }
+ },
+ "enchant": {
+  "minutes": 240,
+  "dig": 120,
+  "near": 4,
+  "stone": "aura-stone",
+  "rare": [
+   "silver-ore",
+   "gold-ore",
+   "gems",
+   "obsidian",
+   "aura-stone"
+  ],
+  "parts": [
+   "bone",
+   "hide",
+   "fat"
+  ],
+  "warm": 8,
+  "speed": 10,
+  "slow": 90,
+  "pail": 2,
+  "schools": {
+   "fire": {
+    "gift": "warm",
+    "cost": "burn",
+    "odds": 480,
+    "gives": "warms its holder in any cold",
+    "costs": "scorches its holder now and then",
+    "what": "was scorched by {their} enchanted {tool}"
+   },
+   "earth": {
+    "gift": "wear",
+    "cost": "slow",
+    "odds": 0,
+    "gives": "never wears",
+    "costs": "its holder walks a tenth slower",
+    "what": ""
+   },
+   "water": {
+    "gift": "pail",
+    "cost": "chill",
+    "odds": 960,
+    "gives": "lets its holder water twice the rows a pail",
+    "costs": "chills its holder now and then",
+    "what": "was chilled through by {their} enchanted {tool}"
+   },
+   "air": {
+    "gift": "speed",
+    "cost": "wake",
+    "odds": 24,
+    "gives": "works a tenth faster",
+    "costs": "costs its holder an hour's sleep now and then",
+    "what": "woke an hour early, restless, {their} enchanted {tool} by the bed"
+   },
+   "life": {
+    "gift": "speed",
+    "cost": "cut",
+    "odds": 480,
+    "gives": "works a tenth faster",
+    "costs": "thirsts, and cuts its holder now and then",
+    "what": "was cut by {their} enchanted {tool}, which thirsts"
+   },
+   "mind": {
+    "gift": "beasts",
+    "cost": "dreams",
+    "odds": 48,
+    "gives": "keeps beasts from catching its holder off guard",
+    "costs": "brings its holder bad dreams",
+    "what": "dreamt badly, {their} enchanted {tool} by the bed"
+   }
+  }
  }
 }

@@ -9,7 +9,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, darkActs, inCell, type Schemas } from '../entity/index.ts';
+import { addEntity, charmHeld, darkActs, inCell, type Schemas } from '../entity/index.ts';
 import { foodGoneLine, itemsAt } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { heatAt } from '../fire/index.ts';
@@ -184,7 +184,11 @@ function hourOf(
       asleep(p) && (onBedroll(world, p) || inBedOrCell(world, p)) ? life.warmth.bedroll : 0;
     // A camp fire on a trip (6W Slice 5, land camp.ts) warms the one who lit it.
     const fire = (p['fire'] as number) > world.tick ? content.work.scout.camp.heat : 0;
-    const short = life.warmth.comfort - (feels(ctx, p) + bed + fire);
+    // A fire-enchanted tool warms its holder in any cold (P7 Slice 6, V-343).
+    const charm = content.cunning.enchant.schools[charmHeld(world, p.id)]?.gift === 'warm';
+    const short =
+      life.warmth.comfort -
+      (feels(ctx, p) + bed + fire + (charm ? content.cunning.enchant.warm : 0));
     if (short > 0) return -short * life.warmth.perDegree;
     // Somewhere warm, the colder they came in the faster they thaw: `catchUp` of the way back
     // to the warning line each hour, on top of the steady rise (so a long cold walk home is

@@ -7,6 +7,7 @@
 // and depth drawn by weight into the health system. One line, `wild.attacked`, tells it all and
 // cites the sighting; the pack then draws off to its den. Witnesses within `witness` remember.
 import { streamFor, type EntityRow, list, cheb } from '../core/index.ts';
+import { charmHeld } from '../entity/index.ts';
 import { heldSpeed, people, skillOf, spotOf } from '../band/index.ts';
 import { pronouns, wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -31,6 +32,8 @@ function exposed(ctx: SystemContext, t: EntityRow): boolean {
   const { world, content } = ctx;
   if (t['status'] !== 'alive' || t['z'] !== 0 || t['doing'] === 'stand' || sheltered(ctx, t))
     return false;
+  // A mind-enchanted tool's holder is never caught off guard (P7 Slice 6, V-343).
+  if (content.cunning.enchant.schools[charmHeld(world, t.id)]?.gift === 'beasts') return false;
   const mates = people(world).filter(
     (q) =>
       q.id !== t.id &&

@@ -1,7 +1,8 @@
 // The P7 Slice 6 (V-343) still and its draughts, script-drawn stand-ins (docs/ART.md): `furn.still`,
 // a clay pot on a small stone hearth against a wall with a copper pipe running to a wooden
 // cooling tub, and the `items` frames `item.draught-fever` (a stoppered clay bottle with a red
-// thread) and `item.draught-sleep` (a dark bottle with a blue thread). Colours only from
+// thread), `item.draught-sleep` (a dark bottle with a blue thread) and, for enchanting (part 2),
+// `item.aura-stone` (a slate stone with a violet vein). Colours only from
 // art/palette.gpl, a 1 px ink outline, lit from the top left like the loom.
 // Usage: node tools/draw-still.mjs, then node tools/draw-items.mjs and node tools/pack-sheet.mjs
 // buildings / items.
@@ -66,7 +67,21 @@ export function draughtItems(p = readPalette()) {
   return {
     'item.draught-fever': bottle(p.sandstone, p['sandstone light'], p['gem red']),
     'item.draught-sleep': bottle(p['slate dark'], p.slate, p['aura water']),
+    'item.aura-stone': auraStone(p),
   };
+}
+
+/** Part 2's aura stone: a grey slate stone dug at an aura spot, veined with a faint violet glow. */
+function auraStone(p) {
+  const s = surface();
+  s.ell(16, 26, 9, 2, p['grass dark']);
+  s.ell(16, 19, 9, 7, p.slate, p['slate light']);
+  s.rect(10, 18, 5, 1, p['aura mind']);
+  s.rect(14, 19, 4, 1, p['aura mind']);
+  s.rect(18, 20, 4, 1, p['aura mind']);
+  s.rect(12, 14, 3, 2, p['slate light']);
+  s.outline(p.ink);
+  return s.image;
 }
 
 if (isMain(import.meta.url)) {
