@@ -12,7 +12,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [ ] Slice 2, learning and the hedge-witch (engine); mock-up V-330, `docs/LEARNING_MAGIC.md`; part 1 (signs, outburst, hedge-witch, teachers) built V-336; part 2 (books, person sheet) next
 - [ ] Slice 3, spells at work and the burnt-out (engine); mock-up V-332, `docs/SPELLS_AT_WORK.md`
 - [ ] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine); mock-up V-334, `docs/MAGIC_SEEN.md`
-- [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56)
+- [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56); mock-up V-338, `docs/MAGIC_SCREENS.md`
 - [ ] Slice 6, the still, the ward-carver, enchanting, the bargain-witch
 - [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller
 - [ ] Slice 8, the necromancer and the fey-touched
@@ -70,10 +70,10 @@ Mock-up: Engine (beliefs about casters by culture, the Strange ways law with the
 
 ### Slice 5: magic on screen, part 1
 
-Taste board for how magic looks (VR-56), then a screen mock-up: the gift on the person sheet (player only, marked secret until seen), spell lines, the Gift on the Laws sheet. Done when: each reads at 390 px with taps at 42 px or more; nothing on screen recomputes a rule.
+Taste board for how magic looks (VR-56), then a screen mock-up: the gift on the person sheet (player only, marked secret until seen), spell lines, the Gift on the Laws sheet. Done when: each reads at 390 px with taps at 44 px or more (V-077); nothing on screen recomputes a rule; a secret Gifted shows to the player only, and the Laws page names a Gifted only once known (V-338).
 
 - Waits for: Slice 4.
-- Reading list: `docs/UI_STYLE.md`; `docs/MAGIC.md`; `src/ui/personsheet.ts`; `src/ui/laws.ts`
+- Reading list: `docs/UI_STYLE.md`; `docs/MAGIC.md`; `docs/MAGIC_SCREENS.md`; `src/ui/personsheet.ts`; `src/ui/laws.ts`
 
 ### Slice 6: the still, the ward-carver, enchanting, the bargain-witch
 
