@@ -753,6 +753,13 @@ table.grid th small {
   stroke-width: 2.4;
   stroke-linecap: round;
 }
+.pslot .gface .pupil {
+  fill: var(--gilt-leaf);
+  stroke: none;
+}
+.pslot .gface.known .pupil {
+  fill: var(--oak-dark);
+}
 .pslot .gface.known.s-air {
   stroke-width: 3.4;
 }
