@@ -8,7 +8,7 @@
 import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { grown } from '../family/index.ts';
 import { firesOf, pieceOfFire, placeOf } from '../fire/index.ts';
-import { darkActs, personOf } from '../entity/index.ts';
+import { darkActs, pathOf, personOf } from '../entity/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { warmTarget } from './warm.ts';
@@ -130,10 +130,11 @@ function castable(ctx: SystemContext, g: EntityRow, p: EntityRow): string[] {
 function fizzled(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: Target) {
   const odds = darkActs(ctx.world, ctx.content, p.id).fizzle ?? 0;
   if (!odds || ctx.rng().int(100) >= odds) return false;
-  spend(ctx, g, p, spell, 1);
+  tire(ctx, g, p, spell, 1);
+  const stage = (pathOf(ctx.world, p.id)?.['line'] as number) ?? 0;
   const name = ctx.content.abilities.find((a) => a.id === spell)?.name ?? spell;
   const line = ctx.emit('gift.fizzle', {
-    causes: [...new Set([t.cite, g['taught'] as number].filter((l) => l > 0))],
+    causes: [...new Set([stage, t.cite, g['taught'] as number].filter((l) => l > 0))],
     actors: [p.id],
     data: {
       ...{ name: p['name'] as string, spell: name.toLowerCase() },
@@ -142,6 +143,15 @@ function fizzled(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, 
   });
   g['castLine'] = line;
   return true;
+}
+
+/** The rest and a use of the day, spent (a cast, an overcast or a fizzle). */
+function tire(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, times: number) {
+  const rest = needOf(ctx.world, p.id, 'rest');
+  if (rest) changeNeed(ctx.content, rest, -ctx.content.gift.cast.rest * times);
+  const uses = usesOf(g);
+  uses.set(spell, (uses.get(spell) ?? 0) + 1);
+  g['uses'] = [...uses].map(([k, n]) => `${k}=${n}`).join('|');
 }
 
 /** Spends the rest and counts the cast; returns whether it is the first of this spell (an
@@ -153,11 +163,7 @@ export function spend(
   spell: string,
   times: number,
 ) {
-  const rest = needOf(ctx.world, p.id, 'rest');
-  if (rest) changeNeed(ctx.content, rest, -ctx.content.gift.cast.rest * times);
-  const uses = usesOf(g);
-  uses.set(spell, (uses.get(spell) ?? 0) + 1);
-  g['uses'] = [...uses].map(([k, n]) => `${k}=${n}`).join('|');
+  tire(ctx, g, p, spell, times);
   g['casts'] = (g['casts'] as number) + 1;
   const cast = String(g['cast'] ?? '')
     .split('|')
@@ -201,7 +207,7 @@ function castFor(ctx: SystemContext, g: EntityRow, p: EntityRow, over: Overcast)
     const spent = left(ctx, g, spell) <= 0;
     const worn = tired(ctx, p);
     const may = !spent && !worn;
-    if ((may || (isGrown && t.hard)) && fizzled(ctx, g, p, spell, t)) continue;
+    if (may && fizzled(ctx, g, p, spell, t)) continue;
     if (may) cast(ctx, g, p, spell, t);
     else if (isGrown && t.hard) over(ctx, g, p, spell, t, spent ? 'spent' : 'tired');
   }

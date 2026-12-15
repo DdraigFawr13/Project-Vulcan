@@ -13,9 +13,11 @@ import type { SystemContext } from '../sim/index.ts';
 /** A dimmed gift's power comes and goes with the stage. */
 function dimmed(g: EntityRow, dim: number): void {
   const was = (g['dimmed'] as number) ?? 0;
-  if (was === dim) return;
-  g['power'] = Math.max(0, (g['power'] as number) + was - dim);
-  g['dimmed'] = dim;
+  if (was > 0 === dim > 0) return;
+  // Gives back what was taken, or takes up to `dim` (never below 0).
+  const power = (g['power'] as number) + was;
+  const taken = Math.min(power, dim);
+  Object.assign(g, { power: power - taken, dimmed: taken });
 }
 
 /** The gift is gone: tier none, a line and a memory for life. */
@@ -36,8 +38,11 @@ function spend(ctx: SystemContext, g: EntityRow, p: EntityRow): void {
 /** Each hour: what the burnt-out path's stage does to each Gifted on it. */
 export function burntHour(ctx: SystemContext): void {
   const { world, content } = ctx;
-  if (!(world.entities['path'] ?? []).some((r) => r['path'] === 'burnt-out' && !r['ended'])) return;
-  for (const g of world.entities['gift'] ?? []) {
+  const gifts = world.entities['gift'] ?? [];
+  const open = (world.entities['path'] ?? []).some((r) => r['path'] === 'burnt-out' && !r['ended']);
+  // A path ended while dimmed still gives the power back.
+  if (!open && !gifts.some((g) => g['dimmed'])) return;
+  for (const g of gifts) {
     if (g['spentLine'] || !g['over']) continue;
     const p = personOf(world, g['person'] as number);
     if (p?.['status'] !== 'alive') continue;

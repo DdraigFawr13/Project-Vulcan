@@ -985,7 +985,6 @@
           "id": "spent",
           "sign": "has spent the gift: it is gone",
           "bar": [],
-          "feed": { "memory": "overcast-toll", "word": "reached past their strength again", "lack": "has not paid for an overcast in {n} days" },
           "acts": { "worn": 75, "spent": true }
         }
       ],

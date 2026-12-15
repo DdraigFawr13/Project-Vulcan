@@ -119,33 +119,38 @@ describe('the burnt-out', () => {
     expect(memoriesOf(w, p.id).some((m) => m['memory'] === 'gift-lost')).toBe(true);
   });
 
-  it('makes peace once they teach a pupil, gives power back on easing, and spares a child', () => {
-    const { w, gctx, dctx, p, g } = valley(content);
-    toll(gctx, p);
-    openDay(dctx);
-    days(w, 1);
-    toll(gctx, p);
-    days(w, 7);
-    pathDay(dctx);
-    burntHour(gctx);
-    expect(g['power']).toBe(3);
+  it('eases a dimmed gift back after a season, makes peace with a pupil, and spares a child', () => {
+    const dim = () => {
+      const v = valley(content);
+      toll(v.gctx, v.p);
+      openDay(v.dctx);
+      days(v.w, 1);
+      toll(v.gctx, v.p);
+      days(v.w, 7);
+      pathDay(v.dctx);
+      burntHour(v.gctx);
+      expect(v.g['power']).toBe(3);
+      return v;
+    };
     // A season with no toll: eased back to worn, the power given back.
-    days(w, 90);
-    pathDay(dctx);
-    burntHour(gctx);
-    expect(lines(w, 'dark.eased')).toHaveLength(1);
-    expect(g['power']).toBe(5);
-    // A pupil held a stage's days: peace.
+    const eased = dim();
+    days(eased.w, 90);
+    pathDay(eased.dctx);
+    burntHour(eased.gctx);
+    expect(lines(eased.w, 'dark.eased')).toHaveLength(1);
+    expect(eased.g['power']).toBe(5);
+    // Dimmed, with a pupil held a stage's days: peace, and the power given back too.
+    const { w, gctx, dctx, p, g } = dim();
     const pupil = (w.entities['person'] ?? [])[1]!;
     const bond = { teacher: p.id, pupil: pupil.id, school: 'fire', line: w.begunEvent };
     w.entities['giftbond'] = [{ id: 9_999, ...bond, since: w.tick, ended: 0 }];
     days(w, 7);
     pathDay(dctx);
     const [ended] = lines(w, 'dark.ended');
-    expect(String(ended!.data['why'] ?? ended!.data['words'] ?? '')).toMatch(
-      pupil['name'] as string,
-    );
+    expect(String(ended!.data['why'] ?? '')).toMatch(pupil['name'] as string);
     expect(memoriesOf(w, p.id).some((m) => m['memory'] === 'at-peace')).toBe(true);
+    burntHour(gctx);
+    expect(g['power']).toBe(5);
     // A child with a toll is never looked at.
     const kid = (w.entities['person'] ?? [])[2]!;
     kid['born'] = (kid['born'] as number) + 40;
