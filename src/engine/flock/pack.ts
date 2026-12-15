@@ -69,8 +69,11 @@ export function packTakes(ctx: SystemContext): void {
   for (const flock of flocksOf(world)) {
     const broke = !!flock['folded'];
     if (broke ? !breaksIn(ctx) || flock['watch'] : !flock['outLine']) continue;
-    // A calm laid on the flock (gift `land.ts`) keeps the pack off it tonight.
-    if ((flock['calmed'] as number) > world.tick) continue;
+    // A calm laid on the flock (gift `land.ts`) keeps the pack off it tonight: once a night, a line.
+    if ((flock['calmed'] as number) > world.tick) {
+      calmHeld(ctx, flock, pack);
+      continue;
+    }
     if (lureTile(world, flock) !== arrival.tile) continue;
     if ((flock['takenAt'] as number) > (pack['visitAt'] as number)) continue;
     const prey = keptOf(world, flock)
@@ -99,4 +102,19 @@ export function packTakes(ctx: SystemContext): void {
     feedPack(ctx, line);
     return;
   }
+}
+
+/** The pack came to a calmed flock and passed it by: a line once a calm, citing the cast and the
+ * pack's hunger. */
+function calmHeld(ctx: SystemContext, flock: EntityRow, pack: EntityRow): void {
+  if (!flock['calmBy']) return;
+  const by = (ctx.world.entities['gift'] ?? []).find((g) => g['person'] === flock['calmBy']);
+  const cast = (by?.['castLine'] as number) || 0;
+  ctx.emit('flock.calmHeld', {
+    causes: [cast, pack['hungryLine'] as number].filter((l) => l > 0),
+    actors: flock['calmBy'] ? [flock['calmBy'] as number] : [],
+    data: {},
+  });
+  // Told once: the calm holds till dawn, its caster cleared.
+  flock['calmBy'] = 0;
 }

@@ -3,7 +3,7 @@
 // wet (the weather's daily flag, drawn at midnight) reads it in time to cover the cut hay lying
 // in swaths: that day's rain spoils none of it (half strength: half as much, flock `hay.ts`). A
 // mind Gifted at the flock while the pack is hungry enough to come calms the flock for the night:
-// the pack passes it by till dawn (flock `pack.ts`). A water Gifted beside a foul well, at its
+// the pack passes it by till dawn (flock `pack.ts`, a `flock.calmHeld` line citing the cast). A water Gifted beside a foul well, at its
 // cleaning or at the work of the gift, sweetens it at once (build `wellCleaned`).
 import { TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
 import { foulWells, wellCleaned, wellOfFoul } from '../build/index.ts';
@@ -20,17 +20,16 @@ const flockWhere = (ctx: SystemContext, wants: (f: EntityRow) => boolean) =>
 /** Read the rain or the sky: covers today's swaths on a day that will turn wet. */
 export function readTarget(ctx: SystemContext, p: EntityRow): Target | undefined {
   const { world } = ctx;
-  if (!world.systems['flock']?.['wetNow']) return undefined;
-  const flock = flockWhere(
-    ctx,
+  if (!world.systems['flock']?.['wetNow'] || world.tick % TICKS_PER_DAY === 0) return undefined;
+  const out = flocksOf(world).filter(
     (f) => (f['swaths'] as number[]).length > 0 && (f['covered'] as number) < world.tick,
   );
-  if (!flock) return undefined;
+  if (!out.length) return undefined;
   const midnight = (Math.floor(world.tick / TICKS_PER_DAY) + 1) * TICKS_PER_DAY;
-  const swaths = (flock['swaths'] as number[]).length;
+  const swaths = out.reduce((n, f) => n + (f['swaths'] as number[]).length, 0);
   return {
     run: (half) => {
-      Object.assign(flock, { covered: midnight, coverBy: half ? 500 : 1000 });
+      for (const f of out) Object.assign(f, { covered: midnight, coverBy: half ? 500 : 1000 });
       return (ctx.content.gift.cast.words['read'] ?? '').replace('{swaths}', String(swaths));
     },
     cite: (world.systems['weather']?.['spell'] as number) || (p['took'] as number),
@@ -44,9 +43,12 @@ export function calmTarget(ctx: SystemContext, p: EntityRow): Target | undefined
   const pack = packOf(world);
   const dials = content.wild.pack;
   if (!pack || (pack['hunger'] as number) < dials.visit) return undefined;
+  // A folded flock is safe unless the pack is starved enough to break in (flock `pack.ts`).
+  const breaks = (pack['hunger'] as number) >= content.flock.watch.breakIn;
   const flock = flockWhere(
     ctx,
-    (f) => headOf(world, f) > 0 && (f['calmed'] as number) <= world.tick,
+    (f) =>
+      headOf(world, f) > 0 && (f['calmed'] as number) <= world.tick && (!f['folded'] || breaks),
   );
   if (!flock) return undefined;
   const day = Math.floor(world.tick / TICKS_PER_DAY) * TICKS_PER_DAY;
@@ -54,7 +56,8 @@ export function calmTarget(ctx: SystemContext, p: EntityRow): Target | undefined
   const until = dawn > world.tick ? dawn : dawn + TICKS_PER_DAY;
   return {
     run: () => {
-      flock['calmed'] = until;
+      // The cast's line is written after this; the pack's passing cites the gift row's castLine.
+      Object.assign(flock, { calmed: until, calmBy: p.id });
       return content.gift.cast.words['calm'] ?? '';
     },
     cite: (pack['hungryLine'] as number) || (p['took'] as number),

@@ -165,7 +165,7 @@ function warmAt(ctx: SystemContext, p: EntityRow): boolean {
 
 /** Beside the foul well till the hour's cast sweetens it, an hour at most. */
 function wellAt(ctx: SystemContext, p: EntityRow): boolean {
-  p['work'] = (p['work'] as number) + 1;
+  if (!(p['path'] as number[]).length) p['work'] = (p['work'] as number) + 1;
   const foul = foulWells(ctx.world).some((r) => r.id === p['target']);
   return !foul || (p['work'] as number) > TICKS_PER_HOUR ? stop(p) : true;
 }
