@@ -44,7 +44,7 @@ export function witchReason(world: WorldState, content: EngineContent): WitchWhy
   const spot = spotByGreen(world, content);
   if (!spot) return undefined;
   const site = content.gift.sites[spot.site] ?? spot.site;
-  const why = (w['spot'] ?? '').replace('{site}', site);
+  const why = (w['spotWitch'] ?? '').replace('{site}', site);
   return { school: spot.school, cite: world.begunEvent, why };
 }
 
