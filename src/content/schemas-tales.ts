@@ -50,6 +50,8 @@ export const TALES_SCHEMAS = {
         share: percent,
         day: num({ min: 0 }),
         hour: num({ min: 0, max: 23 }),
+        // 6E balance: tales never carved, being everyone's everyday (a hall supper, a full plate).
+        skip: list(str()),
       }),
       kinds: map(
         obj({

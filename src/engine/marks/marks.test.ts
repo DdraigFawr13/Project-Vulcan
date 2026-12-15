@@ -99,6 +99,25 @@ describe('marks on the land', () => {
     const story = addEntity(w, 'story', { tale: 'death', event: e, words, about: 0, told: 3 });
     for (const q of people.slice(0, -1))
       addEntity(w, 'tale', { person: q.id, story, level: 1, teller: 0, line: e, heard: 0, day: 0 });
+    // A hall supper, told more and held by all, is everyday: never carved (6E balance, `skip`).
+    const supper = JSON.stringify({ count: 5, meal: 'stew', where: 'in the hall' });
+    const feast = addEntity(w, 'story', {
+      tale: 'feast',
+      event: e,
+      words: supper,
+      about: 0,
+      told: 9,
+    });
+    for (const q of people)
+      addEntity(w, 'tale', {
+        person: q.id,
+        story: feast,
+        level: 1,
+        teller: 0,
+        line: e,
+        heard: 0,
+        day: 0,
+      });
     const at = storeOf(w)[0]!;
     const spot = { x: at['x'] as number, y: at['y'] as number, z: 0 };
     layItem(w, { kind: M.stone.item, count: M.stone.count, ...spot, made: w.tick }, {});

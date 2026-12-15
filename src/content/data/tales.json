@@ -14,7 +14,7 @@
 "cell": ["{name}'s cell", "{name} lives apart in this cell, since {since}.", "Only a mark: a hermit's cell is their own choosing."],
 "cellLeft": ["An empty cell", "An empty cell. {name} lived apart here from {since}.", "It stands empty."]
 },
-  "stone": {"item": "stone", "count": 2, "share": 50, "day": 335, "hour": 17},
+  "stone": {"item": "stone", "count": 2, "share": 50, "day": 335, "hour": 17, "skip": ["feast", "full-plate", "kept-custom"]},
   "kinds": {
     "grave": {"name": "{name}'s grave", "feel": "comfort-grave", "kin": true, "lasts": 3360},
     "cairn": {"name": "{name}'s cairn", "feel": "comfort-grave", "kin": true, "lasts": 0},
