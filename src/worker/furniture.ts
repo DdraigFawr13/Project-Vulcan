@@ -4,6 +4,7 @@
 import { content } from '../content/index.ts';
 import {
   benchOf,
+  foundOf,
   furnitureKind,
   furnitureOf,
   houseAt,
@@ -149,6 +150,7 @@ export function tilePiece(
   const room = built && kind.beds > 0 ? roomAt(world, content, x, y) : undefined;
   const claim = claimOf(world, f);
   const fire = built ? fireView(world, f, lineOf) : undefined;
+  const found = foundOf(world, f.id);
   const shrine = shrineView(world, f, lineOf);
   const claimed = claim && lineOf(claim);
   const quality = qualityOf(content, f['quality'] as number);
@@ -177,6 +179,7 @@ export function tilePiece(
         good: materialName(kind),
         maker: makingOf(world, f),
       }),
+      ...(found && { water: `found by ${personName(world, found['by'])}; it never runs dry` }),
       ...(fire && { fire }),
       ...(shrine && { shrine }),
       ...(f === benchOf(world) && { bench: benchOfView(world) }),

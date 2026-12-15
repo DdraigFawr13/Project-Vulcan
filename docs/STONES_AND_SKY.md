@@ -35,3 +35,15 @@ Round `questions-p7-s7-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Done when (P7.5)
 
 Every artifact in content has a cost and it fires; a circle stands only beside an aura spot; a called rain's line cites the caller and the drought; a well a Gifted sited never runs dry; nothing in this slice touches a child.
+
+## Part 1 as built (V-356): the stone circle and find water
+
+Engine `src/engine/bigwork/circle.ts`, entity `circle.ts`, gift `water.ts`; content works.json `circle` and kind `circle`, buildings.json `circle-ring`, `circle-upright`, `circle-lintel`, abilities.json `find_water`.
+
+- **Offered:** at a held moot after a fed winter (as every great work), once a taught Gifted lives in the valley (not a hedge-witch passing through), never under Drive out, and only while a surface aura spot has known, walkable ground within 6 tiles reachable from the green (an unscouted spot waits to be found). Its line names the Gifted ("for its Gifted Thura") and cites the first one's teaching.
+- **Voices:** a taught Gifted speaks for it first; one whose people honour magic (`honoured`, `sacred`) speaks for it after the known lean of their trade; under Watch only a Gifted's own household speaks for it.
+- **Sited:** beside the aura spot nearest the green, a 5 by 5 footprint never more than 6 tiles from the spot, on known dry ground like any building (`build siteWork`'s new `keep`); the sited line names the spot ("by the water aura spot at a spring"). Three stages of stone: ring stones, standing stones, lintels. Art: the great works' stone floor for now (screens in Slice 9).
+- **What it does (finished):** within 6 tiles a Gifted counts 2 stronger for which spells they may cast (a dimmed one gets them back there), an hour of lessons counts twice, and a cast costs half its rest.
+- **Find water:** a water spell at power 2 (taught or read like any), cast once by a taught water Gifted awake above ground for a well planned, else one run dry in a drought; the well never runs dry after (build `foundWell`), a dry one gives water at once, and the well's page says "found by Thura; it never runs dry". Under Watch it is cast only from home, as any spell.
+- **Left for later parts:** a teacher taking a pupil to the circle a day a fortnight and the weather-caller calling there (part 3), artifacts (part 2), the hungry stone (part 4). Until the teacher's trip, lessons count twice only when teacher and pupil happen to be by the circle.
+- **Not measured on a real run:** no valley grew a taught Gifted in the mock-up's 3-year runs, so no circle was offered there; tested on forced valleys only. Flagged for the balance slice.
