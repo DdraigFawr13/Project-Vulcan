@@ -7,6 +7,7 @@ import { addEntity, personOf } from '../entity/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { bondsDay } from './bonds.ts';
 import { bookHour } from './books.ts';
+import { burntHour } from './burnt.ts';
 import { castHour } from './cast.ts';
 import { knackHour } from './knack.ts';
 import { learnHour } from './learn.ts';
@@ -106,6 +107,7 @@ export const giftSystem: System = {
   emits: [
     ...['gift.born', 'gift.came', 'gift.knack', 'gift.awoke', 'gift.sign', 'gift.taught'],
     ...['gift.spell', 'gift.bond', 'gift.outburst', 'field.burst', 'gift.cast', 'gift.overcast'],
+    ...['gift.fizzle', 'gift.spent'],
   ],
   tables: GIFT_TABLES,
   run(ctx) {
@@ -123,7 +125,8 @@ export const giftSystem: System = {
       bondsDay(ctx);
     learnHour(ctx);
     bookHour(ctx);
-    // Slice 3 (V-332): spells at work.
+    // Slice 3 (V-332): the burnt-out's stages, then spells at work.
+    burntHour(ctx);
     castHour(ctx, overcast);
   },
 };

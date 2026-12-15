@@ -516,6 +516,8 @@
 {"id":"gift.bond","importance":2,"template":"{teacher} takes {name} as a pupil in the gift of {school}{why}."},
 {"id":"gift.cast","importance":1,"template":"{name} cast {spell}: {what}{first}."},
 {"id":"gift.overcast","importance":2,"template":"{name} reached past {their} strength to cast {spell}{half}: {need}, and {why}; {what}."},
+{"id":"gift.fizzle","importance":1,"template":"{name} reached for {spell}, but {what}."},
+{"id":"gift.spent","importance":2,"template":"{name}'s gift of {school} is gone: {what}."},
 {"id":"gift.outburst","importance":3,"template":"In {why}, {name}'s gift broke out: {what}; {did}.","stop":"danger","notable":{}},
 {"id":"field.burst","importance":2,"template":"The water took {tiles} rows of the {crop} at {x}, {y}; {left} rows still stand."},
 {"id":"witch.came","importance":2,"template":"{name}, a hedge-witch of {place}, comes by the {dir} road: {why}."},

@@ -9,7 +9,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, inCell, type Schemas } from '../entity/index.ts';
+import { addEntity, darkActs, inCell, type Schemas } from '../entity/index.ts';
 import { foodGoneLine, itemsAt } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { heatAt } from '../fire/index.ts';
@@ -169,12 +169,16 @@ function hourOf(
   const { world, content } = ctx;
   const life = content.life;
   if (id === 'beauty' || id === 'privacy') return comfortOf(ctx, p, id, where);
-  if (id === 'rest' && asleep(p))
-    return inBedOrCell(world, p)
+  if (id === 'rest' && asleep(p)) {
+    const rise = inBedOrCell(world, p)
       ? life.sleep.bed
       : onBedroll(world, p)
         ? life.sleep.bedroll
         : life.sleep.ground;
+    // The burnt-out (P7 Slice 3): sleep rests the worn only `worn` per cent.
+    const worn = darkActs(world, content, p.id).worn;
+    return worn === undefined ? rise : Math.floor((rise * worn) / 100);
+  }
   if (id === 'warmth') {
     const bed =
       asleep(p) && (onBedroll(world, p) || inBedOrCell(world, p)) ? life.warmth.bedroll : 0;

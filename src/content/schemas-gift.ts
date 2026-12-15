@@ -65,6 +65,9 @@ export const GIFT_SCHEMAS = {
     cast: obj({
       rest: count,
       over: num({ min: 1 }),
+      burn: num({ min: 0, max: 100 }),
+      toll: ref('memories'),
+      gone: ref('memories'),
       frost: num(),
       hard: num(),
       nights: list(num({ min: 0, max: 23 })),
