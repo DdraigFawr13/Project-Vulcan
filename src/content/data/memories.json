@@ -176,5 +176,12 @@
   {"id":"grew-tight","mood":0,"decayDays":3360,"text":"Grew up in a tight-fisted town","weight":8,"thoughts":["Strangers eat what we grew. I learned that young."]},
   {"id":"grew-feud","mood":0,"decayDays":3360,"text":"Grew up feuding with {about}'s house","weight":8,"thoughts":["My family never sat at their board, and I won't either."]},
   {"id":"emptying-town","mood":-3,"decayDays":84,"text":"Holds on in an emptying town","weight":6,"thoughts":["Another house gone cold. Someone has to stay."]},
-  {"id":"grew-emptying","mood":0,"decayDays":3360,"text":"Grew up as the valley emptied","weight":8,"thoughts":["I watched them go, one house at a time."]}
+  {"id":"grew-emptying","mood":0,"decayDays":3360,"text":"Grew up as the valley emptied","weight":8,"thoughts":["I watched them go, one house at a time."]},
+  {"id":"grew-cult","mood":0,"decayDays":3360,"text":"Grew up in a cult town","weight":8,"thoughts":["The stone was where we went on feast days. I never knew another way."]},
+  {"id":"pilgrim-town","mood":2,"decayDays":84,"text":"Lives where a prophecy came true","weight":6,"thoughts":["People walk days to see where it was foretold. Here."]},
+  {"id":"grew-pilgrim","mood":0,"decayDays":3360,"text":"Grew up among pilgrims","weight":8,"thoughts":["Strangers came every season to see our valley. I thought every valley had them."]},
+  {"id":"witch-hunt","mood":-3,"decayDays":84,"text":"Lives through a witch-hunt","weight":6,"thoughts":["Every moot someone is named. I keep my head down."]},
+  {"id":"grew-witch","mood":0,"decayDays":3360,"text":"Grew up in a witch-hunt","weight":8,"thoughts":["I saw them named at the moot, one each season. Strange folk bring trouble."]},
+  {"id":"free-valley","mood":1,"decayDays":84,"text":"Lives in a valley free of the lord","weight":6,"thoughts":["No lord's man tells us what to carry. Let him come and try."]},
+  {"id":"grew-free","mood":0,"decayDays":3360,"text":"Grew up in a free valley","weight":8,"thoughts":["We never carried a sack to the lord's barn, and we ate."]}
 ]

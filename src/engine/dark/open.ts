@@ -20,7 +20,10 @@ import type { SystemContext } from '../sim/index.ts';
 import { darkDefs, pathsOf, secretOf } from './tables.ts';
 
 const MOST_CAUSES = 3;
-const HOW: Record<string, string> = { history: '', luck: ', as luck would have it', nudge: '' };
+const HOW: Record<string, string> = {
+  ...{ history: '', luck: ', as luck would have it', nudge: '' },
+  came: ', and came to the valley already on it',
+};
 
 /** The lines behind `m` that the ledger still holds, else `p`'s arrival. */
 export function causesOf(ctx: SystemContext, p: EntityRow, m: readonly Measure[]): number[] {
@@ -88,10 +91,26 @@ function standing(s: Seen, def: CallingDef, p: EntityRow): { m: Measure[]; misse
   return { m, missed: one ? fails[0]! : -2 };
 }
 
-/** The day's look at the openings: history first, then luck. */
+/** A newcomer who came already on a path (band `onpath.ts`, 6E Slice 6 part 2) starts on it once
+ * they have stayed and are grown; the line cites the line they came under. */
+function cameOnPath(ctx: SystemContext): void {
+  const { world, content } = ctx;
+  for (const p of alive(world)) {
+    if (!p['onPath'] || !grown(world, content, p) || pathOf(world, p.id)) continue;
+    const k = content.strangers.onPath.kinds.find((x) => x.id === p['onPath']);
+    const def = darkDefs(content).find((d) => d.id === k?.path);
+    const why = p['onPathWhy'] as string;
+    const cite = (p['stranger'] as number) || (p['sent'] as number);
+    if (def) open(ctx, def, p, [{ pass: true, score: 0, word: why, skill: '', cite }], 'came');
+    Object.assign(p, { onPath: '', onPathWhy: '' });
+  }
+}
+
+/** The day's look at the openings: newcomers already on a path, then history, then luck. */
 export function openDay(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const d = content.callings.dark;
+  cameOnPath(ctx);
   const s: Seen = { world, content, state, trust: byTrust(world, content) };
   for (const p of alive(world)) {
     if (!grown(world, content, p) || pathOf(world, p.id)) continue;

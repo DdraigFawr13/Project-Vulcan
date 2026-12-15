@@ -1,12 +1,20 @@
 {
   "keep": 400,
-  "takes": ["defy.took", "dark.robbed"],
-  "gone": ["defy.left", "defy.fled"],
+  "takes": [
+    "defy.took",
+    "dark.robbed"
+  ],
+  "gone": [
+    "defy.left",
+    "defy.fled"
+  ],
   "shares": {
     "law": "{n} of {of} grown-ups keep the law",
     "trouble": "{n} of {of} grown-ups feel it",
     "houses": "{n} of {of} grown-ups are of the two houses",
-    "gone": "{n} of the {of} who lived here at most are gone"
+    "gone": "{n} of the {of} who lived here at most are gone",
+    "cult": "{n} of {of} grown-ups hold the creed",
+    "actors": "{n} of {of} grown-ups were there"
   },
   "paths": [
     {
@@ -59,7 +67,9 @@
       "n": 3,
       "trouble": "hunger",
       "path": "miser",
-      "stops": ["kin"],
+      "stops": [
+        "kin"
+      ],
       "child": "grew-tight"
     },
     {
@@ -91,6 +101,79 @@
       "share": 25,
       "mark": "emptying-town",
       "child": "grew-emptying"
+    },
+    {
+      "id": "cult",
+      "test": "cult",
+      "epithet": "the cult town",
+      "why": "{sect}, {name}'s creed, has drawn in the valley",
+      "lean": "Neighbours keep away, and heretics seek it out",
+      "ends": {
+        "scattered": "{sect} has scattered",
+        "few": "few hold to {sect} now"
+      },
+      "behind": "cult",
+      "share": 25,
+      "shun": 2,
+      "seeks": [
+        "heretic"
+      ],
+      "child": "grew-cult"
+    },
+    {
+      "id": "pilgrim",
+      "test": "pilgrim",
+      "epithet": "the pilgrim town",
+      "why": "{name} foretold that {what}, and it came true",
+      "lean": "Pilgrims come to see where it was foretold",
+      "ends": {
+        "quiet": "a year has passed with no prophecy come true"
+      },
+      "behind": "actors",
+      "draw": 10,
+      "seeks": [
+        "heretic"
+      ],
+      "mark": "pilgrim-town",
+      "child": "grew-pilgrim"
+    },
+    {
+      "id": "witch",
+      "test": "witch",
+      "epithet": "the witch-hunting town",
+      "why": "the moot has agreed someone was a witch each season for a year, last {name}",
+      "lean": "Nobody speaks for the accused",
+      "ends": {
+        "quiet": "a season has passed with nobody agreed a witch"
+      },
+      "behind": "actors",
+      "n": 4,
+      "mark": "witch-hunt",
+      "child": "grew-witch"
+    },
+    {
+      "id": "free",
+      "test": "free",
+      "epithet": "the free valley",
+      "why": "{why}",
+      "lean": "The lord's favour falls, and fugitives seek it out",
+      "ends": {
+        "over": "the Lord law stands at {setting}, and no outlaws' camp is let stand"
+      },
+      "behind": "law",
+      "law": "lord",
+      "at": "defiant",
+      "favour": "free",
+      "seeks": [
+        "fugitive",
+        "deserter"
+      ],
+      "mark": "free-valley",
+      "child": "grew-free",
+      "whys": {
+        "law": "the Lord law has stood at {setting} a year",
+        "camp": "the outlaws' camp in the {where} has been let stand a season since it was found"
+      }
     }
   ]
 }

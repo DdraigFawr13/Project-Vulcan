@@ -110,6 +110,7 @@ export const STAGES_SCHEMAS = {
         reach: num({ min: 1 }),
         stay: num({ min: 0, max: 100 }),
       }),
+      fence: obj({ path: text }),
       pedlar: obj({
         come: list(obj({ month: text, day: num({ min: 1 }), after: text })),
         hour: num({ min: 0, max: 23 }),

@@ -16,6 +16,14 @@ export interface StrangersDef {
   market: string;
   /** The `kinds` reason of kin following a newcomer family (6U Slice 6). */
   kin: string;
+  /** Strangers already on a path (6E Slice 6 part 2, V-333): at most one a year, a stranger whose
+   * reason is a kind's `from` comes on its dark `path` at `odds` in 100 (read from the line that drew
+   * them, no draw), or always when the town path holding `seek`s that kind; `words` say why
+   * (`{home}`), and the path opens once they stay. */
+  onPath: {
+    odds: number;
+    kinds: readonly { id: string; path: string; from: string; words: string }[];
+  };
   home: { after: number; toward: number; work: Readonly<Record<string, string>> };
   draw: {
     base: number;
