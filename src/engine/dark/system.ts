@@ -10,6 +10,7 @@ import { cameTo, mootsOf } from '../colony/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { pathDay } from './climb.ts';
 import { cures } from './cure.ts';
+import { tricks } from './trick.ts';
 import { killings } from './kill.ts';
 import { openDay } from './open.ts';
 import { DARK_TABLES } from './tables.ts';
@@ -49,6 +50,7 @@ export const darkSystem: System = {
     'dark.known',
     'dark.ended',
     'dark.cure',
+    'dark.trick',
     'dark.credit',
     'dark.robbed',
     'dark.blood',
@@ -90,6 +92,7 @@ export const darkSystem: System = {
     huntDay(ctx);
     schemerDay(ctx);
     cures(ctx);
+    tricks(ctx);
     knowing(ctx);
     if (day % c.every === 0) openDay(ctx);
   },

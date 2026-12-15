@@ -17,7 +17,7 @@ import { endPath } from './end.ts';
 import { defOf, openPaths, secretOf } from './tables.ts';
 
 /** Food a fee may come from: the sick one's own stash, else a stack lying in the store. */
-function feeFrom(ctx: SystemContext, patient: EntityRow): EntityRow | undefined {
+export function feeFrom(ctx: SystemContext, patient: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
   const food = itemsOf(world)
     .filter((i) => (i['count'] as number) > 0 && (content.life.eat[i['kind'] as string] ?? 0) > 0)
@@ -30,7 +30,7 @@ function feeFrom(ctx: SystemContext, patient: EntityRow): EntityRow | undefined 
 }
 
 /** The fee taken from `from` into `q`'s stash: the count taken and the stash it went to. */
-function takeFee(ctx: SystemContext, q: EntityRow, from: EntityRow, count: number) {
+export function takeFee(ctx: SystemContext, q: EntityRow, from: EntityRow, count: number) {
   const kind = from['kind'] as string;
   const n = takeFrom(ctx.world, from, count);
   if (!n) return { n, laid: undefined };

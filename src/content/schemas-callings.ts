@@ -44,9 +44,11 @@ const testFields = {
     'owns',
     // P7 Slice 4: a Gifted's spell or sign seen; the Strange ways law's setting.
     'giftseen',
+    'gifted',
+    'casters',
     'law',
     // P7 Slice 6: a taught Gifted of the schools in `id` ("a|b"); a piece `id` stands.
-    'gifted',
+    'taught',
     'station',
   ),
   word: text,
@@ -108,6 +110,8 @@ const acts = obj({
   hunt: opt(bool()),
   test: opt(bool()),
   track: opt(percent),
+  // Part 3, the false Gifted (engine dark `trick.ts`).
+  trick: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
   // P7 Slice 6, the bargain-witch (engine cunning `bargain.ts`): eases the sick, sells curses.
   cunning: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
   curse: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
@@ -268,6 +272,13 @@ export const CALLINGS_SCHEMAS = {
         season: num({ min: 1 }),
         days: num({ min: 1 }),
         tests: list(obj({ id, word: text, memory: ref('memories') })),
+      }),
+      trick: obj({
+        fail: percent,
+        wise: num({ min: 1 }),
+        claims: list(text),
+        charms: list(text),
+        failed: text,
       }),
     }),
   }),

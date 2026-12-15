@@ -98,6 +98,7 @@ export const GIFT_SCHEMAS = {
       watch: text,
       drive: text,
       views: map(oneOf('fear', 'leave', 'well', 'revere')),
+      claims: list(text),
       devout: ref('traits'),
       most: num({ min: 1 }),
       fear: num({ min: 1 }),

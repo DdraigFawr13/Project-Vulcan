@@ -1,4 +1,4 @@
-// P7 Slice 6's tests for the bargain-witch: `gifted`, a taught and grown Gifted of one of the
+// P7 Slice 6's tests for the bargain-witch: `taught`, a taught and grown Gifted of one of the
 // schools in `id` ("mind|life"), citing the line they were taught; `station`, a furniture piece
 // of kind `id` (the still) stands in the valley, citing the line that made it.
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
@@ -11,7 +11,7 @@ import type { Measure } from './bar.ts';
 const none = (word = ''): Measure => ({ pass: false, score: 0, word, skill: '', cite: 0 });
 
 /** Taught in one of the schools of `t.id`; {n} the school. */
-export function giftedTest(
+function taughtTest(
   world: WorldState,
   content: EngineContent,
   p: EntityRow,
@@ -26,8 +26,19 @@ export function giftedTest(
 }
 
 /** A piece of kind `t.id` is made and stands. */
-export function stationTest(world: WorldState, t: CallingTest): Measure {
+function stationTest(world: WorldState, t: CallingTest): Measure {
   const piece = piecesOf(world, t.id)[0];
   if (!piece) return none();
   return { pass: true, score: 1, word: t.word, skill: '', cite: (piece['line'] as number) ?? 0 };
 }
+
+/** The tests this file answers. */
+export const CUNNING = new Set(['taught', 'station']);
+
+/** One of `CUNNING`'s tests. */
+export const cunningTest = (
+  world: WorldState,
+  content: EngineContent,
+  p: EntityRow,
+  t: CallingTest,
+): Measure => (t.test === 'taught' ? taughtTest(world, content, p, t) : stationTest(world, t));

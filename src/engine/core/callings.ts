@@ -47,12 +47,14 @@ export type CallingTestKind =
   | 'owns'
   // P7 Slice 4: holds a tale of a living Gifted's spell or sign (gift.json `sheet.tales`) told in
   // `from` days (`kin`: one about themselves, held by another: their own gift seen); the Strange
-  // ways law (`id`) at setting `event`.
+  // ways law (`id`) at setting `event`. Part 3: born with a gift (`gifted`); `from` living others
+  // have cast a spell (`casters`).
   | 'giftseen'
   | 'law'
-  // P7 Slice 6 (the bargain-witch): a taught, grown Gifted of one of the schools in `id` ("a|b");
-  // a furniture piece of kind `id` stands in the valley.
   | 'gifted'
+  | 'casters'
+  // P7 Slice 6: a taught grown Gifted of a school in `id` ("a|b"); a made piece `id` stands.
+  | 'taught'
   | 'station';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
@@ -154,8 +156,10 @@ export interface DarkActs {
   hunt?: boolean;
   test?: boolean;
   track?: number;
-  /** P7 Slice 6 (the bargain-witch, engine cunning `bargain.ts`): eases a sick grown-up with the
-   * gift once in `every` days for `count` goods; sells a curse once in `every` days for `count`. */
+  /** Part 3, the false Gifted (engine dark `trick.ts`): once in `every` days a trick for a grown-up
+   * (not kin), paid `count` food. */
+  trick?: { every: number; count: number };
+  /** P7 Slice 6, the bargain-witch (cunning `bargain.ts`): eases the sick; sells curses. */
   cunning?: { every: number; count: number };
   curse?: { every: number; count: number };
 }
@@ -369,6 +373,17 @@ export interface DarkDef {
     season: number;
     days: number;
     tests: readonly { id: string; word: string; memory: string }[];
+  };
+  /** The false Gifted's tricks: `fail` per cent a trick fails before the one who paid (exposed,
+   * charged as a cheat); `wise` tricks on the last stage, taken for a wise one for life; the words
+   * of a claimed gift (`claims`, for those who think magic no harm) and of a charm against witches
+   * (`charms`, for those who fear it); `failed` the reason a failed trick gives. */
+  trick: {
+    fail: number;
+    wise: number;
+    claims: readonly string[];
+    charms: readonly string[];
+    failed: string;
   };
 }
 

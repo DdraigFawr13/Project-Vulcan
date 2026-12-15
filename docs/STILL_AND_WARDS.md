@@ -72,9 +72,9 @@ Engine `src/engine/cunning/ward.ts`, table `ward`; content `cunning.json` `ward`
 - **House page:** a `Ward` row: what it wards against, carver, date, asker, the pay, and that no spell crosses the door (done-when P7.7).
 - **Traced (forced, not a real run):** Tallow 1, its last founder made a taught earth Gifted on day 7 with the gift row first: in 200 days, one ward, against sickness over Vigvald's house after Ketvald's flux, asked and carved on day 130, paid with a wool tunic (only 3 sickness bouts and no wolf attack in those days).
 
-## Part 4a as built (V-352): the bargain-witch and bought curses
+## Part 4a as built (V-353): the bargain-witch and bought curses
 
-Engine `src/engine/cunning/bargain.ts` and `trace.ts`, table `curse`; content `callings.json` `bargain-witch`, `cunning.json` `curse`, health ill `witch-fever`; calling bar tests `gifted` and `station` (`src/engine/calling/gifted.ts`).
+Engine `src/engine/cunning/bargain.ts` and `trace.ts`, table `curse`; content `callings.json` `bargain-witch`, `cunning.json` `curse`, health ill `witch-fever`; calling bar tests `taught` and `station` (`src/engine/calling/gifted.ts`).
 
 - **Opening:** a taught, grown Gifted of mind or life, with a made still in the valley, who is greedy or holds bad blood (a fresh `wronged`, `insulted`, `humiliated` or `brawled` memory). One path a person, as every dark path.
 - **Stages:** the cunning one (once a week she eases a sick grown-up who is not her kin and not under a ward a day sooner, for 2 goods from the store into her stash, `cunning.eased`); after 3 easings and 28 days, curses for goods (once in 14 days, 3 goods); after 2 curses and 28 days, feared and owed (curses once in 10 days, 4 goods). With no bargain in 84 days she steps back, and from the first stage gives the trade up. A stash of 20 held 28 days at the last stage ends it: rich and feared. Each easing or curse costs her a cast of rest; never while Tired.
