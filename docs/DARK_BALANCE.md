@@ -49,4 +49,6 @@ The card after V-359 (widen the wrongs) and a second card in the thread (wait wh
 
 - Run 4 per valley (years, killings): Anvil 9, 0; Glen 10, 1; Ledger 6, 3; Crow 5, 0; Smoke 4, 0; Tallow 4, 0. All four by avengers. V-251's 2 to 8 in all is met (4); Ledger's three in six years cluster in one valley, which the north star allows. Two brawl deaths (`dark.blood`) besides, in Crow and Tallow. Stopped short of ten years, like V-359's runs (towns of 30 run slowly on four shared cores).
 - Runs 1 to 3 every avenger ended at the first stage: 7 days running near leaving (`defy` misery) almost never comes while someone broods. Foes dead or gone ended a third of them.
+- Review notes left as they are: the waiting stage counts any raw wrong, not only one about the foe; the cunning curse and the stone's `grudges` lists do not take the six new wrongs (P7's to choose); a killing can start a feud that opens avengers in both houses (Ledger's three), which the 6E review should watch over ten years.
+- After review: the robber never holds `grave-robbed-by` against themselves and a child finder never holds it; the killing line cites a heavy wrong too (`life.memory.heavy`), so a slander or a witch's name shows as the cause.
 - Measured before P7 Slices 7 and 8 merged (#365 to #368); the magic paths add their own deaths, not avenger ones.

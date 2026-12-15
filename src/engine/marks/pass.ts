@@ -5,6 +5,7 @@
 import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { gravesOf } from '../build/index.ts';
 import { alive, kinOf, personOf } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { recall, taleText } from '../tales/index.ts';
@@ -105,6 +106,8 @@ export function findsRobbed(ctx: SystemContext): void {
       },
     });
     addMemory(ctx, p.id, content.tales.marks.robbed, g['found'] as number, robber?.id ?? 0);
-    if (robber) addMemory(ctx, p.id, content.tales.marks.robbedBy, g['found'] as number, robber.id);
+    // Held for life against the robber by a grown kin, never the robber themselves.
+    if (robber && robber.id !== p.id && grown(world, content, p))
+      addMemory(ctx, p.id, content.tales.marks.robbedBy, g['found'] as number, robber.id);
   }
 }
