@@ -20,6 +20,7 @@ const testFields = {
     'role',
     'either',
     'tavern',
+    'pupil',
     'misery',
     'unseen',
     'befriended',
@@ -91,6 +92,12 @@ const acts = obj({
   gift: opt(num({ min: 1 })),
   // 6E Slice 7: the grave-robber opens a grave with goods once in this many days (defy `rob.ts`).
   rob: opt(obj({ every: num({ min: 1 }) })),
+  // P7 Slice 3, the burnt-out (engine gift): sleep rests them `worn` per cent; power falls `dim`;
+  // `fizzle` per cent of casts fail; `spent`, the gift is gone.
+  worn: opt(percent),
+  dim: opt(count),
+  fizzle: opt(percent),
+  spent: opt(bool()),
 });
 const stage = obj({
   id,
@@ -168,6 +175,8 @@ export const CALLINGS_SCHEMAS = {
           ),
         ),
         known: opt(text),
+        // P7 Slice 3: days with no feed before a step back, for this path (else dark.starve).
+        starve: opt(num({ min: 1 })),
         // 6E Slice 5: what could end a dark path, for the person sheet (`{starve}`: dark.starve).
         endsIf: opt(text),
       }),

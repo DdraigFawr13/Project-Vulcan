@@ -18,6 +18,8 @@ export type CallingTestKind =
   // store nobody caught (the dark system's tally); a friend holds a calling that cools (the
   // peacemaker).
   | 'tavern'
+  // P7 Slice 3 (the burnt-out): teaches a pupil in the gift now (a live gift `giftbond`).
+  | 'pupil'
   | 'misery'
   | 'unseen'
   | 'befriended'
@@ -131,6 +133,12 @@ export interface DarkActs {
   /** 6E Slice 7 (the grave-robber, engine defy `rob.ts`): opens a grave with goods in it by night,
    * once in `every` days. */
   rob?: { every: number };
+  /** P7 Slice 3, the burnt-out (engine gift and needs): sleep rests them this per cent; power
+   * falls `dim`; `fizzle` per cent of casts fail; `spent`, the gift is gone. */
+  worn?: number;
+  dim?: number;
+  fizzle?: number;
+  spent?: boolean;
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
@@ -227,6 +235,8 @@ export interface CallingDef {
   ends?: Readonly<Record<string, DarkEnd>>;
   /** Dark paths: what the valley says once it knows ("a drunkard"). */
   known?: string;
+  /** Days with no feed before a step back, for this path (P7 Slice 3; else `dark.starve`). */
+  starve?: number;
   /** Dark paths (6E Slice 5): what could end it, for the person sheet (`{starve}`). */
   endsIf?: string;
 }
