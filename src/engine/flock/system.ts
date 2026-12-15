@@ -46,6 +46,7 @@ function hourly(ctx: Parameters<NonNullable<System['run']>>[0]): void {
   for (const p of unflocked(world))
     addEntity(world, 'flock', {
       ...{ pasture: p.id, hay: 0, swaths: [], swathHay: [], swathDry: [], mown: [], mowDay: 0 },
+      ...{ covered: 0, coverBy: 0, calmed: 0 },
       ...{ mowLog: 0, spoiled: 0, folded: 0, outLine: 0, takenAt: 0, takenLine: 0, onHay: 0 },
       ...{ cullLine: 0, full: 0, line: p['last'] as number, births: [], watch: 0, watchBy: 0 },
       watchPiece: 0,

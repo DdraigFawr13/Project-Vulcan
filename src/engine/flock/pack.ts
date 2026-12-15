@@ -69,6 +69,8 @@ export function packTakes(ctx: SystemContext): void {
   for (const flock of flocksOf(world)) {
     const broke = !!flock['folded'];
     if (broke ? !breaksIn(ctx) || flock['watch'] : !flock['outLine']) continue;
+    // A calm laid on the flock (gift `land.ts`) keeps the pack off it tonight.
+    if ((flock['calmed'] as number) > world.tick) continue;
     if (lureTile(world, flock) !== arrival.tile) continue;
     if ((flock['takenAt'] as number) > (pack['visitAt'] as number)) continue;
     const prey = keptOf(world, flock)

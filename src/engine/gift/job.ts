@@ -5,8 +5,9 @@
 // hearth of a lived-in house not their own and not yet warmed tonight. Taken up only while they
 // could cast, or when the hurt could die of it (an overcast).
 import { TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
-import { houseAt, mainOf } from '../build/index.ts';
-import { spotOf, walkTo } from '../band/index.ts';
+import { foulWells, houseAt, mainOf, wellOfFoul } from '../build/index.ts';
+import { CLEAN_JOB } from '../crafts/index.ts';
+import { goBeside, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { firesOf, pieceOfFire } from '../fire/index.ts';
 import { bodyOf, homeHouse } from '../health/index.ts';
@@ -101,6 +102,23 @@ function toWarm(ctx: SystemContext, g: EntityRow, p: EntityRow): boolean {
   return true;
 }
 
+/** Goes beside the nearest foul well nobody is cleaning or sweetening; true when on the way. */
+function toWell(ctx: SystemContext, g: EntityRow, p: EntityRow): boolean {
+  const { world, content } = ctx;
+  if (!spellsFor(ctx, g, p, 'sweeten').length) return false;
+  const busy = takenBy(ctx, p, 'well');
+  for (const q of people(world)) if (q['job'] === CLEAN_JOB) busy.add(q['plan'] as number);
+  const map = world.map;
+  const row = foulWells(world)
+    .filter((r) => !busy.has(r.id))
+    .map((r) => ({ r, w: wellOfFoul(world, r) }))
+    .filter(({ w }) => !!w && !map.wet[(w['y'] as number) * map.width + (w['x'] as number)])
+    .sort((a, b) => far(a.w!, p) - far(b.w!, p) || a.r.id - b.r.id)[0];
+  if (!row || !goBeside(ctx, p, row.w!['x'] as number, row.w!['y'] as number)) return false;
+  Object.assign(p, { job: content.gift.cast.job.id, what: 'well', target: row.r.id, work: 0 });
+  return true;
+}
+
 /** The Work sheet's row for the work of the gift: only a taught, grown Gifted takes it up. */
 export function takeUpGift(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
@@ -108,7 +126,7 @@ export function takeUpGift(ctx: SystemContext, p: EntityRow): boolean {
   if (!g?.['taught'] || !isGifted(content, g['tier'] as string)) return false;
   if (!grown(world, content, p)) return false;
   const may = !tired(ctx, p) && castable(ctx, g, p).some((s) => left(ctx, g, s) > 0);
-  return toHeal(ctx, g, p, may) || (may && toWarm(ctx, g, p));
+  return toHeal(ctx, g, p, may) || (may && (toWell(ctx, g, p) || toWarm(ctx, g, p)));
 }
 
 const stop = (p: EntityRow): false => {
@@ -123,6 +141,7 @@ export function giftMinute(ctx: SystemContext, p: EntityRow): boolean {
   const g = giftOf(world, p.id);
   if (!g) return stop(p);
   if (p['what'] === 'warm') return warmAt(ctx, p);
+  if (p['what'] === 'well') return wellAt(ctx, p);
   const q = people(world).find((x) => x.id === p['target']);
   const may = !tired(ctx, p);
   const still =
@@ -142,4 +161,11 @@ function warmAt(ctx: SystemContext, p: EntityRow): boolean {
   p['work'] = (p['work'] as number) + 1;
   const done = !f || ((f['warm'] as number) ?? 0) > ctx.world.tick;
   return done || (p['work'] as number) > TICKS_PER_HOUR ? stop(p) : true;
+}
+
+/** Beside the foul well till the hour's cast sweetens it, an hour at most. */
+function wellAt(ctx: SystemContext, p: EntityRow): boolean {
+  p['work'] = (p['work'] as number) + 1;
+  const foul = foulWells(ctx.world).some((r) => r.id === p['target']);
+  return !foul || (p['work'] as number) > TICKS_PER_HOUR ? stop(p) : true;
 }
