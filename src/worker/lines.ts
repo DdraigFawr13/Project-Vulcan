@@ -1,7 +1,9 @@
 // Ledger lines as the page shows them: text, clock, why, and where a notable line's person
 // stands as it is sent. A pure read of the world.
+import { content } from '../content/index.ts';
 import {
   bynameOf,
+  giftOf,
   entityOf,
   renderEvent,
   type SimEvent,
@@ -66,5 +68,13 @@ export function lineOf(
     clock,
     ...(e.actors.length > 0 && { actors: [...e.actors] }),
     ...(sim.notable(e) && { notable: true as const, ...whereOf(world, e) }),
+    ...markOf(world, e),
   };
+}
+
+/** A spell line's school mark (P7 Slice 5, V-338): the caster's school, read from their gift. */
+function markOf(world: WorldState | undefined, e: SimEvent): Pick<LedgerLine, 'mark'> {
+  if (!world || !content.gift.sheet.marked.includes(e.type) || e.actors[0] === undefined) return {};
+  const school = giftOf(world, e.actors[0])?.['school'] as string | undefined;
+  return school ? { mark: school } : {};
 }

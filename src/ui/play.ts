@@ -7,6 +7,7 @@
 import type { LedgerLine, PersonView, WalkerView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { portrait } from './portrait.ts';
+import { giftMark } from './giftmarks.ts';
 
 /** The Alerts sheet keeps this many newest alerts. */
 const ALERTS = 100;
@@ -122,7 +123,8 @@ export class Play {
       }
       const state = badge === 'dead' ? 'dead' : badge === 'hurt' ? 'hurt' : w.mood.word;
       const dark = darkMark(slot, w);
-      slot.setAttribute('aria-label', `${slot.dataset['name'] ?? ''}, ${state}${dark}`);
+      const gift = giftFace(slot, w);
+      slot.setAttribute('aria-label', `${slot.dataset['name'] ?? ''}, ${state}${dark}${gift}`);
     }
     if (gone) this.edge();
   }
@@ -179,4 +181,21 @@ function darkMark(slot: HTMLElement, w: WalkerView): string {
     mark.classList.toggle('known', !!now?.known);
   }
   return now ? `, on a dark path (${now.known ? 'known' : 'secret'})` : '';
+}
+
+/** The gilt school mark at the lower right of a Gifted face (P7 Slice 5, V-338 q3), for the player
+ * alone: hollow while secret, filled once known; gone with a spent gift. Its words for the label. */
+function giftFace(slot: HTMLElement, w: WalkerView): string {
+  const g = w.gift;
+  const on = g?.known !== undefined;
+  let mark = slot.querySelector<SVGSVGElement>('svg.gface');
+  if (on && mark?.dataset['school'] !== g!.school) {
+    mark?.remove();
+    mark = giftMark(g!.school, 'gface');
+    mark.dataset['school'] = g!.school;
+    slot.append(mark);
+  }
+  if (!on) mark?.remove();
+  mark?.classList.toggle('known', !!g?.known);
+  return on ? `, Gifted (${g!.known ? 'known' : 'secret'})` : '';
 }

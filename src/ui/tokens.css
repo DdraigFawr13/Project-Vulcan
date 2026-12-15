@@ -13,6 +13,9 @@
   --bone-soft: #cbbd9c;
   --rule: #b08d55;
   --track: #c5b48c;
+  /* Gilt (P7 Slice 5, V-338): the school marks of magic only, never text; ember stays "on". */
+  --gilt: #6b4f12;
+  --gilt-leaf: #d4ac3c;
   --mood-ok: #6f8a3a;
   --mood-low: #d29a2e;
   --mood-bad: #c0412c;
