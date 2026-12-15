@@ -9,6 +9,7 @@ import type { System } from '../sim/index.ts';
 import { brawls } from './acts.ts';
 import { hearCrimes } from './hear.ts';
 import { ladderDay } from './ladder.ts';
+import { robs } from './rob.ts';
 import { DEFY_TABLES } from './tables.ts';
 
 export const defySystem: System = {
@@ -19,6 +20,7 @@ export const defySystem: System = {
     'defy.slow',
     'defy.cooled',
     'defy.took',
+    'defy.robbed',
     'defy.beat',
     'defy.ropeRefused',
     'mark.gibbet',
@@ -36,7 +38,9 @@ export const defySystem: System = {
     const { world, content } = ctx;
     brawls(ctx);
     hearCrimes(ctx);
-    if (clockAt(world.tick, content.calendar).hour !== content.defy.hour) return;
+    const hour = clockAt(world.tick, content.calendar).hour;
+    robs(ctx, hour);
+    if (hour !== content.defy.hour) return;
     const day = Math.floor(world.tick / TICKS_PER_DAY);
     for (const s of [...(world.entities['sentence'] ?? [])])
       if ((s['day'] as number) < day) removeEntity(world, 'sentence', s.id);

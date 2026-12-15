@@ -25,10 +25,11 @@ import { campOf, intoWoods } from '../outlaw/index.ts';
 export const slacking = (ctx: SystemContext, p: EntityRow): boolean =>
   slacks(ctx.world, ctx.content, p.id);
 
-/** Hungry and free to eat: their pocketed stash first, where they stand. */
+/** Hungry and free to eat: their pocketed stash first, where they stand (food only: a
+ * grave-robber's grave goods are kept for the pedlar). */
 export function eatStash(ctx: SystemContext, p: EntityRow): boolean {
   const stash = stashOf(ctx.world, p.id);
-  if (!stash) return false;
+  if (!stash || !((ctx.content.life.eat[stash['kind'] as string] ?? 0) > 0)) return false;
   eat(ctx, p, stash);
   p['doing'] = '';
   return true;

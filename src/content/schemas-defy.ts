@@ -27,6 +27,8 @@ export const DEFY_SCHEMAS = {
     ),
     slow: obj({ every: num({ min: 2 }) }),
     take: obj({ count: num({ min: 1 }), every: num({ min: 1 }) }),
+    // 6E Slice 7: the grave-robber digs at `hour`; what they take is a stash of `item`.
+    rob: obj({ hour: num({ min: 0, max: 23 }), item: ref('items') }),
     brawl: obj({
       every: num({ min: 1 }),
       reach: count,

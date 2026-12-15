@@ -24,6 +24,8 @@ export interface DefyDef {
   /** One work minute in `every` idled. */
   slow: { every: number };
   take: { count: number; every: number };
+  /** 6E Slice 7: the grave-robber digs at `hour`; the goods are a stash of `item`. */
+  rob: { hour: number; item: string };
   brawl: {
     every: number;
     reach: number;

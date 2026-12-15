@@ -20,7 +20,7 @@ import { citesOf, grievanceOf, hungerWhy, reasonsOf, whyWords, type Why } from '
 
 /** `p` is caught at `act` by `saw`, who remember it: the line, then a charge waiting for the
  * moot (hear.ts, 6E Slice 2) when the Punishment law punishes. */
-function caught(
+export function caught(
   ctx: SystemContext,
   p: EntityRow,
   act: string,

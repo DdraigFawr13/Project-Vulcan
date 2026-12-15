@@ -208,7 +208,7 @@
       "strain": "the crowd on market day"
     },
     "day": { "on": 14, "carts": 3, "reach": 8, "stay": 25 },
-    "fence": { "path": "light-fingered" },
+    "fence": { "paths": ["light-fingered", "grave-robber"] },
     "pedlar": {
       "come": [
         { "month": "Bloommonth", "day": 1, "after": "the sowing" },

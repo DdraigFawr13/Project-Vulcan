@@ -37,6 +37,8 @@ export const TALES_SCHEMAS = {
     marks: obj({
       near: num({ min: 1 }),
       season: num({ min: 1 }),
+      // The memory a kin who finds a grave robbed holds for life, about the robber if seen.
+      robbed: ref('memories'),
       gibbet: obj({ hangs: num({ min: 1 }), stands: num({ min: 1 }), slow: num({ min: 1 }) }),
       stone: obj({
         item: ref('items'),

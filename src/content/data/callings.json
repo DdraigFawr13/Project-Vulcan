@@ -307,6 +307,44 @@
       }
     },
     {
+      "id": "grave-robber",
+      "kind": "dark",
+      "name": "the grave-robber",
+      "endsIf": "They are caught at a grave and sentenced at the moot; or the dead law burns the dead or raises cairns over them; or {starve} days go by without a grave opened.",
+      "known": "a grave-robber",
+      "stages": [
+        {
+          "id": "digs",
+          "sign": "goes out by night with a spade",
+          "bar": [
+            { "test": "trait", "any": ["greedy"], "must": true, "word": "{n}" },
+            { "test": "graves", "from": 1, "must": true, "word": "knows of graves with goods in them" },
+            { "test": "owns", "from": 6, "not": true, "must": true, "word": "" },
+            { "test": "memory", "id": "went-straight", "not": true, "must": true, "word": "" }
+          ],
+          "feed": { "event": "defy.robbed", "actor": 0, "word": "another grave opened", "lack": "has opened no grave in {n} days" },
+          "acts": { "rob": { "every": 28 } },
+          "seen": { "where": "any", "text": "with grave dirt on their boots" }
+        },
+        {
+          "id": "sells",
+          "sign": "sells what the dead took with them to the pedlar",
+          "bar": [],
+          "feed": { "event": "defy.robbed", "actor": 0, "word": "another grave opened", "lack": "has opened no grave in {n} days" },
+          "acts": { "rob": { "every": 14 } },
+          "seen": { "where": "home", "text": "turning a dead man's things over at home" }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [{ "test": "memory", "id": "harvested", "fresh": true, "word": "saw the harvest come in full" }],
+      "ends": {
+        "dry": { "text": "has left the dead alone", "memory": "went-straight" },
+        "caught": { "text": "was caught at a grave, and the digging is over", "memory": "went-straight" },
+        "law": { "text": "has nothing left to dig for: the dead are not buried with their goods now" }
+      }
+    },
+    {
       "id": "slanderer",
       "kind": "dark",
       "name": "the slanderer",

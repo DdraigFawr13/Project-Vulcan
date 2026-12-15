@@ -188,7 +188,9 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
   if (sentence.flog && hurt(ctx, p.id)) return false;
   const set = tableOf(world, 'law').find((r) => r['law'] === law.def.id)?.['line'] as number;
   const { keep, refuse } = answersAt(ctx, law.def.id, cameTo(m), p);
-  const took = rows.some((r) => r['act'] === 'took' || r['act'] === 'hid') ? 1 : 0;
+  const took = rows.some((r) => r['act'] === 'took' || r['act'] === 'hid' || r['act'] === 'robbed')
+    ? 1
+    : 0;
   const data = { name: p['name'] as string, did, days: law.s.days, took, law: law.def.id };
   if (set > 0) causes.push(set);
   if (!keep.length) {

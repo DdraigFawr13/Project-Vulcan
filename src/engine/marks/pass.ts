@@ -2,8 +2,9 @@
 // `marks.near` tiles of a mark recalls its tale (tales `recall`), and feels by its kind: comfort at
 // a kin's grave or cairn, dread at the gibbet (and grief again for the hanged one's kin), sorrow at
 // a ruin. One line each, citing the mark's line.
-import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { alive, kinOf } from '../entity/index.ts';
+import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
+import { gravesOf } from '../build/index.ts';
+import { alive, kinOf, personOf } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { recall, taleText } from '../tales/index.ts';
@@ -66,4 +67,43 @@ export function forgetFelt(ctx: SystemContext): void {
   const season = content.tales.marks.season * TICKS_PER_DAY;
   for (const key of Object.keys(state))
     if (key.startsWith('felt#') && world.tick - (state[key] as number) >= season) delete state[key];
+}
+
+/** Each hour: a robbed grave not yet found is found by the first awake kin of the dead to pass
+ * it, who holds it for life (`marks.robbed` memory) against the robber, if anyone saw who. */
+export function findsRobbed(ctx: SystemContext): void {
+  const { world, content } = ctx;
+  const graves = gravesOf(world).filter((g) => g['robbed'] && !g['found']);
+  for (const g of graves) {
+    const at: Mark = {
+      ...{ key: '', kind: 'grave', x: g['x'] as number, y: g['y'] as number },
+      ...{ about: 0, name: '', story: undefined, line: 0 },
+    };
+    const p = alive(world).find(
+      (q) =>
+        q['doing'] !== 'sleep' &&
+        kinOf(world, q, g['person'] as number) &&
+        near(q, at, content.tales.marks.near),
+    );
+    if (!p) continue;
+    const robber = personOf(world, g['robber']);
+    g['found'] = ctx.emit('mark.foundRobbed', {
+      causes: [g['robbed'] as number],
+      actors: [p.id, g['person'] as number, ...(robber ? [robber.id] : [])],
+      data: {
+        ...{
+          name: p['name'] as string,
+          dead: String(personOf(world, g['person'])?.['name'] ?? 'someone'),
+        },
+        goods:
+          list(
+            String(g['goods'] ?? '')
+              .split('|')
+              .filter(Boolean),
+          ) || 'what lay there',
+        who: robber ? `: ${robber['name'] as string} was seen at it` : '',
+      },
+    });
+    addMemory(ctx, p.id, content.tales.marks.robbed, g['found'] as number, robber?.id ?? 0);
+  }
 }

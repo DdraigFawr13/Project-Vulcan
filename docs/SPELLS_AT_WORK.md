@@ -29,7 +29,7 @@ Round `questions-p7-s3-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - A line the first time each spell is cast, then only when a cast changes what happens (a house warmed in a frost, a wound healed early, a well sweetened), every overcast and every fizzle; a count of casts on the person sheet.
 - One dark path a person: a Gifted already on another path does not open the burnt-out.
 
-## Build, part 1 (V-340)
+## Build, part 1 (V-341)
 
 Engine `gift/cast.ts`, `warm.ts`, `overcast.ts`; fire `warmRoom` (rows `warm`, `warmBy`); dials gift.json `cast`; abilities.json `warm_room` (fire, power 3, once a day).
 

@@ -45,6 +45,8 @@ export interface MarkKindDef {
 export interface MarksDef {
   near: number;
   season: number;
+  /** The memory a kin who finds a grave robbed holds for life (about the robber, if seen). */
+  robbed: string;
   gibbet: { hangs: number; stands: number; slow: number };
   stone: { item: string; count: number; share: number; day: number; hour: number };
   kinds: Readonly<Record<string, MarkKindDef>>;
