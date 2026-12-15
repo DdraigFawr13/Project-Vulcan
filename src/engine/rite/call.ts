@@ -10,13 +10,13 @@
 // weather reads at midnight (entity `skyCallsOn`), and a line citing the need and their teaching:
 // `rite.called`, or `rite.strained` for a weak one. It costs a cast's rest (half by the circle);
 // a weak or harder call costs the overcast's rest and its toll, gift.json `cast.burn` in 100.
-import { pronouns, TICKS_PER_DAY, type DarkActs, type EntityRow } from '../core/index.ts';
+import { pronouns, TICKS_PER_DAY, today, type DarkActs, type EntityRow } from '../core/index.ts';
 import { addEntity, byCircle, darkActs, pathOf, skyCallsOn, skyNeed } from '../entity/index.ts';
 import type { Schemas, SkyNeed } from '../entity/index.ts';
 import { giftOf, liftOf } from '../gift/index.ts';
 import { addMemory, changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { CALL, dayOf, finishedCircle, RITE, stopRite, toCircle } from './common.ts';
+import { CALL, finishedCircle, RITE, stopRite, toCircle } from './common.ts';
 
 export const SKY_TABLES: Schemas = {
   /** A call: by `caller`, `kind` rain, shower, warm or breath, answered on `day`; `by` the days a
@@ -44,7 +44,7 @@ export function callDue(ctx: SystemContext, p: EntityRow): Due | undefined {
   const g = giftOf(world, p.id);
   if (!g?.['taught']) return undefined;
   const need = skyNeed(world, content, g['school'] as string, content.callings.dark.sky.after);
-  if (!need || skyCallsOn(world, dayOf(world.tick) + 1).length) return undefined;
+  if (!need || skyCallsOn(world, today(world) + 1).length) return undefined;
   return { act, g, need };
 }
 
@@ -98,7 +98,7 @@ function call(ctx: SystemContext, p: EntityRow, { act, g, need }: Due): void {
     actors: [p.id],
     data: { name: p['name'] as string, did, where: at ? sky.words.circle : '', harder, kind },
   });
-  addEntity(world, 'skycall', { caller: p.id, kind, day: dayOf(world.tick) + 1, by, line });
+  addEntity(world, 'skycall', { caller: p.id, kind, day: today(world) + 1, by, line });
   ctx.state[`call@${p.id}`] = world.tick;
   pay(ctx, p, { over: !strong || !!act.harder, weak: !strong, at }, line);
 }

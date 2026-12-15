@@ -1,6 +1,6 @@
 // What the circle trip and the weather-caller's call share: the job they go out on, the finished
 // stone circle and the walk to it.
-import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
+import type { EntityRow, WorldState } from '../core/index.ts';
 import { goBeside, walkTo } from '../band/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -8,8 +8,6 @@ import type { SystemContext } from '../sim/index.ts';
 export const RITE = 'rite';
 export const CALL = 'call';
 export const TRIP = 'trip';
-
-export const dayOf = (tick: number): number => Math.floor(tick / TICKS_PER_DAY);
 
 /** The finished stone circle (one a valley), if any. */
 export const finishedCircle = (world: WorldState): EntityRow | undefined =>

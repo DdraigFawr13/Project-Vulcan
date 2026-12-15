@@ -10,8 +10,7 @@ import { grown } from '../family/index.ts';
 import { linesAfter } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { pronouns } from '../core/index.ts';
-import { dayOf } from './common.ts';
+import { pronouns, TICKS_PER_DAY } from '../core/index.ts';
 
 const callsOf = (ctx: SystemContext): EntityRow[] => ctx.world.entities['skycall'] ?? [];
 
@@ -33,7 +32,7 @@ function thanked(ctx: SystemContext, e: SimEvent): void {
 /** A flood: the last unblamed call of rain within `blame` days, laid at its caller's door. */
 function blamed(ctx: SystemContext, e: SimEvent): void {
   const { world, content } = ctx;
-  const day = dayOf(e.tick);
+  const day = Math.floor(e.tick / TICKS_PER_DAY);
   const c = callsOf(ctx)
     .filter((x) => (x['kind'] === 'rain' || x['kind'] === 'shower') && !x['blamed'])
     .filter(
