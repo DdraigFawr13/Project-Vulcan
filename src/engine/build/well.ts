@@ -27,6 +27,9 @@ export const WELL_TABLES: Schemas = {
   drink: { day: 'int', tile: 'int', drinks: 'count', minutes: 'count' },
   /** A well run dry in a drought (`welldry.ts`) and the line that said so, until it rains. */
   dryWell: { well: 'entity', line: 'event' },
+  /** A well whose water a Gifted found (P7 Slice 7, V-354): by whom and the line it cites; it
+   * never runs dry (`welldry.ts`). */
+  foundWell: { well: 'entity', by: 'entity', line: 'event' },
 };
 
 const rowsOf = (world: WorldState): EntityRow[] => world.entities['drink'] ?? [];
@@ -169,4 +172,17 @@ export function buildWell(ctx: SystemContext, p: EntityRow, piece: EntityRow): v
     data: { name: p['name'] as string },
   });
   Object.assign(piece, { state: 'built', maker: p.id, made, work: 0, waited: 0 });
+}
+
+/** The found-water row of well `id`, if a Gifted found its water (P7 Slice 7). */
+export const foundOf = (world: WorldState, id: number): EntityRow | undefined =>
+  (world.entities['foundWell'] ?? []).find((r) => r['well'] === id);
+
+/** A Gifted found water for `well` (a plan or one run dry), under `line`: it never runs dry, and
+ * one dry now gives water again. */
+export function findWell(world: WorldState, well: EntityRow, by: number, line: number): void {
+  if (foundOf(world, well.id)) return;
+  addEntity(world, 'foundWell', { well: well.id, by, line });
+  for (const r of (world.entities['dryWell'] ?? []).filter((d) => d['well'] === well.id))
+    removeEntity(world, 'dryWell', r.id);
 }

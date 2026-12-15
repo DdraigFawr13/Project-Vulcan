@@ -39,13 +39,25 @@ export const WORKS_SCHEMAS = {
       rise: num({ min: 0 }),
       longest: num({ min: 1 }),
     }),
+    // The stone circle (P7 Slice 7, V-354 q1, q2): raised beside an aura spot, its footprint at
+    // most `near` tiles from it; within `near` tiles of a finished one a Gifted counts `power`
+    // stronger, a lesson hour counts `lessons` times and a cast costs `rest` per cent of its rest;
+    // those of a people whose magic view is in `speak` speak for it.
+    circle: obj({
+      near: num({ min: 1 }),
+      size: obj({ w: num({ min: 2 }), h: num({ min: 2 }) }),
+      power: num({ min: 0 }),
+      lessons: num({ min: 1 }),
+      rest: num({ min: 0, max: 100 }),
+      speak: list(str()),
+    }),
     kinds: list(
       obj({
         id,
         title: text,
         lean: opt(str()),
         trouble: opt(str()),
-        by: oneOf('lean', 'store', 'green', 'burial', 'bridge', 'river'),
+        by: oneOf('lean', 'store', 'green', 'burial', 'bridge', 'river', 'aura'),
         // Offered only while a law stands at a setting (the turned river: Bend it, V-304 q3), and
         // its own stages (bed, dam, letting in: q4).
         law: opt(obj({ law: str(), to: str() })),

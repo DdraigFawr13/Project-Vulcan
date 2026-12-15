@@ -1,6 +1,6 @@
 # The necromancer and the fey-touched (Phase 7 Slice 8)
 
-Detail for Slice 8 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "The fey-touched" and "The necromancer" (V-320, spec q4: speaks and raises a few, the host waits for Phase 8), built on the gift (V-328), learning (V-336, V-339), spells and overcasting (V-332), magic seen (V-334), wards (V-343) and 6E's dead law, grave goods and grave-robber (V-327, V-335, V-340). This file holds the mock-up's measurements and answers (V-356).
+Detail for Slice 8 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "The fey-touched" and "The necromancer" (V-320, spec q4: speaks and raises a few, the host waits for Phase 8), built on the gift (V-328), learning (V-336, V-339), spells and overcasting (V-332), magic seen (V-334), wards (V-343) and 6E's dead law, grave goods and grave-robber (V-327, V-335, V-340). This file holds the mock-up's measurements and answers (V-357).
 
 ## Mock-up (2026-12-15)
 
@@ -10,7 +10,7 @@ Round `questions-p7-s8-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **Found:** neither path would have opened in any run: the Gifted of life or mind (Tallow) and the graves (Anvil) never met, so the balance slice must check a ten-year run that sees a necromancer. The fey-touched rests on the map: only a valley whose old place lies near home (Tallow, 17 tiles) sees one. Children are a real share of the dead, so the child rules meet play, not only tests. Taught Gifted still leave (as Slice 7 found). One rotten-ice drowning in 10 Anvil years after the ice fix (Zharra, day 2675): within design per the coordinator (the hazard is kept, V-313), noted for the balance slices.
 - **Estimated (not measured):** everything the two paths do in the pictures. Zharra (Anvil) is shown as if her faint gift of mind were a true one (power 4); her losses, Throkk's grave goods (a stone hoe), Uzgoth's untrue tale (day 113) and her wedding to Uzgoth (day 1627) are the run's. Ketvald (Tallow, the hunter, 153 hours by the lake after dark in 2.8 years) is real; the Fair Folk's doings are not.
 
-## Answers (V-356; recommendations)
+## Answers (V-357; recommendations)
 
 - **q1 Who walks the necromancer:** a grown Gifted of life or mind, taught or not, who has buried someone close (spouse, parent, sibling, close friend); sitting at the grave and speaking with the dead need no teaching (bends V-320 q3's "no self-taught magic" for these quiet stages only); raising needs a teacher or a book of the dead (a new book kind, a grave-robber's possible find).
 - **q2 Speaking with the dead:** one true thing the dead knew, a line naming the dead: a hidden or lost thing found, who robbed their grave, or a tale of theirs put right; grief eases a step each time; the speaker draws away from the living (comfort only at the graves).
