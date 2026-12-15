@@ -255,6 +255,11 @@
       "{name} was seen {seen}.",
       "{name} sees witches behind every hedge."
     ] },
+    { "id": "false-gift", "event": "dark.trick", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} has a knack for odd things, they say.",
+      "{name} {what} for {other}.",
+      "{name} has the gift, sure as rain: {what}."
+    ] },
     { "id": "hunt-test", "event": "dark.tested", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{hunter} has been asking about {name}.",
       "{hunter} {test}.",

@@ -47,9 +47,12 @@ export type CallingTestKind =
   | 'owns'
   // P7 Slice 4: holds a tale of a living Gifted's spell or sign (gift.json `sheet.tales`) told in
   // `from` days (`kin`: one about themselves, held by another: their own gift seen); the Strange
-  // ways law (`id`) at setting `event`.
+  // ways law (`id`) at setting `event`. Part 3: born with a gift (`gifted`); `from` living others
+  // have cast a spell (`casters`).
   | 'giftseen'
-  | 'law';
+  | 'law'
+  | 'gifted'
+  | 'casters';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -150,6 +153,9 @@ export interface DarkActs {
   hunt?: boolean;
   test?: boolean;
   track?: number;
+  /** Part 3, the false Gifted (engine dark `trick.ts`): once in `every` days a trick for a grown-up
+   * (not kin), paid `count` food. */
+  trick?: { every: number; count: number };
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
@@ -361,6 +367,17 @@ export interface DarkDef {
     season: number;
     days: number;
     tests: readonly { id: string; word: string; memory: string }[];
+  };
+  /** The false Gifted's tricks: `fail` per cent a trick fails before the one who paid (exposed,
+   * charged as a cheat); `wise` tricks on the last stage, taken for a wise one for life; the words
+   * of a claimed gift (`claims`, for those who think magic no harm) and of a charm against witches
+   * (`charms`, for those who fear it); `failed` the reason a failed trick gives. */
+  trick: {
+    fail: number;
+    wise: number;
+    claims: readonly string[];
+    charms: readonly string[];
+    failed: string;
   };
 }
 

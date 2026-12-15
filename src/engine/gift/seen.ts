@@ -133,7 +133,7 @@ export function viewsOf(
   content: EngineContent,
   id: number,
 ): Map<number, { view: View; strength: number }> {
-  const tales = new Set(content.gift.sheet.tales);
+  const tales = new Set([...content.gift.sheet.tales, ...content.gift.seen.claims]);
   const stories = new Map(
     tableOf(world, 'story')
       .filter((s) => s['about'] === id && tales.has(s['tale'] as string))

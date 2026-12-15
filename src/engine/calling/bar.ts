@@ -6,21 +6,13 @@ import { lower, TICKS_PER_DAY } from '../core/index.ts';
 import { hardTimes, talkersOf, trustOf } from '../colony/index.ts';
 import { robbable } from '../build/index.ts';
 import { itemsOf } from '../goods/index.ts';
-import {
-  alive,
-  cellOf,
-  kinOf,
-  personName,
-  personOf,
-  pushers,
-  tableOf as rows,
-} from '../entity/index.ts';
+import { alive, cellOf, kinOf, personName, pushers, tableOf as rows } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { boutOf } from '../health/index.ts';
-import { lawRow, settingOf } from '../law/index.ts';
 import { heldMemoriesOf, memoriesOf } from '../needs/index.ts';
 import { ambitionsOf, rolesOf } from '../self/index.ts';
 import { linesTest, pathTest, walkedTest } from './bright.ts';
+import { castersTest, giftedTest, giftSeenTest, lawTest } from './giftbar.ts';
 
 export interface Measure {
   pass: boolean;
@@ -48,7 +40,7 @@ export function byTrust(
     .sort((a, b) => b.trust - a.trust || a.id - b.id);
 }
 
-interface Seen {
+export interface Seen {
   world: WorldState;
   content: EngineContent;
   state: Record<string, number>;
@@ -287,40 +279,6 @@ function faithTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   return { pass, score: pass ? 1 : 0, word: fill(t.word, what), skill: '', cite };
 }
 
-/** P7 Slice 4: `p` holds a tale of a living Gifted's spell or sign (gift.json `sheet.tales`) heard
- * in `from` days, naming them; `kin`, one about `p` held by another (their own gift seen). */
-function giftSeenTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
-  const tales = new Set(s.content.gift.sheet.tales);
-  const day = Math.floor(s.world.tick / TICKS_PER_DAY);
-  const stories = new Map(
-    rows(s.world, 'story')
-      .filter((x) => tales.has(x['tale'] as string) && (x['about'] === p.id) === !!t.kin)
-      .map((x) => [x.id, x]),
-  );
-  const held = rows(s.world, 'tale')
-    .filter((r) => stories.has(r['story'] as number) && (r['person'] === p.id) !== !!t.kin)
-    .filter((r) => day - (r['heard'] as number) <= (t.from ?? 0))
-    .map((r) => stories.get(r['story'] as number)!)
-    .filter((x) => t.kin || personOf(s.world, x['about'])?.['status'] === 'alive')
-    .sort((a, b) => (b['event'] as number) - (a['event'] as number));
-  const top = held[0];
-  const who = top ? personName(s.world, top['about'] as number) : '';
-  return {
-    pass: !!top,
-    score: held.length,
-    word: fill(t.word, who),
-    skill: '',
-    cite: (top?.['event'] as number) ?? 0,
-  };
-}
-
-/** P7 Slice 4: law `id` stands at setting `event`. */
-function lawTest(s: Seen, t: CallingTest): Measure {
-  const pass = settingOf(s.world, s.content, t.id ?? '').id === t.event;
-  const cite = pass ? ((lawRow(s.world, t.id ?? '')?.['line'] as number) ?? 0) : 0;
-  return { pass, score: pass ? 1 : 0, word: t.word, skill: '', cite };
-}
-
 /** 6E's tests (dark paths). */
 function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (FAITH.has(t.test)) return faithTest(s, p, t);
@@ -333,6 +291,8 @@ function darkTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (t.test === 'talker') return talkerTest(s, p, t);
   if (t.test === 'giftseen') return giftSeenTest(s, p, t);
   if (t.test === 'law') return lawTest(s, t);
+  if (t.test === 'gifted') return giftedTest(s, p, t);
+  if (t.test === 'casters') return castersTest(s, p, t);
   return darkCount(s, p, t);
 }
 /** One test of `p`; a `not` test passes when the test fails. */
@@ -357,6 +317,8 @@ const DARK = new Set([
   'owns',
   'giftseen',
   'law',
+  'gifted',
+  'casters',
 ]);
 function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (DARK.has(t.test)) return darkTest(s, p, t);
@@ -388,5 +350,3 @@ function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
       return countTest(s, p, t);
   }
 }
-
-export type { Seen };

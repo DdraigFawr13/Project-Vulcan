@@ -705,6 +705,7 @@
 {"id":"dark.scattered","importance":3,"template":"{sect} is no more: {n} go back to the faith they held."},
 {"id":"dark.blamed","importance":2,"template":"{zealot} says {name} is to blame for {what}.{secret}"},
 {"id":"dark.accused","importance":3,"template":"At the moot {zealot} accuses {name} of witchcraft over {what}. {n} of {of} agree ({agreed}): {then}.","stop":"quarrel","notable":{}},
+{"id":"dark.trick","importance":2,"template":"{name} {what} for {other}, paid {fee}.{secret}"},
 {"id":"dark.tested","importance":2,"template":"{hunter} {test}.{secret}"},
 {"id":"dark.gifted","importance":3,"template":"At the moot {name} is heard under the Strange ways law, for {why}: {then}.","stop":"quarrel","notable":{}},
 {"id":"dark.gift","importance":2,"template":"{name} gives {to} a gift, for nothing, it seems.{secret}"},

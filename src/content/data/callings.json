@@ -850,6 +850,61 @@
       }
     },
     {
+      "id": "false-gifted",
+      "kind": "dark",
+      "name": "the false Gifted",
+      "endsIf": "A trick fails in front of one who paid, or a real Gifted's spell is seen beside the tricks; or they are named a witch at the moot; or the valley takes them for a wise one.",
+      "known": "claiming the gift",
+      "stages": [
+        {
+          "id": "tricks",
+          "sign": "lets it be known they have the gift, and shows small tricks",
+          "bar": [
+            { "test": "trait", "any": ["greedy", "restless"], "must": true, "word": "{n}" },
+            { "test": "trusted", "top": 5, "must": true, "word": "well trusted" },
+            { "test": "talker", "top": 3, "must": true, "word": "with the valley's ear" },
+            { "test": "gifted", "not": true, "must": true, "word": "" },
+            { "test": "casters", "not": true, "must": true, "word": "" },
+            { "test": "law", "id": "strange-ways", "event": "drive", "not": true, "must": true, "word": "" }
+          ],
+          "hold": 28,
+          "feed": { "event": "dark.trick", "actor": 0, "word": "another trick paid for", "lack": "has shown no trick in {n} days" },
+          "acts": { "trick": { "every": 14, "count": 1 } },
+          "seen": { "where": "any", "text": "waving a hazel rod over the yard", "once": true }
+        },
+        {
+          "id": "paid",
+          "sign": "is paid in goods for charms and tricks",
+          "bar": [{ "test": "lines", "event": "dark.trick", "actor": 0, "from": 3, "word": "{n} tricks paid for" }],
+          "hold": 56,
+          "feed": { "event": "dark.trick", "actor": 0, "word": "another trick paid for", "lack": "has shown no trick in {n} days" },
+          "acts": { "trick": { "every": 10, "count": 2 } },
+          "seen": { "where": "any", "text": "knotting charms for a neighbour", "once": true }
+        },
+        {
+          "id": "wise",
+          "sign": "stands as the valley's wise one",
+          "bar": [{ "test": "lines", "event": "dark.trick", "actor": 0, "from": 6, "word": "{n} tricks paid for" }],
+          "feed": { "event": "dark.trick", "actor": 0, "word": "another trick paid for", "lack": "has shown no trick in {n} days" },
+          "acts": { "trick": { "every": 7, "count": 2 } },
+          "seen": { "where": "any", "text": "giving counsel like a wise one", "once": true }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "giftseen", "from": 28, "end": "shown", "word": "{n}'s real gift was seen beside the tricks" },
+        { "test": "lines", "event": "dark.accused", "actor": 0, "from": 1, "end": "hunted", "word": "named a witch at the moot" }
+      ],
+      "ends": {
+        "dry": { "text": "has given up the tricks" },
+        "exposed": { "text": "was caught out when a trick failed, and is charged as a cheat", "memory": "found-out" },
+        "shown": { "text": "was shown up by a real gift, and has no gift at all", "memory": "found-out" },
+        "hunted": { "text": "was named a witch for a gift they never had" },
+        "wise": { "text": "is taken for a wise one for life", "byname": "the Wise" }
+      }
+    },
+    {
       "id": "witch-hunter",
       "kind": "dark",
       "name": "the witch-hunter",
@@ -1157,6 +1212,22 @@
         { "id": "salt", "word": "laid salt on {name}'s step to see if {they} would cross it", "memory": "witch-tested" },
         { "id": "water", "word": "had {name} ducked in the cold river to see if {they} would float", "memory": "ducked" }
       ]
+    },
+    "trick": {
+      "fail": 6,
+      "wise": 10,
+      "claims": [
+        "walked a dowsing rod over the yard and named where water lies",
+        "made a flame leap blue from a pinch of dust",
+        "knotted a fever charm and said the words over it",
+        "read the sky and promised a dry week for the hay"
+      ],
+      "charms": [
+        "sold a charm of rowan and red thread against witches",
+        "nailed a hag-stone over the door against the evil eye",
+        "sewed a little bag of salt and iron filings to keep witches off"
+      ],
+      "failed": "the trick failed in front of {name}, who had paid for it"
     }
   }
 }
