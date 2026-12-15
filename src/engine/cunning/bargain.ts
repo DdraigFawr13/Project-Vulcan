@@ -79,6 +79,7 @@ function ease(ctx: SystemContext, w: EntityRow, n: number): void {
   const sick = alive(world)
     .filter((x) => x.id !== w.id && grown(world, content, x) && !kinOf(world, w, x.id))
     .filter((x) => boutOf(world, x.id)?.['state'] === 'sick' && !underWard(ctx, x))
+    .filter((x) => boutOf(world, x.id)!['ill'] !== content.cunning.curse.ill)
     .find((x) => !String(boutOf(world, x.id)!['magic']).includes('cunning'));
   if (!sick) return;
   const fee = paid(ctx, w, n);
@@ -117,7 +118,11 @@ function buyerOf(ctx: SystemContext, w: EntityRow) {
     if (!c.buyers.some((t) => traits.includes(t))) continue;
     if (
       cursesOf(ctx).some(
-        (r) => r['target'] === target.id && !r['traced'] && r['buyer'] === buyer.id,
+        // One curse a grudge: none bought on it before, stopped, traced or not.
+        (r) =>
+          r['target'] === target.id &&
+          r['buyer'] === buyer.id &&
+          (r['line'] as number) > (m['line'] as number),
       )
     )
       continue;

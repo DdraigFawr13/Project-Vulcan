@@ -96,6 +96,7 @@ function misfortune(
   const { world } = ctx;
   if (against === 'sickness') return sickIn(ctx, ids, false);
   if (against === 'witchcraft') return sickIn(ctx, ids, true) ?? fearIn(ctx, ids);
+  if (against !== 'beasts') return undefined;
   const since = world.tick - 1440;
   const bit = allLines(world).find(
     (e: SimEvent | Stub) =>
@@ -113,8 +114,8 @@ export function wardHour(ctx: SystemContext): void {
     const h = houses.find((x) => x.id === w['house']);
     if (!w['ended'] && (!h || h['state'] !== 'built')) w['ended'] = world.tick;
   }
-  const by = alive(world).filter((p) => carver(ctx, p))[0];
-  if (!by) return;
+  const by = alive(world).filter((p) => carver(ctx, p));
+  if (!by.length) return;
   for (const h of houses) {
     if (h['of'] || h['hall'] || !h['owner'] || h['state'] !== 'built') continue;
     const ids = householdOf(world, h['owner'] as number);
@@ -123,14 +124,19 @@ export function wardHour(ctx: SystemContext): void {
   }
 }
 
-function ask(ctx: SystemContext, h: EntityRow, ids: number[], against: string, by: EntityRow) {
+function ask(ctx: SystemContext, h: EntityRow, ids: number[], against: string, all: EntityRow[]) {
+  // The first carver not of the household; against witchcraft, never one who sells curses.
+  const by = all.find(
+    (p) =>
+      !ids.includes(p.id) &&
+      !(against === 'witchcraft' && darkActs(ctx.world, ctx.content, p.id).curse),
+  );
+  if (!by) return;
   const { world, content } = ctx;
   if (wards(ctx).some((w) => w['house'] === h.id && w['against'] === against && !w['ended']))
     return;
   const m = misfortune(ctx, ids, against);
-  if (!m || ids.includes(by.id)) return;
-  // A witch who sells curses carves no ward against them.
-  if (against === 'witchcraft' && darkActs(world, content, by.id).curse) return;
+  if (!m) return;
   const asker = personOf(world, h['owner'] as number)!;
   const after = (m.words ?? content.cunning.ward.after[against] ?? '')
     .replace('{name}', (personOf(world, m.who)?.['name'] as string) ?? 'one of them')

@@ -73,6 +73,7 @@ export function boastHour(ctx: SystemContext): void {
     if (buyer?.['status'] !== 'alive' || !inTavern(world, buyer)) continue;
     const night = tableOf(world, 'night').find((n) => n['person'] === buyer.id);
     if (!night || night['day'] !== today(world) || !((night['cups'] as number) > 0)) continue;
+    if (!((night['line'] as number) > 0)) continue;
     const key = `boast#${r.id}`;
     if (state[key] === today(world)) continue;
     state[key] = today(world);

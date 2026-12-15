@@ -101,6 +101,10 @@ describe('the bargain-witch', () => {
     expect((w.entities['curse'] ?? [])[0]).toMatchObject({ traced: stopped.id, how: 'ward' });
     expect(memory(w, p.id, 'curse-traced')).toHaveLength(1);
     expect(memory(w, t.id, 'kin-cursed').map((m) => m['about'])).toEqual([b.id, p.id]);
+    // One curse a grudge: due again, the same grudge buys nothing more.
+    delete w.systems['cunning']![`curse@${p.id}`];
+    run(w);
+    expect(lines(w, 'cunning.stopped')).toHaveLength(1);
   });
 
   it('is traced when the moot hears the witch', () => {
