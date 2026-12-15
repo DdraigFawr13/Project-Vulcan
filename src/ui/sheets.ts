@@ -168,6 +168,9 @@ export class Sheets {
     this.people = here(people);
     this.deps.drawPeople(this.people);
     this.play.setPeople(people, true);
+    // An open page of one taken by the Fair Folk follows them home.
+    const now = people.find((p) => p.id === this.person.id);
+    if (now && this.person.shown?.taken && !now.taken) this.person.show(now);
   }
 
   showPerson(p: PersonView): void {

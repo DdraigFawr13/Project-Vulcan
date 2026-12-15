@@ -104,6 +104,11 @@ export class PersonSheet {
     this.sources = sources;
   }
 
+  /** The person whose sheet is open, as last shown. */
+  get shown(): PersonView | undefined {
+    return this.panel.kind === 'person' ? this.p : undefined;
+  }
+
   /** Whose sheet is open, if any. */
   get id(): number | undefined {
     return this.panel.kind === 'person' ? this.p?.id : undefined;

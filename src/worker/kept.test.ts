@@ -53,7 +53,9 @@ describe('a kept old thing', () => {
     });
     const [kept] = keptOf(world, 0);
     expect(kept!.rows[0]!.text).toMatch(/^Found in the deepest dark below/);
-    expect(kept!.rows.find((r) => r.name === 'Its cost')!.text).toMatch(/: not struck yet$/);
+    expect(kept!.rows.find((r) => r.name === 'Its cost')!.text).toMatch(
+      /: not struck yet; nothing stirs while the store holds it$/,
+    );
   });
 });
 

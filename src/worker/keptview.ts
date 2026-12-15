@@ -25,15 +25,17 @@ function giftText(
       ? `a blow ${e.value ?? 1} step${(e.value ?? 1) === 1 ? '' : 's'} surer in a fight`
       : e.kind === 'power'
         ? `a Gifted keeper's power ${e.bonus ?? 0} greater`
-        : `${e.attribute ?? ''} ${e.bonus ?? 0} greater`,
+        : `${e.attribute ?? ''} ${e.bonus ?? 0} greater${unread}`,
   );
-  const unread = effects.length && effects.every((e) => e.kind === 'attribute');
   const text = words.length ? list(words) : 'nothing anyone can see';
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}${unread ? ' (nothing in the valley reads it yet)' : ''}`;
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
+/** An attribute's gift is not read by any rule yet (entity relic.ts; the balance slice). */
+const unread = ' (nothing in the valley reads it yet)';
+
 /** Its costs in words, from items.json `downsides`. */
-function costText(downsides: readonly string[], struck: number): string {
+function costText(downsides: readonly string[], struck: number, held: boolean): string {
   const r = content.cunning.relic;
   const words: Record<string, string> = {
     envy: 'envy (someone may come to covet it)',
@@ -42,7 +44,11 @@ function costText(downsides: readonly string[], struck: number): string {
   };
   const all = list(downsides.map((d) => words[d] ?? d));
   const told = struck ? `: struck ${times(struck)} so far` : ': not struck yet';
-  return `${all.charAt(0).toUpperCase()}${all.slice(1)}${told}`;
+  const kept =
+    !held && downsides.some((d) => d !== 'theftDraw')
+      ? `; ${downsides.includes('theftDraw') ? 'only a thief stirs' : 'nothing stirs'} while the store holds it`
+      : '';
+  return `${all.charAt(0).toUpperCase()}${all.slice(1)}${told}${kept}`;
 }
 
 /** Who covets the thing `relic`: the coveting memories still held about its keeper whose line
@@ -50,12 +56,14 @@ function costText(downsides: readonly string[], struck: number): string {
 function coveters(world: WorldState, relic: EntityRow): { text: string; why: number } | undefined {
   const holder = relic['holder'] as number;
   if (!holder) return undefined;
+  // A sealed line no longer names its thing: it counts only when the keeper keeps one thing.
+  const one = (world.entities['relic'] ?? []).filter((r) => r['holder'] === holder).length === 1;
   const mems = (world.entities['memory'] ?? []).filter(
     (m) =>
       m['memory'] === content.cunning.relic.envy &&
       m['about'] === holder &&
       (m['until'] as number) > world.tick &&
-      (dataOf(world, m['line'] as number, 'thing') ?? relic['form']) === relic['form'],
+      (dataOf(world, m['line'] as number, 'thing') ?? (one ? relic['form'] : '')) === relic['form'],
   );
   if (!mems.length) return undefined;
   const text = list(
@@ -79,8 +87,11 @@ function wakeRow(world: WorldState, relic: EntityRow): KeptView['rows'][number] 
     };
   }
   const a = content.awakenings.find((x) => x.id === content.cunning.relic.awaken);
-  const after = a ? `, after ${a.afterDays} days of keeping` : '';
-  return { name: 'Kept long', text: `It may once wake a gift in its keeper${after}` };
+  const after = a ? ` after ${a.afterDays} days of keeping` : '';
+  return {
+    name: 'Kept long',
+    text: `It may once wake a gift in a keeper who holds it${after}, unless their gift is already strong`,
+  };
 }
 
 /** The rows of one old thing. */
@@ -104,7 +115,7 @@ function keptOne(world: WorldState, relic: EntityRow): KeptView {
       { name: 'Its gift', text: giftText(def?.effects ?? []) },
       {
         name: 'Its cost',
-        text: costText(def?.downsides ?? [], struck),
+        text: costText(def?.downsides ?? [], struck, !!relic['holder']),
         ...(cost && { why: cost }),
       },
       wakeRow(world, relic),

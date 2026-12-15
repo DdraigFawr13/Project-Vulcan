@@ -10,7 +10,7 @@ import { onDay } from './views.ts';
  * curses), and what every ward does (gift healing and warming, the Fair Folk). */
 function doesWords(against: string): string {
   const w = content.cunning.ward;
-  const sick = w.sick === 2 ? 'half as often' : `1 in ${w.sick} as often`;
+  const sick = w.sick === 2 ? 'half as often' : `${w.sick} times less often`;
   const own: Record<string, string> = {
     sickness: `a catching sickness takes those here ${sick}`,
     beasts: `beasts keep off its ground, ${w.ground} tiles about the door`,
