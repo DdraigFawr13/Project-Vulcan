@@ -8,6 +8,8 @@ export interface DraughtDef {
   makes: string;
   from: Readonly<Record<string, number>>;
   name: string;
+  /** `lame`: made only while a beast is lame and none is held (the beast salve, part 4b). */
+  only?: 'lame';
 }
 
 export interface CunningDef {
@@ -87,6 +89,15 @@ export interface CurseDef {
   boast: number;
   fell: string;
   how: Readonly<Record<'boast' | 'moot' | 'ward', string>>;
+  /** Part 4b: the words of each harm (`fever`, a field `row` soured, a `beast` lamed); a soured
+   * tile yields `sour` per cent; a lamed beast not salved within `lame.days` is marked to be put
+   * down, and at `lame.salve` o'clock a salve in the store is rubbed in; the cunning one finds
+   * stashes of those on `find`'s paths; `deeds` the words of her paid cunning. */
+  harms: Readonly<Record<'fever' | 'row' | 'beast', string>>;
+  sour: number;
+  lame: { days: number; salve: number };
+  find: readonly string[];
+  deeds: Readonly<Record<'ease' | 'find' | 'birth', string>>;
 }
 
 export interface CunningDefs {

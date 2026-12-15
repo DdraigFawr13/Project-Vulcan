@@ -17,6 +17,9 @@ import { goBeside, layAround, people, practise, skillOf } from '../band/index.ts
 import { besideWork, stopWork } from './work.ts';
 import type { DraughtDef } from '../core/index.ts';
 
+/** Whether a beast stands lame now (harm.ts's `lame` table): the salve is wanted only then. */
+const anyLame = (world: WorldState): boolean => (world.entities['lame'] ?? []).length > 0;
+
 /** The `what` a still maker's gift job carries. */
 export const STILL = 'still';
 
@@ -60,6 +63,7 @@ export function draughtWanted(ctx: SystemContext, p: EntityRow): DraughtDef | un
     return undefined;
   return content.cunning.still.recipes
     .filter((r) => hasInputs(world, r))
+    .filter((r) => r.only !== 'lame' || (anyLame(world) && !haveOf(world, content, r.makes)))
     .map((r) => ({ r, held: haveOf(world, content, r.makes) }))
     .sort((a, b) => a.held - b.held)[0]?.r;
 }

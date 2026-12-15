@@ -57,6 +57,8 @@ export const FIELD_TABLES: Schemas = {
     at: 'int',
     course: 'int',
     prev: 'text',
+    /** Tiles a bought curse soured (P7 Slice 6 part 4b): they yield `curse.sour` per cent. */
+    soured: 'ints',
     /** Straw bundles its reapings left for the thatchers (6B, straw.ts). */
     straw: 'count',
     rested: 'int',

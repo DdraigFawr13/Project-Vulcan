@@ -323,6 +323,8 @@ const DARK = new Set([
   'casters',
   'taught',
   'station',
+  'kindness',
+  'pedlar',
 ]);
 function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (DARK.has(t.test)) return darkTest(s, p, t);

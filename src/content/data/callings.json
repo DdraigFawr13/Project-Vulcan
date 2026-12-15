@@ -1129,13 +1129,13 @@
       "id": "bargain-witch",
       "kind": "dark",
       "name": "the bargain-witch",
-      "endsIf": "A curse of hers traced back eases her a step; going {starve} days without a bargain eases her too. She ends rich and feared, cast out, or killed by a cursed one's kin.",
+      "endsIf": "A curse of hers traced back eases her a step; going {starve} days without a bargain eases her too. A kindness from one she cursed eases her too. She ends rich and feared, cast out, killed by a cursed one's kin, or carried off as a name on the pedlar's cart once the valley knows her trade.",
       "known": "a bargain-witch",
       "starve": 84,
       "stages": [
         {
           "id": "cunning",
-          "sign": "is the valley's cunning one: eases the sick with the gift, for goods",
+          "sign": "is the valley's cunning one: eases the sick, finds what was hidden and sees weak young through, for goods",
           "bar": [
             { "test": "taught", "id": "mind|life", "must": true, "word": "taught in {n}" },
             { "test": "station", "id": "still", "must": true, "word": "a still in the valley" },
@@ -1152,14 +1152,14 @@
             }
           ],
           "hold": 28,
-          "feed": { "event": "cunning.eased", "actor": 0, "word": "eased another for goods", "lack": "has eased nobody for goods in {n} days" },
+          "feed": { "event": "cunning.eased", "actor": 0, "word": "was paid for her cunning again", "lack": "has been paid for no cunning in {n} days" },
           "acts": { "cunning": { "every": 7, "count": 2 } },
           "seen": { "where": "any", "text": "taking goods at a sickbed" }
         },
         {
           "id": "curses",
           "sign": "sells curses to those with a grudge, for goods",
-          "bar": [{ "test": "lines", "event": "cunning.eased", "actor": 0, "from": 3, "word": "paid for {n} easings" }],
+          "bar": [{ "test": "lines", "event": "cunning.eased", "actor": 0, "from": 3, "word": "paid for her cunning {n} times" }],
           "hold": 28,
           "feed": { "event": "cunning.cursed", "actor": 0, "word": "sold another curse", "lack": "has sold no curse in {n} days" },
           "acts": { "cunning": { "every": 7, "count": 2 }, "curse": { "every": 14, "count": 3 } },
@@ -1177,10 +1177,15 @@
       ],
       "best": 0,
       "push": {},
-      "turns": [{ "test": "memory", "id": "curse-traced", "fresh": true, "word": "a curse she sold was traced back to her" }],
+      "turns": [
+        { "test": "memory", "id": "curse-traced", "fresh": true, "word": "a curse she sold was traced back to her" },
+        { "test": "kindness", "id": "helped|gift-from|found-lost|found-below|taken-in|kin-healed-by-gift", "fresh": true, "word": "{about}, whom she cursed, did her a kindness" },
+        { "test": "pedlar", "end": "pedlar", "byname": "Far-feared", "word": "the pedlar's cart carried her name down the road" }
+      ],
       "ends": {
         "dry": { "text": "has given up the cunning trade" },
-        "rich": { "text": "is rich and feared" }
+        "rich": { "text": "is rich and feared" },
+        "pedlar": { "text": "is talked of in other valleys: the pedlar carried her name away" }
       }
     }
   ],
