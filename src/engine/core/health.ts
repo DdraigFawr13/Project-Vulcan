@@ -165,7 +165,19 @@ export interface HealthDef {
     near: number;
     unburied: number;
   };
-  burial: { w: number; h: number; minutes: number; marker: string; job: string };
+  burial: {
+    w: number;
+    h: number;
+    minutes: number;
+    marker: string;
+    job: string;
+    /** 6E Slice 7 (V-327): the dead law, a pyre's and a cairn's stuff, and grave goods by faith. */
+    law: string;
+    pyre: { item: string; count: number };
+    cairn: { item: string; count: number };
+    bread: string;
+    goods: Readonly<Record<string, 'tool' | 'cloak' | 'two' | 'none'>>;
+  };
 }
 
 export interface HealthDefs {

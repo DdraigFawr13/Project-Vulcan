@@ -14,7 +14,7 @@ Hard limits (Morgan, design form q6): no harm to children and no sexual violence
 - [x] Slice 4, faith's shadow (engine), V-262, V-264
 - [x] Slice 5, dark paths on screen, V-263
 - [x] Slice 6, town paths and the world (engine); V-321, V-324, V-333
-- [ ] Slice 7, the dead law and marks (engine); V-327
+- [ ] Slice 7, the dead law and marks (engine), V-327, V-335
 - [ ] Slice 8, dark paths on screen, part 2 (screens); V-329
 - [ ] 6E balance and review
 
@@ -82,7 +82,7 @@ Mock-up: Engine (ten years on the six valleys, one made hard and one made hungry
 
 Mock-up: Engine (ten years on four valleys of different faiths: what was done with the dead, who grumbled, which marks stood, which tales they drew). Done when: the dead law's answers are law events and a faith that abhors burning leans against it; a mark ages and draws tales, with a line.
 
-- Waits for: 6E Slice 2 (the gibbet). Can build beside Slice 6.
+- Waits for: 6E Slice 2 (the gibbet).
 - Reading list: `docs/DECISIONS.md` V-116 V-140 V-187; `src/engine/faith/MODULE.md`; `src/engine/tales/MODULE.md`; `src/engine/care/MODULE.md`; `docs/DARK_PATHS.md`
 
 ### Slice 8: dark paths on screen, part 2

@@ -31,11 +31,12 @@ export function faithLeans(
   const { def, creed, lean } = held;
   const name = (creed['name'] as string).replace(/^The /, 'the ');
   const out: FaithLean[] = [];
-  // 6F Slice 4 (V-291 q3): a faith's own lean on the setting (the Wells and the River Mothers keep
-  // the river holy, against bending the land).
+  // 6F Slice 4 (V-291 q3), 6E Slice 7 (V-327 q1): a faith's own lean on the setting, in its own
+  // words (the Wells keep the river holy against bending the land; the Blood Moon takes its dead
+  // in fire).
   const own = s.faiths?.[def.id] ?? 0;
-  if (own)
-    out.push({ by: own * lean, word: `${name} keeps the river holy`, key: `faith.${creed.id}` });
+  const say = s.faithSay?.[def.id];
+  if (own && say) out.push({ by: own * lean, word: `${name} ${say}`, key: `faith.${creed.id}` });
   for (const [value, sign] of Object.entries(s.values ?? {})) {
     const sacred = def.sacred.includes(value);
     if (!sacred && def.abhors !== value) continue;
