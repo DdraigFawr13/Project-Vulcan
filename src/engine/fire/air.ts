@@ -55,12 +55,23 @@ function edgeLeak(world: WorldState, content: EngineContent, edge: Set<number>):
   return sum;
 }
 
-/** The heat (tenths of a degree) a fire drives its room's air towards now. */
-function driveOf(content: EngineContent, f: EntityRow): number {
+/** The heat (tenths of a degree) a fire drives its room's air towards now: its fuel's, or a warm
+ * a room spell's while it holds (P7 Slice 3, `warmRoom`), whichever is more. */
+function driveOf(content: EngineContent, f: EntityRow, tick: number): number {
   const fuel = f['lit'] ? fuelOf(content, f['kind'] as string) : undefined;
-  if (!fuel) return 0;
-  return 10 * (f['banked'] ? fuel.banked.heat : fuel.heat);
+  const burn = fuel ? 10 * (f['banked'] ? fuel.banked.heat : fuel.heat) : 0;
+  const spell = ((f['warm'] as number) ?? 0) > tick ? 10 * ((f['warmBy'] as number) ?? 0) : 0;
+  return Math.max(burn, spell);
 }
+
+/** A spell holds fire `f`'s room air towards `by` degrees until tick `until`, as a fire of that
+ * heat would, with no fuel (gift's warm a room, P7 Slice 3). */
+export function warmRoom(f: EntityRow, until: number, by: number): void {
+  Object.assign(f, { warm: until, warmBy: by });
+}
+
+/** The heat in degrees a lit fire of the first fuel gives (warm a room's full strength). */
+export const fullHeat = (content: EngineContent): number => content.work.fire.fuels[0]?.heat ?? 0;
 
 /** One hour of room air for every fire: warmed while lit, leaking always; none outside a room. */
 export function airHour(world: WorldState, content: EngineContent): void {
@@ -73,7 +84,7 @@ export function airHour(world: WorldState, content: EngineContent): void {
       continue;
     }
     let air = (f['air'] as number | undefined) ?? 0;
-    const drive = driveOf(content, f);
+    const drive = driveOf(content, f, world.tick);
     if (drive > air) air += Math.floor(((drive - air) * rise) / 1000);
     if (air > 0) air -= Math.max(1, Math.floor((air * leak) / 1000));
     f['air'] = Math.max(0, air);
