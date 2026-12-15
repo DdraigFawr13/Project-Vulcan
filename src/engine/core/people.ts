@@ -70,7 +70,7 @@ export interface PeopleDefs extends MetalDefs, LawDefs, HealthDefs {
     learnAttributes: readonly string[];
     school?: string;
     requirements?: Readonly<Record<string, number>>;
-    effect?: { kind: string };
+    effect?: { kind: string; usesPerDay?: number };
   }[];
   /** Bundle 3: tools and how they are smithed (tools.json). */
   tools: ToolsDef;

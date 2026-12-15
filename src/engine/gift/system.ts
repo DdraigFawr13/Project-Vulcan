@@ -7,9 +7,11 @@ import { addEntity, personOf } from '../entity/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { bondsDay } from './bonds.ts';
 import { bookHour } from './books.ts';
+import { castHour } from './cast.ts';
 import { knackHour } from './knack.ts';
 import { learnHour } from './learn.ts';
 import { outburstHour } from './outburst.ts';
+import { overcast } from './overcast.ts';
 import { signsHour } from './signs.ts';
 import { rollGift, spotNear, type Rolled } from './roll.ts';
 import { studyHour, wakeMonth } from './study.ts';
@@ -103,7 +105,7 @@ export const giftSystem: System = {
   stream: 'magic',
   emits: [
     ...['gift.born', 'gift.came', 'gift.knack', 'gift.awoke', 'gift.sign', 'gift.taught'],
-    ...['gift.spell', 'gift.bond', 'gift.outburst', 'field.burst'],
+    ...['gift.spell', 'gift.bond', 'gift.outburst', 'field.burst', 'gift.cast', 'gift.overcast'],
   ],
   tables: GIFT_TABLES,
   run(ctx) {
@@ -121,5 +123,7 @@ export const giftSystem: System = {
       bondsDay(ctx);
     learnHour(ctx);
     bookHour(ctx);
+    // Slice 3 (V-332): spells at work.
+    castHour(ctx, overcast);
   },
 };

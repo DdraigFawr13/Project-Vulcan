@@ -21,7 +21,8 @@ export const FIRE_TABLES: Schemas = {
    * low; `used`: the tick someone was last in its room or reach; `line`: its last line (built,
    * lit, banked, tended), which the next one cites; `ash`: minutes burned into its ash pit,
    * a whole ash each `lamp.ash.every`, at most `keep` (system.ts; the soap-maker takes it);
-   * `air`: its closed room's air heat in tenths of a degree (air.ts, 6B). */
+   * `air`: its closed room's air heat in tenths of a degree (air.ts, 6B); `warm` the tick a
+   * spell's warmth holds the air till and `warmBy` its heat in degrees (gift, P7 Slice 3). */
   fire: {
     piece: 'entity',
     lit: 'count',
@@ -32,6 +33,8 @@ export const FIRE_TABLES: Schemas = {
     line: 'event',
     ash: 'count',
     air: 'count',
+    warm: 'int',
+    warmBy: 'count',
   },
 };
 
@@ -51,6 +54,7 @@ export const fuelOf = (content: EngineContent, id: string) =>
 export function createFire(ctx: SystemContext, piece: EntityRow, cause: number): void {
   addEntity(ctx.world, 'fire', {
     ...{ piece: piece.id, lit: 0, fuel: 0, kind: '', banked: 0, ash: 0, air: 0 },
+    ...{ warm: 0, warmBy: 0 },
     ...{ used: ctx.world.tick, line: cause },
   });
 }
