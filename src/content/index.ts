@@ -54,6 +54,7 @@ import tools from './data/tools.json';
 import tavern from './data/tavern.json';
 import town from './data/town.json';
 import townpaths from './data/townpaths.json';
+import cunning from './data/cunning.json';
 import lord from './data/lord.json';
 import contests from './data/contests.json';
 import methods from './data/methods.json';
@@ -128,6 +129,7 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
   tavern,
   town,
   townpaths,
+  cunning,
   gift,
   lord,
   contests,

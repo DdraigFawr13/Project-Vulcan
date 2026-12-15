@@ -1,6 +1,6 @@
 # calling
 
-Callings (6B Bundle 6, P6.13, V-175, V-189 q8 and q9): rare roles with a high bar, at most one holder each, held for life, each pushing the colony or one person towards greatness.
+Callings (6B Bundle 6, P6.13, V-175, V-189): rare roles with a high bar, one holder each, held for life.
 
 - **Public API:** `index.ts`: `callingSystem` (in `SYSTEMS` after teach, hourly, no RNG), `CALLING_TABLES`, `callingsOf(world)`, `callingOf(world, person)` (the one held now), `barsOf(world, content, person)` (how they stand against each first bar: tests and `npm run callings`).
 - **Content:** `callings.json` (schema `schemas-callings.ts`): `every`, `hour`; `callings` entries with `name`, `titles` by trade skill, `stages` (`bar` tests, `sign` for the person sheet), `best` (the test that ranks) and `push`. Events `calling.taken`, `calling.masterwork`; tale `masterwork`, belief `valley-masters`; annals lines for both.

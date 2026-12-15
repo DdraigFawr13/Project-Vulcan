@@ -21,6 +21,7 @@ import {
 } from './houses.ts';
 import { roomAt, roomTilesAt, type Room } from './rooms.ts';
 import { loomWant } from './loom.ts';
+import { stillWant } from './still.ts';
 import { householdOf } from './beds.ts';
 import { whoseOf } from './homes.ts';
 import { housesOf, rectOf } from './site.ts';
@@ -308,6 +309,8 @@ export function nextWant(world: WorldState, content: EngineContent): Want | unde
   if (bed) return bed;
   const loom = loomWant(world, content);
   if (loom) return loom;
+  const still = stillWant(world, content);
+  if (still) return still;
   const order = [...rooms].sort((a, b) => b.room.sleepers - a.room.sleepers);
   for (const rr of order) {
     const wants = lacks(world, content, rr);
@@ -379,6 +382,8 @@ export function wantSignature(world: WorldState, content: EngineContent): number
   sig = sig * 31 + crowded;
   // Fleece or flax to weave can make a loom wanted (P5.5).
   sig = sig * 31 + +!!loomWant(world, content);
+  // Someone who could work a still (P7 Slice 6).
+  sig = sig * 31 + +!!stillWant(world, content);
   // Each bedroll's tile, scrambled so a move changes the sum (a plain x + 7y missed a move of
   // 7 east and 1 north, found in the phase review).
   const { width } = world.map;

@@ -1,0 +1,4 @@
+// Public surface of the cunning crafts (P7 Slice 6, V-343): the still and its draughts.
+export { cunningSystem } from './system.ts';
+export { canStill, stillMinute, STILL, takeUpStill } from './still.ts';
+export { sleptUntil } from './sleep.ts';
