@@ -72,4 +72,9 @@ export interface DarkActs {
    * a beast from the flock once in `every`. */
   offer?: { every: number; count: number };
   beast?: { every: number };
+  /** P7 Slice 8, the necromancer (rite `dead.ts`): sits at the grave, speaks with the dead, raises
+   * one, each once in `every` days. */
+  sit?: { every: number };
+  speak?: { every: number };
+  raise?: { every: number };
 }

@@ -4,6 +4,7 @@
 // `kindness`, she holds a fresh memory of `id` ("a|b") about one she cursed (the `curse` table,
 // read as data); `pedlar`, at her path's last stage, her trade known (the path's `known`, or a
 // curse of hers traced), a pedlar's cart (the market's `cart` table) came since the stage began.
+// P7 Slice 8's `mourns` and `deadbook` are answered by deadbar.ts.
 // P7 Slice 7 part 3, the weather-caller: `sky`, a drought `from` days past its start for a Gifted
 // of water, a hard frost for one of air (entity `skyNeed`), citing the drought or the spell.
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
@@ -13,6 +14,7 @@ import { holyStone, pathOf, personOf, skyNeed, stoneName } from '../entity/index
 import { grown } from '../family/index.ts';
 import { giftOf, isGifted } from '../gift/index.ts';
 import type { Measure } from './bar.ts';
+import { DEAD, deadTest } from './deadbar.ts';
 
 const none = (word = ''): Measure => ({ pass: false, score: 0, word, skill: '', cite: 0 });
 
@@ -93,7 +95,15 @@ function stoneTest(world: WorldState, content: EngineContent, t: CallingTest): M
 }
 
 /** The tests this file answers. */
-export const CUNNING = new Set(['taught', 'station', 'kindness', 'pedlar', 'sky', 'stone']);
+export const CUNNING = new Set([
+  'taught',
+  'station',
+  'kindness',
+  'pedlar',
+  'sky',
+  'stone',
+  ...DEAD,
+]);
 
 /** One of `CUNNING`'s tests. */
 export function cunningTest(
@@ -102,6 +112,7 @@ export function cunningTest(
   p: EntityRow,
   t: CallingTest,
 ): Measure {
+  if (DEAD.has(t.test)) return deadTest(world, content, p, t);
   if (t.test === 'taught') return taughtTest(world, content, p, t);
   if (t.test === 'kindness') return kindnessTest(world, p, t);
   if (t.test === 'pedlar') return pedlarTest(world, content, p, t);

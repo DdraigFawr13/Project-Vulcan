@@ -151,7 +151,43 @@ export interface DarkDef {
     grudges: readonly string[];
     words: Readonly<Record<StoneWord, string>>;
   };
+  /** P7 Slice 8, the necromancer (rite `dead.ts`): acts at `hour`; opens on a `close` memory of one
+   * buried; raises a grave under `grave` days old or a beast dead within `beast` (lines of
+   * `beasts`), which guards home `guard` days; a worker labours `labour.hours` at their trade (else
+   * `labour.kind`); seen within `near` tiles leaves `dread`; speaking eases grief `ease` days and
+   * leaves `spoke`; the raised one's kin hold `kin`; cast out for `act`; `book` the item. */
+  dead: {
+    hour: number;
+    close: readonly string[];
+    grave: number;
+    beast: number;
+    guard: number;
+    near: number;
+    ease: number;
+    labour: { hours: number; kind: string };
+    spoke: string;
+    dread: string;
+    kin: string;
+    act: string;
+    book: string;
+    beasts: readonly string[];
+    words: Readonly<Record<DeadWord, string>>;
+  };
 }
+
+/** P7 Slice 8, the necromancer's words (callings.json `dark.dead.words`). */
+export type DeadWord =
+  | 'grave'
+  | 'cairn'
+  | 'robber'
+  | 'hidden'
+  | 'tale'
+  | 'none'
+  | 'beast'
+  | 'worker'
+  | 'guards'
+  | 'works'
+  | 'seen';
 
 /** Part 4, the hungry stone's words (callings.json `dark.stone.words`). */
 export type StoneWord = 'row' | 'lamb' | 'none' | 'stone' | 'thrown';

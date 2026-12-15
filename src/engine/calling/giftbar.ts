@@ -41,10 +41,12 @@ export function lawTest(s: Seen, t: CallingTest): Measure {
   return { pass, score: pass ? 1 : 0, word: t.word, skill: '', cite };
 }
 
-/** `p` was born with a gift (any tier but `none`), hidden or known. */
+/** `p` was born with a gift (any tier but `none`), hidden or known; with `id`, of one of its
+ * schools ("life|mind", P7 Slice 8). */
 export function giftedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const g = rows(s.world, 'gift').find((x) => x['person'] === p.id);
-  const pass = !!g && !['', 'none'].includes(g['tier'] as string);
+  const school = !t.id || t.id.split('|').includes(g?.['school'] as string);
+  const pass = !!g && !['', 'none'].includes(g['tier'] as string) && school;
   return { pass, score: pass ? 1 : 0, word: t.word, skill: '', cite: 0 };
 }
 
