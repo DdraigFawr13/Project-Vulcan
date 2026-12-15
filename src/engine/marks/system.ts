@@ -1,0 +1,47 @@
+// The marks system (6E Slice 7, V-327): hourly, the awake who pass a mark recall its tale and feel
+// it (pass.ts); daily, the gibbet's season and year (gibbet.ts) and a wooden grave marker's ten
+// years (it falls: the grave row's `marker` goes to 0, with a line); once a year the carved stone
+// (stone.ts). Reads graves, ruins and stories as data; writes its tables, memories and tale rows
+// through tales `recall`.
+import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
+import { onGround } from '../build/index.ts';
+import { recordOf } from '../log/index.ts';
+import type { System, SystemContext } from '../sim/index.ts';
+import { gibbetDay } from './gibbet.ts';
+import { passHour } from './pass.ts';
+import { carveStone, carvingHour } from './stone.ts';
+import { MARKS_TABLES } from './tables.ts';
+
+/** A wooden marker stands `kinds.grave.lasts` days after the burial, then falls. */
+function markersDay(ctx: SystemContext): void {
+  const { world, content } = ctx;
+  const lasts = content.tales.marks.kinds['grave']?.lasts ?? 0;
+  if (!lasts) return;
+  for (const g of onGround(world)) {
+    if (g['marker'] !== 1 || g['state'] !== 'filled') continue;
+    const at = recordOf(world, g['buried'] as number)?.tick ?? world.tick;
+    if (world.tick - at < lasts * TICKS_PER_DAY) continue;
+    g['marker'] = 0;
+    const name = (world.entities['person'] ?? []).find((p) => p.id === g['person'])?.['name'];
+    ctx.emit('mark.markerFell', {
+      causes: [g['buried'] as number],
+      actors: [g['person'] as number],
+      data: { name: String(name ?? 'someone') },
+    });
+  }
+}
+
+export const marksSystem: System = {
+  id: 'marks',
+  every: 'hour',
+  emits: ['mark.passed', 'mark.cutDown', 'mark.gibbetDown', 'mark.markerFell', 'mark.carved'],
+  tables: MARKS_TABLES,
+  run(ctx) {
+    passHour(ctx);
+    if (clockAt(ctx.world.tick, ctx.content.calendar).hour === 0) {
+      gibbetDay(ctx);
+      markersDay(ctx);
+    }
+    if (carvingHour(ctx)) carveStone(ctx);
+  },
+};

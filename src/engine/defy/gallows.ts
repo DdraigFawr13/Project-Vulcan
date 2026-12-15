@@ -7,6 +7,7 @@ import { addCause } from '../colony/index.ts';
 import { alive, kinOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { die } from '../health/index.ts';
+import { raiseGibbet } from '../marks/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { castOut } from './hear.ts';
@@ -48,6 +49,8 @@ export function hang(
     (q) => q.id !== catcher?.id && kinOf(world, q, p.id) && grown(world, content, q),
   );
   die(ctx, p, 'Hanged on the green.', [line]);
+  // 6E Slice 7 (V-327 q3): the body hangs on a gibbet by the green a season.
+  raiseGibbet(ctx, p, line);
   for (const q of sentence.kin && catcher ? kin : [])
     addMemory(ctx, q.id, sentence.kin!, line, catcher!.id);
 }

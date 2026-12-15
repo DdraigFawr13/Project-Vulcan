@@ -29,6 +29,7 @@ import { contestSystem } from './contest/index.ts';
 import { asksSystem } from './asks/index.ts';
 import { discoverSystem } from './discover/index.ts';
 import { talesSystem } from './tales/index.ts';
+import { marksSystem } from './marks/index.ts';
 import { townNameSystem, townSystem } from './town/index.ts';
 import { marketSystem } from './market/index.ts';
 import { leanSystem } from './lean/index.ts';
@@ -138,6 +139,7 @@ export const SYSTEMS: readonly System[] = [
   outlawSystem,
   cellSystem,
   talesSystem,
+  marksSystem,
   familySystem,
   giftSystem,
   faithSystem,
