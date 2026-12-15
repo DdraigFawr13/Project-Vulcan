@@ -13,7 +13,9 @@ export function laidOtherwise(ctx: SystemContext, row: EntityRow, def: CallingDe
   const law = content.health.burial.law;
   const s = settingOf(world, content, law);
   if ((s.rite ?? 'bury') === 'bury') return false;
-  const line = (tableOf(world, 'law').find((r) => r['law'] === law)?.['line'] as number) ?? 0;
+  const line =
+    (tableOf(world, 'law').find((r) => r['law'] === law)?.['line'] as number) ||
+    (row['line'] as number);
   endPath(ctx, row, 'law', line, `the dead law is ${(s.short ?? s.name).toLowerCase()}`);
   return true;
 }

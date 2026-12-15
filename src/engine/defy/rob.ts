@@ -1,5 +1,5 @@
 // The grave-robber (6E Slice 7, V-327): at defy.json `rob.hour`, someone on a path whose stage
-// `rob`s (callings.json, engine entity `dark.ts`), due one, opens the oldest grave a robber could
+// `rob`s (callings.json, engine entity `dark.ts`), due one and awake, opens the nearest grave a robber could
 // (build `robbable`: goods in, never a child's or a cairn) and takes what was laid there as a
 // stash (`rob.item`, held, state `hid`), which the pedlar's cart buys (market `fence.ts`). Anyone
 // awake who can see the grave catches them, heard at the moot as a thief (`caught`, act `robbed`).
@@ -15,10 +15,20 @@ import { caught } from './acts.ts';
 /** Whether `p` is due to rob a grave tonight: a stage that robs, and `every` days since the last. */
 function due(ctx: SystemContext, p: EntityRow): boolean {
   const rob = darkActs(ctx.world, ctx.content, p.id).rob;
-  if (!rob || !grown(ctx.world, ctx.content, p)) return false;
+  if (!rob || p['doing'] === 'sleep' || !grown(ctx.world, ctx.content, p)) return false;
   const last = ctx.state[`rob#${p.id}`];
   return last === undefined || ctx.world.tick - last >= rob.every * TICKS_PER_DAY;
 }
+
+/** The grave nearest `p` (the first dug, on a tie). */
+const nearest = (p: EntityRow, graves: EntityRow[]): EntityRow | undefined => {
+  const d = (g: EntityRow) =>
+    Math.max(
+      Math.abs((g['x'] as number) - (p['x'] as number)),
+      Math.abs((g['y'] as number) - (p['y'] as number)),
+    );
+  return [...graves].sort((a, b) => d(a) - d(b) || a.id - b.id)[0];
+};
 
 /** `p` opens grave `g` and takes its goods. */
 function robGrave(ctx: SystemContext, p: EntityRow, g: EntityRow): void {
@@ -47,7 +57,7 @@ function robGrave(ctx: SystemContext, p: EntityRow, g: EntityRow): void {
   );
   const item = (world.entities['item'] ?? []).find((i) => i.id === stash);
   if (item) item['holder'] = p.id;
-  // Who is awake and can see the grave sees the digging.
+  // The digging is seen at the grave: whoever is awake and could see someone standing there.
   const at: EntityRow = { ...p, x: g['x'] as number, y: g['y'] as number, z: 0 };
   const saw = seenBy(world, content, at).filter((q) => q.id !== p.id);
   if (!saw.length) return;
@@ -60,7 +70,7 @@ export function robs(ctx: SystemContext, hour: number): void {
   if (hour !== ctx.content.defy.rob.hour) return;
   for (const p of alive(ctx.world)) {
     if (!due(ctx, p)) continue;
-    const g = robbable(ctx.world)[0];
+    const g = nearest(p, robbable(ctx.world));
     if (!g) return;
     robGrave(ctx, p, g);
   }

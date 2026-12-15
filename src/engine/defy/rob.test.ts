@@ -74,6 +74,11 @@ describe('the grave-robber', () => {
 
   it('opens a grave by night and keeps the goods; due again only after its days', () => {
     const { w, robber, grave, buried } = setUp();
+    // Asleep at the hour, they stay in bed.
+    robber['doing'] = 'sleep';
+    runAt(w, defySystem, content.defy.rob.hour);
+    expect(lines(w, 'defy.robbed')).toHaveLength(0);
+    robber['doing'] = 'idle';
     runAt(w, defySystem, content.defy.rob.hour);
     const robbed = lines(w, 'defy.robbed');
     expect(robbed).toHaveLength(1);

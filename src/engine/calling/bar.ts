@@ -124,7 +124,8 @@ function befriendedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
 }
 /** 6E: days in low spirits (defy `misery`) or takes nobody caught (the dark system's tally). */
 /** A dark count and the line behind it: misery, takes unseen, 6E Slice 7's graves with goods
- * (build `robbable`, the newest burial cited) and things owned, not worn (the grave-robber's). */
+ * (build `robbable`, the newest burial cited) and things owned, not worn and not food (the
+ * grave-robber's). */
 function darkCounted(s: Seen, p: EntityRow, t: CallingTest): [number, number] {
   if (t.test === 'misery')
     return [
@@ -133,10 +134,18 @@ function darkCounted(s: Seen, p: EntityRow, t: CallingTest): [number, number] {
     ];
   if (t.test === 'graves') {
     const g = robbable(s.world);
-    return [g.length, Math.max(0, ...g.map((r) => r['buried'] as number))];
+    return [g.length, g.reduce((n, r) => Math.max(n, r['buried'] as number), 0)];
   }
   if (t.test === 'owns')
-    return [itemsOf(s.world).filter((i) => i['owner'] === p.id && i['state'] !== 'worn').length, 0];
+    return [
+      itemsOf(s.world).filter(
+        (i) =>
+          i['owner'] === p.id &&
+          i['state'] !== 'worn' &&
+          !((s.content.life.eat[i['kind'] as string] ?? 0) > 0),
+      ).length,
+      0,
+    ];
   return [s.state[`unseen#${p.id}`] ?? 0, s.state[`unseen#${p.id}!`] ?? 0];
 }
 
