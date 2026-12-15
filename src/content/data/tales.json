@@ -5,7 +5,15 @@
   "beliefFadeDays": 56,
   "forgetDays": 112,
 "marks": {"near": 2, "season": 84, "robbed": "grave-robbed",
-  "gibbet": {"hangs": 84, "stands": 336, "slow": 2},
+  "gibbet": {"hangs": 84, "stands": 336, "slow": 2}, "stocks": {"stands": 336}, "page": {
+"gibbet.hung": ["The gibbet", "{name} hangs on the gibbet by the green, a warning to all, since {since}. They hang until the season turns; the empty gibbet stands a year after.", "Those who pass it feel dread, and are slower to take from the store this season. Once a season, their kin grieve again as they pass."],
+"gibbet": ["The gibbet", "The empty gibbet that held {name} stands by the green, since {since}. It comes down a year after they were cut down.", "Those who pass it feel dread, and are slower to take from the store this season."],
+"stocks": ["The stocks", "The stocks by the green, set up on {since} for {name}, last sat in on {used}. They come down a year after they were last used.", "Only a mark: nobody is put in them but by the Punishment law."],
+"cairn": ["{name}'s cairn", "{name} lies under a cairn of stones, raised on {since}. It stands for good, too heavy to dig through in a night.", "Once a season, their kin who pass take comfort."],
+"carved": ["The carved stone", "A tale carved on stone in Year {year}: {tale}", "Once a season it brings the tale back to those who pass, even those who never heard it."],
+"cell": ["{name}'s cell", "{name} lives apart in this cell, since {since}.", "Only a mark: a hermit's cell is their own choosing."],
+"cellLeft": ["An empty cell", "An empty cell. {name} lived apart here from {since}.", "It stands empty."]
+},
   "stone": {"item": "stone", "count": 2, "share": 50, "day": 335, "hour": 17},
   "kinds": {
     "grave": {"name": "{name}'s grave", "feel": "comfort-grave", "kin": true, "lasts": 3360},

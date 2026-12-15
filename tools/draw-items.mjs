@@ -10,6 +10,7 @@ import { readPalette } from './draw-tiles-base.mjs';
 import { noise } from './draw-nature.mjs';
 import { cropItems } from './draw-items-crops.mjs';
 import { burialItems } from './draw-items-burial.mjs';
+import { markItems } from './draw-items-marks.mjs';
 import { clothesItems } from './draw-clothes.mjs';
 
 const S = 32;
@@ -350,6 +351,7 @@ export function drawItems(p = readPalette()) {
 
   Object.assign(frames, cropItems(p));
   Object.assign(frames, burialItems(p));
+  Object.assign(frames, markItems(p));
   Object.assign(frames, clothesItems(p));
 
   icon('cart', (s) => {

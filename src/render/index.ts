@@ -26,6 +26,7 @@ import { GoodsSprites } from './goods.ts';
 import { GreenSprites } from './green.ts';
 import { TownMarks } from './townmarks.ts';
 import { DarkMarks } from './darkmarks.ts';
+import { LandMarks } from './landmarks.ts';
 import { PeopleSprites } from './people.ts';
 import { ReeveSprite } from './reeve.ts';
 import { WorkBars } from './progress.ts';
@@ -52,16 +53,16 @@ export interface Renderer {
   zoomStep(direction: 1 | -1): void;
   /** Centres the view on a tile, below the bar; moves the camera only. */
   lookAt(x: number, y: number): void;
-  /** The page's bar covers the top `px` of the view; fitting and scrolling keep the map clear. */
+  /** The page's bar covers the top `px` of the view; fitting and scrolling keep clear of it. */
   setTopInset(px: number): void;
   /** Shows level `z`: 0 the surface, 1 to 4 below. */
   setLevel(z: number): void;
-  /** Finds a person: where they stand now (tile and level), or undefined if not drawn at all. */
+  /** Finds a person: their tile and level now, or undefined if not drawn. */
   placeOf(id: number): { x: number; y: number; z: number } | undefined;
   /** Centres the view on a tile between the bar and a sheet covering the bottom `below` px,
    * coming in to 1x if zoomed farther out; moves the camera only. */
   focus(x: number, y: number, below: number): void;
-  /** Rings a person at their feet as they walk, pulsing once if `pulse`; undefined takes it off. */
+  /** Rings a walking person at their feet, pulsing once if `pulse`; undefined clears it. */
   follow(id: number | undefined, pulse?: boolean): void;
   /** Rings and names everyone on the level on screen, or stops. */
   showNames(on: boolean): void;
@@ -73,7 +74,7 @@ export interface Renderer {
   setAnimals(animals: readonly AnimalView[]): void;
   /** The animal standing on a tile of the surface, if any: its id. */
   animalAt(x: number, y: number): number | undefined;
-  /** Draws the lord's reeve while he is in the valley, with his cart; none takes him off (6C). */
+  /** Draws the lord's reeve and cart while in the valley; none clears them (6C). */
   setReeve(reeve: ReeveView | undefined): void;
   /** Whether the reeve or his cart stands on a tile of the level on screen. */
   reeveAt(x: number, y: number): boolean;
@@ -141,6 +142,7 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const green = new GreenSprites(game, scene);
   const marks = new TownMarks(game, scene, parent);
   const dark = new DarkMarks(game, scene, parent);
+  const land = new LandMarks(game, scene, parent);
   const light = new Firelight(game, scene);
   const bars = new WorkBars(game, scene);
   const wild = new WildSprites(game, scene, clock);
@@ -156,7 +158,7 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   return {
     ...{ game, scene, parent, clock, people, goods, build, fields, shafts, burial, furniture },
     ...{ green, marks, dark, light, bars, wild, reeve, wear, canopy, flags, finder, bubbles },
-    flood,
+    ...{ flood, land },
   };
 }
 
@@ -274,6 +276,7 @@ function viewHandle(l: Layers) {
         l.green,
         l.marks,
         l.dark,
+        l.land,
         light,
         l.bars,
         wild,
@@ -302,7 +305,7 @@ function peopleHandle(l: Layers) {
     follow: (id: number | undefined, pulse?: boolean) => {
       finder.follow(id, pulse);
       bubbles.follow(id);
-      // For the find check: where the person stands on screen (canvas px) once the view is drawn.
+      // For the find check: the person's canvas px once the view is drawn.
       delete parent.dataset['found'];
       if (id !== undefined)
         game.events.once(Phaser.Core.Events.POST_RENDER, () => {
@@ -353,6 +356,7 @@ function goodsHandle(l: Layers) {
       l.green.set(view);
       l.marks.set(view);
       l.dark.set(view);
+      l.land.set(view);
     },
     setFinds: (marks: readonly FindMark[]) => l.flags.set(marks, l.parent),
   };

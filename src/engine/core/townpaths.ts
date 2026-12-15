@@ -16,6 +16,8 @@ export interface TownPathDef {
   test: TownTest;
   /** "the hard town": the epithet after the town's name. */
   epithet: string;
+  /** "Hard town": its two words under the clock (6E Slice 8, V-329 q1). */
+  word: string;
   /** Why it began, with the test's slots filled (`{setting}`, `{faction}`, `{n}`, `{trouble}`,
    * `{a}`, `{b}`, `{gone}`, `{stayed}`, `{now}`, `{peak}`, `{while}`). */
   why: string;
@@ -23,6 +25,8 @@ export interface TownPathDef {
   lean: string;
   /** Why it ended, by the end's kind. */
   ends: Readonly<Record<string, string>>;
+  /** What would end it, in words for the town page (6E Slice 8). */
+  endsIf: string;
   behind: TownBehind;
   /** The law the test reads, the setting it holds at or past (`from`) or stands at (`at`), the
    * setting a trouble asks (`to`). */
@@ -63,6 +67,10 @@ export interface TownPathsDef {
   gone: readonly string[];
   /** The share words by `behind`: `{n}` of `{of}`. */
   shares: Readonly<Record<string, string>>;
+  /** The town page's words for the town's way (6E Slice 8, V-329). */
+  page: Readonly<
+    Record<'head' | 'since' | 'child' | 'endsIf' | 'before' | 'was' | 'none' | 'now', string>
+  >;
   paths: readonly TownPathDef[];
 }
 

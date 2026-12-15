@@ -24,6 +24,8 @@ export function tileTitle(tile: TileView): string {
   const where = tile.z === 0 ? '' : ` · ${tile.z} level${tile.z > 1 ? 's' : ''} down`;
   // A found place (6W Slice 6): "A wood · tile 170, 102".
   if (tile.find) return `${tile.find.title} · tile ${tile.x}, ${tile.y}`;
+  // A mark on the land (6E Slice 8): "The gibbet".
+  if (tile.landMark) return tile.landMark.title;
   return (
     tile.works?.name ??
     (placeTitle(tile) || undefined) ??
@@ -56,7 +58,7 @@ export function tileRows(
 /** The facts list: what lies here comes first, as it is usually what a tap was after (Morgan,
  * Phase 3 playtest). */
 const factsOf = (tile: TileView, debug: boolean): string[][] => [
-  ...(tile.dark ? [['mark', tile.dark.text]] : []),
+  ...markFacts(tile),
   ...(tile.find?.rows ?? []),
   ...(tile.goods ?? []).map((g) => ['lying here', g.text]),
   ...(tile.piece || tile.field || tile.shaft || tile.works || tile.place ? [] : landFacts(tile)),
@@ -66,6 +68,13 @@ const factsOf = (tile: TileView, debug: boolean): string[][] => [
   ...standingFacts(tile),
   ...(tile.below && !tile.piece && !tile.works ? [['below', tile.below]] : []),
   ...(debug ? [['chunk', `${tile.chunkX}, ${tile.chunkY} · version ${tile.version}`]] : []),
+];
+
+/** A dark mark's words (6E Slice 5), and a mark on the land's and what it does (6E Slice 8). */
+const markFacts = ({ dark, landMark }: TileView): string[][] => [
+  ...(dark ? [['mark', dark.text]] : []),
+  ...(landMark ? [['mark', landMark.text]] : []),
+  ...(landMark?.does ? [['passing', landMark.does]] : []),
 ];
 
 /** A tile on the river's flats (6F Slice 8): flooded, walking, flood line, silt; then the works
@@ -120,8 +129,10 @@ function backsOf(tile: TileView, actions: PanelActions): HTMLElement[] {
 }
 
 /** A dark mark's line (6E Slice 5 part 2). */
-const markLine = ({ dark }: TileView): [LedgerLine, string][] =>
-  dark?.line ? [[dark.line, 'Mark · ']] : [];
+const markLine = ({ dark, landMark }: TileView): [LedgerLine, string][] => [
+  ...(dark?.line ? [[dark.line, 'Mark · '] as [LedgerLine, string]] : []),
+  ...(landMark?.line ? [[landMark.line, 'Mark · '] as [LedgerLine, string]] : []),
+];
 
 /** The notice, then the lines behind what is here, and the line that last changed the tile. */
 function linesOf(

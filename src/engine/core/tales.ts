@@ -48,6 +48,10 @@ export interface MarksDef {
   /** The memory a kin who finds a grave robbed holds for life (about the robber, if seen). */
   robbed: string;
   gibbet: { hangs: number; stands: number; slow: number };
+  /** 6E Slice 8: the stocks come down `stands` days after they were last used. */
+  stocks: { stands: number };
+  /** 6E Slice 8: each mark's tile page by frame name: its title, what it is and what it does. */
+  page: Readonly<Record<string, readonly string[]>>;
   stone: { item: string; count: number; share: number; day: number; hour: number };
   kinds: Readonly<Record<string, MarkKindDef>>;
 }

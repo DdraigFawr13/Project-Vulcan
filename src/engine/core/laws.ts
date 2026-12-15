@@ -118,6 +118,13 @@ export interface LawsDef {
     store: string;
     /** 6E Slice 4: a people's attitude to magic in a reason ("of a people wary of magic"). */
     magic?: Readonly<Record<string, string>>;
+    /** 6E Slice 8 (V-329 q2): the dead law's row on the Laws sheet. */
+    dead: Readonly<
+      Record<
+        'faiths' | 'noFaith' | 'faith' | 'for' | 'against' | 'none' | 'year' | 'tally' | 'each',
+        string
+      >
+    >;
   };
   laws: readonly LawDef[];
 }

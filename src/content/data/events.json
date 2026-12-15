@@ -416,6 +416,8 @@
 {"id":"mark.gibbet","importance":3,"template":"{name}'s body was hung on a gibbet by the green, a warning to all who pass.","notable":{},"stop":"world"},
 {"id":"mark.cutDown","importance":2,"template":"{name} was cut down from the gibbet, a season on."},
 {"id":"mark.gibbetDown","importance":2,"template":"The gibbet that held {name} came down."},
+{"id":"mark.stocks","importance":2,"template":"The stocks were set up by the green for {name}, by the Punishment law."},
+{"id":"mark.stocksDown","importance":2,"template":"The stocks by the green came down, a year unused."},
 {"id":"mark.markerFell","importance":2,"template":"The wooden marker over {name}'s grave fell."},
 {"id":"mark.carved","importance":3,"template":"The valley carved a tale on a stone by the green: {tale}"},
 {"id":"mark.foundRobbed","importance":2,"template":"{name} found {dead}'s grave opened and {goods} gone{who}.","notable":{},"stop":"quarrel"},

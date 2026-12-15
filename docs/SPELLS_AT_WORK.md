@@ -51,7 +51,7 @@ The burnt-out as a dark path on 6E's frame: callings.json `burnt-out` (engine da
 - **Never:** a child (the frame looks only at grown-ups, and children never overcast); one already on another dark path (one path a person).
 - **Measured** (smoke/2, 2 years from part 1's forced taught Gifted, toll odds raised to 100 to see the path): the fire Gifted overcast 6 times; the burnt-out opened, went worn then dimmed 10 days on (7 fizzles), eased once after 84 days with no toll, and ended at peace teaching Rurikar. At the real 10 in 100 (same valley, same 2 years): 10 overcasts, one toll, and the path opened and was still worn at the end. Both runs on the part 2 code before its review fixes.
 
-## Build, part 3 (V-344)
+## Build, part 3 (V-345)
 
 Engine gift `job.ts` (the job), `heal.ts` (soothe, healing touch); people jobtable row `gift`; health wound and bout `magic` (the spells laid on it); dials gift.json `cast.job` (`sit` 60, `warmFrom` 16) and `cast.spells` (`does` `heal`); jobs.json `gift`; work.json Care heading; lamp.json `dim` (worked by a candle after dusk).
 

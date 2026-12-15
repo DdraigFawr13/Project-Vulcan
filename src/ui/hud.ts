@@ -204,8 +204,8 @@ export class Hud {
     landings: LandingsView;
     /** The colony's view, for the valley's name by its charter (V-242), once it has one. */
     colony?: { charter?: { name: string }; known?: string; once?: string };
-    /** The town's stage (6D Slice 4). */
-    town?: { word: string };
+    /** The town's stage (6D Slice 4), and the town path that holds (6E Slice 8). */
+    town?: { word: string; way?: { word?: string } };
     /** The river's plate and sheet (6F Slice 8). */
     river?: RiverView;
   }): void {
@@ -222,15 +222,7 @@ export class Hud {
       this.clock.append(
         el('span', { class: 'testbadge', 'data-testid': 'test-badge' }, 'TEST MODE'),
       );
-    const line = el('small', {}, season);
-    if (weather) line.append(' · ', this.sky);
-    line.append(` · ${this.where}`);
-    if (s.town) {
-      this.stage.hidden = false;
-      this.stage.textContent = s.town.word;
-      this.stage.setAttribute('aria-label', `The town: ${s.town.word}`);
-      line.prepend(this.stage, ' · ');
-    }
+    const line = this.townLine(season, s.town, weather);
     // 6U Slices 3 and 4: the word the valley is known for down the road, and what it was once.
     if (s.colony?.once) line.prepend(`Once known for ${s.colony.once} · `);
     if (s.colony?.known) line.prepend(`Known for ${s.colony.known} · `);
@@ -244,11 +236,43 @@ export class Hud {
       line.append(' · ', this.mood);
     }
     this.clock.append(line);
+    if (s.town?.way?.word && weather) this.fitLine(weather);
     this.time.show({ ...s, skipping: s.skipping ?? false });
     this.bar.classList.toggle('jumping', s.skipping ?? false);
     this.debug.dataset['tick'] = String(tick);
     this.debug.dataset['at'] = String(Math.round(at));
     this.debug.textContent = `${this.fps} fps · tick ${tick}${this.timing}`;
+  }
+
+  /** The clock's second line from the season on: the town's word first (while a town path holds,
+   * its two words in the stage word's place, and "surface" leaves the line: 6E Slice 8, V-329 q1),
+   * then the weather and the level. */
+  private townLine(
+    season: string,
+    town: { word: string; way?: { word?: string } } | undefined,
+    weather: WeatherView | undefined,
+  ): HTMLElement {
+    const line = el('small', {}, season);
+    if (weather) line.append(' · ', this.sky);
+    const way = town?.way?.word;
+    if (!way || this.where !== 'surface') line.append(` · ${this.where}`);
+    if (town) {
+      const word = way ?? town.word;
+      this.stage.hidden = false;
+      this.stage.textContent = word;
+      this.stage.setAttribute('aria-label', way ? `The town's way: ${word}` : `The town: ${word}`);
+      line.prepend(this.stage, ' · ');
+    }
+    return line;
+  }
+
+  /** On the rare day the line still wraps with a town path's words, the weather shortens to its
+   * temperature (V-329 q1). */
+  private fitLine(weather: WeatherView): void {
+    const top = (e: HTMLElement) => e.getBoundingClientRect().top;
+    const last = this.mood.hidden ? this.sky : this.mood;
+    if (Math.abs(top(this.stage) - top(last)) > 4)
+      this.sky.textContent = `${weather.temperature} °C`;
   }
 
   /** The plate goes before Ledger; it and the weather words open the River sheet. */

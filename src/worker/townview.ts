@@ -34,6 +34,7 @@ import { clockView } from './views.ts';
 import { marketView } from './marketview.ts';
 import { tickOf } from './when.ts';
 import { knownView } from './knownview.ts';
+import { townWayView } from './townway.ts';
 
 type Line = (e: SimEvent | Stub) => LedgerLine;
 
@@ -157,8 +158,10 @@ export function townView(world: WorldState, line: Line): TownView {
   const now = stageOf(world, content);
   const stageLine = now.index > 0 ? recordOf(world, now.line) : undefined;
   const hall = hallView(world, line);
+  const way = townWayView(world, line);
   return {
     word: cap(now.name),
+    ...(way && { way }),
     ...(stageLine && { line: line(stageLine) }),
     stages: stagesOf(world),
     homes: world.log
