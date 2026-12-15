@@ -121,7 +121,7 @@ function gift(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
   let what = '';
   if (rng.int(100) < f.luck) {
     const kind = rng.pick(f.finds);
-    lay(ctx, door, kind, f.count);
+    if (!lay(ctx, door, kind, f.count)) return;
     const name = itemDef(content, kind)?.name ?? kind;
     what = f.words.find.replace('{n}', String(f.count)).replace('{what}', name);
   } else {
@@ -141,7 +141,8 @@ function gift(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
   ctx.state[`gifts@${p.id}`] = world.tick;
 }
 
-function lay(ctx: SystemContext, door: number, kind: string, count: number): void {
+/** Lays `count` of `kind` on a free tile near the door; false when none is free. */
+function lay(ctx: SystemContext, door: number, kind: string, count: number): boolean {
   const { world, content } = ctx;
   const W = world.map.width;
   const [dx, dy] = [door % W, Math.floor(door / W)];
@@ -150,8 +151,9 @@ function lay(ctx: SystemContext, door: number, kind: string, count: number): voi
       for (let x = dx - r; x <= dx + r; x++)
         if (freeTile(world, content, x, y)) {
           layItem(world, { kind, count, x, y, z: 0, made: world.tick });
-          return;
+          return true;
         }
+  return false;
 }
 
 /** Goods left at the old place by night: the household's luck. */

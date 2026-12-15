@@ -7,7 +7,7 @@
 // (friends hold `grief`); else they come home changed all the same. Nobody under grown is taken:
 // the path opens only on the grown, and a taken parent's children stay with their kin.
 import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { bedOwnedBy } from '../build/index.ts';
+import { bedOwnedBy, householdOf } from '../build/index.ts';
 import { talkersOf } from '../colony/index.ts';
 import { addEntity, alive, kinOf, personOf, tableOf } from '../entity/index.ts';
 import type { Schemas } from '../entity/index.ts';
@@ -33,13 +33,26 @@ export function take(ctx: SystemContext, row: EntityRow, p: EntityRow, place: st
     actors: [p.id],
     data: { name: p['name'] as string, place },
   });
-  const back = world.tick + content.callings.dark.fey.away * TICKS_PER_DAY;
+  const f = content.callings.dark.fey;
+  const back = world.tick + f.away * TICKS_PER_DAY;
   addEntity(world, 'taken', { person: p.id, place, at: world.tick, back, line, path: row.id });
   Object.assign(row, { ended: world.tick, end: 'taken' });
+  for (const id of householdOf(world, p.id).filter((id) => id !== p.id))
+    addMemory(ctx, id, f.grief, line, p.id);
+  // Their children are left on this line: family's growing day passes them to the other parent,
+  // else to a foster couple ("left here"), citing the taking.
+  for (const c of childrenOf(ctx, p)) if (!c['left']) c['left'] = line;
   Object.assign(p, { status: 'gone', job: '', what: '', target: -1, work: 0, path: [] });
+  Object.assign(p, { doing: 'idle' });
   const bed = bedOwnedBy(world, p.id);
   if (bed) bed['owner'] = 0;
 }
+
+/** `p`'s children still growing. */
+const childrenOf = (ctx: SystemContext, p: EntityRow): EntityRow[] =>
+  alive(ctx.world).filter(
+    (c) => (c['mother'] === p.id || c['father'] === p.id) && !grown(ctx.world, ctx.content, c),
+  );
 
 /** Each taken whose year and a day is up: home changed, or never. */
 export function back(ctx: SystemContext): void {
@@ -109,4 +122,5 @@ function home(ctx: SystemContext, t: EntityRow, p: EntityRow, kin: EntityRow | u
   const row = tableOf(world, 'path').find((r) => r.id === t['path']);
   if (row) row['end'] = 'home';
   addMemory(ctx, p.id, f.back, line);
+  for (const c of childrenOf(ctx, p)) c['household'] = p.id; // their children come home to them
 }

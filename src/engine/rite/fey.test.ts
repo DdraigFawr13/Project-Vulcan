@@ -145,15 +145,26 @@ describe('the fey-touched', () => {
 
   it('is taken at the last stage and comes home changed a year and a day later, kin watching', () => {
     const f = base.callings.dark.fey;
-    const { w, ctx, p, path, others, said } = valley(3, f.hour);
+    const { w, ctx, p, path, others, said, lines } = valley(3, f.hour);
     const kin = others.find((q) => grown(w, base, q))!;
     p['partner'] = kin.id;
     kin['partner'] = p.id;
+    // A child of theirs at home, and no gift yet.
+    const child = others.find((q) => q.id !== kin.id)!;
+    Object.assign(child, { born: w.tick, mother: p.id, father: 0, household: p.id, left: 0 });
+    const g = w.entities['gift']?.find((r) => r['person'] === p.id);
+    const none = { tier: 'none', school: '', power: 0, taught: 0 };
+    if (g) Object.assign(g, none);
+    else addEntity(w, 'gift', { person: p.id, ...none });
     feyDay(ctx);
     expect(said('rite.feyTaken')[0]).toContain('taken by the Fair Folk');
     expect(p['status']).toBe('gone');
     expect(path).toMatchObject({ end: 'taken' });
     expect((w.entities['furniture'] ?? []).some((b) => b['owner'] === p.id)).toBe(false);
+    const taken = lines('rite.feyTaken')[0]!.id;
+    expect(child['left']).toBe(taken); // left on the taking, for the growing day
+    expect(memories(w, child.id, f.grief)).toHaveLength(1); // the household grieves
+    child['household'] = kin.id; // as the growing day would
     w.tick += (f.away - 1) * DAY;
     feyDay(ctx);
     expect(p['status']).toBe('gone');
@@ -163,7 +174,8 @@ describe('the fey-touched', () => {
     expect(path).toMatchObject({ end: 'home' });
     const home = said('rite.feyHome')[0]!;
     expect(home).toContain(`${kin['name'] as string} kept watch at the old wood`);
-    expect(home).toMatch(/gift of .* (woke|is stronger)|nobody could put a name to/);
+    expect(home).toMatch(/a gift of \w+ woke in/);
+    expect(child['household']).toBe(p.id);
     expect(memories(w, p.id, f.back)).toHaveLength(1);
   });
 
