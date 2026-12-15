@@ -14,6 +14,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { addAsk, settleAsk } from './asks.ts';
 import { masterIn, masterTaught } from './masters.ts';
 import { moveRegard } from './villages.ts';
+import { isWitch, witchGoes, witchTaught } from './witch.ts';
 
 const FEUD = 'feud';
 /** A wandering master's ask (masters.ts), settled as a guest's. */
@@ -125,11 +126,14 @@ function turnAway(ctx: SystemContext, a: EntityRow, group: EntityRow[]): void {
 /** A guest's season over: a tale of home settles the ask, and the colony talks them over again. */
 function seasonOver(ctx: SystemContext, a: EntityRow, group: EntityRow[]): void {
   const here = group.filter((q) => q['status'] === 'alive');
-  const tale = a['source'] === MASTER ? masterTaught(ctx, a, group[0]!) : guestTale(ctx, a, group);
+  const witch = a['source'] === MASTER && isWitch(ctx, group[0]!);
+  const taught = witch ? witchTaught : masterTaught;
+  const tale = a['source'] === MASTER ? taught(ctx, a, group[0]!) : guestTale(ctx, a, group);
   Object.assign(a, { state: 'done', settled: tale || (a['line'] as number), going: [] });
   feudRegard(ctx, a, 'done', tale);
   for (const q of here)
     Object.assign(q, { status: 'stranger', waits: ctx.world.tick, path: [], job: '', guest: -1 });
+  if (witch) witchGoes(ctx, group[0]!);
 }
 
 /** A guest's tale of home at the season's end. */

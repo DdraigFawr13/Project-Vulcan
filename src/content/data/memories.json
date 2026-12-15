@@ -169,6 +169,7 @@
   {"id":"hard-season","mood":-2,"decayDays":56,"weight":8,"text":"Lived through a hard season","thoughts":["We came through it. Not all of us were sure we would."]},
   {"id":"work-given-up","mood":-4,"decayDays":168,"weight":8,"text":"Spoke for a great work that was given up","thoughts":["All that stone, and nothing to show for it."]},
   {"id":"flood","mood":-2,"decayDays":14,"text":"Saw the river flood","weight":8,"thoughts":["The water came right up the flats. I know where it reached."],"heavyThoughts":["I remember how high the river came. Nobody should build below that."]},
+  {"id":"dread-day","mood":-3,"decayDays":1,"text":"A dread fell on us out of nowhere","thoughts":["Something came over us all at once. I cannot shake it."]},
   {"id":"river-took","mood":-2,"decayDays":84,"text":"The river came for what was ours","weight":6,"thoughts":["The river had our ground this year. It will come again."],"heavyThoughts":["Every flood the river takes more of ours. Something must be done about it."]},
   {"id":"grew-hard","mood":0,"decayDays":3360,"text":"Grew up in a hard town","weight":8,"thoughts":["A thief should sit in the stocks. That is how I was raised."]},
   {"id":"lawless-town","mood":-3,"decayDays":84,"text":"Lives in a town where anything can be taken","weight":6,"thoughts":["Nothing is safe here. Somebody ought to make a law."]},

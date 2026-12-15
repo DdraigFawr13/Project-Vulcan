@@ -29,7 +29,7 @@ import { addAsk } from './asks.ts';
 const DAY = 1440;
 
 /** A master on the road, at the green, staying the season or being talked over. */
-const about = (p: EntityRow): boolean =>
+export const about = (p: EntityRow): boolean =>
   !!p['master'] &&
   (p['status'] === 'stranger' || (p['status'] === 'alive' && (p['guest'] as number) > 0));
 
@@ -128,7 +128,9 @@ export function mastersAsk(ctx: SystemContext): void {
   for (const p of people(world)) {
     if (!p['master'] || p['status'] !== 'stranger' || p['waits'] !== -2) continue;
     if (p['stranger'] || (p['path'] as number[]).length) continue;
-    const line = ctx.emit('master.asked', {
+    // A hedge-witch asks as a master does, in her own words (witch.ts).
+    const type = p['master'] === content.gift.witch.noun ? 'witch.asked' : 'master.asked';
+    const line = ctx.emit(type, {
       causes: [p['arrived'] as number],
       actors: [p.id],
       data: { name: p['name'] as string, noun: p['master'] as string, what: m.what },

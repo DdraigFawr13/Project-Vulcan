@@ -21,3 +21,4 @@ export {
 export { READ, reading, SCRIBE, scribing, shelveBook } from './books.ts';
 export { helping, takeUpHelping } from './help.ts';
 export { withoutApprentices } from './calm.ts';
+export { friendOf, wayOf } from './bond.ts';
