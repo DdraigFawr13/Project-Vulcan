@@ -81,6 +81,8 @@ export const healthSystem: System = {
     'health.died',
     'health.unburied',
     'health.buried',
+    'health.burned',
+    'health.cairn',
     'health.sick',
     'health.spread',
     'health.grave',

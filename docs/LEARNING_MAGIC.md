@@ -31,7 +31,7 @@ Round `questions-p7-s2-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Great strain is a spouse, child, parent or sibling dead; a wound or a near escape from a beast; or a fight or a shaming at the moot.
 - A taught Gifted casts nothing until Slice 3; until then being taught shows on the person sheet and in lines only.
 
-## Build, part 1 (V-335)
+## Build, part 1 (V-336)
 
 Engine module `gift` (`learn.ts`, `bonds.ts`, `signs.ts`, `outburst.ts`, `burst.ts`, `witch.ts`) and engine asks `witch.ts`; dials in `gift.json` `learn`, `signs`, `outburst`, `witch`. Small defaults chosen in the build:
 

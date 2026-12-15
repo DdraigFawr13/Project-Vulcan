@@ -44,7 +44,15 @@ export { courseNow, meanSoil, yieldAt } from './fieldsoil.ts';
 export { farFromWater, thirsty, tileYield, wetDays } from './blight.ts';
 export { ditchesOf, ditchRuns, LAND, landAllows, landSetting } from './landlaw.ts';
 export { mucky, muckLeft, poorestTile, spreadMuck, takeLoad } from './soillife.ts';
-export { burialGround, burialsOf, freePlots, gravesOf, inBurial, toBury } from './burial.ts';
+export {
+  burialGround,
+  burialsOf,
+  freePlots,
+  gravesOf,
+  inBurial,
+  onGround,
+  toBury,
+} from './burial.ts';
 export { groundOf, housesOf, inRect, rectOf, type Rect } from './site.ts';
 export { blockedByGoods, planTiles } from './clearing.ts';
 export { bankClay, digsFor } from './dug.ts';

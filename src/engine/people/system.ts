@@ -213,7 +213,7 @@ export const peopleSystem: System = {
     ...['people.keptHome', 'people.sentToHouse', 'people.sentAway', 'people.cameBack'],
     'lamp.postDark',
     ...['health.hurt', 'health.found', 'health.missed', 'health.carried', 'health.bound'],
-    'work.tookUpBurial',
+    ...['work.tookUpBurial', 'work.tookUpBurialOwn', 'work.laidWith', 'work.riteShort'],
     'keep.cellarDug',
     'keep.rockStoreDug',
     'mine.cut',

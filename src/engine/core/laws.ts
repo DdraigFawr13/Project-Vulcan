@@ -69,6 +69,10 @@ export interface LawSettingDef {
   /** 6F Slice 4 (the land law): the works on the land it allows, and each faith's lean on it. */
   works?: readonly string[];
   faiths?: Readonly<Record<string, number>>;
+  /** 6E Slice 7 (V-327 q1): each faith's words for its lean, after the creed's name. */
+  faithSay?: Readonly<Record<string, string>>;
+  /** 6E Slice 7: what the dead law's setting does with the dead. */
+  rite?: 'bury' | 'burn' | 'cairn';
   /** 6B Feasts: the feast days a year kept beyond the harvest home. */
   feasts?: number;
   /** 6B Apprentices (P6.13): every master takes one (`all`), by choice, or none. */

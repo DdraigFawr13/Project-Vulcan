@@ -5,6 +5,7 @@ import { content } from '../content/index.ts';
 import {
   bodyOf,
   clockAt,
+  gravesOf,
   herbedNow,
   isDown,
   markPercent,
@@ -29,6 +30,11 @@ import type { HealthView } from './protocol-people.ts';
 const words = content.health.words;
 const say = (key: string, vars: Record<string, string> = {}): string =>
   (words[key] ?? '').replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+/** How the buried were laid, by the dead law's rite (6E Slice 7): "Burned on a pyre…". */
+const laid = (world: WorldState, p: EntityRow): string => {
+  const rite = gravesOf(world).find((g) => g['person'] === p.id)?.['rite'] as string | undefined;
+  return say(rite === 'burn' ? 'burned' : rite === 'cairn' ? 'cairn' : 'buried');
+};
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -163,7 +169,7 @@ export function healthOf(world: WorldState, p: EntityRow): HealthView | undefine
   const past = alive ? pastIll(world, p, say, stamp) : undefined;
   const text = !alive
     ? status === 'buried'
-      ? say('buried')
+      ? laid(world, p)
       : say('dead', { cause: String(died?.data['cause'] ?? '') }).trim()
     : stateOf(world, p, open);
   return {
@@ -226,7 +232,7 @@ export function deadNow(
 ): { text: string; why?: number } | undefined {
   const status = p['status'];
   if (status !== 'dead' && status !== 'buried') return undefined;
-  if (status === 'buried') return { text: say('buried') };
+  if (status === 'buried') return { text: laid(world, p) };
   const id = bodyOf(world, p.id)?.['died'] as number;
   const died = dataOf(world, id);
   const at = died?.tick ?? world.tick;

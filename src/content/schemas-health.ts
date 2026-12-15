@@ -1,7 +1,7 @@
 // Shape of Vulcan's health file (src/content/data/health.json, P5.6, P5.8, V-114 to V-116): blood,
 // body parts, wound severities and kinds, the accidents of risky work, healing, festering, lasting
 // marks, care, the sickroom, mourning and burial. Chances are per cent unless named `per`.
-import { bool, list, map, num, obj, opt, ref, str } from './schema';
+import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, id, text, texts } from './schema-fields';
 
 const pair = list(num({ min: 0, max: 100 }), 2);
@@ -164,6 +164,14 @@ export const HEALTH_SCHEMAS = {
       minutes: num({ min: 1 }),
       marker: ref('items'),
       job: ref('jobs'),
+      // 6E Slice 7 (V-327): the dead law; a pyre's and a cairn's stuff from the store (short of
+      // it, the dead are buried); grave goods by the dead's faith (a tool of their trade, their
+      // cloak and `bread` for the road, two of the store's goods, or nothing).
+      law: str(),
+      pyre: obj({ item: ref('items'), count: num({ min: 1 }) }),
+      cairn: obj({ item: ref('items'), count: num({ min: 1 }) }),
+      bread: ref('items'),
+      goods: map(oneOf('tool', 'cloak', 'two', 'none'), 'faiths'),
     }),
     // The words the Health tab, the Work sheet's footnote and the grave, burial-ground and
     // sickroom pages read (P5.6, P5.8): sentences with

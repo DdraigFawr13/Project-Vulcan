@@ -10,6 +10,7 @@ import {
   dirFrom,
   freePlots,
   gravesOf,
+  onGround,
   greenOf,
   houseAt,
   openWounds,
@@ -37,7 +38,7 @@ const fill = (text: string, vars: Record<string, string | number>): string =>
 export function burialGoods(world: WorldState): Pick<GoodsView, 'graves' | 'burial'> {
   const ground = burialGround(world);
   return {
-    graves: gravesOf(world).map((g) => ({
+    graves: onGround(world).map((g) => ({
       x: g['x'] as number,
       y: g['y'] as number,
       z: 0,
@@ -75,7 +76,7 @@ export function withLying(world: WorldState, walkers: WalkerView[]): WalkerView[
 export function burialRow(world: WorldState): BurialRow | undefined {
   const b = burialGround(world);
   if (!b) return undefined;
-  const graves = gravesOf(world).length;
+  const graves = onGround(world).length;
   return {
     id: b.id,
     dir: dirFrom(greenOf(world), rectOf(b)),
