@@ -32,7 +32,7 @@ Main `1da6ea1` (with `tools/same-run.mjs` now keeping dark path rows and ledger 
 - Grave-robbers: Smoke 5, Anvil 3; none seen at a grave or selling to the pedlar in these runs (the path goes dry before the cart). Left to the 6E review.
 - The witch-hunt town: still never begins; witch-hunters opened in Ledger (4) and Tallow (11) but no accusation was agreed. Left to the 6E review.
 
-## The avenger's wrongs (V-364)
+## The avenger's wrongs (V-365)
 
 The card after V-359 (widen the wrongs) and a second card in the thread (wait while the wrong is raw), both recommendations taken under Morgan's 2026-12-14 "Continue with your recommendations", open for veto. Data: `/mnt/project-files/vulcan/6e-avenger/run1` to `run4`.
 
