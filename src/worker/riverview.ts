@@ -14,6 +14,8 @@ import {
   fordWords,
   recordOf,
   riverDays,
+  skyCallsOn,
+  today,
   stormDue,
   warningToday,
   type SimEvent,
@@ -132,6 +134,12 @@ function newestLine(w: WorldState, s: Record<string, number>, line: Line): Ledge
   return e ? line(e) : undefined;
 }
 
+/** The line of a weather-caller's call the sky answers today (P7 S9, V-364), if any. */
+export function calledToday(w: WorldState): SimEvent | Stub | undefined {
+  const c = skyCallsOn(w, today(w)).at(-1);
+  return c ? recordOf(w, c['line'] as number) : undefined;
+}
+
 export function riverView(w: WorldState, line: Line): RiverView {
   const s = w.systems['weather'] ?? {};
   const dials = content.seasons.river;
@@ -139,6 +147,7 @@ export function riverView(w: WorldState, line: Line): RiverView {
   const warn = warningToday(w);
   const sky = warn ? recordOf(w, warn) : undefined;
   const newest = newestLine(w, s, line);
+  const call = calledToday(w);
   const seen = floodWitnesses(w, content);
   return {
     ...(plate && { plate }),
@@ -152,6 +161,7 @@ export function riverView(w: WorldState, line: Line): RiverView {
     bank: dials.bank,
     after: afterRows(w, s, seen),
     ...(sky && { sky: line(sky) }),
+    ...(call && { called: line(call) }),
     ...(newest && { newest }),
     ...floodLineOf(w, seen),
   };

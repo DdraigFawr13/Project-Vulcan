@@ -48,6 +48,8 @@ export interface RiverView {
   /** The sky reader's warning line, and the newest river line, each with why?. */
   sky?: LedgerLine;
   newest?: LedgerLine;
+  /** A weather-caller's call the sky answers today, with why? (P7 S9). */
+  called?: LedgerLine;
   /** The flood line for the map, only when it changed. */
   floodLine?: FloodLineView;
 }
@@ -61,7 +63,8 @@ export interface FloodLineView {
 
 /** Today's weather in the valley, for the top bar. */
 export interface WeatherView {
-  /** The weather in words at today's temperature, e.g. "Snow falls". */
+  /** The weather in words at today's temperature, e.g. "Snow falls"; a called one names its
+   * caller ("Rain falls, called by Aldith", P7 S9). */
   words: string;
   /** Degrees C on the valley floor. */
   temperature: number;

@@ -53,7 +53,7 @@ export const marksSystem: System = {
   tables: MARKS_TABLES,
   commands: {
     raiseMarks: (ctx, command, cause) => raiseMarks(ctx, command.data, cause),
-    showMagic: (ctx, _command, cause) => showMagic(ctx, cause),
+    showMagic: (ctx, command, cause) => showMagic(ctx, command.data, cause),
   },
   run(ctx) {
     passHour(ctx);

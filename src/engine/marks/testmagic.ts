@@ -1,19 +1,31 @@
 // Test mode only (V-041: a direct order, refused outside test mode): the magic the P7 Slice 9
 // screens show, laid at once so the screen check sees each (V-364: no Gifted was taught in any
 // measured run, so real ones are rare). The first grown-up keeps an old torc another covets and
-// holds an enchanted tool (the cart's, if they hold none); the next is taken by the Fair Folk for a year and a day. Rows only:
-// nothing is cast, nobody is hurt, no line but the order's own is written.
-import { TICKS_PER_DAY } from '../core/index.ts';
+// holds an enchanted tool (the cart's, if they hold none); the next is taken by the Fair Folk for
+// a year and a day and has called today's rain; a finished stone circle stands at the tapped tile
+// (its rows only: no stones are laid). Nothing is cast, nobody is hurt, no line but the order's.
+import { TICKS_PER_DAY, today } from '../core/index.ts';
 import { addEntity, alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { heldBy, itemsOf, toolOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
-export function showMagic(ctx: SystemContext, line: number): void {
+export function showMagic(
+  ctx: SystemContext,
+  data: Readonly<Record<string, unknown>>,
+  line: number,
+): void {
   const { world, content } = ctx;
   const [a, b, c] = alive(world).filter((p) => grown(world, content, p));
   if (!a || !b) return;
   const tick = world.tick;
+  const [x, y] = [Number(data['x'] ?? 0), Number(data['y'] ?? 0)];
+  const { w, h } = content.works.circle.size;
+  addEntity(world, 'bigwork', {
+    ...{ kind: 'circle', name: 'the Stone Circle', state: 'done', stage: 2, x, y, w, h },
+    ...{ line, ended: line, at: tick },
+  });
+  addEntity(world, 'skycall', { caller: b.id, kind: 'rain', day: today(world), by: 0, line });
   addEntity(world, 'relic', {
     ...{ kind: 'crown', form: 'torc', holder: a.id, line, source: 'curio', since: tick },
     ...{ envied: -1, stolen: -1, costs: 1, costLine: line, woke: 0 },

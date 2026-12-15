@@ -2,7 +2,7 @@
 // Speed and pause are worker settings, not game commands, so they never enter the command log.
 // Saving, exporting and the inspector's questions only read the world: answering them never
 // steps it, writes a ledger line or draws from an RNG stream.
-import type { TakenView } from './protocol-people.ts';
+import type { MagicSection, TakenView } from './protocol-people.ts';
 import type { AsksView } from './protocol-asks.ts';
 import type { Command, EventData } from '../engine/index.ts';
 import type { RegionView, ValleyPreview } from './protocol-region.ts';
@@ -213,6 +213,9 @@ export interface TileView {
   room?: RoomView;
   /** A piece of furniture planned or standing here (P3.4). */
   piece?: PieceView;
+  /** Magic here (P7 S9, V-364): a circle or standing stone, a blessed row, a raised beast by the
+   * door, the still; dark-path sections are the player's alone and tagged Secret or Known. */
+  magic?: MagicSection[];
   /** The field this tile is part of (P4.7). */
   field?: FieldView;
   /** The smelter, charcoal clamp or smithy here (Bundle 3). */

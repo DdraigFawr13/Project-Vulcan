@@ -46,6 +46,7 @@ export function riverRows(
   lineRow: (line: LedgerLine) => HTMLElement,
 ): HTMLElement[] {
   const rows: HTMLElement[] = [facts(view.rows), ...bars(view), facts(view.after)];
+  if (view.called) rows.push(el('h4', {}, 'Called today'), lineRow(view.called));
   if (view.sky) rows.push(el('h4', {}, 'The sky'), lineRow(view.sky));
   if (view.newest) rows.push(el('h4', {}, 'The newest river line'), lineRow(view.newest));
   return rows;
