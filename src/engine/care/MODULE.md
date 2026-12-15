@@ -1,6 +1,6 @@
 # care
 
-Caring for the hurt, the sick and the dead (P5.6 to P5.8, P6.5, V-172): nursing, herbs, surgery, foul water, keeping apart, accidents, feeding and burial. Wounds and sickness are `health`'s.
+Caring for the hurt, the sick and the dead (V-172): nursing, herbs, surgery, foul water, keeping apart, accidents, feeding and burial. Wounds and sickness are `health`'s.
 
 - **Public API:** `index.ts`: `apartHour`, `burying`, `careMinute`, `danger`, `fetchHurt` (a searcher beside a hurt scout becomes their finder, V-206), `drankAt`, `draughtFirst`, `nursing`, `risk`, `takeUpBurial`, `takeUpNursing`.
 - **Herbs, sickness:** herbs from `land` `forage.ts`; `nurse.ts` `herbDress`; `foul.ts`, `draught.ts`, `surgery.ts` (see health). Slops by a home: GROWING_PAINS.
