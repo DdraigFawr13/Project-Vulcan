@@ -3,13 +3,12 @@
 // by the green, if the store has `count` of `item` and it has no stone yet. Nobody is chosen: the
 // valley's own telling picks the tale.
 import { clockAt, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { greenOf } from '../build/index.ts';
 import { addEntity, alive, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { freeTile, fromStore, storeCounts } from '../goods/index.ts';
+import { fromStore, storeCounts } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { storiesOf, taleText, taleDef } from '../tales/index.ts';
-import { gibbetsOf, stonesOf } from './tables.ts';
+import { besideGreen, stonesOf } from './tables.ts';
 
 /** Whether it is the hour to carve this year's stone. */
 export function carvingHour(ctx: SystemContext): boolean {
@@ -42,34 +41,18 @@ function yearsTale(ctx: SystemContext): EntityRow | undefined {
     .sort((a, b) => (b['told'] as number) - (a['told'] as number) || a.id - b.id)[0];
 }
 
-/** A free dry tile in rings round the green, beyond the gibbets and the other stones. */
-function stoneSpot(ctx: SystemContext): { x: number; y: number } | undefined {
-  const g = greenOf(ctx.world);
-  const taken = new Set(
-    [...stonesOf(ctx.world), ...gibbetsOf(ctx.world)].map((r) => `${r['x']},${r['y']}`),
-  );
-  for (let r = 3; r < 9; r += 1)
-    for (let dx = -r; dx <= r; dx += 1)
-      for (const dy of [-r, r]) {
-        const x = g.x + dx;
-        const y = g.y + dy;
-        if (!taken.has(`${x},${y}`) && freeTile(ctx.world, ctx.content, x, y)) return { x, y };
-      }
-  return undefined;
-}
-
 /** This year's stone, if a tale is held widely enough and the store has the stone. */
 export function carveStone(ctx: SystemContext): void {
   const { world, content } = ctx;
   const s = content.tales.marks.stone;
   const story = yearsTale(ctx);
   if (!story || (storeCounts(world, [s.item]).get(s.item) ?? 0) < s.count) return;
-  const at = stoneSpot(ctx);
+  const at = besideGreen(world, content, 3, 9);
   if (!at) return;
   fromStore(world, s.item, s.count);
   const year = clockAt(world.tick, content.calendar).year;
   const line = ctx.emit('mark.carved', {
-    causes: [story['event'] as number],
+    causes: [story['event'] as number].filter((l) => l > 0),
     data: { tale: taleText(content, story, taleDef(content, story['tale'] as string)!.truth) },
   });
   addEntity(world, 'stone', { story: story.id, x: at.x, y: at.y, line, year });

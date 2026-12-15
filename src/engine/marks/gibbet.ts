@@ -5,28 +5,13 @@
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { greenOf } from '../build/index.ts';
 import { addEntity } from '../entity/index.ts';
-import { freeTile } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { gibbetsOf } from './tables.ts';
-
-/** The first free dry tile in rings round the green. */
-function besideGreen(ctx: SystemContext): { x: number; y: number } {
-  const g = greenOf(ctx.world);
-  const taken = new Set(gibbetsOf(ctx.world).map((r) => `${r['x']},${r['y']}`));
-  for (let r = 2; r < 8; r += 1)
-    for (let dy = -r; dy <= r; dy += 1)
-      for (let dx = -r; dx <= r; dx += 1) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        const x = g.x + dx;
-        const y = g.y + dy;
-        if (!taken.has(`${x},${y}`) && freeTile(ctx.world, ctx.content, x, y)) return { x, y };
-      }
-  return { x: g.x, y: g.y };
-}
+import { besideGreen, gibbetsOf } from './tables.ts';
 
 /** `p`, hanged at line `line`, is hung on a gibbet by the green. */
 export function raiseGibbet(ctx: SystemContext, p: EntityRow, line: number): void {
-  const at = besideGreen(ctx);
+  // On the green itself only when no tile near it is free.
+  const at = besideGreen(ctx.world, ctx.content, 2, 8) ?? greenOf(ctx.world);
   addEntity(ctx.world, 'gibbet', {
     ...{ person: p.id, x: at.x, y: at.y, line, hung: ctx.world.tick },
     ...{ down: 0, fell: 0 },

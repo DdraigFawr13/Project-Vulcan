@@ -59,3 +59,11 @@ export function passHour(ctx: SystemContext): void {
     }
   }
 }
+
+/** Each day: forget the season keys that have run out, so the state holds only this season's. */
+export function forgetFelt(ctx: SystemContext): void {
+  const { world, state, content } = ctx;
+  const season = content.tales.marks.season * TICKS_PER_DAY;
+  for (const key of Object.keys(state))
+    if (key.startsWith('felt#') && world.tick - (state[key] as number) >= season) delete state[key];
+}

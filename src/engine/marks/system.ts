@@ -8,20 +8,23 @@ import { onGround } from '../build/index.ts';
 import { recordOf } from '../log/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { gibbetDay } from './gibbet.ts';
-import { passHour } from './pass.ts';
+import { forgetFelt, passHour } from './pass.ts';
 import { carveStone, carvingHour } from './stone.ts';
 import { MARKS_TABLES } from './tables.ts';
 
 /** A wooden marker stands `kinds.grave.lasts` days after the burial, then falls. */
 function markersDay(ctx: SystemContext): void {
-  const { world, content } = ctx;
+  const { world, content, state } = ctx;
   const lasts = content.tales.marks.kinds['grave']?.lasts ?? 0;
   if (!lasts) return;
   for (const g of onGround(world)) {
     if (g['marker'] !== 1 || g['state'] !== 'filled') continue;
-    const at = recordOf(world, g['buried'] as number)?.tick ?? world.tick;
+    // The burial's tick; if its record has gone, the day the marks system first saw the marker.
+    const at =
+      recordOf(world, g['buried'] as number)?.tick ?? (state[`marker#${g.id}`] ??= world.tick);
     if (world.tick - at < lasts * TICKS_PER_DAY) continue;
     g['marker'] = 0;
+    delete state[`marker#${g.id}`];
     const name = (world.entities['person'] ?? []).find((p) => p.id === g['person'])?.['name'];
     ctx.emit('mark.markerFell', {
       causes: [g['buried'] as number],
@@ -41,6 +44,7 @@ export const marksSystem: System = {
     if (clockAt(ctx.world.tick, ctx.content.calendar).hour === 0) {
       gibbetDay(ctx);
       markersDay(ctx);
+      forgetFelt(ctx);
     }
     if (carvingHour(ctx)) carveStone(ctx);
   },

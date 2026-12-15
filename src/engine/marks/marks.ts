@@ -50,7 +50,10 @@ export function marksOf(world: WorldState): Mark[] {
     .map((r) => ({
       ...{ key: `b${r.id}`, kind: 'gibbet', x: r['x'] as number, y: r['y'] as number },
       ...{ about: r['person'] as number, name: nameOf(world, r['person']) },
-      ...{ story: storyOf(world, diedLine(world, r['person'])), line: r['line'] as number },
+      ...{
+        story: storyOf(world, diedLine(world, r['person'])) ?? storyOf(world, r['line'] as number),
+        line: r['line'] as number,
+      },
     }));
   const stones = stonesOf(world).map((r) => ({
     ...{ key: `s${r.id}`, kind: 'stone', x: r['x'] as number, y: r['y'] as number, about: 0 },
