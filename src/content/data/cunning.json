@@ -1,0 +1,45 @@
+{
+ "still": {
+  "piece": "still",
+  "schools": [
+   "life",
+   "water",
+   "mind"
+  ],
+  "minutes": 120,
+  "wrong": 10,
+  "recipes": [
+   {
+    "id": "fever",
+    "makes": "draught-fever",
+    "from": {
+     "herbs": 2,
+     "fat": 1
+    },
+    "name": "a fever draught"
+   },
+   {
+    "id": "sleep",
+    "makes": "draught-sleep",
+    "from": {
+     "herbs": 2,
+     "bone": 1
+    },
+    "name": "a sleeping draught"
+   }
+  ],
+  "sleep": {
+   "hour": 22,
+   "below": 3000,
+   "till": 12
+  },
+  "words": {
+   "want": "{name} could work a still",
+   "eased": "it eased, and will end a day sooner",
+   "worse": "it went wrong, and the {ill} will last a day longer",
+   "deep": "slept deep",
+   "late": "it went wrong, and {they} will sleep the day away",
+   "cost": ", and it wore {them}"
+  }
+ }
+}

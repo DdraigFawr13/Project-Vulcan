@@ -76,8 +76,16 @@ function choose(ctx: SystemContext, p: EntityRow): { piece?: EntityRow; want?: W
   const { world, content } = ctx;
   if (!anyBench(world)) return undefined;
   const material = content.buildings.furniture.material;
-  const open = openPieces(ctx, p)[0];
-  if (open) return { piece: open };
+  // A piece started whose next material can be reached first; one that cannot (the still's pot)
+  // is chosen only to say it waits, once, and then leaves the bench to the rest.
+  const open = openPieces(ctx, p);
+  const ready = open.find((f) => {
+    const lack = furnitureLacks(content, furnitureKind(content, f), f['have'] as number);
+    return lack.need <= 0 || stackOf(ctx, p, lack.material);
+  });
+  if (ready) return { piece: ready };
+  const stuck = open.find((f) => !f['waited']);
+  if (stuck) return { piece: stuck };
   if (!benchOf(world)) return undefined;
   // A search that found nothing is not repeated until what rooms lack could have changed.
   const sig = wantSignature(world, content);
@@ -116,11 +124,18 @@ export function takeUpCarpentry(ctx: SystemContext, p: EntityRow): boolean {
   const kindId = piece ? (piece['kind'] as string) : pick.want!.kind;
   const kind = content.buildings.furniture.kinds.find((k) => k.id === kindId)!;
   const h = piece ? houseAt(world, piece['x'] as number, piece['y'] as number) : pick.want!.rr.h;
-  if (piece && (piece['have'] as number) < kind.cost && !stackOf(ctx, p, def.material)) {
-    // The wood cannot be reached: said once, until some is brought.
+  // What it lacks next (the wood, or a kind's `also`, the still's pot) cannot be reached: said
+  // once, until some is brought.
+  const lack = piece && furnitureLacks(content, kind, piece['have'] as number);
+  if (piece && lack && lack.need > 0 && !stackOf(ctx, p, lack.material)) {
     piece['waited'] ||= ctx.emit('build.waiting', {
       causes: [piece['line'] as number],
-      data: { part: kind.name, x: piece['x'] as number, y: piece['y'] as number, good: 'logs' },
+      data: {
+        part: kind.name,
+        x: piece['x'] as number,
+        y: piece['y'] as number,
+        good: lack.material,
+      },
     });
     return false;
   }

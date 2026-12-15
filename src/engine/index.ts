@@ -30,6 +30,7 @@ import { asksSystem } from './asks/index.ts';
 import { discoverSystem } from './discover/index.ts';
 import { talesSystem } from './tales/index.ts';
 import { marksSystem } from './marks/index.ts';
+import { cunningSystem } from './cunning/index.ts';
 import { townNameSystem, townSystem } from './town/index.ts';
 import { marketSystem } from './market/index.ts';
 import { leanSystem } from './lean/index.ts';
@@ -144,6 +145,7 @@ export const SYSTEMS: readonly System[] = [
   marksSystem,
   familySystem,
   giftSystem,
+  cunningSystem,
   faithSystem,
   teachSystem,
   callingSystem,

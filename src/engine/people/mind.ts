@@ -32,6 +32,7 @@ import { atTheInn, hungOver } from '../inn/index.ts';
 import { trying } from '../discover/index.ts';
 import { reading, scribing } from '../teach/index.ts';
 import { lateUntil, watching } from '../herding/index.ts';
+import { sleptUntil } from '../cunning/index.ts';
 import { pilfer } from '../defy/index.ts';
 import { eatCarried, packForDay, setOffToEat, takeBite } from './bite.ts';
 import { departing, extraWork, inStocks, raiding, slacking } from './defy.ts';
@@ -245,8 +246,9 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
   // The watch fire (Bundle 6): sat up by the fold from dusk to first light, by its warmth.
   if (watching(ctx, p)) return;
   if (warming(ctx, p)) return;
-  // After a night's watch they sleep late (`flock.watch.wake`).
-  const late = world.tick < lateUntil(ctx, p);
+  // After a night's watch they sleep late (`flock.watch.wake`), and after a sleeping draught
+  // gone wrong (P7 Slice 6).
+  const late = world.tick < Math.max(lateUntil(ctx, p), sleptUntil(ctx, p));
   if (p['doing'] === 'sleep') {
     if (night || late || rest < life.sleep.wake) return;
     p['doing'] = '';

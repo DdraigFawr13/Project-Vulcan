@@ -1,0 +1,22 @@
+// Shape of the cunning crafts file (src/content/data/cunning.json, P7 Slice 6, V-343). What each
+// dial does: engine/core/cunning.ts and docs/STILL_AND_WARDS.md.
+import { list, map, num, obj, ref } from './schema';
+import { count, id, text } from './schema-fields';
+
+export const CUNNING_SCHEMAS = {
+  cunning: obj({
+    still: obj({
+      piece: text,
+      schools: list(ref('schools')),
+      minutes: num({ min: 1 }),
+      wrong: num({ min: 0, max: 100 }),
+      recipes: list(obj({ id, makes: ref('items'), from: map(count, 'items'), name: text })),
+      sleep: obj({
+        hour: num({ min: 0, max: 23 }),
+        below: count,
+        till: num({ min: 0, max: 23 }),
+      }),
+      words: map(text),
+    }),
+  }),
+};

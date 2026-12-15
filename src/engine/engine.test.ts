@@ -38,6 +38,7 @@ const fixtureContent: EngineContent = {
   works: content.works,
   town: content.town,
   townpaths: content.townpaths,
+  cunning: content.cunning,
   gift: content.gift,
   tiers: content.tiers,
   awakenings: content.awakenings,
