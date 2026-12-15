@@ -4,6 +4,8 @@
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { lower, TICKS_PER_DAY } from '../core/index.ts';
 import { hardTimes, talkersOf, trustOf } from '../colony/index.ts';
+import { robbable } from '../build/index.ts';
+import { itemsOf } from '../goods/index.ts';
 import { alive, cellOf, kinOf, personName, pushers, tableOf as rows } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { boutOf } from '../health/index.ts';
@@ -121,12 +123,34 @@ function befriendedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   return { pass: !!by, score: by ? 1 : 0, word, skill: '', cite: 0 };
 }
 /** 6E: days in low spirits (defy `misery`) or takes nobody caught (the dark system's tally). */
+/** A dark count and the line behind it: misery, takes unseen, 6E Slice 7's graves with goods
+ * (build `robbable`, the newest burial cited) and things owned, not worn and not food (the
+ * grave-robber's). */
+function darkCounted(s: Seen, p: EntityRow, t: CallingTest): [number, number] {
+  if (t.test === 'misery')
+    return [
+      (rows(s.world, 'defy').find((r) => r['person'] === p.id)?.['misery'] as number) ?? 0,
+      0,
+    ];
+  if (t.test === 'graves') {
+    const g = robbable(s.world);
+    return [g.length, g.reduce((n, r) => Math.max(n, r['buried'] as number), 0)];
+  }
+  if (t.test === 'owns')
+    return [
+      itemsOf(s.world).filter(
+        (i) =>
+          i['owner'] === p.id &&
+          i['state'] !== 'worn' &&
+          !((s.content.life.eat[i['kind'] as string] ?? 0) > 0),
+      ).length,
+      0,
+    ];
+  return [s.state[`unseen#${p.id}`] ?? 0, s.state[`unseen#${p.id}!`] ?? 0];
+}
+
 function darkCount(s: Seen, p: EntityRow, t: CallingTest): Measure {
-  const n =
-    t.test === 'misery'
-      ? ((rows(s.world, 'defy').find((r) => r['person'] === p.id)?.['misery'] as number) ?? 0)
-      : (s.state[`unseen#${p.id}`] ?? 0);
-  const cite = t.test === 'unseen' ? (s.state[`unseen#${p.id}!`] ?? 0) : 0;
+  const [n, cite] = darkCounted(s, p, t);
   return { pass: n >= (t.from ?? 0), score: n, word: fill(t.word, n), skill: '', cite };
 }
 
@@ -275,6 +299,8 @@ const DARK = new Set([
   'sick',
   'feared',
   'cell',
+  'graves',
+  'owns',
 ]);
 function measureOne(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (DARK.has(t.test)) return darkTest(s, p, t);

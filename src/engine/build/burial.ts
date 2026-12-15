@@ -30,7 +30,8 @@ export const BURIAL_TABLES: Schemas = {
   /** A grave: who lies there, its tile, `by` who dug it, `line` their taking up the burial,
    * `marker` 1 for a carved wooden marker, `state` `dug` (until day's end) or `filled`, and
    * `buried` the burial line; 6E Slice 7 (V-327): `rite` `bury`, `burn` (a pyre: the row goes once
-   * it is burned) or `cairn`, `goods` the names laid with them (`|` between) and `worth` how many. */
+   * it is burned) or `cairn`, `goods` the names laid with them (`|` between) and `worth` how many, `young` 1 for a child;
+   * `robbed` the line it was robbed with (0 while whole) and `robber` who, once known, `found` the line a mourner found it robbed. */
   grave: {
     person: 'entity',
     x: 'int',
@@ -43,6 +44,10 @@ export const BURIAL_TABLES: Schemas = {
     rite: 'text',
     goods: 'text',
     worth: 'count',
+    young: 'count',
+    robbed: 'event',
+    robber: 'entity',
+    found: 'event',
   },
 };
 
@@ -62,6 +67,18 @@ export const gravesOf = (world: WorldState): EntityRow[] => world.entities['grav
 /** The graves on the ground: not a pyre's row (6E Slice 7), which leaves none (`x` −1). */
 export const onGround = (world: WorldState): EntityRow[] =>
   gravesOf(world).filter((g) => (g['x'] as number) >= 0);
+
+/** Graves a robber could open (6E Slice 7): filled, under the ground, with goods in, not a
+ * child's (never robbed), not a cairn (too heavy to shift in a night) and not robbed before. */
+export const robbable = (world: WorldState): EntityRow[] =>
+  onGround(world).filter(
+    (g) =>
+      g['state'] === 'filled' &&
+      g['rite'] !== 'cairn' &&
+      (g['worth'] as number) > 0 &&
+      !g['young'] &&
+      !g['robbed'],
+  );
 
 /** The burial ground in use, if laid out. */
 export const burialGround = (world: WorldState): EntityRow | undefined =>

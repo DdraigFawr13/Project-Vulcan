@@ -8,7 +8,7 @@ import { onGround } from '../build/index.ts';
 import { recordOf } from '../log/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { gibbetDay } from './gibbet.ts';
-import { forgetFelt, passHour } from './pass.ts';
+import { findsRobbed, forgetFelt, passHour } from './pass.ts';
 import { carveStone, carvingHour } from './stone.ts';
 import { MARKS_TABLES } from './tables.ts';
 
@@ -37,10 +37,18 @@ function markersDay(ctx: SystemContext): void {
 export const marksSystem: System = {
   id: 'marks',
   every: 'hour',
-  emits: ['mark.passed', 'mark.cutDown', 'mark.gibbetDown', 'mark.markerFell', 'mark.carved'],
+  emits: [
+    'mark.passed',
+    'mark.cutDown',
+    'mark.gibbetDown',
+    'mark.markerFell',
+    'mark.carved',
+    'mark.foundRobbed',
+  ],
   tables: MARKS_TABLES,
   run(ctx) {
     passHour(ctx);
+    findsRobbed(ctx);
     if (clockAt(ctx.world.tick, ctx.content.calendar).hour === 0) {
       gibbetDay(ctx);
       markersDay(ctx);
