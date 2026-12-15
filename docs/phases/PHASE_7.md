@@ -11,7 +11,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 1, the gift (engine); mock-up V-325, built V-328, `docs/THE_GIFT.md`
 - [ ] Slice 2, learning and the hedge-witch (engine); mock-up V-330, `docs/LEARNING_MAGIC.md`
 - [ ] Slice 3, spells at work and the burnt-out (engine); mock-up V-332, `docs/SPELLS_AT_WORK.md`
-- [ ] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine)
+- [ ] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine); mock-up V-334, `docs/MAGIC_SEEN.md`
 - [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56)
 - [ ] Slice 6, the still, the ward-carver, enchanting, the bargain-witch
 - [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller
@@ -63,10 +63,10 @@ Mock-up: Engine (casts by spell and trade, rest spent, overcasts, a hard winter'
 
 ### Slice 4: magic seen
 
-Mock-up: Engine (beliefs about casters by culture, the Strange ways law with the Gift, hearings, hunts, a false Gifted exposed). Done when: a Skarn-born colonist's belief about a caster moves after seeing a spell (P7.6); no accusation names a child; the hunt and the false Gifted each end three ways in content.
+Mock-up: Engine (beliefs about casters by culture, the Strange ways law with the Gift, hearings, hunts, a false Gifted exposed). Done when: a Skarn-born colonist's belief about a caster moves after seeing a spell (P7.6); no accusation names a child; the hunt and the false Gifted each end three ways in content; a Gifted seen casting can be agreed a witch at the moot while one never seen seldom is (V-334).
 
 - Waits for: Slice 3.
-- Reading list: `docs/MAGIC.md`; `src/engine/law/MODULE.md`; `src/engine/tales/MODULE.md`; `src/engine/dark/MODULE.md`; `src/engine/cell/MODULE.md`; `docs/DECISIONS.md` V-262 V-264
+- Reading list: `docs/MAGIC.md`; `docs/MAGIC_SEEN.md`; `src/engine/law/MODULE.md`; `src/engine/tales/MODULE.md`; `src/engine/dark/MODULE.md`; `src/engine/cell/MODULE.md`; `docs/DECISIONS.md` V-262 V-264
 
 ### Slice 5: magic on screen, part 1
 
