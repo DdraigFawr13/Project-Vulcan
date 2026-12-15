@@ -103,6 +103,11 @@ export const LAWS_SCHEMAS = {
             // faith's followers lean on it by faith id, by worship.json `lean` (the holy river).
             works: opt(list(str())),
             faiths: opt(map(num(), 'faiths')),
+            // 6E Slice 7 (V-327 q1): each faith's own words for its lean ("takes its dead in
+            // fire"), after the creed's name in the answer's line.
+            faithSay: opt(map(text, 'faiths')),
+            // 6E Slice 7 (V-327): what the dead law's setting does with the dead.
+            rite: opt(oneOf('bury', 'burn', 'cairn')),
             feasts: opt(count),
             // 6B Apprentices (P6.13): every master takes one, by choice, or none (engine teach).
             apprentices: opt(oneOf('all', 'choice', 'none')),

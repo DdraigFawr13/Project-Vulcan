@@ -29,7 +29,8 @@ export const BURIAL_TABLES: Schemas = {
   },
   /** A grave: who lies there, its tile, `by` who dug it, `line` their taking up the burial,
    * `marker` 1 for a carved wooden marker, `state` `dug` (until day's end) or `filled`, and
-   * `buried` the burial line. */
+   * `buried` the burial line; 6E Slice 7 (V-327): `rite` `bury`, `burn` (a pyre: the row goes once
+   * it is burned) or `cairn`, `goods` the names laid with them (`|` between) and `worth` how many. */
   grave: {
     person: 'entity',
     x: 'int',
@@ -39,6 +40,9 @@ export const BURIAL_TABLES: Schemas = {
     marker: 'count',
     state: 'text',
     buried: 'event',
+    rite: 'text',
+    goods: 'text',
+    worth: 'count',
   },
 };
 

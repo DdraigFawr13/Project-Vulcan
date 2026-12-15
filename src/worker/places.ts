@@ -33,11 +33,14 @@ export const word = (key: string): string => content.health.words[key] ?? key;
 const fill = (text: string, vars: Record<string, string | number>): string =>
   text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 
+/** The graves on the ground: not a pyre's row (6E Slice 7), which leaves no grave. */
+const onGround = (world: WorldState) => gravesOf(world).filter((g) => (g['x'] as number) >= 0);
+
 /** The graves and the burial ground's rectangle, for the map. */
 export function burialGoods(world: WorldState): Pick<GoodsView, 'graves' | 'burial'> {
   const ground = burialGround(world);
   return {
-    graves: gravesOf(world).map((g) => ({
+    graves: onGround(world).map((g) => ({
       x: g['x'] as number,
       y: g['y'] as number,
       z: 0,
@@ -75,7 +78,7 @@ export function withLying(world: WorldState, walkers: WalkerView[]): WalkerView[
 export function burialRow(world: WorldState): BurialRow | undefined {
   const b = burialGround(world);
   if (!b) return undefined;
-  const graves = gravesOf(world).length;
+  const graves = onGround(world).length;
   return {
     id: b.id,
     dir: dirFrom(greenOf(world), rectOf(b)),

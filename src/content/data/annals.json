@@ -39,6 +39,8 @@
     { "id": "lost", "max": 4, "lines": [
       { "event": "health.died", "weight": 10, "tally": "died", "per": "line", "title": "{name} died", "many": "{Count} died: {list}.", "item": "{name}" },
       { "event": "health.buried", "weight": 5, "title": "{name} was laid to rest", "many": "{Count} were buried in the burial ground: {list}.", "item": "{name}" },
+      { "event": "health.burned", "weight": 5, "title": "{name} was laid to rest in fire", "many": "{Count} were burned on pyres: {list}.", "item": "{name}" },
+      { "event": "health.cairn", "weight": 5, "title": "{name} was laid under a cairn", "many": "{Count} were laid under cairns: {list}.", "item": "{name}" },
       { "event": "health.unburied", "weight": 4, "many": "{Times} a body lay unburied for a day: {list}.", "item": "{name}" },
       { "event": "defy.left", "weight": 9, "title": "{name} left the valley" },
       { "event": "outlaw.found", "weight": 6, "title": "outlaws were found camping in the {where}" },

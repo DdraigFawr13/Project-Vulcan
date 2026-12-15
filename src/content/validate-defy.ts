@@ -1,5 +1,6 @@
 // The defiance file's cross-references (src/engine/defy): every Punishment setting's `punish`
-// (laws.json) names a sentence in defy.json `punish`, and each sentence does something.
+// (laws.json) names a sentence in defy.json `punish`, and each sentence does something; and each
+// faith that leans on a law setting has words for it.
 type Files = Readonly<Record<string, unknown>>;
 
 interface Sentence {
@@ -42,3 +43,23 @@ interface Ask {
   law: string;
   to: string;
 }
+
+/** Each faith that leans on a law setting has its own words for it (`faithSay`, 6E Slice 7). */
+export function checkFaithSay(files: Files): string[] {
+  type S = { id: string; faiths?: Record<string, number>; faithSay?: Record<string, string> };
+  const laws = (files['laws'] as { laws: { id: string; settings: S[] }[] }).laws;
+  return laws.flatMap((l) =>
+    l.settings.flatMap((s) =>
+      Object.keys(s.faiths ?? {})
+        .filter((f) => !s.faithSay?.[f])
+        .map((f) => `laws.${l.id}.${s.id}: faith "${f}" leans with no faithSay words`),
+    ),
+  );
+}
+
+/** The laws file's cross-references: sentences, troubles' asks and faiths' words. */
+export const checkLaws = (files: Files): string[] => [
+  ...checkPunish(files),
+  ...checkTroubles(files),
+  ...checkFaithSay(files),
+];

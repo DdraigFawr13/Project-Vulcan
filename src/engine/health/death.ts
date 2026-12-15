@@ -168,6 +168,13 @@ export function unburiedHour(ctx: SystemContext): void {
   }
 }
 
+/** The burial's line by the dead law's rite (6E Slice 7, V-327). */
+const RITE_EVENT: Readonly<Record<string, string>> = {
+  bury: 'health.buried',
+  burn: 'health.burned',
+  cairn: 'health.cairn',
+};
+
 /** At the end of the working day each dug grave is filled: the dead are buried with everyone
  * free there, who mourn them together. */
 export function buryAtDayEnd(ctx: SystemContext, hour: number): void {
@@ -183,7 +190,8 @@ export function buryAtDayEnd(ctx: SystemContext, hour: number): void {
       (q) => q['z'] === 0 && q['doing'] !== 'sleep' && !bodyOf(world, q.id)?.['down'],
     );
     const by = there.find((q) => q.id === g['by']) ?? there[0];
-    const line = ctx.emit('health.buried', {
+    const rite = (g['rite'] as string) || 'bury';
+    const line = ctx.emit(RITE_EVENT[rite] ?? 'health.buried', {
       causes: [body['died'] as number, g['line'] as number].filter((c) => c > 0),
       actors: [d.id, ...there.map((q) => q.id)],
       data: {
@@ -203,6 +211,8 @@ export function buryAtDayEnd(ctx: SystemContext, hour: number): void {
     // Then they gather in the hall (P5.14).
     mournInHall(ctx, line, d['name'] as string);
     Object.assign(g, { state: 'filled', buried: line });
+    // A pyre leaves no grave (6E Slice 7): the row stays, off the ground, and the plot is free.
+    if (rite === 'burn') Object.assign(g, { x: -1, y: -1 });
     Object.assign(d, { status: 'buried', x: g['x'], y: g['y'], z: 0 });
     body['carrier'] = 0;
   }

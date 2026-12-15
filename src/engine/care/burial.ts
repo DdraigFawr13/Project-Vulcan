@@ -2,14 +2,16 @@
 // nearest body lying unburied once there is a burial ground (build/burial.ts) with a free plot:
 // carries it there, digs the grave (`health.burial.minutes`, faster with a better tool) and
 // sets a carved wooden marker if the store has a log for it. The grave is filled at day's end
-// with everyone free there (health). Taking it up is one line; the digging is not.
-import type { EntityRow } from '../core/index.ts';
+// with everyone free there (health). Taking it up is one line; the digging is not. The dead law
+// (6E Slice 7, V-327, rite.ts) says whether it is a grave, a pyre or a cairn, and what goes in.
+import { list, pronouns, type EntityRow } from '../core/index.ts';
 import { burialGround, freePlots, gravesOf, toBury } from '../build/index.ts';
 import { addEntity } from '../entity/index.ts';
 import { inStore, itemsOf, takeFrom } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, people, same, spotOf, scaled, worked, walkTo } from '../band/index.ts';
+import { layGoods, riteFor, takeStuff, willBury } from './rite.ts';
 
 const bodyRow = (ctx: SystemContext, person: number): EntityRow | undefined =>
   (ctx.world.entities['body'] ?? []).find((b) => b['person'] === person);
@@ -37,7 +39,7 @@ export function takeUpBurial(ctx: SystemContext, p: EntityRow): boolean {
   ]);
   const from = spotOf(p);
   const dead = toBury(world)
-    .filter((d) => !taken.has(d.id))
+    .filter((d) => !taken.has(d.id) && willBury(ctx, p, d))
     .filter((d) => canReach(content, world.map, from, spotOf(d)))
     .sort(
       (a, b) =>
@@ -47,10 +49,14 @@ export function takeUpBurial(ctx: SystemContext, p: EntityRow): boolean {
     )[0];
   if (!dead || !walkTo(ctx, p, spotOf(dead))) return false;
   const died = (bodyRow(ctx, dead.id)?.['died'] as number) || 0;
-  p['took'] = ctx.emit('work.tookUpBurial', {
+  const [, own] = riteFor(ctx, dead, p);
+  p['took'] = ctx.emit(own ? 'work.tookUpBurialOwn' : 'work.tookUpBurial', {
     causes: [died, ground['line'] as number].filter((l) => l > 0),
     actors: [p.id, dead.id],
-    data: { name: p['name'] as string, dead: dead['name'] as string },
+    data: {
+      ...{ name: p['name'] as string, dead: dead['name'] as string, law: 'the dead law' },
+      their: pronouns(p).their,
+    },
   });
   Object.assign(p, {
     job: 'bury',
@@ -108,6 +114,26 @@ export function burying(ctx: SystemContext, p: EntityRow): boolean {
   p['work'] = (p['work'] as number) - 1;
   worked(ctx, p, content.health.burial.job);
   if ((p['work'] as number) > 0) return true;
+  const rite = riteOf(ctx, p, dead);
+  const goods = rite === 'burn' ? { names: [], worth: 0 } : layGoods(ctx, dead);
+  if (goods.worth)
+    ctx.emit('work.laidWith', {
+      causes: [p['took'] as number],
+      actors: [dead.id],
+      data: { dead: dead['name'] as string, goods: list(goods.names) },
+    });
+  addEntity(world, 'grave', {
+    ...{ person: dead.id, x: plot.x, y: plot.y, by: p.id, line: p['took'] as number },
+    ...{ marker: rite === 'bury' && woodenMarker(ctx) ? 1 : 0, state: 'dug', buried: 0 },
+    ...{ rite, goods: goods.names.join('|'), worth: goods.worth },
+  });
+  stop(p);
+  return true;
+}
+
+/** Takes a log from the store for a carved wooden marker; whether there was one. */
+function woodenMarker(ctx: SystemContext): boolean {
+  const { world, content } = ctx;
   const log = itemsOf(world).find(
     (i) =>
       i['kind'] === content.health.burial.marker &&
@@ -115,10 +141,25 @@ export function burying(ctx: SystemContext, p: EntityRow): boolean {
       inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
   if (log) takeFrom(world, log, 1);
-  addEntity(world, 'grave', {
-    ...{ person: dead.id, x: plot.x, y: plot.y, by: p.id, line: p['took'] as number },
-    ...{ marker: log ? 1 : 0, state: 'dug', buried: 0 },
+  return !!log;
+}
+
+/** The rite done: the law's (or the burier's own way), or a grave when the store is short of a
+ * pyre's or a cairn's stuff, with a line. */
+function riteOf(ctx: SystemContext, p: EntityRow, dead: EntityRow) {
+  const [rite] = riteFor(ctx, dead, p);
+  if (takeStuff(ctx, rite)) return rite;
+  const need = ctx.content.health.burial[rite === 'burn' ? 'pyre' : 'cairn'];
+  ctx.emit('work.riteShort', {
+    causes: [p['took'] as number],
+    actors: [p.id, dead.id],
+    data: {
+      name: p['name'] as string,
+      dead: dead['name'] as string,
+      count: need.count,
+      what: ctx.content.items.find((i) => i.id === need.item)?.name ?? need.item,
+      rite: rite === 'burn' ? 'a pyre' : 'a cairn',
+    },
   });
-  stop(p);
-  return true;
+  return 'bury';
 }
