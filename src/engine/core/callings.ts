@@ -276,6 +276,8 @@ export interface DarkDef {
   };
   /** Per cent each look that someone missing one test that is not `must` starts anyway. */
   luck: number;
+  /** 6E balance: days a path opened by history or luck stays shut to anyone else. */
+  apart: number;
   /** Days on a stage before the next (a stage's `hold` overrides). */
   hold: number;
   /** Days with no feed before they step back a stage. */

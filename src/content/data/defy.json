@@ -39,7 +39,7 @@
     "every": 7,
     "reach": 2,
     "doing": ["eat", "relax", "feast", "work"],
-    "deep": 10,
+    "deep": 30,
     "kinds": ["break", "cut"],
     "parts": ["head", "body", "left-arm", "right-arm"],
     "what": "was hurt in a brawl with {other}"

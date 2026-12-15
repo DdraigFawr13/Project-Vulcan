@@ -107,6 +107,20 @@ describe('dark paths, part B', () => {
     expect(lines(w, 'dark.opened')).toHaveLength(1);
   });
 
+  it('opens a path for one at a time: the next waits `dark.apart` days (6E balance)', () => {
+    const { w, ctx, a, b, c, day, pass } = valley();
+    addMemory(ctx, a.id, 'ran-away', day(), c.id);
+    addMemory(ctx, b.id, 'ran-away', day(), c.id);
+    openDay(ctx);
+    expect([path(w, a)?.['path'], path(w, b)]).toEqual(['coward', undefined]);
+    pass(content.callings.dark.apart - 1);
+    openDay(ctx);
+    expect(path(w, b)).toBeUndefined();
+    pass(1);
+    openDay(ctx);
+    expect(path(w, b)?.['path']).toBe('coward');
+  });
+
   it('remembers standing by when a friend is set upon in a brawl', () => {
     const { w, ctx, a, b, c } = valley();
     Object.assign(a, { x: b['x'], y: b['y'], z: b['z'], doing: 'idle' });
