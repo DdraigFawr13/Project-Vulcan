@@ -15,7 +15,8 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import { homeFor, householdOf, houseAt } from '../build/index.ts';
-import { tableOf } from '../entity/index.ts';
+import { alive, kinOf, personOf, tableOf } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
 import { settingOf } from '../law/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -73,10 +74,22 @@ function breaksWatch(ctx: SystemContext, p: EntityRow, t: Target, seers: EntityR
   return seers.some((q) => !home.has(q.id) && q.id !== t.helps);
 }
 
+/** The grown kin of one a spell helped hold it of the caster (a turn on the witch-hunt). */
+function thankKin(ctx: SystemContext, g: EntityRow, p: EntityRow, t: Target): void {
+  const { world, content } = ctx;
+  const q = t.helps ? personOf(world, t.helps) : undefined;
+  if (!q) return;
+  const line = (g['castLine'] as number) || t.cite;
+  for (const k of alive(world))
+    if (k.id !== p.id && kinOf(world, k, q.id) && grown(world, content, k))
+      addMemory(ctx, k.id, content.gift.seen.healedKin, line, p.id);
+}
+
 /** After a cast: those who saw it and have no tale of this Gifted's magic this season get one;
  * under Watch a spell seen outside the household is marked for the moot even with no new tale. */
 export function seeCast(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: Target) {
   const { world, content } = ctx;
+  thankKin(ctx, g, p, t);
   const season = seasonOf(world, content);
   const told = seersOf(g);
   const all = seenBy(world, content, p);

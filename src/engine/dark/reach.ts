@@ -41,6 +41,9 @@ export function reached(
 export function victimGone(ctx: SystemContext, row: EntityRow, def: CallingDef): boolean {
   const victim = personOf(ctx.world, row['about']);
   if (!def.ends?.['victim'] || !victim || victim['status'] === 'alive') return false;
+  // A witch cast out and camping nearby is still hunted (hunt.ts).
+  const track = def.stages[row['stage'] as number]?.acts?.track;
+  if (track && victim['status'] === 'outlaw') return false;
   const gone = victim['status'] === 'dead' ? 'is dead' : 'left the valley';
   endPath(ctx, row, 'victim', row['line'] as number, `${victim['name'] as string} ${gone}`);
   return true;

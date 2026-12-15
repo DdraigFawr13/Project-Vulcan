@@ -101,6 +101,8 @@ export interface GiftDef {
    * `again` days casts out (`act`); the moot's words (`heard`) and the line's (`words`). */
   seen: {
     law: string;
+    /** The memory the grown kin of one a spell helped hold of the caster (Slice 4's hunt turns). */
+    healedKin: string;
     watch: string;
     drive: string;
     views: Readonly<Record<string, 'fear' | 'leave' | 'well' | 'revere'>>;

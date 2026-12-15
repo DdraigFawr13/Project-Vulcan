@@ -52,7 +52,7 @@ function marked(ctx: SystemContext, q: EntityRow): boolean {
 }
 
 /** The one `p` blames: of the marked, the nearest to the misfortune's first actor (else to `p`). */
-function markOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
+export function markOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const { world, content, state } = ctx;
   const friends = new Set(talkersOf(world, content, p));
   const at = findEvent(world.log, state['misfortune'] ?? 0)?.actors[0];
@@ -66,10 +66,14 @@ function markOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
 
 /** `p` puts the misfortune on someone. */
 function blame(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
-  const { content, state } = ctx;
-  if (!state['misfortune']) return;
+  if (!ctx.state['misfortune']) return;
   const q = markOf(ctx, p);
-  if (!q) return;
+  if (q) blameOn(ctx, row, p, q);
+}
+
+/** `p` puts the misfortune on `q` (the zealot's mark, or the witch-hunter's, hunt.ts). */
+export function blameOn(ctx: SystemContext, row: EntityRow, p: EntityRow, q: EntityRow): void {
+  const { content, state } = ctx;
   const what = content.callings.dark.misfortune[state['misfortune#'] ?? 0]?.word ?? '';
   const line = ctx.emit('dark.blamed', {
     causes: [state['misfortune'] ?? 0, row['line'] as number].filter((c) => c > 0),
@@ -105,6 +109,13 @@ function agreeing(ctx: SystemContext, p: EntityRow, q: EntityRow, there: EntityR
   return there.filter(
     (x) => !kinOf(world, q, x.id) && !theirs.has(x.id) && (ours.has(x.id) || fear.has(x.id)),
   );
+}
+
+/** The path's later stage that hunts one cast out (acts `track`), else -1. */
+function trackStage(ctx: SystemContext, row: EntityRow): number {
+  const def = ctx.content.callings.callings.find((c) => c.id === row['path']);
+  const k = def?.stages.findIndex((st) => !!st.acts?.track) ?? -1;
+  return k > (row['stage'] as number) ? k : -1;
 }
 
 type Outcome = 'shun' | 'watch' | 'drive' | 'again';
@@ -164,8 +175,11 @@ function accuse(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow):
     return;
   }
   if (kind === 'shun') addMemory(ctx, q.id, a.shunned, line, p.id);
-  endPath(ctx, row, 'named', line, then);
   if (cast) castOut(ctx, q, [undefined, undefined], line, a.act);
+  // The witch-hunter leads the hunt for one cast out (a later stage that acts `track`, hunt.ts).
+  const track = cast ? trackStage(ctx, row) : -1;
+  if (track > 0) Object.assign(row, { stage: track, since: world.tick, line });
+  else endPath(ctx, row, 'named', line, then);
 }
 
 /** At a moot: each zealot whose stage acts `accuse` and who blames someone speaks. */

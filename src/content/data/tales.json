@@ -250,6 +250,16 @@
       "{name} said {what}, near enough.",
       "{name} said {what}, and it came to pass."
     ] },
+    { "id": "witch-hunter-seen", "event": "dark.sign", "only": { "path": "witch-hunter" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} has been watching someone.",
+      "{name} was seen {seen}.",
+      "{name} sees witches behind every hedge."
+    ] },
+    { "id": "hunt-test", "event": "dark.tested", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{hunter} has been asking about {name}.",
+      "{hunter} {test}.",
+      "{name} failed the witch's test, they say."
+    ] },
     { "id": "zealot-seen", "event": "dark.sign", "only": { "path": "zealot" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has been muttering.",
       "{name} was seen {seen}.",

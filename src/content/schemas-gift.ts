@@ -94,6 +94,7 @@ export const GIFT_SCHEMAS = {
     }),
     seen: obj({
       law: text,
+      healedKin: ref('memories'),
       watch: text,
       drive: text,
       views: map(oneOf('fear', 'leave', 'well', 'revere')),

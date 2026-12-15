@@ -20,6 +20,7 @@ import { prophetDay, prophetMoot } from './prophet.ts';
 import { schemerDay } from './schemer.ts';
 import { zealotDay, zealotMoot } from './zealot.ts';
 import { giftedMoot } from './gifted.ts';
+import { huntDay, huntKillings } from './hunt.ts';
 
 /** Each hour: a moot held since the last one heard hears the prophecies due and the accusations
  * (6E Slice 4 part B). */
@@ -63,6 +64,7 @@ export const darkSystem: System = {
     'dark.accused',
     'dark.gift',
     'dark.gifted',
+    'dark.tested',
   ],
   tables: DARK_TABLES,
   run(ctx) {
@@ -77,6 +79,7 @@ export const darkSystem: System = {
     uncanny(ctx);
     snow(ctx);
     killings(ctx);
+    huntKillings(ctx);
     atMoot(ctx);
     const day = Math.floor(world.tick / TICKS_PER_DAY);
     const c = content.callings;
@@ -84,6 +87,7 @@ export const darkSystem: System = {
     pathDay(ctx);
     prophetDay(ctx);
     zealotDay(ctx);
+    huntDay(ctx);
     schemerDay(ctx);
     cures(ctx);
     knowing(ctx);

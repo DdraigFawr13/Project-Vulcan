@@ -44,7 +44,12 @@ export type CallingTestKind =
   | 'walked'
   | 'path'
   | 'graves'
-  | 'owns';
+  | 'owns'
+  // P7 Slice 4: holds a tale of a living Gifted's spell or sign (gift.json `sheet.tales`) told in
+  // `from` days (`kin`: one about themselves, held by another: their own gift seen); the Strange
+  // ways law (`id`) at setting `event`.
+  | 'giftseen'
+  | 'law';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -139,6 +144,12 @@ export interface DarkActs {
   dim?: number;
   fizzle?: number;
   spent?: boolean;
+  /** P7 Slice 4, the witch-hunter (engine dark `hunt.ts`): marks the Gifted whose spell or sign
+   * they saw (else as the zealot); `test`s them, a scene a season (callings.json `dark.hunt`);
+   * `track` per cent an hour in the dark, finds a cast-out Gifted camping nearby and kills them. */
+  hunt?: boolean;
+  test?: boolean;
+  track?: number;
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
@@ -344,6 +355,12 @@ export interface DarkDef {
   };
   /** The memory a schemer's gift leaves, about them. */
   gift: string;
+  /** The witch-hunter's tests, in order, one a season (`season` days): each a line's words and the
+   * memory it leaves the tested; `days` the hunt's window for a spell or sign seen. */
+  hunt: {
+    season: number;
+    tests: readonly { id: string; word: string; memory: string }[];
+  };
 }
 
 export interface CallingsDef {
