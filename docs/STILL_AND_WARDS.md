@@ -86,7 +86,7 @@ Engine `src/engine/cunning/bargain.ts` and `trace.ts`, table `curse`; content `c
 - **Traced (forced grudge, Tallow):** Ingild cursed Vigvald on day 7 for 3 fare ("Robbed of all I put by, by Vigvald"); he fell to the fever. No carver there, so no ward.
 - **Review fixes:** one curse a grudge; she never eases a curse's fever; a curse-seller carves no ward. A warded curse does not feed her stage; a moot hearing traces all her curses.
 
-## Part 4b as built (V-354, which holds the rest)
+## Part 4b as built (V-355, which holds the rest)
 
 - **Harms:** the fever, a row by their home soured to half, or a beast they tamed lamed (put down in 21 days unless salved).
 - **Cunning work:** a thief's stash found, or a weak lamb saved, as an easing.
