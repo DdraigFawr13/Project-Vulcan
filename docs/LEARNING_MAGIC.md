@@ -47,7 +47,7 @@ Engine module `gift` (`learn.ts`, `bonds.ts`, `signs.ts`, `outburst.ts`, `burst.
 - **A child of any age** is taught beside her (Uzgoth was about one year old); the spec sets no lower age.
 - **Part 2** adds books of a school (the scribe writes a taught Gifted's spells; a year of reading gives the next spell) and the taught line on the person sheet.
 
-## Build, part 2 (V-338)
+## Build, part 2 (V-339)
 
 Engine `gift/books.ts` (asked by teach `books.ts`) and worker `giftview.ts`; dial `learn.bookDays`.
 
