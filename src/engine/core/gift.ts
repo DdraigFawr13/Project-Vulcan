@@ -107,6 +107,8 @@ export interface GiftSheetWords {
   came: Words;
   untaught: string;
   taught: string;
+  spells: string;
+  rest: string;
   lesson: string;
   cast: string;
   over: string;

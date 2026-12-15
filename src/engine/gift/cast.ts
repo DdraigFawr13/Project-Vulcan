@@ -6,7 +6,7 @@
 // the tier's `maxUsesPerDay` in all, and none once Tired. A hard frost on a lived-in house pushes
 // a grown caster past that once (an overcast, overcast.ts). A child casts only their first spell
 // and never overcasts (V-250 q6).
-import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
+import { pronouns, TICKS_PER_DAY, type EngineContent, type EntityRow } from '../core/index.ts';
 import { grown } from '../family/index.ts';
 import { firesOf, pieceOfFire, placeOf } from '../fire/index.ts';
 import { darkActs, pathOf, personOf } from '../entity/index.ts';
@@ -47,6 +47,18 @@ export function left(ctx: SystemContext, g: EntityRow, spell: string): number {
   let all = 0;
   for (const n of uses.values()) all += n;
   return Math.min(per - (uses.get(spell) ?? 0), (tier?.caps?.maxUsesPerDay ?? 0) - all);
+}
+
+/** Casts left today of the tier's `most` a day in all, for the person sheet (Slice 5). */
+export function castsToday(
+  content: EngineContent,
+  g: EntityRow,
+  day: number,
+): { left: number; most: number } {
+  const most = content.tiers.find((t) => t.id === g['tier'])?.caps?.maxUsesPerDay ?? 0;
+  let all = 0;
+  if (g['castDay'] === day) for (const n of usesOf(g).values()) all += n;
+  return { left: Math.max(0, most - all), most };
 }
 
 /** The nearest lit fire within the tender's reach of `p` on the surface. */

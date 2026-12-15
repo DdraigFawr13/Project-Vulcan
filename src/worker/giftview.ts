@@ -4,6 +4,7 @@
 // number the engine's rows (GAME-02): a pure read, never a lever (V-041).
 import { content } from '../content/index.ts';
 import {
+  castsToday,
   giftOf,
   grown,
   isGifted,
@@ -69,7 +70,7 @@ const tierWords = (g: EntityRow): string =>
   fill(words().tier[g['tier'] as string] ?? '', { school: schoolName(g['school'] as string) });
 
 /** The Taught, Spells and Cast rows of a Gifted gift. */
-function workRows(g: EntityRow, p: EntityRow): GiftRow[] {
+function workRows(world: WorldState, g: EntityRow, p: EntityRow): GiftRow[] {
   const w = words();
   const b = w.bands;
   const spells = String(g['spells'] ?? '')
@@ -86,13 +87,20 @@ function workRows(g: EntityRow, p: EntityRow): GiftRow[] {
       ...(lesson > 0 && { note: fill(w.lesson, { n: lesson, of: content.gift.learn.hours }) }),
     },
   ];
+  const today = castsToday(content, g, Math.floor(world.tick / TICKS_PER_DAY));
+  rows.push({
+    band: b['spells']!,
+    text: fill(w.spells, today),
+    mark: g['school'] as string,
+    note: fill(w.rest, { rest: content.gift.cast.rest, ...pronouns(p) }),
+  });
   const casts = g['casts'] as number;
   const over = g['over'] as number;
   const text = casts
     ? fill(w.cast, { n: casts }) + (over ? fill(w.over, { n: over, ...pronouns(p) }) : '')
     : w.never;
   const why = (over ? g['overLine'] : g['castLine']) as number;
-  rows.push({ band: b['cast']!, text, ...(why > 0 && { why }), mark: g['school'] as string });
+  rows.push({ band: b['cast']!, text, ...(why > 0 && { why }) });
   return rows;
 }
 
@@ -172,7 +180,7 @@ export function giftView(world: WorldState, p: EntityRow): Pick<WalkerView, 'gif
           text: came,
           ...((g['line'] as number) > 0 && { why: g['line'] as number }),
         },
-        ...workRows(g, p),
+        ...workRows(world, g, p),
         secret,
         ...burntRow(world, p),
       ],

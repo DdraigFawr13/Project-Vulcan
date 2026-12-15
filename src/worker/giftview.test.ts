@@ -28,10 +28,11 @@ describe('the gift on screen', () => {
     const g = giftView(w, p).gift!;
     expect(g.tag).toBe('Secret');
     expect(g.known).toBe(false);
-    expect(band(g.rows)).toEqual(['Gift', 'Came', 'Taught', 'Cast', 'Secret']);
+    expect(band(g.rows)).toEqual(['Gift', 'Came', 'Taught', 'Spells', 'Cast', 'Secret']);
     expect(g.rows[0]!.text).toBe('Gifted in earth, power 4.');
     expect(g.rows[2]!.text).toBe('Knows Mend, Shape stone.');
-    expect(g.rows[3]).toMatchObject({ text: 'Cast 7 times.', mark: 'earth' });
+    expect(g.rows[3]).toMatchObject({ text: '5 casts left today, of 5.', mark: 'earth' });
+    expect(g.rows[4]).toMatchObject({ text: 'Cast 7 times.' });
     const faint = giftView(w, q).gift!;
     expect(faint.known).toBeUndefined();
     expect(faint.rows.map((x) => x.text)).toEqual([

@@ -25,6 +25,7 @@ export const GIFT_SCHEMAS = {
     sheet: obj({
       ...{ tags: obj({ secret: text, known: text }), tier: map(text, 'tiers'), bands: map(text) },
       ...{ power: text, faint: text, came: map(text), untaught: text, taught: text, lesson: text },
+      ...{ spells: text, rest: text },
       ...{ cast: text, over: text, never: text, secret: text, unsaid: text, secretNote: text },
       ...{ known: text, heard: text, child: text, burnt: text, stages: map(text), gone: text },
       ...{ tales: list(text), marked: list(text), list: text, listRow: text },
