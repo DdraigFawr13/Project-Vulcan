@@ -56,7 +56,8 @@ export type CallingTestKind =
   | 'taught' // P7 Slice 6 (calling `gifted.ts`), the next three too
   | 'station'
   | 'kindness'
-  | 'pedlar';
+  | 'pedlar'
+  | 'sky'; // P7 Slice 7 part 3 (calling `gifted.ts`): a drought or a hard frost, by school
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -320,7 +321,29 @@ export interface DarkDef {
     charms: readonly string[];
     failed: string;
   };
+  /** P7 Slice 7 part 3, the weather-caller (rite `call.ts`): at power `strong` a rain or the warm
+   * wind (`warm` degrees); under it a shower easing a drought `ease` days or a `breath`; `minutes`
+   * at the circle; a flood within `blame` days of a call is laid at the caller's door. */
+  sky: {
+    /** A call needs a drought this many days past its start. */
+    after: number;
+    /** Memories: a called rain ended the drought; a bank laid after a blame; a weak call. */
+    thanks: string;
+    bank: string;
+    strained: string;
+    strong: number;
+    ease: number;
+    warm: number;
+    breath: number;
+    minutes: number;
+    blame: number;
+    words: Readonly<Record<SkyWord, string>>;
+  };
 }
+
+/** The weather-caller's words (callings.json `dark.sky.words`). */
+export type SkyWord =
+  'rain' | 'shower' | 'warm' | 'breath' | 'circle' | 'harder' | 'drought' | 'frost';
 
 export interface CallingsDef {
   /** Days between looks for a holder, and the hour of that day. */

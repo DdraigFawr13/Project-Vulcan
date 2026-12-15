@@ -23,6 +23,7 @@ import { draughtFirst, nursing } from '../care/index.ts';
 import { endHunt, herding } from '../herding/index.ts';
 import { takeUpMarked } from '../land/index.ts';
 import { takeUpHelping, takeUpLessons } from '../teach/index.ts';
+import { takeUpRite } from '../rite/index.ts';
 import { knackHand } from '../gift/index.ts';
 import { JOBS } from './jobtable.ts';
 
@@ -90,6 +91,11 @@ export function working(ctx: SystemContext, p: EntityRow, hours: boolean): boole
   return freeForNew(ctx, p) && takeUp(ctx, p);
 }
 
+/** By daylight before other work: a weather-caller's call or a Gifted pair's day at the stone
+ * circle (engine rite), then the schoolroom's lessons. */
+const outings = (ctx: SystemContext, p: EntityRow): boolean =>
+  takeUpRite(ctx, p) || takeUpLessons(ctx, p);
+
 /** Chooses new work: a test-mode marked tree, a draught to give, then changing clothes
  * (trades.ts), then the Work sheet's kinds in their priority order (priority.ts), a cold room's
  * hearth first; after dusk only work the dark or a light allows (dusk.ts). */
@@ -97,8 +103,9 @@ function takeUp(ctx: SystemContext, p: EntityRow, dark = false): boolean {
   const { world, content } = ctx;
   // A child (P6.1) helps only at the kinds family.json allows, and the youngest not at all.
   const small = childJobs(world, content, p);
-  // Lessons at the schoolroom (V-189 q7): the teacher and children of school age, by daylight.
-  if (!dark && takeUpLessons(ctx, p)) return true;
+  // The weather-caller's call and a Gifted pair's day at the stone circle (P7 Slice 7), then
+  // lessons at the schoolroom (V-189 q7): the teacher and children of school age, by daylight.
+  if (!dark && outings(ctx, p)) return true;
   if (small && !small.length) return idle(ctx, p, small);
   if (!dark && firsts(ctx, p, small)) return true;
   for (const job of kindsFor(ctx, p, small)) {

@@ -735,5 +735,9 @@
 {"id":"bigwork.warned","importance":3,"template":"Nothing has been laid on {name} for {days} days. Left so {left} days more, it will be given up.","stop":"turns","notable":{}},
 {"id":"bigwork.ruined","importance":3,"template":"{name} is given up after {days} days with nothing laid: {laid} of {all} parts stand, a ruin now.{spoke}","stop":"turns","notable":{}},
 {"id":"bigwork.riverGone","importance":3,"template":"{name} is given up: the river has moved since its course was laid out, and the new bed would not take it. {laid} of {all} parts stand, a ruin now.{spoke}","stop":"turns","notable":{}},
-{"id":"bigwork.finished","importance":3,"template":"{name} is finished, {all} parts in all: {words}.","stop":"turns","notable":{}}
+{"id":"bigwork.finished","importance":3,"template":"{name} is finished, {all} parts in all: {words}.","stop":"turns","notable":{}},
+{"id":"circle.trip","importance":1,"template":"{teacher} took {pupil} to the stone circle for a day of lessons."},
+{"id":"rite.called","importance":3,"template":"{name} {did}{where}{harder}.","stop":"world","notable":{}},
+{"id":"rite.strained","importance":2,"template":"{name} {did}{where}{harder}."},
+{"id":"rite.blamed","importance":2,"template":"{blamer} says {name} brought the flood down on the valley: {they} called the weather {days} days before it."}
 ]

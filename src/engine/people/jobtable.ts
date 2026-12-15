@@ -31,6 +31,7 @@ import { takeUpForaging, takeUpGathering, takeUpMarked, takeUpMining } from '../
 import { SEARCH_TASKS, scouting, searching, takeUpScouting } from '../land/index.ts';
 import { haulMinute, knapping, takeUpHauling, takeUpKnapping } from '../band/index.ts';
 import { atLessons, helping, teaching } from '../teach/index.ts';
+import { RITE, riteMinute } from '../rite/index.ts';
 import { fishing, takeUpFishing, hunting, takeUpHunting, takeUpHerding } from '../herding/index.ts';
 
 type Step = (ctx: SystemContext, p: EntityRow) => boolean;
@@ -117,6 +118,8 @@ export const JOBS: Readonly<Record<string, JobRow>> = {
   // The schoolroom (V-189 q7): the teacher at lessons, and a child at them (teach `school.ts`).
   teach: { work: teaching },
   lesson: { work: atLessons },
+  // P7 Slice 7: the weather-caller's call, a Gifted pair's day at the stone circle (engine rite).
+  [RITE]: { work: riteMinute, always: true },
   // 6C Slice 3 (V-225): a taken-up ask, at the colony's priority for it (jobs.ts `kindsFor`); its
   // work goes on as carrying or smithing.
   ask: { takeUp: takeUpAsk },

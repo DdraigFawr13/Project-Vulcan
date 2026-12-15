@@ -1,6 +1,6 @@
 // Public surface of the gift (P7 Slice 1, V-320, V-325).
 export { giftSystem } from './system.ts';
-export { giftOf, isGifted, rankOf } from './tables.ts';
+export { giftOf, isGifted, liftOf, rankOf } from './tables.ts';
 export { wakeGift } from './study.ts';
 export { castsToday } from './cast.ts';
 export { giftMinute, takeUpGift } from './job.ts';

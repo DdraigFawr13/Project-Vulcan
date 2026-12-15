@@ -65,4 +65,7 @@ export interface DarkActs {
   /** P7 Slice 6, the bargain-witch (cunning `bargain.ts`): her cunning work; sells curses. */
   cunning?: { every: number; count: number };
   curse?: { every: number; count: number };
+  /** P7 Slice 7 part 3, the weather-caller (rite `call.ts`): calls once in `every` days of need,
+   * `harder` power more, overcasting. */
+  call?: { every: number; harder?: number };
 }

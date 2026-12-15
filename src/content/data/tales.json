@@ -215,6 +215,11 @@
       "{liar} says {name} {lie}.",
       "Everyone knows {name} {lie}, and worse besides."
     ] },
+    { "id": "sky-blamed", "event": "rite.blamed", "madeUp": true, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} has odd ways with the weather, {blamer} says.",
+      "{blamer} says {name} called the rain that drowned the low ground.",
+      "{name} calls floods down on us: {blamer} saw it coming."
+    ] },
     { "id": "slanderer-seen", "event": "dark.sign", "only": { "path": "slanderer" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{name} was heard whispering.",
       "{name} was seen {seen}.",

@@ -50,6 +50,8 @@ export const WORKS_SCHEMAS = {
       lessons: num({ min: 1 }),
       rest: num({ min: 0, max: 100 }),
       speak: list(str()),
+      // Part 3: a teacher takes a pupil there one day in `trip` (V-354 q2).
+      trip: num({ min: 1 }),
     }),
     kinds: list(
       obj({

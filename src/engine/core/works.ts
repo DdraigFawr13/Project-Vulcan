@@ -48,6 +48,8 @@ export interface WorksDef {
     lessons: number;
     rest: number;
     speak: readonly string[];
+    /** Part 3: a teacher takes a pupil there one day in this many. */
+    trip: number;
   };
   kinds: readonly WorkKindDef[];
 }

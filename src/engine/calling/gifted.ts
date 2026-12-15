@@ -4,10 +4,12 @@
 // `kindness`, she holds a fresh memory of `id` ("a|b") about one she cursed (the `curse` table,
 // read as data); `pedlar`, at her path's last stage, her trade known (the path's `known`, or a
 // curse of hers traced), a pedlar's cart (the market's `cart` table) came since the stage began.
+// P7 Slice 7 part 3, the weather-caller: `sky`, a drought `from` days past its start for a Gifted
+// of water, a hard frost for one of air (entity `skyNeed`), citing the drought or the spell.
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { lower } from '../core/index.ts';
 import { piecesOf } from '../build/index.ts';
-import { pathOf, personOf } from '../entity/index.ts';
+import { pathOf, personOf, skyNeed } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { giftOf, isGifted } from '../gift/index.ts';
 import type { Measure } from './bar.ts';
@@ -67,8 +69,19 @@ function pedlarTest(world: WorldState, content: EngineContent, p: EntityRow, t: 
   return { pass: true, score: 1, word: t.word, skill: '', cite: cart };
 }
 
+/** What the sky asks of their school now; {n} the drought or the frost in words. */
+function skyTest(world: WorldState, content: EngineContent, p: EntityRow, t: CallingTest) {
+  const school = (giftOf(world, p.id)?.['school'] as string) ?? '';
+  const need = skyNeed(world, content, school, t.from ?? 0);
+  if (!need) return none();
+  const words = content.callings.dark.sky.words[need.kind]
+    .replace('{days}', String(need.days))
+    .replace('{temp}', String(need.temp));
+  return { pass: true, score: 1, word: t.word.replace('{n}', words), skill: '', cite: need.cite };
+}
+
 /** The tests this file answers. */
-export const CUNNING = new Set(['taught', 'station', 'kindness', 'pedlar']);
+export const CUNNING = new Set(['taught', 'station', 'kindness', 'pedlar', 'sky']);
 
 /** One of `CUNNING`'s tests. */
 export function cunningTest(
@@ -80,5 +93,6 @@ export function cunningTest(
   if (t.test === 'taught') return taughtTest(world, content, p, t);
   if (t.test === 'kindness') return kindnessTest(world, p, t);
   if (t.test === 'pedlar') return pedlarTest(world, content, p, t);
+  if (t.test === 'sky') return skyTest(world, content, p, t);
   return stationTest(world, t);
 }
