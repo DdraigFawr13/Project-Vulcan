@@ -12,6 +12,7 @@ import type {
   TripsView,
 } from '../worker/index.ts';
 import { el } from './dom.ts';
+import { giftMark } from './giftmarks.ts';
 import { regionRows } from './regionmap.ts';
 import { drawStock } from './stock.ts';
 import { testMode } from './testmode.ts';
@@ -276,6 +277,7 @@ export class Panel {
       el('span', { class: 'when' }, `${prefix}${when(line.clock)}`),
     );
     const text = el('span', {}, line.text);
+    if (line.mark) text.prepend(giftMark(line.mark));
     if (why && line.why) {
       text.append(' ');
       text.append(

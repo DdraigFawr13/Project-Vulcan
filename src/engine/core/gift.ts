@@ -68,6 +68,10 @@ export interface GiftDef {
     level: readonly number[];
     reach: number;
   };
+  /** The gift on screen (Slice 5, V-338): the person sheet's section, the Laws page's list of
+   * the Gifted the valley knows of, and which tales make a gift known (`tales`) and which ledger
+   * lines carry the school mark (`marked`). Words only; nothing here changes the world. */
+  sheet: GiftSheetWords;
   /** Spells at work (Slice 3, V-332): a cast costs `rest` of the 10,000 rest, an overcast `over`
    * times it; a frost is a house tile at `frost` degrees or under, a hard one at `hard` (pushes an
    * overcast); warm a room is cast in the `nights` hours; what each spell does (`does`) and at
@@ -89,6 +93,41 @@ export interface GiftDef {
     spells: Readonly<Record<string, { does: string; jobs?: readonly string[]; minutes?: number }>>;
     words: Readonly<Record<string, string>>;
   };
+}
+
+type Words = Readonly<Record<string, string>>;
+
+/** The gift section's words (gift.json `sheet`); see GiftDef `sheet`. */
+export interface GiftSheetWords {
+  tags: { secret: string; known: string };
+  tier: Words;
+  bands: Words;
+  power: string;
+  faint: string;
+  came: Words;
+  untaught: string;
+  taught: string;
+  spells: string;
+  rest: string;
+  lesson: string;
+  cast: string;
+  over: string;
+  never: string;
+  secret: string;
+  unsaid: string;
+  secretNote: string;
+  known: string;
+  heard: string;
+  child: string;
+  burnt: string;
+  stages: Words;
+  gone: string;
+  tales: readonly string[];
+  marked: readonly string[];
+  list: string;
+  listRow: string;
+  listNote: string;
+  listNone: string;
 }
 
 export interface TierDef {

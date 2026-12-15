@@ -61,7 +61,7 @@ Engine gift `job.ts` (the job), `heal.ts` (soothe, healing touch); people jobtab
 - **Not built:** pain's low mood (soothe's "without pain's low mood": no pain mood exists to lift); a drought's overcast waits for the weather-caller (Slice 7).
 - **Measured** (scratch trace on the code before its review fixes, one year each; founder 0 made a taught life Gifted with soothe and healing touch, founder 1 a taught fire Gifted with kindle and warm a room; 1.1 to 1.3 minutes a valley-year): `smoke/2` at the default priority, the life Gifted spent 16 hours at the job and cast 8 times (2 deep wounds, 2 sicknesses, every one touched), the fire Gifted 0 hours there (25 warmed nights at home); with the job first for both, the life Gifted 3 hours and 4 casts, the fire Gifted 108 hours and 35 warmed nights. `tallow/1`, the job first: 5 hours and 6 casts, 96 hours and 23 warmed nights. No overcasts and no deaths in the three runs.
 
-## Build, part 4 (V-346)
+## Build, part 4 (V-347)
 
 Engine gift `land.ts` (read, calm, sweeten), `job.ts` (the well); flock columns `covered`/`coverBy`, `calmed`/`calmBy`; line `flock.calmHeld`; dials gift.json `cast.spells` (`does` `read`, `calm`, `sweeten`).
 

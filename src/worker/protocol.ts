@@ -145,6 +145,9 @@ export interface LedgerLine {
   /** For a notable line about someone: where they stood as it was sent, and that place in words
    * ("at the camp", "12 tiles north of the camp"), for the alert feed and its Show button. */
   where?: { x: number; y: number; z: number; words: string };
+  /** A spell line's school (gift.json `sheet.marked`, P7 Slice 5, V-338): the gilt mark before
+   * its text. Lines about magic seen or heard carry none. */
+  mark?: string;
 }
 
 /** How long ticks take (ms of worker time): mean and 95th percentile, and the slowest system. */

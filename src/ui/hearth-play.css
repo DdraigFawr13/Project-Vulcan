@@ -702,3 +702,64 @@ table.grid th small {
   border-left: 2px solid var(--ember);
   font-size: 15px;
 }
+
+/* Magic (P7 Slice 5, V-338): the gilt school mark beside the gift, before spell lines and at a
+   Gifted face's lower right (hollow while secret, filled once known). */
+.gm {
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
+  margin-right: 4px;
+  fill: var(--gilt-leaf);
+  stroke: var(--gilt);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.gm.s-air,
+.gface.s-air {
+  fill: none;
+  stroke-linecap: round;
+}
+.gm .pupil,
+.gface .pupil {
+  fill: var(--gilt);
+}
+.gifthead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pslot .gface {
+  position: absolute;
+  top: 34px;
+  right: calc(50% - 27px);
+  width: 18px;
+  height: 18px;
+  fill: var(--oak-dark);
+  stroke: var(--gilt-leaf);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.pslot .gface.known {
+  fill: var(--gilt-leaf);
+  stroke: var(--oak-dark);
+  stroke-width: 3.2;
+  paint-order: stroke;
+}
+.pslot .gface.s-air {
+  fill: none;
+  stroke: var(--gilt-leaf);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.pslot .gface .pupil {
+  fill: var(--gilt-leaf);
+  stroke: none;
+}
+.pslot .gface.known .pupil {
+  fill: var(--oak-dark);
+}
+.pslot .gface.known.s-air {
+  stroke-width: 3.4;
+}

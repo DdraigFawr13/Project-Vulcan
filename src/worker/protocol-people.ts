@@ -126,9 +126,9 @@ export interface WalkerView {
   /** New ways (6C Slice 6, V-221): the puzzle they are on and the ways they know; none when
    * neither. */
   ways?: PersonWaysView;
-  /** A taught Gifted's school and spells (P7 Slice 2), why? to the last spell's line; none for
-   * anyone untaught. */
-  taught?: { text: string; why: number };
+  /** The gift (P7 Slice 5, V-338): the Skills tab's section and, while `known` is set (Gifted
+   * or stronger, not spent), the face's school mark; none for one with no gift. */
+  gift?: GiftSheetView;
   /** A stranger's page while the band speaks or they walk away (P5.9); none for the colony. */
   stranger?: StrangerView;
   /** Seen at work (V-194): the motion of the job they stand working (jobs.json `motion`, with
@@ -290,4 +290,26 @@ export interface DarkView {
     rows: { band: string; text: string; note?: string; why: number }[];
   };
   past: { text: string; why: number }[];
+}
+
+/** A row of the gift section: its band word, the text, why? to a line, an aside, and the school
+ * mark before the text (spell lines). */
+export interface GiftRow {
+  band: string;
+  text: string;
+  why?: number;
+  note?: string;
+  mark?: string;
+}
+
+/** The person sheet's gift section (P7 Slice 5, V-338), for the player alone. */
+export interface GiftSheetView {
+  /** The school's id, for its mark. */
+  school: string;
+  /** "Secret" or "Known" for the Gifted and stronger; none for a faint or spent gift. */
+  tag?: string;
+  /** Set (true or false) for the Gifted and stronger: the face carries the mark, hollow while
+   * secret, filled once known; none for a faint or spent gift. */
+  known?: boolean;
+  rows: GiftRow[];
 }

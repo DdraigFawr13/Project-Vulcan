@@ -80,6 +80,9 @@ export interface RuledLawView {
   /** The Strange ways law (6E Slice 5): who keeps strange ways in the valley, a row each, or
    * `none` in words. */
   strange?: { rows: { text: string; why: number }[]; none?: string };
+  /** The Gifted the valley knows of (P7 Slice 5, V-338 q4), with the Strange ways law: a row
+   * each with their school's mark and why? to the tale's line; a secret Gifted is never here. */
+  gifted?: KnownGiftedView;
   /** The dead law (6E Slice 8, V-329 q2): what each setting does, how each faith held in the
    * valley takes it, this year's dead by how they were laid to rest, and the last three lines. */
   dead?: {
@@ -117,4 +120,12 @@ export interface StrangersLawView {
   /** "Durza of Kraghthar, 9 Leaffall: 2 for, 3 against. Split, so the law decided: …" */
   verdict?: { text: string; why: number };
   answers: AnswerView[];
+}
+
+/** The Strange ways law's list of the Gifted the valley knows of (P7 Slice 5). */
+export interface KnownGiftedView {
+  head: string;
+  rows: { text: string; why: number; school: string }[];
+  note: string;
+  none?: string;
 }

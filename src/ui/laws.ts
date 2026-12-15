@@ -13,6 +13,7 @@ import type {
 import { content } from '../content/index.ts';
 import { dayStrip } from './daystrip.ts';
 import { el } from './dom.ts';
+import { knownGiftedRows } from './giftrows.ts';
 import { lordRows } from './lordrows.ts';
 import { colonyRows } from './standingrows.ts';
 import { colonyWayRows } from './waysrows.ts';
@@ -296,6 +297,7 @@ export class LawSheet {
       ...homes,
       ...this.heardRows(view),
       ...this.deadRows(view),
+      ...knownGiftedRows(view.gifted),
       ...strangeRows(view.strange),
       ...this.answersOf(view),
       ...colonyWayRows(view.ways),
