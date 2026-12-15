@@ -9,9 +9,11 @@ import { personOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { canTeach, nextSpell, rowOf, spellsOf } from './tables.ts';
 
-/** A teacher for this hour, and the line that made them one. */
-interface Teacher {
-  p: EntityRow;
+/** A teacher for this hour (a person, or a book in its master's name), and the line that made
+ * them one. */
+export interface Teacher {
+  id: number;
+  name: string;
   cite: number;
 }
 
@@ -38,15 +40,20 @@ export const bondFor = (ctx: SystemContext, id: number): EntityRow | undefined =
   (ctx.world.entities['giftbond'] ?? []).find((b) => b['pupil'] === id && !b['ended']);
 
 /** Who teaches gift row `g`'s person this hour: a staying hedge-witch of their school first. */
-function teacherOf(ctx: SystemContext, g: EntityRow, witches: { p: EntityRow; school: string }[]) {
+function teacherOf(
+  ctx: SystemContext,
+  g: EntityRow,
+  witches: { p: EntityRow; school: string }[],
+): (Teacher & { p: EntityRow }) | undefined {
   const w = witches.find(
     (x) =>
       x.school === g['school'] && x.p.id !== g['person'] && canTeach(ctx, rowOf(ctx, x.p.id), g),
   );
-  if (w) return { p: w.p, cite: (w.p['stranger'] as number) || (w.p['arrived'] as number) };
+  const named = (p: EntityRow, cite: number) => ({ p, id: p.id, name: p['name'] as string, cite });
+  if (w) return named(w.p, (w.p['stranger'] as number) || (w.p['arrived'] as number));
   const b = bondFor(ctx, g['person'] as number);
   const p = b && personOf(ctx.world, b['teacher'] as number);
-  return p?.['status'] === 'alive' ? { p, cite: b!['line'] as number } : undefined;
+  return p?.['status'] === 'alive' ? named(p, b!['line'] as number) : undefined;
 }
 
 /** Both awake, on one level, within `reach` tiles. */
@@ -57,17 +64,24 @@ function together(ctx: SystemContext, a: EntityRow, b: EntityRow): boolean {
   return dx <= reach && Math.abs((a['y'] as number) - (b['y'] as number)) <= reach;
 }
 
-/** A season of lessons done: the next spell, with a line naming the teacher. */
-function learnt(ctx: SystemContext, g: EntityRow, p: EntityRow, t: Teacher, spell: string): void {
+/** A season of lessons (or a year of reading) done: the next spell, with a line naming the
+ * teacher or the book. */
+export function learnt(
+  ctx: SystemContext,
+  g: EntityRow,
+  p: EntityRow,
+  t: Teacher,
+  spell: string,
+): void {
   const { content } = ctx;
   const first = !g['taught'];
   const name = content.abilities.find((a) => a.id === spell)?.name ?? spell;
   const causes = [t.cite, g['last'] as number, g['line'] as number].filter((l) => l > 0);
   const line = ctx.emit(first ? 'gift.taught' : 'gift.spell', {
     causes: [...new Set(causes)].sort((a, b) => b - a),
-    actors: [p.id, t.p.id],
+    actors: [p.id, t.id],
     data: {
-      ...{ name: p['name'] as string, teacher: t.p['name'] as string },
+      ...{ name: p['name'] as string, teacher: t.name },
       ...{ spell: name.toLowerCase(), their: pronouns(p).their },
     },
   });

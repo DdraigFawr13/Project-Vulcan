@@ -28,6 +28,7 @@ export const GIFT_SCHEMAS = {
       reach: count,
       never: list(text),
       bondHour: num({ min: 0, max: 23 }),
+      bookDays: num({ min: 1 }),
     }),
     signs: obj({
       perHours: num({ min: 1 }),

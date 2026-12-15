@@ -24,6 +24,9 @@ export const TEACH_TABLES: Schemas = {
   book: {
     ...{ master: 'entity', skill: 'text', level: 'count', scribe: 'entity', state: 'text' },
     ...{ minutes: 'count', begun: 'event', line: 'event', lost: 'event' },
+    // A book of a school of magic (P7 Slice 2): `school` ('' for a trade book, whose `skill` it
+    // has) and the spells written in it ('|'); its `level` is how many.
+    ...{ school: 'text', spells: 'text' },
   },
   /** Minutes a person read on game day `day` (1 + its index). */
   reader: { person: 'entity', day: 'int', minutes: 'count' },
@@ -52,5 +55,12 @@ export const keptBooks = (world: WorldState): EntityRow[] =>
 /** "the book of smithing, Colm's method". */
 export function bookName(world: WorldState, content: EngineContent, book: EntityRow): string {
   const m = (world.entities['person'] ?? []).find((p) => p.id === book['master']);
-  return `the book of ${skillWord(content, book['skill'] as string)}, ${(m?.['name'] as string) ?? 'a master'}'s method`;
+  return `the book of ${bookWord(content, book)}, ${(m?.['name'] as string) ?? 'a master'}'s method`;
+}
+
+/** What a book is of: its skill ("smithing"), or its school's magic ("earth magic"). */
+export function bookWord(content: EngineContent, book: Readonly<Record<string, unknown>>): string {
+  const school = book['school'] as string;
+  if (!school) return skillWord(content, book['skill'] as string);
+  return `${(content.schools.find((s) => s.id === school)?.name ?? school).toLowerCase()} magic`;
 }

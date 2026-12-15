@@ -9,6 +9,7 @@ import {
   addEntity,
   allLines,
   buildSystem,
+  giftSystem,
   createSim,
   createWorld,
   die,
@@ -33,6 +34,8 @@ import { lossHour } from './loss.ts';
 import { highestOn } from '../inn/index.ts';
 import { atLessons, chooseTeacher, standingSchool } from './school.ts';
 import { booksOf, keptBooks } from './tables.ts';
+import { bookHour } from '../gift/books.ts';
+import { giftOf } from '../gift/index.ts';
 
 type World = ReturnType<typeof createWorld>;
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
@@ -197,6 +200,51 @@ describe('the schoolroom', () => {
     expect(lost.causes).toEqual([booksOf(w)[0]!['line']]);
     expect(lost.data['how']).toBe(content.teach.school.words.shelf);
     expect(booksOf(w)[0]!['state']).toBe('lost');
+  });
+
+  // P7 Slice 2 (V-330): a taught Gifted's spells written as a book of their school; only a
+  // taught Gifted of that school learns from it (never the first spell), the next spell after days of reading.
+  it('writes a book of a school that teaches only that school its next spell', () => {
+    const tuned = withoutAccidents(content);
+    const quick = {
+      ...tuned,
+      gift: { ...tuned.gift, learn: { ...tuned.gift.learn, bookDays: 3 } },
+    };
+    const { w, sim, teacher, at, people } = withSchool(quick);
+    const [master, reader, other] = alive(w).filter((p) => p.id !== teacher.id);
+    const taught = { tier: 'gifted', power: 4, taught: w.begunEvent, last: w.begunEvent };
+    Object.assign(giftOf(w, master!.id)!, taught, { school: 'earth', spells: 'mend|shape_stone' });
+    Object.assign(giftOf(w, reader!.id)!, taught, { school: 'earth', spells: 'mend' });
+    // Untaught of the same school: a book gives later spells, never the first.
+    Object.assign(giftOf(w, other!.id)!, taught, { school: 'earth', taught: 0, spells: '' });
+    Object.assign(master!, { doing: 'relax' });
+    at(master!, 4);
+    at(teacher, 4);
+    for (let m = 0; m < content.teach.school.book.minutes; m += 1)
+      expect(scribing(people, teacher)).toBe(true);
+    const book = keptBooks(w)[0]!;
+    expect([book['school'], book['spells'], book['level']]).toEqual([
+      'earth',
+      'mend|shape_stone',
+      2,
+    ]);
+    const name = `the book of earth magic, ${master!['name'] as string}'s method`;
+    expect(lines(w, 'school.book').at(-1)!.data['book']).toBe(name);
+    // Untaught, nothing in it for them yet.
+    at(other!, 5);
+    expect(reading(people, other!)).toBe(false);
+    // Of its school: a day's reading on each of `bookDays` days, then shape stone, named.
+    at(reader!, 6);
+    const gift = contextFor(w, sim, giftSystem);
+    for (let day = 0; day < 5; day += 1, w.tick += TICKS_PER_DAY)
+      for (let m = 0; m < 90; m += 1) if (reading(people, reader!)) bookHour(gift);
+    expect(giftOf(w, reader!.id)!['spells']).toBe('mend|shape_stone');
+    const learnt = lines(w, 'gift.spell').filter((e) => e.actors[0] === reader!.id);
+    expect(learnt.map((e) => e.data['teacher'])).toEqual([name]);
+    expect(learnt[0]!.actors[1]).toBe(master!.id);
+    expect(learnt[0]!.causes).toContain(book['line']);
+    // Nothing left in the book for them: they read it no more.
+    expect(reading(people, reader!)).toBe(false);
   });
 
   // 6B review q1 (V-207): the lines that were missing.
