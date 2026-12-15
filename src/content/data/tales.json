@@ -215,6 +215,11 @@
       "{liar} says {name} {lie}.",
       "Everyone knows {name} {lie}, and worse besides."
     ] },
+    { "id": "sky-blamed", "event": "rite.blamed", "madeUp": true, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} has odd ways with the weather, {blamer} says.",
+      "{blamer} says {name} called the rain that drowned the low ground.",
+      "{name} calls floods down on us: {blamer} saw it coming."
+    ] },
     { "id": "slanderer-seen", "event": "dark.sign", "only": { "path": "slanderer" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{name} was heard whispering.",
       "{name} was seen {seen}.",
@@ -254,6 +259,16 @@
       "{name} has been watching someone.",
       "{name} was seen {seen}.",
       "{name} sees witches behind every hedge."
+    ] },
+    { "id": "necromancer-seen", "event": "dark.sign", "only": { "path": "necromancer" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} keeps odd hours by the graves.",
+      "{name} was seen {seen}.",
+      "{name} calls the dead up out of the ground."
+    ] },
+    { "id": "fey-touched-seen", "event": "dark.sign", "only": { "path": "fey-touched" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} keeps odd hours out by the old place.",
+      "{name} was seen {seen}.",
+      "{name} has struck a bargain with the Fair Folk."
     ] },
     { "id": "false-gift", "event": "dark.trick", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has a knack for odd things, they say.",

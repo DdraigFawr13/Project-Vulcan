@@ -13,6 +13,7 @@ import { tileTemperature } from './temperature.ts';
 import { STORM_REFS, STORM_STATE, stormDay } from './events.ts';
 import { stormHour } from './sky.ts';
 import { seasonal, weatherWords } from './words.ts';
+import { rainCalled, windCalled } from './called.ts';
 
 export { weatherWords };
 
@@ -164,6 +165,7 @@ export const weatherSystem: System = {
   run(ctx) {
     if (ctx.world.tick % TICKS_PER_DAY) return stormHour(ctx);
     if (drawDay(ctx, false)) spellLine(ctx);
+    rainCalled(ctx);
     const { state } = ctx;
     const snowBefore = state['snowTiles']!;
     settleSnow(ctx);
@@ -172,6 +174,7 @@ export const weatherSystem: System = {
     const before = state['frozen']!;
     const ranBefore = state['running']!;
     const { frozen, lakes, running, river, rivers, flips } = freeze(ctx);
+    windCalled(ctx);
     state['frozen'] = frozen;
     state['running'] = running;
     const cause = { causes: [state['spell']!] };

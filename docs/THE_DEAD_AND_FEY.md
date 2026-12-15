@@ -33,3 +33,17 @@ Round `questions-p7-s8-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Done when (Slice 8)
 
 Under Burn the necromancer has nothing to raise; nobody under grown is taken, raised against or bargained for; each path ends at least three ways in content (necromancer: lays the dead down, cast out, worn out; fey-touched: home changed, taken for good, the cunning one).
+
+## Part 1 as built (V-362)
+
+The necromancer, in engine `rite` (`dead.ts`, `raise.ts`, `deadmoot.ts`), callings.json `necromancer` and `dark.dead`. Acts run at 22:00 at the grave of the one mourned. Speaking: the grave's robber first (the speaker holds `grave-robbed` about them), then the dead's hidden things (left unowned for the haulers), then a tale of them grown past its truth (the speaker's copy set right). Raising: a beast whose death line (`dark.dead.beasts`) came within 28 days, else the newest grown-up's grave under a year (the mourned one's first); a worker lays `labour.hours` of their trade's output by the door (jobs.json `outputs`, else logs). Nothing is raised while a child lives in the household or is within 8 tiles of the door, and a grave gives up its dead once. Thieves are kept off only by dread: those who saw a raising take half as often (as after the gibbet). Witnesses: grown-ups awake within 8 tiles of the door. The book of the dead is an item (`dead-book`), hidden with the robber's stash.
+
+- Defaults read this way: "never near a child" as no raising at all while a child lives in the household or is near the door; "their faith's keeper" as the shrine (no keeper role exists), a fresh `worshipped` memory stepping back 4 in 100 a day.
+- Left for later: the burial ground's season of dread to passers; lights at the burial ground and turned earth as signs (the stage signs are talking at the grave and answering the dead); drawing away from the living; a person-sheet row (Slice 9).
+
+## Part 2 as built (V-363)
+
+The fey-touched, in engine `rite` (`fey.ts`, `taken.ts`), callings.json `fey-touched` and `dark.fey`. Hours after dark alone by the old wood or deep lake fill a `feynight` row for the season, which the path's `fey` test reads. Acts run at 23:00: a night lost, something at the door (a find laid by it for the haulers, or a rot on the biggest store pile), a bargain from the store, and at the last stage the taking. The taken come home on the green after a year and a day, a gift woken or made stronger.
+
+- Defaults read this way: "a find in the store" as three of honey, herbs, berries or salt laid by the door; "kin keep watch" as any grown partner, parent or child alive at the year's end (nobody walks out to the old place); a ward of any kind over the door stops gifts and bargains; "one store pile spoiled" as the whole of the biggest food pile. The household grieves the taking; a taken parent's children are left on that line (the other parent, else a foster couple) and come home to them on their return. A partner may court again in the year (left as story).
+- Left for later: a row a step better as luck; the cunning one finding lost beasts and things (the end and byname only); lights and footprints at the old place; the lost night costing sleep; a person-sheet row (Slice 9).

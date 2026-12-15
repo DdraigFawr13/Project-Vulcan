@@ -1,9 +1,9 @@
 # cunning
 
-The cunning crafts (P7 Slice 6): the still and its draughts, enchanting, wards, the bargain-witch's trade; old things found (P7 Slice 7).
+Cunning crafts (P7): the still, enchanting, wards, the bargain-witch, old things.
 
 - **Detail:** `docs/STILL_AND_WARDS.md` (V-343, "Part 1/2/3/4a/4b as built"); content `cunning.json` (schema `schemas-cunning.ts`, types `core/cunning.ts`).
-- **Public API:** `index.ts`: `cunningSystem` (hourly, stream `cunning`, after gift), `canStill(ctx, p)`, `takeUpStill` and `stillMinute` (people `jobtable.ts`: the gift row's takeUp after `takeUpGift`, `what` = `STILL`), `sleptUntil(ctx, p)` (people `mind.ts`).
+- **Public API:** `index.ts`: `cunningSystem` (hourly, stream `cunning`, after gift), `canStill(ctx, p)`, `takeUpStill` and `stillMinute` (people `jobtable.ts`: the gift row's takeUp after `takeUpGift`, `what` = `STILL`), `sleptUntil(ctx, p)` (people `mind.ts`), `storeStacks`, `inStoreOf` (rite `stone.ts`).
 - **The still (`still.ts`):** a taught, grown Gifted of `still.schools` or a hedge-witch who stayed, not Tired, goes beside the built still while draughts held plus brewing are under the Draughts plate and makes the recipe held least whose inputs the store has (an `only: lame` recipe only while a beast is lame and none is held); `minutes × skilled ÷ (skilled + Healing)`; a cast of rest (`still.brewed`). Wanted: build `stillWant` (4 logs and a pot).
 - **Fever draught:** care `brewed.ts`, before herbs; the bout ends a day sooner, or one in `wrong` a day later (`still.given`).
 - **Sleeping draught (`sleep.ts`, at `sleep.hour`):** a grown-up asleep with rest under `sleep.below`, not burnt-out, takes one: rest full (`still.slept`); gone wrong, sleeps until `sleep.till` (state `sleep#<person>`).

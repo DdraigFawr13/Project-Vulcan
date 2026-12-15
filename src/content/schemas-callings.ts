@@ -53,6 +53,16 @@ const testFields = {
     // P7 Slice 6 part 4b: a kindness from one she cursed; her name carried off by the pedlar.
     'kindness',
     'pedlar',
+    // P7 Slice 7 part 3: a drought `from` days old (water) or a hard frost (air), by their school.
+    'sky',
+    // Part 4: a finished stone circle, or a standing stone by an aura spot (entity `holyStone`).
+    'stone',
+    // P7 Slice 8: buried one close (dark.dead `close`) within `from` days; a book of the dead held.
+    'mourns',
+    'deadbook',
+    // Part 2: `from` hours alone by an old place after dark this season; a ward over their door.
+    'fey',
+    'warded',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -118,6 +128,23 @@ const acts = obj({
   // P7 Slice 6, the bargain-witch (engine cunning `bargain.ts`): eases the sick, sells curses.
   cunning: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
   curse: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  // P7 Slice 7 part 3, the weather-caller (engine rite `call.ts`): calls once in `every` days of
+  // need, `harder` power more, overcasting.
+  call: opt(obj({ every: num({ min: 1 }), harder: opt(count) })),
+  // Part 4, the hungry stone (engine rite `stone.ts`): offerings of `count` goods, a beast.
+  offer: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  beast: opt(obj({ every: num({ min: 1 }) })),
+  // P7 Slice 8, the necromancer (engine rite `dead.ts`): sits at the grave, speaks with the dead,
+  // raises one, each once in `every` days.
+  sit: opt(obj({ every: num({ min: 1 }) })),
+  speak: opt(obj({ every: num({ min: 1 }) })),
+  raise: opt(obj({ every: num({ min: 1 }) })),
+  // Part 2, the fey-touched (engine rite `fey.ts`): lost a night, gifts at the door, bargains of
+  // `count` goods, each once in `every` days; `taken` for a year and a day.
+  lost: opt(obj({ every: num({ min: 1 }) })),
+  gifts: opt(obj({ every: num({ min: 1 }) })),
+  bargain: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  taken: opt(bool()),
 });
 const stage = obj({
   id,
@@ -285,6 +312,62 @@ export const CALLINGS_SCHEMAS = {
         claims: list(text),
         charms: list(text),
         failed: text,
+      }),
+      // P7 Slice 7 part 3, the weather-caller (engine rite `call.ts`): at power `strong` a rain or
+      // the warm wind (`warm` degrees), under it a shower that eases a drought `ease` days or a
+      // breath (`breath` degrees); `minutes` at the circle; a flood within `blame` days of a call
+      // is laid at the caller's door. A call needs a drought `after` days old; memories `thanks` (a
+      // called rain ended it), `bank` (a flood bank laid after a blame), `strained` (a weak call).
+      sky: obj({
+        ...{
+          after: count,
+          thanks: ref('memories'),
+          bank: ref('memories'),
+          strained: ref('memories'),
+        },
+        ...{ strong: num({ min: 1 }), ease: num({ min: 1 }), warm: num({ min: 1 }) },
+        ...{ breath: num({ min: 1 }), minutes: num({ min: 1 }), blame: num({ min: 1 }) },
+        words: obj({
+          ...{ rain: text, shower: text, warm: text, breath: text, circle: text, harder: text },
+          ...{ drought: text, frost: text },
+        }),
+      }),
+      // Part 4, the hungry stone (engine rite `stone.ts`): offerings of the `pay` kind the store
+      // holds most; a blessed row yields `row` per cent; the life asked is one the keeper holds a
+      // `grudges` memory about, else an outsider.
+      stone: obj({
+        ...{ hour: num({ min: 0, max: 23 }), pay: list(ref('items')), row: num({ min: 100 }) },
+        grudges: list(ref('memories')),
+        words: obj({ row: text, lamb: text, none: text, stone: text, thrown: text }),
+      }),
+      // P7 Slice 8, the necromancer (engine rite `dead.ts`, docs/THE_DEAD_AND_FEY.md).
+      dead: obj({
+        ...{ path: str(), schools: list(ref('schools')) },
+        ...{ hour: num({ min: 0, max: 23 }), close: list(ref('memories')), grave: num({ min: 1 }) },
+        ...{ beast: num({ min: 1 }), guard: num({ min: 1 }), near: num({ min: 1 }), ease: count },
+        labour: obj({ hours: num({ min: 1 }), kind: ref('items') }),
+        ...{ spoke: ref('memories'), dread: ref('memories'), kin: ref('memories') },
+        ...{ act: text, book: ref('items'), beasts: list(str()) },
+        words: obj({
+          ...{ grave: text, cairn: text, robber: text, hidden: text, tale: text, none: text },
+          ...{ beast: text, worker: text, guards: text, works: text, seen: text },
+          ...{ filled: text, laid: text },
+        }),
+      }),
+      // Part 2, the fey-touched (engine rite `fey.ts`, docs/THE_DEAD_AND_FEY.md).
+      fey: obj({
+        ...{ path: str(), schools: list(ref('schools')), places: map(text, 'schools') },
+        ...{ near: num({ min: 1 }), alone: num({ min: 1 }), dusk: num({ min: 0, max: 23 }) },
+        ...{ dawn: num({ min: 0, max: 23 }), season: num({ min: 1 }), hour: num({ max: 23 }) },
+        ...{ finds: list(ref('items')), count: num({ min: 1 }), luck: num({ max: 100 }) },
+        ...{ rot: list(ref('items')), pay: list(ref('items')), tier: ref('tiers') },
+        ...{ away: num({ min: 1 }), never: num({ max: 100 }) },
+        ...{ strange: ref('memories'), lucky: ref('memories'), back: ref('memories') },
+        grief: ref('memories'),
+        words: obj({
+          ...{ hours: text, find: text, rot: text, woke: text, stronger: text },
+          ...{ watched: text, alone: text, same: text },
+        }),
       }),
     }),
   }),

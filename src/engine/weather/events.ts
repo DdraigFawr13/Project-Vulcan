@@ -18,18 +18,23 @@ import {
 import { raiseChunk } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { weatherWords } from './words.ts';
+import { showerCalled } from './called.ts';
 
 export const STORM_STATE = {
   ...{ dryRun: 0, wetRun: 0, lastTemp: 0, drought: 0, droughtDays: 0, galeSpell: 0, gale: 0 },
-  // The line that shrank the streams to pools in a long drought.
+  // The line that shrank the streams to pools in a long drought; a called rain's today (P7).
   low: 0,
+  called: 0,
   ...{ hail: 0, bolt: 0, roof: 0, rock: 0, snowLand: 0, snowRun: 0, shut: 0, shutDay: 0 },
   // Due today, breaking at the storm hour (sky.ts): 1, or for lightning 2 on a roof; `hot` yesterday;
   // `dark` 1 on a storm sky (a gale's or thunder's day, whether or not one comes).
   ...{ galeDue: 0, hailDue: 0, boltDue: 0, hot: 0, dark: 0 },
 };
 /** The keys of `STORM_STATE` that hold ledger lines. */
-export const STORM_REFS = ['drought', 'galeSpell', 'gale', 'hail', 'bolt', 'rock', 'shut', 'low'];
+export const STORM_REFS = [
+  ...['drought', 'galeSpell', 'gale', 'hail', 'bolt', 'rock', 'shut'],
+  ...['low', 'called'],
+];
 
 /** The month named, or -1 (a test calendar may name others: then never in season). */
 const monthOf = (content: EngineContent, name: string): number =>
@@ -156,9 +161,12 @@ function drought(ctx: SystemContext, month: number): void {
   const { content, state } = ctx;
   const d = content.seasons.storms.drought;
   if (state['drought']) {
-    if (!state['wet']) return runsDry(ctx);
+    if (!state['wet']) {
+      showerCalled(ctx);
+      return runsDry(ctx);
+    }
     ctx.emit('weather.droughtEnded', {
-      causes: [state['spell']!, state['drought']],
+      causes: [state['called']!, state['spell']!, state['drought']].filter((l) => l > 0),
       data: { days: state['droughtDays']! },
     });
     Object.assign(state, { drought: 0, low: 0 });

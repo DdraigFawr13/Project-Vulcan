@@ -2,7 +2,7 @@
 // lambing, growing up and the autumn cull.
 import { clockAt, type EntityRow, type WorldState } from '../core/index.ts';
 import { foldTiles, grazingTiles } from '../build/index.ts';
-import { addEntity, removeEntity } from '../entity/index.ts';
+import { addEntity, lambsBlessed, removeEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { cullEarly, setCull, starve } from './cull.ts';
 import { animalWord, articleOf, flocksOf, headOf, keptOf, pastureOf, speciesId } from './flock.ts';
@@ -66,11 +66,16 @@ function drawLambs(ctx: SystemContext, flock: EntityRow): void {
   const def = content.flock.lambing;
   const births = flock['births'] as number[];
   const animals = keptOf(world, flock);
+  // The hungry stone's luck (P7 Slice 7 part 4, entity `lambsBlessed`): lambs owed this year
+  // come to the first ewes that would have had none.
+  let owed = lambsBlessed(world, flock.id, clockAt(world.tick, content.calendar).year);
   content.flock.kinds.forEach((kd, s) => {
     const mine = animals.filter((a) => speciesId(world, a) === kd.species && !a['young']);
     if (!mine.some((a) => a['sex'] === 'm')) return;
     for (const _ of mine.filter((a) => a['sex'] === 'f')) {
-      if (!rng.chance(def.chance)) continue;
+      const born = rng.chance(def.chance);
+      if (!born && owed <= 0) continue;
+      if (!born) owed -= 1;
       const day = rng.between(1, content.calendar.daysPerMonth);
       const sex = rng.int(2);
       births.push(day, s, sex, rng.chance(def.dies) ? rng.between(1, def.diesWithin) : 0);

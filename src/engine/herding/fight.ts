@@ -27,12 +27,16 @@ import { cryMinute, startCry } from './cry.ts';
 import { grown } from '../family/index.ts';
 
 /** Whether `t` stands on the ground of a home warded against beasts (P7 Slice 6): within
- * `ward.ground` tiles of its door. */
+ * `ward.ground` tiles of its door. A dead beast raised to guard a home (P7 Slice 8, engine rite's
+ * `raised` table, read as data) wards it the same, till its `until`. */
 function wardedGround(ctx: SystemContext, t: EntityRow): boolean {
   const { world, content } = ctx;
   const width = world.map.width;
   const near = content.cunning.ward.ground;
-  return (world.entities['ward'] ?? []).some((w) => {
+  const raised = (world.entities['raised'] ?? [])
+    .filter((r) => r['kind'] === 'beast' && (r['until'] as number) > world.tick)
+    .map((r) => ({ house: r['home'], against: 'beasts', state: 'carved', ended: 0 }));
+  return [...(world.entities['ward'] ?? []), ...raised].some((w) => {
     if (w['against'] !== 'beasts' || w['state'] !== 'carved' || w['ended']) return false;
     const door = (housesOf(world).find((h) => h.id === w['house'])?.['door'] as number) ?? -1;
     return (
