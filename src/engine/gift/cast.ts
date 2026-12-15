@@ -1,6 +1,7 @@
 // Spells at work (P7 Slice 3, V-332). A taught Gifted casts a spell they know as part of the work
 // they already chose (V-041): kindle at the hearth they cook or tend at, mend and shape stone at
-// the wall and the quarry, and, lying down in a frost, warm a room for the house they sleep in.
+// the wall and the quarry, lying down in a frost warm a room for the house they sleep in, and at
+// the work of the gift or a healer's dressing, soothe or healing touch for the hurt (heal.ts).
 // Each cast costs gift.json `cast.rest` of the 10,000 rest, at most the spell's `usesPerDay` and
 // the tier's `maxUsesPerDay` in all, and none once Tired. A hard frost on a lived-in house pushes
 // a grown caster past that once (an overcast, overcast.ts). A child casts only their first spell
@@ -11,6 +12,7 @@ import { firesOf, pieceOfFire, placeOf } from '../fire/index.ts';
 import { darkActs, pathOf, personOf } from '../entity/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { healTarget } from './heal.ts';
 import { warmTarget } from './warm.ts';
 import { isGifted, spellsOf } from './tables.ts';
 
@@ -37,7 +39,7 @@ function usesOf(g: EntityRow): Map<string, number> {
 }
 
 /** How many casts are left today of `spell` and in all. */
-function left(ctx: SystemContext, g: EntityRow, spell: string): number {
+export function left(ctx: SystemContext, g: EntityRow, spell: string): number {
   const { content } = ctx;
   const uses = usesOf(g);
   const per = content.abilities.find((a) => a.id === spell)?.effect?.usesPerDay ?? 0;
@@ -109,6 +111,7 @@ function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string)
   const def = ctx.content.gift.cast.spells[spell];
   if (!def) return undefined;
   if (def.does === 'warm') return warmTarget(ctx, p);
+  if (def.does === 'heal') return healTarget(ctx, p, spell);
   const atWork = p['doing'] === 'work' && !!def.jobs?.includes(p['job'] as string);
   if (!atWork) return undefined;
   if (def.does === 'kindle') return kindleTarget(ctx, p, def.minutes ?? 0);
@@ -116,7 +119,7 @@ function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string)
 }
 
 /** The spells `p` may cast: a child only their first (V-332). */
-function castable(ctx: SystemContext, g: EntityRow, p: EntityRow): string[] {
+export function castable(ctx: SystemContext, g: EntityRow, p: EntityRow): string[] {
   const power = g['power'] as number;
   const within = (id: string) =>
     (ctx.content.abilities.find((a) => a.id === id)?.requirements?.['power'] ?? 0) <= power;
@@ -192,7 +195,7 @@ function cast(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: 
 }
 
 /** Whether `p` is too tired to cast (rest under its warning line). */
-function tired(ctx: SystemContext, p: EntityRow): boolean {
+export function tired(ctx: SystemContext, p: EntityRow): boolean {
   const rest = needOf(ctx.world, p.id, 'rest');
   const low = ctx.content.life.needs.find((n) => n.id === 'rest')?.low ?? 0;
   return !!rest && (rest['value'] as number) < low;

@@ -83,6 +83,9 @@ export interface GiftDef {
     frost: number;
     hard: number;
     nights: readonly number[];
+    /** The work of the gift (part 3): the Work sheet's job `id`; `sit` minutes beside the sick or
+     * hurt; a house warmed from hour `warmFrom` in a frost. */
+    job: { id: string; sit: number; warmFrom: number };
     spells: Readonly<Record<string, { does: string; jobs?: readonly string[]; minutes?: number }>>;
     words: Readonly<Record<string, string>>;
   };
