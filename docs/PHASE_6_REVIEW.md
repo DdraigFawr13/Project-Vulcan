@@ -114,3 +114,26 @@ Measured with `npm run same -- 2` on anvil/1, smoke/2, tallow/1 and ledger/1 (sn
 - Not kept: offering the open leans for a great work from the first fed winter put all four valleys' choice on day 342, the same day, so it was taken out; the works already answer each valley's lean (forge, well-house, standing stone or bridge).
 - Story order did not move. Of the 37 story kinds Smoke and Ledger both see, 16 first fall within 3 days of each other: the first turning point (day 84), the hall, town stage and feast, the mill (93 to 98), the shrine's ask, the hall feast and the lord's naming (142), the tavern (149), the first stranger (176), the lord's plea, tithe and ask (506), and the first ambition given up at the first winter's end (336). These follow the calendar, not the land; a follow-up has to move them.
 - No drought in the two years ran 7 days past its start inside Harvestmonth, so no row withered either way; the rule stands for a long one.
+
+## 11. Story order follow-up (V-326 card; V-331)
+
+The divergence pass left 16 of the 37 story kinds Smoke and Ledger share on the same calendar days. Two of those clocks now follow the valley instead:
+
+- **Turning points** are looked at every day at the hour, not on a season's first day, once 12 lines a recap would tell have come since the last (colony.json `turning.heap`); the three-season gap and two a year stand. A valley where people are hurt, wed, quarrel or fall sick turns sooner: first turning point on days 85, 94, 56 and 91 (Anvil, Smoke, Tallow, Ledger; all 84 before). The hard year's give-ups follow it.
+- **The first stranger** comes by the month's odds (food to spare, beds, the valley's name), like every later one, once the hall stands (strangers.json `draw.first.hall`), not on 9 Leaffall: days 392, 112, 168 and 168 (all 176 before).
+
+Measured with `npm run same -- 2` on anvil/1, smoke/2, tallow/1 and ledger/1 (snapshot worktrees; data `/mnt/project-files/vulcan/p6-order/`):
+
+| Check | Main `0ab6f55` | This PR | Target |
+| --- | --- | --- | --- |
+| Story order, most alike pair | 0.93 Smoke~Ledger | 0.85 Smoke~Ledger | 0.6 or less |
+| Other pairs | 0.55 to 0.78 | 0.67 to 0.78 | |
+| Ambitions failed in life | 29% | 24% | 23 to 43% |
+| Nothing to do, worst valley | 5% | 8% | under 15% |
+| Turning points a year, fewest | 1.5 | 1.5 | 1 or more |
+| Living after 2 years (A, S, T, L) | 4, 9, 16, 8 | 6, 14, 22, 6 | |
+
+- Still a miss. What is left is not the calendar: the hall, mill, harvest home, the lord's first word, the tavern and the schoolroom come in that order in every valley because each needs the one before, and the seasons (the cold trouble, the hard winter) are the same seasons everywhere. A what-if on the run's own numbers: moving Ledger's whole harvest-home cluster 10 to 40 days changed the match by under 0.01, as nothing falls between; leaving the build chain out of the measure gives 0.75.
+- Not built (card, recommended option taken): the lord learning of a valley only when word reaches him (estimated 0.81 by the same what-if; it would change the 6C lord rule).
+- More people: an earlier or luckier first stranger who stays brings more after them (Tallow 16 to 22, Smoke 9 to 14 after two years); Ledger, whose first was later, has 6. Bigger towns run slower (section 9).
+- `npm run timeuse -- smoke/2 1`, grown-ups' samples over the year: work 41% to 34%, pastime 44% to 48%, idle 5.8% to 8.0%, herding 2,822 to 611 samples. Smoke's first stranger now came on day 112 and was turned away; the one who stayed on day 176 before led a nanny goat in, so year one had 5 living instead of 6 and no goat to herd.

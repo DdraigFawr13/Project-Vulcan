@@ -25,7 +25,9 @@ export interface StrangersDef {
     winter: number;
     eat: number;
     hour: number;
-    first: { month: string; day: number };
+    /** The first stranger (V-331): with `hall`, none comes before the valley has a hall (word
+     * goes out that a hamlet stands); then the month's draw by the same odds as any other. */
+    first: { hall: boolean };
     /** Percent a song made here and a living byname holder add, to at most `most` (V-214); a
      * charter adds `charter` more, named in a newcomer's line by `words` (V-242). */
     fame: { song: number; byname: number; most: number; charter: number; words: string };
