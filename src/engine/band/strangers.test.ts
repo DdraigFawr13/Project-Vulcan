@@ -35,7 +35,7 @@ const tuned = (weigh: Partial<typeof s.weigh>) => ({
     ...s,
     home: { ...s.home, after: 0 },
     couple: 100,
-    // The first comes at once (V-330: by the month's odds, here certain, with no hall to wait for).
+    // The first comes at once (V-331: by the month's odds, here certain, with no hall to wait for).
     draw: { ...s.draw, base: 100, food: [{ days: 0, rate: 100 }], first: { hall: false } },
     weigh: { ...s.weigh, ...weigh },
   },

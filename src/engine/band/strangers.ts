@@ -1,6 +1,6 @@
 // Strangers (P5.9, V-117, V-118, V-028). Each month there is a chance someone comes from one of
 // the valley's neighbours, drawn by food in the store, a free bed and the colony's name, a third
-// as often in winter; the first comes by the same odds once the valley has a hall (V-330), so
+// as often in winter; the first comes by the same odds once the valley has a hall (V-331), so
 // each valley's own building and stores set its day, not the calendar. They come with a reason from
 // that place's record (region/record.ts) and walk in from its side of the map to the green, where
 // the band speaks for or against them (verdict.ts). Nobody is placed or admitted by the player
@@ -175,7 +175,7 @@ function come(
       expose(ctx, p, def.id, `came from ${n.name}, where ${def.name} was lately`, [drawn]);
 }
 
-/** At the hour, on the month's first day; the first not before the hall stands (V-330). */
+/** At the hour, on the month's first day; the first not before the hall stands (V-331). */
 function drawMonth(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const d = content.strangers.draw;

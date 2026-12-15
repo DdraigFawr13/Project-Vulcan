@@ -1,6 +1,6 @@
 // 6U Slice 6 done-when (V-285 q4 to q6): every turning point cites a cause line already in the
 // ledger; with nothing to draw from, nothing turns; the elder's death brings one at once; at the
-// hour of a day three seasons after the last, once enough has happened (V-330), at most two a year; the feud marks two households;
+// hour of a day three seasons after the last, once enough has happened (V-331), at most two a year; the feud marks two households;
 // the storyteller's push is a turning point and no longer fires on its own; a kind is a content
 // entry (V-318).
 import { describe, expect, it } from 'vitest';
@@ -103,7 +103,7 @@ describe('turning points', () => {
     expect(lines(w, 'turning.point')).toHaveLength(2);
   });
 
-  it('waits for enough to have happened since the last, not for a date (V-330)', () => {
+  it('waits for enough to have happened since the last, not for a date (V-331)', () => {
     // The lines a recap tells from the founding, and two fights more.
     const told = new Set(content.events.filter((e) => (e.importance ?? 0) >= 3).map((e) => e.id));
     const founded = allLines(createWorld(createSim(content), 'anvil')).filter((e) =>

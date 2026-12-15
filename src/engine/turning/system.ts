@@ -1,7 +1,7 @@
 // The turning system (6U Slice 6, V-285 q4 to q6): hourly it reads the new ledger lines for causes
 // (causes.ts); the elder's death or a killing brings its turning point at once. At colony.json
 // `turning.hour` each day, `gap` seasons after the last and once `heap.lines` lines a recap would
-// tell have come since it (V-330: the valley's own happenings set the day, not the calendar), it
+// tell have come since it (V-331: the valley's own happenings set the day, not the calendar), it
 // draws one kind by weight (stream `storyteller`) from those whose cause in the last `recall` days
 // still stands (marks.ts). At most `most` a year; with nothing to draw from, nothing turns. State:
 // `seen`, `elder`, `heap`, `last` (the tick of the last, +1), `year` and `count`, and `kin`,
@@ -26,7 +26,7 @@ function turned(ctx: SystemContext, k: string): boolean {
   return true;
 }
 
-/** Each day at the hour, once enough has happened since the last (V-330). */
+/** Each day at the hour, once enough has happened since the last (V-331). */
 function due(ctx: SystemContext, c: Clock): boolean {
   const t = ctx.content.colony.turning;
   return c.hour === t.hour && (ctx.state['heap'] ?? 0) >= t.heap.lines;

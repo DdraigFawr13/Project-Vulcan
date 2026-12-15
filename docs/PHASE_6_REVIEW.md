@@ -115,7 +115,7 @@ Measured with `npm run same -- 2` on anvil/1, smoke/2, tallow/1 and ledger/1 (sn
 - Story order did not move. Of the 37 story kinds Smoke and Ledger both see, 16 first fall within 3 days of each other: the first turning point (day 84), the hall, town stage and feast, the mill (93 to 98), the shrine's ask, the hall feast and the lord's naming (142), the tavern (149), the first stranger (176), the lord's plea, tithe and ask (506), and the first ambition given up at the first winter's end (336). These follow the calendar, not the land; a follow-up has to move them.
 - No drought in the two years ran 7 days past its start inside Harvestmonth, so no row withered either way; the rule stands for a long one.
 
-## 11. Story order follow-up (V-326 card; V-330)
+## 11. Story order follow-up (V-326 card; V-331)
 
 The divergence pass left 16 of the 37 story kinds Smoke and Ledger share on the same calendar days. Two of those clocks now follow the valley instead:
 

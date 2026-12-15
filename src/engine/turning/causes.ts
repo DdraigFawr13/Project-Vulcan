@@ -76,7 +76,7 @@ function toldOf(content: EngineContent, least: number): Set<string> {
 
 /** Reads the lines since the last look (state `seen`); the kinds asked for at once, in order.
  * State `elder`: the elder at the last look; `heap`: the lines a recap would tell since the last
- * turning point (V-330). */
+ * turning point (V-331). */
 export function readCauses(
   world: WorldState,
   content: EngineContent,

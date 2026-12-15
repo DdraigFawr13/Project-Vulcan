@@ -1,7 +1,7 @@
 // P5.9, P5.14 on the page's side: the words the screens show for homes, the hall and a stranger,
 // worked from a real run of anvil's first valley. The content is tuned as the engine's strangers
 // test tunes it, so this takes weeks, not half a year: homes wanted at once, the first stranger
-// certain on the first month's day after the hall stands (V-330), always a couple.
+// certain on the first month's day after the hall stands (V-331), always a couple.
 import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
 import { clockAt, createSim, createWorld, hallOf, step } from '../engine/index.ts';
@@ -16,7 +16,7 @@ const tuned = {
     ...s,
     home: { ...s.home, after: 0 },
     couple: 100,
-    // The month's odds certain; the first still waits for the hall (V-330).
+    // The month's odds certain; the first still waits for the hall (V-331).
     draw: { ...s.draw, base: 100, food: [{ days: 0, rate: 100 }] },
   },
 };
@@ -25,7 +25,7 @@ const DAY = 1440;
 const line = (e: { id: number }) => ({ id: e.id }) as never;
 
 // Seeds searched in order for a band that splits on its first stranger (VR-24); ledger/1 split
-// on 2026-12-15, after the first stranger came to wait for the hall (V-330).
+// on 2026-12-15, after the first stranger came to wait for the hall (V-331).
 const SEEDS = ['ledger/1', 'crow/1', 'anvil/1', 'smoke/2'];
 
 type World = ReturnType<typeof createWorld>;

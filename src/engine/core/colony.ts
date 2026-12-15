@@ -161,7 +161,7 @@ export interface TurningDefs {
   gap: number;
   most: number;
   recall: number;
-  /** What has to happen first (V-330): `lines` ledger lines of at least `importance` (lines a
+  /** What has to happen first (V-331): `lines` ledger lines of at least `importance` (lines a
    * recap would tell) since the last turning point, or since the start, before one is drawn. */
   heap: { lines: number; importance: number };
   /** Lines of fists thrown: the feud's causes and the dark paths' brawls. */
