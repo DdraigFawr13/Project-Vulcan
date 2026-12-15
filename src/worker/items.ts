@@ -163,7 +163,12 @@ function charmFacts(world: WorldState, item: EntityRow): [string, string][] {
     ['enchanted', `by ${caster} (${c['school'] as string}) with ${smith} the smith${when}`],
     ['enchanted from', `${rare} and ${part}, at the forge`],
     ['gift', `it ${def.gives}`],
-    ['cost', `${def.costs}: ${n ? `${n} time${n === 1 ? '' : 's'} so far` : 'not yet'}`],
+    [
+      'cost',
+      def.odds
+        ? `${def.costs}: ${n ? `${n} time${n === 1 ? '' : 's'} so far` : 'not yet'}`
+        : def.costs,
+    ],
   ];
 }
 

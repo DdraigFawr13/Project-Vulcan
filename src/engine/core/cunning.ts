@@ -39,12 +39,13 @@ export interface CharmDef {
   what: string;
 }
 
-/** Enchanting at the smithy (V-343 q2): `minutes` at the forge, `dig` at an aura spot for a
- * `stone`; one of `rare` and one of `parts` from the store; the gifts' sizes: `warm` degrees,
+/** Enchanting at the smithy (V-343 q2): `minutes` at the forge, `dig` within `near` tiles of an
+ * aura spot for a `stone`; one of `rare` and one of `parts` from the store; the gifts' sizes: `warm` degrees,
  * `speed` per cent, `slow` the walking pace per cent, `pail` times the rows watered. */
 export interface EnchantDef {
   minutes: number;
   dig: number;
+  near: number;
   stone: string;
   rare: readonly string[];
   parts: readonly string[];

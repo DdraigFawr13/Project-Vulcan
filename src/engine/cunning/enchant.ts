@@ -10,14 +10,14 @@
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { itemName } from '../core/index.ts';
 import { furnitureOf, seasonKey } from '../build/index.ts';
-import { addEntity, awake, type Schemas } from '../entity/index.ts';
+import { addEntity, awake, personOf, type Schemas } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { giftOf, isGifted } from '../gift/index.ts';
 import { itemsOf, speedOf, takeFrom } from '../goods/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
-import { canReach } from '../paths/index.ts';
+import { canReach, walkAt } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { goBeside, layAround, skillOf, spotOf, toolsOfKind } from '../band/index.ts';
+import { goBeside, layAround, skillOf, spotOf, toolsOfKind, walkTo } from '../band/index.ts';
 import { inStoreOf, storeStacks, tired } from './still.ts';
 import { besideWork, stopWork } from './work.ts';
 
@@ -38,12 +38,13 @@ export const CHARM_TABLES: Schemas = {
 };
 
 /** Whether `p` may enchant now: a taught, grown Gifted of a school that has an enchantment, not
- * Tired, who has not enchanted this season. */
-export function canEnchant(ctx: SystemContext, p: EntityRow): boolean {
+ * Tired (when taking it up), who has not enchanted this season. */
+export function canEnchant(ctx: SystemContext, p: EntityRow, starting = true): boolean {
   const { world, content } = ctx;
   const g = giftOf(world, p.id);
   if (!g?.['taught'] || !isGifted(content, g['tier'] as string)) return false;
-  if (p['status'] !== 'alive' || !grown(world, content, p) || tired(ctx, p)) return false;
+  if (p['status'] !== 'alive' || !grown(world, content, p)) return false;
+  if (starting && tired(ctx, p)) return false;
   if (!content.cunning.enchant.schools[g['school'] as string]) return false;
   const season = seasonKey(world, content);
   return !(world.entities['charm'] ?? []).some(
@@ -64,8 +65,8 @@ export function smithFor(ctx: SystemContext, p: EntityRow): EntityRow | undefine
     .sort((a, b) => skillOf(world, b, skill) - skillOf(world, a, skill) || a.id - b.id)[0];
 }
 
-/** The tool to enchant: the best unenchanted one, free or held, of the kind the valley works
- * most (a held one stays with its holder). */
+/** The tool to enchant: the best unenchanted one, free or held by a grown-up, of the kind the
+ * valley works most (a held one stays with its holder). */
 export function toolToCharm(world: WorldState, content: EngineContent): EntityRow | undefined {
   const minutes = new Map<string, number>();
   for (const r of world.entities['usage'] ?? []) {
@@ -73,9 +74,13 @@ export function toolToCharm(world: WorldState, content: EngineContent): EntityRo
     minutes.set(kind, (minutes.get(kind) ?? 0) + (r['minutes'] as number));
   }
   const charmed = new Set((world.entities['charm'] ?? []).map((c) => c['item'] as number));
+  const child = (i: EntityRow) => {
+    const q = (i['owner'] as number) > 0 && personOf(world, i['owner'] as number);
+    return !!q && !grown(world, content, q);
+  };
   const best = (kind: string) =>
     toolsOfKind(world, content, kind)
-      .filter((i) => !charmed.has(i.id))
+      .filter((i) => !charmed.has(i.id) && !child(i))
       .sort((a, b) => speedOf(content, b) - speedOf(content, a) || a.id - b.id)[0];
   return [...minutes]
     .filter(([, n]) => n > 0)
@@ -91,16 +96,28 @@ function fromStore(world: WorldState, kinds: readonly string[], most = false): s
   return held[0]?.k;
 }
 
-/** The nearest surface aura spot `p` can reach, if any. */
-function spotFor(ctx: SystemContext, p: EntityRow): AuraSpot | undefined {
+/** The nearest surface aura spot `p` can come within `enchant.near` tiles of, set on the way to
+ * the nearest such tile; undefined if none (a spot may lie on a lake or a peak). */
+function goToSpot(ctx: SystemContext, p: EntityRow): AuraSpot | undefined {
   const { world, content } = ctx;
+  const map = world.map;
   const at = spotOf(p);
-  return world.map.auraSpots
-    .filter((s) => s.z === 0 && canReach(content, world.map, at, s))
-    .sort(
-      (a, b) =>
-        Math.abs(a.x - at.x) + Math.abs(a.y - at.y) - (Math.abs(b.x - at.x) + Math.abs(b.y - at.y)),
-    )[0];
+  const far = (s: { x: number; y: number }) => Math.abs(s.x - at.x) + Math.abs(s.y - at.y);
+  const near = content.cunning.enchant.near;
+  for (const s of map.auraSpots.filter((a) => a.z === 0).sort((a, b) => far(a) - far(b))) {
+    const tiles: { x: number; y: number; z: number }[] = [];
+    for (let dy = -near; dy <= near; dy++)
+      for (let dx = -near; dx <= near; dx++) {
+        const [x, y] = [s.x + dx, s.y + dy];
+        if (x < 0 || y < 0 || x >= map.width || y >= map.height) continue;
+        if (walkAt(content, map, 0, y * map.width + x) > 0) tiles.push({ x, y, z: 0 });
+      }
+    const to = tiles
+      .sort((a, b) => far(a) - far(b) || a.y - b.y || a.x - b.x)
+      .find((t) => canReach(content, map, at, t));
+    if (to && walkTo(ctx, p, to)) return s;
+  }
+  return undefined;
 }
 
 /** Takes up enchanting (or digging a stone for it), from the gift row; true when on the way. */
@@ -119,8 +136,8 @@ export function takeUpEnchant(ctx: SystemContext, p: EntityRow): boolean {
     return true;
   }
   if (itemsOf(world).some((i) => i['kind'] === ench.stone)) return false;
-  const spot = spotFor(ctx, p);
-  if (!spot || !goBeside(ctx, p, spot.x, spot.y, spot.z)) return false;
+  const spot = goToSpot(ctx, p);
+  if (!spot) return false;
   Object.assign(p, { job, what: DIG, target: -1, work: -1, make: `${spot.x},${spot.y}` });
   return true;
 }
@@ -134,10 +151,14 @@ function digMinute(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const [x, y] = String(p['make']).split(',').map(Number) as [number, number];
   const spot = world.map.auraSpots.find((s) => s.x === x && s.y === y && s.z === 0);
-  if (!spot) return stopWork(p);
-  const step = besideWork(ctx, p, spot, () => content.cunning.enchant.dig);
-  if (step === 'lost') return stopWork(p);
-  if (step !== 'done') return true;
+  if ((p['path'] as number[]).length) return true;
+  const here = spotOf(p);
+  const near = content.cunning.enchant.near;
+  if (!spot || here.z !== 0 || Math.max(Math.abs(here.x - x), Math.abs(here.y - y)) > near)
+    return stopWork(p);
+  if ((p['work'] as number) < 0) p['work'] = content.cunning.enchant.dig;
+  p['work'] = (p['work'] as number) - 1;
+  if ((p['work'] as number) > 0) return true;
   const line = ctx.emit('enchant.dug', {
     causes: [(giftOf(world, p.id)?.['taught'] as number) ?? 0].filter((c) => c > 0),
     actors: [p.id],
@@ -151,7 +172,7 @@ function forgeMinute(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const ench = content.cunning.enchant;
   const forge = forgeOf(world);
-  if (!forge || forge.id !== p['target'] || !canEnchant(ctx, p)) return stopWork(p);
+  if (!forge || forge.id !== p['target'] || !canEnchant(ctx, p, false)) return stopWork(p);
   const at = { x: forge['x'] as number, y: forge['y'] as number, z: forge['z'] as number };
   const step = besideWork(ctx, p, at, () => ench.minutes);
   if (step === 'lost') return stopWork(p);
@@ -180,7 +201,7 @@ function charm(ctx: SystemContext, p: EntityRow, m: Makings): void {
     actors: [p.id, m.smith.id],
     data: {
       ...{ name: p['name'] as string, smith: m.smith['name'] as string },
-      tool: one(itemName(content, m.tool['kind'] as string)),
+      tool: `the ${itemName(content, m.tool['kind'] as string)}`,
       rare: one(itemName(content, m.rare)),
       part: single(itemName(content, m.part)),
       ...{ gives: def.gives, costs: def.costs },
@@ -195,5 +216,6 @@ function charm(ctx: SystemContext, p: EntityRow, m: Makings): void {
 /** "hide", "rough gem", "aura stone" from a plural item name. */
 const single = (name: string): string => name.replace(/s$/, '');
 
-/** "a rough gem", "an aura stone", "a bronze axe". */
-const one = (name: string): string => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${single(name)}`;
+/** "a rough gem", "an aura stone", but "silver ore" (a thing counted is named plural). */
+const one = (name: string): string =>
+  name.endsWith('s') ? `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${single(name)}` : name;

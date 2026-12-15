@@ -21,6 +21,7 @@ export const CUNNING_SCHEMAS = {
     enchant: obj({
       minutes: num({ min: 1 }),
       dig: num({ min: 1 }),
+      near: count,
       stone: ref('items'),
       rare: list(ref('items')),
       parts: list(ref('items')),

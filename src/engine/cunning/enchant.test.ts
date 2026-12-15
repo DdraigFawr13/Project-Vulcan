@@ -80,7 +80,7 @@ describe('enchanting', () => {
     stock(w, 'silver-ore', 2);
     const made = runTill(w, 'enchant.made', 2)!;
     expect(made.actors).toEqual([p.id, q.id]);
-    expect(String(made.data['rare'])).toMatch(/silver ore/);
+    expect(String(made.data['rare'])).toBe('silver ore');
     expect(String(made.data['part'])).toBe('bone');
     const charm = (w.entities['charm'] ?? [])[0]!;
     expect(charm).toMatchObject({ item: axe.id, caster: p.id, smith: q.id, school: 'earth' });
