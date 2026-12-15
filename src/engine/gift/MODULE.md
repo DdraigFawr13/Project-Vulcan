@@ -1,6 +1,6 @@
 # gift
 
-Magic: gifts, knacks, signs and learning (P7).
+Magic: gifts, signs and learning (P7).
 
 Each person's tier and school, rolled once (V-320, V-325), and the knacks a gift shows at work before anyone is taught. Detail: `docs/MAGIC.md`, `docs/THE_GIFT.md`, `docs/LEARNING_MAGIC.md`.
 
