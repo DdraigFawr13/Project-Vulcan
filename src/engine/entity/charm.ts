@@ -1,6 +1,7 @@
-// Enchanted things (P7 Slice 6, V-343 q2), read as data from engine cunning's `charm` table so the
-// systems an enchantment bends (tool wear and speed, warmth, walking, watering, the wolves) need
-// not import it: the charm on an item, and the school of the enchanted tool a person holds.
+// Enchanted things and wards (P7 Slice 6, V-343 q2, q3), read as data from engine cunning's
+// `charm` and `ward` tables so the systems they bend (tool wear and speed, warmth, walking,
+// watering, sickness, the wolves, the gift's spells) need not import it: the charm on an item, the
+// school of the enchanted tool a person holds, and the standing ward over a house's door.
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { entityOf } from './tables.ts';
 
@@ -18,3 +19,13 @@ export function charmHeld(world: WorldState, person: number): string {
   }
   return '';
 }
+
+/** The standing ward over house `house`'s door (its main row's id), against `against` if given. */
+export const wardOn = (world: WorldState, house: number, against?: string): EntityRow | undefined =>
+  (world.entities['ward'] ?? []).find(
+    (w) =>
+      w['house'] === house &&
+      w['state'] === 'carved' &&
+      !w['ended'] &&
+      (against === undefined || w['against'] === against),
+  );

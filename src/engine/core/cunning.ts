@@ -25,6 +25,7 @@ export interface CunningDef {
     words: Readonly<Record<string, string>>;
   };
   enchant: EnchantDef;
+  ward: WardDef;
 }
 
 /** One school's enchantment (V-343 defaults): what it `gives` and what it `costs` (words for the
@@ -54,6 +55,20 @@ export interface EnchantDef {
   slow: number;
   pail: number;
   schools: Readonly<Record<string, CharmDef>>;
+}
+
+/** Wards (V-343 q3 and defaults): carved by a taught Gifted of `schools`, `minutes` beside the
+ * door, one a season; a household asks at `hour` after a misfortune (`after`: its words by what
+ * it wards against) and pays one of `pay` from the store; beasts keep `ground` tiles off the door,
+ * a catching sickness gets in 1 in `sick` as often. */
+export interface WardDef {
+  schools: readonly string[];
+  minutes: number;
+  hour: number;
+  ground: number;
+  sick: number;
+  pay: readonly string[];
+  after: Readonly<Record<string, string>>;
 }
 
 export interface CunningDefs {

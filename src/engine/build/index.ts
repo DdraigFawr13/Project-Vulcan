@@ -132,7 +132,7 @@ export {
 } from './pasturerows.ts';
 export { PASTURE_KIND, planPasture } from './pasture.ts';
 export { wildHerds } from './pasturesite.ts';
-export { nextRoad, placesOf, roadAt, roadsOf, ROAD_TABLES } from './roads.ts';
+export { homeName, nextRoad, placesOf, roadAt, roadsOf, ROAD_TABLES } from './roads.ts';
 export { planHighStreet } from './lanes.ts';
 export {
   bundlesFor,

@@ -44,7 +44,7 @@ import { tavernRow } from './tavern.ts';
 import { schoolRow } from './school.ts';
 import { homeRows, homesRow } from './strangers.ts';
 import type { LedgerLine, TileView } from './protocol.ts';
-import type { BuildRow, BuildView, SmithyRow } from './protocol-build.ts';
+import type { BuildRow, BuildView, HouseView, SmithyRow } from './protocol-build.ts';
 import { roadsRow } from './roads.ts';
 import { hallRow, lanesRow } from './townrows.ts';
 import { feltNotes, marketRow, slackNotes, workNotes } from './feltrows.ts';
@@ -53,6 +53,7 @@ import { landMarks } from './landmarks.ts';
 import { cartSpots } from './marketview.ts';
 import { streetLabels } from './streetview.ts';
 import { greatWorkRow, workMarks } from './workview.ts';
+import { wardRows } from './wardview.ts';
 
 /** "cottage", "Gwallog's home" or "hall" (P5.14), or "cottage's second room" for a room added. */
 function nameOf(world: WorldState, h: EntityRow): string {
@@ -239,7 +240,7 @@ export function tileHouse(
       roof: roofWords(world, h),
       ...(h['sick'] ? { sick: word(h['sick'] === 2 ? 'sickHouseTitle' : 'sickTitle') } : {}),
       ...(sited && { sited: lineOf(sited) }),
-      ...homeRows(world, mainOf(world, h), lineOf),
+      ...withWards(world, mainOf(world, h), homeRows(world, mainOf(world, h), lineOf)),
     },
     ...(room && {
       room: {
@@ -260,4 +261,10 @@ export function tileHouse(
       },
     }),
   };
+}
+
+/** A home's rows with its standing wards added (P7 Slice 6). */
+function withWards(world: WorldState, main: EntityRow, home: Pick<HouseView, 'rows' | 'lines'>) {
+  const wards = wardRows(world, main);
+  return wards.length ? { ...home, rows: [...(home.rows ?? []), ...wards] } : home;
 }

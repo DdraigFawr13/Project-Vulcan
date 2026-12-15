@@ -113,5 +113,28 @@
     "what": "dreamt badly, {their} enchanted {tool} by the bed"
    }
   }
+ },
+ "ward": {
+  "schools": [
+   "earth",
+   "mind"
+  ],
+  "minutes": 120,
+  "hour": 9,
+  "ground": 4,
+  "sick": 2,
+  "pay": [
+   "cloak",
+   "tunic",
+   "smock",
+   "candle",
+   "wax-candle",
+   "honey",
+   "smoked"
+  ],
+  "after": {
+   "sickness": "{name}'s {ill}",
+   "beasts": "the wolf that went for {name}"
+  }
  }
 }
