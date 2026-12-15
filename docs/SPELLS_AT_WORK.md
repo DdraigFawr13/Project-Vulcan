@@ -1,0 +1,30 @@
+# Spells at work and the burnt-out (Phase 7 Slice 3)
+
+Detail for Slice 3 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "Spells (Slice 3)" and "The burnt-out" (V-320), built on learning (`docs/LEARNING_MAGIC.md`, V-330). This file holds the mock-up's measurements and answers (V-332).
+
+## Mock-up (2026-12-15)
+
+Round `questions-p7-s3-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/LEjAzen5Kkm87QtonfEi9m. Recommendations taken as answers (Morgan 2026-12-14 21:29 UTC, "Continue with your recommendations"); the round stays open for vetoes. A fresh reviewer read the page: 12 findings, 10 taken (the per-valley spread of rest and the table's width only in part). Source and data: `/mnt/project-files/vulcan/p7-s3-mockup/` (`data/run.mjs` the runner, `numbers.py`, `pics.py`, `gen.py` and `body.html` the page, `round.py` the round).
+
+- **Measured (main `b850e80`, two years each on `anvil/1`, `smoke/2`, `tallow/1`, about 6 minutes a valley):** 31 people lived there (5, 10, 16). One Gifted: Vigvald (Tallow, Skarn, life, power 6, untaught). Houses with sleepers fell below 0° on 37, 57 and 62 nights, to -5° or colder on 3, 22 and 32; the coldest was -9° (Smoke, Tallow); their fire was out by 5 am on 86, 79 and 90% of house-nights; someone woke Cold on only 0, 6 and 9 mornings. The middle of a person's lowest rest of the day was 4,900 of 10,000 in all three; below Tired (3,000) on under 0.3% of person-days. Wounds 14, 19, 19 (deep 2, 1, 0); flux 5, 6, 4, killing one in Anvil (Throkk) and one in Smoke (Modin); droughts none, one of 41 days, two of 26 and 21.
+- **Found:** beds keep sleepers warm, so warming a house mostly saves firewood and is seldom life or death. Nobody in the three valleys ever worked the healer's job (`heal` 0 days); the hurt are bound and the sick brought draughts by whoever is near. Vigvald's days were mostly carrying, building, cooking and tending the fire, so with spells only in a Gifted's own trade she would almost never cast. Each spell has its own `usesPerDay` in `abilities.json` (kindle 3, soothe 2, read the rain 1) beside the tier's `maxUsesPerDay` (5 for gifted); second spells need power 4 and willpower 6 to 8.
+- **Estimated (not measured; nobody casts yet):** warm a room on Tallow's -9° night holds the house near +7° all night (the room-air model, `fire.air`, at a leak of 100 per mille); five casts at 500 take the middle 4,900 to 2,400.
+
+## Answers (V-332; recommendations)
+
+- **q1 Where a Gifted casts:** in their own work, and in a new job only the Gifted have, "work of the gift" (sitting with the sick, warming a house in a frost, sweetening a foul well), taken up through the work priorities like any job. Widens MAGIC.md's "as part of a job of its trade".
+- **q2 What a cast costs:** 500 of the 10,000 rest (the schools' `castingCost.fatigue` 5, read as 5 in 100); about three casts on a typical day before Tired.
+- **q3 What pushes an overcast:** a life, a house or a harvest at stake (a deep wound or deadly flux, a lived-in house at -5° or colder, a drought), and only one overcast for each such trouble, never one a day.
+- **q4 Burning out:** each overcast, 1 in 10 a step on the burnt-out path (worn, dimmed, spent).
+- **q5 Warm a room (new, fire):** cast at bedtime in a frost, it warms the house the caster sleeps in as a good fire would (its air driven towards firewood's heat), all night, with no firewood.
+
+## Defaults (the round's veto list; blank means each stands)
+
+- Spells by school: fire kindle and warm a room; water read the rain, sweeten the well and find water (new); earth mend and shape stone; air read the sky and fair wind; life soothe and healing touch; mind calm and clear sight. Fire's flame lash and other fighting spells wait for Phase 8.
+- Effects, to tune in the build: kindle saves a quarter of that fire's day of firewood; mend and shape stone take half the time; soothe heals a day sooner without pain's low mood; healing touch halves festering and healing days; read the rain or the sky lets hay be cut on a day that stays dry; calm keeps the flock in the fold when wolves are near; find water sites a well that does not run dry.
+- Each spell keeps its own uses a day and a Gifted casts at most the tier's `maxUsesPerDay` in all; they stop casting once Tired unless they overcast.
+- An overcast may work at half strength and costs three times the rest; reaching for a power-8 spell (call the rain, warm wind, ward off sickness, still a fever) is always an overcast.
+- The burnt-out (a `callings.json` dark entry on 6E's frame): worn (sleep rests them only three quarters; grey at the temples), dimmed (power falls two; a cast now and then fizzles), spent (tier to none, a lifelong memory). Turns a step back: the valley's thanks (a tale of what they did), a pupil to teach, or a season with no overcast. Ends: at peace teaching a pupil; or bitter, into drink (the drunkard's opening eased) or envy of a new Gifted (Slice 4's hunt).
+- Taught children cast only first spells, never overcast and never walk the burnt-out path (V-250 q6).
+- A line the first time each spell is cast, then only when a cast changes what happens (a house warmed in a frost, a wound healed early, a well sweetened), every overcast and every fizzle; a count of casts on the person sheet.
+- One dark path a person: a Gifted already on another path does not open the burnt-out.
