@@ -1,6 +1,6 @@
 # Spells at work and the burnt-out (Phase 7 Slice 3)
 
-Detail for Slice 3 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "Spells (Slice 3)" and "The burnt-out" (V-320), built on learning (`docs/LEARNING_MAGIC.md`, V-330). This file holds the mock-up's measurements and answers (V-331).
+Detail for Slice 3 of `docs/phases/PHASE_7.md`; the design is `docs/MAGIC.md` "Spells (Slice 3)" and "The burnt-out" (V-320), built on learning (`docs/LEARNING_MAGIC.md`, V-330). This file holds the mock-up's measurements and answers (V-332).
 
 ## Mock-up (2026-12-15)
 
@@ -10,7 +10,7 @@ Round `questions-p7-s3-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **Found:** beds keep sleepers warm, so warming a house mostly saves firewood and is seldom life or death. Nobody in the three valleys ever worked the healer's job (`heal` 0 days); the hurt are bound and the sick brought draughts by whoever is near. Vigvald's days were mostly carrying, building, cooking and tending the fire, so with spells only in a Gifted's own trade she would almost never cast. Each spell has its own `usesPerDay` in `abilities.json` (kindle 3, soothe 2, read the rain 1) beside the tier's `maxUsesPerDay` (5 for gifted); second spells need power 4 and willpower 6 to 8.
 - **Estimated (not measured; nobody casts yet):** warm a room on Tallow's -9° night holds the house near +7° all night (the room-air model, `fire.air`, at a leak of 100 per mille); five casts at 500 take the middle 4,900 to 2,400.
 
-## Answers (V-331; recommendations)
+## Answers (V-332; recommendations)
 
 - **q1 Where a Gifted casts:** in their own work, and in a new job only the Gifted have, "work of the gift" (sitting with the sick, warming a house in a frost, sweetening a foul well), taken up through the work priorities like any job. Widens MAGIC.md's "as part of a job of its trade".
 - **q2 What a cast costs:** 500 of the 10,000 rest (the schools' `castingCost.fatigue` 5, read as 5 in 100); about three casts on a typical day before Tired.
