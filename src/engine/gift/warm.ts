@@ -39,7 +39,11 @@ export function warmTarget(ctx: SystemContext, p: EntityRow): Target | undefined
   const i = (p['y'] as number) * world.map.width + (p['x'] as number);
   if (atHearth(ctx, p)) {
     const f = firesOf(world).find((x) => x.id === p['target']);
-    return f && warmFire(ctx, f, i);
+    const piece = f && pieceOfFire(world, f);
+    // The frost read at the hearth, as when the house was chosen (job.ts).
+    return (
+      piece && warmFire(ctx, f, (piece['y'] as number) * world.map.width + (piece['x'] as number))
+    );
   }
   if (p['doing'] !== 'sleep' || p['z'] !== 0 || !content.gift.cast.nights.includes(hour))
     return undefined;

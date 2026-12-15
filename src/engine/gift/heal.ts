@@ -42,7 +42,7 @@ export function hurtOf(ctx: SystemContext, q: EntityRow, spell: string) {
 }
 
 /** Whether a wound could kill: mortal, or of the slowest-mending severity there is. */
-function deadly(ctx: SystemContext, w: EntityRow): boolean {
+export function deadly(ctx: SystemContext, w: EntityRow): boolean {
   const worst = Math.max(...ctx.content.health.severities.map((s) => s.days));
   return !!w['mortal'] || severityOf(ctx.content, w).days >= worst;
 }
@@ -57,6 +57,7 @@ function onWound(ctx: SystemContext, w: EntityRow, touch: boolean, half: boolean
   if (!touch || w['fester'] !== 1) return false;
   const tick = ctx.world.tick;
   const left = (w['feverEnd'] as number) - tick;
+  if (left <= 0) return false;
   w['feverEnd'] = tick + left - (left >> (half ? 2 : 1));
   return true;
 }
@@ -67,7 +68,8 @@ function onBout(ctx: SystemContext, r: EntityRow, touch: boolean, half: boolean)
   const tick = ctx.world.tick;
   const left = (r['ends'] as number) - tick;
   const less = touch ? left >> (half ? 2 : 1) : half ? TICKS_PER_DAY >> 1 : TICKS_PER_DAY;
-  r['ends'] = Math.max(tick + TICKS_PER_HOUR, (r['ends'] as number) - less);
+  const ends = r['ends'] as number;
+  r['ends'] = Math.min(ends, Math.max(tick + TICKS_PER_HOUR, ends - less));
   if (touch && r['grave']) {
     const cut = r['cut'] as number;
     r['cut'] = Math.min(100, cut + ((100 - cut) >> (half ? 2 : 1)));

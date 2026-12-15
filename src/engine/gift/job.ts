@@ -9,12 +9,12 @@ import { houseAt, mainOf } from '../build/index.ts';
 import { spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { firesOf, pieceOfFire } from '../fire/index.ts';
-import { homeHouse } from '../health/index.ts';
+import { bodyOf, homeHouse } from '../health/index.ts';
 import { people } from '../entity/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { castable, left, tired } from './cast.ts';
-import { healTarget, hurtOf } from './heal.ts';
+import { deadly, healTarget, hurtOf } from './heal.ts';
 import { giftOf, isGifted } from './tables.ts';
 import { warmFire } from './warm.ts';
 
@@ -50,12 +50,12 @@ function toHeal(ctx: SystemContext, g: EntityRow, p: EntityRow, may: boolean): b
       const hurt = hurtOf(ctx, q, s);
       if (!hurt) return false;
       if (may) return true;
-      const w = hurt.wound;
-      return w ? !!w['mortal'] : !!hurt.bout!['grave'];
+      return hurt.wound ? deadly(ctx, hurt.wound) : !!hurt.bout!['grave'];
     });
   const from = spotOf(p);
   const q = people(world)
     .filter((q) => q.id !== p.id && q['status'] === 'alive' && !busy.has(q.id))
+    .filter((q) => !bodyOf(world, q.id)?.['carrier'])
     .filter((q) => worth(q) && canReach(content, world.map, from, spotOf(q)))
     .sort((a, b) => far(a, p) - far(b, p) || a.id - b.id)[0];
   if (!q || !walkTo(ctx, p, spotOf(q))) return false;
@@ -124,7 +124,13 @@ export function giftMinute(ctx: SystemContext, p: EntityRow): boolean {
   if (!g) return stop(p);
   if (p['what'] === 'warm') return warmAt(ctx, p);
   const q = people(world).find((x) => x.id === p['target']);
-  const still = q && spellsFor(ctx, g, p, 'heal').some((s) => healTarget(ctx, p, s));
+  const may = !tired(ctx, p);
+  const still =
+    q &&
+    spellsFor(ctx, g, p, 'heal').some((s) => {
+      const t = healTarget(ctx, p, s);
+      return t && ((may && left(ctx, g, s) > 0) || t.hard);
+    });
   p['work'] = (p['work'] as number) + 1;
   if (!still || (p['work'] as number) > content.gift.cast.job.sit) return stop(p);
   return true;
