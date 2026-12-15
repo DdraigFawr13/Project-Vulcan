@@ -21,14 +21,17 @@ type World = ReturnType<typeof createWorld>;
 /** The cart's rations cut to one stack, so the food runs out in days rather than weeks (the
  * 5A review: the full cart ran this test near its 15 s limit; two stacks timed out at 16.5 s
  * on CI's loaded runner twice in wave 3, so one stack: 6.1 s down to 3.9 s alone; with the
- * finds of V-206 one stack timed out at 19.7 s on CI, so half a stack). */
+ * finds of V-206 one stack timed out at 19.7 s on CI, so half a stack; 2026-12-15 that ran 13.5
+ * game days, 7.3 s alone, and timed out at 15.9 s on CI, because the band foraged 165 berries
+ * before the food lever came on day 2: now the lever holds from the start and 35 rations last
+ * about four days, 3.4 s alone). */
 function shortOfFood(w: World): World {
   for (const i of itemsOf(w)
     .filter((x) => x['kind'] === 'preserved')
     .slice(1))
     removeEntity(w, 'item', i.id);
   const [left] = itemsOf(w).filter((x) => x['kind'] === 'preserved');
-  if (left) left['count'] = Math.ceil((left['count'] as number) / 2);
+  if (left) left['count'] = 35;
   return w;
 }
 
@@ -41,11 +44,11 @@ describe('skip ahead', () => {
       kind: 'setStock',
       data: { good: 'logs', level: 'plenty' },
     };
-    // No food wanted: nobody forages, so the cart's food runs out before the first harvest.
-    const fast = { tick: lever.tick, kind: 'setStock', data: { good: 'food', level: 'none' } };
+    // No food wanted from the first tick: nobody forages, so the cart's food runs out in days.
+    const fast = { tick: skipped.tick, kind: 'setStock', data: { good: 'food', level: 'none' } };
     submitCommand(skipped, lever);
     submitCommand(skipped, fast);
-    // A quiet month: the first notable line is the colony siting its house; skipping on from
+    // A quiet few days: the first notable line is the colony siting its house; skipping on from
     // each stop reaches the band eating the last of the cart's food.
     const stops: string[] = [];
     let from = start;
@@ -64,6 +67,8 @@ describe('skip ahead', () => {
     }
     expect(stops[0]).toBe('build.sited');
     expect(stops.at(-1)).toBe('goods.foodGone');
+    // The logs lever lands inside the stretch compared below.
+    expect(skipped.tick).toBeGreaterThan(lever.tick);
 
     const run = shortOfFood(createWorld(sim, 'ledger'));
     submitCommand(run, lever);
