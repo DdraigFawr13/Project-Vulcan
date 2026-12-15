@@ -20,9 +20,10 @@ import { openPaths } from './tables.ts';
 const outdoors = (ctx: SystemContext, p: EntityRow): boolean =>
   !houseAt(ctx.world, p['x'] as number, p['y'] as number);
 
-/** The lifelong memory of `p`'s about `v` (the newest), the line the path walks back to. */
+/** The heavy or lifelong memory of `p`'s about `v` (the newest), the line the path walks back
+ * to (heavy too: a slander found out, being called a witch). */
 function wrongOf(ctx: SystemContext, p: EntityRow, v: EntityRow): number {
-  const lasting = ctx.content.life.memory.lasting;
+  const lasting = ctx.content.life.memory.heavy;
   const m = heldMemoriesOf(ctx.world, p.id)
     .filter((x) => x['about'] === v.id && (x['weight'] as number) >= lasting)
     .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];

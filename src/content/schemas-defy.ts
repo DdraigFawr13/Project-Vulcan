@@ -40,13 +40,15 @@ export const DEFY_SCHEMAS = {
     }),
     // 6E Slice 2 (V-256 q3, q2, q5): `unhurt` per cent a side of a brawl takes no wound; the
     // lighter wound wins; memories for the beaten (`cowed`), a watcher (`saw`, twice about the
-    // same winner: cowed), the one cut deep (`deep`) and the kin of one who died of it (`killed`).
+    // same winner: cowed), the one cut deep (`deep`), the kin of one who died of it (`killed`)
+    // and the beaten one already cowed by the same winner (`shamed`, 6E balance).
     blows: obj({
       unhurt: num({ min: 0, max: 100 }),
       cowed: str(),
       saw: str(),
       deep: str(),
       killed: str(),
+      shamed: ref('memories'),
     }),
     // Leaving: `misery` days under `mood`, housemates with them, nobody within `every` days of the
     // last to leave.

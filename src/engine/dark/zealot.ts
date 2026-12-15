@@ -136,6 +136,16 @@ function outcome(ctx: SystemContext, q: EntityRow): Outcome {
   return 'shun';
 }
 
+/** The grown kin of `q`, named before the moot by `p`, hold it against `p` for life (accuse `kin`,
+ * one of the avenger's wrongs, 6E balance). */
+function kinHold(ctx: SystemContext, q: EntityRow, p: EntityRow, line: number): void {
+  const { world, content } = ctx;
+  const kin = alive(world).filter(
+    (x) => x.id !== p.id && x.id !== q.id && kinOf(world, q, x.id) && grown(world, content, x),
+  );
+  for (const k of kin) addMemory(ctx, k.id, content.callings.dark.accuse.kin, line, p.id);
+}
+
 /** At the moot: `p` accuses the one they blame in front of everyone there. */
 function accuse(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow): void {
   const { world, content, state } = ctx;
@@ -175,6 +185,7 @@ function accuse(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow):
     return;
   }
   if (kind === 'shun') addMemory(ctx, q.id, a.shunned, line, p.id);
+  kinHold(ctx, q, p, line);
   if (cast) castOut(ctx, q, [undefined, undefined], line, a.act);
   // The witch-hunter leads the hunt for one cast out (a later stage that acts `track`, hunt.ts).
   const track = cast ? trackStage(ctx, row) : -1;

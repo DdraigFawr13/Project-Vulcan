@@ -31,3 +31,24 @@ Main `1da6ea1` (with `tools/same-run.mjs` now keeping dark path rows and ledger 
 - Town paths numbers (cult share, strangers on a path, lord favour): the cult and pilgrim towns begin; the free valley began in Tallow year 2 and the lawless town in year 4. Left as they are.
 - Grave-robbers: Smoke 5, Anvil 3; none seen at a grave or selling to the pedlar in these runs (the path goes dry before the cart). Left to the 6E review.
 - The witch-hunt town: still never begins; witch-hunters opened in Ledger (4) and Tallow (11) but no accusation was agreed. Left to the 6E review.
+
+## The avenger's wrongs (V-365)
+
+The card after V-359 (widen the wrongs) and a second card in the thread (wait while the wrong is raw), both recommendations taken under Morgan's 2026-12-14 "Continue with your recommendations", open for veto. Data: `/mnt/project-files/vulcan/6e-avenger/run1` to `run4`.
+
+- **Six new wrongs open the avenger, each held about the one who did it:** beaten again by one they were already cowed by (`blows.shamed`, `shamed-by`); a kin named a witch at the moot and agreed (`accuse.kin`, `kin-accused`); called a witch at the moot (`shunned`); a slander found out, now about the liar (`lied-about`); a kin's grave robbed by one seen at it (`marks.robbedBy`, `grave-robbed-by`); a feud between houses (the turning point's `feud`).
+- **The peacemaker talks an avenger round one day in ten** (`odds` 10, as for the zealot and the witch-hunter), not on the first day the hold allows.
+- **The avenger waits in the dark while the wrong is still raw** (any of its wrongs still moving mood), or after 7 days in low spirits as before.
+
+| Run (main 83dda8b + change) | Valley-years | Avengers | Reached waiting | Killings |
+| --- | --- | --- | --- | --- |
+| 1: five wrongs | 20 | 3 | 0 | 0 |
+| 2: + feud | 22 | 5 | 0 | 0 |
+| 3: + peacemaker odds | 18 | 4 | 0 | 0 |
+| 4: + waits while raw | 38 | 11 | 6 | 4 |
+
+- Run 4 per valley (years, killings): Anvil 9, 0; Glen 10, 1; Ledger 6, 3; Crow 5, 0; Smoke 4, 0; Tallow 4, 0. All four by avengers. V-251's 2 to 8 in all is met (4); Ledger's three in six years cluster in one valley, which the north star allows. Two brawl deaths (`dark.blood`) besides, in Crow and Tallow. Stopped short of ten years, like V-359's runs (towns of 30 run slowly on four shared cores).
+- Runs 1 to 3 every avenger ended at the first stage: 7 days running near leaving (`defy` misery) almost never comes while someone broods. Foes dead or gone ended a third of them.
+- Review notes left as they are: the waiting stage counts any raw wrong, not only one about the foe; the cunning curse and the stone's `grudges` lists do not take the six new wrongs (P7's to choose); a killing can start a feud that opens avengers in both houses (Ledger's three), which the 6E review should watch over ten years.
+- After review: the robber never holds `grave-robbed-by` against themselves and a child finder never holds it; the killing line cites a heavy wrong too (`life.memory.heavy`), so a slander or a witch's name shows as the cause.
+- Measured before P7 Slices 7 and 8 merged (#365 to #368); the magic paths add their own deaths, not avenger ones.

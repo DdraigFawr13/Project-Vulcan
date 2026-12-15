@@ -642,7 +642,13 @@
                 { "test": "memory", "id": "branded-by", "word": "branded on {about}'s word" },
                 { "test": "memory", "id": "deep-wound", "word": "cut deep by {about}" },
                 { "test": "memory", "id": "robbed-by", "word": "robbed by {about}" },
-                { "test": "memory", "id": "blood-debt", "word": "still owed the blood price by {about}" }
+                { "test": "memory", "id": "blood-debt", "word": "still owed the blood price by {about}" },
+                { "test": "memory", "id": "kin-accused", "word": "since {about} named their kin a witch" },
+                { "test": "memory", "id": "shunned", "word": "called a witch by {about}" },
+                { "test": "memory", "id": "grave-robbed-by", "word": "since {about} robbed their kin's grave" },
+                { "test": "memory", "id": "lied-about", "word": "lied about by {about}" },
+                { "test": "memory", "id": "shamed-by", "word": "beaten twice by {about}" },
+                { "test": "memory", "id": "feud", "word": "feuding with {about}'s house" }
               ]
             },
             { "test": "trait", "any": ["hot-tempered", "melancholic"], "word": "{n}" },
@@ -655,7 +661,30 @@
         {
           "id": "waits",
           "sign": "waits in the dark for the one who wronged them",
-          "bar": [{ "test": "misery", "from": 7, "word": "low in spirits {n} days" }],
+          "bar": [
+            {
+              "test": "either",
+              "word": "{n}",
+              "or": [
+                { "test": "misery", "from": 7, "word": "low in spirits {n} days" },
+                { "test": "memory", "id": "kin-killed", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "kin-cursed", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "kin-hanged", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "kin-cast-out", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "flogged-by", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "branded-by", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "deep-wound", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "robbed-by", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "blood-debt", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "kin-accused", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "shunned", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "grave-robbed-by", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "lied-about", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "shamed-by", "fresh": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "feud", "fresh": true, "word": "the wrong still raw" }
+              ]
+            }
+          ],
           "hold": 14,
           "acts": { "bend": 60, "kill": 20 },
           "seen": { "where": "any", "text": "out alone after dark, watching a door" }
@@ -663,7 +692,7 @@
       ],
       "best": 0,
       "push": {},
-      "turns": [{ "test": "befriended", "word": "talked round by {about}, the peacemaker", "end": "talked" }],
+      "turns": [{ "test": "befriended", "word": "talked round by {about}, the peacemaker", "end": "talked", "odds": 10 }],
       "ends": {
         "dry": { "text": "has let the old wrong rest" },
         "killed": { "text": "has taken their revenge" },
@@ -1262,7 +1291,7 @@
       { "event": "flock.taken", "word": "the flock taken" },
       { "event": "bees.lost", "word": "the bees lost" }
     ],
-    "accuse": { "share": 50, "watch": 336, "shunned": "shunned", "act": "witchcraft", "roles": ["outsider"],
+    "accuse": { "share": 50, "watch": 336, "shunned": "shunned", "kin": "kin-accused", "act": "witchcraft", "roles": ["outsider"],
       "nobody": "found nobody to blame",
       "outcomes": {
         "shun": "{name} is to be shunned",
