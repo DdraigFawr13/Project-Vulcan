@@ -210,6 +210,8 @@ export const CALLINGS_SCHEMAS = {
       // The player's map marks (6E Slice 5 part 2): their words, `{…}` filled by the worker.
       marks: obj({ camp: text, lights: text, stash: text, hoard: text, secret: text, known: text }),
       luck: num({ min: 0, max: 100 }),
+      // 6E balance: days a path opened by history or luck stays shut to anyone else.
+      apart: count,
       hold: num({ min: 1 }),
       starve: num({ min: 1 }),
       known: percent,

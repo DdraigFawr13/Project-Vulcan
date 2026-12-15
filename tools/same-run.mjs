@@ -33,6 +33,7 @@ const momentOf = new Map(
   Object.entries(MOMENT_KINDS).flatMap(([k, ids]) => ids.map((i) => [i, k])),
 );
 const first = {};
+const counts = {}; // every ledger kind and how often it was written (6E balance)
 const factions = new Map(); // faction line id -> { name, members, cause, state }
 const time = { work: 0, pastime: 0, nothing: 0, other: 0 };
 const alive = [];
@@ -57,6 +58,7 @@ function readLines(lines) {
   const day = Math.floor((w.tick - start) / DAY);
   for (const line of lines) {
     first[line.type] ??= day;
+    counts[line.type] = (counts[line.type] ?? 0) + 1;
     const m = momentOf.get(line.type);
     if (m && moments[m] !== null) moments[m] += 1;
     if (WORK_LINES.has(line.type)) works.push([day, line.type.slice(8), line.data.name ?? '']);
@@ -101,6 +103,22 @@ function ambitions() {
 /** Leans the valley holds: none exist before Slice 3, which adds the `lean` table. */
 const leans = () => (w.entities.lean ? w.entities.lean.map((l) => l.kind ?? l.lean) : null);
 
+/** Dark paths (person and town) as their rows stand, for the 6E balance check. */
+const darkRows = () => ({
+  paths: (w.entities.path ?? []).map((r) => ({
+    path: r.path,
+    how: r.how,
+    stage: r.stage,
+    known: !!r.known,
+    end: r.end || '',
+  })),
+  town: (w.entities.townPath ?? []).map((r) => ({
+    path: r.path,
+    day: Math.floor((r.at - start) / DAY),
+    ended: !!r.ended,
+  })),
+});
+
 function save(yearsDone) {
   const standing = new Map((w.entities.faction ?? []).map((f) => [f.line, f.state ?? 'open']));
   const fs = [...factions.entries()].map(([id, f]) => ({
@@ -109,6 +127,8 @@ function save(yearsDone) {
   }));
   const run = { valley, years: yearsDone, alive, first, moments, ambitions: ambitions() };
   run.callings = (w.entities.calling ?? []).map((c) => ({ calling: c.calling, ended: c.ended }));
+  run.dark = darkRows();
+  run.counts = counts;
   writeFileSync(
     out,
     JSON.stringify({ ...run, factions: fs, leans: leans(), time, works }, null, 1),

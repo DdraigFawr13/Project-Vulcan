@@ -52,7 +52,14 @@ export interface MarksDef {
   stocks: { stands: number };
   /** 6E Slice 8: each mark's tile page by frame name: its title, what it is and what it does. */
   page: Readonly<Record<string, readonly string[]>>;
-  stone: { item: string; count: number; share: number; day: number; hour: number };
+  stone: {
+    item: string;
+    count: number;
+    share: number;
+    day: number;
+    hour: number;
+    skip: readonly string[];
+  };
   kinds: Readonly<Record<string, MarkKindDef>>;
 }
 

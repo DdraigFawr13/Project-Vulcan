@@ -7,6 +7,7 @@
 // `must` test, and no child is ever looked at.
 import {
   list,
+  TICKS_PER_DAY,
   type CallingDef,
   type EngineContent,
   type EntityRow,
@@ -106,19 +107,26 @@ function cameOnPath(ctx: SystemContext): void {
   }
 }
 
-/** The day's look at the openings: newcomers already on a path, then history, then luck. */
+/** The day's look at the openings: newcomers already on a path, then history, then luck. A
+ * path opened by history or luck opens for nobody else for `dark.apart` days (6E balance: three
+ * grave-robbers on one day, cowards in waves). */
 export function openDay(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const d = content.callings.dark;
   cameOnPath(ctx);
   const s: Seen = { world, content, state, trust: byTrust(world, content) };
+  const key = (def: CallingDef) => `opened:${def.id}`;
+  const shut = (def: CallingDef) =>
+    state[key(def)] !== undefined && world.tick - state[key(def)]! < d.apart * TICKS_PER_DAY;
   for (const p of alive(world)) {
     if (!grown(world, content, p) || pathOf(world, p.id)) continue;
     for (const def of darkDefs(content)) {
+      if (shut(def)) continue;
       const { m, missed } = standing(s, def, p);
       if (missed === -1) open(ctx, def, p, m, 'history');
       else if (missed >= 0 && ctx.rng().int(100) < d.luck) open(ctx, def, p, m, 'luck');
       else continue;
+      state[key(def)] = world.tick;
       break;
     }
   }
