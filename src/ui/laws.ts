@@ -212,7 +212,7 @@ export class LawSheet {
         type: 'button',
         class: 'fold',
         'aria-expanded': String(isOpen),
-        'aria-label': `${isOpen ? 'Hide' : 'Show'} the ${l.name.toLowerCase()} law`,
+        'aria-label': `${isOpen ? 'Hide' : 'Show'} the ${l.name.toLowerCase().replace(/^the /, '')} law`,
       },
       isOpen ? '▾' : '▸',
     );
@@ -295,6 +295,7 @@ export class LawSheet {
       ...days,
       ...homes,
       ...this.heardRows(view),
+      ...this.deadRows(view),
       ...strangeRows(view.strange),
       ...this.answersOf(view),
       ...colonyWayRows(view.ways),
@@ -308,6 +309,27 @@ export class LawSheet {
       el('h4', {}, 'Heard at the moot'),
       el('p', { class: 'aside', 'data-testid': 'heard-tally' }, view.heard.tally),
       ...view.heard.lines.map(this.actions.lineRow),
+    ];
+  }
+
+  /** The dead law (6E Slice 8, V-329 q2): what each setting does, how each faith takes it, this
+   * year's dead by how they were laid to rest, then the last lines. */
+  private deadRows(view: RuledLawView): HTMLElement[] {
+    const d = view.dead;
+    if (!d) return [];
+    const faiths = d.faiths.map((f) => {
+      const p = el('p', { 'data-testid': 'dead-faith' });
+      p.append(el('b', {}, f.name), ` (${f.n}): ${f.text}`);
+      return p;
+    });
+    return [
+      el('p', { class: 'aside' }, d.each),
+      el('h4', {}, d.faithsHead),
+      ...faiths,
+      ...(d.noFaith ? [el('p', { class: 'muted' }, d.noFaith)] : []),
+      el('h4', {}, d.yearHead),
+      el('p', { class: 'aside', 'data-testid': 'dead-tally' }, d.tally),
+      ...d.lines.map(this.actions.lineRow),
     ];
   }
 

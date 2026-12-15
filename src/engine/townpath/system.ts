@@ -33,19 +33,22 @@ function begin(ctx: SystemContext, i: number, d: TownPathDef, met: Met): void {
   Object.assign(state, { path: i + 1, since: world.tick, a: met.a ?? 0, b: met.b ?? 0, n0: n });
   Object.assign(state, { gone0: state['goneAll'] ?? 0, stayed0: state['stayedAll'] ?? 0, low: n });
   const share = behind(world, content, d, state, met.ids);
+  const why = fill(d.why, met.words);
+  const of = fill(content.townpaths.shares[d.behind] ?? '', { n: share.n, of: share.of });
   const line = ctx.emit('town.path', {
     causes: [...new Set(met.causes.filter((l) => l > 0))].sort((x, y) => y - x),
     data: {
       town: townName(world, content),
       epithet: d.epithet,
-      why: fill(d.why, met.words),
-      share: fill(content.townpaths.shares[d.behind] ?? '', { n: share.n, of: share.of }),
+      why,
+      share: of,
       lean: d.lean,
       path: d.id,
     },
   });
   state['line'] = line;
-  addEntity(world, 'townPath', { path: d.id, line, at: world.tick, ended: 0 });
+  // Its why and share kept on the row for the town page once the line is sealed (6E Slice 8).
+  addEntity(world, 'townPath', { path: d.id, line, at: world.tick, ended: 0, why, share: of });
   lean(ctx, d, state);
 }
 
@@ -103,6 +106,16 @@ export const townPathSystem: System = {
   emits: ['town.path', 'town.pathEnded'],
   tables: TOWNPATH_TABLES,
   refs: ['line', 'goneLine', 'stayedLine', 'unpunished'],
+  // Test mode only (V-041; 6E Slice 8): the hard town begins now, if no path holds, so the screen
+  // check sees the town's way under the clock.
+  commands: {
+    holdWay: (ctx, _command, cause) => {
+      const paths = ctx.content.townpaths.paths;
+      const i = paths.findIndex((d) => d.id === 'hard');
+      const words = { setting: 'the stocks', faction: 'a test' };
+      if (!ctx.state['path'] && i >= 0) begin(ctx, i, paths[i]!, { words, causes: [cause] });
+    },
+  },
   run(ctx) {
     const { world, content, state } = ctx;
     readSigns(world, content, state);

@@ -113,6 +113,8 @@ export const TEST_TOOLS: readonly string[] = [
   'hurt',
   'sicken',
   'raiseRiver',
+  'raiseMarks',
+  'holdWay',
 ];
 
 /** The game's systems in tick order. Later milestones add theirs here. */

@@ -40,6 +40,10 @@ export const TALES_SCHEMAS = {
       // The memory a kin who finds a grave robbed holds for life, about the robber if seen.
       robbed: ref('memories'),
       gibbet: obj({ hangs: num({ min: 1 }), stands: num({ min: 1 }), slow: num({ min: 1 }) }),
+      // 6E Slice 8 (V-329 q3): the stocks stand `stands` days after they were last used.
+      stocks: obj({ stands: num({ min: 1 }) }),
+      // 6E Slice 8 (V-329): each mark's tile page, by frame: [title, what it is, what it does].
+      page: map(list(text)),
       stone: obj({
         item: ref('items'),
         count: num({ min: 1 }),

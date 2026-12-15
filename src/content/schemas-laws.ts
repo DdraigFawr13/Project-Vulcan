@@ -25,7 +25,25 @@ export const LAWS_SCHEMAS = {
       every: count,
     }),
     // The verb each answer takes in its ledger line ("refuses the long days").
-    words: obj({ obeys: text, grumbles: text, refuses: text, store: text, magic: opt(map(text)) }),
+    words: obj({
+      obeys: text,
+      grumbles: text,
+      refuses: text,
+      store: text,
+      magic: opt(map(text)),
+      // 6E Slice 8 (V-329 q2): the dead law's row on the Laws sheet.
+      dead: obj({
+        faiths: text,
+        noFaith: text,
+        faith: text,
+        for: text,
+        against: text,
+        none: text,
+        year: text,
+        tally: text,
+        each: text,
+      }),
+    }),
     laws: list(
       obj({
         id,

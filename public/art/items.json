@@ -2100,7 +2100,7 @@
         "h": 32
       }
     },
-    "mark.fell": {
+    "mark.cairn": {
       "frame": {
         "x": 205,
         "y": 307,
@@ -2120,7 +2120,7 @@
         "h": 32
       }
     },
-    "skep.bees": {
+    "mark.camp": {
       "frame": {
         "x": 239,
         "y": 307,
@@ -2140,7 +2140,7 @@
         "h": 32
       }
     },
-    "skep.empty": {
+    "mark.carved": {
       "frame": {
         "x": 273,
         "y": 307,
@@ -2160,7 +2160,7 @@
         "h": 32
       }
     },
-    "skep.plan": {
+    "mark.cell": {
       "frame": {
         "x": 307,
         "y": 307,
@@ -2180,10 +2180,150 @@
         "h": 32
       }
     },
-    "zone.stockpile": {
+    "mark.fell": {
       "frame": {
         "x": 341,
         "y": 307,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "mark.gibbet": {
+      "frame": {
+        "x": 1,
+        "y": 341,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "mark.gibbet.hung": {
+      "frame": {
+        "x": 35,
+        "y": 341,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "mark.stocks": {
+      "frame": {
+        "x": 69,
+        "y": 341,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "skep.bees": {
+      "frame": {
+        "x": 103,
+        "y": 341,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "skep.empty": {
+      "frame": {
+        "x": 137,
+        "y": 341,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "skep.plan": {
+      "frame": {
+        "x": 171,
+        "y": 341,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "zone.stockpile": {
+      "frame": {
+        "x": 205,
+        "y": 341,
         "w": 32,
         "h": 32
       },
@@ -2312,7 +2452,14 @@
       "item.wax-candle",
       "item.weapon",
       "item.wool",
+      "mark.cairn",
+      "mark.camp",
+      "mark.carved",
+      "mark.cell",
       "mark.fell",
+      "mark.gibbet",
+      "mark.gibbet.hung",
+      "mark.stocks",
       "skep.bees",
       "skep.empty",
       "skep.plan",
@@ -2322,7 +2469,7 @@
   "meta": {
     "size": {
       "w": 374,
-      "h": 340
+      "h": 374
     },
     "scale": "1",
     "image": "items.png"

@@ -5,6 +5,7 @@
 import { content } from '../content/index.ts';
 import {
   annalsOf,
+  townName,
   townNamed,
   recordOf,
   tableOf,
@@ -16,19 +17,25 @@ import {
 import type { LedgerLine } from './protocol.ts';
 import type { RecapSettings, RecapView } from './protocol-time.ts';
 import { turnedIn } from './turnrecap.ts';
+import { wayAt } from './townway.ts';
 
 const { calendar, annals } = content;
 const seasonName = (n: number): string => calendar.seasons[n] ?? '';
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** `{Season}` and `{year}` in a page template; a recap written once the valley has its charter
- * names it (V-242). */
+ * names it (V-242), and one written while a town path held carries its epithet (6E Slice 8,
+ * V-329: "Year 3 · Skarnminedale, the hard town"). */
 function kickerOf(world: WorldState, a: EntityRow): string {
   const kicker = (a['kind'] === 'year' ? annals.page.kickerYear : annals.page.kicker)
     .replace('{Season}', cap(seasonName(a['season'] as number)))
     .replace('{year}', String(a['year']));
+  const tick = a['tick'] as number;
   const charter = townNamed(world);
-  return charter && (a['tick'] as number) >= charter.at ? `${kicker} · ${charter.name}` : kicker;
+  const named = charter && tick >= charter.at ? charter.name : undefined;
+  const way = wayAt(world, tick);
+  if (way) return `${kicker} · ${named ?? townName(world, content)}, ${way}`;
+  return named ? `${kicker} · ${named}` : kicker;
 }
 
 /** Recap `a` in words; `line` turns a cited ledger line into the page's line. */

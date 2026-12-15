@@ -16,17 +16,29 @@
     "cult": "{n} of {of} grown-ups hold the creed",
     "actors": "{n} of {of} grown-ups were there"
   },
+  "page": {
+    "head": "The town's way",
+    "since": "since {date}",
+    "child": "A child who grows up here carries it ten years.",
+    "endsIf": "Ends if {ends}.",
+    "before": "Ways walked before",
+    "was": "{Epithet}, from {from} to {to}.",
+    "none": "No other way before this one.",
+    "now": "No way holds the town now."
+  },
   "paths": [
     {
       "id": "hard",
       "test": "hard",
       "epithet": "the hard town",
+      "word": "Hard town",
       "why": "the Punishment law has stood at {setting} a year, and {faction} asked it softer and went unheard",
       "lean": "Nobody will bring a petition against it now",
       "ends": {
         "law": "the Punishment law is eased to {setting}",
         "gone": "{n} of the {of} who lived here when it began have left"
       },
+      "endsIf": "the Punishment law is eased below the stocks, or a quarter of those who lived here when it began have left",
       "behind": "law",
       "law": "punishment",
       "from": "stocks",
@@ -38,12 +50,14 @@
       "id": "lawless",
       "test": "lawless",
       "epithet": "the lawless town",
+      "word": "Lawless town",
       "why": "{n} things were taken this season, and a season after {trouble} asked the Punishment law harder it still stands at None",
       "lean": "The honest look for a law again",
       "ends": {
         "law": "the Punishment law is set to {setting}",
         "quiet": "a season has passed with nothing taken"
       },
+      "endsIf": "the Punishment law is set again, or a season passes with nothing taken",
       "behind": "trouble",
       "law": "punishment",
       "at": "none",
@@ -56,11 +70,13 @@
       "id": "tight",
       "test": "tight",
       "epithet": "the tight-fisted town",
+      "word": "Grasping town",
       "why": "{n} strangers came this year and none stayed, {while}",
       "lean": "The kin of those who came before stop coming",
       "ends": {
         "stayed": "strangers stay again"
       },
+      "endsIf": "a stranger stays",
       "behind": "trouble",
       "law": "strangers",
       "to": "closed",
@@ -76,12 +92,14 @@
       "id": "feud",
       "test": "feud",
       "epithet": "the feuding town",
+      "word": "Feuding town",
       "why": "{a}'s house and {b}'s house have come to blows {n} times this year",
       "lean": "Each house keeps its grudge",
       "ends": {
         "quiet": "a year has passed with no blow between {a}'s house and {b}'s",
         "gone": "one of the two houses is gone"
       },
+      "endsIf": "a year passes with no blow between the two houses, or one house is gone",
       "behind": "houses",
       "n": 5,
       "mark": "feud",
@@ -91,11 +109,13 @@
       "id": "emptying",
       "test": "emptying",
       "epithet": "the emptying town",
+      "word": "Emptying town",
       "why": "{gone} have gone this year and {stayed} stayed; {now} live here, where once {peak} did",
       "lean": "The last few hold on",
       "ends": {
         "grew": "the valley grows again"
       },
+      "endsIf": "the valley grows again",
       "behind": "gone",
       "n": 6,
       "share": 25,
@@ -106,12 +126,14 @@
       "id": "cult",
       "test": "cult",
       "epithet": "the cult town",
+      "word": "Cult town",
       "why": "{sect}, {name}'s creed, has drawn in the valley",
       "lean": "Neighbours keep away, and heretics seek it out",
       "ends": {
         "scattered": "{sect} has scattered",
         "few": "few hold to {sect} now"
       },
+      "endsIf": "the creed scatters, or few hold to it",
       "behind": "cult",
       "share": 25,
       "shun": 2,
@@ -124,11 +146,13 @@
       "id": "pilgrim",
       "test": "pilgrim",
       "epithet": "the pilgrim town",
+      "word": "Pilgrim town",
       "why": "{name} foretold that {what}, and it came true",
       "lean": "Pilgrims come to see where it was foretold",
       "ends": {
         "quiet": "a year has passed with no prophecy come true"
       },
+      "endsIf": "a year passes with no prophecy come true",
       "behind": "actors",
       "draw": 10,
       "seeks": [
@@ -141,11 +165,13 @@
       "id": "witch",
       "test": "witch",
       "epithet": "the witch-hunting town",
+      "word": "Fearful town",
       "why": "the moot has agreed someone was a witch each season for a year, last {name}",
       "lean": "Nobody speaks for the accused",
       "ends": {
         "quiet": "a season has passed with nobody agreed a witch"
       },
+      "endsIf": "a season passes with nobody agreed a witch",
       "behind": "actors",
       "n": 4,
       "mark": "witch-hunt",
@@ -155,11 +181,13 @@
       "id": "free",
       "test": "free",
       "epithet": "the free valley",
+      "word": "Free valley",
       "why": "{why}",
       "lean": "The lord's favour falls, and fugitives seek it out",
       "ends": {
         "over": "the Lord law stands at {setting}, and no outlaws' camp is let stand"
       },
+      "endsIf": "the Lord law stands short of Defiant, and no outlaws' camp is let stand",
       "behind": "law",
       "law": "lord",
       "at": "defiant",

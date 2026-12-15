@@ -88,6 +88,37 @@ export interface KnownView {
   }[];
 }
 
+/** The town's way (6E Slice 8, V-329): the town path that holds, for the word under the clock and
+ * the town page's first block, and the ways walked before. */
+export interface TownWayView {
+  /** "The town's way". */
+  head: string;
+  /** "Hard town", while one holds: it takes the stage word's place under the clock (q1). */
+  word?: string;
+  /** "Skarnminedale, the hard town". */
+  title?: string;
+  /** "The hard town". */
+  epithet?: string;
+  /** "since Day 28 of Bloommonth, Year 2". */
+  since?: string;
+  /** Why it began and the share behind it, from its row ('' for an older row). */
+  why?: string;
+  /** The line that began it, for why?. */
+  line?: LedgerLine;
+  /** What it leans people to do, and what a child grown in it carries. */
+  lean?: string;
+  /** "Ends if …". */
+  ends?: string;
+  /** "No way holds the town now.", while none does. */
+  now?: string;
+  /** "Ways walked before". */
+  beforeHead: string;
+  /** The ways walked before, a line each ("The hard town, from … to …."). */
+  before: string[];
+  /** "No other way before this one.", when there were none. */
+  none?: string;
+}
+
 /** The town's stage and its page (6D Slice 4). */
 export interface TownView {
   /** The stage's name for the word by the clock and the page's title ("Village"). */
@@ -104,4 +135,6 @@ export interface TownView {
   market: MarketView;
   /** The page's title and Known for block (6U Slice 8). */
   known: KnownView;
+  /** The town's way (6E Slice 8), once the town has walked one. */
+  way?: TownWayView;
 }

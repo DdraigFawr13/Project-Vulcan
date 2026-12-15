@@ -23,3 +23,7 @@ export function filled(words: string, data: Record<string, unknown>): string | u
   });
   return gap ? undefined : out;
 }
+
+/** `text` with each `{slot}` from `vars`, '' for a slot it lacks (6E Slice 8's views). */
+export const fillWords = (text: string, vars: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
