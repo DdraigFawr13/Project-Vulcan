@@ -15,13 +15,17 @@ export const MARKS_TABLES: Schemas = {
   },
   /** A carved stone: the story carved, its tile, the line it was carved with and the year. */
   stone: { story: 'entity', x: 'int', y: 'int', line: 'event', year: 'count' },
+  /** The stocks (6E Slice 8): their tile, the line they were set up with, the tick and sentence
+   * line they were last used for, and the line they came down with (0 while they stand). */
+  stocks: { x: 'int', y: 'int', line: 'event', used: 'int', last: 'event', fell: 'event' },
 };
 
 export const gibbetsOf = (world: WorldState): EntityRow[] => world.entities['gibbet'] ?? [];
 export const stonesOf = (world: WorldState): EntityRow[] => world.entities['stone'] ?? [];
+export const stocksOf = (world: WorldState): EntityRow[] => world.entities['stocks'] ?? [];
 
-/** The first free dry tile in rings `from` to `to` round the green, off every standing gibbet and
- * stone (a gibbet and a stone never share a tile). */
+/** The first free dry tile in rings `from` to `to` round the green, off every standing gibbet,
+ * stocks and stone (two marks never share a tile). */
 export function besideGreen(
   world: WorldState,
   content: EngineContent,
@@ -30,9 +34,10 @@ export function besideGreen(
 ): { x: number; y: number } | undefined {
   const g = greenOf(world);
   const taken = new Set(
-    [...stonesOf(world), ...gibbetsOf(world).filter((r) => !r['fell'])].map(
-      (r) => `${r['x']},${r['y']}`,
-    ),
+    [
+      ...stonesOf(world),
+      ...[...gibbetsOf(world), ...stocksOf(world)].filter((r) => !r['fell']),
+    ].map((r) => `${r['x']},${r['y']}`),
   );
   for (let r = from; r < to; r += 1)
     for (let dy = -r; dy <= r; dy += 1)

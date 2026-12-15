@@ -237,6 +237,13 @@ export interface DarkMark {
   why: number;
 }
 
+/** A mark on the land (6E Slice 8, V-329): its `items` frame and tile, drawn for everyone. */
+export interface LandMark {
+  frame: string;
+  x: number;
+  y: number;
+}
+
 export interface BuildView {
   /** The great work's row, first on the sheet (6U Slice 8), and every sited work for the map. */
   work?: GreatWorkRow;
@@ -276,6 +283,8 @@ export interface BuildView {
   carts: { x: number; y: number }[];
   /** The dark paths' marks, for the player alone (6E Slice 5 part 2). */
   dark: DarkMark[];
+  /** The marks on the land (6E Slice 8): the gibbet, stocks, cairns, carved stones, camp, cells. */
+  land: LandMark[];
   green: { x: number; y: number };
   want: { level: number; word: string };
   /** "5 people sleep under the open sky", or "none now". */

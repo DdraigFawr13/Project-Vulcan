@@ -9,6 +9,16 @@ export const TOWNPATHS_SCHEMAS = {
     takes: list(str()),
     gone: list(str()),
     shares: map(text),
+    page: obj({
+      head: text,
+      since: text,
+      child: text,
+      endsIf: text,
+      before: text,
+      was: text,
+      none: text,
+      now: text,
+    }),
     paths: list(
       obj({
         id,
@@ -24,9 +34,11 @@ export const TOWNPATHS_SCHEMAS = {
           'free',
         ),
         epithet: text,
+        word: text,
         why: text,
         lean: text,
         ends: map(text),
+        endsIf: text,
         behind: oneOf('law', 'trouble', 'houses', 'gone', 'cult', 'actors'),
         law: opt(str()),
         from: opt(str()),

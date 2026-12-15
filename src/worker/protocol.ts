@@ -238,6 +238,8 @@ export interface TileView {
   find?: FindView;
   /** The player's dark mark here (6E Slice 5 part 2): its words and line. */
   dark?: { text: string; known: boolean; line?: LedgerLine };
+  /** A mark on the land here (6E Slice 8): its title, what it is, what it does, its line. */
+  landMark?: { title: string; text: string; does?: string; line?: LedgerLine };
 }
 
 /** Yesterday's tally (P2.9): the date, logs felled, items carried into the store, berries

@@ -51,6 +51,27 @@ function knownRows(view: TownView): HTMLElement[] {
   return rows;
 }
 
+/** The town's way (6E Slice 8, V-329): the town path that holds, why with its line, what it leans,
+ * what would end it, then the ways walked before. */
+function wayRows(view: TownView): HTMLElement[] {
+  const w = view.way;
+  if (!w) return [];
+  const rows: HTMLElement[] = [el('h4', {}, w.head)];
+  if (w.now) rows.push(el('p', { class: 'muted' }, w.now));
+  if (w.epithet) {
+    const p = el('p', { 'data-testid': 'town-way' });
+    p.append(el('b', {}, w.epithet), `, ${w.since ?? ''}${w.why ? `: ${w.why}` : ''}. `);
+    if (w.line) p.append(why(w.line.id));
+    rows.push(p);
+    if (w.lean) rows.push(el('p', { class: 'aside' }, w.lean));
+    if (w.ends) rows.push(el('p', { class: 'aside' }, w.ends));
+  }
+  if (w.before.length)
+    rows.push(el('h4', {}, w.beforeHead), ...w.before.map((t) => el('p', {}, t)));
+  else if (w.none) rows.push(el('p', { class: 'muted' }, w.none));
+  return rows;
+}
+
 export class TownSheet {
   private mood: MoodView | undefined;
   private town: TownView | undefined;
@@ -104,6 +125,7 @@ export class TownSheet {
       panel.showView('mood', "The colony's mood", moodRows(this.mood));
     else if (page === 'town' && this.town)
       panel.showView('town', this.town.known.name ?? this.town.word, [
+        ...wayRows(this.town),
         ...knownRows(this.town),
         ...this.townRows(this.town),
       ]);

@@ -33,6 +33,7 @@ import { tavernPlace } from './tavern.ts';
 import { tilePlace } from './places.ts';
 import { tileFind } from './finds.ts';
 import { tileDark } from './darkmarks.ts';
+import { tileLandMark } from './landmarks.ts';
 import { tileFlood } from './floodtile.ts';
 import { tileLandWorks } from './landworks.ts';
 import type { ClockView, LedgerLine, TileView } from './protocol.ts';
@@ -149,6 +150,7 @@ export function tileView(
     ...(z === 0 && tavernPlace(w, x, y, lineOf)),
     ...(z === 0 && tileFind(w, x, y, lineOf)),
     ...(z === 0 && tileDark(w, x, y, lineOf)),
+    ...(z === 0 && tileLandMark(w, x, y, lineOf)),
     ...(z === 0 && tileFlood(w, i)),
     ...(z === 0 && tileLandWorks(w, i, lineOf)),
   };

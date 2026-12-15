@@ -19,6 +19,7 @@ import { lordView, namedLord } from './lordview.ts';
 import { feastDaysView } from './faithview.ts';
 import { colonyWays } from './waysview.ts';
 import { heardView, STRANGE_WAYS, strangeView } from './darklaws.ts';
+import { DEAD, deadView } from './deadlaw.ts';
 import type { AnswerView, RuledLawView } from './protocol-law.ts';
 import type { LedgerLine } from './protocol.ts';
 
@@ -35,6 +36,8 @@ export const RULED = [
   'sickness',
   'punishment',
   'killing',
+  // The dead law sits after Killing (6E Slice 8, V-329 q2): it worked from Slice 7 but had no row.
+  'dead',
   // Strange ways sits after Killing (6E Slice 5): it worked from Slice 4 but had no row.
   'strange-ways',
   'hearths',
@@ -99,5 +102,6 @@ export function ruledView(world: WorldState, id: string, line?: Line): RuledLawV
     ...(lord && { lord }),
     ...(HEARD_BY.has(id) && { heard: heardView(world, id, line) }),
     ...(id === STRANGE_WAYS && { strange: strangeView(world) }),
+    ...(id === DEAD && { dead: deadView(world, line) }),
   };
 }

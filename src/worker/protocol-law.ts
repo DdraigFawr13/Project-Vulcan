@@ -80,6 +80,18 @@ export interface RuledLawView {
   /** The Strange ways law (6E Slice 5): who keeps strange ways in the valley, a row each, or
    * `none` in words. */
   strange?: { rows: { text: string; why: number }[]; none?: string };
+  /** The dead law (6E Slice 8, V-329 q2): what each setting does, how each faith held in the
+   * valley takes it, this year's dead by how they were laid to rest, and the last three lines. */
+  dead?: {
+    each: string;
+    faithsHead: string;
+    /** "The Blood Moon" (its holders): "for Burn, against Bury." */
+    faiths: { name: string; n: number; text: string }[];
+    noFaith?: string;
+    yearHead: string;
+    tally: string;
+    lines: LedgerLine[];
+  };
 }
 
 /** A feast day on the Laws page (6B): "Cart Day, 1 Thawmonth", why it is kept and whether the law

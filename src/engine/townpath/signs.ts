@@ -31,8 +31,9 @@ export const TOWNPATH_TABLES: Schemas = {
     /** Part 2: who saw a prophecy come true, who agreed to an accusation. */
     ids: 'ints',
   },
-  /** Each town path: its id, the line that began it and its tick, the line that ended it. */
-  townPath: { path: 'text', line: 'event', at: 'int', ended: 'event' },
+  /** Each town path: its id, the line that began it and its tick, the line that ended it, and
+   * why it began and the share behind it in words (6E Slice 8, for the town page). */
+  townPath: { path: 'text', line: 'event', at: 'int', ended: 'event', why: 'text', share: 'text' },
 };
 
 type Sign = {

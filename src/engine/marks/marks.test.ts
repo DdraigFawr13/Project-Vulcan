@@ -117,4 +117,40 @@ describe('marks on the land', () => {
       true,
     );
   });
+
+  it('raises the stocks on the first day sat in them, uses them again, and takes them down a year unused', () => {
+    const w = createWorld(sim, 'anvil');
+    const ctx = contextFor(w, sim, defySystem);
+    const [p] = living(w);
+    const sentence = (day: number) =>
+      addEntity(w, 'sentence', {
+        ...{ person: p!.id, kind: 'stocks', day },
+        line: ctx.emit('calendar.day', { data: { day: 1, month: 'x' } }),
+      });
+    runAt(w, 0);
+    expect(w.entities['stocks'] ?? []).toEqual([]);
+    w.tick += DAY;
+    sentence(Math.floor(w.tick / DAY));
+    // Not before midnight's look, nor for a sentence of extra work.
+    addEntity(w, 'sentence', { person: p!.id, kind: 'work', day: 0, line: 0 });
+    runAt(w, 0);
+    const set = lines(w, 'mark.stocks');
+    expect(set).toHaveLength(1);
+    expect(set[0]!.actors).toEqual([p!.id]);
+    const stocks = w.entities['stocks']![0]!;
+    expect(stocks['fell']).toBe(0);
+    // Sat in again half a year on: still one stocks, used later.
+    w.tick += 168 * DAY;
+    sentence(Math.floor(w.tick / DAY));
+    runAt(w, 0);
+    expect(w.entities['stocks']).toHaveLength(1);
+    expect(stocks['used']).toBe(w.tick);
+    // A year less a day unused: standing; a year: down, with a line.
+    w.tick += (M.stocks.stands - 1) * DAY;
+    runAt(w, 0);
+    expect(stocks['fell']).toBe(0);
+    w.tick += DAY;
+    runAt(w, 0);
+    expect(stocks['fell']).toBe(lines(w, 'mark.stocksDown')[0]!.id);
+  });
 });
