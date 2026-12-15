@@ -36,10 +36,10 @@ export const RULED = [
   'sickness',
   'punishment',
   'killing',
-  // The dead law sits after Killing (6E Slice 8, V-329 q2): it worked from Slice 7 but had no row.
-  'dead',
   // Strange ways sits after Killing (6E Slice 5): it worked from Slice 4 but had no row.
   'strange-ways',
+  // The dead law follows, after Killing and Strange ways (6E Slice 8, V-329 q2, V-344).
+  'dead',
   'hearths',
   'feasts',
   'apprentices',
