@@ -21,6 +21,8 @@ export const GIFT_TABLES: Schemas = {
     // the outburst's line (0 none, once a life).
     ...{ taught: 'event', spells: 'text', lesson: 'count', by: 'entity', last: 'event' },
     ...{ signs: 'count', signLine: 'event', burst: 'event' },
+    // Part 2: `read` days read in their school's book toward the next spell, `readDay` the last.
+    ...{ read: 'count', readDay: 'int' },
   },
   /** A taught Gifted teaching one pupil of their school (Slice 2 q3), under the Apprentices law;
    * `ended` the tick it ended (0 while it holds). */
@@ -34,7 +36,7 @@ export const GIFT_TABLES: Schemas = {
 export const FRESH = {
   ...{ knacks: 0, said: 0, hand: 0, handJob: '', shown: 0, piece: 0, study: 0, studyDay: 0 },
   ...{ book: 0, taught: 0, spells: '', lesson: 0, by: 0, last: 0, signs: 0, signLine: 0 },
-  burst: 0,
+  ...{ burst: 0, read: 0, readDay: 0 },
 };
 
 /** The gift row of person `id`, if the gift system has rolled one. */

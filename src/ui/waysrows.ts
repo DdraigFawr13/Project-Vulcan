@@ -1,7 +1,7 @@
 // New ways on screen (6C Slice 6, V-221): the Skills tab's "New ways" (the puzzle, a row for each
 // hint with why? to its line, then each way known) and the Laws sheet's "Ways the colony knows"
 // under the New Ways law. Read-only but for why? (V-041); every word is the worker's.
-import type { ColonyWaysView, PersonWaysView, WayRow } from '../worker/index.ts';
+import type { ColonyWaysView, PersonWaysView, WalkerView, WayRow } from '../worker/index.ts';
 import { el } from './dom.ts';
 
 const why = (line: number): HTMLElement =>
@@ -23,7 +23,12 @@ function wayRow(r: WayRow, testid: string): HTMLElement {
 }
 
 /** A one-line row with why? when it has a line. */
-function lineRow(text: string, line: number | undefined, cls: string, testid: string): HTMLElement {
+export function lineRow(
+  text: string,
+  line: number | undefined,
+  cls: string,
+  testid: string,
+): HTMLElement {
   const row = el('p', {
     class: cls,
     'data-testid': testid,
@@ -58,3 +63,7 @@ export function colonyWayRows(ways: ColonyWaysView | undefined): HTMLElement[] {
     wayRow(ways.puzzled, 'puzzled'),
   ];
 }
+
+/** A taught Gifted's school and spells (P7 Slice 2) on the Skills tab; nothing for the untaught. */
+export const taughtRows = (t: WalkerView['taught']): HTMLElement[] =>
+  t ? [lineRow(t.text, t.why, 'lawset', 'taught')] : [];

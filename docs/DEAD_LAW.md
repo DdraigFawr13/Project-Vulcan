@@ -41,7 +41,7 @@ The gibbet, the yearly carved stone and marks that bring tales back; the grave-r
 - **Left for later:** the cult's stone, the outlaw camp and the hermit's cell as marks once left; the refusers' burial by night and the keepers' grumble.
 - **Measured (branch, 2 years each, no law set):** two stones each. Year 1: Anvil/1 carved Hrakmar's carved owl found 72 tiles north-west; Smoke/2 and Tallow/1 a hall feast ("5 ate fare and loaves of bread together in the hall"): the feast is the tale most held, so 2 of 3 first stones are a feast (left to the 6E balance check). Year 2: Anvil "Last winter was a hungry one: 84 days short", Smoke "A wolf went for Kolbur", Tallow a hungry winter, 36 days short. `mark.passed` lines in 2 years: Anvil 21, Smoke 47, Tallow 77 (all at the stones, importance 1). Smoke's one grave (Modin, day 168) was passed 961 person-hours in 40 days but brought nothing back: his death was unwitnessed, so it has no tale, and he had no kin. No hanging in any run, so the gibbet was seen only in `marks.test.ts`.
 
-## Part 3 as built (V-339)
+## Part 3 as built (V-340)
 
 - **Opening:** callings.json `grave-robber`, a dark path: greedy, fewer than 6 things owned (not worn, not food; calling test `owns`), a grave with goods to rob (test `graves`, build `robbable`), never after going straight. Stages: digs (every 28 days), then sells (every 14).
 - **Robbing (defy `rob.ts`):** at 23:00, awake and due, the robber opens the nearest grave with goods (never a child's, never a cairn, never twice) and keeps what was laid there as a stash of `grave-goods` (worth as the count; never eaten), `defy.robbed`. The pedlar's cart buys it while the path lasts (town.json `fence.paths`).

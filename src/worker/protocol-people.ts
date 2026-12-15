@@ -126,6 +126,9 @@ export interface WalkerView {
   /** New ways (6C Slice 6, V-221): the puzzle they are on and the ways they know; none when
    * neither. */
   ways?: PersonWaysView;
+  /** A taught Gifted's school and spells (P7 Slice 2), why? to the last spell's line; none for
+   * anyone untaught. */
+  taught?: { text: string; why: number };
   /** A stranger's page while the band speaks or they walk away (P5.9); none for the colony. */
   stranger?: StrangerView;
   /** Seen at work (V-194): the motion of the job they stand working (jobs.json `motion`, with

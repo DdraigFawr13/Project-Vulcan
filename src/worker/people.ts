@@ -29,6 +29,7 @@ import { jobShown } from './jobrows.ts';
 import { homeOf, strangerOf } from './strangers.ts';
 import { kinView } from './kinview.ts';
 import { personWays } from './waysview.ts';
+import { giftView } from './giftview.ts';
 import { scoutingWords } from './trips.ts';
 
 const nameOf = (list: readonly { id: string; name: string }[], id: string): string =>
@@ -171,6 +172,7 @@ export const walkersOf = (world: WorldState): WalkerView[] =>
     ...withHome(homeOf(world, p), strangerOf(world, p)),
     ...kinView(world, p),
     ...personWays(world, p),
+    ...giftView(world, p),
     ...darkView(world, p),
     // Rows appear once their station exists (V-071).
     work: content.work.priority.jobs
