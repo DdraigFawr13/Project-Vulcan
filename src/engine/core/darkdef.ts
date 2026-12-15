@@ -97,6 +97,8 @@ export interface DarkDef {
     share: number;
     watch: number;
     shunned: string;
+    /** Held for life by the grown kin of one an agreed accusation names (6E balance). */
+    kin: string;
     act: string;
     roles: readonly string[];
     /** A zealot ready to accuse with nobody to blame: the path's dry reason. */

@@ -26,7 +26,7 @@ function stoodBy(ctx: SystemContext, e: SimEvent): void {
 }
 
 /** A tale told to the one a slanderer's grudge is against: if it is the slanderer's lie, they
- * are caught in it, and the one lied about remembers. */
+ * are caught in it, and the one lied about remembers who (an avenger's wrong, 6E balance). */
 function toldThem(ctx: SystemContext, e: SimEvent): void {
   const { world, content } = ctx;
   const { caught, about } = content.callings.dark.lied;
@@ -43,7 +43,7 @@ function toldThem(ctx: SystemContext, e: SimEvent): void {
   for (const row of rows.filter((r) => r['person'] === liar)) {
     addMemory(ctx, row['person'] as number, caught, e.id, listener);
   }
-  addMemory(ctx, listener, about, e.id);
+  addMemory(ctx, listener, about, e.id, liar ?? 0);
 }
 
 /** One new line. */

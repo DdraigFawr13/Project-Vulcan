@@ -44,7 +44,7 @@
     "parts": ["head", "body", "left-arm", "right-arm"],
     "what": "was hurt in a brawl with {other}"
   },
-  "blows": { "unhurt": 30, "cowed": "cowed", "saw": "saw-beaten", "deep": "deep-wound", "killed": "kin-killed" },
+  "blows": { "unhurt": 30, "cowed": "cowed", "saw": "saw-beaten", "deep": "deep-wound", "killed": "kin-killed", "shamed": "shamed-by" },
   "leave": { "misery": 28, "mood": 4000, "household": true, "every": 28 },
   "starving": { "memory": "went-hungry", "belief": "valley-hungry" },
   "memories": {

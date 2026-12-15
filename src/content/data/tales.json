@@ -4,7 +4,7 @@
   "bend": { "chance": 25, "traits": { "hot-tempered": 15, "melancholic": 15, "sociable": 10, "greedy": 10 }, "softer": 30 },
   "beliefFadeDays": 56,
   "forgetDays": 112,
-"marks": {"near": 2, "season": 84, "robbed": "grave-robbed",
+"marks": {"near": 2, "season": 84, "robbed": "grave-robbed", "robbedBy": "grave-robbed-by",
   "gibbet": {"hangs": 84, "stands": 336, "slow": 2}, "stocks": {"stands": 336}, "page": {
 "gibbet.hung": ["The gibbet", "{name} hangs on the gibbet by the green, a warning to all, since {since}. They hang until the season turns; the empty gibbet stands a year after.", "Those who pass it feel dread, and are slower to take from the store this season. Once a season, their kin grieve again as they pass."],
 "gibbet": ["The gibbet", "The empty gibbet that held {name} stands by the green, since {since}. It comes down a year after they were cut down.", "Those who pass it feel dread, and are slower to take from the store this season."],

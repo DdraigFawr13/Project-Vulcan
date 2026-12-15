@@ -39,6 +39,7 @@ export const TALES_SCHEMAS = {
       season: num({ min: 1 }),
       // The memory a kin who finds a grave robbed holds for life, about the robber if seen.
       robbed: ref('memories'),
+      robbedBy: ref('memories'),
       gibbet: obj({ hangs: num({ min: 1 }), stands: num({ min: 1 }), slow: num({ min: 1 }) }),
       // 6E Slice 8 (V-329 q3): the stocks stand `stands` days after they were last used.
       stocks: obj({ stands: num({ min: 1 }) }),
