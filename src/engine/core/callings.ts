@@ -46,13 +46,16 @@ export type CallingTestKind =
   | 'graves'
   | 'owns'
   // P7 Slice 4: holds a tale of a living Gifted's spell or sign (gift.json `sheet.tales`) told in
-  // `from` days (`kin`: one about themselves, held by another: their own gift seen); the Strange
-  // ways law (`id`) at setting `event`. Part 3: born with a gift (`gifted`); `from` living others
-  // have cast a spell (`casters`).
+  // `from` days (`kin`: their own gift seen); the Strange ways law (`id`) at setting `event`.
+  // Part 3: born with a gift (`gifted`); `from` living others have cast a spell (`casters`).
   | 'giftseen'
   | 'law'
   | 'gifted'
-  | 'casters';
+  | 'casters'
+  | 'taught' // P7 Slice 6 (calling `gifted.ts`), the next three too
+  | 'station'
+  | 'kindness'
+  | 'pedlar';
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
@@ -156,6 +159,9 @@ export interface DarkActs {
   /** Part 3, the false Gifted (engine dark `trick.ts`): once in `every` days a trick for a grown-up
    * (not kin), paid `count` food. */
   trick?: { every: number; count: number };
+  /** P7 Slice 6, the bargain-witch (cunning `bargain.ts`): her cunning work; sells curses. */
+  cunning?: { every: number; count: number };
+  curse?: { every: number; count: number };
 }
 
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,

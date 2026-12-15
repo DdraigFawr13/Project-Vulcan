@@ -7,7 +7,7 @@ export interface WorkKindDef {
   title: string;
   lean?: string;
   trouble?: string;
-  by: 'lean' | 'store' | 'green' | 'burial' | 'bridge' | 'river';
+  by: 'lean' | 'store' | 'green' | 'burial' | 'bridge' | 'river' | 'aura';
   /** Offered only while law `law` stands at setting `to` (the turned river: The land, Bend it). */
   law?: { law: string; to: string };
   /** Its own stages in place of the works' (the turned river: bed, dam, letting in). */
@@ -38,6 +38,17 @@ export interface WorksDef {
    * stretch runs `margin` tiles of river past it each way; its new bed is dug on ground at most
    * `rise` metres over the river where it leaves, away from the homes, at most `longest` tiles. */
   river: { reach: number; margin: number; rise: number; longest: number };
+  /** The stone circle (P7 Slice 7, V-354): footprint within `near` of an aura spot; near a
+   * finished one, `power` more, lessons `lessons` times, a cast's rest `rest` per cent; voices
+   * of the peoples whose magic view is in `speak`. */
+  circle: {
+    near: number;
+    size: { w: number; h: number };
+    power: number;
+    lessons: number;
+    rest: number;
+    speak: readonly string[];
+  };
   kinds: readonly WorkKindDef[];
 }
 

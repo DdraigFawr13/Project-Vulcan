@@ -1,6 +1,6 @@
 // Shape of the cunning crafts file (src/content/data/cunning.json, P7 Slice 6, V-343). What each
 // dial does: engine/core/cunning.ts and docs/STILL_AND_WARDS.md.
-import { list, map, num, obj, ref } from './schema';
+import { list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, id, text } from './schema-fields';
 
 export const CUNNING_SCHEMAS = {
@@ -10,7 +10,15 @@ export const CUNNING_SCHEMAS = {
       schools: list(ref('schools')),
       minutes: num({ min: 1 }),
       wrong: num({ min: 0, max: 100 }),
-      recipes: list(obj({ id, makes: ref('items'), from: map(count, 'items'), name: text })),
+      recipes: list(
+        obj({
+          id,
+          makes: ref('items'),
+          from: map(count, 'items'),
+          name: text,
+          only: opt(oneOf('lame')),
+        }),
+      ),
       sleep: obj({
         hour: num({ min: 0, max: 23 }),
         below: count,
@@ -42,6 +50,21 @@ export const CUNNING_SCHEMAS = {
       sick: num({ min: 1 }),
       pay: list(ref('items')),
       after: map(text),
+      feared: text,
+    }),
+    curse: obj({
+      ill: str(),
+      buyers: list(ref('traits')),
+      grudges: list(ref('memories')),
+      pay: list(ref('items')),
+      boast: num({ min: 1, max: 100 }),
+      fell: text,
+      how: obj({ boast: text, moot: text, ward: text }),
+      harms: obj({ fever: text, row: text, beast: text }),
+      sour: num({ min: 1, max: 100 }),
+      lame: obj({ days: num({ min: 1 }), salve: num({ min: 0, max: 23 }) }),
+      find: list(str()),
+      deeds: obj({ ease: text, find: text, birth: text }),
     }),
   }),
 };

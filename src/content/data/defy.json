@@ -68,7 +68,7 @@
   "hear": {
     "named": 3,
     "fine": { "times": 2, "brawl": 2, "tool": 4 },
-    "did": { "took": "taking from the store",
+    "did": { "took": "taking from the store", "cursed": "buying a curse",
       "robbed": "robbing a grave", "hid": "taking from the tithe barn", "brawled": "brawling", "cheated": "selling false cures", "killed": "a killing", "helped": "helping an outlaw" },
     "killing": { "law": "killing", "acts": ["killed"], "price": 12, "half": 50, "refused": { "by": -6, "days": 84, "text": "the valley would not hang {name}" } }
   },

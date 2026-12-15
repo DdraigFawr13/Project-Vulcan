@@ -47,6 +47,12 @@ const testFields = {
     'gifted',
     'casters',
     'law',
+    // P7 Slice 6: a taught Gifted of the schools in `id` ("a|b"); a piece `id` stands.
+    'taught',
+    'station',
+    // P7 Slice 6 part 4b: a kindness from one she cursed; her name carried off by the pedlar.
+    'kindness',
+    'pedlar',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -109,6 +115,9 @@ const acts = obj({
   track: opt(percent),
   // Part 3, the false Gifted (engine dark `trick.ts`).
   trick: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  // P7 Slice 6, the bargain-witch (engine cunning `bargain.ts`): eases the sick, sells curses.
+  cunning: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  curse: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
 });
 const stage = obj({
   id,

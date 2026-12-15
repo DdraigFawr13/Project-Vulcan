@@ -6,7 +6,7 @@ import { TICKS_PER_DAY } from '../core/index.ts';
 import { addEntity, removeEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { droughtInto, streamsLow } from '../weather/index.ts';
-import { wellsOf } from './well.ts';
+import { foundOf, wellsOf } from './well.ts';
 
 /** Each hour: wells back once the drought is over; at midnight, the next well dry if it is due. */
 export function wellsDry(ctx: SystemContext): void {
@@ -20,7 +20,8 @@ export function wellsDry(ctx: SystemContext): void {
   }
   if (world.tick % TICKS_PER_DAY || into < d.well || (into - d.well) % d.streams) return;
   const dry = new Set(rows.map((r) => r['well']));
-  const wet = wellsOf(world).filter((w) => !dry.has(w.id));
+  // A well whose water a Gifted found never runs dry (P7 Slice 7, V-354).
+  const wet = wellsOf(world).filter((w) => !dry.has(w.id) && !foundOf(world, w.id));
   const map = world.map;
   const height = (w: (typeof wet)[number]) =>
     map.elevation[(w['y'] as number) * map.width + (w['x'] as number)]!;
@@ -29,7 +30,7 @@ export function wellsDry(ctx: SystemContext): void {
     undefined,
   );
   if (!top) return;
-  const left = wet.length - 1;
+  const left = wet.length - 1 + wellsOf(world).filter((w) => foundOf(world, w.id)).length;
   const line = ctx.emit('build.wellDry', {
     causes: [streamsLow(world) || world.systems['weather']!['drought']!],
     data: {

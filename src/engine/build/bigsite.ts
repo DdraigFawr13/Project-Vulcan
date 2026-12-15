@@ -18,17 +18,21 @@ const overlaps = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** The best site for a footprint of `size` by `anchor` (as a house is sited by the green), tried
- * either way round, never over `avoid` (a site sent back); undefined with no ground. */
+ * either way round, never over `avoid` (a site sent back), only where `keep` holds if given (the
+ * stone circle: beside its aura spot); undefined with no ground. */
 export function siteWork(
   world: WorldState,
   content: EngineContent,
   anchor: Spot,
   size: { w: number; h: number },
   avoid?: Rect,
+  keep?: (r: Rect) => boolean,
 ): Site | undefined {
-  const fit = avoid
-    ? (r: Rect, door: Spot) => (overlaps(r, avoid) ? undefined : { door, score: 0 })
-    : undefined;
+  const fit =
+    avoid || keep
+      ? (r: Rect, door: Spot) =>
+          (avoid && overlaps(r, avoid)) || (keep && !keep(r)) ? undefined : { door, score: 0 }
+      : undefined;
   for (const s of [size, { w: size.h, h: size.w }]) {
     const site = siteFor(world, content, anchor, s, undefined, undefined, undefined, [], fit);
     if (site) return site;

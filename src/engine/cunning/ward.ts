@@ -7,13 +7,16 @@
 // the door and carves it; the household pays one of `pay` from the store. A ward stands until the
 // house is no longer built. What it does is read through entity `charm.ts` (`wardOn`): beasts keep
 // off its ground (herding fight), a catching sickness gets into the household less (health sick),
-// and no spell crosses its door (the gift's healing and warming); witchcraft waits for part 4.
+// and no spell crosses its door (the gift's healing and warming). Part 4: against witchcraft,
+// asked after a curse's wasting fever, or under Watch or Drive out by a household that fears a
+// Gifted of another house; no curse lands under it (bargain.ts).
 import type { EntityRow, SimEvent, Stub } from '../core/index.ts';
 import { itemName } from '../core/index.ts';
 import { homeName, householdOf, housesOf, seasonKey } from '../build/index.ts';
-import { addEntity, alive, entityOf, personOf, type Schemas } from '../entity/index.ts';
+import { addEntity, alive, darkActs, entityOf, personOf, tableOf } from '../entity/index.ts';
+import type { Schemas } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { giftOf, isGifted } from '../gift/index.ts';
+import { fearsOf, giftOf, isGifted, waysNow } from '../gift/index.ts';
 import { illDef, illsOf } from '../health/index.ts';
 import { takeFrom } from '../goods/index.ts';
 import { allLines } from '../log/index.ts';
@@ -46,21 +49,55 @@ function carver(ctx: SystemContext, p: EntityRow): boolean {
   return content.cunning.ward.schools.includes(g['school'] as string);
 }
 
-/** The misfortune of the last day that makes the household ask for a ward `against`, if any. */
-function misfortune(ctx: SystemContext, ids: readonly number[], against: string) {
+/** A bout shown in the last day in the household: a curse's fever (`curse`) or another. */
+function sickIn(ctx: SystemContext, ids: readonly number[], curse: boolean) {
   const { world, content } = ctx;
-  const since = world.tick - 1440;
-  if (against === 'sickness') {
-    const bout = illsOf(world).find(
-      (r) =>
-        ids.includes(r['person'] as number) &&
-        (r['line'] as number) > 0 &&
-        (r['shows'] as number) > since,
+  const bout = illsOf(world).find(
+    (r) =>
+      ids.includes(r['person'] as number) &&
+      (r['line'] as number) > 0 &&
+      (r['shows'] as number) > world.tick - 1440 &&
+      (r['ill'] === content.cunning.curse.ill) === curse,
+  );
+  if (!bout) return undefined;
+  const ill = (illDef(content, bout['ill'] as string)?.name ?? '').replace(/^(the|a) /, '');
+  return { line: bout['line'] as number, who: bout['person'] as number, ill };
+}
+
+/** Under Watch or Drive out, one of the household who fears a Gifted of another house. */
+function fearIn(ctx: SystemContext, ids: readonly number[]) {
+  const { world, content } = ctx;
+  const ways = waysNow(world, content);
+  if (ways !== content.gift.seen.watch && ways !== content.gift.seen.drive) return undefined;
+  for (const g of tableOf(world, 'gift')) {
+    const q = personOf(world, g['person']);
+    if (q?.['status'] !== 'alive' || ids.includes(q.id) || !isGifted(content, g['tier'] as string))
+      continue;
+    const who = fearsOf(world, content, q.id).find((id) => ids.includes(id));
+    const line = Math.max(
+      ...(['signLine', 'castLine', 'outsideLine'] as const).map((k) => (g[k] as number) || 0),
     );
-    if (!bout) return undefined;
-    const ill = (illDef(content, bout['ill'] as string)?.name ?? '').replace(/^(the|a) /, '');
-    return { line: bout['line'] as number, who: bout['person'] as number, ill };
+    if (who !== undefined && line > 0) {
+      const words = content.cunning.ward.feared
+        .replace('{name}', (personOf(world, who)?.['name'] as string) ?? 'one of them')
+        .replace('{witch}', q['name'] as string);
+      return { line, who, ill: '', words };
+    }
   }
+  return undefined;
+}
+
+/** The misfortune of the last day that makes the household ask for a ward `against`, if any. */
+function misfortune(
+  ctx: SystemContext,
+  ids: readonly number[],
+  against: string,
+): { line: number; who: number; ill: string; words?: string } | undefined {
+  const { world } = ctx;
+  if (against === 'sickness') return sickIn(ctx, ids, false);
+  if (against === 'witchcraft') return sickIn(ctx, ids, true) ?? fearIn(ctx, ids);
+  if (against !== 'beasts') return undefined;
+  const since = world.tick - 1440;
   const bit = allLines(world).find(
     (e: SimEvent | Stub) =>
       e.type === 'wild.attacked' && e.tick > since && 'actors' in e && ids.includes(e.actors[0]!),
@@ -77,8 +114,8 @@ export function wardHour(ctx: SystemContext): void {
     const h = houses.find((x) => x.id === w['house']);
     if (!w['ended'] && (!h || h['state'] !== 'built')) w['ended'] = world.tick;
   }
-  const by = alive(world).filter((p) => carver(ctx, p))[0];
-  if (!by) return;
+  const by = alive(world).filter((p) => carver(ctx, p));
+  if (!by.length) return;
   for (const h of houses) {
     if (h['of'] || h['hall'] || !h['owner'] || h['state'] !== 'built') continue;
     const ids = householdOf(world, h['owner'] as number);
@@ -87,14 +124,21 @@ export function wardHour(ctx: SystemContext): void {
   }
 }
 
-function ask(ctx: SystemContext, h: EntityRow, ids: number[], against: string, by: EntityRow) {
+function ask(ctx: SystemContext, h: EntityRow, ids: number[], against: string, all: EntityRow[]) {
+  // The first carver not of the household; against witchcraft, never one who sells curses.
+  const by = all.find(
+    (p) =>
+      !ids.includes(p.id) &&
+      !(against === 'witchcraft' && darkActs(ctx.world, ctx.content, p.id).curse),
+  );
+  if (!by) return;
   const { world, content } = ctx;
   if (wards(ctx).some((w) => w['house'] === h.id && w['against'] === against && !w['ended']))
     return;
   const m = misfortune(ctx, ids, against);
-  if (!m || ids.includes(by.id)) return;
+  if (!m) return;
   const asker = personOf(world, h['owner'] as number)!;
-  const after = (content.cunning.ward.after[against] ?? '')
+  const after = (m.words ?? content.cunning.ward.after[against] ?? '')
     .replace('{name}', (personOf(world, m.who)?.['name'] as string) ?? 'one of them')
     .replace('{ill}', m.ill);
   const line = ctx.emit('ward.asked', {

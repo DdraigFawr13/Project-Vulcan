@@ -26,6 +26,16 @@
      "bone": 1
     },
     "name": "a sleeping draught"
+   },
+   {
+    "id": "salve",
+    "makes": "draught-salve",
+    "from": {
+     "herbs": 2,
+     "fat": 1
+    },
+    "name": "a beast salve",
+    "only": "lame"
    }
   ],
   "sleep": {
@@ -134,7 +144,35 @@
   ],
   "after": {
    "sickness": "{name}'s {ill}",
-   "beasts": "the wolf that went for {name}"
+   "beasts": "the wolf that went for {name}",
+   "witchcraft": "the wasting fever that took {name}"
+  },
+  "feared": "{name}'s fear of {witch}"
+ },
+ "curse": {
+  "ill": "witch-fever",
+  "buyers": ["greedy", "hot-tempered", "melancholic"],
+  "grudges": ["brawled", "insulted", "humiliated", "wronged", "kin-cursed", "robbed-by", "flogged-by", "branded-by", "stocks-by", "kin-cast-out", "kin-hanged", "kin-killed", "deep-wound", "blood-debt", "cowed"],
+  "pay": ["smoked", "bread", "meal", "honey", "salt", "candle", "cloak", "tunic", "smock"],
+  "boast": 10,
+  "fell": "fell to it out of nowhere, and wastes",
+  "how": {
+   "boast": "{buyer} boasted of it at {tavern}",
+   "moot": "the moot named {name}",
+   "ward": "the ward turned it aside"
+  },
+  "harms": {
+   "fever": "a wasting fever",
+   "row": "a row of the {crop} soured to half",
+   "beast": "{a} {animal} {they} tamed lamed"
+  },
+  "sour": 50,
+  "lame": { "days": 21, "salve": 8 },
+  "find": ["light-fingered"],
+  "deeds": {
+   "ease": "eased {other}'s {ill} with the gift",
+   "find": "found {count} {what} hidden away and gave it back to the store",
+   "birth": "saw a weak {young} through its first days"
   }
  }
 }

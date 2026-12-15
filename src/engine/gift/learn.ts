@@ -5,7 +5,7 @@
 // lessons; `learn.hours` of them make a season, and the next spell within the pupil's power,
 // with a line naming the teacher. Nobody casts until Slice 3.
 import { pronouns, type EntityRow } from '../core/index.ts';
-import { personOf } from '../entity/index.ts';
+import { byCircle, personOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { canTeach, nextSpell, rowOf, spellsOf } from './tables.ts';
 
@@ -101,7 +101,9 @@ export function learnHour(ctx: SystemContext): void {
     if (!p || p['status'] !== 'alive') continue;
     const t = teacherOf(ctx, g, witches);
     if (!t || !together(ctx, p, t.p)) continue;
-    Object.assign(g, { lesson: (g['lesson'] as number) + 1, by: t.p.id });
+    // By a stone circle an hour of lessons counts `circle.lessons` times (V-354 q2).
+    const hours = byCircle(world, content, p) ? content.works.circle.lessons : 1;
+    Object.assign(g, { lesson: (g['lesson'] as number) + hours, by: t.p.id });
     if ((g['lesson'] as number) >= content.gift.learn.hours) learnt(ctx, g, p, t, next!.id);
   }
 }

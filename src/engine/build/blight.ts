@@ -76,9 +76,12 @@ export function tileYield(
   if (ints(f, 'drowned').includes(tile)) return 0;
   const { loss, cap } = content.buildings.field.dry;
   const lost = Math.min(cap, loss * (ints(f, 'dry')[tilesOf(f).indexOf(tile)] ?? 0));
-  const got = Math.round(
+  const whole = Math.round(
     (yieldAt(world, content, cropYield, tile) * (100 - lost + tendedOf(content, f))) / 100,
   );
+  // A row soured by a bought curse (P7 Slice 6 part 4b, cunning `harm.ts`).
+  const soured = ((f['soured'] as number[] | undefined) ?? []).includes(tile);
+  const got = soured ? Math.round((whole * content.cunning.curse.sour) / 100) : whole;
   return f['cut'] ? Math.round((got * (f['cut'] as number)) / 100) : got;
 }
 
@@ -92,7 +95,7 @@ function tendedOf(content: EngineContent, f: EntityRow): number {
 
 /** The field is clear of blight, dry days and early cutting (sown anew, reaped, or lost). */
 export const clearBlight = (): Record<string, unknown> => ({
-  ...{ blight: [], dry: [], watered: [], cut: 0, eaten: [], drowned: [], tended: 0 },
+  ...{ blight: [], dry: [], watered: [], cut: 0, eaten: [], drowned: [], tended: 0, soured: [] },
 });
 
 /** Blight starts on one tile of the field; a crop grown enough goes ripe at once. */

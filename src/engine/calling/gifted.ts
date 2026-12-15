@@ -1,0 +1,84 @@
+// P7 Slice 6's tests for the bargain-witch: `taught`, a taught and grown Gifted of one of the
+// schools in `id` ("mind|life"), citing the line they were taught; `station`, a furniture piece
+// of kind `id` (the still) stands in the valley, citing the line that made it. Part 4b's turns:
+// `kindness`, she holds a fresh memory of `id` ("a|b") about one she cursed (the `curse` table,
+// read as data); `pedlar`, at her path's last stage, her trade known (the path's `known`, or a
+// curse of hers traced), a pedlar's cart (the market's `cart` table) came since the stage began.
+import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
+import { lower } from '../core/index.ts';
+import { piecesOf } from '../build/index.ts';
+import { pathOf, personOf } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
+import { giftOf, isGifted } from '../gift/index.ts';
+import type { Measure } from './bar.ts';
+
+const none = (word = ''): Measure => ({ pass: false, score: 0, word, skill: '', cite: 0 });
+
+/** Taught in one of the schools of `t.id`; {n} the school. */
+function taughtTest(
+  world: WorldState,
+  content: EngineContent,
+  p: EntityRow,
+  t: CallingTest,
+): Measure {
+  const g = giftOf(world, p.id);
+  const school = (g?.['school'] as string) ?? '';
+  if (!g?.['taught'] || !isGifted(content, g['tier'] as string)) return none();
+  if (!grown(world, content, p) || !(t.id ?? '').split('|').includes(school)) return none();
+  const name = lower(content.schools.find((s) => s.id === school)?.name ?? school);
+  return { pass: true, score: 1, word: t.word.replace('{n}', name), skill: '', cite: 0 };
+}
+
+/** A piece of kind `t.id` is made and stands. */
+function stationTest(world: WorldState, t: CallingTest): Measure {
+  const piece = piecesOf(world, t.id)[0];
+  if (!piece) return none();
+  return { pass: true, score: 1, word: t.word, skill: '', cite: (piece['line'] as number) ?? 0 };
+}
+
+const cursesBy = (world: WorldState, p: EntityRow): EntityRow[] =>
+  (world.entities['curse'] ?? []).filter((r) => r['witch'] === p.id);
+
+/** She holds a memory of one of `t.id` about one she cursed; {about} their name. */
+function kindnessTest(world: WorldState, p: EntityRow, t: CallingTest): Measure {
+  const cursed = new Set(cursesBy(world, p).map((r) => r['target'] as number));
+  const ids = (t.id ?? '').split('|');
+  const m = (world.entities['memory'] ?? [])
+    .filter((x) => x['person'] === p.id && (x['until'] as number) > world.tick)
+    .filter((x) => ids.includes(x['memory'] as string) && cursed.has(x['about'] as number))
+    .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
+  const who = m && personOf(world, m['about']);
+  if (!m || !who) return none();
+  const word = t.word.replace('{about}', who['name'] as string);
+  return { pass: true, score: 1, word, skill: '', cite: m['line'] as number };
+}
+
+/** At her path's last stage, known, a cart came since the stage began; cites the cart. */
+function pedlarTest(world: WorldState, content: EngineContent, p: EntityRow, t: CallingTest) {
+  const row = pathOf(world, p.id);
+  const def = row && content.callings.callings.find((c) => c.id === row['path']);
+  if (!row || !def || (row['stage'] as number) < def.stages.length - 1) return none();
+  const known = (row['known'] as number) > 0 || cursesBy(world, p).some((r) => r['traced']);
+  const cart = (world.entities['cart'] ?? [])
+    .map((c) => c['line'] as number)
+    .filter((l) => l > (row['line'] as number))
+    .sort((a, b) => b - a)[0];
+  if (!known || !cart) return none();
+  return { pass: true, score: 1, word: t.word, skill: '', cite: cart };
+}
+
+/** The tests this file answers. */
+export const CUNNING = new Set(['taught', 'station', 'kindness', 'pedlar']);
+
+/** One of `CUNNING`'s tests. */
+export function cunningTest(
+  world: WorldState,
+  content: EngineContent,
+  p: EntityRow,
+  t: CallingTest,
+): Measure {
+  if (t.test === 'taught') return taughtTest(world, content, p, t);
+  if (t.test === 'kindness') return kindnessTest(world, p, t);
+  if (t.test === 'pedlar') return pedlarTest(world, content, p, t);
+  return stationTest(world, t);
+}
