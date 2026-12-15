@@ -749,5 +749,11 @@
 {"id":"rite.raised","importance":3,"template":"{name} raised {what}: {does}.","stop":"world","notable":{}},
 {"id":"rite.deadWarned","importance":3,"template":"The moot heard that {name} raised the dead, and warned {them}: {laid}.","stop":"world","notable":{}},
 {"id":"rite.deadCast","importance":3,"template":"The moot heard that {name} raised the dead again, and cast {them} out of the valley.","stop":"world","notable":{}},
-{"id":"rite.deadBook","importance":2,"template":"Among {dead}'s grave goods {name} found a book of the dead."}
+{"id":"rite.deadBook","importance":2,"template":"Among {dead}'s grave goods {name} found a book of the dead."},
+{"id":"rite.feyLost","importance":2,"template":"{name} was lost a night by the {place}, and came home at dawn strange."},
+{"id":"rite.feyGift","importance":2,"template":"Something was left at {name}'s door in the night: {what}."},
+{"id":"rite.feyBargain","importance":2,"template":"{name} left {what} at the {place} by night, for the household's luck."},
+{"id":"rite.feyTaken","importance":3,"template":"{name} went out to the {place} in the night and did not come back: taken by the Fair Folk.","stop":"world","notable":{}},
+{"id":"rite.feyHome","importance":3,"template":"{name} came home from the {place} after a year and a day, changed: {change}; {watch}.","stop":"world","notable":{}},
+{"id":"rite.feyNever","importance":3,"template":"A year and a day passed and {name} did not come home from the {place}: {watch}, and {they} are mourned with no grave.","stop":"world","notable":{}}
 ]

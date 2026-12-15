@@ -60,6 +60,9 @@ const testFields = {
     // P7 Slice 8: buried one close (dark.dead `close`) within `from` days; a book of the dead held.
     'mourns',
     'deadbook',
+    // Part 2: `from` hours alone by an old place after dark this season; a ward over their door.
+    'fey',
+    'warded',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -136,6 +139,12 @@ const acts = obj({
   sit: opt(obj({ every: num({ min: 1 }) })),
   speak: opt(obj({ every: num({ min: 1 }) })),
   raise: opt(obj({ every: num({ min: 1 }) })),
+  // Part 2, the fey-touched (engine rite `fey.ts`): lost a night, gifts at the door, bargains of
+  // `count` goods, each once in `every` days; `taken` for a year and a day.
+  lost: opt(obj({ every: num({ min: 1 }) })),
+  gifts: opt(obj({ every: num({ min: 1 }) })),
+  bargain: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
+  taken: opt(bool()),
 });
 const stage = obj({
   id,
@@ -342,6 +351,21 @@ export const CALLINGS_SCHEMAS = {
           ...{ grave: text, cairn: text, robber: text, hidden: text, tale: text, none: text },
           ...{ beast: text, worker: text, guards: text, works: text, seen: text },
           ...{ filled: text, laid: text },
+        }),
+      }),
+      // Part 2, the fey-touched (engine rite `fey.ts`, docs/THE_DEAD_AND_FEY.md).
+      fey: obj({
+        ...{ path: str(), schools: list(ref('schools')), places: map(text, 'schools') },
+        ...{ near: num({ min: 1 }), alone: num({ min: 1 }), dusk: num({ min: 0, max: 23 }) },
+        ...{ dawn: num({ min: 0, max: 23 }), season: num({ min: 1 }), hour: num({ max: 23 }) },
+        ...{ finds: list(ref('items')), count: num({ min: 1 }), luck: num({ max: 100 }) },
+        ...{ rot: list(ref('items')), pay: list(ref('items')), tier: ref('tiers') },
+        ...{ away: num({ min: 1 }), never: num({ max: 100 }) },
+        ...{ strange: ref('memories'), lucky: ref('memories'), back: ref('memories') },
+        grief: ref('memories'),
+        words: obj({
+          ...{ hours: text, find: text, rot: text, woke: text, stronger: text },
+          ...{ watched: text, alone: text, same: text },
         }),
       }),
     }),

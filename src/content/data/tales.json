@@ -265,6 +265,11 @@
       "{name} was seen {seen}.",
       "{name} calls the dead up out of the ground."
     ] },
+    { "id": "fey-touched-seen", "event": "dark.sign", "only": { "path": "fey-touched" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} keeps odd hours out by the old place.",
+      "{name} was seen {seen}.",
+      "{name} has struck a bargain with the Fair Folk."
+    ] },
     { "id": "false-gift", "event": "dark.trick", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has a knack for odd things, they say.",
       "{name} {what} for {other}.",

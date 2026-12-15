@@ -62,7 +62,9 @@ export type CallingTestKind =
   | 'sky' // P7 Slice 7 part 3 (calling `gifted.ts`): a drought or a hard frost, by school
   | 'stone' // part 4: a circle or a standing stone by an aura spot (entity `holyStone`)
   | 'mourns' // P7 Slice 8: buried one close lately
-  | 'deadbook'; // a book of the dead held
+  | 'deadbook' // a book of the dead held
+  | 'fey' // part 2: hours alone by an old place after dark
+  | 'warded'; // a ward over their door
 
 /** One test of a bar. `trait`: holds one of `any` and none of `none`; `trusted`: among the `top`
  * most trusted grown-ups; `friends`: friends (colony `talkersOf`: told or heard a tale lately) with `share` per cent of the other living;
