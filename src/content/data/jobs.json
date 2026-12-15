@@ -24,6 +24,7 @@
   {"id":"tan","name":"Tanning","worker":"tanner","skill":"crafting","requirements":{},"workplace":"pits","serves":"goods","motion":"crouch"},
   {"id":"tailor","name":"Tailoring","worker":"tailor","skill":"crafting","requirements":{},"workplace":"table","serves":"goods","motion":"bench","effect":{"kind":"drift","colours":["#d0503a","#4a78c8"],"count":1}},
   {"id":"heal","name":"Healing","worker":"herbalist","skill":"herbalism","requirements":{"intellect":10},"workplace":"herbs","outputs":{"herbs":1},"serves":"health","motion":"crouch"},
+  {"id":"gift","name":"Work of the gift","worker":"Gifted","requirements":{},"workplace":"sickbed","serves":"health","motion":"crouch"},
   {"id":"chandle","name":"Candlemaking","worker":"chandler","skill":"crafting","requirements":{},"workplace":"hearth","serves":"goods","motion":"stir","effect":{"kind":"puff","colours":["#f4efe4"],"count":2}},
   {"id":"beekeep","name":"Beekeeping","worker":"beekeeper","skill":"farming","requirements":{},"workplace":"skeps","serves":"food","motion":"crouch","effect":{"kind":"drift","colours":["#ffd040","#3a2a10"],"count":3}},
   {"id":"charcoal","name":"Charcoal","worker":"charcoal burner","skill":"woodcutting","requirements":{},"workplace":"clamp","serves":"materials","motion":"stir","effect":{"kind":"puff","colours":["#7a766e","#98948c"],"count":3}},

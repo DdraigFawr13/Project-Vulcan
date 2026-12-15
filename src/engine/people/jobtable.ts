@@ -13,6 +13,7 @@ import { takeUpThatching, tending, thatching, TRADE_JOBS } from '../crafts/index
 import { limeBurning, masonry, takeUpLime, takeUpMasonry } from '../crafts/index.ts';
 import { cleaningWell, takeUpAsk, takeUpWellCleaning } from '../crafts/index.ts';
 import { burying, takeUpBurial, takeUpNursing } from '../care/index.ts';
+import { giftMinute, takeUpGift } from '../gift/index.ts';
 import { farming, foraging, gatherMinute, mining, takeUpFarming } from '../land/index.ts';
 import { takeUpForaging, takeUpGathering, takeUpMarked, takeUpMining } from '../land/index.ts';
 import { SEARCH_TASKS, scouting, searching, takeUpScouting } from '../land/index.ts';
@@ -80,6 +81,8 @@ export const JOBS: Readonly<Record<string, JobRow>> = {
   smith: { takeUp: takeUpSmithing, work: smithing, holds: true },
   'craft-tools': { takeUp: takeUpKnapping, work: knapping, holds: true },
   heal: { takeUp: takeUpNursing },
+  // The work of the gift (P7 Slice 3): the taught Gifted, beside the sick or at a house's hearth.
+  gift: { takeUp: takeUpGift, work: giftMinute },
   chandle: { takeUp: takeUpChandling, work: chandling },
   beekeep: { takeUp: takeUpBeekeeping, work: beekeeping },
   brew: { takeUp: takeUpBrewing, work: brewing, holds: true },

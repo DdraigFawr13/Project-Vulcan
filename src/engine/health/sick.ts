@@ -25,7 +25,8 @@ export const SICK_TABLES: Schemas = {
    * line; `healer` who last gave a draught, at `draught` (tick), and `cut` the per cent it takes
    * off a grave case's death chance; `herbless` the tick a draught found no herbs (0 never);
    * under the Sickness law (P6.5, care/apart.ts) `sent` the line that sent a catching case to
-   * the sick-house or away, `kept` the line where kin kept them at home. */
+   * the sick-house or away, `kept` the line where kin kept them at home; `magic` the spells cast
+   * on it (P7 Slice 3, gift `heal.ts`), `a|b`. */
   ill: {
     person: 'entity',
     ill: 'text',
@@ -47,6 +48,7 @@ export const SICK_TABLES: Schemas = {
     herbless: 'int',
     sent: 'event',
     kept: 'event',
+    magic: 'text',
   },
   /** Hours today with warmth at nothing, per person (`day` the game day counted). */
   chilled: { person: 'entity', day: 'int', hours: 'count' },
@@ -122,7 +124,7 @@ export function expose(
     ...{ person: p.id, ill: def.id, state: 'coming', caught: world.tick, shows, ends: 0 },
     ...{ crisis: 0, grave: 0, how, water: opts.water ?? 0, from: opts.from ?? 0 },
     ...{ cause: causes.find((c) => c > 0) ?? 0, line: 0, turned: 0, healer: 0, draught: 0 },
-    ...{ cut: 0, herbless: 0, sent: 0, kept: 0 },
+    ...{ cut: 0, herbless: 0, sent: 0, kept: 0, magic: '' },
   });
   const bout = illsOf(world).find((r) => r.id === row)!;
   if (shows <= world.tick) show(ctx, p, bout, def);
