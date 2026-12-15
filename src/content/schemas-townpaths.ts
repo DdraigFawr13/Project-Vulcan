@@ -43,7 +43,7 @@ export const TOWNPATHS_SCHEMAS = {
         favour: opt(str()),
         whys: opt(map(text)),
         shun: opt(count),
-        seek: opt(list(str())),
+        seeks: opt(list(str())),
         draw: opt(num({ min: 0, max: 100 })),
       }),
     ),

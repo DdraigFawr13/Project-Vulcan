@@ -120,15 +120,20 @@ export function favourFor(ctx: SystemContext, t: Take): void {
   townFavour(ctx, t.line);
 }
 
-/** The world's answer (6E Slice 6 part 2, V-332): a town path's favour cause (the free valley),
- * and a killer left unpunished, read from the town path system's state as data. */
+/** The world's answer (6E Slice 6 part 2, V-333): a town path's favour cause (the free valley),
+ * and a killer left unpunished, read from the town path system's state as data. Each is added
+ * once while an earlier one still counts; the free valley not on top of a Defiant valley's cause. */
 function townFavour(ctx: SystemContext, line: number): void {
   const { world, content } = ctx;
+  const counting = (kind: string) => favourCauses(world).some((c) => c['cause'] === kind);
   const town = heldTownPath(world, content);
-  if (town?.def.favour) addFavour(ctx, town.def.favour, [town.line, line]);
+  const defiant = settingOf(world, content, content.lord.tithe.law).id === 'defiant';
+  const free = town?.def.favour;
+  if (free && !defiant && !counting(free)) addFavour(ctx, free, [town.line, line]);
   const st = world.systems['townpath'];
   const words = { name: personName(world, st?.['killer'] ?? 0, 'someone') };
-  if (st?.['unpunished']) addFavour(ctx, 'killer', [st['unpunished'], line], words);
+  if (st?.['unpunished'] && !counting('killer'))
+    addFavour(ctx, 'killer', [st['unpunished'], line], words);
 }
 
 /** At a visit, someone Loyal who saw a poacher since the last tells the reeve: one line and one

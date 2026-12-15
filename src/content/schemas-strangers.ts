@@ -12,7 +12,7 @@ export const STRANGERS_SCHEMAS = {
     market: str(),
     // The `kinds` id of kin following a newcomer family (6U Slice 6).
     kin: str(),
-    // Strangers already on a path (6E Slice 6 part 2, V-332).
+    // Strangers already on a path (6E Slice 6 part 2, V-333).
     onPath: obj({
       odds: num({ min: 0, max: 100 }),
       kinds: list(obj({ id, path: str(), from: str(), words: text })),

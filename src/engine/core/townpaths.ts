@@ -46,12 +46,12 @@ export interface TownPathDef {
   child?: string;
   /** Part 2, the world's answer: the lord's favour cause (lord.json) at each visit while it holds;
    * the pedlar's cart keeps away one visit in `shun`; strangers on a path of these kinds
-   * (strangers.json `onPath`) seek it out; `draw` more per cent a month that a stranger comes. */
+   * (strangers.json `onPath`) seek it out (`seeks`); `draw` more per cent a month that a stranger comes. */
   favour?: string;
   /** Why it began, by the way its test was met (the free valley: `law` or `camp`). */
   whys?: Readonly<Record<string, string>>;
   shun?: number;
-  seek?: readonly string[];
+  seeks?: readonly string[];
   draw?: number;
 }
 

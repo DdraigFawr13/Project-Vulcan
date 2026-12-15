@@ -106,7 +106,7 @@
       "id": "cult",
       "test": "cult",
       "epithet": "the cult town",
-      "why": "{n} of the {of} grown-ups hold to {sect}, {name}'s creed",
+      "why": "{sect}, {name}'s creed, has drawn in the valley",
       "lean": "Neighbours keep away, and heretics seek it out",
       "ends": {
         "scattered": "{sect} has scattered",
@@ -115,7 +115,7 @@
       "behind": "cult",
       "share": 25,
       "shun": 2,
-      "seek": [
+      "seeks": [
         "heretic"
       ],
       "child": "grew-cult"
@@ -124,14 +124,14 @@
       "id": "pilgrim",
       "test": "pilgrim",
       "epithet": "the pilgrim town",
-      "why": "{name}'s prophecy of {what} came true",
+      "why": "{name} foretold that {what}, and it came true",
       "lean": "Pilgrims come to see where it was foretold",
       "ends": {
         "quiet": "a year has passed with no prophecy come true"
       },
       "behind": "actors",
       "draw": 10,
-      "seek": [
+      "seeks": [
         "heretic"
       ],
       "mark": "pilgrim-town",
@@ -164,7 +164,7 @@
       "law": "lord",
       "at": "defiant",
       "favour": "free",
-      "seek": [
+      "seeks": [
         "fugitive",
         "deserter"
       ],

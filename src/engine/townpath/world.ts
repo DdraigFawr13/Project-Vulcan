@@ -1,4 +1,4 @@
-// Part 2's town paths (6E Slice 6 part 2, V-321 "the other tests", V-332): the cult town (a cult
+// Part 2's town paths (6E Slice 6 part 2, V-321 "the other tests", V-333): the cult town (a cult
 // holds `share` per cent of the grown-ups), the pilgrim town (a prophecy came true this year), the
 // witch-hunt (the moot agreed an accusation in each of the last `n` seasons) and the free valley
 // (the Lord law at `at` a year, or an outlaws' camp let stand a season once found); how each ends;
@@ -13,16 +13,15 @@ import { lawNow, spanOf, type Met } from './tests.ts';
 
 type State = Record<string, number>;
 
-const grownUps = (world: WorldState, content: EngineContent): EntityRow[] =>
-  alive(world).filter((p) => grown(world, content, p));
-
-/** The living grown-ups who hold creed `id`. */
+/** The living grown-ups who hold creed `id` (all of them for `id` -1). */
 export const holdersOf = (world: WorldState, content: EngineContent, id: number): EntityRow[] =>
-  grownUps(world, content).filter((p) => faithOf(world, p.id)?.['creed'] === id);
+  alive(world).filter(
+    (p) => grown(world, content, p) && (id < 0 || faithOf(world, p.id)?.['creed'] === id),
+  );
 
 /** The cult town: the cult with the most faithful, holding `share` per cent of the grown-ups. */
 function cult(world: WorldState, content: EngineContent, d: TownPathDef): Met | undefined {
-  const of = grownUps(world, content).length;
+  const of = holdersOf(world, content, -1).length;
   const best = creedsOf(world)
     .filter((c) => c['cult'] && c['priest'])
     .map((c) => ({ c, n: holdersOf(world, content, c.id).length }))
@@ -120,7 +119,7 @@ export function worldEnd(world: WorldState, content: EngineContent, d: TownPathD
     const words = { sect: (c?.['name'] as string) ?? '' };
     if (!c?.['priest']) return { kind: 'scattered', words, causes: [] };
     const n = holdersOf(world, content, c.id).length;
-    const few = n * 200 < d.share! * grownUps(world, content).length;
+    const few = n * 200 < d.share! * holdersOf(world, content, -1).length;
     return few ? { kind: 'few', words, causes: [] } : undefined;
   }
   if (d.test === 'pilgrim') {

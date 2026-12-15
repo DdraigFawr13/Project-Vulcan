@@ -1,4 +1,4 @@
-// 6E Slice 6 part 2 done-when (V-321, V-332): the cult town, the pilgrim town, the witch-hunt and
+// 6E Slice 6 part 2 done-when (V-321, V-333): the cult town, the pilgrim town, the witch-hunt and
 // the free valley each by its own test, citing the share behind it, and each ending by its own;
 // the world's answer: a killer left unpunished kept for the lord, the pedlar keeping away from a
 // cult town one visit in two, and strangers who come already on a path (one a year, a town path
@@ -105,14 +105,16 @@ describe('town paths, part 2', () => {
       kind: 'foretold',
       a: p!.id,
       name: 'Ysolt',
-      what: 'a flood',
+      what: 'the river would rise',
       line: came,
       ids: saw.slice(0, 2).map((q) => q.id),
     });
     townPathSystem.run!(s.ctx);
     const line = lines(s.w, 'town.path')[0]!;
     expect(line.data['path']).toBe('pilgrim');
-    expect(String(line.data['why'])).toBe("Ysolt's prophecy of a flood came true");
+    expect(String(line.data['why'])).toBe(
+      'Ysolt foretold that the river would rise, and it came true',
+    );
     expect(String(line.data['share'])).toMatch(/^2 of \d+ grown-ups were there$/);
     expect(memoriesOf(s.w, saw[3]!.id).some((m) => m['memory'] === 'pilgrim-town')).toBe(true);
   });
