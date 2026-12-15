@@ -9,7 +9,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Magic dark paths chosen (V-318 q5)
 - [x] Spec round `questions-p7-spec-1` answered 2026-12-14, every rec (V-320)
 - [x] Slice 1, the gift (engine); mock-up V-325, built V-328, `docs/THE_GIFT.md`
-- [ ] Slice 2, learning and the hedge-witch (engine)
+- [ ] Slice 2, learning and the hedge-witch (engine); mock-up V-330, `docs/LEARNING_MAGIC.md`
 - [ ] Slice 3, spells at work and the burnt-out (engine)
 - [ ] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine)
 - [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56)
@@ -49,10 +49,10 @@ Mock-up: Engine (100 births by race; ten years on six valleys: who was Gifted, w
 
 ### Slice 2: learning and the hedge-witch
 
-Mock-up: Engine (who taught whom, books read, the hedge-witch's visits and stays, untaught signs). Done when: an untaught Gifted child casts nothing (P7.2); every teaching names teacher, book or hedge-witch; a hedge-witch comes only to a valley with an aura spot or a Gifted.
+Mock-up: Engine (who taught whom, books read, the hedge-witch's visits and stays, untaught signs). Done when: an untaught Gifted child casts nothing (P7.2); every teaching names teacher, book or hedge-witch; a hedge-witch comes only on word of an untaught Gifted's signs or to a town within 30 tiles of an aura spot (V-330).
 
 - Waits for: Slice 1.
-- Reading list: `docs/MAGIC.md`; `src/engine/teach/MODULE.md`; `src/engine/asks/MODULE.md`; `src/engine/tales/MODULE.md`
+- Reading list: `docs/MAGIC.md`; `docs/LEARNING_MAGIC.md`; `src/engine/teach/MODULE.md`; `src/engine/asks/MODULE.md`; `src/engine/tales/MODULE.md`
 
 ### Slice 3: spells at work and the burnt-out
 
