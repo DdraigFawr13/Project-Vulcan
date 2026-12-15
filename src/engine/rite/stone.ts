@@ -53,6 +53,8 @@ const keepers = (ctx: SystemContext): EntityRow[] =>
 interface Stone {
   row: EntityRow;
   name: string;
+  /** The lines a gift cites: the stone's raising and the path's stage. */
+  cite?: number[];
 }
 
 /** Due when `every` days passed since the act's last (state key `key`). */
@@ -82,10 +84,13 @@ interface Keeper {
 
 function keep(ctx: SystemContext, k: Keeper, stone: Stone): void {
   const { p, acts, row } = k;
+  const cite = [...new Set([stone.row['ended'], row['line']] as number[])].filter((l) => l > 0);
   if (acts.offer && due(ctx, `offer@${p.id}`, acts.offer.every))
-    offer(ctx, p, acts.offer.count, stone);
-  if (acts.beast && due(ctx, `beast@${p.id}`, acts.beast.every)) beast(ctx, p, stone);
-  if (acts.kill && !row['about']) ask(ctx, row, p, stone);
+    offer(ctx, p, acts.offer.count, { ...stone, cite });
+  if (acts.beast && due(ctx, `beast@${p.id}`, acts.beast.every)) beast(ctx, p, { ...stone, cite });
+  // Asked again when the one asked is dead or gone.
+  if (acts.kill && personOf(ctx.world, row['about'])?.['status'] !== 'alive')
+    ask(ctx, row, p, stone);
 }
 
 /** The middle tile of the stone's work. */
@@ -130,7 +135,7 @@ function offer(ctx: SystemContext, p: EntityRow, count: number, stone: Stone): v
   const crop = near && content.buildings.field.crops.find((c) => c.id === near.f['crop'])?.name;
   const luck = near ? s.words.row.replace('{crop}', (crop ?? 'field').toLowerCase()) : s.words.none;
   const line = ctx.emit('rite.offered', {
-    causes: [stone.row['ended'] as number].filter((l) => l > 0),
+    causes: stone.cite ?? [],
     actors: [p.id],
     data: {
       name: p['name'] as string,
@@ -155,23 +160,45 @@ function nextLambing(ctx: SystemContext): number {
   return c.month < at ? c.year : c.year + 1;
 }
 
+/** The beast given: a grown one not marked for the cull, a female first; never the last male. */
+function givenOf(kept: EntityRow[]): EntityRow | undefined {
+  const grownUp = kept.filter((x) => !x['young']);
+  const males = grownUp.filter((x) => x['sex'] === 'm').length;
+  return grownUp
+    .filter((x) => !x['cull'] && (x['sex'] !== 'm' || males > 1))
+    .sort((a, b) => Number(a['sex'] === 'm') - Number(b['sex'] === 'm') || a.id - b.id)[0];
+}
+
+/** Near kin beyond `kinOf`'s spouse, parent and child: a sibling, grandparent or grandchild. */
+function nearKin(ctx: SystemContext, p: EntityRow, q: EntityRow): boolean {
+  const { world } = ctx;
+  if (kinOf(world, p, q.id)) return true;
+  const parents = (r: EntityRow | undefined): unknown[] =>
+    r ? [r['mother'], r['father']].filter((x) => (x as number) > 0) : [];
+  if (parents(p).some((x) => parents(q).includes(x))) return true;
+  const grand = (a: EntityRow, b: EntityRow) =>
+    parents(a).some((x) => parents(personOf(world, x)).includes(b.id));
+  return grand(p, q) || grand(q, p);
+}
+
 /** A beast from a flock: a grown kept animal not marked for the cull; one more lamb owed. */
 function beast(ctx: SystemContext, p: EntityRow, stone: Stone): void {
   const { world, content } = ctx;
   for (const flock of flocksOf(world)) {
-    const a = keptOf(world, flock).find((x) => !x['young'] && !x['cull']);
+    const a = givenOf(keptOf(world, flock));
     if (!a) continue;
     const kind = animalWord(content, a);
     const year = nextLambing(ctx);
     const line = ctx.emit('rite.beast', {
-      causes: [stone.row['ended'] as number].filter((l) => l > 0),
+      causes: stone.cite ?? [],
       actors: [p.id],
       data: {
         ...{ name: p['name'] as string, a: 'aeiou'.includes(kind.charAt(0)) ? 'an' : 'a', kind },
         ...{ stone: stone.name, luck: content.callings.dark.stone.words.lamb },
       },
     });
-    killAnimal(ctx, a, p.id, line);
+    killAnimal(ctx, a, p.id, line, 'wild.killed', content.flock.cull.item);
+    flock['line'] = line;
     addEntity(world, 'blessing', { kind: 'lamb', of: flock.id, tiles: [], sown: 0, year, line });
     ctx.state[`beast@${p.id}`] = world.tick;
     return;
@@ -186,7 +213,7 @@ function ask(ctx: SystemContext, row: EntityRow, p: EntityRow, stone: Stone): vo
     q.id !== p.id &&
     q['status'] === 'alive' &&
     grown(world, content, q) &&
-    !kinOf(world, p, q.id);
+    !nearKin(ctx, p, q);
   const grudges = new Set(content.callings.dark.stone.grudges);
   const m = heldMemoriesOf(world, p.id)
     .filter((x) => grudges.has(x['memory'] as string) && ok(personOf(world, x['about'])))

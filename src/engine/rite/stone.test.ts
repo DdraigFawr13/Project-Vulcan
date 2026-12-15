@@ -112,6 +112,11 @@ describe('the hungry stone', () => {
       ...{ species: kd.species, x: 0, y: 0, radius: 0, start: 0, line: w.begunEvent },
       ...{ taken: 0, lost: 0, byPack: 0, bySnow: 0, low: 0, kept: 999 },
     });
+    addEntity(w, 'animal', {
+      ...{ herd, pack: 0, kind: kd.male, x: 5, y: 5, z: 0, path: [], stride: 0 },
+      ...{ facing: 'e', state: '', until: 0, hurt: 0, sex: 'm', born: 0, young: 0, tamedBy: 0 },
+      ...{ cull: 0, shorn: 0, dies: 0 },
+    });
     for (const young of [1, 0])
       addEntity(w, 'animal', {
         ...{ herd, pack: 0, kind: kd.female, x: 5, y: 5, z: 0, path: [], stride: 0 },
@@ -121,22 +126,33 @@ describe('the hungry stone', () => {
     stoneDay(ctx);
     const [line] = lines(w, 'rite.beast');
     expect(said(line)).toContain(kd.femaleName);
-    expect(w.entities['animal']!.filter((a) => a['herd'] === herd).map((a) => a['young'])).toEqual([
-      1,
+    // The grown ewe went; the only ram and the lamb stayed.
+    const left = w.entities['animal']!.filter((a) => a['herd'] === herd);
+    expect(left.map((a) => [a['sex'], a['young']])).toEqual([
+      ['m', 0],
+      ['f', 1],
     ]);
     const ys = [1, 2, 3].map((y) => lambsBlessed(w, flock, y));
     expect(ys.reduce((a, b) => a + b)).toBe(1);
   });
 
-  it('the life asked: one the keeper bears a grudge, never kin or a child; else an outsider', () => {
+  it('the life asked: one the keeper bears a grudge, never kin or a child; else an outsider, asked again', () => {
     const { w, p, people, row, ctx } = valley(2);
     const grudge = stone.grudges[0]!;
-    const [kin, other] = people.filter((q) => q.id !== p.id) as [EntityRow, EntityRow];
+    const [kin, other, sib, next] = people.filter((q) => q.id !== p.id) as EntityRow[] as [
+      EntityRow,
+      EntityRow,
+      EntityRow,
+      EntityRow,
+    ];
     p['partner'] = kin.id;
+    Object.assign(p, { mother: 999_999 });
+    Object.assign(sib, { mother: 999_999 });
     const child = (w.entities['person'] ?? []).find((q) => !grown(w, content, q));
     const remember = (about: number, line: number) =>
       addEntity(w, 'memory', { person: p.id, memory: grudge, until: 0, line, about, weight: 1 });
     remember(kin.id, 9_000_001);
+    remember(sib.id, 9_000_003);
     if (child) remember(child.id, 9_000_002);
     remember(other.id, 1);
     stoneDay(ctx);
@@ -150,6 +166,11 @@ describe('the hungry stone', () => {
     other['stranger'] = w.begunEvent;
     stoneDay(ctx);
     expect(row['about']).toBe(other.id);
+    // The one asked is dead: the stone asks again.
+    other['status'] = 'dead';
+    next['stranger'] = w.begunEvent;
+    stoneDay(ctx);
+    expect(row['about']).toBe(next.id);
   });
 
   it('once the valley knows, a moot throws the stone down', () => {
