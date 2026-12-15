@@ -14,7 +14,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine); mock-up V-334, `docs/MAGIC_SEEN.md`; built V-349, V-352
 - [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56); mock-up V-338, `docs/MAGIC_SCREENS.md`; part 1 built V-346
 - [x] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-343, `docs/STILL_AND_WARDS.md`; built V-348 (still), V-350 (enchanting), V-351 (wards), V-353, V-355 (bargain-witch)
-- [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller, find water; mock-up V-354, `docs/STONES_AND_SKY.md`
+- [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller, find water; mock-up V-354, `docs/STONES_AND_SKY.md`; parts 1-2 built (V-356, V-358)
 - [ ] Slice 8, the necromancer and the fey-touched; mock-up V-357, `docs/THE_DEAD_AND_FEY.md`
 - [ ] Slice 9, magic on screen, part 2 (UI)
 - [ ] Balance and phase review

@@ -66,5 +66,19 @@ export const CUNNING_SCHEMAS = {
       find: list(str()),
       deeds: obj({ ease: text, find: text, birth: text }),
     }),
+    // Artifacts (P7 Slice 7 part 2, V-354 q3): 1 in `odds` of each source, at most one every
+    // `gap` days; costs rolled at `hour`, envy and theft 1 in `days` a day (once a season each),
+    // the curse 1 in `curse`; `envy` the coveting memory; the words of a fall and each source.
+    relic: obj({
+      odds: obj({ curio: count, wrack: count, deep: count, grave: count }),
+      gap: num({ min: 1 }),
+      hour: num({ min: 0, max: 23 }),
+      days: num({ min: 1 }),
+      curse: num({ min: 1 }),
+      envy: ref('memories'),
+      awaken: str(),
+      fall: text,
+      words: obj({ curio: text, wrack: text, deep: text, grave: text }),
+    }),
   }),
 };

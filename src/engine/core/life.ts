@@ -2,6 +2,7 @@
 // and the forked items list. Need values run from 0 to `scale`; rates are per game hour.
 import type { TripDials } from './trip.ts';
 import type { MillDef } from './mill.ts';
+import type { ArtifactParts } from './cunning.ts';
 import type { FieldDef } from './fielddef.ts';
 import type { RoadsDef, StoresDef } from './ground.ts';
 import type { MasonryDef, RoofsDef } from './masonry.ts';
@@ -85,7 +86,7 @@ export interface LifeDef {
 }
 
 /** The forked items list (items.json): only what goods and the screen read. */
-export interface ItemDef {
+export interface ItemDef extends ArtifactParts {
   id: string;
   name: string;
   kind: string;

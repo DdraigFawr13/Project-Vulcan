@@ -29,6 +29,7 @@ export interface CunningDef {
   enchant: EnchantDef;
   ward: WardDef;
   curse: CurseDef;
+  relic: RelicDef;
 }
 
 /** One school's enchantment (V-343 defaults): what it `gives` and what it `costs` (words for the
@@ -98,6 +99,33 @@ export interface CurseDef {
   lame: { days: number; salve: number };
   find: readonly string[];
   deeds: Readonly<Record<'ease' | 'find' | 'birth', string>>;
+}
+
+/** Artifacts (P7 Slice 7 part 2, V-354 q3 and defaults): found 1 in `odds` of a curio, a great
+ * flood's wrack, the deepest level first reached and a robbed grave, at most one every `gap` days;
+ * each day at `hour` a held one's costs roll: envy and theft 1 in `days` (once a season each), its
+ * curse 1 in `curse`; `envy` the memory of the one who covets it; `fall` a curse's fall; `words`
+ * where each source's find was made. */
+export interface RelicDef {
+  odds: Readonly<Record<RelicSource, number>>;
+  gap: number;
+  hour: number;
+  days: number;
+  curse: number;
+  envy: string;
+  /** The awakenings.json entry a kept thing wakes a gift by. */
+  awaken: string;
+  fall: string;
+  words: Readonly<Record<RelicSource, string>>;
+}
+
+export type RelicSource = 'curio' | 'wrack' | 'deep' | 'grave';
+
+/** An artifact item (items.json, P7 Slice 7): its forms, its gifts and its costs. */
+export interface ArtifactParts {
+  forms?: readonly string[];
+  effects?: readonly { kind: string; value?: number; attribute?: string; bonus?: number }[];
+  downsides?: readonly ('envy' | 'theftDraw' | 'curse')[];
 }
 
 export interface CunningDefs {
