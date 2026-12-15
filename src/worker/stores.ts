@@ -10,7 +10,15 @@ import {
   type EntityRow,
   type WorldState,
 } from '../engine/index.ts';
+import { keptOf } from './keptview.ts';
 import type { LedgerLine } from './protocol.ts';
+import type { StoreView } from './protocol-goods.ts';
+
+/** The old things the store keeps (P7 Slice 9, V-364 q3), shown on the home store's page. */
+const storeKept = (world: WorldState): Pick<StoreView, 'kept'> => {
+  const kept = keptOf(world, 0);
+  return kept.length ? { kept } : {};
+};
 
 const used = (world: WorldState, tiles: readonly EntityRow[]) =>
   tiles.filter((t) => itemsAt(world, t['x'] as number, t['y'] as number, t['z'] as number).length)
@@ -42,16 +50,7 @@ export function storeTile(
   y: number,
   z: number,
   line: (id: unknown) => LedgerLine | undefined,
-):
-  | {
-      name: string;
-      takes: string;
-      holds: string;
-      spoiled?: string;
-      made?: LedgerLine;
-      built?: LedgerLine;
-    }
-  | undefined {
+): StoreView | undefined {
   const home = storeOf(world);
   const tile = home.find((s) => s['x'] === x && s['y'] === y && s['z'] === z);
   if (tile) {
@@ -62,6 +61,7 @@ export function storeTile(
       holds: `${used(world, home)} of ${home.length} tiles`,
       ...spoiledOf(world, 0),
       ...(made && { made }),
+      ...storeKept(world),
     };
   }
   const d = depotsOf(world).find((r) => r['z'] === z && insideDepot(r, x, y));

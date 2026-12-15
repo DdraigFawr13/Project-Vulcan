@@ -17,13 +17,13 @@ const PATHS: Record<string, string> = {
 
 /** The tile page's rows for a plan or built part: key and value. A tile in a house adds its roof
  * and, once built, its room, beds and warmth (P3.7, P3.3); the worker puts each in words. */
-export function planFacts(tile: TileView): [string, string][] {
+export function planFacts(tile: TileView): string[][] {
   const { plan, house, room } = tile;
   if (!plan) return [];
   const kind = plan.part.split('-')[0]!;
   const built = plan.state === 'built';
   const what = `${plan.name}, ${STATES[plan.state] ?? plan.state}`;
-  const rows: [string, string][] = [
+  const rows: string[][] = [
     [built ? 'built' : 'plan', house && !built ? `${house.name}: ${what}` : what],
   ];
   if (!built) rows.push([plan.good, `${plan.have} of ${plan.cost} here`]);
@@ -38,8 +38,10 @@ export function planFacts(tile: TileView): [string, string][] {
       ['impressiveness', room.impressiveness],
     );
   if (house) rows.push(['roof', house.roof]);
-  // A home's household and beds, or the hall's role, beds, feasts and mourning (P5.14).
-  for (const r of house?.rows ?? []) rows.push([r.name.toLowerCase(), r.text]);
+  // A home's household and beds, or the hall's role, beds, feasts and mourning (P5.14); a ward's
+  // rows keep their why? (P7 Slice 9).
+  for (const r of house?.rows ?? [])
+    rows.push([r.name.toLowerCase(), r.text, ...(r.why ? [String(r.why)] : [])]);
   if (room) {
     rows.push(['beds', room.beds], ['warmth', room.warmth], ['light', room.light]);
   }

@@ -20,6 +20,7 @@ import {
 } from '../engine/index.ts';
 import { cap } from './flock.ts';
 import type { DarkView, WalkerView } from './protocol-people.ts';
+import { namedWords, viewWords } from './giftview.ts';
 
 /** The callings.json dark entry a path row walks. */
 export const pathDef = (row: EntityRow): CallingDef =>
@@ -45,7 +46,8 @@ function stageWords(world: WorldState, row: EntityRow): string {
 
 const days = (n: number): string => (n === 1 ? '1 day' : `${n} days`);
 const grownUps = (n: number): string => (n === 1 ? '1 grown-up' : `${n} grown-ups`);
-const times = (n: number): string => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+/** 'once', 'twice', '3 times'. */
+export const times = (n: number): string => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 
 /** Now: the stage's sign, its days and what put them there; on the first stage, how it began. */
 function nowRow(world: WorldState, row: EntityRow, def: CallingDef): Row {
@@ -120,6 +122,14 @@ function wordRow(world: WorldState, row: EntityRow, def: CallingDef): Row {
   };
 }
 
+/** A false Gifted's Folk say row (P7 Slice 9, V-364 defaults): how many fear and think well of
+ * them and their namings at the moot, as a real Gifted's Known row says (giftview). */
+function folkRow(world: WorldState, p: EntityRow, def: CallingDef): Row[] {
+  if (def.id !== 'false-gifted') return [];
+  const said = [viewWords(world, p), namedWords(world, p.id)].filter(Boolean).join(' ');
+  return [{ band: 'Folk say', text: said || 'Nobody fears or praises them yet.', why: 0 }];
+}
+
 /** A path walked before, one line: "The zealot, for 7 days: has let the curse talk go (…)." */
 function pastLine(world: WorldState, row: EntityRow, p: EntityRow): DarkView['past'][number][] {
   const def = pathDef(row);
@@ -165,6 +175,7 @@ export function darkView(world: WorldState, p: EntityRow): Pick<WalkerView, 'dar
           nowRow(world, row, def),
           ...((row['stage'] as number) > 0 ? [beganRow(row, def)] : []),
           wordRow(world, row, def),
+          ...folkRow(world, p, def),
           ...(endsIf ? [{ band: 'Ends if', text: endsIf, why: 0 }] : []),
         ],
       },

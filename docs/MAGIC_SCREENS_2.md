@@ -37,3 +37,11 @@ Round `questions-p7-s9-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Done when
 
 Each new thing shows at 390 px and its "why?" walks to its cause (the spec); taps at 44 px or more, text at 11 px or more (V-077); nothing on screen recomputes a rule (GAME-02); map signs and Secret rows show to the player only; nothing touches a child.
+
+## Part 1 as built (V-365)
+
+- **Kept (q3):** worker `keptview.ts` (`keptOf`, `keptView` -> `WalkerView.kept`; `StoreView.kept` for the home store), UI `keptrows.ts` under Tools and on the store's page. Rows: the thing (found where, date, why? to `relic.found`), Its gift (items.json effects; attribute-only gifts say nothing reads them yet), Its cost (downsides, struck N times, why? to `costLine`), Kept long (woke a gift, why?, or may after the awakening's days), Coveted by (held `covets` memories about the keeper naming this thing).
+- **Taken (q4):** worker `takenview.ts`: `PersonView.taken` while a `taken` row is open; the people feed resends when one closes. The strip greys the face with "taken" over its foot; the map and Work sheet leave them out (`sheets.ts` `here`); the sheet shows Status (why? to `rite.feyTaken`) and Kin to keep watch, no tabs.
+- **Defaults:** ward rows (`wardview.ts`) read "Against X, carved ... ; asked by ...; paid ..." with why?, then It does (the `ward.sick` odds, `ward.ground` tiles, no bought curse; every ward: no healing or warming spell from outside, the Fair Folk's gifts and bargains stop); tile and item key-value lists take a third entry for why? (`dom.ts` `kvList`); the false Gifted's Folk say row reuses giftview `viewWords`, `namedWords`.
+- **Test mode:** marks `testmagic.ts`, command `showMagic` (button Show the magic). Browser check `tests/browser/magic2.spec.ts`; unit `worker/kept.test.ts`, `wardview.test.ts`.
+- **Left for parts 2 and 3:** tile pages of the still, circle, hungry stone and a raised beast; the called rain on the weather line; magic causes on harvest and lambing lines; map art (circle stages, ward mark, path signs, cast glint).

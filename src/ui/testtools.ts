@@ -15,7 +15,8 @@ export type TestOrder =
   | 'deconstruct'
   | 'raiseRiver'
   | 'raiseMarks'
-  | 'holdWay';
+  | 'holdWay'
+  | 'showMagic';
 
 /** The parts the row offers to plan, with their buttons' words. */
 const PLANS = [
@@ -56,6 +57,8 @@ export function testTools(
     // One of each mark on the land, east from here (6E Slice 8): real ones are rare.
     add('Raise every mark', 'raiseMarks');
     add('Make it the hard town', 'holdWay');
+    // P7 Slice 9: the magic the screens show, laid at once (real Gifted are rare).
+    add('Show the magic', 'showMagic');
   }
   if (tile.plan && tile.plan.state !== 'down') add('Take down', 'deconstruct');
   if (!tools.length && !tile.marked) return [];

@@ -32,6 +32,11 @@ import { testModeOn } from './testmode.ts';
 import { TownSheet } from './townsheet.ts';
 import { WorkSheet, type Day } from './work.ts';
 
+/** Those on the map and the Work sheet: not one taken by the Fair Folk (P7 Slice 9), whose face
+ * alone stays in the strip. */
+const here = (people: readonly PersonView[]): readonly PersonView[] =>
+  people.filter((p) => !p.taken);
+
 export interface SheetDeps {
   bar: HTMLElement;
   panel: Panel;
@@ -150,18 +155,18 @@ export class Sheets {
 
   /** The band, as a world begins or loads. */
   setPeople(people: readonly PersonView[]): void {
-    this.people = people;
+    this.people = here(people);
     this.loaded = true;
     this.dawn.reset();
     this.recaps.reset();
-    this.deps.drawPeople(people);
+    this.deps.drawPeople(this.people);
     this.play.setPeople(people);
   }
 
   /** Someone came, stayed or left (P5.9): the strip follows, the alerts stay. */
   updatePeople(people: readonly PersonView[]): void {
-    this.people = people;
-    this.deps.drawPeople(people);
+    this.people = here(people);
+    this.deps.drawPeople(this.people);
     this.play.setPeople(people, true);
   }
 
