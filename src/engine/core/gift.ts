@@ -106,6 +106,9 @@ export interface GiftDef {
     watch: string;
     drive: string;
     views: Readonly<Record<string, 'fear' | 'leave' | 'well' | 'revere'>>;
+    /** Part 3: tales of a claimed gift (the false Gifted's tricks), counted beside `sheet.tales`
+     * for what people make of one and whom the hunt marks. */
+    claims: readonly string[];
     devout: string;
     most: number;
     fear: number;

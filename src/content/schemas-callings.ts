@@ -44,6 +44,8 @@ const testFields = {
     'owns',
     // P7 Slice 4: a Gifted's spell or sign seen; the Strange ways law's setting.
     'giftseen',
+    'gifted',
+    'casters',
     'law',
   ),
   word: text,
@@ -105,6 +107,8 @@ const acts = obj({
   hunt: opt(bool()),
   test: opt(bool()),
   track: opt(percent),
+  // Part 3, the false Gifted (engine dark `trick.ts`).
+  trick: opt(obj({ every: num({ min: 1 }), count: num({ min: 1 }) })),
 });
 const stage = obj({
   id,
@@ -262,6 +266,13 @@ export const CALLINGS_SCHEMAS = {
         season: num({ min: 1 }),
         days: num({ min: 1 }),
         tests: list(obj({ id, word: text, memory: ref('memories') })),
+      }),
+      trick: obj({
+        fail: percent,
+        wise: num({ min: 1 }),
+        claims: list(text),
+        charms: list(text),
+        failed: text,
       }),
     }),
   }),

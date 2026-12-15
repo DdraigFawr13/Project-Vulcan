@@ -1,6 +1,6 @@
 // The witch-hunter (P7 Slice 4, V-334 q3 and defaults): the zealot grown into a hunter of real
 // magic. A stage that acts `hunt` marks the Gifted whose spell or sign they saw or heard of
-// in the last `dark.hunt.days` (gift.json `sheet.tales`, the newest held); never
+// in the last `dark.hunt.days` (gift.json `sheet.tales` and `seen.claims`, the newest held); never
 // a child, kin or a friend (`dark.blamed`, the same tale). A stage that acts `test` puts them to
 // callings.json `dark.hunt.tests` in turn, one a `season` (`dark.tested`, a memory for the
 // tested): iron over the door, salt on the step, a ducking in the cold river; they shame and
@@ -23,7 +23,7 @@ import { blameOn } from './zealot.ts';
 /** The living grown-up, not kin or a friend, whose magic `p` holds the newest tale of. */
 function giftMark(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
-  const tales = new Set(content.gift.sheet.tales);
+  const tales = new Set([...content.gift.sheet.tales, ...content.gift.seen.claims]);
   const friends = new Set(talkersOf(world, content, p));
   const day = Math.floor(world.tick / TICKS_PER_DAY);
   const held = new Set(
