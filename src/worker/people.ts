@@ -5,10 +5,12 @@ import {
   bynameOf,
   clockAt,
   declinedLine,
+  giftOf,
   levelOf,
   moodOf,
   needOf,
   progressOf,
+  TICKS_PER_DAY,
   toolWaits,
   type EntityRow,
   type WorldState,
@@ -116,6 +118,13 @@ export function peopleFeed() {
 const shown = (world: WorldState): EntityRow[] =>
   (world.entities['person'] ?? []).filter((p) => p['status'] !== 'gone');
 
+/** On a day someone cast, their Rest row names spells among what moved it (P7 Slice 5, V-338). */
+function restWords(world: WorldState, p: EntityRow): string | undefined {
+  const g = giftOf(world, p.id);
+  const today = Math.floor(world.tick / TICKS_PER_DAY);
+  return g && g['castDay'] === today && g['uses'] ? content.gift.sheet.restSpells : undefined;
+}
+
 /** A person's mood and needs as bars. */
 function barsOf(world: WorldState, p: EntityRow): { mood: NeedView; needs: NeedView[] } {
   const { life } = content;
@@ -124,7 +133,7 @@ function barsOf(world: WorldState, p: EntityRow): { mood: NeedView; needs: NeedV
     const row = needOf(world, p.id, def.id);
     const value = (row?.['value'] as number) ?? 0;
     const low = row?.['low'] === 1;
-    const feeds = feedsOf(world, p, def.id);
+    const feeds = def.id === 'rest' ? restWords(world, p) : feedsOf(world, p, def.id);
     return {
       name: def.name,
       share: share(value),

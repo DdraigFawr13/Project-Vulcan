@@ -42,6 +42,9 @@ const testFields = {
     // 6E Slice 7: graves with goods to rob (build `graves`); things owned (goods `itemsOf`).
     'graves',
     'owns',
+    // P7 Slice 4: a Gifted's spell or sign seen; the Strange ways law's setting.
+    'giftseen',
+    'law',
   ),
   word: text,
   any: opt(list(ref('traits'))),
@@ -98,6 +101,10 @@ const acts = obj({
   dim: opt(count),
   fizzle: opt(percent),
   spent: opt(bool()),
+  // P7 Slice 4, the witch-hunter (engine dark `hunt.ts`).
+  hunt: opt(bool()),
+  test: opt(bool()),
+  track: opt(percent),
 });
 const stage = obj({
   id,
@@ -251,6 +258,11 @@ export const CALLINGS_SCHEMAS = {
         nobody: text,
       }),
       gift: ref('memories'),
+      hunt: obj({
+        season: num({ min: 1 }),
+        days: num({ min: 1 }),
+        tests: list(obj({ id, word: text, memory: ref('memories') })),
+      }),
     }),
   }),
 };

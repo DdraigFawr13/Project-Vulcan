@@ -850,6 +850,75 @@
       }
     },
     {
+      "id": "witch-hunter",
+      "kind": "dark",
+      "name": "the witch-hunter",
+      "endsIf": "The Gifted heals their kin, the law lets strange folk be, or a peacemaker talks them round; or the moot hears the naming, for or against; or the witch, cast out, is found in the dark.",
+      "known": "hunting a witch",
+      "stages": [
+        {
+          "id": "watching",
+          "sign": "watches one they saw at the gift's work",
+          "bar": [
+            { "test": "either", "must": true, "word": "{n}", "or": [
+              { "test": "role", "id": "faithful", "word": "faithful" },
+              { "test": "trait", "any": ["devout"], "word": "devout" }
+            ] },
+            { "test": "either", "word": "{n}", "or": [
+              { "test": "magic", "id": "wary", "word": "of a people wary of magic" },
+              { "test": "magic", "id": "licensed", "word": "of a people who license magic" }
+            ] },
+            { "test": "misfortune", "from": 84, "must": true, "word": "after {n}" },
+            { "test": "giftseen", "from": 84, "must": true, "word": "since seeing {n}'s gift" },
+            { "test": "law", "id": "strange-ways", "event": "welcome", "not": true, "must": true, "word": "" }
+          ],
+          "hold": 14,
+          "acts": { "hunt": true },
+          "seen": { "where": "any", "text": "watching someone from across the green", "once": true }
+        },
+        {
+          "id": "testing",
+          "sign": "puts the one they watch to the old tests",
+          "bar": [],
+          "hold": 169,
+          "acts": { "hunt": true, "test": true },
+          "seen": { "where": "any", "text": "carrying salt and an old horseshoe", "once": true }
+        },
+        {
+          "id": "naming",
+          "sign": "means to name a witch at the moot",
+          "bar": [],
+          "acts": { "hunt": true, "accuse": true },
+          "seen": { "where": "any", "text": "gathering voices against a witch", "once": true }
+        },
+        {
+          "id": "hunting",
+          "sign": "hunts the witch the moot cast out",
+          "bar": [],
+          "acts": { "track": 10 },
+          "seen": { "where": "any", "text": "out after dark towards the woods", "once": true }
+        }
+      ],
+      "best": 0,
+      "push": {},
+      "turns": [
+        { "test": "memory", "id": "kin-healed-by-gift", "fresh": true, "end": "healed", "word": "{about} healed their kin with the gift" },
+        { "test": "law", "id": "strange-ways", "event": "welcome", "end": "law", "word": "the Strange ways law lets strange folk be" },
+        { "test": "befriended", "word": "talked round by {about}, the peacemaker", "odds": 10 },
+        { "test": "giftseen", "kin": true, "from": 84, "end": "found", "word": "their own gift was seen" }
+      ],
+      "ends": {
+        "dry": { "text": "has let the witch talk go" },
+        "victim": { "text": "has no witch left to hunt" },
+        "named": { "text": "saw the moot agree that the witch be dealt with" },
+        "rebuffed": { "text": "named a witch and the moot would not have it", "memory": "found-out", "byname": "Witch-finder" },
+        "killed": { "text": "found the witch in the dark, and killed them" },
+        "healed": { "text": "could not hunt one who healed their own", "memory": "went-straight" },
+        "law": { "text": "laid the hunt down when the law let strange folk be" },
+        "found": { "text": "was found to have the gift themselves", "memory": "found-out" }
+      }
+    },
+    {
       "id": "zealot",
       "kind": "dark",
       "name": "the zealot",
@@ -1079,6 +1148,15 @@
         "none": "the moot will not have it"
       }
     },
-    "gift": "gift-from"
+    "gift": "gift-from",
+    "hunt": {
+      "season": 84,
+      "days": 84,
+      "tests": [
+        { "id": "iron", "word": "hung a horseshoe over {name}'s door to see if {they} would pass under it", "memory": "witch-tested" },
+        { "id": "salt", "word": "laid salt on {name}'s step to see if {they} would cross it", "memory": "witch-tested" },
+        { "id": "water", "word": "had {name} ducked in the cold river to see if {they} would float", "memory": "ducked" }
+      ]
+    }
   }
 }

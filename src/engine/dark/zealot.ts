@@ -3,8 +3,8 @@
 // `dark.misfortune`, tallied as lines come in): the nearest to it of the grown-ups who are
 // outsiders (`accuse.roles`), live apart in a cell or walk another strange path (V-264), never
 // kin or a friend (`dark.blamed`, a tale).
-// A stage that acts `accuse` speaks it at the next moot: those there who hold the tale, or are
-// the zealot's friends, agree; the accused's kin and friends never do. With `accuse.share` per
+// A stage that acts `accuse` speaks it at the next moot: those there who fear the named one from a
+// spell or sign of theirs (V-334 q2), or are the zealot's friends, agree; the accused's kin and friends never do. With `accuse.share` per
 // cent agreeing, the Strange ways law decides: Welcome shuns them, Watch watches them and a
 // second accusation within `watch` days casts them out, Drive out casts them out at once. Too
 // few, and the zealot is shamed for life. A child is never blamed. Ready to accuse with nobody
@@ -12,8 +12,9 @@
 import { list, TICKS_PER_DAY, type EntityRow, type SimEvent } from '../core/index.ts';
 import { cameTo, talkersOf } from '../colony/index.ts';
 import { castOut } from '../defy/index.ts';
-import { alive, cellOf, darkActs, far, kinOf, pathOf, personOf, tableOf } from '../entity/index.ts';
+import { alive, cellOf, darkActs, far, kinOf, pathOf, personOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
+import { fearsOf } from '../gift/index.ts';
 import { settingOf } from '../law/index.ts';
 import { findEvent } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -65,10 +66,14 @@ function markOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
 
 /** `p` puts the misfortune on someone. */
 function blame(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
-  const { content, state } = ctx;
-  if (!state['misfortune']) return;
+  if (!ctx.state['misfortune']) return;
   const q = markOf(ctx, p);
-  if (!q) return;
+  if (q) blameOn(ctx, row, p, q);
+}
+
+/** `p` puts the misfortune on `q` (the zealot's mark, or the witch-hunter's, hunt.ts). */
+export function blameOn(ctx: SystemContext, row: EntityRow, p: EntityRow, q: EntityRow): void {
+  const { content, state } = ctx;
   const what = content.callings.dark.misfortune[state['misfortune#'] ?? 0]?.word ?? '';
   const line = ctx.emit('dark.blamed', {
     causes: [state['misfortune'] ?? 0, row['line'] as number].filter((c) => c > 0),
@@ -93,24 +98,24 @@ export function zealotDay(ctx: SystemContext): void {
   }
 }
 
-/** Who at the moot agrees with `p` that `q` is to blame: those holding the tale, and `p`'s
+/** Who at the moot agrees with `p` that `q` is to blame: those who fear `q` from a spell or sign
+ * of theirs seen or heard of (gift `fearsOf`, V-334 q2, amending V-262 q6's blame tale), and `p`'s
  * friends; never `q`'s kin or friends. */
-function agreeing(
-  ctx: SystemContext,
-  p: EntityRow,
-  q: EntityRow,
-  there: EntityRow[],
-  told: number,
-) {
+function agreeing(ctx: SystemContext, p: EntityRow, q: EntityRow, there: EntityRow[]) {
   const { world, content } = ctx;
   const theirs = new Set(talkersOf(world, content, q));
   const ours = new Set(talkersOf(world, content, p));
-  const story = tableOf(world, 'story').find((s) => s['event'] === told);
-  const holds = (x: EntityRow) =>
-    !!story && tableOf(world, 'tale').some((t) => t['person'] === x.id && t['story'] === story.id);
+  const fear = new Set(fearsOf(world, content, q.id));
   return there.filter(
-    (x) => !kinOf(world, q, x.id) && !theirs.has(x.id) && (ours.has(x.id) || holds(x)),
+    (x) => !kinOf(world, q, x.id) && !theirs.has(x.id) && (ours.has(x.id) || fear.has(x.id)),
   );
+}
+
+/** The path's later stage that hunts one cast out (acts `track`), else -1. */
+function trackStage(ctx: SystemContext, row: EntityRow): number {
+  const def = ctx.content.callings.callings.find((c) => c.id === row['path']);
+  const k = def?.stages.findIndex((st) => !!st.acts?.track) ?? -1;
+  return k > (row['stage'] as number) ? k : -1;
 }
 
 type Outcome = 'shun' | 'watch' | 'drive' | 'again';
@@ -144,7 +149,7 @@ function accuse(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow):
   // Nobody there to hear it: the blame waits for the next moot.
   if (!there.length) return;
   const told = state[blameKey(row)] ?? 0;
-  const yes = agreeing(ctx, p, q, there, told);
+  const yes = agreeing(ctx, p, q, there);
   const a = content.callings.dark.accuse;
   const agreed = yes.length * 100 >= a.share * there.length;
   const kind = agreed ? outcome(ctx, q) : 'none';
@@ -170,8 +175,11 @@ function accuse(ctx: SystemContext, row: EntityRow, p: EntityRow, m: EntityRow):
     return;
   }
   if (kind === 'shun') addMemory(ctx, q.id, a.shunned, line, p.id);
-  endPath(ctx, row, 'named', line, then);
   if (cast) castOut(ctx, q, [undefined, undefined], line, a.act);
+  // The witch-hunter leads the hunt for one cast out (a later stage that acts `track`, hunt.ts).
+  const track = cast ? trackStage(ctx, row) : -1;
+  if (track > 0) Object.assign(row, { stage: track, since: world.tick, line });
+  else endPath(ctx, row, 'named', line, then);
 }
 
 /** At a moot: each zealot whose stage acts `accuse` and who blames someone speaks. */

@@ -30,6 +30,9 @@ export const GIFT_TABLES: Schemas = {
     ...{ over: 'count', overLine: 'event', troubles: 'text' },
     // Part 2, the burnt-out: `dimmed` power taken while dimmed, `spentLine` the gift's going.
     ...{ dimmed: 'count', spentLine: 'event' },
+    // Slice 4 (V-334): `seers` who saw a spell, each with the season (`who=season|…`, one tale a
+    // season each); `outsideLine` the last spell seen outside the household under Watch.
+    ...{ seers: 'text', outsideLine: 'event' },
   },
   /** A taught Gifted teaching one pupil of their school (Slice 2 q3), under the Apprentices law;
    * `ended` the tick it ended (0 while it holds). */
@@ -44,7 +47,7 @@ export const FRESH = {
   ...{ knacks: 0, said: 0, hand: 0, handJob: '', shown: 0, piece: 0, study: 0, studyDay: 0 },
   ...{ book: 0, taught: 0, spells: '', lesson: 0, by: 0, last: 0, signs: 0, signLine: 0 },
   ...{ burst: 0, read: 0, readDay: 0, casts: 0, castDay: -1, uses: '', cast: '', castLine: 0 },
-  ...{ over: 0, overLine: 0, troubles: '', dimmed: 0, spentLine: 0 },
+  ...{ over: 0, overLine: 0, troubles: '', dimmed: 0, spentLine: 0, seers: '', outsideLine: 0 },
 };
 
 /** The gift row of person `id`, if the gift system has rolled one. */

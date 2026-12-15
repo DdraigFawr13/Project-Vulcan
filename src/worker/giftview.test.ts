@@ -58,6 +58,20 @@ describe('the gift on screen', () => {
     expect(knownGifted(w).rows).toEqual([expect.objectContaining({ why: line, school: 'earth' })]);
   });
 
+  it('counts who fears or thinks well of a known Gifted, and words the Gift for the law (V-334)', () => {
+    q['culture'] = 'skarn';
+    s['culture'] = 'tylwyth';
+    const words = JSON.stringify({ name: p['name'], spell: 'mend' });
+    const story = addEntity(w, 'story', { tale: 'gift-seen', event: line, words, about: p.id });
+    addEntity(w, 'tale', { person: s.id, story, level: 1, teller: 0, line, heard: 31, day: 31 });
+    const known = giftView(w, p).gift!.rows.find((x) => x.band === 'Known')!;
+    expect(known.note).toMatch(/1 fear \w+ as a witch/);
+    expect(known.note).toMatch(/1 revere /);
+    const list = knownGifted(w);
+    expect(list.ways).toBe(content.gift.sheet.ways['welcome']);
+    expect(list.rows[0]!.text).toMatch(/1 revere /);
+  });
+
   it('marks spell lines with the caster school, and only spell lines', () => {
     const sim = createSim(content);
     const at = (type: string) => ({ id: 9, tick: 0, type, data: {}, actors: [p.id], causes: [] });

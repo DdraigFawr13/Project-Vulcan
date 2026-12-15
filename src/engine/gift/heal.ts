@@ -116,6 +116,7 @@ export function healTarget(ctx: SystemContext, p: EntityRow, spell: string): Tar
     },
     cite: (r['line'] as number) || (p['took'] as number),
     tell: true,
-    ...(grave ? { hard: { key, need: say('deadly') } } : {}),
+    helps: q.id,
+    ...(grave ? { hard: { key, need: say('deadly'), life: true } } : {}),
   };
 }

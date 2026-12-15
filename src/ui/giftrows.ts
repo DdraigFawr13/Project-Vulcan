@@ -37,5 +37,6 @@ export function knownGiftedRows(v: KnownGiftedView | undefined): HTMLElement[] {
     return row;
   });
   const none = v.none ? [el('p', { class: 'muted' }, v.none)] : [];
-  return [el('h4', {}, v.head), ...rows, ...none, el('p', { class: 'aside' }, v.note)];
+  const ways = v.ways ? [el('p', { 'data-testid': 'gift-ways' }, v.ways)] : [];
+  return [el('h4', {}, v.head), ...ways, ...rows, ...none, el('p', { class: 'aside' }, v.note)];
 }

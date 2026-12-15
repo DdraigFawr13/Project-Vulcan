@@ -125,6 +125,8 @@ export interface StrangersLawView {
 /** The Strange ways law's list of the Gifted the valley knows of (P7 Slice 5). */
 export interface KnownGiftedView {
   head: string;
+  /** The Gift's words for the setting in force (Slice 4). */
+  ways?: string;
   rows: { text: string; why: number; school: string }[];
   note: string;
   none?: string;

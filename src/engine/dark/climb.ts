@@ -79,8 +79,10 @@ function climb(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: 
   const next = def.stages[stage + 1];
   const days = daysSince(ctx, row['since'] as number);
   const [fedAt, fedLine] = lastFed(ctx, row, def);
+  // A stage that hunts one cast out is reached only at the moot (zealot.ts), never by days.
   if (
     !next ||
+    next.acts?.track ||
     days < (now.hold ?? ctx.content.callings.dark.hold) ||
     (now.feed && fedAt <= (row['since'] as number))
   )

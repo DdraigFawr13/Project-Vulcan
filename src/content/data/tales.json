@@ -195,6 +195,11 @@
       "{name} was seen {seen}.",
       "{name} has been robbing the store for months."
     ] },
+    { "id": "gift-seen", "event": "gift.seen", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
+      "{name} has a way with things.",
+      "{seers} saw {name} cast {spell}{outside}.",
+      "{name} works spells, and worse besides."
+    ] },
     { "id": "gift-sign", "event": "gift.sign", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
       "Odd things happen around {name}.",
       "There is something about {name}: {sign}.",
@@ -244,6 +249,16 @@
       "{name} said something like it would happen.",
       "{name} said {what}, near enough.",
       "{name} said {what}, and it came to pass."
+    ] },
+    { "id": "witch-hunter-seen", "event": "dark.sign", "only": { "path": "witch-hunter" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{name} has been watching someone.",
+      "{name} was seen {seen}.",
+      "{name} sees witches behind every hedge."
+    ] },
+    { "id": "hunt-test", "event": "dark.tested", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+      "{hunter} has been asking about {name}.",
+      "{hunter} {test}.",
+      "{name} failed the witch's test, they say."
     ] },
     { "id": "zealot-seen", "event": "dark.sign", "only": { "path": "zealot" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has been muttering.",
