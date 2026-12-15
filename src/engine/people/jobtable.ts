@@ -14,6 +14,7 @@ import { limeBurning, masonry, takeUpLime, takeUpMasonry } from '../crafts/index
 import { cleaningWell, takeUpAsk, takeUpWellCleaning } from '../crafts/index.ts';
 import { burying, takeUpBurial, takeUpNursing } from '../care/index.ts';
 import { giftMinute, takeUpGift } from '../gift/index.ts';
+import { STILL, stillMinute, takeUpStill } from '../cunning/index.ts';
 import { farming, foraging, gatherMinute, mining, takeUpFarming } from '../land/index.ts';
 import { takeUpForaging, takeUpGathering, takeUpMarked, takeUpMining } from '../land/index.ts';
 import { SEARCH_TASKS, scouting, searching, takeUpScouting } from '../land/index.ts';
@@ -82,7 +83,11 @@ export const JOBS: Readonly<Record<string, JobRow>> = {
   'craft-tools': { takeUp: takeUpKnapping, work: knapping, holds: true },
   heal: { takeUp: takeUpNursing },
   // The work of the gift (P7 Slice 3): the taught Gifted, beside the sick or at a house's hearth.
-  gift: { takeUp: takeUpGift, work: giftMinute },
+  // The still (P7 Slice 6): a draught made at it is the work of the gift too.
+  gift: {
+    takeUp: (ctx, p) => takeUpGift(ctx, p) || takeUpStill(ctx, p),
+    work: (ctx, p) => (p['what'] === STILL ? stillMinute(ctx, p) : giftMinute(ctx, p)),
+  },
   chandle: { takeUp: takeUpChandling, work: chandling },
   beekeep: { takeUp: takeUpBeekeeping, work: beekeeping },
   brew: { takeUp: takeUpBrewing, work: brewing, holds: true },

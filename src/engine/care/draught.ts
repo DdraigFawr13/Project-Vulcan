@@ -15,6 +15,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { able, levelOf, outranked, people, practise, skillOf, spotOf } from '../band/index.ts';
 import { walkTo, worked } from '../band/index.ts';
 import { far } from './far.ts';
+import { feverDraughts, giveBrewed } from './brewed.ts';
 
 const due = (ctx: SystemContext, q: EntityRow): boolean => {
   const { world, content } = ctx;
@@ -91,11 +92,14 @@ export function dosing(ctx: SystemContext, h: EntityRow): boolean {
   const data = { healer: h['name'] as string, name: p['name'] as string, ill: def.name };
   const causes = [bout['line'] as number].filter((c) => c > 0);
   let cut = Math.min(s.cutMost, s.nurseCut * skill);
-  if (stacks.length) {
-    takeFrom(world, stacks[0]!, 1);
+  // A fever draught from the still comes before herbs (P7 Slice 6, brewed.ts).
+  const brewed = feverDraughts(ctx)[0];
+  if (brewed || stacks.length) {
     cut = Math.min(s.cutMost, s.skillCut * skill);
+    if (brewed) giveBrewed(ctx, h, p, bout, def.name, brewed);
+    else takeFrom(world, stacks[0]!, 1);
     const left = stacks.reduce((n, i) => n + (i['count'] as number), 0) - 1;
-    if (!bout['healer'])
+    if (!bout['healer'] && !brewed)
       ctx.emit('health.draught', { causes, actors: [h.id, p.id], data: { ...data, left } });
     if (first) {
       const rest = (bout['ends'] as number) - world.tick;
