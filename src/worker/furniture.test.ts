@@ -2,7 +2,17 @@
 // a bed's owner, room and privacy, the feeds under Beauty and Privacy, and a carpenter's "doing".
 import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
-import { benchOf, createSim, createWorld, furnitureOf, piecesOf, step } from '../engine/index.ts';
+import {
+  addEntity,
+  benchOf,
+  createSim,
+  createWorld,
+  furnitureOf,
+  piecesOf,
+  step,
+  WELL,
+} from '../engine/index.ts';
+import { tilePiece } from './furniture.ts';
 import { tileHouse } from './build.ts';
 import { goodsOf, tileGoods } from './goods.ts';
 import { walkersOf } from './people.ts';
@@ -12,6 +22,17 @@ const DAY = 1440;
 const nobody = () => ({}) as never;
 
 describe('furniture views', () => {
+  it("names who found a well's water (P7 Slice 7)", () => {
+    const world = createWorld(sim, 'anvil');
+    const p = (world.entities['person'] ?? [])[0]!;
+    const well = addEntity(world, 'furniture', { kind: WELL, state: 'built', x: 3, y: 3, z: 0 });
+    expect(tilePiece(world, 3, 3, nobody)?.piece.water).toBeUndefined();
+    addEntity(world, 'foundWell', { well, by: p.id, line: world.begunEvent });
+    expect(tilePiece(world, 3, 3, nobody)?.piece.water).toBe(
+      `found by ${p['name'] as string}; it never runs dry`,
+    );
+  });
+
   it('shows the bench and a bed in words, and what feeds beauty and privacy', () => {
     const world = createWorld(sim, 'ledger/1');
     const seen = new Set<string>();

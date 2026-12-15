@@ -37,6 +37,7 @@ export function pieceFacts(tile: TileView): [string, string][] {
   if (piece.maker) rows.push(['maker', piece.maker]);
   if (piece.quality) rows.push(['quality', piece.quality]);
   if (piece.owner) rows.push(['owner', piece.owner]);
+  if (piece.water) rows.push(['water', piece.water]);
   if (piece.beauty && !piece.bench && !piece.fire) rows.push(['beauty', piece.beauty]);
   if (piece.rest) rows.push(['rest', piece.rest]);
   if (room && built && piece.owner)
