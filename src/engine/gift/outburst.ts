@@ -4,7 +4,7 @@
 // so strained, who never broke out, breaks out `chance` in 100: a real event of their school
 // (burst.ts) that harms things, never people, with a line citing the strain. Once a life; never a
 // child, and it never falls on one.
-import type { EntityRow, SimEvent } from '../core/index.ts';
+import { pronouns, type EntityRow, type SimEvent } from '../core/index.ts';
 import { personOf, people } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { linesAfter } from '../log/index.ts';
@@ -45,7 +45,10 @@ function breakOut(ctx: SystemContext, g: EntityRow, p: EntityRow, e: SimEvent, k
     actors: [p.id],
     data: {
       ...{ name: p['name'] as string, why: o.why[kind] ?? kind },
-      ...{ what: o.schools[school]?.words ?? '', did: harm.did },
+      what: harm.idle
+        ? (ctx.content.gift.words['wild'] ?? '').replace('{them}', pronouns(p).them)
+        : (o.schools[school]?.words ?? ''),
+      did: harm.did,
     },
   });
   g['burst'] = line;

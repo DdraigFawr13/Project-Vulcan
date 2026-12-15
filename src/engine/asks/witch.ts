@@ -52,7 +52,12 @@ export function comes(ctx: SystemContext, rng: RngStream, why: WitchWhy): Entity
     ctx.emit('witch.came', {
       causes: [why.cite].filter((l) => l > 0),
       actors: [p.id],
-      data: { name: p['name'] as string, place: n.name, dir: n.dir, why: why.why },
+      data: {
+        name: p['name'] as string,
+        place: n.name,
+        dir: n.dir,
+        why: why.why.replace('{place}', n.name),
+      },
     });
   const walker: Walker = {
     home: { name: n.name, culture: n.culture, days: n.days, dir: n.dir },

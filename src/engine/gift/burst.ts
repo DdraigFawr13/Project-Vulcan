@@ -29,6 +29,8 @@ import type { SystemContext } from '../sim/index.ts';
 export interface Harm {
   did: string;
   apply: (line: number) => void;
+  /** Nothing near could take harm: the line says only that it broke out. */
+  idle?: boolean;
 }
 
 const far = (p: EntityRow, x: number, y: number): number =>
@@ -191,6 +193,6 @@ const DOES: Record<string, (ctx: SystemContext, p: EntityRow) => Harm | undefine
 /** What `p`'s outburst of `school` does here; a line only when nothing near can take harm. */
 export function harmOf(ctx: SystemContext, p: EntityRow, school: string): Harm {
   const does = ctx.content.gift.outburst.schools[school]?.does ?? '';
-  const none = { did: ctx.content.gift.words['none'] ?? '', apply: () => undefined };
+  const none = { did: ctx.content.gift.words['none'] ?? '', apply: () => undefined, idle: true };
   return DOES[does]?.(ctx, p) ?? none;
 }
