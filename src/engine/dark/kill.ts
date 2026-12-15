@@ -45,7 +45,9 @@ export function killings(ctx: SystemContext): void {
   }
 }
 
-function kill(ctx: SystemContext, row: EntityRow, p: EntityRow, v: EntityRow): void {
+/** `p` kills `v` in the dark: the line, the death, the kin's grudge, the charge (also the
+ * witch-hunter's, hunt.ts). */
+export function kill(ctx: SystemContext, row: EntityRow, p: EntityRow, v: EntityRow): void {
   const { world, content } = ctx;
   const line = ctx.emit('dark.killed', {
     causes: [wrongOf(ctx, p, v), row['opened'] as number, row['line'] as number].filter(

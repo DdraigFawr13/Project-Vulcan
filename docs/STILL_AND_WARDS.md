@@ -49,7 +49,7 @@ Engine `src/engine/cunning/` (MODULE.md), content `cunning.json`.
 - **Left for later parts:** beast salve (no hurt beasts yet; part 4's lamed beast brings it), enchanting (part 2), wards (part 3), the bargain-witch and curses (part 4). Art: script-drawn stand-ins (`tools/draw-still.mjs`).
 - **Traced (forced, not a real run):** Tallow 1, its life Gifted Vigvald taught on day 7 and a pot laid in the store: the still was wanted on day 49 and built; no fat or bone was in the store on day 77; 3 draughts made by day 307 (17 fat, 28 bone in store then). Without the pot, Tallow has no kiln and the still waits.
 
-## Part 2 as built (V-349): enchanting
+## Part 2 as built (V-350): enchanting
 
 Engine `src/engine/cunning/enchant.ts` and `cost.ts`, table `charm`; content `cunning.json` `enchant`.
 

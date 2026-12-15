@@ -7,3 +7,4 @@ export { knackHand, knackScore } from './knack.ts';
 export { giveWitchGift, witchKeeps, witchPupils, witchReason } from './witch.ts';
 export { isWitch } from './learn.ts';
 export { readsSchool, schoolBookFor } from './books.ts';
+export { fearsOf, mayCast, viewOf, viewsOf, waysNow, type View } from './seen.ts';

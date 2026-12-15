@@ -9,11 +9,11 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Magic dark paths chosen (V-318 q5)
 - [x] Spec round `questions-p7-spec-1` answered 2026-12-14, every rec (V-320)
 - [x] Slice 1, the gift (engine); mock-up V-325, built V-328, `docs/THE_GIFT.md`
-- [x] Slice 2, learning and the hedge-witch (engine); mock-up V-330, `docs/LEARNING_MAGIC.md`; part 1 (signs, outburst, hedge-witch, teachers) built V-336; part 2 (books, person sheet) built V-339
+- [x] Slice 2, learning and the hedge-witch (engine); mock-up V-330, `docs/LEARNING_MAGIC.md`; built V-336, V-339
 - [x] Slice 3, spells at work and the burnt-out (engine); mock-up V-332, `docs/SPELLS_AT_WORK.md`; built V-341, V-342, V-345, V-347
-- [ ] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine); mock-up V-334, `docs/MAGIC_SEEN.md`
+- [ ] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine); mock-up V-334, `docs/MAGIC_SEEN.md`; parts 1-2 (seen, law, hunt) built V-349
 - [ ] Slice 5, magic on screen, part 1 (UI; taste board first, VR-56); mock-up V-338, `docs/MAGIC_SCREENS.md`; part 1 built V-346
-- [ ] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-343, `docs/STILL_AND_WARDS.md`; built V-348 (still), V-349 (enchanting)
+- [ ] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-343, `docs/STILL_AND_WARDS.md`; built V-348 (still), V-350 (enchanting)
 - [ ] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller
 - [ ] Slice 8, the necromancer and the fey-touched
 - [ ] Slice 9, magic on screen, part 2 (UI)
