@@ -70,6 +70,8 @@ export interface StrangersDef {
     skill: number;
     traits: Readonly<Record<string, number>>;
     memories: Readonly<Record<string, number>>;
+    /** From the household of a Gifted the stranger taught (V-369). */
+    taught: number;
   };
   /** The skill a home is known for (see schemas-strangers.ts). */
   known: {

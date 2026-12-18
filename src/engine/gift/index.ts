@@ -5,7 +5,7 @@ export { wakeGift } from './study.ts';
 export { castsToday } from './cast.ts';
 export { giftMinute, takeUpGift } from './job.ts';
 export { knackHand, knackScore } from './knack.ts';
-export { giveWitchGift, witchKeeps, witchPupils, witchReason } from './witch.ts';
+export { giveWitchGift, witchKeeps, witchPupilFor, witchPupils, witchReason } from './witch.ts';
 export { isWitch } from './learn.ts';
 export { readsSchool, schoolBookFor } from './books.ts';
 export { fearsOf, mayCast, viewOf, viewsOf, waysNow, type View } from './seen.ts';

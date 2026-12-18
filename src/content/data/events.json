@@ -526,6 +526,7 @@
 {"id":"field.burst","importance":2,"template":"The water took {tiles} rows of the {crop} at {x}, {y}; {left} rows still stand."},
 {"id":"witch.came","importance":2,"template":"{name}, a hedge-witch of {place}, comes by the {dir} road: {why}."},
 {"id":"witch.asked","importance":2,"template":"At the green, {name}, the hedge-witch, asks the colony for {what}.","stop":"asks","notable":{}},
+{"id":"witch.kept","importance":2,"template":"Nobody at the green answers {name}, the hedge-witch, so {host} takes {them} in for the season, for {pupil} gift's sake."},
 {"id":"witch.taught","importance":2,"template":"{whose} season over, {name}, the hedge-witch, {taught}{then}."},
 {"id":"family.cameOfAge","importance":2,"template":"{name} has come of age at {age}. They want a home of their own."},
 {"id":"family.takenIn","importance":2,"template":"{a} and {b} take in {name}, {why}."},

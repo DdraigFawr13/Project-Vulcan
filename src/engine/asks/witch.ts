@@ -11,8 +11,17 @@
 // school is unfinished or the spot is near, else she goes on her way.
 import { clockAt, list, type EntityRow, type RngStream } from '../core/index.ts';
 import { sendBack, walkIn, type Walker } from '../band/index.ts';
-import { people } from '../entity/index.ts';
-import { giveWitchGift, isWitch, witchKeeps, witchPupils, witchReason } from '../gift/index.ts';
+import { people, personOf } from '../entity/index.ts';
+import {
+  giveWitchGift,
+  isWitch,
+  waysNow,
+  witchKeeps,
+  witchPupilFor,
+  witchPupils,
+  witchReason,
+} from '../gift/index.ts';
+import { grown } from '../family/index.ts';
 import { pronouns } from '../health/index.ts';
 import { neighboursOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -67,6 +76,31 @@ export function comes(ctx: SystemContext, rng: RngStream, why: WitchWhy): Entity
   const p = walkIn(ctx, rng, walker);
   if (p) giveWitchGift(ctx, p, { tier, school: why.school, power }, p['arrived'] as number);
   return p;
+}
+
+/** Her ask unanswered on its day (P7 balance, V-369): the household of a Gifted she could teach
+ * keeps her for the season, unless the Strange ways law drives the Gifted out. Sets the ask's
+ * `answer` to the line (taken, at no priority); false (and she walks on) with no such household. */
+export function witchKept(ctx: SystemContext, a: EntityRow, p: EntityRow): boolean {
+  const { world, content } = ctx;
+  if (!isWitch(ctx, p) || waysNow(world, content) === content.gift.seen.drive) return false;
+  const pupil = witchPupilFor(world, content, p);
+  if (!pupil) return false;
+  const parent = [pupil['mother'], pupil['father']]
+    .map((id) => personOf(world, id as number))
+    .find((q) => q?.['status'] === 'alive');
+  const host = grown(world, content, pupil) ? pupil : parent;
+  if (!host) return false;
+  const line = ctx.emit('witch.kept', {
+    causes: [a['line'] as number],
+    actors: [p.id, host.id, ...(host === pupil ? [] : [pupil.id])],
+    data: {
+      ...{ name: p['name'] as string, host: host['name'] as string, them: pronouns(p).them },
+      pupil: host === pupil ? pronouns(pupil).their : `${pupil['name'] as string}'s`,
+    },
+  });
+  Object.assign(a, { state: 'taken', answer: line });
+  return true;
 }
 
 /** Her season over: whom she taught, and whether the colony talks her over or she goes on. */

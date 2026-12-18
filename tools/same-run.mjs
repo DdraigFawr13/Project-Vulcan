@@ -119,6 +119,36 @@ const darkRows = () => ({
   })),
 });
 
+const GIFTED = new Set(['gifted', 'strong', 'exceptional', 'legendary']);
+const byId = (id) => w.entities.person.find((p) => p.id === id);
+
+/** The valley's Gifted and their stations as they stand (P7 balance): tier, school, born here or
+ * came, taught, spells, casts, the path they walk; works and magic tables by row count. */
+const magicRows = () => ({
+  gifted: (w.entities.gift ?? [])
+    .filter((g) => GIFTED.has(g.tier))
+    .map((g) => {
+      const p = byId(g.person);
+      return {
+        tier: g.tier,
+        school: g.school,
+        why: g.why || '',
+        came: !!p?.stranger || (p?.born ?? 0) < year0,
+        alive: p?.status === 'alive',
+        child: !!p && !grown(w, content, p),
+        taught: !!g.taught,
+        spells: g.spells ? String(g.spells).split('|').length : 0,
+        casts: g.casts ?? 0,
+        path: (w.entities.path ?? []).find((r) => r.person === g.person)?.path ?? '',
+      };
+    }),
+  tables: Object.fromEntries(
+    ['giftbond', 'relic', 'blessing', 'skycall', 'raised', 'taken', 'feynight', 'foundWell', 'ward']
+      .filter((t) => w.entities[t])
+      .map((t) => [t, w.entities[t].length]),
+  ),
+});
+
 function save(yearsDone) {
   const standing = new Map((w.entities.faction ?? []).map((f) => [f.line, f.state ?? 'open']));
   const fs = [...factions.entries()].map(([id, f]) => ({
@@ -129,6 +159,7 @@ function save(yearsDone) {
   run.callings = (w.entities.calling ?? []).map((c) => ({ calling: c.calling, ended: c.ended }));
   run.dark = darkRows();
   run.counts = counts;
+  run.magic = magicRows();
   writeFileSync(
     out,
     JSON.stringify({ ...run, factions: fs, leans: leans(), time, works }, null, 1),
