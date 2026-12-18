@@ -1,0 +1,41 @@
+// Test mode only (V-041: a direct order, refused outside test mode): the magic the P7 Slice 9
+// screens show, laid at once so the screen check sees each (V-364: no Gifted was taught in any
+// measured run, so real ones are rare). The first grown-up keeps an old torc another covets and
+// holds an enchanted tool (the cart's, if they hold none); the next is taken by the Fair Folk for a year and a day. Rows only:
+// nothing is cast, nobody is hurt, no line but the order's own is written.
+import { TICKS_PER_DAY } from '../core/index.ts';
+import { addEntity, alive } from '../entity/index.ts';
+import { grown } from '../family/index.ts';
+import { heldBy, itemsOf, toolOf } from '../goods/index.ts';
+import type { SystemContext } from '../sim/index.ts';
+
+export function showMagic(ctx: SystemContext, line: number): void {
+  const { world, content } = ctx;
+  const [a, b, c] = alive(world).filter((p) => grown(world, content, p));
+  if (!a || !b) return;
+  const tick = world.tick;
+  addEntity(world, 'relic', {
+    ...{ kind: 'crown', form: 'torc', holder: a.id, line, source: 'curio', since: tick },
+    ...{ envied: -1, stolen: -1, costs: 1, costLine: line, woke: 0 },
+  });
+  if (c) {
+    const until = tick + 84 * TICKS_PER_DAY;
+    addEntity(world, 'memory', {
+      ...{ person: c.id, memory: content.cunning.relic.envy, until, line, about: a.id },
+      ...{ since: tick, first: 0, last: 0, days: 1, mask: 1, fresh: 0, weight: 4 },
+    });
+  }
+  // Their first tool, or the cart's first, given to them to hold (tools are held like beds).
+  const tool = heldBy(world, content, a.id)[0] ?? itemsOf(world).find((i) => toolOf(content, i));
+  if (tool) Object.assign(tool, { state: 'held', owner: a.id });
+  if (tool)
+    addEntity(world, 'charm', {
+      ...{ item: tool.id, caster: b.id, smith: a.id, school: 'fire', rare: 'aura-stone' },
+      ...{ part: 'bone', line, season: 0, costs: 1, costLine: line },
+    });
+  addEntity(world, 'taken', {
+    ...{ person: b.id, place: 'deep lake', at: tick, back: tick + 337 * TICKS_PER_DAY, line },
+    ...{ path: 0, done: 0 },
+  });
+  Object.assign(b, { status: 'gone', job: '', what: '', target: -1, work: 0, path: [] });
+}

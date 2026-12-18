@@ -117,6 +117,7 @@ export const TEST_TOOLS: readonly string[] = [
   'raiseRiver',
   'raiseMarks',
   'holdWay',
+  'showMagic',
 ];
 
 /** The game's systems in tick order. Later milestones add theirs here. */

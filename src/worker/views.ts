@@ -51,6 +51,12 @@ export function clockView(tick: number): ClockView {
   };
 }
 
+/** "Day 9 of Harvestmonth, year 3". */
+export function onDay(tick: number): string {
+  const c = clockView(tick);
+  return `Day ${c.day} of ${c.monthName}, year ${c.year}`;
+}
+
 /** Today's weather from the weather system's state. */
 export function weatherOf(w: WorldState): { words: string; temperature: number } {
   const state = w.systems['weather'] ?? {};

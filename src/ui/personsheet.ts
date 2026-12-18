@@ -2,13 +2,14 @@
 // towards the next level, and new ways under Trade, V-221), Work (their priorities, as on the Work sheet) and Ledger (the lines
 // about them). It shows what the snapshot says; nothing here decides a rule (GAME-02).
 import type { LedgerLine, PersonView, StrangerView, WalkerView } from '../worker/index.ts';
-import { el } from './dom.ts';
+import { el, kvList } from './dom.ts';
 import type { Panel } from './panel.ts';
 import { fillBlood, healthBody, healthKey } from './healthtab.ts';
 import { fillNeed, needRow, skillRows, whoLine } from './person.ts';
 import { fillDarkLine, fillThought, memoryRows } from './memorytab.ts';
 import { personWayRows } from './waysrows.ts';
 import { giftRows } from './giftrows.ts';
+import { keptRows } from './keptrows.ts';
 
 /** A stranger's page (P5.9): who, rows with "why?", and that nothing here takes them in. */
 function strangerRows(s: StrangerView): HTMLElement[] {
@@ -27,6 +28,19 @@ function strangerRows(s: StrangerView): HTMLElement[] {
     el('p', { class: 'pwho', 'data-testid': 'stranger' }, s.who),
     ...rows,
     el('p', { class: 'aside' }, s.foot),
+  ];
+}
+
+/** The page of one taken by the Fair Folk (P7 Slice 9, V-364 q4): the worker's rows, why? on
+ * the taking; no tabs, as they are not in the valley. */
+function takenRows(t: NonNullable<PersonView['taken']>): HTMLElement[] {
+  return [
+    kvList(t.rows.map((r) => [r.name.toLowerCase(), r.text, r.why])),
+    el(
+      'p',
+      { class: 'aside' },
+      'Nobody in the valley can fetch them back; only the year and a day.',
+    ),
   ];
 }
 
@@ -90,6 +104,11 @@ export class PersonSheet {
     this.sources = sources;
   }
 
+  /** The person whose sheet is open, as last shown. */
+  get shown(): PersonView | undefined {
+    return this.panel.kind === 'person' ? this.p : undefined;
+  }
+
   /** Whose sheet is open, if any. */
   get id(): number | undefined {
     return this.panel.kind === 'person' ? this.p?.id : undefined;
@@ -105,7 +124,7 @@ export class PersonSheet {
   /** Each snapshot: needs move in place; another tab is redrawn when what it shows has changed. */
   setWalkers(walkers: readonly WalkerView[]): void {
     this.walkers = walkers;
-    if (this.id === undefined) return;
+    if (this.id === undefined || this.p?.taken) return;
     // A stranger's page (P5.9), redrawn when it changes, and the tabs once they stay.
     if (this.walker()?.stranger || this.strangerShown) {
       if (this.key() !== this.drawn) this.draw();
@@ -132,7 +151,7 @@ export class PersonSheet {
   /** "Wearing" (a row per garment) and "Tools" (each with its hours left, a button to its page;
    * owned like a bed, so no lever); the text is the worker's, redrawn only when it changes. */
   private fillExtra(w: WalkerView): void {
-    const shown = JSON.stringify([w.wearing, w.tools, w.law, w.warmLine, w.home, w.kin]);
+    const shown = JSON.stringify([w.wearing, w.tools, w.kept, w.law, w.warmLine, w.home, w.kin]);
     if (this.extra.dataset['shown'] === shown) return;
     this.extra.dataset['shown'] = shown;
     const law = w.law
@@ -164,6 +183,7 @@ export class PersonSheet {
       ...this.wearingRows(w),
       el('h3', {}, 'Tools'),
       ...this.toolRows(w),
+      ...keptRows(w.kept),
     );
   }
 
@@ -250,6 +270,10 @@ export class PersonSheet {
   private draw(): void {
     const p = this.p!;
     const w = this.walker();
+    if (p.taken) {
+      this.panel.showView('person', p.name, takenRows(p.taken));
+      return;
+    }
     this.strangerShown = !!w?.stranger;
     if (w?.stranger) {
       this.drawn = this.key();

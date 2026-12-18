@@ -123,7 +123,7 @@ function burntRow(world: WorldState, p: EntityRow): GiftRow[] {
 }
 
 /** "3 fear her as a witch; 1 thinks well of her": how many hold each view (engine `viewsOf`). */
-function viewWords(world: WorldState, p: EntityRow): string {
+export function viewWords(world: WorldState, p: EntityRow): string {
   const count = new Map<string, number>();
   for (const v of viewsOf(world, content, p.id).values())
     count.set(v.view, (count.get(v.view) ?? 0) + 1);
@@ -133,7 +133,7 @@ function viewWords(world: WorldState, p: EntityRow): string {
 }
 
 /** "Heard at the moot 2 times.": accusations and the law's hearings that named them. */
-function namedWords(world: WorldState, id: number): string {
+export function namedWords(world: WorldState, id: number): string {
   const n = allLines(world).filter(
     (e) => (e.type === 'dark.accused' || e.type === 'dark.gifted') && e.actors[0] === id,
   ).length;

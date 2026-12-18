@@ -88,6 +88,12 @@ export class Play {
           el('span', { class: 'darkmark', 'aria-hidden': 'true', hidden: '' }),
           el('span', { class: 'pname' }, p.name.split(' ')[0]!),
         );
+        // Taken by the Fair Folk (P7 Slice 9, V-364 q4): greyed and labelled, not grey alone.
+        if (p.taken) {
+          slot.classList.add('taken');
+          slot.setAttribute('aria-label', `${p.name}, taken by the Fair Folk`);
+          face.append(el('span', { class: 'ptaken', 'data-testid': 'taken-face' }, 'taken'));
+        }
         this.faces.set(p.id, slot);
         return slot;
       }),

@@ -1,8 +1,25 @@
-// A warded door on its house's page (P7 Slice 6, V-343 q3): who carved it, what it wards against,
-// who asked and what they paid, and that no spell crosses it. Pure reads of engine cunning's
-// `ward` table; nothing here decides a rule.
+// A warded door on its house's page (P7 Slice 6, V-343 q3; Slice 9, V-364 q5): what it wards
+// against, who carved it and when, who asked and what they paid, with why? to its carving; then
+// what it does as built. Pure reads of engine cunning's `ward` table and its content numbers;
+// nothing here decides a rule.
+import { content } from '../content/index.ts';
 import { personName, recordOf, type EntityRow, type WorldState } from '../engine/index.ts';
-import { clockView } from './views.ts';
+import { onDay } from './views.ts';
+
+/** What a ward against each misfortune does as built (health sick, herding fight, cunning's
+ * curses), and what every ward does (gift healing and warming, the Fair Folk). */
+function doesWords(against: string): string {
+  const w = content.cunning.ward;
+  const sick = w.sick === 2 ? 'half as often' : `${w.sick} times less often`;
+  const own: Record<string, string> = {
+    sickness: `a catching sickness takes those here ${sick}`,
+    beasts: `beasts keep off its ground, ${w.ground} tiles about the door`,
+    witchcraft: 'no bought curse lands on those here',
+  };
+  const all =
+    'no healing or warming spell from outside the household crosses this door; the Fair Folk’s gifts and bargains stop';
+  return `${own[against] ? `${own[against]}; ` : ''}${all}.`;
+}
 
 /** The rows of the standing wards over `main`'s door, for its house page. */
 export function wardRows(
@@ -11,19 +28,22 @@ export function wardRows(
 ): { name: string; text: string; why?: number }[] {
   return (world.entities['ward'] ?? [])
     .filter((w) => w['house'] === main.id && w['state'] === 'carved' && !w['ended'])
-    .map((w) => {
+    .flatMap((w) => {
       const line = recordOf(world, w['line'] as number);
-      const c = line && clockView(line.tick);
-      const when = c ? `, Day ${c.day} of ${c.monthName}` : '';
+      const when = line ? `, ${onDay(line.tick)}` : '';
       const carver = personName(world, w['carver'] as number, 'a Gifted');
       const asker = personName(world, w['asker'] as number, 'the household');
       const paid = w['paid']
-        ? `, paid ${/^[aeiou]/.test(w['paid'] as string) ? 'an' : 'a'} ${w['paid'] as string}`
+        ? `; paid ${/^[aeiou]/.test(w['paid'] as string) ? 'an' : 'a'} ${w['paid'] as string}`
         : '';
-      return {
-        name: 'Ward',
-        text: `against ${w['against'] as string}, carved over the door by ${carver}${when}; asked by ${asker}${paid}. No spell crosses this door.`,
-        why: w['line'] as number,
-      };
+      const against = w['against'] as string;
+      return [
+        {
+          name: 'Ward',
+          text: `Against ${against}, carved over the door by ${carver}${when}; asked by ${asker}${paid}.`,
+          why: w['line'] as number,
+        },
+        { name: 'It does', text: doesWords(against) },
+      ];
     });
 }

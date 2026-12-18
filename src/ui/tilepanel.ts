@@ -2,7 +2,8 @@
 // its ways up and down, its Send back buttons, the test levers and its lines. Shows the worker's
 // `TileView`; decides nothing (GAME-02).
 import type { LedgerLine, TileView } from '../worker/index.ts';
-import { el } from './dom.ts';
+import { el, kvList } from './dom.ts';
+import { keptRows } from './keptrows.ts';
 import { landFacts } from './landrows.ts';
 import type { PanelActions } from './panel.ts';
 import { placeHead, placeTitle } from './placerows.ts';
@@ -44,10 +45,13 @@ export function tileRows(
   deps: TileDeps,
 ): HTMLElement[] {
   const { actions } = deps;
-  const facts = el('dl', { class: 'kv' });
-  for (const [key, value] of factsOf(tile, deps.debug))
-    facts.append(el('dt', {}, key), el('dd', {}, value));
-  const rows = [...placeHead(tile), facts, ...worksDoing(tile, (id) => actions.item(id))];
+  const facts = kvList(factsOf(tile, deps.debug));
+  const rows = [
+    ...placeHead(tile),
+    facts,
+    ...keptRows(tile.store?.kept, 'Kept in the store'),
+    ...worksDoing(tile, (id) => actions.item(id)),
+  ];
   rows.push(...waysOf(tile, actions), ...backsOf(tile, actions));
   if (deps.debug)
     rows.push(...testTools(tile, depth, (kind, arg) => actions.test(tile, kind, arg)));

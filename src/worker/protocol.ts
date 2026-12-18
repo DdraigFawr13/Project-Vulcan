@@ -2,6 +2,7 @@
 // Speed and pause are worker settings, not game commands, so they never enter the command log.
 // Saving, exporting and the inspector's questions only read the world: answering them never
 // steps it, writes a ledger line or draws from an RNG stream.
+import type { TakenView } from './protocol-people.ts';
 import type { AsksView } from './protocol-asks.ts';
 import type { Command, EventData } from '../engine/index.ts';
 import type { RegionView, ValleyPreview } from './protocol-region.ts';
@@ -281,8 +282,10 @@ export interface PersonView {
   y: number;
   z: number;
   arrived: number; // the `people.arrived` line, or a stranger's `people.strangerCame`
-  /** `alive`, `stranger` (at or walking to or from the green, P5.9) or `dead`. */
+  /** `alive`, `stranger` (at or walking to or from the green, P5.9), `dead` or `gone` (taken). */
   status: string;
+  /** Taken by the Fair Folk and not yet home or mourned (P7 Slice 9): kept off the map. */
+  taken?: TakenView;
 }
 
 export type FromWorker =
