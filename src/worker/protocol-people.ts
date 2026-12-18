@@ -306,6 +306,13 @@ export interface KeptView {
   rows: { name: string; text: string; why?: number }[];
 }
 
+/** Magic on a tile's page (P7 S9): a heading, Secret or Known for dark-path rows, then rows. */
+export interface MagicSection {
+  head: string;
+  tag?: 'Secret' | 'Known';
+  rows: { name: string; text: string; why?: number }[];
+}
+
 /** A row of the gift section: its band word, the text, why? to a line, an aside, and the school
  * mark before the text (spell lines). */
 export interface GiftRow {

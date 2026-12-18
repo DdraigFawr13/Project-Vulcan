@@ -10,9 +10,12 @@ import {
   greenOf as greenTile,
   isFrozen,
   layerOf,
+  personName,
   recordOf,
   renderEvent,
+  skyCallsOn,
   START_TICK,
+  today,
   type MapState,
   type SimEvent,
   type Stub,
@@ -33,10 +36,12 @@ import { tavernPlace } from './tavern.ts';
 import { tilePlace } from './places.ts';
 import { tileFind } from './finds.ts';
 import { tileDark } from './darkmarks.ts';
+import { tileMagic } from './magictile.ts';
 import { tileLandMark } from './landmarks.ts';
 import { tileFlood } from './floodtile.ts';
 import { tileLandWorks } from './landworks.ts';
 import type { ClockView, LedgerLine, TileView } from './protocol.ts';
+import type { WeatherView } from './protocol-land.ts';
 
 export function clockView(tick: number): ClockView {
   const c = clockAt(tick, content.calendar);
@@ -58,10 +63,15 @@ export function onDay(tick: number): string {
 }
 
 /** Today's weather from the weather system's state. */
-export function weatherOf(w: WorldState): { words: string; temperature: number } {
+export function weatherOf(w: WorldState): WeatherView {
   const state = w.systems['weather'] ?? {};
   const temperature = state['temp'] ?? 0;
-  return { words: weatherWords(content, state['kind'] ?? 0, temperature), temperature };
+  const words = weatherWords(content, state['kind'] ?? 0, temperature);
+  // A shower only shortens the dry run: the day itself is not the caller's.
+  const call = skyCallsOn(w, today(w)).findLast((c) => c['kind'] !== 'shower');
+  // A called rain or wind names its caller (P7 S9, V-364).
+  const by = call ? `, called by ${personName(w, call['caller'] as number, 'a Gifted')}` : '';
+  return { words: `${words}${by}`, temperature };
 }
 
 /** The inspector's temperature, ice and aura rows for surface tile `i` (aura on any level). */
@@ -159,6 +169,7 @@ export function tileView(
     ...(z === 0 && tileLandMark(w, x, y, lineOf)),
     ...(z === 0 && tileFlood(w, i)),
     ...(z === 0 && tileLandWorks(w, i, lineOf)),
+    ...(z === 0 && tileMagic(w, x, y)),
   };
   // Unknown ground below is named only as unknown; a vein there stays dark too (V-030, V-215).
   if (!dark) return rows;

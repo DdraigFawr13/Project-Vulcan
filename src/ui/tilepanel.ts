@@ -3,7 +3,7 @@
 // `TileView`; decides nothing (GAME-02).
 import type { LedgerLine, TileView } from '../worker/index.ts';
 import { el, kvList } from './dom.ts';
-import { keptRows } from './keptrows.ts';
+import { keptRows, magicRows } from './keptrows.ts';
 import { landFacts } from './landrows.ts';
 import type { PanelActions } from './panel.ts';
 import { placeHead, placeTitle } from './placerows.ts';
@@ -49,6 +49,7 @@ export function tileRows(
   const rows = [
     ...placeHead(tile),
     facts,
+    ...magicRows(tile.magic),
     ...keptRows(tile.store?.kept, 'Kept in the store'),
     ...worksDoing(tile, (id) => actions.item(id)),
   ];

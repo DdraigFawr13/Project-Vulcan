@@ -45,3 +45,11 @@ Each new thing shows at 390 px and its "why?" walks to its cause (the spec); tap
 - **Defaults:** ward rows (`wardview.ts`) read "Against X, carved ... ; asked by ...; paid ..." with why?, then It does (the `ward.sick` odds, `ward.ground` tiles, no bought curse; every ward: no healing or warming spell from outside, the Fair Folk's gifts and bargains stop); tile and item key-value lists take a third entry for why? (`dom.ts` `kvList`); the false Gifted's Folk say row reuses giftview `viewWords`, `namedWords`.
 - **Test mode:** marks `testmagic.ts`, command `showMagic` (button Show the magic). Browser check `tests/browser/magic2.spec.ts`; unit `worker/kept.test.ts`, `wardview.test.ts`.
 - **Left for parts 2 and 3:** tile pages of the still, circle, hungry stone and a raised beast; the called rain on the weather line; magic causes on harvest and lambing lines; map art (circle stages, ward mark, path signs, cast glint).
+
+## Part 2 as built (V-367)
+
+- **Tile pages:** worker `magictile.ts` (`tileMagic` -> `TileView.magic`, sections of rows with why?; UI `keptrows.ts` `magicRows`). A circle or standing stone, on any of its tiles: What (stages laid), Raised (why? to `bigwork.chosen` or its end), and for a circle Near it (works.json `circle`), Lessons (`circle.trip` days) and Calls. The hungry stone's last three offerings and keeper: Secret till the path is known. A blessed field row (Secret, why? to `rite.offered`). A raised beast on its home's tiles (Secret till heard). The still: who may work it, draughts in the store, last brew.
+- **Called rain:** the clock's weather words end ", called by X" (worker `weatherOf`); the River sheet they open shows "Called today" with the call's line and why?.
+- **Causes:** `field.harvested` cites the blessings of its sowing; `flock.lambed` cites the year's owed lambs (entity `rowBlessings`, `lambBlessings`). A lambing line that year cites them even when the owed lamb came another day.
+- **Test mode:** Show the magic also lays a finished circle's row at the tapped tile (no stones) and a call of rain today. Browser check `magic3.spec.ts`; unit `magictile.test.ts`.
+
