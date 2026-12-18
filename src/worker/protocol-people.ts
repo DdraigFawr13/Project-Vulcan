@@ -66,6 +66,8 @@ export interface WalkerView {
   needs: NeedView[];
   /** "Sleeping", "Eating", "Taking it easy"... */
   doing: string;
+  /** Cast a spell in the last hour (P7 S9): their school, for a gilt glint on the map. */
+  cast?: string;
   /** The same in words from content (P2.9), with the line where they took the work up, if any. */
   now: { text: string; why?: number };
   /** Every skill with its level, potential and practice towards the next level, as a % (P2.5). */

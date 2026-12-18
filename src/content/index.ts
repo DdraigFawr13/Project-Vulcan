@@ -71,6 +71,7 @@ import { validateContent } from './validate';
 
 export type Content = { readonly [F in ContentFile]: Infer<(typeof SCHEMAS)[F]> };
 export { validateContent } from './validate';
+export { SHAPES } from './giftshapes.ts';
 export { contentHash as hashContent } from './hash';
 
 /** The content files as loaded, before any check: for tests and tools. */
