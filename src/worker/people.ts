@@ -26,6 +26,7 @@ import { darkView } from './darkview.ts';
 import { talesView } from './taleview.ts';
 import { personTools } from './items.ts';
 import { keptView } from './keptview.ts';
+import { castGlint } from './magicmarks.ts';
 import { seenOf } from './seen.ts';
 import type { NeedView, PersonView, WalkerView } from './protocol.ts';
 import { jobShown } from './jobrows.ts';
@@ -191,6 +192,7 @@ export const walkersOf = (world: WorldState): WalkerView[] =>
     ...lawOfWalker(world, p),
     tools: personTools(world, p.id),
     ...keptView(world, p),
+    ...castGlint(world, p),
     ...seenOf(world, p),
     skills: skillsOf(world, p),
     ...withHome(homeOf(world, p), strangerOf(world, p)),

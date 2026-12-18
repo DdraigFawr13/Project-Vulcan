@@ -3,11 +3,12 @@
 // measured run, so real ones are rare). The first grown-up keeps an old torc another covets and
 // holds an enchanted tool (the cart's, if they hold none); the next is taken by the Fair Folk for
 // a year and a day and has called today's rain; a finished stone circle stands at the tapped tile
-// (its rows only: no stones are laid). Nothing is cast, nobody is hurt, no line but the order's.
+// (its rows only: no stones are laid); the first house gets a ward and a raised ox by its door. Nothing is cast, nobody is hurt, no line but the order's.
 import { TICKS_PER_DAY, today } from '../core/index.ts';
 import { addEntity, alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { heldBy, itemsOf, toolOf } from '../goods/index.ts';
+import { housesOf } from '../build/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 export function showMagic(
@@ -26,6 +27,18 @@ export function showMagic(
     ...{ line, ended: line, at: tick },
   });
   addEntity(world, 'skycall', { caller: b.id, kind: 'rain', day: today(world), by: 0, line });
+  // The first house with a door gets a ward over it and a raised beast lying by it.
+  const home = housesOf(world).find((h) => (h['door'] as number) >= 0 && !h['of']);
+  if (home) {
+    addEntity(world, 'ward', {
+      ...{ house: home.id, against: 'sickness', asker: a.id, carver: b.id, cause: line },
+      ...{ asked: line, state: 'carved', line, season: 0, paid: '', ended: 0 },
+    });
+    addEntity(world, 'raised', {
+      ...{ kind: 'beast', of: 0, what: 'A dead ox', by: b.id, home: home.id },
+      ...{ until: tick + 28 * TICKS_PER_DAY, line, seen: 0, heard: 0 },
+    });
+  }
   addEntity(world, 'relic', {
     ...{ kind: 'crown', form: 'torc', holder: a.id, line, source: 'curio', since: tick },
     ...{ envied: -1, stolen: -1, costs: 1, costLine: line, woke: 0 },

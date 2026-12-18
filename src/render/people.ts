@@ -9,6 +9,7 @@ import type { Spot } from './finder.ts';
 import { AtWork, type Dressed, type Seen } from './at-work.ts';
 import { CoatTextures, watchCoatTrial } from './coats.ts';
 import { bodyStem, sideFrame, variantCounts } from './look.ts';
+import { glintOn } from './magicsigns.ts';
 import { PEOPLE } from './sheets.ts';
 import { Trails, type TrailClock } from './trail.ts';
 
@@ -139,6 +140,7 @@ export class PeopleSprites {
       if (p.z !== w.z) level = true;
       [p.x, p.y, p.z] = [w.x, w.y, w.z];
       this.dress(w);
+      glintOn(this.scene, this.shown.get(w.id)?.box, w.cast);
       const was = this.lying.get(w.id);
       const now = { lying: w.lying, carried: !!w.carried };
       if (was && was.lying === now.lying && was.carried === now.carried) continue;

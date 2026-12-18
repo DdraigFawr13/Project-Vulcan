@@ -1230,6 +1230,10 @@
       "lights": "Night lights: {name}'s cult keeps its rites at the stone here.",
       "stash": "A stash: {what}, taken and hidden here by {name}.",
       "hoard": "A hoard: {what}, put by here by {name}, never eaten.",
+      "grave": "A pale light: {name} sat by {dead}'s grave last night.",
+      "fey": "Small lights at the {place}: {name} was out with the Fair Folk last night.",
+      "offering": "An offering at the stone, left by {name}.",
+      "raised": "{what} lies pale by this door, raised by {name} to guard it.",
       "secret": "Secret: nobody knows yet.",
       "known": "The valley knows."
     },

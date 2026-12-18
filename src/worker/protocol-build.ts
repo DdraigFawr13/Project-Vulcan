@@ -228,8 +228,15 @@ export interface MarketRow {
  * P4.7 also the Fields level, its need in tiles and every field. */
 /** A dark path's mark on the map (6E Slice 5 part 2): camp smoke, night lights at a cult's stone,
  * or a sack where food is hidden or hoarded; dashed while secret; `why` is its line's id. */
+/** A ward's carver's gilt school mark over its door (P7 S9 part 3, V-364 q5). */
+export interface WardMark {
+  x: number;
+  y: number;
+  school: string;
+}
+
 export interface DarkMark {
-  kind: 'camp' | 'lights' | 'stash';
+  kind: 'camp' | 'lights' | 'stash' | 'grave' | 'fey' | 'offering' | 'raised';
   x: number;
   y: number;
   known: boolean;
@@ -283,6 +290,8 @@ export interface BuildView {
   carts: { x: number; y: number }[];
   /** The dark paths' marks, for the player alone (6E Slice 5 part 2). */
   dark: DarkMark[];
+  /** Gilt school marks over warded doors, seen by all (P7 S9). */
+  wards: WardMark[];
   /** The marks on the land (6E Slice 8): the gibbet, stocks, cairns, carved stones, camp, cells. */
   land: LandMark[];
   green: { x: number; y: number };

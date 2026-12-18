@@ -16,7 +16,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-343, `docs/STILL_AND_WARDS.md`; built V-348, V-350, V-351, V-353, V-355
 - [x] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller, find water; mock-up V-354, `docs/STONES_AND_SKY.md`; built V-356, V-358, V-360, V-361
 - [x] Slice 8, the necromancer and the fey-touched; mock-up V-357, `docs/THE_DEAD_AND_FEY.md`; built V-362, V-363
-- [ ] Slice 9, magic on screen, part 2 (UI); mock-up V-364, `docs/MAGIC_SCREENS_2.md`
+- [x] Slice 9, magic on screen, part 2 (UI); V-364, 366-368, `docs/MAGIC_SCREENS_2.md`
 - [ ] Balance and phase review
 
 ## The rule all of this keeps (V-041, V-073)
