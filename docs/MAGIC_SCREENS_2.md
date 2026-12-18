@@ -53,10 +53,11 @@ Each new thing shows at 390 px and its "why?" walks to its cause (the spec); tap
 - **Causes:** `field.harvested` cites the blessings of its sowing; `flock.lambed` cites the year's owed lambs (entity `rowBlessings`, `lambBlessings`). A lambing line that year cites them even when the owed lamb came another day.
 - **Test mode:** Show the magic also lays a finished circle's row at the tapped tile (no stones) and a call of rain today. Browser check `magic3.spec.ts`; unit `magictile.test.ts`.
 
-## Part 3a as built (V-368)
+## Part 3 as built (V-368)
 
 - **Map signs (q2):** worker `magicmarks.ts` adds to the dark marks (dashed ring till known): a pale light at the mourned one's grave after a necromancer's night there (`rite.sat`, `spoke`, `raised` in the last day), small lights at the old place after a night with the Fair Folk, a bowl at the hungry stone while a keeper walks the path, a pale beast by the door it guards. Words in callings.json `dark.marks`; shapes render `magicsigns.ts`.
 - **Wards (q5):** `BuildView.wards`: the carver's school mark in gilt over each carved ward's door (the diamond for a carver with no gift); one home for the school shapes, content `giftshapes.ts`.
 - **Cast glint:** `WalkerView.cast` for the hour after a `gift.cast`; a gilt four-point glint walks with them.
-- **Checks:** unit `magicmarks.test.ts`; browser `magic4.spec.ts` (alone lane, one month's jump). Left for part 3b: the circle drawn in three stages.
+- **Circle (q1):** `WorkMark.circle` (stages standing: the one being laid shows, all three finished, the ring alone in a ruin); render `circlestones.ts` draws ten low stones, then standing stones, then lintels over the site. Its label names the circle's own stages. Its tiles keep the stone floor.
+- **Checks:** unit `magicmarks.test.ts`; browser `magic4.spec.ts` (alone lane, one month's jump); the circle seen in `magic3.spec.ts`'s shot.
 

@@ -5,6 +5,7 @@ import { content } from '../content/index.ts';
 import { createSim, createWorld, emit, TICKS_PER_DAY } from '../engine/index.ts';
 import { addEntity } from '../engine/entity/index.ts';
 import { castGlint, magicMarks, wardMarks } from './magicmarks.ts';
+import { workMarks } from './workview.ts';
 
 const setup = () => {
   const sim = createSim(content);
@@ -56,5 +57,21 @@ describe('magic on the map', () => {
     expect(castGlint(world, p)).toEqual({ cast: 'gift' });
     world.tick += 61;
     expect(castGlint(world, p)).toEqual({});
+  });
+
+  it('a stone circle shows the stages standing, named as its own', () => {
+    const { world } = setup();
+    const id = addEntity(world, 'bigwork', {
+      ...{ kind: 'circle', name: 'the Circle', state: 'building', stage: 1 },
+      ...{ x: 20, y: 20, w: 5, h: 5 },
+    });
+    expect(workMarks(world)).toMatchObject([
+      { label: 'the Circle · standing stones, 2 of 3', circle: 2 },
+    ]);
+    const w = world.entities['bigwork']!.find((r) => r.id === id)!;
+    Object.assign(w, { state: 'done' });
+    expect(workMarks(world)[0]!.circle).toBe(3);
+    Object.assign(w, { state: 'ruin' });
+    expect(workMarks(world)[0]!.circle).toBe(1);
   });
 });

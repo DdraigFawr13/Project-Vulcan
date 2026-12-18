@@ -135,12 +135,20 @@ const centreOf = (w: EntityRow) => ({
 
 /** Every sited work for the map: its name over the site (with the stage while building) and, once
  * finished, its centrepiece (`work.<kind>`). Dropped works never stood. */
+/** How much of a stone circle stands, for its drawing (P7 S9, V-364 q1): the stage being laid
+ * shows from its first stone, all three once finished, the ring alone in a ruin. */
+const circleLaid = (w: EntityRow, n: number): number =>
+  w['state'] === 'done' ? n : w['state'] === 'ruin' ? 1 : (w['stage'] as number) + 1;
+
 export function workMarks(world: WorldState): WorkMark[] {
-  const n = content.works.stages.length;
   return (world.entities['bigwork'] ?? []).flatMap((w) => {
     if (!(w['w'] as number) || w['state'] === 'dropped' || w['state'] === 'chosen') return [];
     const name = w['name'] as string;
-    const stage = content.works.stages[w['stage'] as number]?.name ?? '';
+    // A kind with its own stages (the circle's ring, standing stones, lintels) names them.
+    const stages =
+      content.works.kinds.find((k) => k.id === w['kind'])?.stages ?? content.works.stages;
+    const n = stages.length;
+    const stage = stages[w['stage'] as number]?.name ?? '';
     const label =
       w['state'] === 'building'
         ? `${name} · ${stage}, ${(w['stage'] as number) + 1} of ${n}`
@@ -152,6 +160,7 @@ export function workMarks(world: WorldState): WorkMark[] {
         ...rectOf(w),
         label,
         ...(w['state'] === 'done' && { art: `work.${w['kind'] as string}` }),
+        ...(w['kind'] === 'circle' && { circle: circleLaid(w, n) }),
       },
     ];
   });
