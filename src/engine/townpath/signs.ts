@@ -88,11 +88,14 @@ function signOf(world: WorldState, content: EngineContent, e: SimEvent): Sign | 
   if (tp.takes.includes(e.type)) return { kind: 'take' };
   if (content.colony.turning.blows.includes(e.type)) return { kind: 'brawl' };
   if (tp.gone.includes(e.type)) return { kind: 'gone', n: many };
+  if (tp.dead.includes(e.type)) return { kind: 'dead', n: many };
   if (e.type === 'people.strangerCame') return { kind: 'came', n: many };
   if (e.type === 'people.strangerStays') return { kind: 'stayed', n: many };
   if (e.type === 'colony.trouble') return { kind: 'trouble', what: troubleWhat(world, content, e) };
   if (e.type === 'colony.faction') return factionSign(world, content, e);
-  if (e.type === 'turning.point' && e.data['kind'] === 'feud') return { kind: 'feud' };
+  // The feud is whichever turning point kind marks houses at feud (content, not an id here).
+  const t = content.colony.turning.kinds.find((k) => k.id === e.data['kind']);
+  if (e.type === 'turning.point' && t?.mark === 'feud') return { kind: 'feud' };
   return worldSign(content, e);
 }
 

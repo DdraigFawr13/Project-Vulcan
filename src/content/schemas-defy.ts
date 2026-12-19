@@ -91,6 +91,7 @@ export const DEFY_SCHEMAS = {
         price: num({ min: 1 }),
         half: num({ min: 1, max: 100 }),
         refused: obj({ by: num(), days: num({ min: 1 }), text }),
+        aside: ref('memories'),
       }),
     }),
     standing: obj({ by: num(), days: num({ min: 1 }), text }),

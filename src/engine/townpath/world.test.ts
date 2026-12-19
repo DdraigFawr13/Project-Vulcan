@@ -77,7 +77,8 @@ describe('town paths, part 2', () => {
     const s = setup();
     toSeason(s.w);
     const all = adults(s.w);
-    const few = Math.ceil(all.length / 4);
+    const share = content.townpaths.paths.find((d) => d.id === 'cult')!.share!;
+    const few = Math.ceil((all.length * share) / 100);
     const c = cult(s, all[0]!, all.slice(0, few - 1));
     townPathSystem.run!(s.ctx);
     expect(lines(s.w, 'town.path')).toEqual([]);
@@ -88,12 +89,28 @@ describe('town paths, part 2', () => {
     expect(line.data['path']).toBe('cult');
     expect(line.causes).toContain(c['line']);
     expect(String(line.data['share'])).toBe(`${few} of ${all.length} grown-ups hold the creed`);
+    // V-370 q1: a prophecy come true while it holds feeds the cult, and opens no pilgrim town.
+    const came = s.say('turning.point', { what: 'foretold' });
+    sign(s.w, {
+      kind: 'foretold',
+      a: all[0]!.id,
+      name: 'Ysolt',
+      what: 'it would rain',
+      line: came,
+    });
+    townPathSystem.run!(s.ctx);
+    const fed = lines(s.w, 'town.cultFed');
+    expect(fed.map((e) => e.causes)).toEqual([[came, line.id]]);
+    expect(String(fed[0]!.data['sect'])).toBe('The Hollow Stones');
     c['priest'] = 0;
     toSeason(s.w);
     townPathSystem.run!(s.ctx);
     expect(String(lines(s.w, 'town.pathEnded')[0]!.data['why'])).toBe(
       'The Hollow Stones has scattered',
     );
+    toSeason(s.w);
+    townPathSystem.run!(s.ctx);
+    expect(lines(s.w, 'town.path').map((e) => e.data['path'])).toEqual(['cult']);
   });
 
   it('the pilgrim town from a prophecy come true; it marks those living there', () => {
@@ -119,21 +136,23 @@ describe('town paths, part 2', () => {
     expect(memoriesOf(s.w, saw[3]!.id).some((m) => m['memory'] === 'pilgrim-town')).toBe(true);
   });
 
-  it('the witch-hunt needs an agreed accusation in each of four seasons', () => {
+  it('the witch-hunt needs an agreed accusation in each of its seasons running', () => {
     const s = setup();
-    toSeason(s.w, 5);
+    const n = content.townpaths.paths.find((d) => d.id === 'witch')!.n!;
+    toSeason(s.w, n + 1);
     const at = s.w.tick;
     const line = s.say('turning.point', { what: 'accused' });
-    for (const k of [1, 2, 4])
+    // Every season but the eldest has an agreed accusation; the eldest only one not agreed.
+    for (let k = 1; k < n; k++)
       sign(s.w, { kind: 'accused', name: 'Bera', line, at: at - k * SEASON + TICKS_PER_DAY });
-    sign(s.w, { kind: 'accused', n: 0, name: 'Bera', line, at: at - 3 * SEASON + TICKS_PER_DAY });
+    sign(s.w, { kind: 'accused', n: 0, name: 'Bera', line, at: at - n * SEASON + TICKS_PER_DAY });
     townPathSystem.run!(s.ctx);
     expect(lines(s.w, 'town.path')).toEqual([]);
-    sign(s.w, { kind: 'accused', name: 'Odo', line, at: at - 3 * SEASON + 2 * TICKS_PER_DAY });
+    sign(s.w, { kind: 'accused', name: 'Odo', line, at: at - n * SEASON + 2 * TICKS_PER_DAY });
     townPathSystem.run!(s.ctx);
     const begun = lines(s.w, 'town.path')[0]!;
     expect(begun.data['path']).toBe('witch');
-    expect(String(begun.data['why'])).toMatch(/last Bera$/);
+    expect(String(begun.data['why'])).toMatch(new RegExp(`${n} seasons running, last Bera$`));
     toSeason(s.w);
     townPathSystem.run!(s.ctx);
     expect(lines(s.w, 'town.pathEnded')[0]!.data['path']).toBe('witch');

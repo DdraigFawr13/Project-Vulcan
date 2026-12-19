@@ -91,6 +91,8 @@ export interface CallingTest {
   /** 6E: a `memory` test passes only while the memory is fresh (it still moves mood); with `from`,
    * only at that weight or more (6E Slice 2: a hunger never forgotten). */
   fresh?: boolean;
+  /** V-370 q4: a `memory` test on a walked path passes only for one about the path's foe. */
+  foe?: boolean;
   /** 6E: passes when the test fails (a memory not held). */
   not?: boolean;
   /** 6E: the history or the means of a dark path's opening: luck and the nudge never waive it. */
@@ -120,6 +122,8 @@ export interface DarkEnd {
   byname?: string;
   /** The memory about them that everyone holding it loses (6E Slice 4: the schemer's gifts). */
   breaks?: string;
+  /** V-370: on `victim`, the words when the path opened with no grown foe (it ends at once). */
+  none?: string;
 }
 
 /** What holding a calling does, read by the systems it pushes (engine entity `callings.ts`). */

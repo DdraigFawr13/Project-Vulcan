@@ -62,7 +62,7 @@ function witch(world: WorldState, d: TownPathDef, season: number): Met | undefin
   }
   const last = all.at(-1)!;
   return {
-    words: { name: last['name'] as string },
+    words: { name: last['name'] as string, n: d.n! },
     causes: [last['line'] as number, all[0]!['line'] as number],
     ids: [...new Set(all.flatMap((r) => r['ids'] as number[]))],
   };

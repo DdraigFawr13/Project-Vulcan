@@ -87,7 +87,7 @@ function climb(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: 
     (now.feed && fedAt <= (row['since'] as number))
   )
     return;
-  const m = next.bar.map((t) => measure(s, p, t));
+  const m = next.bar.map((t) => measure({ ...s, foe: row['about'] as number }, p, t));
   if (!m.every((x) => x.pass)) return;
   const words = list([now.feed?.word ?? '', ...m.map((x) => x.word)].filter(Boolean));
   const why = words ? `${words}; ${days} days on` : `${days} days on`;

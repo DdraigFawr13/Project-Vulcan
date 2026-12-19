@@ -2,7 +2,8 @@
 // (signs.ts) and keeps the most and fewest living. On a season's first day, a path that holds is
 // looked at for its end once it has held a season (ends.ts), and its leans are given again
 // (leans.ts); with none holding, the first path in townpaths.json whose test is met (tests.ts)
-// begins: one at a time, each its own test, its line citing the share behind it. A town path
+// begins: one at a time, each its own test, its line citing the share behind it. A prophecy come
+// true while the cult town holds feeds the cult (`town.cultFed`, V-370 q1), not a pilgrim town. A town path
 // never sets or locks a law (q5). One that ended waits a year before it can begin again. State: `path` (index + 1, 0 for none), `since`, `line`, `a`,
 // `b`, `n0`, `gone0`, `stayed0`, `peak`, `low`, `seen`, `ended<i>`, and the counts signs.ts keeps.
 import { clockAt, type TownPathDef } from '../core/index.ts';
@@ -11,7 +12,8 @@ import type { System, SystemContext } from '../sim/index.ts';
 import { townName } from '../town/index.ts';
 import { endOf } from './ends.ts';
 import { behind, lean } from './leans.ts';
-import { readSigns, TOWNPATH_TABLES } from './signs.ts';
+import { readSigns, signsSince, TOWNPATH_TABLES } from './signs.ts';
+import { creedsOf } from '../faith/index.ts';
 import { spanOf, testOf, type Met } from './tests.ts';
 import { unpunishedOf } from './world.ts';
 import { liveCamp } from '../outlaw/index.ts';
@@ -77,6 +79,24 @@ function end(ctx: SystemContext, d: TownPathDef): boolean {
   return true;
 }
 
+/** V-370 q1: a prophecy come true while the cult town holds feeds the cult, not a pilgrim town:
+ * its sign is kept as `fed` (the pilgrim test never reads it) and the cult takes the line. */
+function feedCult(ctx: SystemContext, d: TownPathDef): void {
+  const { world, content, state } = ctx;
+  for (const r of signsSince(world, 'foretold', state['since']!)) {
+    r['kind'] = 'fed';
+    const sect = creedsOf(world).find((c) => c.id === state['a']);
+    ctx.emit('town.cultFed', {
+      causes: [r['line'] as number, state['line']!].filter((l) => l > 0).sort((x, y) => y - x),
+      actors: [r['a'] as number],
+      data: {
+        ...{ town: townName(world, content), name: r['name'] as string, what: r['what'] as string },
+        sect: (sect?.['name'] as string) ?? d.epithet,
+      },
+    });
+  }
+}
+
 /** The feud's two by name, for its end line. */
 function behindNames(ctx: SystemContext): Record<string, string> {
   const name = (id: number) => personName(ctx.world, id, 'someone');
@@ -103,7 +123,7 @@ function season(ctx: SystemContext): void {
 export const townPathSystem: System = {
   id: 'townpath',
   every: 'day',
-  emits: ['town.path', 'town.pathEnded'],
+  emits: ['town.path', 'town.pathEnded', 'town.cultFed'],
   tables: TOWNPATH_TABLES,
   refs: ['line', 'goneLine', 'stayedLine', 'unpunished'],
   // Test mode only (V-041; 6E Slice 8): the hard town begins now, if no path holds, so the screen
@@ -128,6 +148,8 @@ export const townPathSystem: System = {
     const n = alive(world).length;
     state['peak'] = Math.max(state['peak'] ?? 0, n);
     if (state['path']) state['low'] = Math.min(state['low'] ?? n, n);
+    const held = content.townpaths.paths[(state['path'] ?? 0) - 1];
+    if (held?.test === 'cult') feedCult(ctx, held);
     if (seasonStart(ctx)) season(ctx);
   },
 };

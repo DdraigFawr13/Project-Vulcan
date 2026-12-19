@@ -667,21 +667,21 @@
               "word": "{n}",
               "or": [
                 { "test": "misery", "from": 7, "word": "low in spirits {n} days" },
-                { "test": "memory", "id": "kin-killed", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "kin-cursed", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "kin-hanged", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "kin-cast-out", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "flogged-by", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "branded-by", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "deep-wound", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "robbed-by", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "blood-debt", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "kin-accused", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "shunned", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "grave-robbed-by", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "lied-about", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "shamed-by", "fresh": true, "word": "the wrong still raw" },
-                { "test": "memory", "id": "feud", "fresh": true, "word": "the wrong still raw" }
+                { "test": "memory", "id": "kin-killed", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "kin-cursed", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "kin-hanged", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "kin-cast-out", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "flogged-by", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "branded-by", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "deep-wound", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "robbed-by", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "blood-debt", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "kin-accused", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "shunned", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "grave-robbed-by", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "lied-about", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "shamed-by", "fresh": true, "foe": true, "word": "the wrong still raw" },
+                { "test": "memory", "id": "feud", "fresh": true, "foe": true, "word": "the wrong still raw" }
               ]
             }
           ],
@@ -697,7 +697,7 @@
         "dry": { "text": "has let the old wrong rest" },
         "killed": { "text": "has taken their revenge" },
         "talked": { "text": "has let the old wrong rest", "memory": "went-straight" },
-        "victim": { "text": "has no one left to hate" }
+        "victim": { "text": "has no one left to hate", "none": "nobody grown to blame" }
       }
     },
     {
@@ -1332,7 +1332,7 @@
       "failed": "the trick failed in front of {name}, who had paid for it"
     },
     "sky": {"after": 7, "thanks": "rain-thanks", "bank": "bank-eased", "strained": "strained", "strong": 8, "ease": 7, "warm": 6, "breath": 3, "minutes": 60, "blame": 84, "words": {"rain": "called the rain against a drought {days} days old: rain will come tomorrow and end it", "shower": "called the rain against a drought {days} days old, but only a shower will come: it eases the drought a week", "warm": "called the warm wind against a hard frost of {temp}°: tomorrow will be {lift}° warmer", "breath": "called the warm wind against a hard frost of {temp}°, but only a breath will come: {lift}° warmer", "circle": " at the stone circle", "harder": ", calling harder than {they} should", "drought": "a drought {days} days old", "frost": "a hard frost of {temp}°"}},
-    "stone": {"hour": 19, "pay": ["smoked", "bread", "meal", "honey", "salt", "candle"], "row": 125, "grudges": ["brawled", "insulted", "humiliated", "wronged", "robbed-by", "blood-debt", "cowed", "covets"], "words": {"row": "the {crop} row nearest the stone will yield a step better", "lamb": "one more lamb will come at the next lambing", "none": "nothing came of it", "stone": "a {what} that stands by the {school} aura spot", "thrown": "the moot voted the {what} down, and it was thrown over"}},
+    "stone": {"hour": 19, "pay": ["smoked", "bread", "meal", "honey", "salt", "candle"], "row": 125, "grudges": ["brawled", "insulted", "humiliated", "wronged", "robbed-by", "blood-debt", "cowed", "covets", "shamed-by", "kin-accused", "shunned", "lied-about", "grave-robbed-by", "feud"], "words": {"row": "the {crop} row nearest the stone will yield a step better", "lamb": "one more lamb will come at the next lambing", "none": "nothing came of it", "stone": "a {what} that stands by the {school} aura spot", "thrown": "the moot voted the {what} down, and it was thrown over"}},
     "dead": {"path": "necromancer", "schools": ["life", "mind"], "hour": 22, "close": ["lost-spouse", "lost-parent", "lost-sibling", "lost-friend", "grief"], "grave": 336, "beast": 28, "guard": 84, "near": 8, "ease": 7, "labour": {"hours": 6, "kind": "logs"}, "spoke": "spoke-dead", "dread": "dread-dead", "kin": "raised-kin", "act": "raising the dead", "book": "dead-book", "beasts": ["wild.killed", "flock.butchered", "flock.taken", "flock.starved"], "words": {"grave": "grave", "cairn": "cairn", "robber": "that {other} opened the grave", "hidden": "where {they} had hidden {what}", "tale": "that the tale {other} tells of {them} has grown in the telling", "none": "of the old days, and nothing new", "beast": "the {kind} that died {days} days ago", "worker": "{dead} from {their} grave", "guards": "it walks the lane by {their} home at night, and keeps beasts off it this season", "works": "{dead} worked the night at {trade} and lay down at dawn: {n} {goods} by the door", "seen": "with a dead thing walking at {their} side in the night", "filled": "{dead}'s grave was filled in again", "laid": "{what} was laid back in the earth"}},
     "fey": {"path": "fey-touched", "schools": ["life", "mind"], "places": {"life": "old wood", "mind": "deep lake"}, "near": 8, "alone": 6, "dusk": 20, "dawn": 5, "season": 84, "hour": 23, "finds": ["honey", "herbs", "berries", "salt"], "count": 3, "luck": 67, "rot": ["grain", "meal", "bread", "smoked", "turnips", "oats", "beans"], "pay": ["bread", "honey", "smoked", "meal", "candle"], "tier": "gifted", "away": 337, "never": 33, "strange": "fey-strange", "lucky": "fey-luck", "back": "fey-back", "grief": "grief", "words": {"hours": "{n} hours alone by the {place} after dark this season", "find": "{n} {what} left on the step", "rot": "a rot fell on the {what} in the store: {n} spoiled", "woke": "a gift of {school} woke in {them}", "stronger": "{their} gift of {school} is stronger", "watched": "{kin} kept watch at the {place} on the last night", "alone": "nobody kept watch", "same": "in some way nobody could put a name to"}}
   }

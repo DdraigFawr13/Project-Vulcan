@@ -166,12 +166,17 @@ describe('town paths', () => {
     expect(feuds.some((m) => m['about'] === b.id)).toBe(true);
   });
 
-  it('the emptying town begins from its peak and one newcomer does not end it', () => {
+  it('the emptying town begins from its peak, counting the dead, and one newcomer does not end it', () => {
     const s = setup();
     toSeason(s.w, 2);
     const cause = s.say('turning.point', { what: 'leaving' });
     s.ctx.state['peak'] = 2 * adults(s.w).length;
-    sign(s.w, { kind: 'gone', n: 3, line: cause });
+    sign(s.w, { kind: 'gone', n: 1, line: cause });
+    sign(s.w, { kind: 'stayed', n: 1, line: cause });
+    townPathSystem.run!(s.ctx);
+    expect(lines(s.w, 'town.path')).toEqual([]);
+    // V-370 q2: the dead count as gone.
+    sign(s.w, { kind: 'dead', n: 2, line: cause });
     townPathSystem.run!(s.ctx);
     expect(lines(s.w, 'town.path')[0]!.data['path']).toBe('emptying');
     Object.assign(s.ctx.state, { stayedAll: 1, goneAll: 3 });

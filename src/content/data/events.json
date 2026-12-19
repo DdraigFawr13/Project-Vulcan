@@ -691,6 +691,7 @@
 {"id":"town.streetNamed","importance":2,"template":"The {way} by {by} is called {name} now."},
 {"id":"town.fell","importance":3,"template":"{lost}, a season on: the {old} at {valley} is a {stage} again.{who}","stop":"world","notable":{}},
 {"id":"town.path","importance":3,"template":"{town} becomes {epithet}: {why} ({share}). {lean}.","stop":"turns","notable":{}},
+{"id":"town.cultFed","importance":3,"template":"{name} foretold that {what}, and it came true: {town} takes it for a sign of {sect}, and holds the creed the tighter.","stop":"turns","notable":{}},
 {"id":"town.pathEnded","importance":3,"template":"{town} is {epithet} no longer: {why}.","stop":"turns","notable":{}},
 {"id":"town.hallQuiet","importance":2,"template":"No moot of {least} or more has been held for {weeks} weeks: the hall stands quiet."},
 {"id":"town.hallWoke","importance":2,"template":"The hall is full of voices again: {came} came to the moot."},
