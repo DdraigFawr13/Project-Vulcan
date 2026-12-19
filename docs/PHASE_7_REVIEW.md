@@ -1,6 +1,6 @@
 # Phase 7 review (magic), 2026-12-19
 
-The `phase-review` for Phase 7, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Data: `/mnt/project-files/vulcan/p7-review/`. Morgan's page: https://claude.ai/artifact/8bSKwz2qgMGbxMuThbGie3. Round: `questions-p7-review-1` on the form inbox. Decision row: after the round is answered.
+The `phase-review` for Phase 7, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Data: `/mnt/project-files/vulcan/p7-review/`. Morgan's page: https://claude.ai/artifact/8bSKwz2qgMGbxMuThbGie3. Round: `questions-p7-review-1` on the form inbox. Decision row: V-372.
 
 ## 1. State
 
@@ -95,3 +95,7 @@ Proposals only; the round holds them with recommendations, and a fresh build thr
 4. **What next.** Recommended: one fix thread for this review's answers and the defaults below, a ten-year run on six valleys, then the Phase 8 spec (threats and the storyteller). Else: Phase 8 spec now with fixes beside it; or a speed pass first (Tallow's fifth year took 24 min at 42 living).
 
 Defaults, vetoable: tick Slice 5 (this PR); a water Gifted may call the rain from a drought's first day (21 dry days), the frost staying at -5°; the playtest reads "a Gifted taught by a hedge-witch, child or grown, warms a house through a hard winter while a Skarn-born faction wants them banished"; move the `burnt-out`, `hungry-stone`, `false-gifted` and `zealot` ids into content; keep the weather-caller's 7 days in one place; trace the 45 °C top bar; the fix thread's ten-year run also reports ambitions failed in life (52%, band 23 to 43%); story order stays measured, not chased (V-331); Phase 7 is done when the fix thread merges.
+
+## 10. Answers (V-372)
+
+Morgan answered the round on 2026-12-19 ("Form done", 06:27 UTC): every recommendation, no default vetoed, nothing added. Next: one fix thread builds section 9's answers and defaults, with a ten-year run on six valleys; then the Phase 8 spec. Phase 7 is done when that thread merges.

@@ -18,7 +18,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 8, the necromancer and the fey-touched; mock-up V-357, `docs/THE_DEAD_AND_FEY.md`; built V-362, V-363
 - [x] Slice 9, magic on screen, part 2 (UI); V-364, 366-368, `docs/MAGIC_SCREENS_2.md`
 - [x] Balance, V-369, `docs/MAGIC_BALANCE.md`: 5 of 8 paths seen
-- [ ] Phase review: `docs/PHASE_7_REVIEW.md`, round open
+- [x] Phase review: `docs/PHASE_7_REVIEW.md`, V-372; fix thread next
 
 ## The rule all of this keeps (V-041, V-073)
 
