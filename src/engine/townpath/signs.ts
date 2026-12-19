@@ -100,7 +100,7 @@ function signOf(world: WorldState, content: EngineContent, e: SimEvent): Sign | 
 }
 
 /** Reads the lines since the last look (state `seen`) and drops signs older than `keep` days.
- * State `goneAll`, `stayedAll`: everyone ever gone and stayed; `goneLine`, `stayedLine`: the last. */
+ * State `goneAll`, `stayedAll`, `deadAll`: everyone ever gone, stayed and dead; `goneLine`, `stayedLine`: the last. */
 export function readSigns(
   world: WorldState,
   content: EngineContent,
@@ -113,7 +113,7 @@ export function readSigns(
     const [a = 0, b = 0] = e.actors ?? [];
     const row = { n: 1, what: '', name: '', a, b, ids: [] as readonly number[], ...s };
     addEntity(world, 'townSign', { ...row, at: e.tick, line: e.id });
-    if (s.kind === 'gone' || s.kind === 'stayed') {
+    if (s.kind === 'gone' || s.kind === 'stayed' || s.kind === 'dead') {
       state[`${s.kind}All`] = (state[`${s.kind}All`] ?? 0) + (s.n ?? 0);
       state[`${s.kind}Line`] = e.id;
     }

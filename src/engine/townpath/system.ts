@@ -34,6 +34,7 @@ function begin(ctx: SystemContext, i: number, d: TownPathDef, met: Met): void {
   const n = alive(world).length;
   Object.assign(state, { path: i + 1, since: world.tick, a: met.a ?? 0, b: met.b ?? 0, n0: n });
   Object.assign(state, { gone0: state['goneAll'] ?? 0, stayed0: state['stayedAll'] ?? 0, low: n });
+  state['dead0'] = state['deadAll'] ?? 0;
   const share = behind(world, content, d, state, met.ids);
   const why = fill(d.why, met.words);
   const of = fill(content.townpaths.shares[d.behind] ?? '', { n: share.n, of: share.of });
@@ -125,7 +126,7 @@ export const townPathSystem: System = {
   every: 'day',
   emits: ['town.path', 'town.pathEnded', 'town.cultFed'],
   tables: TOWNPATH_TABLES,
-  refs: ['line', 'goneLine', 'stayedLine', 'unpunished'],
+  refs: ['line', 'goneLine', 'stayedLine', 'deadLine', 'unpunished'],
   // Test mode only (V-041; 6E Slice 8): the hard town begins now, if no path holds, so the screen
   // check sees the town's way under the clock.
   commands: {
