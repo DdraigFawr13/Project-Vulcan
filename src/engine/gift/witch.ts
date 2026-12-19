@@ -71,6 +71,22 @@ export function witchPupils(world: WorldState, p: EntityRow, since: number): Ent
     .filter((q): q is EntityRow => !!q && q.id !== p.id);
 }
 
+/** The living Gifted of the valley hedge-witch `p` could teach, newest sign first (P7 balance,
+ * V-369: their household keeps her when the colony leaves her ask unanswered). */
+export function witchPupilFor(
+  world: WorldState,
+  content: EngineContent,
+  p: EntityRow,
+): EntityRow | undefined {
+  const mine = giftOf(world, p.id);
+  const g = (world.entities['gift'] ?? [])
+    .filter((x) => x['person'] !== p.id && isGifted(content, x['tier'] as string))
+    .filter((x) => personOf(world, x['person'] as number)?.['status'] === 'alive')
+    .filter((x) => canTeach({ content }, mine, x))
+    .sort((a, b) => ((b['signLine'] as number) || 0) - ((a['signLine'] as number) || 0))[0];
+  return g && personOf(world, g['person'] as number);
+}
+
 /** Whether hedge-witch `p` would stay: a pupil she can still teach, or a spot near. */
 export function witchKeeps(world: WorldState, content: EngineContent, p: EntityRow): boolean {
   const mine = giftOf(world, p.id);

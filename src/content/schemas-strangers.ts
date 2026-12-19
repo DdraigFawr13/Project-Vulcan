@@ -62,7 +62,8 @@ export const STRANGERS_SCHEMAS = {
     // A colonist speaks for a stranger when the sum is more than 0: `start`, `same` people or
     // `other` (and `kinFirst` more from a people whose `kin` value is that or more), `sick` when
     // they flee sickness, `devout` toward one in need, `lasts` when food lasts to the `harvest`
-    // month or `short` (and `greedy` more for the greedy) when not, then traits and memories.
+    // month or `short` (and `greedy` more for the greedy) when not, then traits and memories;
+    // `taught` from the household of a Gifted the stranger (a hedge-witch) taught (V-369).
     weigh: obj({
       start: num(),
       same: num(),
@@ -78,6 +79,7 @@ export const STRANGERS_SCHEMAS = {
       skill: num(),
       traits: map(num(), 'traits'),
       memories: map(num(), 'memories'),
+      taught: num(),
     }),
     // The skill a newcomer's home is known for: by the site's `kinds` (mine, hold, port...), else
     // by the first of its culture's site `prefs`. They bring it at a `level` (inclusive range) with

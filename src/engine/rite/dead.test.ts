@@ -100,6 +100,22 @@ describe('the necromancer', () => {
     expect(bar(w, p, 0).pass).toBe(false);
   });
 
+  it("opens on the grief of one who shared their home, not the band's passing grief", () => {
+    // In play only spouses, parents and children carry kin grief, and the household's `grief`
+    // (health `mourn.close`); `lost-friend` and `lost-sibling` are never written (P7 balance).
+    const { w, p, d, grave } = valley();
+    const mourn = (memory: string) =>
+      addEntity(w, 'memory', {
+        ...{ person: p.id, memory, line: grave['buried'] as number, about: d.id },
+        ...{ until: w.tick + 20 * DAY, weight: 2, since: w.tick },
+        ...{ first: 0, last: 0, days: 1, mask: 1, fresh: 1 },
+      });
+    mourn(content.health.mourn.band);
+    expect(bar(w, p, 1).pass).toBe(false);
+    mourn(content.health.mourn.close);
+    expect(bar(w, p, 1)).toMatchObject({ pass: true, about: d.id });
+  });
+
   it('sits at the grave, then speaks: the robber named, the grief eased', () => {
     const { w, ctx, p, d, grave, others } = valley(1);
     const robber = others[0]!;

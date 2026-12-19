@@ -36,7 +36,7 @@ Each is a `callings.json` dark entry on 6E's frame (bar, feed, hold, sign, acts,
 
 ## Balance (Slice 10)
 
-Morgan's aim (V-320): a Gifted person shapes the colony's story, and the phase fails if magic is boring or its impacts are all alike. Ten years on six picker valleys: at least 5 of the 8 magic paths seen; no two valleys' Gifted leave the same kind of mark (school, trade, path and ending differ); a valley with a Gifted and one without differ on `npm run same`; the Gifted are rare (spec q1); every spell, sign and path stage carries a cause.
+Morgan's aim (V-320): a Gifted person shapes the colony's story, and the phase fails if magic is boring or its impacts are all alike. Ten years on six picker valleys: at least 5 of the 8 magic paths seen; no two valleys' Gifted leave the same kind of mark (school, trade, path and ending differ); a valley with a Gifted and one without differ on `npm run same`; the Gifted are rare (spec q1); every spell, sign and path stage carries a cause. Measured, with what changed: `docs/MAGIC_BALANCE.md` (V-369).
 
 ## Left out on purpose
 
