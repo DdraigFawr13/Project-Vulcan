@@ -99,3 +99,28 @@ Defaults, vetoable: tick Slice 5 (this PR); a water Gifted may call the rain fro
 ## 10. Answers (V-372)
 
 Morgan answered the round on 2026-12-19 ("Form done", 06:27 UTC): every recommendation, no default vetoed, nothing added. Next: one fix thread builds section 9's answers and defaults, with a ten-year run on six valleys; then the Phase 8 spec. Phase 7 is done when that thread merges.
+
+## 11. Fixes as built (V-373)
+
+- **The hungry stone.** Dark turns take two new fields: `stage` (the turn holds only from that stage index) and `fed` (only news newer than the holder's last feed counts). The stone's luck-failed turn has `stage` 1 and `fed`, so at the first stage only kin's help or 84 days unfed end it (`dark/climb.ts` `turned`; `rite/stone.test.ts`, which fails with the fields taken out).
+- **The weather-caller** reads one dial, `dark.sky.after`, now 0: a water Gifted may call from a drought's first day (21 dry days); the frost stays at -5° (`calling/gifted.ts`, `rite/call.ts`).
+- **Ids in content:** `gift.cast.path` (burnt-out), `dark.stone.path` (hungry stone), `dark.trick.path` (false Gifted); the zealot never marks a path that has a `blame` act, read from its stages, so no id is needed.
+- **The playtest** reads: a Gifted taught by a hedge-witch, child or grown, warms a house in a hard winter while Skarn-born want them banished (`PHASE_7.md`).
+- **The 45 °C top bar** was 15 °C: a crop of `shots/magic-door.png` at 6x shows "15 °C", and the headless weather on anvil/1 at day 28 reads 15 °C. Alegreya's old-style 1 after a comma reads as a 4 at 390 px. Test mode's "Show the magic" lays the called rain for today, so the bar reads "Clear skies, called by ..."; a real call is laid for tomorrow (`rite/call.ts`), so play never shows that. Left as it is (test mode only).
+
+### Why taught Gifted cast so seldom (trace)
+
+Scratch probe on anvil/1 (5 grown founders): each founder made a taught Gifted (power 5, every spell to power 5) of one school, one year (336 days) at default levers; two runs with the schools in a different order (A: fire, water, earth, air, life; B: mind, air, water, life, fire). Casts are the gift row's count for the year.
+
+| School | Main, run A | Main, run B | After, run A | After, run B | What the first spell needs |
+| --- | --- | --- | --- | --- | --- |
+| Fire | 29 | 41 | 117 | 92 | a lit fire near them low on fuel (winter only); warm a room in a frost |
+| Earth | 86 | - | 83 | - | building or quarry work |
+| Life | 8 | 6 | 6 | 8 | someone hurt or sick beside them |
+| Mind | - | 9 | - | 5 | the pack hungry enough to come |
+| Water | 1 | 1 | 2 | 1 | a wet day with cut hay lying; a well planned or dry |
+| Air | 0 | 0 | 0 | 1 | a wet day with cut hay lying (water reads it first) |
+
+- Cause: each school's first spell answers one moment, and kindle, read the rain, read the sky and calm were also tied to jobs the Gifted seldom worked (the fire Gifted herded, carried and built; nobody lit a fire from spring to autumn).
+- Fix: those four spells have no `jobs` list now and are cast wherever a taught Gifted is awake (`gift/cast.ts` `targetOf`). Fire went from about 35 to about 105 casts a year, all in the cold months; earth stays about 85 in the building months. Water, air, life and mind stay at 0 to 9 a year, under the one a week asked for: they need an everyday spell, a new mechanic, so it goes to Morgan's card rather than this build (VR-74).
+- No overcast in any of the four years, so the burnt-out still waits on a hard frost with the caster spent or tired.
