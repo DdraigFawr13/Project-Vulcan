@@ -124,3 +124,22 @@ Scratch probe on anvil/1 (5 grown founders): each founder made a taught Gifted (
 - Cause: each school's first spell answers one moment, and kindle, read the rain, read the sky and calm were also tied to jobs the Gifted seldom worked (the fire Gifted herded, carried and built; nobody lit a fire from spring to autumn).
 - Fix: those four spells have no `jobs` list now and are cast wherever a taught Gifted is awake (`gift/cast.ts` `targetOf`). Fire went from about 35 to about 105 casts a year, all in the cold months; earth stays about 85 in the building months. Water, air, life and mind stay at 0 to 9 a year, under the one a week asked for: they need an everyday spell, a new mechanic, so it goes to Morgan's card rather than this build (VR-74). Morgan chose (card, 2026-12-19 07:53 UTC): design it in the Phase 8 spec.
 - No overcast in any of the four years, so the burnt-out still waits on a hard frost with the caster spent or tired.
+
+### Ten-year run on six valleys
+
+Commit `5e5cc49` (this PR's code), `npm run same` at default levers on anvil/1, smoke/2, tallow/1, crow/1, glen/1 and ledger/1, six at once, stopped at its 2-hour limit (2026-12-19 07:03 to 09:03 UTC): Anvil and Glen ran 10 years, Smoke and Ledger 6, Crow 5, Tallow 4 (41 valley-years). Data and `table.md`: `/mnt/project-files/vulcan/p7-fixes/`.
+
+| Valley | Years | Living | Gifted (taught) | Casts, top two | Overcasts | Magic paths (how they ended) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Anvil | 10 | 24 | 2 (2) | 205, 0 | 4 | false Gifted (exposed), necromancer (died) |
+| Smoke | 6 | 24 | 0 | - | 0 | none |
+| Tallow | 4 | 33 | 5 (4) | 5, 1 | 0 | witch-hunter 7, fey-touched 3, necromancer 3 (one worn out), bargain-witch, burnt-out (died) |
+| Crow | 5 | 32 | 2 (2) | 56, 0 | 0 | false Gifted 3 (exposed), hungry stone 4 (3 dry, 1 broken by the moot) |
+| Glen | 10 | 13 | 9 (8) | 94, 63 | 9 | hungry stone 3 (each gave the stone a life), necromancer 2, burnt-out (dry) |
+| Ledger | 6 | 27 | 2 (0) | 0, 0 | 0 | necromancer 3 (open), witch-hunter 2, false Gifted |
+
+- **7 of the 8 magic paths seen** (review: 6). New: the burnt-out, twice (Glen and Tallow), after the first overcasts in any real run (13 in all). Still never seen: the weather-caller.
+- **The hungry stone now climbs:** Glen's three keepers each reached the last stage and gave the stone a life (heard under the Killing law); Crow's four ended at the first stage (three dry, one stone thrown down). Before the fix 14 of 15 ended dry at the first stage.
+- **Casting:** the busiest taught Gifted cast 205 times in 10 years (Anvil, about 0.4 a week), Glen's two 94 and 63; most taught Gifted still cast under 10 times. Everyday spells for the four quiet schools go to the Phase 8 spec (Morgan's card).
+- **Ambitions failed in life: 51%** across the six (Glen 36%, Tallow 41%, Crow 45%, Ledger 50%, Anvil 52%, Smoke 70%), band 23 to 43%: still over, as in the review (52%). Reported, not chased (V-372).
+- Story order, most alike pair: 0.89 Smoke~Ledger (aim 0.6, measured not chased, V-331); leans 8, nothing to do at worst 10%, turning points 1.2 a year at fewest: met.
