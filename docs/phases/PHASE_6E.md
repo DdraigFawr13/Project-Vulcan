@@ -18,7 +18,7 @@ Hard limits (Morgan, design form q6): no harm to children and no sexual violence
 - [x] Slice 8, dark paths on screen, part 2 (screens); V-329, V-344
 - [x] 6E balance, V-359
 - [x] Avenger wrongs, V-365
-- [ ] 6E review (DARK_REVIEW)
+- [x] Review V-370, fixes open
 
 ## The rule all of this keeps (V-041, V-049)
 

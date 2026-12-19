@@ -1,10 +1,10 @@
 # 6E review (dark paths), 2026-12-15
 
-The `phase-review` for Phase 6E, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Every 6E slice, the balance pass (V-359) and the avenger's wrongs (V-365) are merged on main `8ccf7c9`. Data: `/mnt/project-files/vulcan/6e-review/` and the two balance folders, `6e-balance/` and `6e-avenger/run4/`. Morgan's page: https://claude.ai/artifact/4hBAjHWK5JeEwUGGDHZVxp. Round: `questions-6e-review-1` on the form inbox. Decision row: after the round is answered.
+The `phase-review` for Phase 6E, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Every 6E slice, the balance pass (V-359) and the avenger's wrongs (V-365) are merged on main `8ccf7c9`. Data: `/mnt/project-files/vulcan/6e-review/` and the two balance folders, `6e-balance/` and `6e-avenger/run4/`. Morgan's page: https://claude.ai/artifact/4hBAjHWK5JeEwUGGDHZVxp. Round: `questions-6e-review-1` on the form inbox. Decision row: V-370.
 
 ## 1. Measured
 
-Two sets of runs at default levers, the six picker valleys: V-359's (main `1da6ea1`, 37 valley-years) and V-365's run 4 (main `83dda8b` plus the avenger's wrongs, 38 valley-years). A fresh ten-year run on `8ccf7c9` (anvil/1, glen/1, ledger/1, tallow/1) is in section 6.
+Two sets of runs at default levers, the six picker valleys: V-359's (main `1da6ea1`, 37 valley-years) and V-365's run 4 (main `83dda8b` plus the avenger's wrongs, 38 valley-years). A fresh ten-year run was started and stopped (section 6).
 
 | Valley | Years (run 4) | Town paths, in order (run 4) | Killings |
 | --- | --- | --- | --- |
@@ -51,8 +51,14 @@ Two sets of runs at default levers, the six picker valleys: V-359's (main `1da6e
 
 ## 6. Fresh ten-year run (main 8ccf7c9)
 
-FRESH_RUN
+Started 2026-12-15 on `8ccf7c9` (anvil/1, glen/1, ledger/1, tallow/1, ten years) and stopped at years 2 to 3 when Morgan paused the project; partial JSON in `/mnt/project-files/vulcan/6e-review/partial/`. Not used: the fix build's ten-year balance run (V-370) replaces it.
 
-## 7. Proposals (round `questions-6e-review-1`)
+## 7. Answers (V-370)
 
-See the round; recommendations and the defaults list are in the page. Answers become the decision row.
+Morgan answered q1 to q4 on 2026-12-15, every recommendation; the veto list was not reached, so its defaults stand and stay open for veto.
+
+- **q1 cult:** the cult town needs a third of grown-ups (`share` 33, was 25); a prophecy come true while the cult town holds feeds the cult (its line) instead of opening the pilgrim town.
+- **q2 unseen towns:** witch-hunt after an agreed accusation in 2 seasons running (`n` 2, was 4); the emptying town counts the dead as gone; tight-fisted after 2 strangers in a year with none staying (`n` 2, was 3). The hard town stays the player's lever.
+- **q3 killings:** a paid blood price, or a sentence carried out on the killer, lets the dead one's kin set the killing aside: it no longer opens the avenger. The feud between the houses still runs its year.
+- **q4 avenger:** the waiting stage passes only on a raw wrong about the path's foe; re-measure ten years on six valleys, and if killings fall under 2, loosen elsewhere with a card.
+- **Defaults:** V-365's six wrongs and its waiting and peacemaker odds stay; an avenger with no grown foe ends at once; the cunning curse and stone grudges take the six new wrongs; the feud kind moves to content; one fresh build thread, then one ten-year balance run on six valleys; the jealous rival and the grave-robber stay rare.
