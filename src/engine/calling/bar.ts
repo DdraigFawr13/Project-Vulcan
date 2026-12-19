@@ -46,6 +46,8 @@ export interface Seen {
   content: EngineContent;
   state: Record<string, number>;
   trust: { id: number; trust: number }[];
+  /** V-370 q4: the foe of the path being looked at, for a `foe` memory test. */
+  foe?: number;
 }
 
 const fill = (word: string, n: number | string, of = 0, skill = ''): string =>
@@ -95,6 +97,7 @@ function memoryFor(s: Seen, p: EntityRow, t: CallingTest): EntityRow | undefined
   const held = t.fresh ? memoriesOf(s.world, p.id) : heldMemoriesOf(s.world, p.id);
   return held
     .filter((m) => m['memory'] === t.id && (!t.kin || kinOf(s.world, p, m['about'] as number)))
+    .filter((m) => !t.foe || m['about'] === s.foe)
     .filter((m) => (m['weight'] as number) >= (t.from ?? 0))
     .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
 }

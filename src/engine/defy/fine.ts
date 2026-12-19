@@ -3,7 +3,7 @@
 // hoard too), then a tool they hold (counting `tool`), and goes to the one wronged (a grown-up
 // still here), else to the store. They pay what they have; with nothing, the line says so.
 import { list, type EntityRow } from '../core/index.ts';
-import { alive, kinOf, personOf } from '../entity/index.ts';
+import { alive, kinOf, personOf, removeEntity, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { itemDef, itemsOf, layItem, slotFor, takeFrom, toolsChanged } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -132,14 +132,14 @@ function owe(
         addMemory(ctx, q.id, debt, line || (r['line'] as number), p.id);
 }
 
-/** `p` pays the fine for `rows`; returns it in words ("4 turnips and a hammer to Thora"). With
- * `debt` (a blood price), what is left unpaid becomes the kin's memory. */
+/** `p` pays the fine for `rows`; returns it in words ("4 turnips and a hammer to Thora") and
+ * whether it fell short. With `debt` (a blood price), what is left unpaid becomes the kin's memory. */
 export function payFine(
   ctx: SystemContext,
   p: EntityRow,
   rows: readonly EntityRow[],
   debt?: string,
-): string {
+): { words: string; short: boolean } {
   const parts: string[] = [];
   let short = false;
   for (const [to, n] of [...debtsOf(ctx, p, rows)].sort((a, b) => b[0] - a[0])) {
@@ -149,6 +149,33 @@ export function payFine(
   }
   if (short && debt) owe(ctx, p, rows, debt, 0);
   const all = list(parts);
-  if (all.startsWith('nothing') && parts.length === 1) return `${all}, having nothing to give`;
-  return `${all}${short ? ', all they had' : ''}`;
+  if (all.startsWith('nothing') && parts.length === 1)
+    return { words: `${all}, having nothing to give`, short };
+  return { words: `${all}${short ? ', all they had' : ''}`, short };
+}
+
+/** V-370 q3: a sentence carried out on `p` (on `line`) for the death of a row's victim: the dead
+ * one's grown kin set the killing aside (`blows.killed` about `p` goes, `killing.aside` comes), so
+ * it opens no avenger. The feud between the houses (colony) runs on. */
+export function setAside(
+  ctx: SystemContext,
+  p: EntityRow,
+  rows: readonly EntityRow[],
+  line: number,
+) {
+  const { world, content } = ctx;
+  const killed = content.defy.blows.killed;
+  for (const r of rows) {
+    if (personOf(world, r['victim'])?.['status'] !== 'dead') continue;
+    for (const q of alive(world)) {
+      if (q.id === p.id || !kinOf(world, q, r['victim'] as number) || !grown(world, content, q))
+        continue;
+      const held = tableOf(world, 'memory').filter(
+        (m) => m['person'] === q.id && m['memory'] === killed && m['about'] === p.id,
+      );
+      if (!held.length) continue;
+      for (const m of held) removeEntity(world, 'memory', m.id);
+      addMemory(ctx, q.id, content.defy.hear.killing.aside, line, p.id);
+    }
+  }
 }

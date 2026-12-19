@@ -88,16 +88,19 @@ function signOf(world: WorldState, content: EngineContent, e: SimEvent): Sign | 
   if (tp.takes.includes(e.type)) return { kind: 'take' };
   if (content.colony.turning.blows.includes(e.type)) return { kind: 'brawl' };
   if (tp.gone.includes(e.type)) return { kind: 'gone', n: many };
+  if (tp.dead.includes(e.type)) return { kind: 'dead', n: many };
   if (e.type === 'people.strangerCame') return { kind: 'came', n: many };
   if (e.type === 'people.strangerStays') return { kind: 'stayed', n: many };
   if (e.type === 'colony.trouble') return { kind: 'trouble', what: troubleWhat(world, content, e) };
   if (e.type === 'colony.faction') return factionSign(world, content, e);
-  if (e.type === 'turning.point' && e.data['kind'] === 'feud') return { kind: 'feud' };
+  // The feud is whichever turning point kind marks houses at feud (content, not an id here).
+  const t = content.colony.turning.kinds.find((k) => k.id === e.data['kind']);
+  if (e.type === 'turning.point' && t?.mark === 'feud') return { kind: 'feud' };
   return worldSign(content, e);
 }
 
 /** Reads the lines since the last look (state `seen`) and drops signs older than `keep` days.
- * State `goneAll`, `stayedAll`: everyone ever gone and stayed; `goneLine`, `stayedLine`: the last. */
+ * State `goneAll`, `stayedAll`, `deadAll`: everyone ever gone, stayed and dead; `goneLine`, `stayedLine`: the last. */
 export function readSigns(
   world: WorldState,
   content: EngineContent,
@@ -110,7 +113,7 @@ export function readSigns(
     const [a = 0, b = 0] = e.actors ?? [];
     const row = { n: 1, what: '', name: '', a, b, ids: [] as readonly number[], ...s };
     addEntity(world, 'townSign', { ...row, at: e.tick, line: e.id });
-    if (s.kind === 'gone' || s.kind === 'stayed') {
+    if (s.kind === 'gone' || s.kind === 'stayed' || s.kind === 'dead') {
       state[`${s.kind}All`] = (state[`${s.kind}All`] ?? 0) + (s.n ?? 0);
       state[`${s.kind}Line`] = e.id;
     }

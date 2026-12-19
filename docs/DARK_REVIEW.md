@@ -62,3 +62,21 @@ Morgan answered q1 to q4 on 2026-12-15, every recommendation; the veto list was 
 - **q3 killings:** a paid blood price, or a sentence carried out on the killer, lets the dead one's kin set the killing aside: it no longer opens the avenger. The feud between the houses still runs its year.
 - **q4 avenger:** the waiting stage passes only on a raw wrong about the path's foe; re-measure ten years on six valleys, and if killings fall under 2, loosen elsewhere with a card.
 - **Defaults:** V-365's six wrongs and its waiting and peacemaker odds stay; an avenger with no grown foe ends at once; the cunning curse and stone grudges take the six new wrongs; the feud kind moves to content; one fresh build thread, then one ten-year balance run on six valleys; the jealous rival and the grave-robber stay rare.
+
+## 8. Fixes as built (V-371) and the balance run
+
+Built in one PR as V-370 §7 says; detail in the V-371 row. Balance run: the six picker valleys side by side at default levers on the first build commit `b2a4548`, ten years asked, stopped after 2 h at 32 valley-years (towns of 20 or more ran about 10 minutes a game year on 4 shared cores). Data: `/mnt/project-files/vulcan/6e-fixes/` (one JSON a valley, `summary.txt`).
+
+| Valley | Years | Town paths (day begun) | Avengers (how ended) | Killings |
+| --- | --- | --- | --- | --- |
+| Anvil | 8 | cult d2519 | 1 (talked round) | 0 |
+| Crow | 4 | cult d1091, pilgrim d1343 | 0 | 0 |
+| Glen | 8 | none | 6 (2 talked, 3 killed, 1 no foe) | 3 |
+| Ledger | 5 | lawless d1343 | 3 (1 killed, 2 no foe or foe gone) | 1 |
+| Smoke | 4 | cult d251, pilgrim d503, cult d1343 | 0 | 0 |
+| Tallow | 3 | lawless d755, free valley d1007 | 2 (1 killed, 1 talked) | 1 |
+
+- **Killings:** 5 in 32 valley-years (target 2 to 8), each heard at the moot under the Killing law (`defy.punished` 5). The card for under 2 is not needed. Glen's 3 came from separate avengers, not one chain.
+- **Cult:** began 4 times in 3 of 6 valleys (was 5 of 6), now at a third of grown-ups. The pilgrim town still followed 252 days after it in Crow and Smoke, with no `town.cultFed`: the prophecy came true in the year before the cult town began (the prophet's own, before the sect drew a third). Fixed after the run: a prophecy from the year before the cult town began feeds it too (`world.test.ts`); not re-measured.
+- **Still never seen:** the witch-hunt (accusations 0 to 4 a valley), the tight-fisted and emptying towns, the feud town, the hard town (the player's lever). Deaths stayed low (1 to 7 a valley), so the emptying town had little to count. Left for the Phase 7 review.
+- **After the run, not measured:** the emptying town's end counts the dead as its test does (design review).

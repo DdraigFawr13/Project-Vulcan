@@ -65,6 +65,8 @@ export interface TownPathsDef {
   /** Lines that are a taking, and lines whose actors leave the valley. */
   takes: readonly string[];
   gone: readonly string[];
+  /** Lines whose actors died: the emptying town counts them as gone (V-370 q2). */
+  dead: readonly string[];
   /** The share words by `behind`: `{n}` of `{of}`. */
   shares: Readonly<Record<string, string>>;
   /** The town page's words for the town's way (6E Slice 8, V-329). */

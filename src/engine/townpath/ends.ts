@@ -58,9 +58,16 @@ export function endOf(
     const stayed = (st['stayedAll'] ?? 0) > (st['stayed0'] ?? 0);
     return stayed ? { kind: 'stayed', words: {}, causes: [st['stayedLine']!] } : undefined;
   }
+  return emptyingEnd(world, st);
+}
+
+/** The emptying town ends when more live than its fewest and more stayed than went (the dead count
+ * as gone, V-370 q2) since it began. */
+function emptyingEnd(world: WorldState, st: State): End | undefined {
   const grew = alive(world).length > st['low']!;
   const stayed = (st['stayedAll'] ?? 0) - (st['stayed0'] ?? 0);
-  const gone = (st['goneAll'] ?? 0) - (st['gone0'] ?? 0);
+  const left = (st['goneAll'] ?? 0) - (st['gone0'] ?? 0);
+  const gone = left + (st['deadAll'] ?? 0) - (st['dead0'] ?? 0);
   return grew && stayed > gone
     ? { kind: 'grew', words: {}, causes: [st['stayedLine']!] }
     : undefined;
