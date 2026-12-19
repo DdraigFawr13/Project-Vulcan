@@ -4,7 +4,7 @@ The `phase-review` for Phase 7, run as a design thread: findings, numbers and pr
 
 ## 1. State
 
-All ten slices are merged and live (main `4e7b82c`, v7.375; 20 PRs from #328 to #375). The Status box for Slice 5 was never ticked: its rows that waited on Slice 4 (how many fear a Gifted, namings at the moot, the Drive out grace year, the Rest row) were built by Slice 4 (`src/worker/giftview.ts` `viewWords`, `namedWords`, `graceWords`), so it is ticked here (LESSONS 2026-10-17 "process", count 2; the rule is VR-17). The 6E review round (`questions-6e-review-1`) is separate and not repeated here.
+All ten slices are merged and live (main `4e7b82c`, v7.375; 20 PRs from #328 to #375). The Status box for Slice 5 was never ticked: its rows that waited on Slice 4 (how many fear a Gifted, namings at the moot, the Drive out grace year, the Rest row) were built by Slice 4 (`src/worker/giftview.ts` `viewWords`, `namedWords`, `graceWords`), so it is ticked here (LESSONS 2026-10-17 "process", count 2; the rule is VR-17). The 6E review is separate (its fixes merged as #377, V-371); its balance run still saw no witch-hunt, tight-fisted, emptying or feud town, so the witch-hunt town stays a 6E question even though Phase 7's witch-hunters are common (Tallow 10).
 
 ## 2. Done-whens
 
