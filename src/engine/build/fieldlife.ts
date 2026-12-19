@@ -7,7 +7,7 @@
 // `finishReaping`, which write the lines.
 import { strawOf } from './straw.ts';
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, rowBlessings } from '../entity/index.ts';
 import { broughtIn, haveOf, isTree, marksOf, stockOf } from '../goods/index.ts';
 import { addMemories } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -64,8 +64,9 @@ export function finishReaping(ctx: SystemContext, f: EntityRow, cause: number): 
   const crop = cropOf(content, f['crop'] as string)!;
   const what = content.items.find((i) => i.id === crop.item)?.name ?? crop.item;
   const count = (f['got'] as number) + (f['kept'] as number);
+  // A row the hungry stone blessed for this sowing is a cause of the harvest (P7 S9, V-364).
   const harvested = ctx.emit('field.harvested', {
-    causes: [cause, f['last'] as number],
+    causes: [cause, f['last'] as number, ...rowBlessings(world, f)],
     data: { crop: crop.name, count, what, kept: f['kept'] as number, ...placeOf(world, f) },
   });
   // The lord's share is of what was brought in, less the seed kept (6C Slice 2, V-222).

@@ -2,10 +2,13 @@
 // for reasons they can name. For: one of their own people, being sociable, being devout toward
 // someone fleeing trouble, food that lasts until the next harvest. Against: another people (more
 // so for a people who value kin), sickness where they come from, a short store, being solitary or
-// greedy when food is short. Memories of earlier newcomers shift it. All numbers are content.
+// greedy when food is short. Memories of earlier newcomers shift it. A hedge-witch talked over at
+// her season's end has the household of each Gifted she taught speak for her (P7 balance, V-369).
+// All numbers are content.
 import { type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
+import { householdOf } from '../build/index.ts';
 import { memoriesOf } from '../needs/index.ts';
-import { alive } from '../entity/index.ts';
+import { alive, personName } from '../entity/index.ts';
 
 export interface Stance {
   for: boolean;
@@ -20,6 +23,10 @@ const skillOf = (world: WorldState, person: number, skill: string): number =>
   ((world.entities['skill'] ?? []).find((r) => r['person'] === person && r['skill'] === skill)?.[
     'level'
   ] as number | undefined) ?? 0;
+
+/** Whom stranger `id` taught the gift (gift rows read as rows: their last teacher). */
+const taughtBy = (world: WorldState, id: number): number[] =>
+  (world.entities['gift'] ?? []).filter((g) => g['by'] === id).map((g) => g['person'] as number);
 
 /** Colonist `q`'s word on stranger `s` (with `coming` people in all) and why. */
 export function stanceOf(
@@ -58,6 +65,8 @@ export function stanceOf(
     if (traits.includes('greedy')) parts.push([w.greedy, name('greedy')]);
   }
   for (const t of traits) if (w.traits[t]) parts.push([w.traits[t]!, name(t)]);
+  const pupil = taughtBy(world, s.id).find((id) => householdOf(world, id).includes(q.id));
+  if (pupil) parts.push([w.taught, `taught ${personName(world, pupil)} the gift`]);
   for (const m of memoriesOf(world, q.id)) {
     const by = w.memories[m['memory'] as string];
     if (by) parts.push([by, 'one turned away before']);

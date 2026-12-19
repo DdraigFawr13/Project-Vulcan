@@ -467,6 +467,26 @@ table.grid th small {
   border-color: var(--iron);
 }
 
+/* Taken by the Fair Folk (P7 Slice 9, V-364 q4): a greyed face with the word over its foot, so
+   it never reads as grey alone (a mood or a death). */
+.pslot.taken .face canvas {
+  filter: grayscale(1) brightness(0.8);
+}
+.pslot.taken .face {
+  border-color: var(--iron);
+  position: relative;
+}
+.pslot .ptaken {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--oak-dark);
+  color: var(--bone);
+  font: 11px/13px var(--read);
+  text-align: center;
+}
+
 /* A dark path on the strip (6E Slice 5): a small ink diamond, hollow while secret, filled once
    known; top left, so it never covers the hurt badge. Not red: it is a mark, not an alarm. */
 .pslot .darkmark {

@@ -66,6 +66,8 @@ export interface WalkerView {
   needs: NeedView[];
   /** "Sleeping", "Eating", "Taking it easy"... */
   doing: string;
+  /** Cast a spell in the last hour (P7 S9): their school, for a gilt glint on the map. */
+  cast?: string;
   /** The same in words from content (P2.9), with the line where they took the work up, if any. */
   now: { text: string; why?: number };
   /** Every skill with its level, potential and practice towards the next level, as a % (P2.5). */
@@ -93,6 +95,8 @@ export interface WalkerView {
   carried?: true;
   /** The tools they hold, each with its hours left (V-088); owned like a bed, no lever. */
   tools: { id: number; kind: string; text: string }[];
+  /** The old things they keep (P7 Slice 9), under Tools; none for one who keeps none. */
+  kept?: KeptView[];
   /** What they wear, one row per garment in slot order (V-092, V-134); none when bare. */
   wearing?: WearingRow[];
   /** The outer garment drawn on them (V-190, Seen at Work Part 3): only while they are outdoors
@@ -290,6 +294,25 @@ export interface DarkView {
     rows: { band: string; text: string; note?: string; why: number }[];
   };
   past: { text: string; why: number }[];
+}
+
+/** One taken by the Fair Folk, while away (P7 Slice 9, V-364 q4): their page's rows. */
+export interface TakenView {
+  rows: { name: string; text: string; why?: number }[];
+}
+
+/** An old thing kept (P7 Slice 9, V-364 q3): its name ("old torc") and its rows, each with why?
+ * to its line where one holds its cause. */
+export interface KeptView {
+  name: string;
+  rows: { name: string; text: string; why?: number }[];
+}
+
+/** Magic on a tile's page (P7 S9): a heading, Secret or Known for dark-path rows, then rows. */
+export interface MagicSection {
+  head: string;
+  tag?: 'Secret' | 'Known';
+  rows: { name: string; text: string; why?: number }[];
 }
 
 /** A row of the gift section: its band word, the text, why? to a line, an aside, and the school

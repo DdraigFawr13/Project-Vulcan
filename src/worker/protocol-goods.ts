@@ -1,7 +1,7 @@
 // The wire shapes of what the map draws for goods, the Stock sheet (P2.4 onward), the metal works' tile pages and
 // the item page (Bundle 3), split from protocol.ts.
 import type { LedgerLine } from './protocol.ts';
-import type { ClothesPlate } from './protocol-people.ts';
+import type { ClothesPlate, KeptView } from './protocol-people.ts';
 
 /** A tile spot, for the map's goods layer. */
 export interface Spot3 {
@@ -99,7 +99,8 @@ export interface ItemView {
   id: number;
   /** "Fine iron axe", "Bronze ingots". */
   name: string;
-  facts: [string, string][];
+  /** Key, words and, for a fact a line holds the cause of, that line for why? (P7 Slice 9). */
+  facts: ([string, string] | [string, string, number])[];
   steps: ItemStep[];
   /** The line that made or laid it, for "why?". */
   made?: LedgerLine;
@@ -114,4 +115,6 @@ export interface StoreView {
   spoiled?: string;
   made?: LedgerLine;
   built?: LedgerLine;
+  /** The old things the home store keeps (P7 Slice 9, V-364 q3), each as on a keeper's sheet. */
+  kept?: KeptView[];
 }

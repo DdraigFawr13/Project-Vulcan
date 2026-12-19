@@ -2,7 +2,7 @@
 // lambing, growing up and the autumn cull.
 import { clockAt, type EntityRow, type WorldState } from '../core/index.ts';
 import { foldTiles, grazingTiles } from '../build/index.ts';
-import { addEntity, lambsBlessed, removeEntity } from '../entity/index.ts';
+import { addEntity, lambBlessings, lambsBlessed, removeEntity } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { cullEarly, setCull, starve } from './cull.ts';
 import { animalWord, articleOf, flocksOf, headOf, keptOf, pastureOf, speciesId } from './flock.ts';
@@ -122,10 +122,12 @@ function bear(ctx: SystemContext, flock: EntityRow, dayOfMonth: number): void {
     born.set(s, (born.get(s) ?? 0) + 1);
   }
   flock['births'] = rest;
+  // Lambs the hungry stone owed this year cite its luck (P7 S9, V-364).
+  const luck = lambBlessings(world, flock.id, clockAt(world.tick, content.calendar).year);
   for (const [s, count] of born) {
     const cause = flock['line'] as number;
     flock['line'] = ctx.emit('flock.lambed', {
-      causes: cause ? [cause] : [],
+      causes: [...(cause ? [cause] : []), ...luck],
       data: { count, young: plural(content.flock.kinds[s]!.youngName, count) },
     });
   }

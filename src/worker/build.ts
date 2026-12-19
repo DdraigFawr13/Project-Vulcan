@@ -49,6 +49,7 @@ import { roadsRow } from './roads.ts';
 import { hallRow, lanesRow } from './townrows.ts';
 import { feltNotes, marketRow, slackNotes, workNotes } from './feltrows.ts';
 import { darkMarks } from './darkmarks.ts';
+import { wardMarks } from './magicmarks.ts';
 import { landMarks } from './landmarks.ts';
 import { cartSpots } from './marketview.ts';
 import { streetLabels } from './streetview.ts';
@@ -162,6 +163,7 @@ export function buildView(world: WorldState, line?: (e: SimEvent | Stub) => Ledg
     streets: streetLabels(world),
     carts: cartSpots(world),
     dark: darkMarks(world),
+    wards: wardMarks(world),
     land: landMarks(world),
     tavern: tavernRow(world),
     school: schoolRow(world),

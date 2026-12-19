@@ -37,3 +37,27 @@ Round `questions-p7-s9-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Done when
 
 Each new thing shows at 390 px and its "why?" walks to its cause (the spec); taps at 44 px or more, text at 11 px or more (V-077); nothing on screen recomputes a rule (GAME-02); map signs and Secret rows show to the player only; nothing touches a child.
+
+## Part 1 as built (V-366)
+
+- **Kept (q3):** worker `keptview.ts` (`keptOf`, `keptView` -> `WalkerView.kept`; `StoreView.kept` for the home store), UI `keptrows.ts` under Tools and on the store's page. Rows: the thing (found where, date, why? to `relic.found`), Its gift (items.json effects; attribute-only gifts say nothing reads them yet), Its cost (downsides, struck N times, why? to `costLine`), Kept long (woke a gift, why?, or may after the awakening's days), Coveted by (held `covets` memories about the keeper naming this thing).
+- **Taken (q4):** worker `takenview.ts`: `PersonView.taken` while a `taken` row is open; the people feed resends when one closes. The strip greys the face with "taken" over its foot; the map and Work sheet leave them out (`sheets.ts` `here`); the sheet shows Status (why? to `rite.feyTaken`) and Kin to keep watch, no tabs.
+- **Defaults:** ward rows (`wardview.ts`) read "Against X, carved ... ; asked by ...; paid ..." with why?, then It does (the `ward.sick` odds, `ward.ground` tiles, no bought curse; every ward: no healing or warming spell from outside, the Fair Folk's gifts and bargains stop); tile and item key-value lists take a third entry for why? (`dom.ts` `kvList`); the false Gifted's Folk say row reuses giftview `viewWords`, `namedWords`.
+- **Test mode:** marks `testmagic.ts`, command `showMagic` (button Show the magic). Browser check `tests/browser/magic2.spec.ts`; unit `worker/kept.test.ts`, `wardview.test.ts`.
+- **Left for parts 2 and 3:** tile pages of the still, circle, hungry stone and a raised beast; the called rain on the weather line; magic causes on harvest and lambing lines; map art (circle stages, ward mark, path signs, cast glint).
+
+## Part 2 as built (V-367)
+
+- **Tile pages:** worker `magictile.ts` (`tileMagic` -> `TileView.magic`, sections of rows with why?; UI `keptrows.ts` `magicRows`). A circle or standing stone, on any of its tiles: What (stages laid), Raised (why? to `bigwork.chosen` or its end), and for a circle Near it (works.json `circle`), Lessons (`circle.trip` days) and Calls. The hungry stone's last three offerings and keeper: Secret till the path is known. A blessed field row (Secret, why? to `rite.offered`). A raised beast on its home's tiles (Secret till heard). The still: who may work it, draughts in the store, last brew.
+- **Called rain:** the clock's weather words end ", called by X" (worker `weatherOf`); the River sheet they open shows "Called today" with the call's line and why?.
+- **Causes:** `field.harvested` cites the blessings of its sowing; `flock.lambed` cites the year's owed lambs (entity `rowBlessings`, `lambBlessings`). A lambing line that year cites them even when the owed lamb came another day.
+- **Test mode:** Show the magic also lays a finished circle's row at the tapped tile (no stones) and a call of rain today. Browser check `magic3.spec.ts`; unit `magictile.test.ts`.
+
+## Part 3 as built (V-368)
+
+- **Map signs (q2):** worker `magicmarks.ts` adds to the dark marks (dashed ring till known): a pale light at the mourned one's grave after a necromancer's night there (`rite.sat`, `spoke`, `raised` in the last day), small lights at the old place after a night with the Fair Folk, a bowl at the hungry stone while a keeper walks the path, a pale beast by the door it guards. Words in callings.json `dark.marks`; shapes render `magicsigns.ts`.
+- **Wards (q5):** `BuildView.wards`: the carver's school mark in gilt over each carved ward's door (the diamond for a carver with no gift); one home for the school shapes, content `giftshapes.ts`.
+- **Cast glint:** `WalkerView.cast` for the hour after a `gift.cast`; a gilt four-point glint walks with them.
+- **Circle (q1):** `WorkMark.circle` (stages standing: the one being laid shows, all three finished, the ring alone in a ruin); render `circlestones.ts` draws ten low stones, then standing stones, then lintels over the site. Its label names the circle's own stages. Its tiles keep the stone floor.
+- **Checks:** unit `magicmarks.test.ts`; browser `magic4.spec.ts` (alone lane, one month's jump); the circle seen in `magic3.spec.ts`'s shot.
+

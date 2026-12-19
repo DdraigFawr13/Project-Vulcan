@@ -19,6 +19,7 @@ import {
   type Stub,
   type WorldState,
 } from '../engine/index.ts';
+import { magicMarks } from './magicmarks.ts';
 import type { DarkMark } from './protocol-build.ts';
 import type { LedgerLine, TileView } from './protocol.ts';
 
@@ -92,6 +93,7 @@ export const darkMarks = (world: WorldState): DarkMark[] => [
   ...campMark(world),
   ...lightMarks(world),
   ...stashMarks(world),
+  ...magicMarks(world),
 ];
 
 /** The dark mark on surface tile (x, y), for its page: its words and the line behind it. */

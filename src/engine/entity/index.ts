@@ -16,4 +16,4 @@ export { byCircle, circleNear, holyStone, stoneName } from './circle.ts';
 export { relicGift, relicsHeld } from './relic.ts';
 export { lessMinutes, wayBy, wayEffect } from './ways.ts';
 export { skyCallsOn, skyNeed, type SkyNeed } from './skycall.ts';
-export { lambsBlessed, rowBlessed } from './blessing.ts';
+export { lambBlessings, lambsBlessed, rowBlessed, rowBlessings } from './blessing.ts';

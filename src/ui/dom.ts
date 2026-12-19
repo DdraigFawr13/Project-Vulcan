@@ -12,3 +12,18 @@ export const el = <K extends keyof HTMLElementTagNameMap>(
   else node.append(text);
   return node;
 };
+
+/** A "why?" button that opens the chain behind line `id` (the panel's click handler reads it). */
+export const whyButton = (id: number | string): HTMLElement =>
+  el('button', { type: 'button', class: 'why', 'data-why': String(id) }, 'why?');
+
+/** A key and value list; a row's third entry, when given, is the line its "why?" opens. */
+export function kvList(rows: readonly (readonly (string | number | undefined)[])[]): HTMLElement {
+  const list = el('dl', { class: 'kv' });
+  for (const [key, value, why] of rows) {
+    const dd = el('dd', {}, String(value ?? ''));
+    if (why) dd.append(' ', whyButton(why));
+    list.append(el('dt', {}, String(key ?? '')), dd);
+  }
+  return list;
+}

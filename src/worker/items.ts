@@ -107,8 +107,11 @@ function usageOf(world: WorldState, kind: string): { person: number; minutes: nu
     .sort((a, b) => b.minutes - a.minutes || a.person - b.person);
 }
 
+/** A fact's key, its words and, where a line holds its cause, that line for why? (P7 Slice 9). */
+type Fact = [string, string] | [string, string, number];
+
 /** The facts of a tool: made by, held by and why, speed against a plain stone tool, wear left. */
-function toolFacts(world: WorldState, item: EntityRow): [string, string][] {
+function toolFacts(world: WorldState, item: EntityRow): Fact[] {
   const tool = toolOf(content, item)!;
   const kind = content.tools.kinds.find((k) => k.id === tool.kind);
   const made = trailOf(item).find((s) => s.s === 'made');
@@ -147,8 +150,9 @@ function toolFacts(world: WorldState, item: EntityRow): [string, string][] {
   ];
 }
 
-/** An enchanted tool (P7 Slice 6, V-343): its makers, what it took, its gift and its cost. */
-function charmFacts(world: WorldState, item: EntityRow): [string, string][] {
+/** An enchanted tool (P7 Slice 6, V-343): its makers, what it took, its gift and its cost, each
+ * from a line with why? (Slice 9, V-364 defaults). */
+function charmFacts(world: WorldState, item: EntityRow): Fact[] {
   const c = charmOn(world, item.id);
   const def = c && content.cunning.enchant.schools[c['school'] as string];
   if (!c || !def) return [];
@@ -159,16 +163,19 @@ function charmFacts(world: WorldState, item: EntityRow): [string, string][] {
   const rare = itemName(content, c['rare'] as string).replace(/s$/, '');
   const part = itemName(content, c['part'] as string).replace(/s$/, '');
   const n = c['costs'] as number;
+  const made = c['line'] as number;
+  const struck = (c['costLine'] as number) || 0;
   return [
-    ['enchanted', `by ${caster} (${c['school'] as string}) with ${smith} the smith${when}`],
-    ['enchanted from', `${rare} and ${part}, at the forge`],
+    ['enchanted', `by ${caster} (${c['school'] as string}) with ${smith} the smith${when}`, made],
+    ['enchanted from', `${rare} and ${part}, at the forge`, made],
     ['gift', `it ${def.gives}`],
     [
       'cost',
       def.odds
         ? `${def.costs}: ${n ? `${n} time${n === 1 ? '' : 's'} so far` : 'not yet'}`
         : def.costs,
-    ],
+      ...(struck ? [struck] : []),
+    ] as Fact,
   ];
 }
 

@@ -35,4 +35,6 @@ export interface WorkMark {
   h: number;
   label: string;
   art?: string;
+  /** A stone circle's stages standing (1 ring, 2 standing stones, 3 lintels; P7 S9). */
+  circle?: number;
 }

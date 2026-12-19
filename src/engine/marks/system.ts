@@ -12,6 +12,7 @@ import { findsRobbed, forgetFelt, passHour } from './pass.ts';
 import { carveStone, carvingHour } from './stone.ts';
 import { stocksDay } from './stocks.ts';
 import { raiseMarks } from './testmarks.ts';
+import { showMagic } from './testmagic.ts';
 import { MARKS_TABLES } from './tables.ts';
 
 /** A wooden marker stands `kinds.grave.lasts` days after the burial, then falls. */
@@ -50,7 +51,10 @@ export const marksSystem: System = {
     'mark.stocksDown',
   ],
   tables: MARKS_TABLES,
-  commands: { raiseMarks: (ctx, command, cause) => raiseMarks(ctx, command.data, cause) },
+  commands: {
+    raiseMarks: (ctx, command, cause) => raiseMarks(ctx, command.data, cause),
+    showMagic: (ctx, command, cause) => showMagic(ctx, command.data, cause),
+  },
   run(ctx) {
     passHour(ctx);
     findsRobbed(ctx);

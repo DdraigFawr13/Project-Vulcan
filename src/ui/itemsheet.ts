@@ -2,7 +2,7 @@
 // ore. The mined step's tile is a view-only button that centres the map there; nothing on this
 // page orders a person or a tile (V-041). Every value is words from the worker (GAME-02).
 import type { ItemView, LedgerLine } from '../worker/index.ts';
-import { el } from './dom.ts';
+import { el, kvList } from './dom.ts';
 
 export interface ItemDeps {
   /** A ledger line with its "why?". */
@@ -12,8 +12,7 @@ export interface ItemDeps {
 }
 
 export function itemRows(item: ItemView, deps: ItemDeps): HTMLElement[] {
-  const facts = el('dl', { class: 'kv' });
-  for (const [key, value] of item.facts) facts.append(el('dt', {}, key), el('dd', {}, value));
+  const facts = kvList(item.facts);
   const rows: HTMLElement[] = [facts, el('h3', {}, 'Made from')];
   if (!item.steps.length)
     rows.push(

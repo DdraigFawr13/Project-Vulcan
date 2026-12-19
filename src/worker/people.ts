@@ -25,6 +25,8 @@ import { selfView } from './selfview.ts';
 import { darkView } from './darkview.ts';
 import { talesView } from './taleview.ts';
 import { personTools } from './items.ts';
+import { keptView } from './keptview.ts';
+import { castGlint } from './magicmarks.ts';
 import { seenOf } from './seen.ts';
 import type { NeedView, PersonView, WalkerView } from './protocol.ts';
 import { jobShown } from './jobrows.ts';
@@ -32,6 +34,7 @@ import { homeOf, strangerOf } from './strangers.ts';
 import { kinView } from './kinview.ts';
 import { personWays } from './waysview.ts';
 import { giftView } from './giftview.ts';
+import { takenRow, takenView } from './takenview.ts';
 import { scoutingWords } from './trips.ts';
 
 const nameOf = (list: readonly { id: string; name: string }[], id: string): string =>
@@ -43,7 +46,7 @@ export function peopleOf(world: WorldState): PersonView[] {
   const skills = world.entities['skill'] ?? [];
   const traits = world.entities['trait'] ?? [];
   const { band } = content;
-  return shown(world).map((p) => {
+  return faces(world).map((p) => {
     const own = band.skills.flatMap((id) => {
       const row = skills.find((s) => s['person'] === p.id && s['skill'] === id);
       if (!row) return [];
@@ -87,6 +90,7 @@ export function peopleOf(world: WorldState): PersonView[] {
       z: p['z'] as number,
       arrived: p['arrived'] as number,
       status: p['status'] as string,
+      ...withTaken(takenView(world, p)),
     };
   });
 }
@@ -105,7 +109,10 @@ export function peopleFeed() {
   return {
     next(world: WorldState): PersonView[] | undefined {
       const who = JSON.stringify(
-        (world.entities['person'] ?? []).map((p) => [p.id, p['status'], p['orientation']]),
+        (world.entities['person'] ?? []).map((p) => [
+          ...[p.id, p['status'], p['orientation']],
+          takenRow(world, p)?.id ?? 0,
+        ]),
       );
       if (who === sent) return undefined;
       sent = who;
@@ -117,6 +124,14 @@ export function peopleFeed() {
 /** Everyone the page shows: the colony and strangers coming or waiting, not those who left. */
 const shown = (world: WorldState): EntityRow[] =>
   (world.entities['person'] ?? []).filter((p) => p['status'] !== 'gone');
+
+/** The strip's faces: those shown, and one taken by the Fair Folk until home or mourned. */
+const faces = (world: WorldState): EntityRow[] =>
+  (world.entities['person'] ?? []).filter(
+    (p) => p['status'] !== 'gone' || takenRow(world, p) !== undefined,
+  );
+
+const withTaken = (taken: PersonView['taken']) => (taken ? { taken } : {});
 
 /** On a day someone cast, their Rest row names spells among what moved it (P7 Slice 5, V-338). */
 function restWords(world: WorldState, p: EntityRow): string | undefined {
@@ -176,6 +191,8 @@ export const walkersOf = (world: WorldState): WalkerView[] =>
     thought: thoughtView(world, p),
     ...lawOfWalker(world, p),
     tools: personTools(world, p.id),
+    ...keptView(world, p),
+    ...castGlint(world, p),
     ...seenOf(world, p),
     skills: skillsOf(world, p),
     ...withHome(homeOf(world, p), strangerOf(world, p)),

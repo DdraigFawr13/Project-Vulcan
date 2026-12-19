@@ -6,6 +6,7 @@
 import Phaser from 'phaser';
 import type { BuildView } from '../worker/index.ts';
 import { BUILDINGS, ITEMS } from './sheets.ts';
+import { circleStones } from './circlestones.ts';
 import { cssToken } from './tokens.ts';
 
 const TILE = 32;
@@ -16,7 +17,9 @@ const NAME_DEPTH = 9.5;
 export class TownMarks {
   private carts: Phaser.GameObjects.Image[] = [];
   private names: Phaser.GameObjects.Text[] = [];
-  private works: (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[] = [];
+  private works: (
+    Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Graphics
+  )[] = [];
   private view: Pick<BuildView, 'carts' | 'streets' | 'workMarks'> | undefined;
   private key = '';
   private z = 0;
@@ -95,6 +98,11 @@ export class TownMarks {
   ): void {
     const cx = (m.x + m.w / 2) * TILE;
     const cy = (m.y + m.h / 2) * TILE;
+    if (m.circle) {
+      const g = this.scene.add.graphics().setDepth(CART_DEPTH);
+      circleStones(g, m, m.circle);
+      this.works.push(g);
+    }
     const art = m.art && this.scene.textures.get(BUILDINGS)?.has(m.art) ? m.art : undefined;
     if (art)
       this.works.push(

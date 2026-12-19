@@ -1,10 +1,13 @@
 // The dark paths' marks on the map, for the player alone (6E Slice 5 part 2, V-263 q5 A): camp
-// smoke, night lights at a cult's stone and a sack where food is hidden or hoarded, each in a
+// smoke, night lights at a cult's stone and a sack where food is hidden or hoarded (and P7 S9's
+// magic signs, `magicsigns.ts`), each in a
 // ring that is dashed while the valley does not know and solid once it does (shape, not colour
 // alone). Drawn in ink and bone like the face marks; where and what come from the snapshot's
 // `BuildView`. A tap on the tile opens its page with the mark's line; nothing here is a lever.
 import Phaser from 'phaser';
-import type { BuildView, DarkMark } from '../worker/index.ts';
+import type { BuildView, DarkMark, WardMark } from '../worker/index.ts';
+import { markSvg } from './giftshapes.ts';
+import { SIGNS } from './magicsigns.ts';
 import { cssToken } from './tokens.ts';
 
 const TILE = 32;
@@ -18,8 +21,10 @@ const hex = (name: string, fallback: string): number =>
   Phaser.Display.Color.HexStringToColor(cssToken(name, fallback)).color;
 
 export class DarkMarks {
-  private shapes: Phaser.GameObjects.Graphics[] = [];
+  private shapes: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   private marks: DarkMark[] | undefined;
+  private wards: WardMark[] = [];
+  private readonly making = new Set<string>();
   private key = '';
   private z = 0;
   private live = false;
@@ -39,6 +44,7 @@ export class DarkMarks {
 
   set(view: BuildView): void {
     this.marks = view.dark;
+    this.wards = view.wards;
     this.draw();
   }
 
@@ -56,15 +62,37 @@ export class DarkMarks {
 
   private draw(): void {
     if (!this.live || !this.marks) return;
-    const key = JSON.stringify([this.z, this.marks]);
+    const key = JSON.stringify([this.z, this.marks, this.wards]);
     if (key === this.key) return;
     this.key = key;
     for (const s of this.shapes) s.destroy();
     this.shapes = this.z === 0 ? this.marks.map((m) => this.mark(m)) : [];
+    if (this.z === 0) this.shapes.push(...this.wards.flatMap((w) => this.ward(w)));
+    this.parent.dataset['wardMarks'] = String(this.z === 0 ? this.wards.length : 0);
     // For the browser check: the marks drawn now, secret ones counted apart.
     this.parent.dataset['darkMarks'] = String(this.shapes.length);
     const secret = this.z === 0 ? this.marks.filter((m) => !m.known).length : 0;
     this.parent.dataset['darkSecret'] = String(secret);
+  }
+
+  /** A ward's gilt school mark over its door (P7 S9, V-364 q5), once its texture is made. */
+  private ward(w: WardMark): Phaser.GameObjects.Image[] {
+    const key = `ward-${w.school}`;
+    const tex = this.scene.textures;
+    if (!tex.exists(key)) {
+      if (this.making.has(key)) return [];
+      this.making.add(key);
+      const svg = markSvg(
+        w.school,
+        cssToken('--gilt-leaf', '#d9a93a'),
+        cssToken('--oak-dark', '#1a110b'),
+      );
+      tex.once(`addtexture-${key}`, () => ((this.key = ''), this.draw()));
+      tex.addBase64(key, `data:image/svg+xml;base64,${btoa(svg)}`);
+      return [];
+    }
+    const img = this.scene.add.image((w.x + 0.5) * TILE, w.y * TILE - 5, key);
+    return [img.setDisplaySize(12, 12).setDepth(DEPTH)];
   }
 
   private mark(m: DarkMark): Phaser.GameObjects.Graphics {
@@ -73,7 +101,9 @@ export class DarkMarks {
     const g = this.scene.add.graphics().setDepth(DEPTH);
     const [cx, cy] = [(m.x + 0.5) * TILE, (m.y + 0.5) * TILE];
     ring(g, cx, cy, m.known, ink, bone);
-    if (m.kind === 'camp') smoke(g, cx, cy, bone, ink);
+    const draw = SIGNS[m.kind];
+    if (draw) draw(g, cx, cy, bone, ink);
+    else if (m.kind === 'camp') smoke(g, cx, cy, bone, ink);
     else if (m.kind === 'lights') lights(g, cx, cy, hex('--ember', '#c8743a'), ink);
     else sack(g, cx, cy, bone, ink);
     return g;

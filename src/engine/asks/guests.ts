@@ -14,7 +14,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { addAsk, settleAsk } from './asks.ts';
 import { masterIn, masterTaught } from './masters.ts';
 import { moveRegard } from './villages.ts';
-import { isWitch, witchGoes, witchTaught } from './witch.ts';
+import { isWitch, witchGoes, witchKept, witchTaught } from './witch.ts';
 
 const FEUD = 'feud';
 /** A wandering master's ask (masters.ts), settled as a guest's. */
@@ -149,6 +149,14 @@ function guestTale(ctx: SystemContext, a: EntityRow, group: EntityRow[]): number
   });
 }
 
+/** A hedge-witch's ask left unanswered on its day that a Gifted's household answers (V-369). */
+const unansweredWitch = (ctx: SystemContext, a: EntityRow, g: EntityRow[], waiting: boolean) =>
+  a['source'] === MASTER &&
+  a['state'] === 'open' &&
+  waiting &&
+  ctx.world.tick >= (a['due'] as number) &&
+  witchKept(ctx, a, g[0]!);
+
 /** Each minute: guest asks as the colony answers them, and guests whose season is over. */
 export function guestsMinute(ctx: SystemContext): void {
   const { world } = ctx;
@@ -161,6 +169,7 @@ export function guestsMinute(ctx: SystemContext): void {
     }
     const waiting = group.length > 0 && group.every((q) => q['waits'] === -2);
     if (a['state'] === 'taken' && waiting) takeIn(ctx, a, group);
+    else if (unansweredWitch(ctx, a, group, waiting)) takeIn(ctx, a, group);
     else if (a['state'] === 'passed' || world.tick >= (a['due'] as number) || !waiting)
       turnAway(ctx, a, group);
   }

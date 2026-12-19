@@ -19,3 +19,16 @@ export const rowBlessed = (world: WorldState, f: EntityRow, tile: number): boole
 export const lambsBlessed = (world: WorldState, flock: number, year: number): number =>
   blessings(world).filter((b) => b['kind'] === 'lamb' && b['of'] === flock && b['year'] === year)
     .length;
+
+/** The lines of the luck behind field row `f`'s present sowing, for its harvest's causes (P7 S9,
+ * V-364: a harvest the stone raised cites it). */
+export const rowBlessings = (world: WorldState, f: EntityRow): number[] =>
+  blessings(world)
+    .filter((b) => b['kind'] === 'row' && b['of'] === f.id && b['sown'] === f['sown'])
+    .map((b) => b['line'] as number);
+
+/** The lines of the lambs owed flock row `flock` at year `year`'s lambing, for its lambing lines. */
+export const lambBlessings = (world: WorldState, flock: number, year: number): number[] =>
+  blessings(world)
+    .filter((b) => b['kind'] === 'lamb' && b['of'] === flock && b['year'] === year)
+    .map((b) => b['line'] as number);
