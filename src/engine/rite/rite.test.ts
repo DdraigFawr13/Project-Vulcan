@@ -1,6 +1,6 @@
 // P7 Slice 7 part 3 (V-354 q2, q4 and defaults): the weather-caller and the teacher's day at the
 // stone circle. Done when: a called rain's line cites the caller and the drought. Also: the path
-// opens only on a drought a week old (water) or a hard frost (air); a weak call is a shower that
+// opens only in a drought, from its first day (water) or a hard frost (air); a weak call is a shower that
 // eases the drought a week, a strong one at the circle rain tomorrow that ends it, citing the call,
 // for half the rest; the warm wind lifts the next day; a flood after a call is laid at the caller's
 // door by one not their kin, and a flood bank eases it; a taught pair walks to the circle on
@@ -79,12 +79,13 @@ function midnight(w: World) {
 }
 
 describe('the weather-caller', () => {
-  it('opens only on a drought a week old for water, a hard frost for air', () => {
-    const { w, p, g } = valley('water', 4, 6);
+  it('opens only in a drought (from its first day, V-373) for water, a hard frost for air', () => {
+    const { w, p, g } = valley('water', 4, 0);
     const s = { world: w, content, state: {}, trust: byTrust(w, content) };
     const t = def.stages[0]!.bar[1]!;
-    expect(measure(s, p, t).pass).toBe(false); // six days
-    w.systems['weather']!['droughtDays']! += 1;
+    w.systems['weather']!['drought'] = 0;
+    expect(measure(s, p, t).pass).toBe(false); // no drought
+    w.systems['weather']!['drought'] = w.begunEvent;
     expect(measure(s, p, t)).toMatchObject({ pass: true, cite: w.begunEvent });
     expect(measure(s, p, t).word).toContain('days old');
     g['school'] = 'air';

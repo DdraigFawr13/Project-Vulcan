@@ -112,8 +112,9 @@ function workRows(world: WorldState, g: EntityRow, p: EntityRow): GiftRow[] {
 /** The burnt-out step, while they walk that path (6E's frame; the path is on Memories). */
 function burntRow(world: WorldState, p: EntityRow): GiftRow[] {
   const path = pathOf(world, p.id);
-  if (path?.['path'] !== 'burnt-out') return [];
-  const def = content.callings.callings.find((c) => c.id === 'burnt-out');
+  const id = content.gift.cast.path;
+  if (path?.['path'] !== id) return [];
+  const def = content.callings.callings.find((c) => c.id === id);
   const stage = def?.stages[path['stage'] as number]?.id ?? '';
   const w = words();
   const said = fill(w.stages[stage] ?? stage, pronouns(p));

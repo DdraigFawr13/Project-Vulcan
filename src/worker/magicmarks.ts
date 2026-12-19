@@ -71,7 +71,7 @@ function feyMarks(world: WorldState): DarkMark[] {
 /** An offering at the hungry stone while a keeper walks the path. */
 function offeringMarks(world: WorldState): DarkMark[] {
   const stone = holyStone(world, content);
-  const keepers = pathsOn(world, 'hungry-stone');
+  const keepers = pathsOn(world, content.callings.dark.stone.path);
   if (!stone || !keepers.length) return [];
   const e = world.log.findLast((l) => l.type === 'rite.offered' || l.type === 'rite.beast');
   if (!e) return [];

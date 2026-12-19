@@ -132,7 +132,10 @@ function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string)
   if (def.does === 'heal') return healTarget(ctx, p, spell);
   if (def.does === 'sweeten') return sweetTarget(ctx, p);
   if (def.does === 'find') return findTarget(ctx, p);
-  const atWork = p['doing'] === 'work' && !!def.jobs?.includes(p['job'] as string);
+  // A spell with no `jobs` is cast wherever they are awake (V-373); else only at that work.
+  const atWork = def.jobs
+    ? p['doing'] === 'work' && def.jobs.includes(p['job'] as string)
+    : p['doing'] !== 'sleep';
   if (!atWork) return undefined;
   if (def.does === 'read') return readTarget(ctx, p);
   if (def.does === 'calm') return calmTarget(ctx, p);

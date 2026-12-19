@@ -115,7 +115,9 @@ const circleRows = (world: WorldState, w: EntityRow): Row[] => [
 /** The hungry stone's heart (Secret until the valley knows its keeper): offerings and keeper. */
 function heartSection(world: WorldState, w: EntityRow): MagicSection[] {
   if (holyStone(world, content)?.row.id !== w.id) return [];
-  const keepers = pathsOf(world).filter((r) => r['path'] === 'hungry-stone' && !r['ended']);
+  const keepers = pathsOf(world).filter(
+    (r) => r['path'] === content.callings.dark.stone.path && !r['ended'],
+  );
   const offered = linesOf(world, 'rite.offered').slice(-3);
   if (!keepers.length && !offered.length) return [];
   const known = keepers.some((r) => r['known']);

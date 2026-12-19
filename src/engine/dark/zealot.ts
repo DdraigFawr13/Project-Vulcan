@@ -25,7 +25,6 @@ import { openPaths, secretOf } from './tables.ts';
 import { STRANGE_WAYS } from './ways.ts';
 
 const blameKey = (row: EntityRow) => `blame#${row.id}`;
-const ZEALOT = 'zealot';
 
 /** A new line that is a strange misfortune: the valley's latest, its tick and its kind. */
 export function misfortune(ctx: SystemContext, e: SimEvent): void {
@@ -39,6 +38,11 @@ export function misfortune(ctx: SystemContext, e: SimEvent): void {
   Object.assign(state, { misfortune: e.id, 'misfortune@': e.tick, 'misfortune#': k });
 }
 
+/** Whether path `id` is one that blames (an act `blame` on a stage): the zealot never marks its
+ * own kind (V-373, read from content, not an id). */
+const blamer = (ctx: SystemContext, id: string): boolean =>
+  !!ctx.content.callings.callings.find((c) => c.id === id)?.stages.some((s) => s.acts?.blame);
+
 /** Whether `q` is the kind the zealot marks: an outsider, one living apart in a cell, or one
  * walking another strange path (callings.json `dark.strange`: the strange one, the prophet). */
 function marked(ctx: SystemContext, q: EntityRow): boolean {
@@ -46,7 +50,7 @@ function marked(ctx: SystemContext, q: EntityRow): boolean {
   const path = pathOf(ctx.world, q.id)?.['path'] as string | undefined;
   return (
     !!cellOf(ctx.world, q.id) ||
-    (!!path && path !== ZEALOT && ctx.content.callings.dark.strange.includes(path)) ||
+    (!!path && !blamer(ctx, path) && ctx.content.callings.dark.strange.includes(path)) ||
     rolesOf(ctx.world, q.id).some((r) => roles.includes(r['role'] as string))
   );
 }

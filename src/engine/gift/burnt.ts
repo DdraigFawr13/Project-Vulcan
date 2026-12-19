@@ -39,7 +39,9 @@ function spend(ctx: SystemContext, g: EntityRow, p: EntityRow): void {
 export function burntHour(ctx: SystemContext): void {
   const { world, content } = ctx;
   const gifts = world.entities['gift'] ?? [];
-  const open = (world.entities['path'] ?? []).some((r) => r['path'] === 'burnt-out' && !r['ended']);
+  const open = (world.entities['path'] ?? []).some(
+    (r) => r['path'] === content.gift.cast.path && !r['ended'],
+  );
   // A path ended while dimmed still gives the power back.
   if (!open && !gifts.some((g) => g['dimmed'])) return;
   for (const g of gifts) {

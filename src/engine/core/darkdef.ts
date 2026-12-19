@@ -119,6 +119,8 @@ export interface DarkDef {
    * of a claimed gift (`claims`, for those who think magic no harm) and of a charm against witches
    * (`charms`, for those who fear it); `failed` the reason a failed trick gives. */
   trick: {
+    /** The path's id (V-373). */
+    path: string;
     fail: number;
     wise: number;
     claims: readonly string[];
@@ -147,6 +149,8 @@ export interface DarkDef {
    * a blessed row yields `row` per cent; the life asked: one the keeper holds a `grudges` memory
    * about, else an outsider. */
   stone: {
+    /** The path's id (V-373). */
+    path: string;
     hour: number;
     pay: readonly string[];
     row: number;

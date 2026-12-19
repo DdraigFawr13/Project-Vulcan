@@ -74,7 +74,7 @@ function pedlarTest(world: WorldState, content: EngineContent, p: EntityRow, t: 
 /** What the sky asks of their school now; {n} the drought or the frost in words. */
 function skyTest(world: WorldState, content: EngineContent, p: EntityRow, t: CallingTest) {
   const school = (giftOf(world, p.id)?.['school'] as string) ?? '';
-  const need = skyNeed(world, content, school, t.from ?? 0);
+  const need = skyNeed(world, content, school, t.from ?? content.callings.dark.sky.after);
   if (!need) return none();
   const words = content.callings.dark.sky.words[need.kind]
     .replace('{days}', String(need.days))
