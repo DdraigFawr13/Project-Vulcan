@@ -12,13 +12,13 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 2, learning and the hedge-witch (engine); mock-up V-330, `docs/LEARNING_MAGIC.md`; built V-336, V-339
 - [x] Slice 3, spells at work and the burnt-out (engine); mock-up V-332, `docs/SPELLS_AT_WORK.md`; built V-341, V-342, V-345, V-347
 - [x] Slice 4, magic seen: beliefs, the law, hunting the Gifted, the false Gifted (engine); mock-up V-334, `docs/MAGIC_SEEN.md`; built V-349, V-352
-- [ ] Slice 5, magic on screen, part 1 (UI); mock-up V-338, `docs/MAGIC_SCREENS.md`; part 1 built V-346
+- [x] Slice 5, magic on screen, part 1 (UI); mock-up V-338, `docs/MAGIC_SCREENS.md`; part 1 built V-346
 - [x] Slice 6, the still, the ward-carver, enchanting, the bargain-witch; mock-up V-343, `docs/STILL_AND_WARDS.md`; built V-348, V-350, V-351, V-353, V-355
 - [x] Slice 7, the stone circle, artifacts, the hungry stone, the weather-caller, find water; mock-up V-354, `docs/STONES_AND_SKY.md`; built V-356, V-358, V-360, V-361
 - [x] Slice 8, the necromancer and the fey-touched; mock-up V-357, `docs/THE_DEAD_AND_FEY.md`; built V-362, V-363
 - [x] Slice 9, magic on screen, part 2 (UI); V-364, 366-368, `docs/MAGIC_SCREENS_2.md`
 - [x] Balance, V-369, `docs/MAGIC_BALANCE.md`: 5 of 8 paths seen
-- [ ] Phase review
+- [ ] Phase review: `docs/PHASE_7_REVIEW.md`, round open
 
 ## The rule all of this keeps (V-041, V-073)
 
