@@ -11,6 +11,7 @@
 // school is unfinished or the spot is near, else she goes on her way.
 import { clockAt, list, type EntityRow, type RngStream } from '../core/index.ts';
 import { sendBack, walkIn, type Walker } from '../band/index.ts';
+import { householdOf } from '../build/index.ts';
 import { people, personOf } from '../entity/index.ts';
 import {
   giveWitchGift,
@@ -86,10 +87,12 @@ export function witchKept(ctx: SystemContext, a: EntityRow, p: EntityRow): boole
   if (!isWitch(ctx, p) || waysNow(world, content) === content.gift.seen.drive) return false;
   const pupil = witchPupilFor(world, content, p);
   if (!pupil) return false;
-  const parent = [pupil['mother'], pupil['father']]
+  // A child's parent, else a grown-up of their household (a newcomer's child may have no parent
+  // on record).
+  const keepers = [pupil['mother'], pupil['father'], ...householdOf(world, pupil.id)]
     .map((id) => personOf(world, id as number))
-    .find((q) => q?.['status'] === 'alive');
-  const host = grown(world, content, pupil) ? pupil : parent;
+    .filter((q) => q?.['status'] === 'alive' && grown(world, content, q));
+  const host = grown(world, content, pupil) ? pupil : keepers[0];
   if (!host) return false;
   const line = ctx.emit('witch.kept', {
     causes: [a['line'] as number],

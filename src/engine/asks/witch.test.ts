@@ -7,6 +7,7 @@ import { content as game } from '../../content/index.ts';
 import {
   addEntity,
   allLines,
+  clockAt,
   createSim,
   createWorld,
   step,
@@ -61,6 +62,18 @@ describe('a hedge-witch nobody answers', () => {
     expect(witch['status']).toBe('alive');
     expect(witch['guest']).toBeGreaterThan(w.tick);
     expect([ask['state'], ask['answer']]).toEqual(['taken', kept!.id]);
+  });
+
+  it("is kept by a grown-up of a child pupil's household when no parent is on record", () => {
+    const { sim, w, witch, pupil } = asking();
+    const head = (w.entities['person'] ?? []).find(
+      (q) => q['status'] === 'alive' && q.id !== pupil.id,
+    )!;
+    const year = clockAt(w.tick, content.calendar).year;
+    Object.assign(pupil, { born: year - 6, mother: 0, father: 0, household: head.id });
+    unanswered(sim, w);
+    const [kept] = lines(w, 'witch.kept');
+    expect(kept!.actors).toEqual([witch.id, head.id, pupil.id]);
   });
 
   it('walks on with no Gifted to teach, under Drive out, or when let pass', () => {
