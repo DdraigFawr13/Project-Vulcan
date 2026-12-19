@@ -100,7 +100,7 @@ describe('the necromancer', () => {
     expect(bar(w, p, 0).pass).toBe(false);
   });
 
-  it('opens on the grief of one who shared their home, not the band\'s passing grief', () => {
+  it("opens on the grief of one who shared their home, not the band's passing grief", () => {
     // In play only spouses, parents and children carry kin grief, and the household's `grief`
     // (health `mourn.close`); `lost-friend` and `lost-sibling` are never written (P7 balance).
     const { w, p, d, grave } = valley();
