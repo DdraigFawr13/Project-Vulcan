@@ -1,6 +1,6 @@
 # Threats and the storyteller (Phase 8 detail)
 
-Detail for `docs/phases/PHASE_8.md`. Written 2026-12-19 on main `e120532` from the plan's Phase 8 file, `docs/PHASE_7_REVIEW.md`, `docs/DARK_REVIEW.md` and the code named below. Research note: `docs/research/2026-12-19-threats-design.md`. The spec's forks are on round `questions-p8-spec-1`; answers go in section 6 and a V-row.
+Detail for `docs/phases/PHASE_8.md`. Written 2026-12-19 on main `e120532` from the plan's Phase 8 file, `docs/PHASE_7_REVIEW.md`, `docs/DARK_REVIEW.md` and the code named below. Research note: `docs/research/2026-12-19-threats-design.md`. The spec's forks are on round `questions-p8-spec-1` on the form inbox (five choices: threat pace, what raiders want, the Gifted in a fight, the four everyday spells as one set, dragons; the rest are vetoable defaults); Morgan's page: https://claude.ai/artifact/3FnJnof3WM5veW5p2eaDaN. Answers go in section 6 and a V-row.
 
 ## 1. What the game already has (read from the code)
 
