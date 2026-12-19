@@ -77,6 +77,7 @@ const testFields = {
   skills: opt(list(ref('abilities'))),
   kin: opt(bool()),
   fresh: opt(bool()),
+  foe: opt(bool()),
   not: opt(bool()),
   must: opt(bool()),
   // 6U Slice 5: more events for a `lines` test, within `within` days, `easier` in a known lean.
@@ -218,6 +219,7 @@ export const CALLINGS_SCHEMAS = {
             obj({
               ...{ text, memory: opt(ref('memories')), byname: opt(text) },
               breaks: opt(ref('memories')),
+              none: opt(text),
             }),
           ),
         ),

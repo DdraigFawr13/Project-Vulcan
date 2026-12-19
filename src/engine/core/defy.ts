@@ -72,6 +72,9 @@ export interface DefyDef {
       price: number;
       half: number;
       refused: { by: number; days: number; text: string };
+      /** V-370 q3: a sentence carried out (a blood price paid in full) on the one who killed:
+       * the dead one's grown kin drop `blows.killed` about them and keep this memory instead. */
+      aside: string;
     };
   };
 }

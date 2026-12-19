@@ -8,6 +8,7 @@ export const TOWNPATHS_SCHEMAS = {
     keep: num({ min: 1 }),
     takes: list(str()),
     gone: list(str()),
+    dead: list(str()),
     shares: map(text),
     page: obj({
       head: text,

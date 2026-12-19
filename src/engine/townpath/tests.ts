@@ -151,14 +151,18 @@ function feud(world: WorldState, _c: EngineContent, d: TownPathDef, sp: Span): M
   };
 }
 
-/** The emptying town: a peak of `n`, a `share` per cent fewer now, more gone than stayed this
- * year. State `peak`: the most ever living. */
+/** The emptying town: a peak of `n`, a `share` per cent fewer now, more gone (left, fled or
+ * dead) than stayed this year. State `peak`: the most ever living. */
 function emptying(world: WorldState, d: TownPathDef, sp: Span, peak: number): Met | undefined {
   const now = alive(world).length;
   const from = world.tick - sp.year;
-  const [gone, stayed] = [countSince(world, 'gone', from), countSince(world, 'stayed', from)];
+  // The dead count as gone (V-370 q2): a town emptied by hunger or sickness empties.
+  const gone = countSince(world, 'gone', from) + countSince(world, 'dead', from);
+  const stayed = countSince(world, 'stayed', from);
   if (peak < d.n! || now * 100 > peak * (100 - d.share!) || gone <= stayed) return undefined;
-  const last = signsSince(world, 'gone', from).at(-1);
+  const last = [...signsSince(world, 'gone', from), ...signsSince(world, 'dead', from)]
+    .sort((x, y) => (x['at'] as number) - (y['at'] as number))
+    .at(-1);
   return { words: { gone, stayed, now, peak }, causes: last ? [last['line'] as number] : [] };
 }
 

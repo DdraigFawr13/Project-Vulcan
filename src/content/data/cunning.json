@@ -152,7 +152,7 @@
  "curse": {
   "ill": "witch-fever",
   "buyers": ["greedy", "hot-tempered", "melancholic"],
-  "grudges": ["brawled", "insulted", "humiliated", "wronged", "kin-cursed", "robbed-by", "flogged-by", "branded-by", "stocks-by", "kin-cast-out", "kin-hanged", "kin-killed", "deep-wound", "blood-debt", "cowed", "covets"],
+  "grudges": ["brawled", "insulted", "humiliated", "wronged", "kin-cursed", "robbed-by", "flogged-by", "branded-by", "stocks-by", "kin-cast-out", "kin-hanged", "kin-killed", "deep-wound", "blood-debt", "cowed", "covets", "shamed-by", "kin-accused", "shunned", "lied-about", "grave-robbed-by", "feud"],
   "pay": ["smoked", "bread", "meal", "honey", "salt", "candle", "cloak", "tunic", "smock"],
   "boast": 10,
   "fell": "fell to it out of nowhere, and wastes",

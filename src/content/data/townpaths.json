@@ -8,6 +8,9 @@
     "defy.left",
     "defy.fled"
   ],
+  "dead": [
+    "health.died"
+  ],
   "shares": {
     "law": "{n} of {of} grown-ups keep the law",
     "trouble": "{n} of {of} grown-ups feel it",
@@ -80,7 +83,7 @@
       "behind": "trouble",
       "law": "strangers",
       "to": "closed",
-      "n": 3,
+      "n": 2,
       "trouble": "hunger",
       "path": "miser",
       "stops": [
@@ -135,7 +138,7 @@
       },
       "endsIf": "the creed scatters, or few hold to it",
       "behind": "cult",
-      "share": 25,
+      "share": 33,
       "shun": 2,
       "seeks": [
         "heretic"
@@ -166,14 +169,14 @@
       "test": "witch",
       "epithet": "the witch-hunting town",
       "word": "Fearful town",
-      "why": "the moot has agreed someone was a witch each season for a year, last {name}",
+      "why": "the moot has agreed someone was a witch {n} seasons running, last {name}",
       "lean": "Nobody speaks for the accused",
       "ends": {
         "quiet": "a season has passed with nobody agreed a witch"
       },
       "endsIf": "a season passes with nobody agreed a witch",
       "behind": "actors",
-      "n": 4,
+      "n": 2,
       "mark": "witch-hunt",
       "child": "grew-witch"
     },

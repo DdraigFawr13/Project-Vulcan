@@ -165,6 +165,7 @@
 {"id":"saw-beaten","mood":-1,"decayDays":28,"text":"Saw {about} win a brawl","weight":1},
 {"id":"deep-wound","mood":-10,"decayDays":112,"text":"Cut deep by {about} in a brawl","weight":8,"thoughts":["I will carry {about}'s mark to my grave."]},
 {"id":"kin-killed","mood":-20,"decayDays":168,"text":"{about} killed my kin","weight":8,"thoughts":["{about} still walks about as if nothing happened."]},
+{"id":"killing-answered","mood":-4,"decayDays":168,"text":"{about} answered at the moot for killing my kin","weight":4,"thoughts":["It is settled. It does not bring them back."]},
 {"id":"blood-debt","mood":-8,"decayDays":168,"text":"{about} still owes us the blood price","weight":8},
 {"id":"covets","mood":-5,"decayDays":84,"text":"{about} has the old thing, and it should be mine","weight":4},
 {"id":"kin-hanged","mood":-20,"decayDays":168,"text":"{about} had my kin hanged","weight":8},

@@ -1,7 +1,8 @@
 // What reaching a stage does beyond its acts (6E Slice 1 part B, V-252, V-253): the slanderer's
 // tale that never happened (`lies`, a `dark.lie` line the ledger shows beside the truth, copied
 // by the tale `slander`), and the valley's byname for them (`byname`). And a path whose grudge
-// was against someone now dead or gone ends (`victim`).
+// was against someone now dead or gone ends (`victim`), as does one opened with no grown foe
+// when its ending has `none` (V-370).
 import { pronouns, type CallingDef, type CallingStage, type EntityRow } from '../core/index.ts';
 import { personOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -40,6 +41,12 @@ export function reached(
 /** The one their grudge was against is dead or gone: the path ends `victim`, when it has one. */
 export function victimGone(ctx: SystemContext, row: EntityRow, def: CallingDef): boolean {
   const victim = personOf(ctx.world, row['about']);
+  // V-370: a path that must have a foe and opened with no grown one ends at once.
+  const none = def.ends?.['victim']?.none;
+  if (none && !row['about']) {
+    endPath(ctx, row, 'victim', row['line'] as number, none);
+    return true;
+  }
   // A witch cast out and camping nearby is still hunted (hunt.ts); one taken back ends the hunt.
   const track = def.stages[row['stage'] as number]?.acts?.track;
   if (track && victim?.['status'] === 'outlaw') return false;

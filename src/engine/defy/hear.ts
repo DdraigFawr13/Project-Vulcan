@@ -21,7 +21,7 @@ import { boutOf, isDown, openWounds, wound } from '../health/index.ts';
 import { settingOf } from '../law/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { payFine } from './fine.ts';
+import { payFine, setAside } from './fine.ts';
 import { hang, refusedRope } from './gallows.ts';
 import { noteHeard } from './heard.ts';
 import { stepDown } from './ladder.ts';
@@ -175,6 +175,13 @@ function absent(
   return false;
 }
 
+/** The sentence in words, a fine paid as it is said; `short` when it was not paid in full. */
+function sentenceText(ctx: SystemContext, p: EntityRow, rows: EntityRow[], sentence: SentenceDef) {
+  if (!sentence.fine) return { text: sentence.text, short: false };
+  const fine = payFine(ctx, p, rows, sentence.debt);
+  return { text: sentence.text.replace('{fine}', fine.words), short: fine.short };
+}
+
 /** `p` heard on `rows` at moot `m`. */
 function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityRow): boolean {
   const { world, content } = ctx;
@@ -201,9 +208,7 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
   if (sentence.hang && refusedRope(ctx, p, [keep, refuse], causes, catcherOf(ctx, rows, p)))
     return true;
   const by = keep.slice(0, content.defy.hear.named);
-  const text = sentence.fine
-    ? sentence.text.replace('{fine}', payFine(ctx, p, rows, sentence.debt))
-    : sentence.text;
+  const { text, short } = sentenceText(ctx, p, rows, sentence);
   const line = ctx.emit('defy.punished', {
     causes,
     actors: [p.id, ...by.map((q) => q.id)],
@@ -216,6 +221,7 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
   });
   noteHeard(ctx, law.def.id, 'done', line);
   carryOut(ctx, p, rows, [law.s.punish!, by], line);
+  if (!short) setAside(ctx, p, rows, line);
   for (const q of refuse) addMemory(ctx, q.id, content.defy.memories['unfair']!, line, p.id);
   return true;
 }

@@ -80,6 +80,7 @@
       { "event": "town.named", "weight": 7, "title": "the folk named their {stage} {name}" },
       { "event": "town.path", "weight": 8, "title": "{town} became {epithet}" },
       { "event": "town.pathEnded", "weight": 7, "title": "{town} was {epithet} no longer" },
+      { "event": "town.cultFed", "weight": 5, "title": "{name}'s prophecy fed the creed" },
       { "event": "build.millBuilt", "weight": 6, "title": "the mill was built" },
       { "event": "build.yardSited", "weight": 4, "title": "a {yard} was set up by its ground" },
       { "event": "smithy.built", "weight": 6, "title": "the smithy was built" },

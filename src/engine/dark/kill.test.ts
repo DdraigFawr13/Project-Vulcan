@@ -21,6 +21,7 @@ import { houseAt } from '../build/index.ts';
 import { settleBlows } from '../defy/blows.ts';
 import { charge, hearCrimes } from '../defy/hear.ts';
 import { contextFor } from '../sim/system.ts';
+import { pathDay } from './climb.ts';
 import { killings } from './kill.ts';
 import { openDay } from './open.ts';
 import { watchLines } from './watch.ts';
@@ -113,6 +114,37 @@ describe("the avenger's wrongs under the default laws", () => {
   });
 });
 
+/** `a` broods on the avenger's path against `foe` (0: none), its hold served. */
+function brooding(w: World, ctx: ReturnType<typeof contextFor>, a: EntityRow, foe: number) {
+  const opened = ctx.emit('calendar.day', { data: { day: 2, month: 'x' } });
+  const since = w.tick - 30 * TICKS_PER_DAY;
+  addEntity(w, 'path', {
+    ...{ person: a.id, path: 'avenger', stage: 0, since, line: opened, opened, how: '' },
+    ...{ fed: since, feedLine: opened, known: 0, seen: 0, rich: 0, ended: 0, end: '' },
+    about: foe,
+  });
+  return w.entities['path']!.at(-1)!;
+}
+
+describe("the avenger's waiting (V-370 q4)", () => {
+  it('waits only on a raw wrong about its foe, and ends at once with no grown foe', () => {
+    const { w, a, b, c } = valley();
+    const ctx = contextFor(w, sim, darkSystem);
+    const row = brooding(w, ctx, a, b.id);
+    const wrong = () => ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
+    addMemory(ctx, a.id, 'lied-about', wrong(), c.id);
+    pathDay(ctx);
+    expect(row['stage']).toBe(0);
+    addMemory(ctx, a.id, content.defy.blows.deep, wrong(), b.id);
+    pathDay(ctx);
+    expect(row['stage']).toBe(1);
+    const none = brooding(w, ctx, c, 0);
+    pathDay(ctx);
+    expect(none['end']).toBe('victim');
+    expect(lines(w, 'dark.ended').at(-1)?.data['why']).toBe('nobody grown to blame');
+  });
+});
+
 describe('the bully', () => {
   it('opens on a hot temper, brawls won and others cowed', () => {
     const { w, a, b, c } = valley();
@@ -150,12 +182,31 @@ describe('the killing law', () => {
     c['mother'] = b.id;
     const deed = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
     b['status'] = 'dead';
+    addMemory(ctx, c.id, content.defy.blows.killed, deed, a.id);
     charge(ctx, a, 'killed', { caught: deed, deed }, [c], { victim: b.id });
     mootNow(w, ctx);
     hearCrimes(ctx);
     const [heard] = lines(w, 'defy.punished');
     expect(heard?.data['sentence']).toMatch(/^pays the blood price, nothing to /);
     expect(held(w, c, 'blood-debt')[0]?.['about']).toBe(a.id);
+    // Not paid in full: the killing is not set aside (V-370 q3).
+    expect(held(w, c, content.defy.blows.killed)).toHaveLength(1);
+  });
+
+  it('a sentence carried out lets the kin set the killing aside (V-370 q3)', () => {
+    const { w, a, b, c } = valley('away');
+    const ctx = contextFor(w, sim, defySystem);
+    c['mother'] = b.id;
+    const deed = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
+    b['status'] = 'dead';
+    addMemory(ctx, c.id, content.defy.blows.killed, deed, a.id);
+    charge(ctx, a, 'killed', { caught: deed, deed }, [c], { victim: b.id });
+    mootNow(w, ctx);
+    hearCrimes(ctx);
+    const [heard] = lines(w, 'defy.punished');
+    expect(heard?.data['sentence']).toBe('is cast out of the valley');
+    expect(held(w, c, content.defy.blows.killed)).toEqual([]);
+    expect(held(w, c, content.defy.hear.killing.aside)[0]?.['line']).toBe(heard!.id);
   });
 
   it('casts out instead when too few will see the gallows, and standing falls', () => {
