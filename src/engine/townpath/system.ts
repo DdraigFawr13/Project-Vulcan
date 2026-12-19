@@ -80,11 +80,12 @@ function end(ctx: SystemContext, d: TownPathDef): boolean {
   return true;
 }
 
-/** V-370 q1: a prophecy come true while the cult town holds feeds the cult, not a pilgrim town:
- * its sign is kept as `fed` (the pilgrim test never reads it) and the cult takes the line. */
+/** V-370 q1: a prophecy come true while the cult town holds, or in the year before it began (the
+ * prophet's own, most often), feeds the cult, not a pilgrim town: its sign is kept as `fed` (the
+ * pilgrim test never reads it) and the cult takes the line. */
 function feedCult(ctx: SystemContext, d: TownPathDef): void {
   const { world, content, state } = ctx;
-  for (const r of signsSince(world, 'foretold', state['since']!)) {
+  for (const r of signsSince(world, 'foretold', state['since']! - spanOf(content).year)) {
     r['kind'] = 'fed';
     const sect = creedsOf(world).find((c) => c.id === state['a']);
     ctx.emit('town.cultFed', {

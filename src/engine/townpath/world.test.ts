@@ -89,18 +89,16 @@ describe('town paths, part 2', () => {
     expect(line.data['path']).toBe('cult');
     expect(line.causes).toContain(c['line']);
     expect(String(line.data['share'])).toBe(`${few} of ${all.length} grown-ups hold the creed`);
-    // V-370 q1: a prophecy come true while it holds feeds the cult, and opens no pilgrim town.
+    // V-370 q1: a prophecy come true while it holds, or in the year before, feeds the cult and
+    // opens no pilgrim town.
     const came = s.say('turning.point', { what: 'foretold' });
-    sign(s.w, {
-      kind: 'foretold',
-      a: all[0]!.id,
-      name: 'Ysolt',
-      what: 'it would rain',
-      line: came,
-    });
+    const one = { kind: 'foretold', a: all[0]!.id, line: came };
+    sign(s.w, { ...one, name: 'Odo', what: 'it would snow', at: s.w.tick - 2 * SEASON });
+    sign(s.w, { ...one, name: 'Ysolt', what: 'it would rain' });
     townPathSystem.run!(s.ctx);
     const fed = lines(s.w, 'town.cultFed');
-    expect(fed.map((e) => e.causes)).toEqual([[came, line.id]]);
+    expect(fed.map((e) => e.data['name'])).toEqual(['Odo', 'Ysolt']);
+    expect(fed[1]!.causes).toEqual([came, line.id]);
     expect(String(fed[0]!.data['sect'])).toBe('The Hollow Stones');
     c['priest'] = 0;
     toSeason(s.w);
