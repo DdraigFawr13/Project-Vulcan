@@ -1,7 +1,8 @@
 // A dark path's days (6E Slice 1, V-250 q2, V-253): daily at callings.json `hour`, each path
 // walked is looked at. A holder dead or gone ends it (no line: their going is one). A turning
-// point met with something new since the stage began steps them back one stage, or ends it
-// (with `odds`, only that many times in 100 a day). With
+// point met with something new since the stage began (or, with `fed`, since the last feed; with
+// `stage`, only from that stage on) steps them back one stage, or ends it (with `odds`, only that
+// many times in 100 a day). With
 // no feed in `dark.starve` days they step back on their own; past the first stage, the path ends
 // (`dry`). After `hold` days on a stage, fed since it began, and passing the next stage's bar,
 // they go down a stage: the line names the feed and the days. A stash past `dark.rich.count`
@@ -38,13 +39,14 @@ function lastFed(ctx: SystemContext, row: EntityRow, def: CallingDef): [number, 
 
 /** A turning point met with something new since the stage began: back a stage, or the end. */
 function turned(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: EntityRow) {
-  const hold = def.stages[row['stage'] as number]?.hold ?? ctx.content.callings.dark.hold;
+  const stage = row['stage'] as number;
+  const hold = def.stages[stage]?.hold ?? ctx.content.callings.dark.hold;
   for (const t of def.turns ?? []) {
+    if (stage < (t.stage ?? 0)) continue;
     const m = measure(s, p, t);
+    const since = t.fed ? Math.max(row['line'] as number, lastFed(ctx, row, def)[1]) : row['line'];
     const fresh =
-      m.cite > 0
-        ? m.cite > (row['line'] as number)
-        : daysSince(ctx, row['since'] as number) >= hold;
+      m.cite > 0 ? m.cite > (since as number) : daysSince(ctx, row['since'] as number) >= hold;
     if (!m.pass || !fresh || (t.odds !== undefined && ctx.rng().int(100) >= t.odds)) continue;
     if (t.byname)
       nameThem(

@@ -84,6 +84,8 @@ export interface GiftDef {
     burn: number;
     toll: string;
     gone: string;
+    /** The burnt-out path's id (V-373). */
+    path: string;
     frost: number;
     hard: number;
     nights: readonly number[];

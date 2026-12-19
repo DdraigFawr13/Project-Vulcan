@@ -12,6 +12,8 @@ import { tileYield } from '../build/index.ts';
 import { holyStone, lambsBlessed } from '../entity/index.ts';
 import { renderEvent } from '../log/index.ts';
 import { contextFor } from '../sim/system.ts';
+import { pathDay } from '../dark/climb.ts';
+import { darkSystem } from '../dark/index.ts';
 import { riteSystem } from './system.ts';
 import { stoneDay, stoneLines } from './stone.ts';
 
@@ -191,5 +193,39 @@ describe('the hungry stone', () => {
     expect(holyStone(w, content)).toBeUndefined();
     stoneDay(ctx);
     expect(lines(w, 'rite.offered').length).toBe(0);
+  });
+
+  it("the stone's luck fails only from the second stage, on a misfortune after the last offering", () => {
+    const sure = {
+      ...content,
+      callings: {
+        ...content.callings,
+        callings: content.callings.callings.map((c) =>
+          c !== def ? c : { ...c, turns: c.turns!.map((t) => ({ ...t, odds: 100 })) },
+        ),
+      },
+    };
+    const { w, row, ctx } = valley(0);
+    const dctx = contextFor(w, createSim(sure), darkSystem);
+    const misfortune = () => {
+      const line = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
+      Object.assign(dctx.state, { misfortune: line, 'misfortune@': w.tick, 'misfortune#': 0 });
+      return line;
+    };
+    misfortune();
+    pathDay(dctx);
+    expect(row).toMatchObject({ stage: 0, end: '' }); // first stage: no luck to fail
+    row['stage'] = 1;
+    misfortune();
+    const offered = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
+    Object.assign(row, { fed: w.tick, feedLine: offered });
+    pathDay(dctx);
+    expect(row['stage']).toBe(1); // the misfortune came before the last offering
+    const m = misfortune();
+    pathDay(dctx);
+    expect(row['stage']).toBe(0);
+    const [eased] = lines(w, 'dark.eased');
+    expect(eased?.causes).toContain(m);
+    expect(said(eased)).toContain("the stone's luck failed");
   });
 });

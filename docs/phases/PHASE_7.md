@@ -18,7 +18,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 8, the necromancer and the fey-touched; mock-up V-357, `docs/THE_DEAD_AND_FEY.md`; built V-362, V-363
 - [x] Slice 9, magic on screen, part 2 (UI); V-364, 366-368, `docs/MAGIC_SCREENS_2.md`
 - [x] Balance, V-369, `docs/MAGIC_BALANCE.md`: 5 of 8 paths seen
-- [x] Phase review: `docs/PHASE_7_REVIEW.md`, V-372; fix thread next
+- [x] Phase review: `docs/PHASE_7_REVIEW.md`, V-372; fixes V-373; Phase 7 done
 
 ## The rule all of this keeps (V-041, V-073)
 
@@ -106,7 +106,7 @@ Screen mock-up: stations and circle on the map, path signs, artifacts in the ins
 
 ### Balance and review
 
-Ten years on six picker valleys with `npm run same`. Done when: at least 5 of the 8 magic paths seen; valleys with and without a Gifted differ, and no two valleys' Gifted leave the same kind of mark (Morgan, V-320); the playtest: a Gifted child taught by a hedge-witch warms the hall through a hard winter, and a Skarn-born faction wants her banished.
+Ten years on six picker valleys with `npm run same`. Done when: at least 5 of the 8 magic paths seen; valleys with and without a Gifted differ, and no two valleys' Gifted leave the same kind of mark (V-320); the playtest (V-372): a Gifted taught by a hedge-witch, child or grown, warms a house in a hard winter while Skarn-born want them banished.
 
 - Waits for: Slice 9.
 - Reading list: `docs/MAGIC.md`; `docs/VALLEY_BALANCE.md`; `tools/same.mjs`

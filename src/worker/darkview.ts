@@ -125,7 +125,7 @@ function wordRow(world: WorldState, row: EntityRow, def: CallingDef): Row {
 /** A false Gifted's Folk say row (P7 Slice 9, V-364 defaults): how many fear and think well of
  * them and their namings at the moot, as a real Gifted's Known row says (giftview). */
 function folkRow(world: WorldState, p: EntityRow, def: CallingDef): Row[] {
-  if (def.id !== 'false-gifted') return [];
+  if (def.id !== content.callings.dark.trick.path) return [];
   const said = [viewWords(world, p), namedWords(world, p.id)].filter(Boolean).join(' ');
   return [{ band: 'Folk say', text: said || 'Nobody fears or praises them yet.', why: 0 }];
 }

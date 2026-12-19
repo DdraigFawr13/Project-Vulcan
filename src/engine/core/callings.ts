@@ -112,7 +112,15 @@ export interface CallingTest {
 /** A turning point: a test (`bar.ts`) that, met with something new since the stage began,
  * steps them back one stage, or `end`s the path with `end`; with `odds`, only that many times in
  * 100 a day (the `paths` stream). */
-export type DarkTurn = CallingTest & { end?: string; byname?: string; odds?: number };
+/** A dark path's turning point. `stage`: met only from that stage index on; `fed`: only news
+ * newer than the holder's last feed counts (V-373, the hungry stone's luck). */
+export type DarkTurn = CallingTest & {
+  end?: string;
+  byname?: string;
+  odds?: number;
+  stage?: number;
+  fed?: boolean;
+};
 
 /** One of a dark path's endings: its words, and a memory the holder keeps. */
 export interface DarkEnd {

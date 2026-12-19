@@ -36,8 +36,6 @@ import { heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { killAnimal } from '../wild/index.ts';
 
-const PATH = 'hungry-stone';
-
 export const STONE_TABLES: Schemas = {
   /** A luck the stone gave: `kind` row (field `of`, its `tiles`, for the sowing at tick `sown`)
    * or lamb (flock `of`, at year `year`'s lambing); `line` the gift's line. */
@@ -48,7 +46,9 @@ export const STONE_TABLES: Schemas = {
 };
 
 const keepers = (ctx: SystemContext): EntityRow[] =>
-  (ctx.world.entities['path'] ?? []).filter((r) => r['path'] === PATH && !r['ended']);
+  (ctx.world.entities['path'] ?? []).filter(
+    (r) => r['path'] === ctx.content.callings.dark.stone.path && !r['ended'],
+  );
 
 interface Stone {
   row: EntityRow;

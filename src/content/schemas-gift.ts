@@ -1,6 +1,6 @@
 // Shape of the gift file (src/content/data/gift.json, P7 Slice 1, V-325). What each dial does:
 // engine/core/gift.ts and docs/THE_GIFT.md.
-import { list, map, num, obj, oneOf, opt, ref } from './schema';
+import { list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, text } from './schema-fields';
 
 const times = obj({ times: num({ min: 1 }), school: num({ min: 0, max: 100 }) });
@@ -78,6 +78,7 @@ export const GIFT_SCHEMAS = {
       burn: num({ min: 0, max: 100 }),
       toll: ref('memories'),
       gone: ref('memories'),
+      path: str(),
       frost: num(),
       hard: num(),
       nights: list(num({ min: 0, max: 23 })),

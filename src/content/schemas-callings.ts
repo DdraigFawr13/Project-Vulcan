@@ -210,6 +210,8 @@ export const CALLINGS_SCHEMAS = {
               end: opt(str()),
               byname: opt(text),
               odds: opt(percent),
+              stage: opt(count),
+              fed: opt(bool()),
             }),
           ),
         ),
@@ -313,6 +315,7 @@ export const CALLINGS_SCHEMAS = {
         tests: list(obj({ id, word: text, memory: ref('memories') })),
       }),
       trick: obj({
+        path: str(),
         fail: percent,
         wise: num({ min: 1 }),
         claims: list(text),
@@ -342,7 +345,8 @@ export const CALLINGS_SCHEMAS = {
       // holds most; a blessed row yields `row` per cent; the life asked is one the keeper holds a
       // `grudges` memory about, else an outsider.
       stone: obj({
-        ...{ hour: num({ min: 0, max: 23 }), pay: list(ref('items')), row: num({ min: 100 }) },
+        ...{ path: str(), hour: num({ min: 0, max: 23 }), pay: list(ref('items')) },
+        row: num({ min: 100 }),
         grudges: list(ref('memories')),
         words: obj({ row: text, lamb: text, none: text, stone: text, thrown: text }),
       }),
