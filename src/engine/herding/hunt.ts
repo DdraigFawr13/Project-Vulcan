@@ -9,7 +9,8 @@
 // Taking up, tracks and each kill are ledger lines (the kill is wild's `wild.killed`).
 import { streamFor, TICKS_PER_DAY, type EntityRow, cheb } from '../core/index.ts';
 import { butcherYard, greenOf, ringOf } from '../build/index.ts';
-import { haveOf, itemsOf, stockOf, wantOf } from '../goods/index.ts';
+import { arrowFor, haveOf, itemsOf, stockOf, wantOf } from '../goods/index.ts';
+import { stalkChance, stalkShot } from './strike.ts';
 import { keepsOut, poached } from '../defy/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { darkActs } from '../entity/index.ts';
@@ -29,15 +30,7 @@ import {
   speciesOf,
 } from '../wild/index.ts';
 import { able, levelOf, outranked, people, practise, priorityLine, scaled } from '../band/index.ts';
-import {
-  couldHave,
-  readyFor,
-  skillOf,
-  spotOf,
-  toolPercent,
-  walkTo,
-  worked,
-} from '../band/index.ts';
+import { couldHave, readyFor, spotOf, walkTo, worked } from '../band/index.ts';
 
 const DIRS = [
   [0, -1],
@@ -108,7 +101,8 @@ function chooseHerd(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
       !out(h['x'] as number, h['y'] as number),
   );
   // Bigger game than a hare wants a spear (V-195); hares are snared by hand.
-  const armed = couldHave(ctx, p, content.work.hunt.job);
+  // A bow with arrows stalks too (V-376 q4).
+  const armed = couldHave(ctx, p, content.work.hunt.job) || !!arrowFor(world, content, p.id);
   const stalked = armed ? all.filter((h) => !snared.includes(h['species'] as string)) : [];
   const list = (
     stalked.length ? stalked : all.filter((h) => armed || snared.includes(h['species'] as string))
@@ -125,6 +119,13 @@ const bigGame = (ctx: SystemContext): boolean =>
   huntable(ctx.world, ctx.content).some(
     (h) => !ctx.content.work.hunt.snare.species.includes(h['species'] as string),
   );
+
+/** No spear, no bow and bigger game about: they knap a spear if they can (V-195). */
+const knapsFirst = (ctx: SystemContext, p: EntityRow): boolean =>
+  !couldHave(ctx, p, ctx.content.work.hunt.job) &&
+  !arrowFor(ctx.world, ctx.content, p.id) &&
+  bigGame(ctx) &&
+  readyFor(ctx, p, ctx.content.work.hunt.job) === 'knap';
 
 /** The days since the pack last attacked, if it has within the packDays. */
 function attackedDays(ctx: SystemContext): number | undefined {
@@ -215,8 +216,7 @@ export function takeUpHunting(ctx: SystemContext, p: EntityRow): boolean {
   if (crew >= def.crew) return false;
   if (outranked(ctx, p, def.job, (q) => chooseHerd(ctx, q) !== undefined)) return false;
   // No spear and bigger game about: they knap one if they can, else snare hares or do other work.
-  if (!couldHave(ctx, p, def.job) && bigGame(ctx) && readyFor(ctx, p, def.job) === 'knap')
-    return true;
+  if (knapsFirst(ctx, p)) return true;
   const herd = chooseHerd(ctx, p);
   const prey = herd && nearestOf(membersOf(world, herd.id), spotOf(p));
   if (!herd || !prey || !walkTo(ctx, p, spotOf(prey))) return false;
@@ -245,15 +245,6 @@ export function takeUpHunting(ctx: SystemContext, p: EntityRow): boolean {
   Object.assign(p, { job: 'hunt', task: 'walk', target: herd.id, what: '', work: 0 });
   scaled(ctx, p, def.job, 1);
   return true;
-}
-
-/** The kill chance (per cent) of a stalk by `p`: skill, then their spear. */
-function chanceOf(ctx: SystemContext, p: EntityRow): number {
-  const def = ctx.content.work.hunt;
-  const level = skillOf(ctx.world, p, ctx.content.jobs.find((j) => j.id === def.job)?.skill ?? '');
-  return Math.floor(
-    (Math.min(def.most, def.chance + def.perLevel * level) * toolPercent(ctx, p.id, def.job)) / 100,
-  );
 }
 
 /** One minute at the hunt, once they are not walking. False when it is over. */
@@ -287,7 +278,9 @@ export function hunting(ctx: SystemContext, p: EntityRow): boolean {
   if (!foodShort(ctx, p, true)) return endHunt(p);
   // 6D Slice 2: with a butcher's yard sited, the kill lies whole to be dragged there.
   const whole = !!butcherYard(world);
-  if (!snare && streamFor(world, 'wild').int(100) >= chanceOf(ctx, p)) {
+  const chance = stalkChance(ctx, p);
+  if (!snare) stalkShot(ctx, p);
+  if (!snare && streamFor(world, 'wild').int(100) >= chance) {
     scareHerd(ctx, herd.id);
     Object.assign(p, { task: 'walk', work: 0 });
     return true;

@@ -10,7 +10,8 @@ import { talkersOf } from '../colony/index.ts';
 import { charge, leavingOf } from '../defy/index.ts';
 import { alive, awake, kinOf, personOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { barnOf, fromBarn, inStore, itemsOf, takeFrom } from '../goods/index.ts';
+import { barnOf, fromBarn, inStore, itemsOf, layItem, takeFrom } from '../goods/index.ts';
+import { fightRaid } from '../herding/index.ts';
 import { lordName, lordRow } from '../lord/index.ts';
 import { bandOf, heldMemoriesOf } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -170,7 +171,8 @@ export function raid(ctx: SystemContext, camp: EntityRow): void {
   const foe = rows.some((x) => x['why'] === 'lord');
   const t = takeFor(ctx, foe, rows.length);
   if (!t?.got) return;
-  const seen = seersAt(ctx, t.at, content.life.sight).slice(0, 1);
+  const seers = seersAt(ctx, t.at, content.life.sight);
+  const seen = seers.slice(0, 1);
   const line = ctx.emit('outlaw.raided', {
     causes: [r['line'] as number, camp['line'] as number].filter((c) => c > 0),
     actors: [p.id, ...seen.map((q) => q.id)],
@@ -181,9 +183,18 @@ export function raid(ctx: SystemContext, camp: EntityRow): void {
       seen: seen.length ? ` ${seen[0]!['name'] as string} sees it.` : '',
     },
   });
-  camp['food'] = (camp['food'] as number) + t.got;
   camp['raided'] = world.tick;
-  if (!seen.length) return;
+  if (!seen.length) {
+    camp['food'] = (camp['food'] as number) + t.got;
+    return;
+  }
+  // Caught at it (P8 Slice 2, V-376 q3): those who see it may stand; struck or outnumbered, the
+  // outlaw drops what they took and runs.
+  const goods = itemName(ctx, t.kind);
+  const fought = fightRaid(ctx, p, t.at, seers, goods, line);
+  if (fought?.ended === 'fled')
+    layItem(world, { kind: t.kind, count: t.got, ...t.at, z: 0, made: fought.line }, {});
+  else camp['food'] = (camp['food'] as number) + t.got;
   charge(ctx, p, t.barn ? 'hid' : 'took', { caught: line, deed: line }, seen, { count: t.got });
   if (t.barn) noteFoe(camp, seen, line, 'strike at his tithe barn');
 }

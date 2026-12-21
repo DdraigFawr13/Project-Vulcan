@@ -8,7 +8,8 @@ import type { CourageReason, EntityRow } from '../core/index.ts';
 import { kinOf } from '../entity/index.ts';
 import { talkersOf } from '../colony/index.ts';
 import { grown } from '../family/index.ts';
-import { heldBy, toolOf } from '../goods/index.ts';
+import { arrowFor, heldBy, toolOf } from '../goods/index.ts';
+import { weaponName } from './blows.ts';
 import { openWounds, pronouns } from '../health/index.ts';
 import { moodOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -24,9 +25,12 @@ export interface Weighed {
   why: string[];
 }
 
-/** The kind of the first tool of an `armed` kind `p` holds (by item id), if any. */
+/** What `p` would fight with: the arrow kind their bow shoots if they hold a bow and arrows
+ * (it reaches furthest), else the kind of the first tool of an `armed` kind they hold. */
 export function armedWith(ctx: SystemContext, p: EntityRow): string | undefined {
   const { world, content } = ctx;
+  const arrow = arrowFor(world, content, p.id);
+  if (arrow) return arrow;
   for (const item of heldBy(world, content, p.id)) {
     const kind = toolOf(content, item)?.kind;
     if (kind && content.wild.folk.armed.includes(kind)) return kind;
@@ -41,7 +45,7 @@ export const traitsIn = (ctx: SystemContext, p: EntityRow, list: readonly string
     .map((t) => t['trait'] as string);
 
 const toolName = (ctx: SystemContext, kind: string): string => {
-  const name = ctx.content.tools.kinds.find((t) => t.id === kind)?.name ?? kind;
+  const name = weaponName(ctx.content, kind);
   return `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
 };
 
@@ -139,4 +143,21 @@ export function weigh(
   // Running with nothing against them: name what they lacked.
   if (!stand && !why.length) why.push(shortOf(ctx, p, beside.length));
   return { stand, why };
+}
+
+/** Why `p`, standing, breaks now (V-376 q2): an open wound of `break.deep` or worse, or `foes`
+ * close on them at `break.outnumbered` to each of their `side`; undefined while they hold. */
+export function breaking(
+  ctx: SystemContext,
+  p: EntityRow,
+  foes: number,
+  side: number,
+): string | undefined {
+  const { world, content } = ctx;
+  const b = content.fight.break;
+  const sevs = content.health.severities.map((s) => s.id);
+  const deep = sevs.indexOf(b.deep);
+  if (openWounds(world, p.id).some((w) => sevs.indexOf(w['severity'] as string) >= deep))
+    return b.words.hurt;
+  return foes >= b.outnumbered * Math.max(1, side) ? b.words.outnumbered : undefined;
 }

@@ -1,7 +1,7 @@
 // Shape of Vulcan's wild-valley file (src/content/data/wild.json, Phase 5 Bundle 2, V-110 to
 // V-112, V-122): the game herds, the one predator pack and the prints both leave. Every dial the
 // wild system (src/engine/wild) reads is here; chances are shares of 1, distances are tiles.
-import { list, map, num, obj, opt, range, ref, str } from './schema';
+import { list, map, num, obj, oneOf, opt, range, ref, str } from './schema';
 import { count, id, share, text, texts } from './schema-fields';
 
 const leftovers = list(obj({ item: ref('items'), count: num({ min: 1 }) }));
@@ -134,11 +134,7 @@ export const WILD_SCHEMAS = {
       rounds: num({ min: 1 }),
       cry: obj({ earshot: count, minutes: num({ min: 1 }) }),
       strike: obj({ base: count, perLevel: count, most: count }),
-      bite: obj({
-        chance: count,
-        parts: list(obj({ id: str(), weight: count })),
-        severities: list(obj({ id: str(), weight: count })),
-      }),
+      bite: obj({ chance: count }),
       hits: num({ min: 1 }),
       limp: count,
       tracks: obj({ hours: count, ring: count, packDays: count }),
@@ -166,10 +162,17 @@ export const WILD_SCHEMAS = {
 // in danger, good spirits at `high` mood or more; timid, low spirits under `low`, a wound,
 // outnumbered); `ready` (own reasons only) makes one an ally and lets them hear the cry; lines name
 // the `most` biggest reasons. `carry`: a grown-up within `near` tiles of a child in danger, a
-// parent first, chooses to take them in. A blow's part is drawn from `parts` (a bite from wild's);
-// each weapon (a tool kind, `bite` or `fists`) its wound kind, reach in tiles and light, deep,
-// grave weights. Armour worn makes a wound to a part it `covers` one step lighter when its kind is
-// one it `stops`, and turns `turns` per cent of blows.
+// parent first, chooses to take them in. A blow's part is drawn from the weapon's own `parts`, else
+// `parts`; each weapon (a tool kind, an arrow kind, `bite` or the `unarmed` one) its wound kind,
+// reach in tiles and light, deep, grave weights. `bows`: a bow item and the arrow kinds it shoots
+// (best first). Armour makes a wound to a part it `covers` one step lighter when its kind is one it
+// `stops`, and turns `turns` per cent of blows; `put` `worn` counts when worn as clothes, `stand`
+// only on one who chose to stand (put on with time to spare). `arms` (V-376 q4): a grown-up who
+// holds one of `memories` or was ever wounded `bitten` wants each armour piece they lack, a bow,
+// and with a bow `arrows` arrows; `makes` lists what each trade (`job`) makes, `count` at a time,
+// from the first of `from` whose inputs can be fetched. `break` (q2): a person in a fight breaks at
+// a wound of `deep` or worse, or facing `outnumbered` foes to each of their side. `raid`: the words
+// of a fight with an outlaw caught raiding (q3).
 export const FIGHT_SCHEMAS = {
   fight: obj({
     courage: obj({
@@ -186,7 +189,38 @@ export const FIGHT_SCHEMAS = {
     }),
     carry: obj({ near: count, words: text }),
     parts: list(obj({ id: str(), weight: count })),
-    weapons: list(obj({ id, wound: str(), reach: num({ min: 1 }), severities: list(count, 3) })),
-    armour: list(obj({ item: ref('items'), covers: texts, stops: texts, turns: count })),
+    weapons: list(
+      obj({
+        ...{ id, wound: str(), reach: num({ min: 1 }), severities: list(count, 3) },
+        parts: opt(list(obj({ id: str(), weight: count }))),
+      }),
+    ),
+    armour: list(
+      obj({
+        ...{ item: ref('items'), covers: texts, stops: texts, turns: count },
+        put: oneOf('worn', 'stand'),
+      }),
+    ),
+    unarmed: str(),
+    bows: list(obj({ item: ref('items'), arrows: list(ref('items')) })),
+    arms: obj({
+      ...{ memories: texts, bitten: str(), arrows: count, why: map(text), words: text },
+      makes: list(
+        obj({
+          ...{ item: ref('items'), job: str(), count: num({ min: 1 }), minutes: num({ min: 1 }) },
+          from: list(list(obj({ kind: ref('items'), count: num({ min: 1 }) }))),
+        }),
+      ),
+    }),
+    break: obj({
+      ...{ deep: str(), outnumbered: num({ min: 1 }) },
+      words: obj({ hurt: text, outnumbered: text }),
+    }),
+    raid: obj({
+      words: obj({
+        ...{ spare: text, struck: text, turned: text, hit: text, many: text, broke: text },
+        away: text,
+      }),
+    }),
   }),
 };

@@ -15,7 +15,7 @@ import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { animalsOf, packOf, whenWord } from '../wild/index.ts';
 import { inCry } from './cry.ts';
-import { armedWith, readyToStand, weigh, type Weighed } from './courage.ts';
+import { armedWith, breaking, readyToStand, weigh, type Weighed } from './courage.ts';
 import { grown } from '../family/index.ts';
 import { lineOf, people, spotOf, walkTo } from '../band/index.ts';
 
@@ -255,6 +255,27 @@ function lyingLow(ctx: SystemContext, p: EntityRow): boolean {
   return true;
 }
 
+/** A stander deeply hurt, or with foes within striking reach at two to one (V-376 q2), breaks
+ * and runs: one `wild.broke` line. True when they broke. */
+function breaks(ctx: SystemContext, p: EntityRow, near: EntityRow): boolean {
+  const close = ctx.content.wild.folk.beside;
+  const foes = predatorsOf(ctx).filter((a) => cheb(spotOf(a), spotOf(p)) <= close).length;
+  const side = people(ctx.world).filter(
+    (q) => q['doing'] === 'stand' && cheb(spotOf(q), spotOf(p)) <= close,
+  ).length;
+  const why = breaking(ctx, p, foes, side);
+  if (!why) return false;
+  p['doing'] = 'flee';
+  runFrom(ctx, p, spotOf(near));
+  const def = ctx.content.wild.predators.find((d) => d.kind === near['kind']);
+  ctx.emit('wild.broke', {
+    causes: [ctx.state['sighted'] as number].filter((c) => c > 0),
+    actors: [p.id],
+    data: { name: p['name'] as string, species: def?.name ?? 'wolf', why },
+  });
+  return true;
+}
+
 /** The predator rung for `p` this minute: true when it took the minute (standing or fleeing). */
 export function predatorRung(ctx: SystemContext, p: EntityRow): boolean {
   // A fight under way (cry.ts) holds the one fallen on and those running to them.
@@ -279,6 +300,7 @@ export function predatorRung(ctx: SystemContext, p: EntityRow): boolean {
   )[0]!;
   if (stance === 'stand') {
     p['path'] = [];
+    if (breaks(ctx, p, near)) return true;
     // Nobody stands guard through their night: at bedtime they make for a shut room like the rest.
     if (!restTime(ctx, p, restSeek(ctx, p))) return true;
     p['doing'] = 'flee';

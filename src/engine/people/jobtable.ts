@@ -6,6 +6,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { beekeeping, brewing, building, burning, chandling, coldHearth } from '../crafts/index.ts';
 import { cooking, takeUpBrewing } from '../crafts/index.ts';
 import { furnishing, LARDER_JOBS, MILL_JOBS, smelting, smithing } from '../crafts/index.ts';
+import { arming, takeUpArmouring, takeUpFletching } from '../crafts/index.ts';
 import { stationing, takeUpBeekeeping, takeUpBuilding, takeUpCarpentry } from '../crafts/index.ts';
 import { takeUpChandling, takeUpCharcoal, takeUpCooking, takeUpHearth } from '../crafts/index.ts';
 import { takeUpSmelting, takeUpSmithing, takeUpStation, takeUpTending } from '../crafts/index.ts';
@@ -100,6 +101,9 @@ export const JOBS: Readonly<Record<string, JobRow>> = {
   charcoal: { takeUp: takeUpCharcoal, work: burning, holds: true },
   smelt: { takeUp: takeUpSmelting, work: smelting, holds: true },
   smith: { takeUp: takeUpSmithing, work: smithing, holds: true },
+  // P8 Slice 2 (V-376 q4): arms made by want, at the forge and the bench.
+  armour: { takeUp: takeUpArmouring, work: arming, holds: true },
+  fletch: { takeUp: takeUpFletching, work: arming, holds: true },
   'craft-tools': { takeUp: takeUpKnapping, work: knapping, holds: true },
   heal: { takeUp: takeUpNursing },
   // The work of the gift (P7 Slice 3): the taught Gifted, beside the sick or at a house's hearth.

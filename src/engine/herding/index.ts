@@ -5,4 +5,5 @@ export { fishing, takeUpFishing } from './fish.ts';
 export { predatorRung } from './flee.ts';
 export { herdWatch, herding, takeUpHerding } from './herd.ts';
 export { endHunt, hunting, takeUpHunting, tracksMinute } from './hunt.ts';
+export { fightRaid, type RaidFight } from './raid.ts';
 export { isWatchFire, lateUntil, watching } from './watch.ts';

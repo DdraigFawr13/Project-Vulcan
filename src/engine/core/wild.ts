@@ -115,11 +115,7 @@ export interface WildDef {
      * run to one a wolf falls on; the fight is fought `minutes` later, with whoever came. */
     cry: { earshot: number; minutes: number };
     strike: { base: number; perLevel: number; most: number };
-    bite: {
-      chance: number;
-      parts: readonly { id: string; weight: number }[];
-      severities: readonly { id: string; weight: number }[];
-    };
+    bite: { chance: number };
     hits: number;
     limp: number;
     tracks: { hours: number; ring: number; packDays: number };
@@ -161,13 +157,45 @@ export interface FightDef {
   };
   carry: { near: number; words: string };
   parts: readonly { id: string; weight: number }[];
-  weapons: readonly { id: string; wound: string; reach: number; severities: readonly number[] }[];
+  weapons: readonly {
+    id: string;
+    wound: string;
+    reach: number;
+    severities: readonly number[];
+    parts?: readonly { id: string; weight: number }[];
+  }[];
   armour: readonly {
     item: string;
     covers: readonly string[];
     stops: readonly string[];
     turns: number;
+    put: 'worn' | 'stand';
   }[];
+  unarmed: string;
+  bows: readonly { item: string; arrows: readonly string[] }[];
+  arms: {
+    memories: readonly string[];
+    bitten: string;
+    arrows: number;
+    why: Readonly<Record<string, string>>;
+    words: string;
+    makes: readonly ArmsMake[];
+  };
+  break: { deep: string; outnumbered: number; words: { hurt: string; outnumbered: string } };
+  raid: {
+    words: Readonly<
+      Record<'spare' | 'struck' | 'turned' | 'hit' | 'many' | 'broke' | 'away', string>
+    >;
+  };
+}
+
+/** One thing an arms trade makes (fight.json `arms.makes`). */
+export interface ArmsMake {
+  item: string;
+  job: string;
+  count: number;
+  minutes: number;
+  from: readonly (readonly { kind: string; count: number }[])[];
 }
 export type CourageReason =
   'bold' | 'armed' | 'beside' | 'kin' | 'spirits' | 'timid' | 'low' | 'wounded' | 'outnumbered';
