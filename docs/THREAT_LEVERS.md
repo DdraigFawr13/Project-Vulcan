@@ -31,7 +31,7 @@ Round `questions-p8-s3-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - New: militia drill an hour on the green once a week; fighting skill grows only from drills and fights.
 - Every lever works while paused.
 
-## Build part 1 (V-383)
+## Build part 1 (V-384)
 
 Engine module `defence` (`src/engine/defence/MODULE.md`), content `laws.json` `militia` and `words.bell`, `fight.json` `defence` and `courage.weights.militia`; screens: the bell plate (`src/ui/play.ts`) and the Militia law's "When the bell rings" block (`src/ui/bellrows.ts`).
 

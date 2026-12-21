@@ -9,10 +9,10 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Spec round answered 2026-12-21, every rec (V-374)
 - [x] Slice 1, everyday spells (engine): mock-up V-375, built 2026-12-21 (V-377, `docs/EVERYDAY_SPELLS.md` "Build")
 - [x] Slice 2, the fight (engine): mock-up V-376 (`docs/THE_FIGHT.md`); built 2026-12-21, part 1 V-379, part 2 (trades, bows, breaking, outlaws) V-382
-- [ ] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered by recommendation 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); part 1 built 2026-12-21 (bell, Militia law, safe place, V-383); part 2 next
+- [ ] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered by recommendation 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); part 1 built 2026-12-21 (bell, Militia law, safe place, V-384); part 2 next
 - [ ] Slice 4, the storyteller (engine): mock-up round `questions-p8-s4-1` answered by recommendation 2026-12-21 (V-380, `docs/STORYTELLER.md`); build next
 - [ ] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); build next
-- [ ] Slice 6, fire, outbreak and famine (engine)
+- [ ] Slice 6, fire, outbreak and famine (engine): mock-up round `questions-p8-s6-1` answered by recommendation 2026-12-21 (V-383, `docs/FIRE_AND_FAMINE.md`); build next
 - [ ] Slice 7, below: cave beasts, breaches, the restless dead (engine)
 - [ ] Slice 8, magic in the fight (engine)
 - [ ] Slice 9, dragons (UI)
@@ -76,7 +76,7 @@ Mock-up: UI. Done when: a raid arrives with a reason from the neighbour's record
 
 Mock-up: Engine. Done when: fire spreads by material and weather in a table (P8.6); every outbreak names its first sick; famine follows a hunger trouble, never a full store.
 
-- Reading list: `docs/THREATS.md`; `src/engine/fire/MODULE.md`; `src/engine/care/MODULE.md`; `src/engine/weather/MODULE.md`; `src/engine/health/MODULE.md`
+- Reading list: `docs/THREATS.md`; `docs/FIRE_AND_FAMINE.md`; `src/engine/fire/MODULE.md`; `src/engine/care/MODULE.md`; `src/engine/weather/MODULE.md`; `src/engine/health/MODULE.md`
 
 ### Slice 7: below
 
