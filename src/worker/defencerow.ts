@@ -11,11 +11,8 @@ import {
   people,
   type WorldState,
 } from '../engine/index.ts';
+import { fill } from './defenceview.ts';
 import type { DefenceRow } from './protocol-defence.ts';
-
-/** Fills `{key}` in `text` from `vars`. */
-const fill = (text: string, vars: Readonly<Record<string, string>>): string =>
-  text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
 
 /** The Defences row for the Build sheet. */
 export function defenceRow(world: WorldState): DefenceRow {
