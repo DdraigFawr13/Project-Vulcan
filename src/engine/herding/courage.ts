@@ -6,6 +6,7 @@
 // they chose. No child weighs anything: a child never stands (V-250 q6, q5).
 import type { CourageReason, EntityRow } from '../core/index.ts';
 import { kinOf } from '../entity/index.ts';
+import { inMilitia } from '../defence/index.ts';
 import { talkersOf } from '../colony/index.ts';
 import { grown } from '../family/index.ts';
 import { arrowFor, heldBy, toolOf } from '../goods/index.ts';
@@ -66,6 +67,8 @@ function ownReasons(ctx: SystemContext, p: EntityRow): Reason[] {
   if (mood !== undefined && mood >= high) add('spirits', words.spirits);
   if (mood !== undefined && mood < low) add('low', words.low);
   if (openWounds(world, p.id).length) add('wounded', words.wounded);
+  // P8 Slice 3 (V-378): keeping arms under the Militia law counts strongly for standing.
+  if (inMilitia(world, content, p)) add('militia', words.militia);
   return out;
 }
 

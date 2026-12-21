@@ -188,6 +188,13 @@ export interface FightDef {
     outnumbered: number;
     words: { hurt: string; outnumbered: string };
   };
+  /** P8 Slice 3 (V-378): the bell and where people go. */
+  defence: {
+    quiet: number;
+    muster: number;
+    room: number;
+    words: Readonly<Record<'by' | 'seen' | 'none' | 'quiet' | 'player' | 'home' | 'calm', string>>;
+  };
   raid: {
     words: Readonly<
       Record<'spare' | 'struck' | 'turned' | 'hit' | 'many' | 'broke' | 'away', string>
@@ -204,7 +211,16 @@ export interface ArmsMake {
   from: readonly (readonly { kind: string; count: number }[])[];
 }
 export type CourageReason =
-  'bold' | 'armed' | 'beside' | 'kin' | 'spirits' | 'timid' | 'low' | 'wounded' | 'outnumbered';
+  | 'bold'
+  | 'armed'
+  | 'beside'
+  | 'kin'
+  | 'spirits'
+  | 'timid'
+  | 'low'
+  | 'wounded'
+  | 'outnumbered'
+  | 'militia';
 type CourageWord =
   | Exclude<CourageReason, 'bold' | 'timid'>
   | 'unarmed'

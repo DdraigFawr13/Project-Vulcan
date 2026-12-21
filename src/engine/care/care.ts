@@ -26,6 +26,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { inSickHouse, toSickHouse } from './apart.ts';
 import { feeding, seekFeeders } from './feed.ts';
 import { predatorRung } from '../herding/index.ts';
+import { bellRung } from '../defence/index.ts';
 import { sew } from './surgery.ts';
 import { able, levelOf, people, practise, same, skillOf, spotOf, walkTo } from '../band/index.ts';
 import { worked } from '../band/index.ts';
@@ -223,8 +224,9 @@ export function danger(ctx: SystemContext, p: EntityRow): boolean {
     Object.assign(p, { doing: 'hurt', path: [], stride: 0 });
     return true;
   }
-  // P5.4a: a predator in sight comes before everything, even carrying the hurt: stand or flee.
-  if (predatorRung(ctx, p)) return true;
+  // P5.4a: a predator in sight comes before everything, even carrying the hurt: stand or flee;
+  // then the bell (P8 Slice 3, V-378): in to shelter, or out with arms.
+  if (predatorRung(ctx, p) || bellRung(ctx, p)) return true;
   if (p['job'] === 'carry') return carrying(ctx, p);
   if (p['job'] === 'bind') return binding(ctx, p);
   if (p['job'] === 'feed') return feeding(ctx, p);

@@ -180,11 +180,12 @@ export const FIGHT_SCHEMAS = {
       retell: num({ min: 1 }),
       weights: obj({
         ...{ bold: num(), armed: num(), beside: num(), kin: num(), spirits: num() },
-        ...{ timid: num(), low: num(), wounded: num(), outnumbered: num() },
+        ...{ timid: num(), low: num(), wounded: num(), outnumbered: num(), militia: num() },
       }),
       words: obj({
         ...{ armed: text, beside: text, kin: text, spirits: text, low: text, wounded: text },
         ...{ outnumbered: text, unarmed: text, alone: text, short: text, child: text },
+        militia: text,
         ...{ stood: text, ran: text },
       }),
     }),
@@ -221,6 +222,16 @@ export const FIGHT_SCHEMAS = {
       words: obj({
         ...{ spare: text, struck: text, turned: text, hit: text, many: text, broke: text },
         away: text,
+      }),
+    }),
+    // P8 Slice 3 (V-378, docs/THREAT_LEVERS.md): the bell stands down `quiet` minutes after the
+    // last foe went out of sight; the militia stop within `muster` tiles of where it was seen; a
+    // shelter holds one person a `room` floor tiles.
+    defence: obj({
+      ...{ quiet: num({ min: 1 }), muster: count, room: num({ min: 1 }) },
+      words: obj({
+        ...{ by: text, seen: text, none: text, quiet: text, player: text, home: text },
+        calm: text,
       }),
     }),
   }),

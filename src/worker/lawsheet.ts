@@ -9,6 +9,7 @@ import {
   daysToHarvest,
   foodDays,
   lawDef,
+  MILITIA,
   settingOf,
   type SimEvent,
   type Stub,
@@ -21,6 +22,7 @@ import { colonyWays } from './waysview.ts';
 import { heardView, STRANGE_WAYS, strangeView } from './darklaws.ts';
 import { knownGifted } from './giftview.ts';
 import { DEAD, deadView } from './deadlaw.ts';
+import { bellView } from './defenceview.ts';
 import type { AnswerView, RuledLawView } from './protocol-law.ts';
 import type { LedgerLine } from './protocol.ts';
 
@@ -31,6 +33,8 @@ const HEARD_BY = new Set(['punishment', 'killing']);
 
 /** The laws shown this way, in the sheet's order. */
 export const RULED = [
+  // The Militia law and the bell lead (P8 Slice 3, V-378): the threat levers in reach.
+  'militia',
   // Town ways sits after Strangers (6D Slice 4).
   'town-ways',
   'rations',
@@ -104,5 +108,6 @@ export function ruledView(world: WorldState, id: string, line?: Line): RuledLawV
     ...(HEARD_BY.has(id) && { heard: heardView(world, id, line) }),
     ...(id === STRANGE_WAYS && { strange: strangeView(world), gifted: knownGifted(world) }),
     ...(id === DEAD && { dead: deadView(world, line) }),
+    ...(id === MILITIA && { bell: bellView(world) }),
   };
 }

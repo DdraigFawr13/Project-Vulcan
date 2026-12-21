@@ -13,6 +13,7 @@ import type {
 import { content } from '../content/index.ts';
 import { dayStrip } from './daystrip.ts';
 import { el } from './dom.ts';
+import { bellRows } from './bellrows.ts';
 import { knownGiftedRows } from './giftrows.ts';
 import { lordRows } from './lordrows.ts';
 import { colonyRows } from './standingrows.ts';
@@ -22,6 +23,8 @@ export interface LawActions {
   /** A ledger line as the panel draws it, with its why?. */
   lineRow(line: LedgerLine): HTMLElement;
   setLaw(law: string, setting: string): void;
+  /** P8 Slice 3: names the safe place (0: each to their own home). */
+  setSafe(house: number): void;
   /** P6.6: a faction's petition is turned down; the law stands. */
   letStand(faction: number): void;
   /** The sheet changed on its own (a lever sent): draw it again. */
@@ -139,6 +142,8 @@ interface Folded {
 export class LawSheet {
   /** The settings sent and not yet seen in a snapshot, by law. */
   private pending = new Map<string, string>();
+  /** The safe place sent and not yet seen in a snapshot (P8 Slice 3). */
+  private safeSent: number | undefined;
   /** The one law open, if any (P6.5: every law folds to one line). */
   private open: string | undefined;
   /** The latest homes set out under the Town ways law (6D Slice 4), from the snapshot. */
@@ -156,6 +161,7 @@ export class LawSheet {
   key(view: LawView): string {
     for (const [law, on] of this.pending)
       if (this.all(view).find((l) => l.id === law)?.setting === on) this.pending.delete(law);
+    if (view.ruled.some((l) => l.bell?.safe === this.safeSent)) this.safeSent = undefined;
     return JSON.stringify([view, [...this.pending], this.open, this.homes.map((l) => l.id)]);
   }
 
@@ -291,7 +297,13 @@ export class LawSheet {
     if (days.length) days.unshift(el('h4', {}, 'Feast days'));
     const lord = view.lord ? lordRows(view.lord) : [];
     const homes = view.id === TOWN_WAYS ? this.homeRows() : [];
+    const bell = bellRows(view.bell, this.safeSent, (house) => {
+      this.safeSent = house;
+      this.actions.setSafe(house);
+      this.actions.refresh();
+    });
     return [
+      ...bell,
       ...lord,
       ...days,
       ...homes,

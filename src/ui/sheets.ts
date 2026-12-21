@@ -122,6 +122,7 @@ export class Sheets {
     this.laws = new LawSheet({
       lineRow: (line) => deps.panel.lineRow(line),
       setLaw: (law, setting) => command('setLaw', { law, setting }),
+      setSafe: (house) => command('setSafe', { house }),
       letStand: (faction) => command('letStand', { faction }),
       refresh: () => this.refreshLaws(),
     });
@@ -150,6 +151,7 @@ export class Sheets {
       find: (p) => deps.find(p.id),
       names: (on) => deps.names(on),
       alerts: () => this.showAlerts(),
+      bell: (on) => command('ringBell', { on: on ? 1 : 0 }),
     });
   }
 
@@ -316,6 +318,7 @@ export class Sheets {
     const food = message.stock.find((s) => s.good === content.work.forage.good)?.have;
     this.dawn.snapshot(message.yesterday, food, message.speed === 1 && !message.skipping);
     this.play.setWalkers(walkers);
+    this.play.setBell(law.bell);
     // Settled here, not only by the Work sheet: a person's Work tab shows the same pending levers.
     this.work.settle(walkers);
     this.work.setShaft(message.mining);

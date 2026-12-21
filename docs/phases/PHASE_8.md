@@ -58,7 +58,7 @@ Mock-up: Engine (a sample fight's ledger; ten wolf and outlaw fights by trait). 
 
 Taste board for how fights look (VR-56), then a screen mock-up: the Militia law, the bell, guard posts, works on the Build sheet. Done when: ringing the alarm sends non-militia to the safe place, or a nearer home (V-378), without any individual order (P8.2); every lever works while paused at 390 px.
 
-- Reading list: `docs/UI_STYLE.md`; `docs/THREATS.md`; `docs/THREAT_LEVERS.md`; `src/engine/law/MODULE.md`; `src/engine/build/MODULE.md`; `src/ui/laws.ts`
+- Reading list: `docs/UI_STYLE.md`; `docs/THREATS.md`; `docs/THREAT_LEVERS.md`; `src/engine/law/MODULE.md`; `src/engine/build/MODULE.md`; `src/engine/defence/MODULE.md`
 
 ### Slice 4: the storyteller
 

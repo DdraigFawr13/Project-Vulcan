@@ -11,6 +11,7 @@ import { healthSystem } from './health/index.ts';
 import { keepSystem } from './keep/index.ts';
 import { lampSystem } from './lamp/index.ts';
 import { lawSystem } from './law/index.ts';
+import { defenceSystem } from './defence/index.ts';
 import { ditchSystem } from './ditch/index.ts';
 import { workingsSystem } from './workings/index.ts';
 import { mapSystem } from './map/index.ts';
@@ -65,6 +66,7 @@ export * from './health/index.ts';
 export * from './keep/index.ts';
 export * from './lamp/index.ts';
 export * from './law/index.ts';
+export * from './defence/index.ts';
 export * from './ditch/index.ts';
 export * from './workings/index.ts';
 export * from './map/index.ts';
@@ -136,6 +138,7 @@ export const SYSTEMS: readonly System[] = [
   needsSystem,
   selfSystem,
   lawSystem,
+  defenceSystem,
   ditchSystem,
   colonySystem,
   townSystem,

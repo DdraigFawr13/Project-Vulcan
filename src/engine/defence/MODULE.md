@@ -1,0 +1,11 @@
+# defence
+
+The Militia law, the alarm bell and the safe place (P8 Slice 3).
+
+- **Public API:** `index.ts`: `defenceSystem` (in `SYSTEMS` after law, every minute while the bell rings; no RNG), `bellRung(ctx, p)` (care `danger`, after a foe in sight), `inMilitia(world, content, p)` (herding `courage.ts`: keeping arms counts `fight.courage.weights.militia` for standing), `MILITIA`, `safePlaces`, `safeNamed`, `homeShelter`.
+- **Levers (V-041):** `ringBell {on: 1 | 0}` rings the bell (`defence.rang`, citing the lever and a sighting of the last hour, naming who rang and why) or stands it down (`defence.down`); `setSafe {house}` names the safe place, a built house nobody calls home or the hall, or 0 for each to their own home (`defence.safe`; else `command.refused`). Both apply while paused.
+- **The Militia law (`militia.ts`, content `laws.json` `militia`):** None; The willing (those who obey keep arms); Every able (those who obey or grumble). No child, nobody down and nobody sick keeps arms.
+- **The bell (`bell.ts`, `system.ts`):** each person answers in their own round. Those keeping arms walk to where the foe was seen, else the green, and wait within `fight.defence.muster` tiles (doing `muster`); near the foe they weigh standing as ever. The rest go in (doing `shelter`) to the nearer of the safe place and their home (`refuge.ts`); a full safe place (`holds`: floor tiles over `room`) sends the overflow to the next biggest. A child with a grown-up near is taken in by a parent first, else the nearest (`defence.led`); with nobody near, into the nearest house. Carrying or tending the hurt goes on; at bedtime or hungry people see to it. While it rings, a foe in sight of anyone keeps it going; `quiet` minutes after the last one (or the ring) it stands down.
+- **State owned:** state `ring` (the ring's line, 0 when silent), `rungAt`, `seenAt`, `x`, `y` (where the foe was last seen), `safe`, `safeLine`. Each person's choice at a ring is kept in the people state (`bell<id>`, `bellTo<id>`, `bellLed<id>`), as herding keeps the fight's.
+- **Invariants:** nobody is ordered; a child never musters.
+- **Tests:** `defence.test.ts` (the bell sends the rest into the safe place with no order; keeping arms to the green; stands down with a line; a child with nobody near into the nearest house; the player stands it down).

@@ -7,7 +7,7 @@
     "low": 2000,
     "besideMost": 2,
     "most": 3,
-    "weights": {"bold": 3, "armed": 3, "beside": 2, "kin": 3, "spirits": 1, "timid": -3, "low": -2, "wounded": -3, "outnumbered": -2},
+    "weights": {"bold": 3, "armed": 3, "beside": 2, "kin": 3, "spirits": 1, "timid": -3, "low": -2, "wounded": -3, "outnumbered": -2, "militia": 3},
     "words": {
       "armed": "{weapon} in hand",
       "beside": "{name} beside {them}",
@@ -16,6 +16,7 @@
       "low": "low spirits",
       "wounded": "a wound",
       "outnumbered": "outnumbered",
+      "militia": "keeps arms",
       "unarmed": "nothing to fight with",
       "alone": "nobody beside {them}",
       "short": "too few beside {them}",
@@ -79,6 +80,20 @@
       "many": "{outlaw} saw {count} stand against {them}, dropped the {goods} and ran",
       "broke": "{name} broke and ran ({why})",
       "away": "{outlaw} got away with the {goods}"
+    }
+  },
+  "defence": {
+    "quiet": 60,
+    "muster": 3,
+    "room": 1,
+    "words": {
+      "by": " by {name}",
+      "seen": "{pack} at {where}",
+      "none": "no foe in sight",
+      "quiet": "an hour after the last foe went out of sight",
+      "player": "you let it fall quiet",
+      "home": "their own homes",
+      "calm": "no foe came in sight within the hour"
     }
   }
 }

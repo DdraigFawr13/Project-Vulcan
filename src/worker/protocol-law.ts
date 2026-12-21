@@ -54,6 +54,25 @@ export interface LawView {
   ruled: RuledLawView[];
   /** P6.6: standing, the elder and petitions, at the sheet's head. */
   colony: ColonyView;
+  /** P8 Slice 3 (V-378): the bell plate at the alert line's end. */
+  bell: RingView;
+}
+
+/** The bell plate (P8 Slice 3): ringing, with the line that rang it. */
+export type RingView = { ringing: false } | { ringing: true; why: number };
+
+/** The Militia law's "When the bell rings" block (P8 Slice 3, V-378 q4): the safe places to name
+ * (biggest first, about how many each holds), the one named (0: each to their home), and words. */
+export interface BellView {
+  head: string;
+  goes: string;
+  home: string;
+  safe: number;
+  places: { id: number; name: string; holds: number }[];
+  note: string;
+  child: string;
+  /** The line that named the safe place. */
+  why?: number;
 }
 
 /** One of the 6A laws (P6.5, V-157): its setting, what it does in words and everyone's answer. */
@@ -68,6 +87,8 @@ export interface RuledLawView {
   since: string;
   why: number;
   answers: AnswerView[];
+  /** The Militia law (P8 Slice 3): where the rest go at the bell. */
+  bell?: BellView;
   /** The Feasts law (6B): the feast days, the harvest home first. */
   days?: FeastDayView[];
   /** The New Ways law (6C Slice 6, V-221): the ways the colony knows, and what is puzzled over. */
