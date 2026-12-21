@@ -7,8 +7,8 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 ## Status
 
 - [x] Spec round answered 2026-12-21, every rec (V-374)
-- [x] Slice 1, everyday spells (engine): mock-up V-375, built 2026-12-21 (V-376, `docs/EVERYDAY_SPELLS.md` "Build")
-- [ ] Slice 2, the fight (engine)
+- [x] Slice 1, everyday spells (engine): mock-up V-375, built 2026-12-21 (V-377, `docs/EVERYDAY_SPELLS.md` "Build")
+- [ ] Slice 2, the fight (engine): mock-up round `questions-p8-s2-1` answered by recommendation 2026-12-21 (V-376, `docs/THE_FIGHT.md`); build next
 - [ ] Slice 3, defence levers and works (UI)
 - [ ] Slice 4, the storyteller (engine)
 - [ ] Slice 5, raids and sieges (UI)
@@ -52,7 +52,7 @@ Mock-up: Engine (a year of one taught Gifted per school at default levers). Done
 
 Mock-up: Engine (a sample fight's ledger; ten wolf and outlaw fights by trait). Done when: a sample fight's ledger explains each colonist's choice (P8.1); no child fights or is struck; armour and weapon change the wounds in a table.
 
-- Reading list: `docs/THREATS.md`; `docs/WILD_AND_FLOCK.md`; `src/engine/herding/MODULE.md`; `src/engine/health/MODULE.md`; `src/engine/crafts/MODULE.md`; `src/engine/law/MODULE.md`
+- Reading list: `docs/THREATS.md`; `docs/THE_FIGHT.md`; `docs/WILD_AND_FLOCK.md`; `src/engine/herding/MODULE.md`; `src/engine/health/MODULE.md`; `src/engine/crafts/MODULE.md`; `src/engine/law/MODULE.md`
 
 ### Slice 3: defence levers and works
 
