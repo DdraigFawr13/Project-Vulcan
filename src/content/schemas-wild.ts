@@ -161,7 +161,7 @@ export const WILD_SCHEMAS = {
 // `weights` for the reasons that hold (bold, armed, up to `besideMost` beside them, kin or a friend
 // in danger, good spirits at `high` mood or more; timid, low spirits under `low`, a wound,
 // outnumbered); `ready` (own reasons only) makes one an ally and lets them hear the cry; lines name
-// the `most` biggest reasons. `carry`: a grown-up within `near` tiles of a child in danger, a
+// the `most` biggest reasons, the same choice told again only after `retell` days. `carry`: a grown-up within `near` tiles of a child in danger, a
 // parent first, chooses to take them in. A blow's part is drawn from the weapon's own `parts`, else
 // `parts`; each weapon (a tool kind, an arrow kind, `bite` or the `unarmed` one) its wound kind,
 // reach in tiles and light, deep, grave weights. `bows`: a bow item and the arrow kinds it shoots
@@ -177,6 +177,7 @@ export const FIGHT_SCHEMAS = {
   fight: obj({
     courage: obj({
       ...{ stand: count, ready: count, high: count, low: count, besideMost: count, most: count },
+      retell: num({ min: 1 }),
       weights: obj({
         ...{ bold: num(), armed: num(), beside: num(), kin: num(), spirits: num() },
         ...{ timid: num(), low: num(), wounded: num(), outnumbered: num() },

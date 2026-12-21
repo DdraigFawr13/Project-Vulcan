@@ -1,6 +1,7 @@
 {
   "courage": {
     "stand": 8,
+    "retell": 7,
     "ready": 6,
     "high": 6000,
     "low": 2000,

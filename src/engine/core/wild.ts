@@ -152,6 +152,7 @@ export interface FightDef {
     low: number;
     besideMost: number;
     most: number;
+    retell: number;
     weights: Readonly<Record<CourageReason, number>>;
     words: Readonly<Record<CourageWord, string>>;
   };

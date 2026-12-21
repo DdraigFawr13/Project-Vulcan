@@ -166,12 +166,13 @@ function choiceWords(
 }
 
 /** `p`'s choice in words, or nothing when they made the same choice for the same reasons in a
- * line within the day (a pack laid up by the town had two standers told every hour of every night
- * for months, Anvil 2026-12-21). What is told is noted in `told` until the line is written. */
+ * line within `courage.retell` days (a pack laid up by the town had two standers told every hour
+ * of every night for months, Anvil 2026-12-21). What is told goes in `told` till the line is out. */
 function retold(ctx: SystemContext, p: EntityRow, words: string, told: Map<number, number>) {
   const { state, world } = ctx;
+  const days = ctx.content.fight.courage.retell;
   for (const k of Object.keys(state))
-    if (k.startsWith('toldAt') && world.tick - state[k]! >= TICKS_PER_DAY) {
+    if (k.startsWith('toldAt') && world.tick - state[k]! >= days * TICKS_PER_DAY) {
       delete state[k];
       delete state[`told${k.slice(6)}`];
     }
