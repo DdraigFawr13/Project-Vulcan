@@ -165,6 +165,8 @@ describe('building', () => {
       'letStand',
       // The asks (6C Slice 3): the colony takes an ask up at a priority or lets it pass, naming nobody.
       ...['takeAsk', 'passAsk'],
+      // The bell (P8 Slice 3, V-383): rung for the whole valley; the safe place names a building, nobody.
+      ...['ringBell', 'setSafe'],
     ];
     const testTools = TEST_TOOLS;
     const kinds = SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {}));
