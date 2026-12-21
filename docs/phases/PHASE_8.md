@@ -7,7 +7,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 ## Status
 
 - [x] Spec round answered 2026-12-21, every rec (V-374)
-- [ ] Slice 1, everyday spells (engine)
+- [ ] Slice 1, everyday spells (engine): mock-up round `questions-p8-s1-1` answered by recommendation 2026-12-21 (V-375, `docs/EVERYDAY_SPELLS.md`); build next
 - [ ] Slice 2, the fight (engine)
 - [ ] Slice 3, defence levers and works (UI)
 - [ ] Slice 4, the storyteller (engine)
@@ -46,7 +46,7 @@ Each slice gets a mock-up round, then a fresh build thread (VR-74); over 1,200 l
 
 Mock-up: Engine (a year of one taught Gifted per school at default levers). Done when: a taught grown Gifted of water, air, life and mind each casts at least 26 times in a year of their work; every cast cites its need; no child overcasts (V-332).
 
-- Reading list: `docs/THREATS.md`; `docs/SPELLS_AT_WORK.md`; `src/engine/gift/MODULE.md`; `src/engine/keep/MODULE.md`; `src/engine/flock/MODULE.md`; `src/engine/needs/MODULE.md`
+- Reading list: `docs/THREATS.md`; `docs/EVERYDAY_SPELLS.md`; `src/engine/gift/MODULE.md`; `src/engine/keep/MODULE.md`; `src/engine/flock/MODULE.md`; `src/engine/needs/MODULE.md`
 
 ### Slice 2: the fight
 
