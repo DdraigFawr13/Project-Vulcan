@@ -11,7 +11,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [ ] Slice 2, the fight (engine): mock-up round `questions-p8-s2-1` answered by recommendation 2026-12-21 (V-376, `docs/THE_FIGHT.md`); build part 1 (children, courage, wounds by weapon and armour) V-379, part 2 (trades, bows, outlaws) next
 - [ ] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered by recommendation 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); build next
 - [ ] Slice 4, the storyteller (engine): mock-up round `questions-p8-s4-1` answered by recommendation 2026-12-21 (V-380, `docs/STORYTELLER.md`); build next
-- [ ] Slice 5, raids and sieges (UI)
+- [ ] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); build next
 - [ ] Slice 6, fire, outbreak and famine (engine)
 - [ ] Slice 7, below: cave beasts, breaches, the restless dead (engine)
 - [ ] Slice 8, magic in the fight (engine)
@@ -70,7 +70,7 @@ Mock-up: Engine (threat rates across six valleys by wealth and year). Done when:
 
 Mock-up: UI. Done when: a raid arrives with a reason from the neighbour's record (P8.3); a valley at peace with every neighbour is never raided; no raider strikes a child.
 
-- Reading list: `docs/THREATS.md`; `src/engine/region/MODULE.md`; `src/engine/lord/MODULE.md`; `src/engine/outlaw/MODULE.md`; `docs/ARCHITECTURE.md`
+- Reading list: `docs/THREATS.md`; `docs/RAIDS.md`; `src/engine/region/MODULE.md`; `src/engine/lord/MODULE.md`; `src/engine/outlaw/MODULE.md`; `docs/ARCHITECTURE.md`
 
 ### Slice 6: fire, outbreak and famine
 
