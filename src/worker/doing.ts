@@ -74,6 +74,9 @@ const DOING_LABELS = new Map<string, Words>([
   // 6F Slice 6 (V-272 q8): lost below, and looking for them.
   ['lost', 'Lost in the dark'],
   ['search', ['Looking for the lost below', 'Looking for the lost below']],
+  // P8 Slice 3 (V-378): answering the bell, in to shelter or out with arms.
+  ['shelter', ['Going in at the bell', 'In at the bell']],
+  ['muster', ['Answering the bell', 'Watching for the foe']],
 ]);
 const IDLE: Words = ['Strolling', 'Idle'];
 /** Free time at the schoolroom (6B Bundle 6): the teacher writing a book, a reader at one. */
@@ -113,6 +116,8 @@ const NEED_KEYS = new Map<string, Words>([
   // 6D Slice 3: the moot and the elder's chair.
   ['moot', ['goMoot', 'moot']],
   ['market', ['goMarket', 'market']],
+  ['shelter', ['goShelter', 'shelter']],
+  ['muster', ['goMuster', 'muster']],
 ]);
 
 const keyed =

@@ -4,7 +4,7 @@
 // the strip's end names everyone on the map (a view aid, never an order). The alert line opens the Alerts sheet, whose
 // Show moves the camera to where it happened, never a person (V-015). Notable is the worker's
 // word (content `events`), never worked out here (GAME-02).
-import type { LedgerLine, PersonView, WalkerView } from '../worker/index.ts';
+import type { LedgerLine, PersonView, RingView, WalkerView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { portrait } from './portrait.ts';
 import { giftMark } from './giftmarks.ts';
@@ -19,6 +19,8 @@ export interface PlayActions {
   /** The names button: ring and name everyone on the map, or stop. */
   names(on: boolean): void;
   alerts(): void;
+  /** The bell plate (P8 Slice 3, V-378 q2): one tap rings it, a second stands it down. */
+  bell(on: boolean): void;
 }
 
 export class Play {
@@ -31,6 +33,16 @@ export class Play {
     'data-testid': 'alert',
     hidden: '',
   });
+  /** The bell, a 48 by 44 px plate at the alert line's right end, always there; ember while it
+   * rings (P8 Slice 3, V-378 q2). The ring shows as sent until a snapshot carries it. */
+  private readonly bell = el(
+    'button',
+    { type: 'button', class: 'bellplate', 'data-testid': 'bell', 'aria-pressed': 'false' },
+    'Bell',
+  );
+  private ringing = false;
+  /** The ring sent and not yet seen in a snapshot. */
+  private sent: boolean | undefined;
   private readonly names = el('button', {
     type: 'button',
     class: 'namesbtn',
@@ -44,6 +56,11 @@ export class Play {
 
   constructor(bar: HTMLElement, actions: PlayActions) {
     this.plate.addEventListener('click', () => actions.alerts());
+    this.bell.addEventListener('click', () => {
+      this.sent = !this.ringing;
+      this.showBell(this.sent);
+      actions.bell(this.sent);
+    });
     this.strip.addEventListener('click', (e) => {
       const id = Number(
         (e.target as HTMLElement).closest<HTMLElement>('[data-person]')?.dataset['person'],
@@ -62,7 +79,22 @@ export class Play {
     });
     this.row.addEventListener('scroll', () => this.edge(), { passive: true });
     this.strip.append(this.row, this.names);
-    bar.append(this.strip, this.plate);
+    const row = el('div', { class: 'alertrow' });
+    row.append(this.plate, this.bell);
+    bar.append(this.strip, row);
+  }
+
+  /** The bell as the latest snapshot has it. */
+  setBell(view: RingView): void {
+    if (this.sent !== undefined && view.ringing !== this.sent) return;
+    this.sent = undefined;
+    if (view.ringing !== this.ringing) this.showBell(view.ringing);
+  }
+
+  private showBell(on: boolean): void {
+    this.ringing = on;
+    this.bell.setAttribute('aria-pressed', String(on));
+    this.bell.setAttribute('aria-label', on ? 'The bell rings: stand it down' : 'Ring the bell');
   }
 
   /** The colony, as the world began or loaded: a face for each, not for strangers (P5.9), who

@@ -25,6 +25,7 @@ import {
   people,
 } from '../engine/index.ts';
 import { answerView, lawView } from './law.ts';
+import { ringView } from './defenceview.ts';
 import { colonyView } from './colonyview.ts';
 import { ruledIds, ruledView } from './lawsheet.ts';
 import type { HouseView } from './protocol-build.ts';
@@ -394,4 +395,5 @@ export const lawsOf = (world: WorldState, line?: Parameters<typeof ruledView>[2]
   strangers: strangersLawView(world),
   ruled: ruledIds(world).map((id) => ruledView(world, id, line)),
   colony: colonyView(world),
+  bell: ringView(world),
 });

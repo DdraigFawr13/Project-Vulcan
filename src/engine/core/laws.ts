@@ -62,6 +62,8 @@ export interface LawSettingDef {
    * Punishment setting does to someone caught. */
   beliefs?: readonly string[];
   punish?: string;
+  /** P8 Slice 3 (V-378): the Militia law: who keeps arms (engine defence `inMilitia`). */
+  militia?: 'willing' | 'able';
   /** 6B faith (P6.8): the values it serves (+1) or harms (−1), leaned on by a faith's followers. */
   values?: Readonly<Record<string, number>>;
   /** 6E Slice 4 (Strange ways): the lean by the person's people's attitude to magic. */
@@ -124,6 +126,10 @@ export interface LawsDef {
         'faiths' | 'noFaith' | 'faith' | 'for' | 'against' | 'none' | 'year' | 'tally' | 'each',
         string
       >
+    >;
+    /** P8 Slice 3 (V-378): the Militia law's "When the bell rings" block. */
+    bell: Readonly<
+      Record<'head' | 'goes' | 'home' | 'holds' | 'next' | 'near' | 'none' | 'child', string>
     >;
   };
   laws: readonly LawDef[];

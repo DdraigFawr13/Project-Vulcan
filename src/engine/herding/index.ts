@@ -2,7 +2,7 @@
 export { attacksMinute, syncLures } from './fight.ts';
 export { armourOf, blowOn, FIGHT_TABLES, fightsOf, type Blow } from './blows.ts';
 export { fishing, takeUpFishing } from './fish.ts';
-export { predatorRung } from './flee.ts';
+export { isNight, predatorRung, predatorsOf, upAndAbout } from './flee.ts';
 export { herdWatch, herding, takeUpHerding } from './herd.ts';
 export { endHunt, hunting, takeUpHunting, tracksMinute } from './hunt.ts';
 export { fightRaid, type RaidFight } from './raid.ts';
