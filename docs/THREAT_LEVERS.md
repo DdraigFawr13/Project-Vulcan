@@ -1,0 +1,32 @@
+# Defence levers and works (Phase 8 Slice 3)
+
+Detail for Slice 3 of `docs/phases/PHASE_8.md`; the design is `docs/THREATS.md` section 2 "Defence" and V-374; the fight these levers feed is `docs/THE_FIGHT.md` (V-376). This file holds the mock-up's measurements and answers (V-378).
+
+## Mock-up (2026-12-21)
+
+Round `questions-p8-s3-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/USehhazfJQK4AS1xKZjVRc (taste board of four looks for a fight drawn on Smoke's map with the game's sprites; the bell, the Militia law and the Defences row drawn into the live game at 390 px). Recommendations taken as answers (Morgan 2026-12-21 15:19 UTC, "Go with everything as recommended"); the round stays open for vetoes. A fresh reviewer read the page: 13 findings, 12 taken (a child's shelter made a reason a grown-up weighs, as V-376 q5, with a lone child going into the nearest house; gates shut only with nobody of the valley outside; traps made a proposal the build must test; q4 marked as a change to the spec; additions to the spec marked New or Proposal; unbacked numbers replaced from the runs; the sample ledger made consistent with the screens; each option given its own case; taste tags enlarged), 1 left (tap sizes: the reviewer's estimate from pixels; the script measured every button at 44 by 44 px or more).
+
+- **Measured (main `081569c`, levers left alone, three years each on `anvil/1`, `smoke/2`, `tallow/1`, 9, 17 and 21 minutes; scratch runner and data in the project files `vulcan/p8-s3-mockup/`):** living at the end 5, 17, 25 (grown 4, 15, 24); houses 9, 15, 21; the hall's floor 20, 24, 24 tiles (stone in Anvil, wood in Smoke and Tallow); the biggest shelter is the tavern in Smoke and Tallow (24). Threat lines: wolves seen 17, 69, 13 (on 7, 21, 10 days); wolf attacks 0, 8, 2; outlaw raids 0, 0, 44. At those lines, of everyone on the surface, 40%, 42%, 31% were out of doors, half of them within 4, 2, 4 tiles of a house (farthest 12, 37, 36); from the hall, half were 11, 30, 38 tiles or more away (farthest 25, 75, 76), measured against where the hall stands at the end.
+- **Estimated:** grown-ups who would keep arms by nature (bold, not melancholic, as V-376 weighs them): 2 of 4, 8 of 15, 10 of 24. One person standing a floor tile for what a shelter holds.
+
+## Answers (V-378; recommendations)
+
+- **q1 How a fight looks:** marked: a dashed ring in rubric and bone round the fight's ground while it lasts, a small rubric mark over each foe, an iron mark over each who stands, a dotted trail for each who runs to shelter, blood left on the ground after (taste board B).
+- **q2 The bell's place:** a 48 by 44 px plate at the right end of the alert line, always there; one tap rings, a second stands it down; ember while it rings.
+- **q3 Who rings:** the player, and anyone standing guard at a guard post who sees a threat coming.
+- **q4 Where the rest go:** to whichever is nearer, the named safe place or their own home (amends THREATS §2, which sent everyone to the safe place).
+- **q5 The Build sheet:** one Defences row (1 to 4, like the others); its line names the next work the colony would put up and why; colonists choose the place (V-049).
+
+## Defaults (the round's veto list; blank means each stands)
+
+- Militia law settings: None (the start); The willing (nature, wounds and memories lean them to keep arms; nobody is asked); Every able (each grown-up not hurt or sick weighs it like any law).
+- No child is militia, handed arms or sent towards a threat; on the bell a child in danger is the first reason any grown-up near weighs (V-376 q5); a child with nobody near goes into the nearest house.
+- Militia take arms from the nearest rack, else keep what they hold. New: they head where the threat was seen, or to the green; near the foe each still weighs standing, keeping arms counting strongly for it.
+- New: the bell stands down an hour after the last foe is out of sight, or when the player stands it down; every ring and stand-down is a line naming who rang it and why.
+- The safe place: any built house, the hall, the tavern, a store or a rock room; its page shows about how many it holds; the overflow goes to the next biggest; none named means each goes home.
+- Weapon racks in the safe place and the hall, filled by stock levels; spears, bows, arrows, helms, shields and mail join the Stock sheet.
+- New: once a guard post stands, the militia weigh standing guard there at night, one at a time; the guard sleeps late. New: a watch post on high ground sees twice as far.
+- New: walls and gates are asked only after a raid or an outlaw's theft: a stake fence round the town first, stone later; a gate is shut only with the foe in sight and nobody of the valley outside.
+- Proposal: traps dug only on the ways beasts or raiders came, beyond fields and pastures; the build shows by test that no person or beast of the valley falls in one.
+- New: militia drill an hour on the green once a week; fighting skill grows only from drills and fights.
+- Every lever works while paused.
