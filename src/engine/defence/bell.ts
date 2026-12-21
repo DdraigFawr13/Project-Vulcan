@@ -17,6 +17,7 @@ import { hoursOf } from '../law/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { inMilitia } from './militia.ts';
+import { armUp } from './rack.ts';
 import { nearestHouse, refugeFor, type Shelter } from './refuge.ts';
 
 /** The care jobs that go on through the bell. */
@@ -43,7 +44,8 @@ function needy(ctx: SystemContext, p: EntityRow): boolean {
 
 /** Forgets what `p` chose at a bell that has stood down. */
 function forget(ctx: SystemContext, p: EntityRow): void {
-  for (const k of ['bell', 'bellTo', 'bellLed', 'bellSafe']) delete ctx.state[`${k}${p.id}`];
+  for (const k of ['bell', 'bellTo', 'bellLed', 'bellSafe', 'bellRack'])
+    delete ctx.state[`${k}${p.id}`];
 }
 
 /** How many are already going to each house at this ring. */
@@ -155,6 +157,8 @@ function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
     p['path'] = [];
   }
   if (needy(ctx, p)) return false;
+  // First the nearest weapon rack holding what they lack (rack.ts), else what they hold.
+  if (armUp(ctx, p, ring)) return true;
   const seen = (bell['x'] ?? -1) >= 0;
   const to = seen ? { x: bell['x']!, y: bell['y']!, z: 0 } : greenOf(ctx.world);
   p['doing'] = 'muster';

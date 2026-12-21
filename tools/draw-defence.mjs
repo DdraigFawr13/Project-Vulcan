@@ -1,7 +1,7 @@
 // Draws the Defences row's stand-ins (P8 Slice 3 part 2, V-385; docs/ART.md) into
 // art/src/buildings/, until the threats art pass (Phase 8 Slice 10): `furn.guard-post` (a stake
 // shelter: four oak posts, a hurdle back, a plank roof and a hung horn) and `furn.watch-post` (a
-// raised oak platform on four legs with a ladder and a rail). Colours only from art/palette.gpl, a
+// raised oak platform on four legs with a ladder and a rail); part 3 `furn.weapon-rack`. Colours only from art/palette.gpl, a
 // 1 px ink outline, top-down at the walls' three-quarter angle.
 // Usage: node tools/draw-defence.mjs, then node tools/pack-sheet.mjs buildings
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -39,9 +39,25 @@ export function defenceBuildings(p = readPalette()) {
   watch.rect(3, 0, 2, 4, p['ui oak dark']);
   watch.rect(27, 0, 2, 4, p['ui oak dark']);
   watch.rect(3, 0, 26, 1, p['ui oak light']);
+  // Part 3 (V-386): a weapon rack against a wall: an oak frame with two rails, two spears and a
+  // bow upright in it, a round shield hung on the left post.
+  const rack = canvas();
+  for (const x of [4, 26]) rack.rect(x, 4, 3, 25, p['ui oak dark']);
+  for (const y of [8, 22]) rack.rect(4, y, 25, 2, p['ui oak']);
+  for (const y of [8, 22]) rack.rect(4, y, 25, 1, p['ui oak light']);
+  for (const x of [11, 15]) {
+    rack.rect(x, 3, 1, 26, p['ui oak light']);
+    rack.rect(x - 1, 1, 3, 3, p['ui iron light']);
+  }
+  rack.rect(20, 4, 1, 24, p['ui oak']);
+  rack.rect(22, 6, 1, 20, p['straw light']);
+  rack.rect(2, 12, 7, 7, p['ui oak']);
+  rack.rect(4, 14, 3, 3, p['straw dark']);
+  rack.rect(6, 28, 20, 2, p['dirt dark']);
   return {
     'furn.guard-post': outline(post.img, p.ink),
     'furn.watch-post': outline(watch.img, p.ink),
+    'furn.weapon-rack': outline(rack.img, p.ink),
   };
 }
 
@@ -50,5 +66,5 @@ if (isMain(import.meta.url)) {
   mkdirSync(out, { recursive: true });
   for (const [name, img] of Object.entries(defenceBuildings()))
     writeFileSync(path.join(out, `${name}.png`), encodePng(img));
-  console.log('defence: drew furn.guard-post, furn.watch-post');
+  console.log('defence: drew furn.guard-post, furn.watch-post, furn.weapon-rack');
 }

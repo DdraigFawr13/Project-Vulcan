@@ -182,6 +182,7 @@
       { "id": "lamp-post", "done": "a lamp will light the way there at night" },
       { "id": "guard-post", "done": "a militia guard can keep watch there at night" },
       { "id": "watch-post", "done": "a guard there sees twice as far" },
+      { "id": "weapon-rack", "done": "the arms the Stock sheet asks for can be kept there for the bell" },
       { "id": "cesspit", "done": "the slops go into the pit, not the water" },
       { "id": "stepping-stones", "done": "a plain step now, not a wade" },
       { "id": "bridge-wood", "done": "it walks like a road, dry shod" },

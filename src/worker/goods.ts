@@ -49,6 +49,7 @@ import { hallBoard, tavernSign } from './tavern.ts';
 import type { GoodsView, LedgerLine, StockView, TileView } from './protocol.ts';
 import type { PlanView } from './protocol-build.ts';
 import { candleNote, litGoods } from './lampview.ts';
+import { isRackGood, rackHave, rackNote } from './rackview.ts';
 import { keptNote, storeTile } from './stores.ts';
 import { stationGoods, tileWorks } from './works.ts';
 import { millGoods, tileMill } from './mill.ts';
@@ -143,12 +144,19 @@ export const stockView = (world: WorldState): StockView[] =>
     good: def.good,
     name: def.name,
     // Ale is kept in the tavern's casks, not the store (6B Bundle 5).
-    have: def.good === content.tavern.stock ? cupsHeld(world) : haveOf(world, content, def.good),
+    have:
+      def.good === content.tavern.stock
+        ? cupsHeld(world)
+        : isRackGood(def.good)
+          ? rackHave(world, def.good)
+          : haveOf(world, content, def.good),
     want: wantOf(world, content, def.good),
     level: (stockOf(world, def.good)?.['level'] as string) ?? def.start,
     levels: def.levels.map((l) => ({ id: l.id, word: l.word, count: l.count })),
     ...(def.note && {
-      note: stockNote(world, def.good, def.note).replace('{candles}', candleNote(world)),
+      note: stockNote(world, def.good, def.note)
+        .replace('{candles}', candleNote(world))
+        .replace('{racks}', isRackGood(def.good) ? rackNote(world) : ''),
     }),
     ...(def.good === content.clothes.good && { clothes: clothesPlate(world) }),
     ...(recipeOf(def.good) && { status: metalStatus(world, content, recipeOf(def.good)!) }),

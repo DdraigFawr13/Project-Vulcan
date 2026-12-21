@@ -155,7 +155,8 @@ function freeByKind(world: WorldState, content: EngineContent): Map<string, Enti
     const t = itemDef(content, kind)?.tool;
     if (!t) continue;
     for (const i of items) {
-      if (isHeld(i) || i['holder']) continue;
+      // A spear on a weapon rack is the militia's, not a free tool (P8 Slice 3 part 3).
+      if (isHeld(i) || i['holder'] || i['state'] === 'racked') continue;
       const list = by.get(t.kind);
       if (list) list.push(i);
       else by.set(t.kind, [i]);

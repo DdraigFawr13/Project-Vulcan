@@ -65,6 +65,8 @@
       {"item": "war-helm", "job": "armour", "count": 1, "minutes": 240, "from": [[{"kind": "bronze-ingot", "count": 1}, {"kind": "charcoal", "count": 1}], [{"kind": "iron-ingot", "count": 1}, {"kind": "charcoal", "count": 1}]]},
       {"item": "round-shield", "job": "armour", "count": 1, "minutes": 180, "from": [[{"kind": "logs", "count": 2}, {"kind": "leather", "count": 1}], [{"kind": "logs", "count": 2}, {"kind": "hide", "count": 1}]]},
       {"item": "mail-shirt", "job": "armour", "count": 1, "minutes": 720, "from": [[{"kind": "iron-ingot", "count": 3}, {"kind": "charcoal", "count": 2}], [{"kind": "bronze-ingot", "count": 3}, {"kind": "charcoal", "count": 2}]]},
+      {"item": "iron-spear", "job": "armour", "count": 1, "minutes": 120, "rack": true, "from": [[{"kind": "iron-ingot", "count": 1}, {"kind": "charcoal", "count": 1}]]},
+      {"item": "bronze-spear", "job": "armour", "count": 1, "minutes": 120, "rack": true, "from": [[{"kind": "bronze-ingot", "count": 1}, {"kind": "charcoal", "count": 1}]]},
       {"item": "hunting-bow", "job": "fletch", "count": 1, "minutes": 240, "from": [[{"kind": "logs", "count": 1}]]},
       {"item": "iron-arrows", "job": "fletch", "count": 12, "minutes": 180, "from": [[{"kind": "logs", "count": 1}, {"kind": "iron-ingot", "count": 1}]]},
       {"item": "bone-arrows", "job": "fletch", "count": 12, "minutes": 120, "from": [[{"kind": "logs", "count": 1}, {"kind": "bone", "count": 1}]]}
@@ -87,7 +89,22 @@
     "muster": 3,
     "room": 1,
     "row": {"name": "Defences", "start": 3},
-    "works": ["guard-post", "watch-post"],
+    "works": ["guard-post", "watch-post", "weapon-rack"],
+    "rack": {
+      "piece": "weapon-rack",
+      "goods": [
+        {"good": "spears", "items": ["iron-spear", "bronze-spear", "stone-spear"]},
+        {"good": "bows", "items": ["hunting-bow"]},
+        {"good": "arrows", "items": ["iron-arrows", "bone-arrows"]},
+        {"good": "helms", "items": ["war-helm"]},
+        {"good": "shields", "items": ["round-shield"]},
+        {"good": "mail", "items": ["mail-shirt"]}
+      ],
+      "why": "to keep the arms the Stock sheet asks for ready for the bell",
+      "where": {"hall": "at the hall", "safe": "at {place}, the safe place"},
+      "made": "{name} made {what} for the rack {where}, as the Stock sheet asks",
+      "took": "{name} took {what} from the rack {where} at the bell"
+    },
     "post": {"near": 4, "strain": "the militia", "why": "{pack} came down to {where}", "where": "on the side {pack} came from"},
     "watch": {"reach": 10, "rise": 4, "sight": 2, "why": "to see {pack} twice as far from high ground", "where": "on the high ground by the guard post"},
     "guard": {"wake": 11, "why": {"post": "the guard post stands", "watch": "the watch post stands, and sees twice as far"}},
@@ -96,6 +113,7 @@
       "none": "No militia: with nobody keeping arms there is nobody to keep a post.",
       "calm": "Nothing yet: no foe has come near the town.",
       "post": "A guard post {where}, because {why}.",
+      "rack": "A weapon rack {where}, {why}.",
       "watch": "A watch post {where}, {why}.",
       "done": "Nothing more for now: the guard post and the watch post stand.",
       "low": "No high ground near the town for a watch post."

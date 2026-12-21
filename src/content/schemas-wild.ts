@@ -1,7 +1,7 @@
 // Shape of Vulcan's wild-valley file (src/content/data/wild.json, Phase 5 Bundle 2, V-110 to
 // V-112, V-122): the game herds, the one predator pack and the prints both leave. Every dial the
 // wild system (src/engine/wild) reads is here; chances are shares of 1, distances are tiles.
-import { list, map, num, obj, oneOf, opt, range, ref, str } from './schema';
+import { bool, list, map, num, obj, oneOf, opt, range, ref, str } from './schema';
 import { count, id, share, text, texts } from './schema-fields';
 
 const leftovers = list(obj({ item: ref('items'), count: num({ min: 1 }) }));
@@ -211,6 +211,8 @@ export const FIGHT_SCHEMAS = {
         obj({
           ...{ item: ref('items'), job: str(), count: num({ min: 1 }), minutes: num({ min: 1 }) },
           from: list(list(obj({ kind: ref('items'), count: num({ min: 1 }) }))),
+          // Part 3 of Slice 3 (V-386): made only for a weapon rack, never for one person.
+          rack: opt(bool()),
         }),
       ),
     }),
@@ -253,7 +255,14 @@ export const FIGHT_SCHEMAS = {
       }),
       next: obj({
         ...{ none: text, calm: text, post: text, watch: text, done: text },
-        low: text,
+        ...{ low: text, rack: text },
+      }),
+      // Part 3 (V-386): the weapon rack piece, the Stock rows it keeps (each its item kinds) and
+      // its words (where it stands, what was made for it, what a militia member took up).
+      rack: obj({
+        piece: str(),
+        goods: list(obj({ good: str(), items: list(ref('items')) })),
+        ...{ why: text, where: obj({ hall: text, safe: text }), made: text, took: text },
       }),
       words: obj({
         ...{ by: text, seen: text, none: text, quiet: text, player: text, home: text },
