@@ -30,7 +30,7 @@ Round `questions-p8-s2-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - A fight is worked minute by minute only while it lasts; one fight row keeps its sides, minutes and how it ended.
 - Memories as now: stood together, fought off, ran away, saw the attack.
 
-## Build part 1 (V-378)
+## Build part 1 (V-379)
 
 Engine only. Content `fight.json` (schema `FIGHT_SCHEMAS`); code `herding` `courage.ts`, `blows.ts`, `flee.ts`, `fight.ts`, `cry.ts`.
 
