@@ -157,7 +157,10 @@ export function breaking(
   const b = content.fight.break;
   const sevs = content.health.severities.map((s) => s.id);
   const deep = sevs.indexOf(b.deep);
-  if (openWounds(world, p.id).some((w) => sevs.indexOf(w['severity'] as string) >= deep))
+  const fresh = (w: EntityRow) => world.tick - (w['at'] as number) <= b.fresh;
+  if (
+    openWounds(world, p.id).some((w) => fresh(w) && sevs.indexOf(w['severity'] as string) >= deep)
+  )
     return b.words.hurt;
   return foes >= b.outnumbered * Math.max(1, side) ? b.words.outnumbered : undefined;
 }

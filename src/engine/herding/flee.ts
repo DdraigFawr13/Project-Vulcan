@@ -259,9 +259,12 @@ function lyingLow(ctx: SystemContext, p: EntityRow): boolean {
  * and runs: one `wild.broke` line. True when they broke. */
 function breaks(ctx: SystemContext, p: EntityRow, near: EntityRow): boolean {
   const close = ctx.content.wild.folk.beside;
-  const foes = predatorsOf(ctx).filter((a) => cheb(spotOf(a), spotOf(p)) <= close).length;
+  const foes = predatorsOf(ctx).filter(
+    (a) => a['state'] !== 'flee' && cheb(spotOf(a), spotOf(p)) <= close,
+  ).length;
   const side = people(ctx.world).filter(
-    (q) => q['doing'] === 'stand' && cheb(spotOf(q), spotOf(p)) <= close,
+    (q) =>
+      (q['doing'] === 'stand' || q['doing'] === 'answer') && cheb(spotOf(q), spotOf(p)) <= close,
   ).length;
   const why = breaking(ctx, p, foes, side);
   if (!why) return false;

@@ -181,7 +181,12 @@ export interface FightDef {
     words: string;
     makes: readonly ArmsMake[];
   };
-  break: { deep: string; outnumbered: number; words: { hurt: string; outnumbered: string } };
+  break: {
+    deep: string;
+    fresh: number;
+    outnumbered: number;
+    words: { hurt: string; outnumbered: string };
+  };
   raid: {
     words: Readonly<
       Record<'spare' | 'struck' | 'turned' | 'hit' | 'many' | 'broke' | 'away', string>

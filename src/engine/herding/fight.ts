@@ -24,7 +24,7 @@ import {
 } from '../wild/index.ts';
 import { isNight, sheltered, shelterFor, upAndAbout } from './flee.ts';
 import { armedWith } from './courage.ts';
-import { strikeChance } from './strike.ts';
+import { loose, strikeChance } from './strike.ts';
 import { arrowFor, useArrow } from '../goods/index.ts';
 import { armourOf, blowOn, type Blow, recordFight, weaponName } from './blows.ts';
 import { cryMinute, startCry } from './cry.ts';
@@ -209,14 +209,6 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
       addMemory(ctx, q.id, folk.memories.attack, line, target.id);
   if (bites.length) ranFrom(ctx, target, line);
   drawOff(ctx, line);
-}
-
-/** The weapon `d` strikes with now; an arrow is used up as it is loosed (each one once). */
-function loose(ctx: SystemContext, d: EntityRow): string | undefined {
-  const weapon = armedWith(ctx, d);
-  if (weapon && ctx.content.fight.bows.some((b) => b.arrows.includes(weapon)))
-    useArrow(ctx.world, d.id, weapon);
-  return weapon;
 }
 
 /** Those standing with a bow shoot once a minute at a wolf closing on someone, from up to their

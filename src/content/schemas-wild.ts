@@ -171,8 +171,8 @@ export const WILD_SCHEMAS = {
 // holds one of `memories` or was ever wounded `bitten` wants each armour piece they lack, a bow,
 // and with a bow `arrows` arrows; `makes` lists what each trade (`job`) makes, `count` at a time,
 // from the first of `from` whose inputs can be fetched. `break` (q2): a person in a fight breaks at
-// a wound of `deep` or worse, or facing `outnumbered` foes to each of their side. `raid`: the words
-// of a fight with an outlaw caught raiding (q3).
+// a wound of `deep` or worse taken in the last `fresh` minutes, or facing `outnumbered` foes to
+// each of their side. `raid`: the words of a fight with an outlaw caught raiding (q3).
 export const FIGHT_SCHEMAS = {
   fight: obj({
     courage: obj({
@@ -213,7 +213,7 @@ export const FIGHT_SCHEMAS = {
       ),
     }),
     break: obj({
-      ...{ deep: str(), outnumbered: num({ min: 1 }) },
+      ...{ deep: str(), fresh: num({ min: 1 }), outnumbered: num({ min: 1 }) },
       words: obj({ hurt: text, outnumbered: text }),
     }),
     raid: obj({

@@ -73,6 +73,7 @@ export {
   barnOf,
   broughtIn,
   fromBarn,
+  backToBarn,
   hiddenOf,
   TITHE_TABLES,
   dropTithe,

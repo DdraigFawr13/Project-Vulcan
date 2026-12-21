@@ -6,6 +6,7 @@ import { relicGift } from '../entity/index.ts';
 import { heldSpeed, skillOf, toolPercent } from '../band/index.ts';
 import { arrowFor, useArrow } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { armedWith } from './courage.ts';
 
 /** The chance (per cent) that a blow of `weapon` by `p` lands. */
 export function strikeChance(ctx: SystemContext, p: EntityRow, weapon: string): number {
@@ -36,4 +37,12 @@ export function stalkShot(ctx: SystemContext, p: EntityRow): void {
   const arrow = arrowFor(ctx.world, ctx.content, p.id);
   if (arrow && toolPercent(ctx, p.id, ctx.content.work.hunt.job) < 100)
     useArrow(ctx.world, p.id, arrow);
+}
+
+/** The weapon `d` strikes with now; an arrow is used up as it is loosed (each one once). */
+export function loose(ctx: SystemContext, d: EntityRow): string | undefined {
+  const weapon = armedWith(ctx, d);
+  if (weapon && ctx.content.fight.bows.some((b) => b.arrows.includes(weapon)))
+    useArrow(ctx.world, d.id, weapon);
+  return weapon;
 }

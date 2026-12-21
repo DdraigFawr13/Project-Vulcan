@@ -68,7 +68,7 @@
       {"item": "bone-arrows", "job": "fletch", "count": 12, "minutes": 120, "from": [[{"kind": "logs", "count": 1}, {"kind": "bone", "count": 1}]]}
     ]
   },
-  "break": {"deep": "deep", "outnumbered": 2, "words": {"hurt": "badly hurt", "outnumbered": "outnumbered two to one"}},
+  "break": {"deep": "deep", "fresh": 60, "outnumbered": 2, "words": {"hurt": "badly hurt", "outnumbered": "outnumbered two to one"}},
   "raid": {
     "words": {
       "spare": "{name} would not strike {outlaw}",

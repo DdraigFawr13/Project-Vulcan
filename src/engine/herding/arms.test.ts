@@ -149,19 +149,25 @@ describe('an outlaw caught raiding (V-376 q3)', () => {
       boldArmed(w, q);
       Object.assign(q, { x: food['x'], y: food['y'], z: food['z'], doing: '' });
     }
+    const kind = food['kind'] as string;
+    const free = () => itemsOf(w).filter((i) => i['kind'] === kind && !i['holder'] && i['z'] === 0);
+    const before = free().reduce((n, i) => n + (i['count'] as number), 0);
     raid(ctx, camp);
-    return { w, a, b, c, d, camp };
+    return { w, a, b, c, d, camp, free, before };
   }
 
   it('outnumbered, the outlaw drops what they took and runs, and the raid is still charged', () => {
-    const { w, a, c, d, camp } = raidSeen((_, c, d) => [c, d]);
+    const { w, a, c, d, camp, free, before } = raidSeen((_, c, d) => [c, d]);
     const [fought] = lines(w, 'outlaw.fought');
     expect(fought?.data['told']).toContain(`${c['name'] as string} stood`);
     expect(fought?.data['fight']).toContain('dropped');
     expect(fought?.actors).toEqual(expect.arrayContaining([a.id, c.id, d.id]));
     expect(fought?.causes).toContain(lines(w, 'outlaw.raided')[0]!.id);
     expect(camp['food']).toBe(0);
-    expect(itemsOf(w).some((i) => i['made'] === fought!.id)).toBe(true);
+    // The goods go back on the stacks they came from: all there, one stack of a kind a tile.
+    expect(free().reduce((n, i) => n + (i['count'] as number), 0)).toBe(before);
+    const tiles = free().map((i) => `${i['x'] as number},${i['y'] as number}`);
+    expect(new Set(tiles).size).toBe(tiles.length);
     expect((w.entities['crime'] ?? []).some((r) => r['person'] === a.id)).toBe(true);
   });
 

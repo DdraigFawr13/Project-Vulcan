@@ -168,7 +168,10 @@ function finish(ctx: SystemContext, p: EntityRow, person: EntityRow, make: ArmsM
         .replace('{why}', reason?.why ?? ''),
     },
   });
+  const wants = lacks(ctx, person, make);
   const id = layItem(world, { kind: make.item, count: make.count, ...spotOf(p), made: line });
+  // Got one meanwhile: the piece is left at the workplace for the store.
+  if (!wants) return;
   giveArms(
     world,
     (world.entities['item'] ?? []).find((i) => i.id === id)!,

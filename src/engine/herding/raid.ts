@@ -3,16 +3,16 @@
 // standing and the outlaw drops what they took and runs at once (outnumbered); one standing
 // strikes first, and a hit sends the outlaw off wounded, the goods dropped; a miss and the outlaw
 // strikes back, and a stander deeply hurt breaks (q2); else the outlaw gets away. Nobody strikes
-// one who is down. One `outlaw.fought` line cites the raid; the raid is still charged at the moot.
+// one who is down, and one who is down does not fight. One `outlaw.fought` line cites the raid; the raid is still charged at the moot.
 import { list, streamFor, type EntityRow } from '../core/index.ts';
 import { kinOf } from '../entity/index.ts';
 import { talkersOf } from '../colony/index.ts';
-import { wound, pronouns } from '../health/index.ts';
+import { isDown, wound, pronouns } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { readyToStand, weigh, armedWith } from './courage.ts';
+import { readyToStand, weigh } from './courage.ts';
 import { armourOf, blowOn, type Blow, recordFight, weaponName } from './blows.ts';
-import { strikeChance } from './strike.ts';
+import { loose, strikeChance } from './strike.ts';
 
 /** How the fight with a raider ended: `fled` (goods dropped) or `away` (they kept them). */
 export interface RaidFight {
@@ -55,10 +55,12 @@ export function fightRaid(
   const { world, content } = ctx;
   const f = content.fight;
   const w = f.raid.words;
-  const told: string[] = [];
+  if (isDown(world, outlaw.id)) return undefined;
+  const [told, spared]: [string[], string[]] = [[], []];
   const able = seers.filter((q) => {
+    if (isDown(world, q.id)) return false;
     if (!spares(ctx, q, outlaw)) return true;
-    told.push(fill(w.spare, { name: q['name'] as string, outlaw: outlaw['name'] as string }));
+    spared.push(fill(w.spare, { name: q['name'] as string, outlaw: outlaw['name'] as string }));
     return false;
   });
   const ready = able.filter((q) => readyToStand(ctx, q));
@@ -68,9 +70,10 @@ export function fightRaid(
     if (!choice.stand) continue;
     standers.push(q);
     const words = f.courage.words.stood.replace('{why}', choice.why.join(', '));
-    told.unshift(words.replace('{name}', q['name'] as string));
+    told.push(words.replace('{name}', q['name'] as string));
   }
   if (!standers.length) return undefined;
+  told.push(...spared);
   const o = outlaw['name'] as string;
   const blows: { who: EntityRow; b: Blow }[] = [];
   const out: Fought =
@@ -139,10 +142,9 @@ function duel(
   const w = content.fight.raid.words;
   const rng = streamFor(world, 'wild');
   const [name, o] = [d['name'] as string, outlaw['name'] as string];
-  const mine = armedWith(ctx, d) ?? content.fight.unarmed;
-  const theirs = armedWith(ctx, outlaw) ?? content.fight.unarmed;
   const said: string[] = [];
   for (let round = 0; round < content.wild.folk.rounds; round += 1) {
+    const mine = loose(ctx, d) ?? content.fight.unarmed;
     if (rng.int(100) < strikeChance(ctx, d, mine)) {
       const b = blowOn(ctx, rng, mine, armourOf(ctx, outlaw.id));
       if (b) {
@@ -154,6 +156,7 @@ function duel(
         return { ended: 'fled', said: [...said, struck] };
       }
     }
+    const theirs = loose(ctx, outlaw) ?? content.fight.unarmed;
     const b = blowOn(ctx, rng, theirs, armourOf(ctx, d.id, true));
     if (!b) {
       said.push(fill(w.turned, { name, outlaw: o }));
