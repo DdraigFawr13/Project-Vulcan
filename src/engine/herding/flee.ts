@@ -6,7 +6,7 @@
 // decisions of everyone who sees it in one go are one line, `wild.sighted`, naming each, at most
 // an hour (the later come to their own, silently). Stance is `doing`: `stand` or `flee`, which
 // holds while a predator stays in sight. Nobody is ordered (V-041); it is their own nerve.
-import { clockAt, type EntityRow, cheb, hashString, TICKS_PER_DAY } from '../core/index.ts';
+import { clockAt, type EntityRow, cheb, TICKS_PER_DAY } from '../core/index.ts';
 import { dirFrom, greenOf, housesOf, houseName, rectOf, roomAt } from '../build/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
 import { hoursOf } from '../law/index.ts';
@@ -165,10 +165,16 @@ function choiceWords(
   return why ? ran.replace('{why}', why) : ran.replace(' ({why})', '');
 }
 
-/** `p`'s choice in words, or nothing when they made the same choice for the same reasons in a
- * line within `courage.retell` days (a pack laid up by the town had two standers told every hour
+/** `p`'s choice in words, or nothing when a line within `courage.retell` days told them making
+ * the same choice, to stand or not (a pack laid up by the town had two standers told every hour
  * of every night for months, Anvil 2026-12-21). What is told goes in `told` till the line is out. */
-function retold(ctx: SystemContext, p: EntityRow, words: string, told: Map<number, number>) {
+function retold(
+  ctx: SystemContext,
+  p: EntityRow,
+  stood: boolean,
+  words: string,
+  told: Map<number, number>,
+): string[] {
   const { state, world } = ctx;
   const days = ctx.content.fight.courage.retell;
   for (const k of Object.keys(state))
@@ -176,7 +182,7 @@ function retold(ctx: SystemContext, p: EntityRow, words: string, told: Map<numbe
       delete state[k];
       delete state[`told${k.slice(6)}`];
     }
-  const said = hashString(words);
+  const said = stood ? 2 : 1;
   if (state[`told${p.id}`] === said) return [];
   told.set(p.id, said);
   return [words];
@@ -214,7 +220,7 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
     else q['doing'] = 'flee';
     const house = choice?.stand ? undefined : runFrom(ctx, q, spotOf(seen));
     if (!children.has(q.id))
-      told.push(...retold(ctx, q, choiceWords(ctx, q, choice, house), fresh));
+      told.push(...retold(ctx, q, !!choice?.stand, choiceWords(ctx, q, choice, house), fresh));
   }
   for (const [id, child] of carried) {
     const by = awake.find((q) => q.id === id)!;
