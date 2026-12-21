@@ -165,6 +165,16 @@ function choiceWords(
   return why ? ran.replace('{why}', why) : ran.replace(' ({why})', '');
 }
 
+/** What a sighting line cites: the pack come to the midden, else its hunger, else the pack. */
+function sightCause(world: SystemContext['world']): number {
+  const pack = packOf(world)!;
+  return (
+    ((pack['visiting'] && pack['shown'] ? pack['line'] : 0) as number) ||
+    (pack['hungryLine'] as number) ||
+    (pack['line'] as number)
+  );
+}
+
 /** `p`'s choice in words, or nothing when a line within `courage.retell` days told them making
  * the same choice, to stand or not (a pack laid up by the town had two standers told every hour
  * of every night for months, Anvil 2026-12-21). What is told goes in `told` till the line is out. */
@@ -210,6 +220,10 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
   }
   const told: string[] = [];
   const fresh = new Map<number, number>();
+  const cause = sightCause(world);
+  // A new reason the pack is here (hungry now, come to the midden): everyone is told again.
+  if (state['sightedCause'] !== cause)
+    for (const k of Object.keys(state)) if (k.startsWith('told')) delete state[k];
   const children = new Set([...carried.values()].map((c) => c.id));
   for (const q of group) {
     if (carried.has(q.id)) continue;
@@ -248,16 +262,11 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
     .replace('{when}', when);
   const stands = group.filter((q) => choices.get(q.id)?.stand);
   const line = ctx.emit('wild.sighted', {
-    causes: [
-      ((pack['visiting'] && pack['shown'] ? pack['line'] : 0) as number) ||
-        (pack['hungryLine'] as number) ||
-        (pack['line'] as number),
-    ].filter((c) => c > 0),
+    causes: [cause].filter((c) => c > 0),
     actors: [...new Set([...group.map((q) => q.id), ...carried.keys()])],
     data: { pack: pack['name'] as string, came, told: `${told.join('; ')}.` },
   });
-  state['sighted'] = line;
-  state['sightedAt'] = world.tick;
+  Object.assign(state, { sighted: line, sightedAt: world.tick, sightedCause: cause });
   for (const q of stands) addMemory(ctx, q.id, folk.memories.stood, line);
 }
 
