@@ -29,7 +29,7 @@ test('the bell and the Militia law work while paused at 390 px', async ({ page }
   const order = await panel
     .locator('.lawfold')
     .evaluateAll((f) => f.map((x) => (x as HTMLElement).dataset['law']));
-  expect(order.indexOf('militia')).toBe(order.indexOf('strangers') + 1);
+  expect(order.indexOf('militia')).toBe(order.indexOf('town-ways') + 1);
   await panel.getByRole('button', { name: 'Show the militia law' }).click();
   const row = panel.getByRole('group', { name: 'Militia law' });
   await expect(row.getByRole('button')).toHaveText(['None', 'The willing', 'Every able']);

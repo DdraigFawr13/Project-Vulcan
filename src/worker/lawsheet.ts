@@ -33,10 +33,10 @@ const HEARD_BY = new Set(['punishment', 'killing']);
 
 /** The laws shown this way, in the sheet's order. */
 export const RULED = [
-  // The Militia law and the bell lead (P8 Slice 3, V-378): the threat levers in reach.
-  'militia',
   // Town ways sits after Strangers (6D Slice 4).
   'town-ways',
+  // The Militia law and the bell next (P8 Slice 3, V-378): the threat levers in reach.
+  'militia',
   'rations',
   'sickness',
   'punishment',

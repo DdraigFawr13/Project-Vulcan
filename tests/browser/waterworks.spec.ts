@@ -14,7 +14,7 @@ test('works on the land draw joined and page while paused', async ({ page }) => 
   const canvas = page.getByTestId('game').locator('canvas');
   const box = (await canvas.boundingBox())!;
   await page.getByTestId('speed-0').click();
-  // The view opens at 1x: one tile is 32 px. Three bare tiles in a row, looked for row by row in
+  // The view opens at 1x: one tile is 32 px; the bell's row (P8 Slice 3) sets it a tile lower. Three bare tiles in a row, looked for row by row in
   // the map's strip between the bar (to 208 px) and the page (from 515 px).
   const step = 32;
   // A tap on another tile while a page is open opens that tile's page (two taps close together
@@ -31,7 +31,7 @@ test('works on the land draw joined and page while paused', async ({ page }) => 
     return text.startsWith('Tile') && !/on it|lying here|water|planned/.test(text);
   };
   let row = 0;
-  for (const dy of [-120, -184, -56, -152, -88]) {
+  for (const dy of [-120, -184, -56, -152, -88, -24]) {
     const x = box.width / 2 + 60;
     const y = box.height / 2 + dy;
     if ((await bare(x, y)) && (await bare(x + step, y)) && (await bare(x + 2 * step, y))) {
