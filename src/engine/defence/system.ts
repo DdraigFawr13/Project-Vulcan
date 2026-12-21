@@ -9,7 +9,9 @@ import { people, spotOf } from '../band/index.ts';
 import { isNight, predatorsOf, upAndAbout } from '../herding/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { packOf } from '../wild/index.ts';
+import { guardOn } from './guard.ts';
 import { safeNamed } from './refuge.ts';
+import { planDefences, whereOf } from './works.ts';
 
 /** The foe in sight of anyone up and about on the surface nearest one of them, if any. */
 function foeInSight(ctx: SystemContext): { x: number; y: number } | undefined {
@@ -27,16 +29,21 @@ function whyNow(ctx: SystemContext, foe: { x: number; y: number } | undefined): 
   const words = ctx.content.fight.defence.words;
   const pack = packOf(ctx.world);
   if (!foe || !pack) return words.none;
-  const where = ctx.content.wild.pack.where[pack['visiting'] ? 'midden' : 'edge'] ?? '';
+  const where = whereOf(ctx.world, ctx.content);
   return words.seen.replace('{pack}', pack['name'] as string).replace('{where}', where);
 }
 
 /** Rings the bell: a `defence.rang` line citing `cause` and the sighting it answers. `by` is the
- * one who rang it (a guard, Part 2), none for the player. */
-export function ringBell(ctx: SystemContext, cause: number, by?: string): void {
+ * one who rang it (the guard, Part 2, with the foe they saw), none for the player. */
+export function ringBell(
+  ctx: SystemContext,
+  cause: number,
+  by?: string,
+  seen?: { x: number; y: number },
+): void {
   const { state, world } = ctx;
   if (state['ring']) return;
-  const foe = foeInSight(ctx);
+  const foe = seen ?? foeInSight(ctx);
   const sighted = (world.systems['people']?.['sighted'] ?? 0) as number;
   const fresh = world.tick - ((world.systems['people']?.['sightedAt'] ?? 0) as number) <= 60;
   const words = ctx.content.fight.defence.words;
@@ -84,10 +91,26 @@ function setSafe(ctx: SystemContext, data: Readonly<Record<string, unknown>>, ca
   ctx.state['safe'] = house;
 }
 
+/** The guard at their post sees a foe within their sight: they ring the bell (V-378 q3). */
+function guardSees(ctx: SystemContext): void {
+  const g = guardOn(ctx);
+  if (!g) return;
+  const foe = predatorsOf(ctx).find((a) => cheb(spotOf(g.p), spotOf(a)) <= g.sight);
+  if (foe)
+    ringBell(ctx, g.line, g.p['name'] as string, { x: foe['x'] as number, y: foe['y'] as number });
+}
+
 export const defenceSystem: System = {
   id: 'defence',
   every: 'minute',
-  emits: ['defence.rang', 'defence.down', 'defence.safe', 'defence.led'],
+  emits: [
+    'defence.rang',
+    'defence.down',
+    'defence.safe',
+    'defence.led',
+    'defence.guard',
+    'defence.drill',
+  ],
   initialState: { ring: 0, rungAt: 0, seenAt: 0, x: -1, y: -1, safe: 0, safeLine: 0 },
   refs: ['ring', 'safeLine'],
   commands: {
@@ -99,7 +122,9 @@ export const defenceSystem: System = {
   },
   run(ctx) {
     const { state, world } = ctx;
-    if (!state['ring']) return;
+    // Hourly, the Defences row's works (Part 2).
+    if (world.tick % 60 === 0) planDefences(ctx);
+    if (!state['ring']) return guardSees(ctx);
     const foe = foeInSight(ctx);
     if (foe) Object.assign(state, { seenAt: world.tick, x: foe.x, y: foe.y });
     const last = Math.max(state['seenAt'] ?? 0, state['rungAt'] ?? 0);

@@ -3,3 +3,6 @@ export { defenceSystem } from './system.ts';
 export { bellRung } from './bell.ts';
 export { inMilitia, MILITIA } from './militia.ts';
 export { homeShelter, safeNamed, safePlaces } from './refuge.ts';
+export { drilling } from './drill.ts';
+export { guarding, guardOn, postOf } from './guard.ts';
+export { GUARD_POST, nextDefence, postsOf, WATCH_POST, type NextWork } from './works.ts';

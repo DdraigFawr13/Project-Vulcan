@@ -86,6 +86,20 @@
     "quiet": 60,
     "muster": 3,
     "room": 1,
+    "row": {"name": "Defences", "start": 3},
+    "works": ["guard-post", "watch-post"],
+    "post": {"near": 4, "strain": "the militia", "why": "{pack} came down to {where}", "where": "on the side {pack} came from"},
+    "watch": {"reach": 10, "rise": 4, "sight": 2, "why": "to see {pack} twice as far from high ground", "where": "on the high ground by the guard post"},
+    "guard": {"wake": 11, "why": {"post": "the guard post stands", "watch": "the watch post stands, and sees twice as far"}},
+    "drill": {"weekday": 6, "hour": 17, "minutes": 60, "near": 3, "skill": "fighting"},
+    "next": {
+      "none": "No militia: with nobody keeping arms there is nobody to keep a post.",
+      "calm": "Nothing yet: no foe has come near the town.",
+      "post": "A guard post {where}, because {why}.",
+      "watch": "A watch post {where}, {why}.",
+      "done": "Nothing more for now: the guard post and the watch post stand.",
+      "low": "No high ground near the town for a watch post."
+    },
     "words": {
       "by": " by {name}",
       "seen": "{pack} at {where}",

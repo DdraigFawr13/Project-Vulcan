@@ -180,6 +180,8 @@
     "works": [
       { "id": "well", "done": "the water is near the new homes now" },
       { "id": "lamp-post", "done": "a lamp will light the way there at night" },
+      { "id": "guard-post", "done": "a militia guard can keep watch there at night" },
+      { "id": "watch-post", "done": "a guard there sees twice as far" },
       { "id": "cesspit", "done": "the slops go into the pit, not the water" },
       { "id": "stepping-stones", "done": "a plain step now, not a wade" },
       { "id": "bridge-wood", "done": "it walks like a road, dry shod" },

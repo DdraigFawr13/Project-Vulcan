@@ -15,6 +15,8 @@ export const LANE_KIND = 'lane';
 export const MARKET_KIND = 'market';
 /** The big work (6U Slice 7, V-288): one row for whichever work is building. */
 export const WORK_KIND = 'work';
+/** The Defences row (P8 Slice 3 part 2, V-385): the guard post and watch post. */
+export const DEFENCE_KIND = 'defence';
 /** A Build sheet row's name and start level. */
 export function sheetDef(content: EngineContent, kind: string): { name: string; start: number } {
   const rows: Record<string, { name: string; start: number }> = {
@@ -30,6 +32,7 @@ export function sheetDef(content: EngineContent, kind: string): { name: string; 
     [LANE_KIND]: content.town.lane,
     [MARKET_KIND]: content.town.market.build,
     [WORK_KIND]: content.works.row,
+    [DEFENCE_KIND]: content.fight.defence.row,
   };
   return rows[kind] ?? content.buildings.house;
 }
@@ -49,4 +52,5 @@ export const BUILD_KINDS: readonly string[] = [
   LANE_KIND,
   MARKET_KIND,
   WORK_KIND,
+  DEFENCE_KIND,
 ];

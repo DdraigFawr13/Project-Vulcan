@@ -24,7 +24,7 @@ import {
 } from '../wild/index.ts';
 import { isNight, sheltered, shelterFor, upAndAbout } from './flee.ts';
 import { armedWith } from './courage.ts';
-import { loose, strikeChance } from './strike.ts';
+import { blowLands, loose } from './strike.ts';
 import { arrowFor, useArrow } from '../goods/index.ts';
 import { armourOf, blowOn, type Blow, recordFight, weaponName } from './blows.ts';
 import { cryMinute, startCry } from './cry.ts';
@@ -158,7 +158,7 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   for (let round = 0; round < folk.rounds && !hit; round += 1) {
     for (const d of defenders) {
       const weapon = loose(ctx, d);
-      if (weapon && rng.int(100) < strikeChance(ctx, d, weapon)) {
+      if (weapon && blowLands(ctx, rng, d, weapon)) {
         hit = { by: d, weapon };
         break;
       }
@@ -223,7 +223,7 @@ function volley(ctx: SystemContext, wolf: EntityRow): boolean {
     const reach = content.fight.weapons.find((w) => w.id === arrow)?.reach ?? 0;
     if (!arrow || cheb(spotOf(q), spotOf(wolf)) > reach) continue;
     useArrow(world, q.id, arrow);
-    if (rng.int(100) >= strikeChance(ctx, q, arrow)) continue;
+    if (!blowLands(ctx, rng, q, arrow)) continue;
     const line = woundPredator(ctx, wolf, q.id, attackCause(ctx));
     addMemory(ctx, q.id, content.wild.folk.memories.fought, line);
     return true;

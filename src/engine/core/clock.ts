@@ -3,6 +3,7 @@ import type { EngineContent, WorldState } from './types.ts';
 
 /** The forked calendar (src/content/data/calendar.json). */
 export interface CalendarDef {
+  daysPerWeek: number;
   daysPerMonth: number;
   monthsPerYear: number;
   seasons: readonly string[];

@@ -12,6 +12,9 @@ import {
   strainWorks,
   WELL,
   wellsOf,
+  buildWantOf,
+  DEFENCE_KIND,
+  plansOf,
 } from '../build/index.ts';
 import { firesOf, pieceOfFire, placeOf, reachOf } from '../fire/index.ts';
 import { isShrine } from '../faith/index.ts';
@@ -19,6 +22,14 @@ import type { SystemContext } from '../sim/index.ts';
 import { stackOf } from './build.ts';
 import { furnishing } from './carpentry.ts';
 import { able, levelOf, outranked, priorityLine, people, spotOf } from '../band/index.ts';
+
+/** Whether the Defences row's works wait (P8 Slice 3 part 2): the row stands after the Houses row
+ * and a house's plans are open. */
+function defenceWaits(world: WorldState, content: EngineContent): boolean {
+  const row = buildWantOf(world, content, DEFENCE_KIND).level;
+  if (row <= buildWantOf(world, content).level) return false;
+  return plansOf(world).some((r) => r['state'] === 'plan' && r['house']);
+}
 
 /** The planned hearths nobody is making, nearest `p` first, that have their stone or can get it. */
 function openHearths(ctx: SystemContext, p: EntityRow): EntityRow[] {
@@ -31,9 +42,11 @@ function openHearths(ctx: SystemContext, p: EntityRow): EntityRow[] {
   const from = spotOf(p);
   const far = (f: EntityRow) =>
     Math.max(Math.abs((f['x'] as number) - from.x), Math.abs((f['y'] as number) - from.y));
+  const waits = defenceWaits(world, content);
   return furnitureOf(world)
     .filter((f) => {
       if (f['state'] !== 'plan' || on.has(f.id)) return false;
+      if (waits && content.fight.defence.works.includes(f['kind'] as string)) return false;
       const kind = furnitureKind(content, f);
       return kind.job === content.buildings.job;
     })

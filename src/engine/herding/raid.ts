@@ -12,7 +12,7 @@ import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { readyToStand, weigh } from './courage.ts';
 import { armourOf, blowOn, type Blow, recordFight, weaponName } from './blows.ts';
-import { loose, strikeChance } from './strike.ts';
+import { blowLands, loose } from './strike.ts';
 
 /** How the fight with a raider ended: `fled` (goods dropped) or `away` (they kept them). */
 export interface RaidFight {
@@ -145,7 +145,7 @@ function duel(
   const said: string[] = [];
   for (let round = 0; round < content.wild.folk.rounds; round += 1) {
     const mine = loose(ctx, d) ?? content.fight.unarmed;
-    if (rng.int(100) < strikeChance(ctx, d, mine)) {
+    if (blowLands(ctx, rng, d, mine)) {
       const b = blowOn(ctx, rng, mine, armourOf(ctx, outlaw.id));
       if (b) {
         blows.push({ who: outlaw, b });

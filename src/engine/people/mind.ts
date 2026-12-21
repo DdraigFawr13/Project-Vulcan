@@ -32,6 +32,7 @@ import { atTheInn, hungOver } from '../inn/index.ts';
 import { trying } from '../discover/index.ts';
 import { reading, scribing } from '../teach/index.ts';
 import { lateUntil, watching } from '../herding/index.ts';
+import { drilling, guarding } from '../defence/index.ts';
 import { sleptUntil } from '../cunning/index.ts';
 import { pilfer } from '../defy/index.ts';
 import { eatCarried, packForDay, setOffToEat, takeBite } from './bite.ts';
@@ -234,6 +235,9 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
   }
   // Thirst next (P5.2): to the nearest water or the well, to drink to full.
   if (drinking(ctx, p)) return;
+  // The militia's guard at the post, dusk to first light, then the weekly drill on the green
+  // (P8 Slice 3 part 2): fed and watered, before the moot.
+  if (guarding(ctx, p) || drilling(ctx, p)) return;
   // Fed and watered, to the moot or the elder's chair when called to it tonight (6D).
   if (evening && mooting(ctx, p)) {
     p['doing'] = 'moot';

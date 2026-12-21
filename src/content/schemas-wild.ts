@@ -229,6 +229,32 @@ export const FIGHT_SCHEMAS = {
     // shelter holds one person a `room` floor tiles.
     defence: obj({
       ...{ quiet: num({ min: 1 }), muster: count, room: num({ min: 1 }) },
+      // Part 2 (V-385): the works the Defences row asks (furniture ids, built by builders), where
+      // they go and why, the guard's late morning and the weekly drill.
+      row: obj({ name: text, start: num({ min: 1, max: 4 }) }),
+      works: list(str()),
+      post: obj({ near: count, strain: text, why: text, where: text }),
+      watch: obj({
+        reach: num({ min: 1 }),
+        rise: count,
+        sight: num({ min: 1 }),
+        why: text,
+        where: text,
+      }),
+      guard: obj({ wake: num({ min: 0, max: 23 }), why: obj({ post: text, watch: text }) }),
+      drill: obj({
+        ...{
+          weekday: count,
+          hour: num({ min: 0, max: 23 }),
+          minutes: num({ min: 1 }),
+          near: count,
+        },
+        skill: ref('abilities'),
+      }),
+      next: obj({
+        ...{ none: text, calm: text, post: text, watch: text, done: text },
+        low: text,
+      }),
       words: obj({
         ...{ by: text, seen: text, none: text, quiet: text, player: text, home: text },
         calm: text,

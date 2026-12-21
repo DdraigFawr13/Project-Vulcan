@@ -46,3 +46,30 @@ test('the bell and the Militia law work while paused at 390 px', async ({ page }
   expect(await phoneRules(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+// Part 2 (V-378 q5, V-385): the Build sheet's one Defences row, 1 to 4 like the others, says what
+// the colony would put up next and why, and its level moves while paused. The works, the guard
+// and the drill are checked in the engine (works.test.ts).
+test('the Defences row on the Build sheet works while paused at 390 px', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await settle(page, 'smoke', 2);
+  const at = await tick(page);
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByTestId('open-build').click();
+  const panel = page.getByTestId('panel');
+  const row = panel.getByTestId('build-defences');
+  await row.scrollIntoViewIfNeeded();
+  await expect(row).toContainText('Defences');
+  await expect(panel.getByTestId('build-defence-next')).toContainText('No militia');
+  const raise = row.getByRole('button', { name: 'Defences: raise' });
+  const box = (await raise.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(42);
+  await expect(row.locator('.val')).toContainText(String(3));
+  await raise.click();
+  await expect(row.locator('.val')).toContainText(String(2));
+  expect((await tick(page)) - at).toBeLessThanOrEqual(2);
+  expect(await phoneRules(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});

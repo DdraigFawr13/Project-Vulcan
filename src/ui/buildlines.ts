@@ -3,6 +3,19 @@
 import type { BuildRow, BuildView } from '../worker/index.ts';
 import { el } from './dom.ts';
 
+export type BuildKind =
+  | 'house'
+  | 'field'
+  | 'smithy'
+  | 'pasture'
+  | 'road'
+  | 'tavern'
+  | 'school'
+  | 'hall'
+  | 'lane'
+  | 'market'
+  | 'work'
+  | 'defence';
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "Cottage, 4 beds, west of the green: planned. 0 of 75 stone and 0 of 20 logs here." */
