@@ -10,7 +10,17 @@ import { talkersOf } from '../colony/index.ts';
 import { charge, leavingOf } from '../defy/index.ts';
 import { alive, awake, kinOf, personOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { barnOf, fromBarn, inStore, itemsOf, takeFrom } from '../goods/index.ts';
+import {
+  backToBarn,
+  barnOf,
+  fromBarn,
+  inStore,
+  itemsAt,
+  itemsOf,
+  layItem,
+  takeFrom,
+} from '../goods/index.ts';
+import { fightRaid } from '../herding/index.ts';
 import { lordName, lordRow } from '../lord/index.ts';
 import { bandOf, heldMemoriesOf } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -134,11 +144,42 @@ function storeFood(
   return { kind, at: { x: i['x'] as number, y: i['y'] as number, z: 0 }, stacks };
 }
 
-/** Takes up to `n` from the stacks; how many. */
-function takeStacks(ctx: SystemContext, stacks: readonly EntityRow[], n: number): number {
+/** Where a raid took goods from, so they can go back if the raider drops them. */
+interface Took {
+  x: number;
+  y: number;
+  n: number;
+}
+
+/** Takes up to `n` from the stacks; how many. Each take is noted in `from` when given. */
+function takeStacks(
+  ctx: SystemContext,
+  stacks: readonly EntityRow[],
+  n: number,
+  from: Took[] = [],
+): number {
   let got = 0;
-  for (const i of stacks) if (got < n) got += takeFrom(ctx.world, i, n - got);
+  for (const i of stacks) {
+    if (got >= n) break;
+    const [x, y] = [i['x'] as number, i['y'] as number];
+    const took = takeFrom(ctx.world, i, n - got);
+    from.push({ x, y, n: took });
+    got += took;
+  }
   return got;
+}
+
+/** Goods a caught raider dropped go back where they were taken: into the barn's lord's share, or
+ * onto the store stacks they came from (one stack of a kind on a tile), else laid there anew. */
+function putBack(ctx: SystemContext, t: NonNullable<ReturnType<typeof takeFor>>, line: number) {
+  const { world } = ctx;
+  if (t.barn && backToBarn(world, t.kind, t.got)) return;
+  const from: Took[] = t.from.length ? t.from : [{ x: t.at.x, y: t.at.y, n: t.got }];
+  for (const f of from) {
+    const s = itemsAt(world, f.x, f.y, 0).find((i) => i['kind'] === t.kind);
+    if (s) s['count'] = (s['count'] as number) + f.n;
+    else layItem(world, { kind: t.kind, count: f.n, x: f.x, y: f.y, z: 0, made: line }, {});
+  }
 }
 
 const itemName = (ctx: SystemContext, kind: string): string =>
@@ -152,10 +193,12 @@ function takeFor(ctx: SystemContext, foe: boolean, mouths: number) {
     .filter((b) => content.life.eat[b.kind] && !content.life.lastResort.includes(b.kind))
     .sort((a, b) => b.count - a.count)[0];
   const at = barnSpot(world);
+  const from: Took[] = [];
   if (foe && barn && at)
-    return { kind: barn.kind, got: fromBarn(world, barn.kind, n), at, barn: true };
+    return { kind: barn.kind, got: fromBarn(world, barn.kind, n), at, barn: true, from };
   const s = storeFood(ctx);
-  return s ? { kind: s.kind, got: takeStacks(ctx, s.stacks, n), at: s.at, barn: false } : undefined;
+  if (!s) return undefined;
+  return { kind: s.kind, got: takeStacks(ctx, s.stacks, n, from), at: s.at, barn: false, from };
 }
 
 /** At night with under `raid.below` days' food, one of the camp raids. */
@@ -170,7 +213,8 @@ export function raid(ctx: SystemContext, camp: EntityRow): void {
   const foe = rows.some((x) => x['why'] === 'lord');
   const t = takeFor(ctx, foe, rows.length);
   if (!t?.got) return;
-  const seen = seersAt(ctx, t.at, content.life.sight).slice(0, 1);
+  const seers = seersAt(ctx, t.at, content.life.sight).filter((q) => q.id !== p.id);
+  const seen = seers.slice(0, 1);
   const line = ctx.emit('outlaw.raided', {
     causes: [r['line'] as number, camp['line'] as number].filter((c) => c > 0),
     actors: [p.id, ...seen.map((q) => q.id)],
@@ -181,9 +225,17 @@ export function raid(ctx: SystemContext, camp: EntityRow): void {
       seen: seen.length ? ` ${seen[0]!['name'] as string} sees it.` : '',
     },
   });
-  camp['food'] = (camp['food'] as number) + t.got;
   camp['raided'] = world.tick;
-  if (!seen.length) return;
+  if (!seen.length) {
+    camp['food'] = (camp['food'] as number) + t.got;
+    return;
+  }
+  // Caught at it (P8 Slice 2, V-376 q3): those who see it may stand; struck or outnumbered, the
+  // outlaw drops what they took and runs.
+  const goods = itemName(ctx, t.kind);
+  const fought = fightRaid(ctx, p, t.at, seers, goods, line);
+  if (fought?.ended === 'fled') putBack(ctx, t, fought.line);
+  else camp['food'] = (camp['food'] as number) + t.got;
   charge(ctx, p, t.barn ? 'hid' : 'took', { caught: line, deed: line }, seen, { count: t.got });
   if (t.barn) noteFoe(camp, seen, line, 'strike at his tithe barn');
 }

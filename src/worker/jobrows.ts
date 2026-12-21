@@ -19,6 +19,10 @@ export function jobShown(world: WorldState, job: string): boolean {
   if (job === content.clothes.tan.job)
     return stationsOf(world).some((s) => s['kind'] === 'pits' && s['state'] === 'built');
   if (job === 'smith') return piecesOf(world, 'forge').some((f) => f['state'] === 'built');
+  // The arms trades (P8 Slice 2) wait for their workplace: the forge, the carpenter's bench.
+  const arms = content.fight.arms.makes.find((m) => m.job === job);
+  if (arms)
+    return piecesOf(world, content.jobs.find((j) => j.id === job)?.workplace ?? '').length > 0;
   // The work of the gift (P7 Slice 3) waits for someone taught a gift.
   if (job === content.gift.cast.job.id)
     return (world.entities['gift'] ?? []).some(

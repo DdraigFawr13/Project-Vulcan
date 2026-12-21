@@ -83,6 +83,20 @@ describe('no child in a fight (V-250 q6, V-376 q5)', () => {
   });
 });
 
+describe('the sighting line', () => {
+  it('does not tell the same choices again within the day', () => {
+    const { w, parent, child, wolf, spot } = setUp(12);
+    put(child, { ...greenOf(w), z: 0 }, 'sleep');
+    for (let k = 0; k < 4; k += 1) {
+      put(parent, spot, '');
+      Object.assign(wolf, { ...openRing(w, spot, 4), path: [], state: '' });
+      step(w, sim, 61);
+    }
+    const told = lines(w, 'wild.sighted').map((e) => e.data['told'] as string);
+    expect(told.filter((t) => t.includes(parent['name'] as string))).toHaveLength(1);
+  });
+});
+
 describe('a blow by weapon and armour (V-376 q4)', () => {
   /** Deep or grave wounds in 1,000 blows of `weapon` on one wearing `armour`. */
   const deepOf = (weapon: string, armour: string[]): number => {

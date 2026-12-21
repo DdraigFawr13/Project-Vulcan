@@ -47,6 +47,7 @@
       { "event": "health.unburied", "weight": 4, "many": "{Times} a body lay unburied for a day: {list}.", "item": "{name}" },
       { "event": "defy.left", "weight": 9, "title": "{name} left the valley" },
       { "event": "outlaw.found", "weight": 6, "title": "outlaws were found camping in the {where}" },
+      { "event": "outlaw.fought", "weight": 5, "title": "{outlaw} was caught raiding and fought", "many": "{Times} an outlaw was caught raiding and fought: {list}.", "item": "{outlaw}" },
       { "event": "outlaw.pardoned", "weight": 6, "title": "{name} was pardoned and came home from the woods" },
       { "event": "outlaw.home", "weight": 5, "title": "{name} came home from the woods" },
       { "event": "cell.built", "weight": 4, "title": "{name} went to live apart in a cell" },

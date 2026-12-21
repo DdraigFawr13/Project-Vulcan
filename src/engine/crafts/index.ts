@@ -1,4 +1,5 @@
 // Public surface of the crafts system.
+export { arming, takeUpArmouring, takeUpFletching } from './arms.ts';
 export { beekeeping, takeUpBeekeeping } from './beekeep.ts';
 export { building, reachableStacks, stackOf, takeUpBuilding } from './build.ts';
 export { furnishing, takeUpCarpentry } from './carpentry.ts';

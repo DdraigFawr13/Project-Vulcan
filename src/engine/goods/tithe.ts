@@ -87,6 +87,15 @@ export function fromBarn(world: WorldState, kind: string, count: number): number
   return n + (n < count ? fromAsks(world, kind, count - n) : 0);
 }
 
+/** Puts `count` of `kind` back in the barn's lord's share (a caught raider dropped it); false when
+ * the barn keeps no row for that kind. */
+export function backToBarn(world: WorldState, kind: string, count: number): boolean {
+  const row = titheRow(world, kind);
+  if (!row) return false;
+  row['barn'] = (row['barn'] as number) + count;
+  return true;
+}
+
 /** Whether surface tile (x, y) lies in the lord's forest (6C Slice 2): within `forest.reach` of
  * its middle, while the forest is the lord's (not granted to the colony). */
 export function inForest(world: WorldState, content: EngineContent, x: number, y: number): boolean {

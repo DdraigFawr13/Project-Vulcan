@@ -6,7 +6,7 @@
 // decisions of everyone who sees it in one go are one line, `wild.sighted`, naming each, at most
 // an hour (the later come to their own, silently). Stance is `doing`: `stand` or `flee`, which
 // holds while a predator stays in sight. Nobody is ordered (V-041); it is their own nerve.
-import { clockAt, type EntityRow, cheb } from '../core/index.ts';
+import { clockAt, type EntityRow, cheb, TICKS_PER_DAY } from '../core/index.ts';
 import { dirFrom, greenOf, housesOf, houseName, rectOf, roomAt } from '../build/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
 import { hoursOf } from '../law/index.ts';
@@ -15,7 +15,7 @@ import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { animalsOf, packOf, whenWord } from '../wild/index.ts';
 import { inCry } from './cry.ts';
-import { armedWith, readyToStand, weigh, type Weighed } from './courage.ts';
+import { armedWith, breaking, readyToStand, weigh, type Weighed } from './courage.ts';
 import { grown } from '../family/index.ts';
 import { lineOf, people, spotOf, walkTo } from '../band/index.ts';
 
@@ -165,6 +165,39 @@ function choiceWords(
   return why ? ran.replace('{why}', why) : ran.replace(' ({why})', '');
 }
 
+/** What a sighting line cites: the pack come to the midden, else its hunger, else the pack. */
+function sightCause(world: SystemContext['world']): number {
+  const pack = packOf(world)!;
+  return (
+    ((pack['visiting'] && pack['shown'] ? pack['line'] : 0) as number) ||
+    (pack['hungryLine'] as number) ||
+    (pack['line'] as number)
+  );
+}
+
+/** `p`'s choice in words, or nothing when a line within `courage.retell` days told them making
+ * the same choice, to stand or not (a pack laid up by the town had two standers told every hour
+ * of every night for months, Anvil 2026-12-21). What is told goes in `told` till the line is out. */
+function retold(
+  ctx: SystemContext,
+  p: EntityRow,
+  stood: boolean,
+  words: string,
+  told: Map<number, number>,
+): string[] {
+  const { state, world } = ctx;
+  const days = ctx.content.fight.courage.retell;
+  for (const k of Object.keys(state))
+    if (k.startsWith('toldAt') && world.tick - state[k]! >= days * TICKS_PER_DAY) {
+      delete state[k];
+      delete state[`told${k.slice(6)}`];
+    }
+  const said = stood ? 2 : 1;
+  if (state[`told${p.id}`] === said) return [];
+  told.set(p.id, said);
+  return [words];
+}
+
 /** The decisions of everyone newly in sight of a predator, as one group: each weighs standing
  * (courage.ts), a grown-up near a child takes them in, and the `wild.sighted` line (when none was
  * written in the hour) names each choice and its reasons. */
@@ -186,6 +219,11 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
     choices.set(q.id, weigh(ctx, q, beside, danger, Math.max(1, seenBy(ctx, q).length)));
   }
   const told: string[] = [];
+  const fresh = new Map<number, number>();
+  const cause = sightCause(world);
+  // A new reason the pack is here (hungry now, come to the midden): everyone is told again.
+  if (state['sightedCause'] !== cause)
+    for (const k of Object.keys(state)) if (k.startsWith('told')) delete state[k];
   const children = new Set([...carried.values()].map((c) => c.id));
   for (const q of group) {
     if (carried.has(q.id)) continue;
@@ -195,7 +233,8 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
     if (choice?.stand) q['doing'] = 'stand';
     else q['doing'] = 'flee';
     const house = choice?.stand ? undefined : runFrom(ctx, q, spotOf(seen));
-    if (!children.has(q.id)) told.push(choiceWords(ctx, q, choice, house));
+    if (!children.has(q.id))
+      told.push(...retold(ctx, q, !!choice?.stand, choiceWords(ctx, q, choice, house), fresh));
   }
   for (const [id, child] of carried) {
     const by = awake.find((q) => q.id === id)!;
@@ -207,7 +246,10 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
     );
   }
   // One line an hour, unless a child is taken in: who chose to is always told (V-376 q5).
+  if (!told.length) return;
   if (!carried.size && state['sighted'] && world.tick - (state['sightedAt'] ?? 0) < 60) return;
+  for (const [id, said] of fresh)
+    Object.assign(state, { [`told${id}`]: said, [`toldAt${id}`]: world.tick });
   const pack = packOf(world)!;
   const green = greenOf(world);
   const when = whenWord(ctx);
@@ -220,16 +262,11 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
     .replace('{when}', when);
   const stands = group.filter((q) => choices.get(q.id)?.stand);
   const line = ctx.emit('wild.sighted', {
-    causes: [
-      ((pack['visiting'] && pack['shown'] ? pack['line'] : 0) as number) ||
-        (pack['hungryLine'] as number) ||
-        (pack['line'] as number),
-    ].filter((c) => c > 0),
+    causes: [cause].filter((c) => c > 0),
     actors: [...new Set([...group.map((q) => q.id), ...carried.keys()])],
     data: { pack: pack['name'] as string, came, told: `${told.join('; ')}.` },
   });
-  state['sighted'] = line;
-  state['sightedAt'] = world.tick;
+  Object.assign(state, { sighted: line, sightedAt: world.tick, sightedCause: cause });
   for (const q of stands) addMemory(ctx, q.id, folk.memories.stood, line);
 }
 
@@ -252,6 +289,30 @@ function lyingLow(ctx: SystemContext, p: EntityRow): boolean {
   if (p['doing'] !== 'sleep' || (p['path'] as number[]).length || !sheltered(ctx, p)) return false;
   if (!seenBy(ctx, p).length) return false;
   if (!restTime(ctx, p, ctx.content.life.sleep.wake)) p['doing'] = 'flee';
+  return true;
+}
+
+/** A stander deeply hurt, or with foes within striking reach at two to one (V-376 q2), breaks
+ * and runs: one `wild.broke` line. True when they broke. */
+function breaks(ctx: SystemContext, p: EntityRow, near: EntityRow): boolean {
+  const close = ctx.content.wild.folk.beside;
+  const foes = predatorsOf(ctx).filter(
+    (a) => a['state'] !== 'flee' && cheb(spotOf(a), spotOf(p)) <= close,
+  ).length;
+  const side = people(ctx.world).filter(
+    (q) =>
+      (q['doing'] === 'stand' || q['doing'] === 'answer') && cheb(spotOf(q), spotOf(p)) <= close,
+  ).length;
+  const why = breaking(ctx, p, foes, side);
+  if (!why) return false;
+  p['doing'] = 'flee';
+  runFrom(ctx, p, spotOf(near));
+  const def = ctx.content.wild.predators.find((d) => d.kind === near['kind']);
+  ctx.emit('wild.broke', {
+    causes: [ctx.state['sighted'] as number].filter((c) => c > 0),
+    actors: [p.id],
+    data: { name: p['name'] as string, species: def?.name ?? 'wolf', why },
+  });
   return true;
 }
 
@@ -279,6 +340,7 @@ export function predatorRung(ctx: SystemContext, p: EntityRow): boolean {
   )[0]!;
   if (stance === 'stand') {
     p['path'] = [];
+    if (breaks(ctx, p, near)) return true;
     // Nobody stands guard through their night: at bedtime they make for a shut room like the rest.
     if (!restTime(ctx, p, restSeek(ctx, p))) return true;
     p['doing'] = 'flee';

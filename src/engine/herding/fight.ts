@@ -7,8 +7,8 @@
 // and depth drawn by weight into the health system. One line, `wild.attacked`, tells it all and
 // cites the sighting; the pack then draws off to its den. Witnesses within `witness` remember.
 import { streamFor, type EntityRow, list, cheb } from '../core/index.ts';
-import { charmHeld, relicGift } from '../entity/index.ts';
-import { heldSpeed, people, skillOf, spotOf } from '../band/index.ts';
+import { charmHeld } from '../entity/index.ts';
+import { people, spotOf } from '../band/index.ts';
 import { isDown, pronouns, wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -24,7 +24,9 @@ import {
 } from '../wild/index.ts';
 import { isNight, sheltered, shelterFor, upAndAbout } from './flee.ts';
 import { armedWith } from './courage.ts';
-import { armourOf, blowOn, type Blow, recordFight } from './blows.ts';
+import { loose, strikeChance } from './strike.ts';
+import { arrowFor, useArrow } from '../goods/index.ts';
+import { armourOf, blowOn, type Blow, recordFight, weaponName } from './blows.ts';
 import { cryMinute, startCry } from './cry.ts';
 import { grown } from '../family/index.ts';
 
@@ -106,6 +108,8 @@ export function attacksMinute(ctx: SystemContext): void {
     for (const t of near) {
       if (!memo.has(t.id)) memo.set(t.id, exposed(ctx, t));
       if (!memo.get(t.id)) continue;
+      // Arrows meet a wolf closing on someone; one struck turns away limping.
+      if (volley(ctx, wolf)) break;
       if (cheb(spotOf(t), spotOf(wolf)) <= 1) return fallOn(ctx, wolf, t);
       if (world.tick % content.wild.move.trot === 0)
         approach(ctx, wolf, t['x'] as number, t['y'] as number);
@@ -135,6 +139,9 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   const { world, content } = ctx;
   const folk = content.wild.folk;
   const rng = streamFor(world, 'wild');
+  // A spear strikes first, from further off, and a bow from further still (V-376 defaults).
+  const reach = (q: EntityRow) =>
+    content.fight.weapons.find((x) => x.id === armedWith(ctx, q))?.reach ?? 1;
   const defenders = people(world).filter(
     (q) =>
       q.id !== target.id &&
@@ -142,27 +149,16 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
       upAndAbout(ctx, q) &&
       (q['doing'] === 'stand' || q['doing'] === 'answer') &&
       !!armedWith(ctx, q) &&
-      cheb(spotOf(q), spotOf(target)) <= folk.beside,
+      cheb(spotOf(q), spotOf(target)) <= Math.max(folk.beside, reach(q)),
   );
-  // A spear strikes first, from further off (V-376 defaults).
-  const reach = (q: EntityRow) =>
-    content.fight.weapons.find((x) => x.id === armedWith(ctx, q))?.reach ?? 1;
   defenders.sort((a, b) => reach(b) - reach(a) || a.id - b.id);
-  const jobSkill = content.jobs.find((j) => j.id === content.work.hunt.job)?.skill ?? '';
   const armour = armourOf(ctx, target.id);
   const bites: Blow[] = [];
   let hit: { by: EntityRow; weapon: string } | undefined;
   for (let round = 0; round < folk.rounds && !hit; round += 1) {
     for (const d of defenders) {
-      const weapon = armedWith(ctx, d)!;
-      const base = Math.min(
-        folk.strike.most,
-        folk.strike.base +
-          // An old blade, bow or helm (P7 Slice 7) strikes as so many levels more of skill.
-          folk.strike.perLevel *
-            (skillOf(world, d, jobSkill) + relicGift(world, content, d.id, 'combat')),
-      );
-      if (rng.int(100) < Math.floor((base * (heldSpeed(ctx, d.id, weapon) || 100)) / 100)) {
+      const weapon = loose(ctx, d);
+      if (weapon && rng.int(100) < strikeChance(ctx, d, weapon)) {
         hit = { by: d, weapon };
         break;
       }
@@ -181,7 +177,10 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   recordFight(
     ctx,
     {
-      ...{ kind: 'wolf', at: target, foe: wolf.id, sides: defenders.map((d) => d.id) },
+      ...{ kind: 'wolf', at: spotOf(target), target: target.id, foe: wolf.id },
+      sides: defenders.map((d) => d.id),
+    },
+    {
       from: (ctx.state['fFrom'] as number | undefined) || world.tick,
       ended: endedAs(ctx, wolf, !!hit, bites.length),
     },
@@ -210,6 +209,26 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
       addMemory(ctx, q.id, folk.memories.attack, line, target.id);
   if (bites.length) ranFrom(ctx, target, line);
   drawOff(ctx, line);
+}
+
+/** Those standing with a bow shoot once a minute at a wolf closing on someone, from up to their
+ * arrows' reach (V-376 defaults); a hit sends it off limping, or kills it. True when hit. */
+function volley(ctx: SystemContext, wolf: EntityRow): boolean {
+  const { world, content } = ctx;
+  const rng = streamFor(world, 'wild');
+  for (const q of people(world)) {
+    if (q['doing'] !== 'stand' && q['doing'] !== 'answer') continue;
+    if (!upAndAbout(ctx, q) || !grown(world, content, q)) continue;
+    const arrow = arrowFor(world, content, q.id);
+    const reach = content.fight.weapons.find((w) => w.id === arrow)?.reach ?? 0;
+    if (!arrow || cheb(spotOf(q), spotOf(wolf)) > reach) continue;
+    useArrow(world, q.id, arrow);
+    if (rng.int(100) >= strikeChance(ctx, q, arrow)) continue;
+    const line = woundPredator(ctx, wolf, q.id, attackCause(ctx));
+    addMemory(ctx, q.id, content.wild.folk.memories.fought, line);
+    return true;
+  }
+  return false;
 }
 
 /** How a wolf fight ended, for its row: the wolf killed or fled, else the one fallen on bitten or
@@ -246,7 +265,7 @@ function describe(
   const words = content.wild.folk.words;
   const species = content.wild.predators.find((p) => p.kind === wolf['kind'])!.name;
   const why = whyWords(ctx, target);
-  const tool = (k: string) => content.tools.kinds.find((t) => t.id === k)?.name ?? k;
+  const tool = (k: string) => weaponName(content, k);
   const killed = hit && (wolf['hurt'] as number) + 1 >= content.wild.folk.hits;
   const fight = hit
     ? ` ${(killed ? words.slew : words.struck)

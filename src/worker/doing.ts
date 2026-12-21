@@ -222,6 +222,21 @@ function schoolLeisure(world: WorldState, p: EntityRow, say: Say): WalkerView['n
 }
 
 /** Each job's sentence; a job not here is hauling. */
+/** An arms trade (P8 Slice 2): what is being made, and for whom and why (fight.json `arms`). */
+function armsDoing(world: WorldState, p: EntityRow, say: Say): string {
+  const [item, , of] = String(p['make']).split(':');
+  const make = content.fight.arms.makes.find((m) => m.item === item);
+  const name = itemName(content, item ?? '');
+  const what = make && make.count > 1 ? `${make.count} ${name}` : `a ${name}`;
+  const who = (world.entities['person'] ?? []).find((q) => q.id === Number(of));
+  const a = content.fight.arms;
+  const held = (world.entities['memory'] ?? []).find(
+    (m) => m['person'] === who?.id && a.memories.includes(m['memory'] as string),
+  );
+  const why = a.why[(held?.['memory'] as string) ?? a.bitten] ?? '';
+  return say('arms', { what, who: (who?.['name'] as string) ?? 'someone', why });
+}
+
 const JOB_PHRASES = new Map<string, Phrase>([
   ['build', building],
   ['carpentry', keyed(carpentryDoing)],
@@ -237,6 +252,8 @@ const JOB_PHRASES = new Map<string, Phrase>([
   ['potter', potting],
   ['cooper', (_w, p, say) => say(p['make'] === 'carry' ? 'coopered' : 'cooper')],
   ['smith', smithing],
+  ['armour', armsDoing],
+  ['fletch', armsDoing],
   ['farm', farming],
   ['herd', keyed(herdDoing)],
   ['hearth', (world, p, say) => say('hearth', hearthDoing(world, p))],

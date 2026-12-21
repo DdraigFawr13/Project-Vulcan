@@ -1,6 +1,7 @@
 {
   "courage": {
     "stand": 8,
+    "retell": 7,
     "ready": 6,
     "high": 6000,
     "low": 2000,
@@ -33,7 +34,7 @@
     {"id": "right-leg", "weight": 10}
   ],
   "weapons": [
-    {"id": "bite", "wound": "bite", "reach": 1, "severities": [55, 38, 7]},
+    {"id": "bite", "wound": "bite", "reach": 1, "severities": [55, 38, 7], "parts": [{"id": "left-leg", "weight": 25}, {"id": "right-leg", "weight": 25}, {"id": "left-arm", "weight": 18}, {"id": "right-arm", "weight": 17}, {"id": "body", "weight": 10}, {"id": "head", "weight": 5}]},
     {"id": "fists", "wound": "break", "reach": 1, "severities": [90, 10, 0]},
     {"id": "axe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
     {"id": "sickle", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
@@ -41,9 +42,43 @@
     {"id": "pick", "wound": "pierced", "reach": 1, "severities": [55, 38, 7]},
     {"id": "hammer", "wound": "break", "reach": 1, "severities": [55, 38, 7]},
     {"id": "blade", "wound": "cut", "reach": 1, "severities": [40, 45, 15]},
-    {"id": "spear", "wound": "pierced", "reach": 2, "severities": [45, 40, 15]}
+    {"id": "spear", "wound": "pierced", "reach": 2, "severities": [45, 40, 15]},
+    {"id": "bone-arrows", "wound": "pierced", "reach": 6, "severities": [55, 38, 7]},
+    {"id": "iron-arrows", "wound": "pierced", "reach": 6, "severities": [45, 40, 15]}
   ],
+  "unarmed": "fists",
+  "bows": [{"item": "hunting-bow", "arrows": ["iron-arrows", "bone-arrows"]}],
   "armour": [
-    {"item": "leather-coat", "covers": ["body", "left-arm", "right-arm"], "stops": ["bite", "cut", "break"], "turns": 0}
-  ]
+    {"item": "leather-coat", "covers": ["body", "left-arm", "right-arm"], "stops": ["bite", "cut", "break"], "turns": 0, "put": "worn"},
+    {"item": "war-helm", "covers": ["head"], "stops": ["bite", "cut", "break", "pierced"], "turns": 0, "put": "stand"},
+    {"item": "round-shield", "covers": [], "stops": [], "turns": 33, "put": "stand"},
+    {"item": "mail-shirt", "covers": ["body", "left-arm", "right-arm"], "stops": ["bite", "cut", "break", "pierced"], "turns": 0, "put": "stand"}
+  ],
+  "arms": {
+    "memories": ["stood-together", "fought-off", "saw-attack"],
+    "bitten": "bite",
+    "arrows": 12,
+    "why": {"stood-together": "stood against the pack", "fought-off": "fought off an attacker", "saw-attack": "saw an attack", "bite": "was bitten"},
+    "words": "{name} made {what} for {for}, who {why}",
+    "makes": [
+      {"item": "war-helm", "job": "armour", "count": 1, "minutes": 240, "from": [[{"kind": "bronze-ingot", "count": 1}, {"kind": "charcoal", "count": 1}], [{"kind": "iron-ingot", "count": 1}, {"kind": "charcoal", "count": 1}]]},
+      {"item": "round-shield", "job": "armour", "count": 1, "minutes": 180, "from": [[{"kind": "logs", "count": 2}, {"kind": "leather", "count": 1}], [{"kind": "logs", "count": 2}, {"kind": "hide", "count": 1}]]},
+      {"item": "mail-shirt", "job": "armour", "count": 1, "minutes": 720, "from": [[{"kind": "iron-ingot", "count": 3}, {"kind": "charcoal", "count": 2}], [{"kind": "bronze-ingot", "count": 3}, {"kind": "charcoal", "count": 2}]]},
+      {"item": "hunting-bow", "job": "fletch", "count": 1, "minutes": 240, "from": [[{"kind": "logs", "count": 1}]]},
+      {"item": "iron-arrows", "job": "fletch", "count": 12, "minutes": 180, "from": [[{"kind": "logs", "count": 1}, {"kind": "iron-ingot", "count": 1}]]},
+      {"item": "bone-arrows", "job": "fletch", "count": 12, "minutes": 120, "from": [[{"kind": "logs", "count": 1}, {"kind": "bone", "count": 1}]]}
+    ]
+  },
+  "break": {"deep": "deep", "fresh": 60, "outnumbered": 2, "words": {"hurt": "badly hurt", "outnumbered": "outnumbered two to one"}},
+  "raid": {
+    "words": {
+      "spare": "{name} would not strike {outlaw}",
+      "struck": "{name} struck {outlaw} with {their} {weapon} ({wound}), and {outlaw} dropped the {goods} and ran",
+      "turned": "{name}'s shield turned {outlaw}'s blow",
+      "hit": "{outlaw} struck {name} with {their} {weapon} ({wound})",
+      "many": "{outlaw} saw {count} stand against {them}, dropped the {goods} and ran",
+      "broke": "{name} broke and ran ({why})",
+      "away": "{outlaw} got away with the {goods}"
+    }
+  }
 }
