@@ -153,9 +153,40 @@ export const WILD_SCHEMAS = {
       compass: list(text, 8),
       when: list(obj({ from: count, to: count, word: text })),
       words: obj({
-        ...{ came: text, seen: text, stood: text, ran: text, ranAway: text, last: text },
+        ...{ came: text, seen: text, last: text },
         ...{ alone: text, struck: text, slew: text, bitten: text, bitePart: text, unhurt: text },
       }),
     }),
+  }),
+};
+
+// The fight (P8 Slice 2, V-376, docs/THE_FIGHT.md): who stands, children taken in, and the wounds
+// a blow leaves by weapon and armour. `courage`: a grown-up stands at `stand` or more, summing
+// `weights` for the reasons that hold (bold, armed, up to `besideMost` beside them, kin or a friend
+// in danger, good spirits at `high` mood or more; timid, low spirits under `low`, a wound,
+// outnumbered); `ready` (own reasons only) makes one an ally and lets them hear the cry; lines name
+// the `most` biggest reasons. `carry`: a grown-up within `near` tiles of a child in danger, a
+// parent first, chooses to take them in. A blow's part is drawn from `parts` (a bite from wild's);
+// each weapon (a tool kind, `bite` or `fists`) its wound kind, reach in tiles and light, deep,
+// grave weights. Armour worn makes a wound to a part it `covers` one step lighter when its kind is
+// one it `stops`, and turns `turns` per cent of blows.
+export const FIGHT_SCHEMAS = {
+  fight: obj({
+    courage: obj({
+      ...{ stand: count, ready: count, high: count, low: count, besideMost: count, most: count },
+      weights: obj({
+        ...{ bold: num(), armed: num(), beside: num(), kin: num(), spirits: num() },
+        ...{ timid: num(), low: num(), wounded: num(), outnumbered: num() },
+      }),
+      words: obj({
+        ...{ armed: text, beside: text, kin: text, spirits: text, low: text, wounded: text },
+        ...{ outnumbered: text, unarmed: text, alone: text, short: text, child: text },
+        ...{ stood: text, ran: text },
+      }),
+    }),
+    carry: obj({ near: count, words: text }),
+    parts: list(obj({ id: str(), weight: count })),
+    weapons: list(obj({ id, wound: str(), reach: num({ min: 1 }), severities: list(count, 3) })),
+    armour: list(obj({ item: ref('items'), covers: texts, stops: texts, turns: count })),
   }),
 };

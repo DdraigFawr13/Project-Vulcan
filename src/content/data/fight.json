@@ -1,0 +1,49 @@
+{
+  "courage": {
+    "stand": 8,
+    "ready": 6,
+    "high": 6000,
+    "low": 2000,
+    "besideMost": 2,
+    "most": 3,
+    "weights": {"bold": 3, "armed": 3, "beside": 2, "kin": 3, "spirits": 1, "timid": -3, "low": -2, "wounded": -3, "outnumbered": -2},
+    "words": {
+      "armed": "{weapon} in hand",
+      "beside": "{name} beside {them}",
+      "kin": "{name} in danger",
+      "spirits": "good spirits",
+      "low": "low spirits",
+      "wounded": "a wound",
+      "outnumbered": "outnumbered",
+      "unarmed": "nothing to fight with",
+      "alone": "nobody beside {them}",
+      "short": "too few beside {them}",
+      "child": "a child",
+      "stood": "{name} stood ({why})",
+      "ran": "{name} ran{to} ({why})"
+    }
+  },
+  "carry": {"near": 8, "words": "{name} chose to take {child} in"},
+  "parts": [
+    {"id": "head", "weight": 20},
+    {"id": "body", "weight": 30},
+    {"id": "left-arm", "weight": 15},
+    {"id": "right-arm", "weight": 15},
+    {"id": "left-leg", "weight": 10},
+    {"id": "right-leg", "weight": 10}
+  ],
+  "weapons": [
+    {"id": "bite", "wound": "bite", "reach": 1, "severities": [55, 38, 7]},
+    {"id": "fists", "wound": "break", "reach": 1, "severities": [90, 10, 0]},
+    {"id": "axe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
+    {"id": "sickle", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
+    {"id": "hoe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
+    {"id": "pick", "wound": "pierced", "reach": 1, "severities": [55, 38, 7]},
+    {"id": "hammer", "wound": "break", "reach": 1, "severities": [55, 38, 7]},
+    {"id": "blade", "wound": "cut", "reach": 1, "severities": [40, 45, 15]},
+    {"id": "spear", "wound": "pierced", "reach": 2, "severities": [45, 40, 15]}
+  ],
+  "armour": [
+    {"item": "leather-coat", "covers": ["body", "left-arm", "right-arm"], "stops": ["bite", "cut", "break"], "turns": 0}
+  ]
+}

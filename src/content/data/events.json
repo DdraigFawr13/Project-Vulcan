@@ -366,7 +366,7 @@
 {"id":"work.followedTracks","importance":1,"template":"{name} came on {species} tracks {dir}, a few hours old, and followed them."},
 {"id":"work.trackingPack","importance":2,"template":"{name} and {other} set out after the pack along its fresh tracks {dir} of the green: it had attacked {days} days before."},
 {"id":"wild.tracksFound","importance":2,"template":"{pack} left tracks near the town, a few hours old, and {name} found them."},
-{"id":"wild.sighted","importance":2,"template":"{pack} {came}. {stood}{ran}"},
+{"id":"wild.sighted","importance":2,"template":"{pack} {came}. {told}"},
 {"id":"wild.cry","importance":3,"template":"{name} cried out as the {species} fell on {them}, {why}; {names} ran to help."},
 {"id":"wild.attacked","importance":3,"template":"A {species} went for {name}, {why}.{fight}{bitten}","stop":"attack","notable":{}},
 {"id":"wild.predatorWounded","importance":2,"template":"The {species} {where} was wounded by {name}'s blow and limped off."},
