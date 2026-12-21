@@ -257,3 +257,8 @@ export function sendBackField(
   f!['state'] = 'sent';
   planFields(ctx, green, [line], 1);
 }
+
+/** Green hand (gift `everyday.ts`, P8 Slice 1): a sown field ripens a day sooner. */
+export function growAhead(f: EntityRow): void {
+  f['sown'] = (f['sown'] as number) - TICKS_PER_DAY;
+}

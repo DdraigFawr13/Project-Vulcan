@@ -85,6 +85,8 @@
 {"id":"field.leftToGrass","importance":2,"template":"The field at {x}, {y} was left to grass: it lay inside the town ring."},
 {"id":"goods.ateSeed","importance":2,"template":"{name} ate seed grain: no other food could be reached.","stop":"food","notable":{}},
 {"id":"keep.spoiled","importance":1,"template":"The {place} lost {count} food this week: {what}."},
+{"id":"keep.wetted","importance":1,"template":"The {what} got wet in the rain."},
+{"id":"keep.wetRotted","importance":1,"template":"{count} {what} rotted in the wet this week."},
 {"id":"keep.spoiledOpen","importance":1,"template":"{count} food {where} spoiled this week: {what}."},
 {"id":"cure.housePlanned","importance":2,"template":"The colony plans a smokehouse {where}: {why}."},
 {"id":"cure.houseBuilt","importance":2,"template":"{name} built the smokehouse {where}."},

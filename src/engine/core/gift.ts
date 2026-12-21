@@ -93,6 +93,10 @@ export interface GiftDef {
      * hurt; a house warmed from hour `warmFrom` in a frost. */
     job: { id: string; sit: number; warmFrom: number };
     spells: Readonly<Record<string, { does: string; jobs?: readonly string[]; minutes?: number }>>;
+    /** Everyday spells (P8 Slice 1, V-375): cast within `near` tiles; keep it fresh leaves `fresh`
+     * per cent of the loss; settle a quarrel leaves those who saw it `meddle`, and eases no
+     * memory in `not`. */
+    daily: { near: number; fresh: number; meddle: string; not: readonly string[] };
     words: Readonly<Record<string, string>>;
   };
   /** Magic seen (Slice 4, V-334): the Strange ways law (`law`, its `watch` and `drive` settings);

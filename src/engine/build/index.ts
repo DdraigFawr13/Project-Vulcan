@@ -117,6 +117,7 @@ export {
   doneOf as fieldDone,
   FIELD_TABLES,
   fieldsOf,
+  growAhead,
   liveFields,
   placeOf as fieldPlace,
   seasonKey,

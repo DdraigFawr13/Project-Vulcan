@@ -112,7 +112,7 @@ export const floorsOf = (world: WorldState, content: EngineContent): Set<number>
   roomFloors(world, content);
 
 /** The key a loss is counted under: a store of a kind's id, the home store (0) or the open (-1). */
-function keyOf(world: WorldState, i: EntityRow, place: Place): number {
+export function keyOf(world: WorldState, i: EntityRow, place: Place): number {
   if (place === 'walled' || place === 'below') {
     const d = depotAt(world, i['x'] as number, i['y'] as number, i['z'] as number);
     return d ? d.id : -1;
@@ -124,17 +124,21 @@ function keyOf(world: WorldState, i: EntityRow, place: Place): number {
 export function spoilDay(ctx: SystemContext): void {
   const { world, content } = ctx;
   const floors = floorsOf(world, content);
+  const kept = world.systems['keep'] ?? {};
   for (const i of [...itemsOf(world)]) {
     if (i['holder'] || (i['x'] as number) < 0) continue;
-    const rate = rateOf(world, content, i, floors);
+    let rate = rateOf(world, content, i, floors);
     if (!rate) continue;
+    const key = keyOf(world, i, placeOf(world, i, floors));
+    // Kept fresh by a water Gifted till dawn (fresh.ts, P8 Slice 1).
+    if (key >= 0 && (kept[`fresh:${key}`] ?? 0) > world.tick)
+      rate = (rate * content.gift.cast.daily.fresh) / 100;
     const owed = Math.round((i['count'] as number) * rate * MILLION) + (i['rot'] as number);
     const whole = Math.floor(owed / MILLION);
     i['rot'] = owed - whole * MILLION;
     if (!whole) continue;
     const kind = i['kind'] as string;
     const made = i['made'] as number;
-    const key = keyOf(world, i, placeOf(world, i, floors));
     const lost = takeFrom(world, i, whole);
     noteLoss(world, key, kind, lost, made);
   }

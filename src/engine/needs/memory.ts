@@ -161,6 +161,16 @@ export function goesAt(content: EngineContent, m: EntityRow): number {
   return Math.max(m['until'] as number, linger);
 }
 
+/** Settle a quarrel (gift `everyday.ts`, P8 Slice 1, V-375): a fresh memory fades in half its
+ * days left and weighs one less; a lifelong one never drops out of its band. */
+export function softenMemory(world: WorldState, content: EngineContent, m: EntityRow): void {
+  const left = Math.max(0, (m['until'] as number) - world.tick);
+  const w = m['weight'] as number;
+  const floor = bandOf(content, w) === 'lasting' ? content.life.memory.lasting : 1;
+  m['until'] = world.tick + Math.floor(left / 2);
+  m['weight'] = Math.max(Math.min(w, floor), w - 1);
+}
+
 /** Drops the memories that have gone. */
 export function expireMemories(world: WorldState, content: EngineContent): void {
   for (const m of rowsOf(world).filter((r) => world.tick >= goesAt(content, r)))

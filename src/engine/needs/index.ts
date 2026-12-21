@@ -7,6 +7,7 @@ export {
   goesAt,
   heldMemoriesOf,
   memoriesOf,
+  softenMemory,
   warmLineOf,
   type Band,
 } from './memory.ts';

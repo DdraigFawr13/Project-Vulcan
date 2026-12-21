@@ -87,7 +87,7 @@ export function fetchKind(
     const id = layItem(
       world,
       { kind, count, ...spotOf(p), made: stack['made'] as number },
-      { trail: stack['trail'] as string },
+      { trail: stack['trail'] as string, wet: stack['wet'] as number },
     );
     itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
   }

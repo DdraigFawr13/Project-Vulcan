@@ -12,6 +12,7 @@ export {
   pastureOf,
 } from './flock.ts';
 export { bringIn, canTame, foldFlock, openFlock, takeIn, tameTargets } from './tame.ts';
-export { addToRick, mowable, mowTile, readySwaths, takeHay } from './hay.ts';
+export { addToRick, dampSwaths, dryHay, mowable, mowTile, readySwaths, takeHay } from './hay.ts';
+export { saveYoung, weakYoung } from './daily.ts';
 export { butcher, marked, shear, shearable } from './cull.ts';
 export { noteLeftOut } from './pack.ts';

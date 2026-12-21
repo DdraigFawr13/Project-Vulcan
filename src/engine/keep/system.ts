@@ -12,6 +12,7 @@ import { planHouse } from './house.ts';
 import { planKiln } from './kiln.ts';
 import { noteWeek } from './lost.ts';
 import { spoilDay } from './spoil.ts';
+import { sayWetWeek, wetDay } from './wet.ts';
 
 export const KEEP_TABLES: Schemas = {
   /** This week's loss of a kind at a store: a store of a kind's id, 0 the home store, -1 the open;
@@ -84,6 +85,8 @@ export const keepSystem: System = {
   emits: [
     'keep.spoiled',
     'keep.spoiledOpen',
+    'keep.wetted',
+    'keep.wetRotted',
     'cure.housePlanned',
     'potter.kilnPlanned',
     'keep.cellarPlanned',
@@ -91,8 +94,12 @@ export const keepSystem: System = {
   tables: KEEP_TABLES,
   run(ctx) {
     spoilDay(ctx);
+    wetDay(ctx);
     const day = Math.floor(ctx.world.tick / TICKS_PER_DAY);
-    if (day > 0 && day % ctx.content.work.keep.week === 0) sayWeek(ctx);
+    if (day > 0 && day % ctx.content.work.keep.week === 0) {
+      sayWeek(ctx);
+      sayWetWeek(ctx);
+    }
     planHouse(ctx);
     planKiln(ctx);
     planCellar(ctx);

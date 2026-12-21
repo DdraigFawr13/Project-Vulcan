@@ -203,7 +203,11 @@ export function fetchWood(
   else {
     takeFrom(world, item, count);
     const kind = item['kind'] as string;
-    const id = layItem(world, { kind, count, ...spotOf(p), made: item['made'] as number });
+    const id = layItem(
+      world,
+      { kind, count, ...spotOf(p), made: item['made'] as number },
+      { wet: item['wet'] as number },
+    );
     itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
   }
   p['target'] = -1;

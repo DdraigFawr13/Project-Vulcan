@@ -1,6 +1,14 @@
 // What keeping, cooking, curing and coopering read from content `work.keep`, `work.cook`,
 // `work.cure` and `work.cooper` (P5.3, P5.12, 5B Bundle 3, V-132).
 export interface KeepDef {
+  /** Rain on what lies out (P8 Slice 1, V-375 q1; keep `wet.ts`). */
+  wet: {
+    kinds: readonly string[];
+    cloth: readonly string[];
+    days: number;
+    loss: number;
+    burn: number;
+  };
   place: { open: number; store: number; house: number; walled: number; below: number };
   warmth: readonly { under: number; times: number }[];
   below: number;
