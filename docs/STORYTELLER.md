@@ -1,0 +1,29 @@
+# The storyteller (Phase 8 Slice 4)
+
+Detail for Slice 4 of `docs/phases/PHASE_8.md`; the design is `docs/THREATS.md` section 2 "The storyteller" and V-374 q1. This file holds the mock-up's measurements, the proposed odds and the answers (V-380).
+
+## Mock-up (2026-12-21)
+
+Round `questions-p8-s4-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/QXAbJUp9GS6MteTpGQEFFp (the proposed odds over three years in six valleys, each valley's neighbours and who may raid, sample lines, a six-valley table). Recommendations taken as answers (Morgan 2026-12-21 15:19 UTC, "Go with everything as recommended"); the round stays open for vetoes. A fresh reviewer read the page: 12 findings, 11 taken (the estimate now applies the recommended quiet spells, the storyteller no longer sizes threats, the temper line moved to the region's settling line, an added "why?" dropped from a game line, the temper thresholds and the 30-year record stated, the wealth list matched to the count, odds marked a ceiling, "usually" for the 251-day gap, q5 states what stays of V-298). Not taken: outlaw raids are counted per `outlaw.raided` line, one line per raid.
+
+- **Measured (main `3535bed`, levers left alone, three years each on `anvil/1`, `smoke/2`, `tallow/1`, `crow/1`, `glen/1`, `ledger/1`, 10, 22, 29, 13, 13 and 11 minutes; scratch runner and data in the project files `vulcan/p8-s4-mockup/`):** living at the end of year 3: 5, 13, 29, 9, 10, 9. Deaths 6 in the 18 valley-years (Anvil 2 wolf bites on day 324, Smoke the flux on day 106 and a wolf bite on day 605, a killing each in Tallow day 956 and Ledger day 428). Turning points 4 or 5 a valley, usually 251 days apart at 07:00 (Smoke days 92, 343, 594, 845; Crow 181, 432, 683, 934): today's three-season `gap` makes them clockwork. Nearest three neighbours' last 30 years (`strangers.years`): no war near any valley; feuds near Smoke (Azgahold) and Tallow (Fjorvik, Granstead); famines near Anvil, Tallow, Crow and Ledger; Glen's only sickness. No dragon in any of the six regions' site lines.
+- **Proposed odds (an estimate, worked over the runs by hand; no storyteller code exists):** threats a year = 0.7 + 0.03 a person + 0.0001 a point of wealth, times the temper (calm 0.75, uneasy 1, stormy 1.25), at most 2.5; none in year 1; after a death none for 28 days, then back over 56; none within 14 days of a threat, a turning point or a flood into homes. Wealth: food ÷ 20; cloth, leather, clothes, salt, candles, soap, wax, pots, fleece, hides, flour and draughts 1 each; metal bars 2; loose tools 3; fine things 10; kept beasts 5; weapons, armour, houses and raw stone, ore and logs not counted. Years 2 and 3 come to 0.69 to 1.70 a year (Glen lowest, Tallow highest); a ceiling, since no cause check was applied.
+
+## Answers (V-380; recommendations)
+
+- **q1 Who may raid:** a neighbour whose last 30 years hold a war, a feud or a famine; the valley's temper by such lines among its nearest neighbours: none calm, one to three uneasy, four or more stormy. Five of the six test valleys can be raided; Glen never is.
+- **q2 Pace by growth:** about one a year for a hamlet, about one and a half at 20 people, about two at 30 with a full store, never more than two and a half. How big a threat is belongs to its own slice.
+- **q3 The breather:** any death of one of the valley, of any cause: 28 days with no new threat, then the odds climb back over 56.
+- **q4 Defences:** walls, watch posts and keeping arms lower raid odds by up to a third (a proposed number); never wealth, never bigger raids; beasts, fire and sickness ignore them.
+- **q5 One clock:** a threat, a turning point, a flood into homes or a death each starts a quiet spell of at least 14 days before the next threat or turning point; turning points stay about one a year, at most two, drawn by odds instead of the three-season gap (amends V-298's timing); an elder's death or a killing still turns at once.
+
+## Defaults (the round's veto list; blank means each stands)
+
+- The first year is quiet: no raid, breach, dragon, spreading fire or outbreak before day 336. Wolves, outlaws, weather, floods and turning points keep their own causes.
+- Wolves, outlaws, weather and floods keep their own pace; the storyteller does not count or stop them, but a death they cause still brings the breather.
+- Wealth as counted above.
+- A kind is chosen only if its cause stands now: a hostile neighbour (raid), a mine into a cave (breach), a dragon in the region's history (dragon), thatch or timber in a dry spell (fire), a crowded house or a foul well (outbreak); none standing, nothing comes.
+- Temper factors as above. Proposal: the region's own settling line names the temper once.
+- Two threats never within 14 days of each other.
+- The storyteller writes no line of its own: each threat's first line names its cause; skip-ahead stops on it (the Attacks stop).
+- Odds on their own seeded stream: the same seed brings the same threats on the same days.

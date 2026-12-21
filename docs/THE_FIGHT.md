@@ -41,7 +41,7 @@ Engine only. Content `fight.json` (schema `FIGHT_SCHEMAS`); code `herding` `cour
 - **Measured (three valleys, levers left alone, `anvil/1` 1,008 days, `smoke/2` 979, `tallow/1` 811):** 98 sighting lines, 116 choices: 7 stood, 107 ran, 4 times a grown-up took a child in ("Gorek chose to take Ruhka in", Anvil day 843); no child stood or was fallen on; no child held a tool; 9 wolf attacks, 1 cry ("Skafar (steady, a hammer in hand, Rurikli in danger)", Smoke day 655). A sample line (Tallow day 601): "Ketvald stood (a spear in hand, Ulf in danger, Ulf beside him); Ulf stood (hot-tempered, a spear in hand, Ketvald in danger); ...". Standing is rarer than the mock-up's 30 of 117: a pack in sight outnumbers a lone pair; left to the balance slice.
 - **Part 2:** below.
 
-## Build part 2 (V-380)
+## Build part 2 (V-381)
 
 Engine, content and stand-in art. Content `fight.json` (`unarmed`, `bows`, `armour` `put`, `arms`, `break`, `raid`), `items.json` (six arms), `jobs.json` and `work.json` (two trades); code `herding` `raid.ts`, `strike.ts`, `fight.ts`, `flee.ts`, `courage.ts`, `blows.ts`, `crafts` `arms.ts`, `goods` `arms.ts`, `outlaw` `live.ts`.
 
