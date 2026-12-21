@@ -12,7 +12,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [ ] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered by recommendation 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); build next
 - [ ] Slice 4, the storyteller (engine): mock-up round `questions-p8-s4-1` answered by recommendation 2026-12-21 (V-380, `docs/STORYTELLER.md`); build next
 - [ ] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); build next
-- [ ] Slice 6, fire, outbreak and famine (engine)
+- [ ] Slice 6, fire, outbreak and famine (engine): mock-up round `questions-p8-s6-1` answered by recommendation 2026-12-21 (V-383, `docs/FIRE_AND_FAMINE.md`); build next
 - [ ] Slice 7, below: cave beasts, breaches, the restless dead (engine)
 - [ ] Slice 8, magic in the fight (engine)
 - [ ] Slice 9, dragons (UI)
@@ -76,7 +76,7 @@ Mock-up: UI. Done when: a raid arrives with a reason from the neighbour's record
 
 Mock-up: Engine. Done when: fire spreads by material and weather in a table (P8.6); every outbreak names its first sick; famine follows a hunger trouble, never a full store.
 
-- Reading list: `docs/THREATS.md`; `src/engine/fire/MODULE.md`; `src/engine/care/MODULE.md`; `src/engine/weather/MODULE.md`; `src/engine/health/MODULE.md`
+- Reading list: `docs/THREATS.md`; `docs/FIRE_AND_FAMINE.md`; `src/engine/fire/MODULE.md`; `src/engine/care/MODULE.md`; `src/engine/weather/MODULE.md`; `src/engine/health/MODULE.md`
 
 ### Slice 7: below
 
