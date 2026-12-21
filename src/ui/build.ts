@@ -7,22 +7,11 @@ import { content } from '../content/index.ts';
 import type { BuildRow, BuildView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { stepper, WORDS } from './stepper.ts';
-import { fieldLine, laidAll, laidWords, planLine, wayLine } from './buildlines.ts';
+import { fieldLine, laidAll, laidWords, planLine, wayLine, type BuildKind } from './buildlines.ts';
+import { defenceRows } from './defencerows.ts';
 import { underRow } from './feltrows.ts';
 import { workRows } from './workrow.ts';
 
-type BuildKind =
-  | 'house'
-  | 'field'
-  | 'smithy'
-  | 'pasture'
-  | 'road'
-  | 'tavern'
-  | 'school'
-  | 'hall'
-  | 'lane'
-  | 'market'
-  | 'work';
 type SiteKind = 'pasture' | 'tavern' | 'school' | 'hall';
 
 export interface BuildActions {
@@ -182,7 +171,7 @@ export class BuildSheet {
     if (view.smithy) rows.push(...this.smithyRows(view.smithy));
     if (view.burial) rows.push(...this.burialRows(view.burial));
     rows.push(...this.hallRows(view), ...this.roadRows(view.roads), ...underRow(view, 'road'));
-    rows.push(...this.laneRows(view), ...this.marketRows(view));
+    rows.push(...this.laneRows(view), ...this.marketRows(view), ...this.defence(view.defence));
     rows.push(
       el(
         'p',
@@ -191,6 +180,12 @@ export class BuildSheet {
       ),
     );
     return rows;
+  }
+
+  /** The Defences row (P8 Slice 3 part 2). */
+  private defence(view: BuildView['defence']): HTMLElement[] {
+    const level = this.levelRow('defence', content.fight.defence.row.name, view.want.level);
+    return defenceRows(view, level, (x, y) => this.actions.focus(x, y));
   }
 
   /** The Roads row (P5.10): its level, the most worn way not yet laid, the stone a stretch
@@ -383,8 +378,8 @@ export class BuildSheet {
       ...{ smithy: view.smithy?.want.level, pasture: view.pasture?.want.level },
       ...{ tavern: view.tavern.want.level, school: view.school.want.level },
       ...{ hall: view.hall?.want.level, lane: view.lanes?.want.level },
-      market: view.market?.want.level,
-      work: view.work?.want.level,
+      ...{ market: view.market?.want.level, work: view.work?.want.level },
+      defence: view.defence.want.level,
     };
     for (const [kind, level] of this.levels) if (shown[kind] === level) this.levels.delete(kind);
     if (!view.smithy?.plan?.back) this.backSmithy = false;

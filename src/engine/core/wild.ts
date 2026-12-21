@@ -193,6 +193,14 @@ export interface FightDef {
     quiet: number;
     muster: number;
     room: number;
+    /** Part 2 (V-385): the Defences row, its works, the guard and the drill. */
+    row: { name: string; start: number };
+    works: readonly string[];
+    post: { near: number; strain: string; why: string; where: string };
+    watch: { reach: number; rise: number; sight: number; why: string; where: string };
+    guard: { wake: number; why: { post: string; watch: string } };
+    drill: { weekday: number; hour: number; minutes: number; near: number; skill: string };
+    next: Readonly<Record<'none' | 'calm' | 'post' | 'watch' | 'done' | 'low', string>>;
     words: Readonly<Record<'by' | 'seen' | 'none' | 'quiet' | 'player' | 'home' | 'calm', string>>;
   };
   raid: {

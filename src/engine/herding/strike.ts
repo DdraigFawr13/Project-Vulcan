@@ -3,7 +3,7 @@
 // and a stalk's kill chance, a bow standing in for a spear.
 import type { EntityRow } from '../core/index.ts';
 import { relicGift } from '../entity/index.ts';
-import { heldSpeed, skillOf, toolPercent } from '../band/index.ts';
+import { heldSpeed, practise, skillOf, toolPercent } from '../band/index.ts';
 import { arrowFor, useArrow } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { armedWith } from './courage.ts';
@@ -13,13 +13,28 @@ export function strikeChance(ctx: SystemContext, p: EntityRow, weapon: string): 
   const { world, content } = ctx;
   const folk = content.wild.folk;
   const jobSkill = content.jobs.find((j) => j.id === content.work.hunt.job)?.skill ?? '';
+  // Hunting or, drilled or fought (P8 Slice 3 part 2), fighting: whichever is higher.
+  const level = Math.max(
+    skillOf(world, p, jobSkill),
+    skillOf(world, p, content.fight.defence.drill.skill),
+  );
   const base = Math.min(
     folk.strike.most,
-    folk.strike.base +
-      folk.strike.perLevel *
-        (skillOf(world, p, jobSkill) + relicGift(world, content, p.id, 'combat')),
+    folk.strike.base + folk.strike.perLevel * (level + relicGift(world, content, p.id, 'combat')),
   );
   return Math.floor((base * (heldSpeed(ctx, p.id, weapon) || 100)) / 100);
+}
+
+/** A blow of `weapon` by `p` in a fight: a minute of fighting practised (P8 Slice 3 part 2), then
+ * whether it lands, rolled on `rng`. */
+export function blowLands(
+  ctx: SystemContext,
+  rng: { int(n: number): number },
+  p: EntityRow,
+  weapon: string,
+): boolean {
+  practise(ctx, p, ctx.content.fight.defence.drill.skill, (p['took'] as number) || 0);
+  return rng.int(100) < strikeChance(ctx, p, weapon);
 }
 
 /** The kill chance (per cent) of a stalk by `p` (hunt.ts): skill, then their spear, or a bow's

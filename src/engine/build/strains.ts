@@ -125,9 +125,10 @@ export function buildWork(ctx: SystemContext, p: EntityRow, piece: EntityRow): v
   Object.assign(piece, { state: 'built', maker: p.id, made, work: 0, waited: 0 });
 }
 
-/** The kinds of piece a strain brings (their `want`s). */
+/** The kinds of piece the colony asks as works: a strain's `want`s and the Defences row's works
+ * (P8 Slice 3 part 2), each finished with `build.workBuilt`. */
 export const strainWorks = (content: EngineContent): Set<string> =>
-  new Set(content.town.strains.list.map((s) => s.want));
+  new Set([...content.town.strains.list.map((s) => s.want), ...content.fight.defence.works]);
 
 /** The open tile nearest `c` within `within` tiles, `c` itself first (rings outwards, row then column within one)
  * that the green can reach and `ok` allows. */
