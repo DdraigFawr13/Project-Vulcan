@@ -10,7 +10,8 @@ import { HELD, layItem } from '../goods/index.ts';
 import { reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import { createSim, createWorld, step, withoutAccidents, type WorldState } from '../index.ts';
 import { animalsOf, packOf } from '../wild/index.ts';
-import { blowOn, fightsOf } from './index.ts';
+import { armourOf, blowOn, fightsOf } from './index.ts';
+import type { SystemContext } from '../sim/index.ts';
 
 const content = withoutAccidents(game);
 const sim = createSim(content);
@@ -102,6 +103,19 @@ describe('a blow by weapon and armour (V-376 q4)', () => {
   it('a leather coat makes a cut to what it covers lighter', () => {
     expect(deepOf('blade', ['leather-coat'])).toBeLessThan(deepOf('blade', []));
     expect(deepOf('bite', ['leather-coat'])).toBeLessThan(deepOf('bite', []));
+  });
+
+  it('reads a leather coat worn as armour', () => {
+    const { w, parent } = setUp(12);
+    const ctx = { world: w, content } as unknown as SystemContext;
+    expect(armourOf(ctx, parent.id)).toEqual([]);
+    const id = layItem(
+      w,
+      { kind: 'leather-coat', count: 1, ...HELD, made: 0 },
+      { owner: parent.id, state: 'worn' },
+    );
+    (w.entities['item'] ?? []).find((i) => i.id === id)!['holder'] = parent.id;
+    expect(armourOf(ctx, parent.id)).toEqual(['leather-coat']);
   });
 
   it('keeps a row for a wolf fight with its sides and how it ended', () => {

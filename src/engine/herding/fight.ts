@@ -138,6 +138,7 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   const defenders = people(world).filter(
     (q) =>
       q.id !== target.id &&
+      grown(world, content, q) &&
       upAndAbout(ctx, q) &&
       (q['doing'] === 'stand' || q['doing'] === 'answer') &&
       !!armedWith(ctx, q) &&
@@ -173,7 +174,7 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   }
   const line = ctx.emit('wild.attacked', {
     causes: [attackCause(ctx)].filter((c) => c > 0),
-    actors: [target.id, ...(hit ? [hit.by.id] : [])],
+    actors: [...new Set([target.id, ...(hit ? [hit.by.id] : []), ...defenders.map((d) => d.id)])],
     data: describe(ctx, wolf, target, bites, hit),
   });
   markAttack(ctx, line);

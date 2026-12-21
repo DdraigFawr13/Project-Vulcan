@@ -4,6 +4,7 @@
 // share of blows). One `fight` row a fight keeps its sides, its minutes and how it ended.
 import type { EntityRow, RngStream, WorldState } from '../core/index.ts';
 import { addEntity, type Schemas } from '../entity/index.ts';
+import { itemsOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 export const FIGHT_TABLES: Schemas = {
@@ -26,15 +27,17 @@ export interface Blow {
   mortal: boolean;
 }
 
-/** The armour `person` wears now: content `armour` entries whose item they hold or wear. */
+/** The armour `person` has on now: content `armour` items they wear (clothes, held by them) or
+ * hold (a shield, owned and held). */
 export function armourOf(ctx: SystemContext, person: number): readonly string[] {
-  const { world, content } = ctx;
-  const items = new Set(content.fight.armour.map((a) => a.item));
-  const out = new Set<string>();
-  for (const kind of items)
-    for (const i of world.entities[kind] ?? [])
-      if (i['owner'] === person && (i['state'] === 'worn' || i['state'] === 'held')) out.add(kind);
-  return [...out].sort();
+  const kinds = new Set(ctx.content.fight.armour.map((a) => a.item));
+  const on = itemsOf(ctx.world).filter(
+    (i) =>
+      kinds.has(i['kind'] as string) &&
+      ((i['holder'] === person && i['state'] === 'worn') ||
+        (i['owner'] === person && i['state'] === 'held')),
+  );
+  return [...new Set(on.map((i) => i['kind'] as string))].sort();
 }
 
 /**

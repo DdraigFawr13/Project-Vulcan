@@ -17,6 +17,8 @@
       "outnumbered": "outnumbered",
       "unarmed": "nothing to fight with",
       "alone": "nobody beside {them}",
+      "short": "too few beside {them}",
+      "child": "a child",
       "stood": "{name} stood ({why})",
       "ran": "{name} ran{to} ({why})"
     }

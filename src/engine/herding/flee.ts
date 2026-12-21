@@ -125,12 +125,14 @@ function takeIn(
 ): Map<number, EntityRow> {
   const { world, content } = ctx;
   const out = new Map<number, EntityRow>();
+  // One fallen on, running to a cry or already standing is in a fight: not free to carry.
+  const free = (q: EntityRow) => !['held', 'answer', 'stand'].includes(q['doing'] as string);
   for (const child of group) {
     if (grown(world, content, child) || sheltered(ctx, child)) continue;
     const far = (q: EntityRow) => cheb(spotOf(q), spotOf(child));
     const parent = (q: EntityRow) => (q.id === child['mother'] || q.id === child['father'] ? 0 : 1);
     const by = awake
-      .filter((q) => !out.has(q.id) && grown(world, content, q))
+      .filter((q) => !out.has(q.id) && grown(world, content, q) && free(q))
       .filter((q) => far(q) <= content.fight.carry.near)
       .sort((a, b) => parent(a) - parent(b) || far(a) - far(b) || a.id - b.id)[0];
     if (by) out.set(by.id, child);
@@ -204,7 +206,8 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
         .replace('{child}', child['name'] as string),
     );
   }
-  if (state['sighted'] && world.tick - (state['sightedAt'] ?? 0) < 60) return;
+  // One line an hour, unless a child is taken in: who chose to is always told (V-376 q5).
+  if (!carried.size && state['sighted'] && world.tick - (state['sightedAt'] ?? 0) < 60) return;
   const pack = packOf(world)!;
   const green = greenOf(world);
   const when = whenWord(ctx);

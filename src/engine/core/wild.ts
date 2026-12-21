@@ -171,7 +171,14 @@ export interface FightDef {
 }
 export type CourageReason =
   'bold' | 'armed' | 'beside' | 'kin' | 'spirits' | 'timid' | 'low' | 'wounded' | 'outnumbered';
-type CourageWord = Exclude<CourageReason, 'bold' | 'timid'> | 'unarmed' | 'alone' | 'stood' | 'ran';
+type CourageWord =
+  | Exclude<CourageReason, 'bold' | 'timid'>
+  | 'unarmed'
+  | 'alone'
+  | 'short'
+  | 'child'
+  | 'stood'
+  | 'ran';
 
 export interface WildDefs {
   wild: WildDef;

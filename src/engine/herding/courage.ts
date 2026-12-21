@@ -24,7 +24,7 @@ export interface Weighed {
   why: string[];
 }
 
-/** The kind of tool of an `armed` kind `p` holds (the best by id order), if any. */
+/** The kind of the first tool of an `armed` kind `p` holds (by item id), if any. */
 export function armedWith(ctx: SystemContext, p: EntityRow): string | undefined {
   const { world, content } = ctx;
   for (const item of heldBy(world, content, p.id)) {
@@ -93,6 +93,13 @@ export function whyHelp(ctx: SystemContext, p: EntityRow, danger: EntityRow): st
 const close = (ctx: SystemContext, p: EntityRow, q: EntityRow): boolean =>
   kinOf(ctx.world, p, q.id) || talkersOf(ctx.world, ctx.content, p).includes(q.id);
 
+/** What a runner with nothing against them lacked: a weapon, anyone beside them, or enough. */
+function shortOf(ctx: SystemContext, p: EntityRow, beside: number): string {
+  const words = ctx.content.fight.courage.words;
+  if (!armedWith(ctx, p)) return words.unarmed;
+  return (beside ? words.short : words.alone).replace('{them}', pronouns(p).them);
+}
+
 /**
  * `p` weighs standing: `allies` are those beside them standing or ready, `danger` the grown-ups
  * the foe threatens, `foes` how many foes they face. A child never stands and names no reason.
@@ -105,8 +112,8 @@ export function weigh(
   foes: number,
 ): Weighed {
   const { world, content } = ctx;
-  if (!grown(world, content, p)) return { stand: false, why: [] };
   const c = content.fight.courage;
+  if (!grown(world, content, p)) return { stand: false, why: [c.words.child] };
   const them = pronouns(p).them;
   const reasons = ownReasons(ctx, p);
   const beside = allies.filter((q) => q.id !== p.id).slice(0, c.besideMost);
@@ -130,7 +137,6 @@ export function weigh(
     .slice(0, c.most)
     .map((r) => r.word);
   // Running with nothing against them: name what they lacked.
-  if (!stand && !why.length)
-    why.push(armedWith(ctx, p) ? c.words.alone.replace('{them}', them) : c.words.unarmed);
+  if (!stand && !why.length) why.push(shortOf(ctx, p, beside.length));
   return { stand, why };
 }

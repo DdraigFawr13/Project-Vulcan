@@ -180,7 +180,8 @@ export const FIGHT_SCHEMAS = {
       }),
       words: obj({
         ...{ armed: text, beside: text, kin: text, spirits: text, low: text, wounded: text },
-        ...{ outnumbered: text, unarmed: text, alone: text, stood: text, ran: text },
+        ...{ outnumbered: text, unarmed: text, alone: text, short: text, child: text },
+        ...{ stood: text, ran: text },
       }),
     }),
     carry: obj({ near: count, words: text }),

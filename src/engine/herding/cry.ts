@@ -46,6 +46,8 @@ function hearers(ctx: SystemContext, target: EntityRow): EntityRow[] {
         q.id !== target.id &&
         q['status'] === 'alive' &&
         q['z'] === 0 &&
+        // One running (perhaps carrying a child in) does not turn back.
+        q['doing'] !== 'flee' &&
         !isDown(world, q.id) &&
         far(q) <= content.wild.folk.cry.earshot &&
         grown(world, content, q) &&

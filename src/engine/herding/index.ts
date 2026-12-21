@@ -1,6 +1,6 @@
 // Public surface of the herding system.
 export { attacksMinute, syncLures } from './fight.ts';
-export { blowOn, FIGHT_TABLES, fightsOf, type Blow } from './blows.ts';
+export { armourOf, blowOn, FIGHT_TABLES, fightsOf, type Blow } from './blows.ts';
 export { fishing, takeUpFishing } from './fish.ts';
 export { predatorRung } from './flee.ts';
 export { herdWatch, herding, takeUpHerding } from './herd.ts';
