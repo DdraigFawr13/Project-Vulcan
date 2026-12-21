@@ -22,7 +22,7 @@ import { colonyWays } from './waysview.ts';
 import { heardView, STRANGE_WAYS, strangeView } from './darklaws.ts';
 import { knownGifted } from './giftview.ts';
 import { DEAD, deadView } from './deadlaw.ts';
-import { bellView } from './defenceview.ts';
+import { bellView, fill } from './defenceview.ts';
 import type { AnswerView, RuledLawView } from './protocol-law.ts';
 import type { LedgerLine } from './protocol.ts';
 
@@ -56,8 +56,6 @@ export const ruledIds = (world: WorldState): string[] =>
   namedLord(world) ? [...RULED, content.lord.tithe.law] : [...RULED];
 
 const ORDER = ['refuses', 'grumbles', 'obeys'];
-const fill = (t: string, vars: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 
 function on(tick: number): string {
   const c = clockAt(tick, content.calendar);

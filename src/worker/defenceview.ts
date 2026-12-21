@@ -5,7 +5,7 @@ import { content } from '../content/index.ts';
 import { alive, homeShelter, safeNamed, safePlaces, type WorldState } from '../engine/index.ts';
 import type { BellView, RingView } from './protocol-law.ts';
 
-const fill = (t: string, vars: Record<string, string | number>): string =>
+export const fill = (t: string, vars: Record<string, string | number>): string =>
   t.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 
 const stateOf = (world: WorldState): Readonly<Record<string, number>> =>

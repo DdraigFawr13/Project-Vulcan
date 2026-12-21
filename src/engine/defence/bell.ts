@@ -4,15 +4,16 @@
 // (herding courage, keeping arms counting for it). Everyone else goes in: the nearer of the safe
 // place and their own home (refuge.ts). A child in danger is the first reason a grown-up near weighs
 // (V-376 q5): a parent first, else the nearest, chooses to take them in, with a `defence.led` line;
-// a child with nobody near goes into the nearest house. At their bedtime, or hungry, people go on
-// with their lives from wherever they are. What each chose is kept in the people state for the
-// ring (`bell<id>`, `bellTo<id>`, `bellLed<id>`), as the fight keeps its own.
-import { cheb, type EntityRow } from '../core/index.ts';
+// a child with nobody near goes into the nearest house. At their bedtime, hungry or thirsty, people
+// see to it from wherever they are. What each chose is kept in the people state for the ring
+// (`bell<id>`, `bellTo<id>`, `bellLed<id>`, `bellSafe<id>`), as the fight keeps its own.
+import { cheb, clockAt, type EntityRow } from '../core/index.ts';
 import { greenOf, houseAt, mainOf } from '../build/index.ts';
 import { lineOf, people, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { stopFor } from '../health/index.ts';
 import { upAndAbout } from '../herding/index.ts';
+import { hoursOf } from '../law/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { inMilitia } from './militia.ts';
@@ -20,14 +21,20 @@ import { nearestHouse, refugeFor, type Shelter } from './refuge.ts';
 
 /** The care jobs that go on through the bell. */
 const CARE = ['carry', 'bind', 'feed'];
+/** Those in a fight, not free to take a child in: held by a foe, running to a cry, standing. */
+const BUSY = ['held', 'answer', 'stand'];
 
 /** The defence system's state: the ring's line (0 while silent), where the trouble was seen. */
 const bellOf = (ctx: SystemContext): Readonly<Record<string, number>> =>
   ctx.world.systems['defence'] ?? {};
 
-/** Whether a need of `p`'s is below its seek line now: they see to it, bell or no bell. */
+/** Whether it is `p`'s bedtime, or a need of theirs is below its seek line: they see to it, bell
+ * or no bell (a pack can lie up by the town for days). */
 function needy(ctx: SystemContext, p: EntityRow): boolean {
-  return (['rest', 'food'] as const).some(
+  const hour = clockAt(ctx.world.tick, ctx.content.calendar).hour;
+  const day = hoursOf(ctx.world, ctx.content, p.id);
+  if (hour >= day.sleepFrom || hour < day.workFrom) return true;
+  return (['rest', 'food', 'water'] as const).some(
     (n) =>
       ((needOf(ctx.world, p.id, n)?.['value'] as number | undefined) ?? Infinity) <
       lineOf(ctx, p, n),
@@ -36,7 +43,7 @@ function needy(ctx: SystemContext, p: EntityRow): boolean {
 
 /** Forgets what `p` chose at a bell that has stood down. */
 function forget(ctx: SystemContext, p: EntityRow): void {
-  for (const k of ['bell', 'bellTo', 'bellLed']) delete ctx.state[`${k}${p.id}`];
+  for (const k of ['bell', 'bellTo', 'bellLed', 'bellSafe']) delete ctx.state[`${k}${p.id}`];
 }
 
 /** How many are already going to each house at this ring. */
@@ -57,6 +64,7 @@ function leaderOf(ctx: SystemContext, child: EntityRow, ring: number): EntityRow
   return people(world)
     .filter((q) => q.id !== child.id && upAndAbout(ctx, q) && grown(world, content, q))
     .filter((q) => !inMilitia(world, content, q) && far(q) <= content.fight.carry.near)
+    .filter((q) => !BUSY.includes(q['doing'] as string) && !CARE.includes(q['job'] as string))
     .filter((q) => !(state[`bell${q.id}`] === ring && state[`bellLed${q.id}`]))
     .sort((a, b) => parent(a) - parent(b) || far(a) - far(b) || a.id - b.id)[0];
 }
@@ -77,6 +85,7 @@ function choose(ctx: SystemContext, p: EntityRow, ring: number): number {
         [`bell${by.id}`]: ring,
         [`bellTo${by.id}`]: to.id,
         [`bellLed${by.id}`]: p.id,
+        [`bellSafe${by.id}`]: safe,
       });
       stopFor(ctx, by, false);
       Object.assign(by, { path: [], doing: 'shelter' });
@@ -87,7 +96,12 @@ function choose(ctx: SystemContext, p: EntityRow, ring: number): number {
       });
     }
   } else to = refugeFor(world, content, p, safe, goingTo(ctx, ring));
-  Object.assign(state, { [`bell${p.id}`]: ring, [`bellTo${p.id}`]: to?.id ?? 0 });
+  delete state[`bellLed${p.id}`];
+  Object.assign(state, {
+    [`bell${p.id}`]: ring,
+    [`bellTo${p.id}`]: to?.id ?? 0,
+    [`bellSafe${p.id}`]: safe,
+  });
   stopFor(ctx, p, false);
   p['path'] = [];
   return to?.id ?? 0;
@@ -112,11 +126,16 @@ function spotIn(ctx: SystemContext, id: number): { x: number; y: number; z: numb
 
 /** Going in: to the house chosen, then staying in. True when it took the minute. */
 function goIn(ctx: SystemContext, p: EntityRow, ring: number): boolean {
-  const id =
-    ctx.state[`bell${p.id}`] === ring ? (ctx.state[`bellTo${p.id}`] ?? 0) : choose(ctx, p, ring);
-  if (!id) return false;
+  const { state } = ctx;
+  // Chosen once a ring; again when the safe place is renamed or the house chosen is gone.
+  const kept =
+    state[`bell${p.id}`] === ring &&
+    state[`bellSafe${p.id}`] === (bellOf(ctx)['safe'] ?? 0) &&
+    !!spotIn(ctx, state[`bellTo${p.id}`] ?? 0);
+  const id = kept ? state[`bellTo${p.id}`]! : choose(ctx, p, ring);
+  // Bedtime, hunger or thirst: seen to from wherever they are; they come back after.
+  if (!id || needy(ctx, p)) return false;
   if (inside(ctx, p, id)) {
-    if (needy(ctx, p)) return false;
     Object.assign(p, { path: [], doing: 'shelter' });
     return true;
   }
@@ -130,6 +149,7 @@ function goIn(ctx: SystemContext, p: EntityRow, ring: number): boolean {
 function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
   const bell = bellOf(ctx);
   if (ctx.state[`bell${p.id}`] !== ring) {
+    delete ctx.state[`bellLed${p.id}`];
     Object.assign(ctx.state, { [`bell${p.id}`]: ring, [`bellTo${p.id}`]: 0 });
     stopFor(ctx, p, false);
     p['path'] = [];
@@ -156,8 +176,8 @@ export function bellRung(ctx: SystemContext, p: EntityRow): boolean {
     }
     return false;
   }
-  // Carrying or tending the hurt goes on (care.ts); a stranger is not the valley's to call in.
-  if (!upAndAbout(ctx, p) || p['stranger'] || CARE.includes(p['job'] as string)) return false;
+  // Carrying or tending the hurt goes on (care.ts).
+  if (!upAndAbout(ctx, p) || CARE.includes(p['job'] as string)) return false;
   if (inMilitia(ctx.world, ctx.content, p)) return muster(ctx, p, ring);
   return goIn(ctx, p, ring);
 }

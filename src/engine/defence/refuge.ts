@@ -79,7 +79,7 @@ export function nearestHouse(
   at: Spot,
 ): Shelter | undefined {
   return housesOf(world)
-    .filter((h) => !h['of'])
+    .filter((h) => !h['of'] && !h['sick'])
     .map((h) => shelterOf(world, content, h))
     .filter((s): s is Shelter => !!s)
     .sort((a, b) => cheb(a.spot, at) - cheb(b.spot, at) || a.id - b.id)[0];
@@ -104,9 +104,11 @@ export function refugeFor(
     const next = safePlaces(world, content).find(
       (s) => s.id !== named.id && (going.get(s.id) ?? 0) < s.holds,
     );
-    return home ?? next ?? named;
+    return next ?? home ?? named;
   }
   if (home) return home;
-  const open = safePlaces(world, content).find((s) => (going.get(s.id) ?? 0) < s.holds);
+  const open = safePlaces(world, content)
+    .filter((s) => (going.get(s.id) ?? 0) < s.holds)
+    .sort((a, b) => far(a) - far(b) || a.id - b.id)[0];
   return open ?? nearestHouse(world, content, here);
 }

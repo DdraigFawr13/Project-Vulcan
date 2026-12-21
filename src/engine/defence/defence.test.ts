@@ -8,6 +8,7 @@ import { greenOf, houseAt, housesOf, mainOf } from '../build/index.ts';
 import { clockAt, yearNow, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { addEntity, removeEntity } from '../entity/index.ts';
 import { createSim, createWorld, step, submitCommand, withoutAccidents } from '../index.ts';
+import { needOf } from '../needs/index.ts';
 import { animalsOf } from '../wild/index.ts';
 import { inMilitia, safePlaces } from './index.ts';
 
@@ -91,6 +92,18 @@ describe('the bell', () => {
     expect(people(w).filter((p) => p['doing'] === 'shelter' || p['doing'] === 'muster')).toEqual(
       [],
     );
+  });
+
+  it('calls in a newcomer like the band, and lets the hungry go to eat first', () => {
+    const { w } = morning();
+    const [newcomer, hungry] = people(w);
+    newcomer!['stranger'] = w.begunEvent;
+    needOf(w, hungry!.id, 'food')!['value'] = 0;
+    lever(w, 'ringBell', { on: 1 });
+    step(w, sim, 2);
+    expect(newcomer!['doing']).toBe('shelter');
+    // They ate (from the store or what they carry) before going in.
+    expect(needOf(w, hungry!.id, 'food')!['value']).toBeGreaterThan(0);
   });
 
   it('takes a child with nobody near into the nearest house', () => {
