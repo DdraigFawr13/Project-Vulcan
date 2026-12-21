@@ -29,6 +29,7 @@ import { markPercent } from '../health/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { childJobs } from './priority.ts';
 import { people, spotOf } from './spots.ts';
 
 export const TOOL_TABLES: Schemas = {
@@ -127,6 +128,15 @@ function heirOf(ctx: SystemContext, old: EntityRow, giver: number, kind: string)
   return heir;
 }
 
+/** A child holds only tools for the work a child may do (V-376 q5, LESSONS 2026-12-21): a baby
+ * splitting no firewood was taking an axe. Anyone grown may hold any. */
+function childMay(ctx: SystemContext, p: EntityRow, kind: string): boolean {
+  const jobs = childJobs(ctx.world, ctx.content, p);
+  if (!jobs) return true;
+  const serves = ctx.content.tools.kinds.find((k) => k.id === kind)?.serves ?? [];
+  return serves.some((use) => jobs.includes(use));
+}
+
 /** `p` takes the tool `item`, handing back the one of its kind they hold (if any); with `down`,
  * that old one goes to whoever holds the worst of the kind, if it is better than theirs. */
 export function giveTool(
@@ -138,6 +148,7 @@ export function giveTool(
 ): void {
   const { content } = ctx;
   const kind = toolOf(content, item)!.kind;
+  if (!childMay(ctx, p, kind)) return;
   const old = bestHeld(ctx, p.id, kind);
   const heir = old && down ? heirOf(ctx, old, p.id, kind) : undefined;
   const line = ctx.emit('tool.taken', {

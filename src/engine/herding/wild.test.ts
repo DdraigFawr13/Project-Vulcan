@@ -185,10 +185,11 @@ describe('a wolf in sight', () => {
     step(w, sim, 1);
     expect([a['doing'], b['doing'], c['doing']]).toEqual(['stand', 'stand', 'flee']);
     const sighted = lines(w, 'wild.sighted')[0]!;
-    expect(sighted.data['stood']).toContain(`${a['name']} and ${b['name']} stood with their axes`);
-    expect(sighted.data['stood']).toContain('hardy, steady, side by side');
-    expect(sighted.data['ran']).toContain(c['name']);
-    expect(sighted.data['ran']).toContain('ran for the');
+    // Each choice names its biggest reasons (P8 Slice 2, V-376 q1).
+    const told = sighted.data['told'] as string;
+    expect(told).toContain(`${a['name']} stood (steady, an axe in hand, ${b['name']} beside`);
+    expect(told).toContain(`${b['name']} stood (hardy, an axe in hand, ${a['name']} beside`);
+    expect(told).toMatch(new RegExp(`${c['name']} ran for the [^(]+ \\(melancholic`));
     for (const m of [a, b, c]) expect(sighted.actors).toContain(m.id);
     step(w, sim, 60);
     expect(roomAt(w, content, c['x'] as number, c['y'] as number)).toBeDefined();

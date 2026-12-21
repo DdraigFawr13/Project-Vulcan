@@ -35,7 +35,7 @@ import { TOOLS_SCHEMAS } from './schemas-tools';
 import { TOWNPATHS_SCHEMAS } from './schemas-townpaths';
 import { CUNNING_SCHEMAS } from './schemas-cunning';
 import { GIFT_SCHEMAS } from './schemas-gift';
-import { WILD_SCHEMAS } from './schemas-wild';
+import { FIGHT_SCHEMAS, WILD_SCHEMAS } from './schemas-wild';
 import { WORLD_SCHEMAS } from './schemas-world';
 
 export const SCHEMAS = {
@@ -50,6 +50,7 @@ export const SCHEMAS = {
   ...REGION_SCHEMAS,
   ...TOOLS_SCHEMAS,
   ...WILD_SCHEMAS,
+  ...FIGHT_SCHEMAS,
   ...FLOCK_SCHEMAS,
   ...STRANGERS_SCHEMAS,
   ...LAMP_SCHEMAS,

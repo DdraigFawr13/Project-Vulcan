@@ -8,7 +8,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 
 - [x] Spec round answered 2026-12-21, every rec (V-374)
 - [x] Slice 1, everyday spells (engine): mock-up V-375, built 2026-12-21 (V-377, `docs/EVERYDAY_SPELLS.md` "Build")
-- [ ] Slice 2, the fight (engine): mock-up round `questions-p8-s2-1` answered by recommendation 2026-12-21 (V-376, `docs/THE_FIGHT.md`); build next
+- [ ] Slice 2, the fight (engine): mock-up round `questions-p8-s2-1` answered by recommendation 2026-12-21 (V-376, `docs/THE_FIGHT.md`); build part 1 (children, courage, wounds by weapon and armour) V-378, part 2 (trades, bows, outlaws) next
 - [ ] Slice 3, defence levers and works (UI)
 - [ ] Slice 4, the storyteller (engine)
 - [ ] Slice 5, raids and sieges (UI)

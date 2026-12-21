@@ -129,9 +129,6 @@ export interface WildDef {
     words: {
       came: string;
       seen: string;
-      stood: string;
-      ran: string;
-      ranAway: string;
       last: string;
       alone: string;
       struck: string;
@@ -150,7 +147,34 @@ export interface CreatureDef {
   names: readonly string[];
 }
 
+/** The fight (P8 Slice 2, V-376): content fight.json, see schemas-wild.ts FIGHT_SCHEMAS. */
+export interface FightDef {
+  courage: {
+    stand: number;
+    ready: number;
+    high: number;
+    low: number;
+    besideMost: number;
+    most: number;
+    weights: Readonly<Record<CourageReason, number>>;
+    words: Readonly<Record<CourageWord, string>>;
+  };
+  carry: { near: number; words: string };
+  parts: readonly { id: string; weight: number }[];
+  weapons: readonly { id: string; wound: string; reach: number; severities: readonly number[] }[];
+  armour: readonly {
+    item: string;
+    covers: readonly string[];
+    stops: readonly string[];
+    turns: number;
+  }[];
+}
+export type CourageReason =
+  'bold' | 'armed' | 'beside' | 'kin' | 'spirits' | 'timid' | 'low' | 'wounded' | 'outnumbered';
+type CourageWord = Exclude<CourageReason, 'bold' | 'timid'> | 'unarmed' | 'alone' | 'stood' | 'ran';
+
 export interface WildDefs {
   wild: WildDef;
+  fight: FightDef;
   creatures: readonly CreatureDef[];
 }

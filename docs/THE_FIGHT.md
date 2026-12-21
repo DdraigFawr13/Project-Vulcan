@@ -29,3 +29,14 @@ Round `questions-p8-s2-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Every choice line names the two or three biggest reasons; each fight line cites the sighting, the cry or the raid.
 - A fight is worked minute by minute only while it lasts; one fight row keeps its sides, minutes and how it ended.
 - Memories as now: stood together, fought off, ran away, saw the attack.
+
+## Build part 1 (V-378)
+
+Engine only. Content `fight.json` (schema `FIGHT_SCHEMAS`); code `herding` `courage.ts`, `blows.ts`, `flee.ts`, `fight.ts`, `cry.ts`.
+
+- **Children (q5, the hard limit):** a wolf never goes for a child or for anyone down (`fight.ts` `exposed`); no child weighs standing (`courage.ts`); a grown-up awake within `carry.near` (8) tiles of a child out of shelter, a parent first, else the nearest, chooses to take them in, runs for the child's shelter and is out of the fight; the line says who. A child holds no tool their child's work does not use and splits no firewood (`band` `tools.ts`, `crafts` `tend.ts`): that is how babies came to hold axes.
+- **Who stands (q1):** weights bold 3, a weapon in hand 3, each of up to two beside standing or ready 2, grown kin or a friend in sight of it 3, good spirits (mood 6000 or more) 1; timid -3, low spirits (under 2000) -2, an open wound -3, outnumbered -2. Stand at 8 or more; ready to stand (an ally, one who hears the cry) at 6 on their own reasons. So bold and armed stand with one beside, not alone; with kin in danger, alone. Each choice in `wild.sighted` names its three biggest reasons ("Throkk ran for the lean-to (outnumbered)", "Arn chose to take Bera in"); the cry names each runner's.
+- **Wounds by weapon and armour (q4, defaults):** a bite's part from wild's `bite.parts`, other blows' from `fight.parts`; a weapon's wound kind and light, deep, grave weights; a leather coat makes a bite, cut or break to body or arms one step lighter. Measured, 10,000 blows each (`blowOn`, deep or grave, grave, per 100): bite 45, 7 (coat 28, 4); fists 10, 0 (4, 0); axe or hammer 45, 7 (22, 3); blade 60, 15 (33, 6); spear 55, 15 (coat does not stop a point: 55, 15). A spear strikes first. New wound kind `pierced`.
+- **The fight row:** table `fight` (kind, where, from, to, foe, sides, target, ended: killed, fled, bitten, unhurt), from the cry's start.
+- **Part 2 (next PR):** the armourer and bowyer-fletcher with helm, shield, mail, bow and arrows made by want; bows; outlaws caught raiding fought; a person breaking when deeply hurt or outnumbered.
+

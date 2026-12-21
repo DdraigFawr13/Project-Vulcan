@@ -9,7 +9,7 @@
 import { streamFor, type EntityRow, list, cheb } from '../core/index.ts';
 import { charmHeld, relicGift } from '../entity/index.ts';
 import { heldSpeed, people, skillOf, spotOf } from '../band/index.ts';
-import { pronouns, wound } from '../health/index.ts';
+import { isDown, pronouns, wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { housesOf, middensOf } from '../build/index.ts';
@@ -22,7 +22,9 @@ import {
   setLures,
   woundPredator,
 } from '../wild/index.ts';
-import { armedWith, isNight, sheltered, shelterFor, upAndAbout } from './flee.ts';
+import { isNight, sheltered, shelterFor, upAndAbout } from './flee.ts';
+import { armedWith } from './courage.ts';
+import { armourOf, blowOn, type Blow, recordFight } from './blows.ts';
 import { cryMinute, startCry } from './cry.ts';
 import { grown } from '../family/index.ts';
 
@@ -51,6 +53,10 @@ function exposed(ctx: SystemContext, t: EntityRow): boolean {
   const { world, content } = ctx;
   if (t['status'] !== 'alive' || t['z'] !== 0 || t['doing'] === 'stand' || sheltered(ctx, t))
     return false;
+  // A beast never goes for a child (V-250 q6, V-376 q5): someone grown takes them in.
+  if (!grown(world, content, t)) return false;
+  // Nobody strikes one who is down (V-376 q2): a wolf leaves the fallen it has bitten.
+  if (isDown(world, t.id)) return false;
   // A mind-enchanted tool's holder is never caught off guard (P7 Slice 6, V-343).
   if (content.cunning.enchant.schools[charmHeld(world, t.id)]?.gift === 'beasts') return false;
   if (wardedGround(ctx, t)) return false;
@@ -124,12 +130,6 @@ function whyWords(ctx: SystemContext, t: EntityRow): string {
   return shelter ? words.last.replace('{house}', shelter.house) : words.alone;
 }
 
-interface Bite {
-  part: string;
-  severity: string;
-  mortal: boolean;
-}
-
 /** The fight: blows by turns until a hit, a miss of every blow, or the rounds are out. */
 function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   const { world, content } = ctx;
@@ -143,8 +143,13 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
       !!armedWith(ctx, q) &&
       cheb(spotOf(q), spotOf(target)) <= folk.beside,
   );
+  // A spear strikes first, from further off (V-376 defaults).
+  const reach = (q: EntityRow) =>
+    content.fight.weapons.find((x) => x.id === armedWith(ctx, q))?.reach ?? 1;
+  defenders.sort((a, b) => reach(b) - reach(a) || a.id - b.id);
   const jobSkill = content.jobs.find((j) => j.id === content.work.hunt.job)?.skill ?? '';
-  const bites: Bite[] = [];
+  const armour = armourOf(ctx, target.id);
+  const bites: Blow[] = [];
   let hit: { by: EntityRow; weapon: string } | undefined;
   for (let round = 0; round < folk.rounds && !hit; round += 1) {
     for (const d of defenders) {
@@ -162,13 +167,9 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
       }
     }
     if (hit || rng.int(100) >= folk.bite.chance) continue;
-    const severity = rng.weighted(folk.bite.severities.map((s) => [s.id, s.weight] as const));
-    const sev = content.health.severities.find((s) => s.id === severity)!;
-    bites.push({
-      part: rng.weighted(folk.bite.parts.map((s) => [s.id, s.weight] as const)),
-      severity,
-      mortal: !!sev.mortal && rng.int(100) < sev.mortal,
-    });
+    // Armour worn makes a bite to a part it covers lighter; a shield may turn it (blows.ts).
+    const bite = blowOn(ctx, rng, 'bite', armour);
+    if (bite) bites.push(bite);
   }
   const line = ctx.emit('wild.attacked', {
     causes: [attackCause(ctx)].filter((c) => c > 0),
@@ -176,13 +177,22 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
     data: describe(ctx, wolf, target, bites, hit),
   });
   markAttack(ctx, line);
+  recordFight(
+    ctx,
+    {
+      ...{ kind: 'wolf', at: target, foe: wolf.id, sides: defenders.map((d) => d.id) },
+      from: (ctx.state['fFrom'] as number | undefined) || world.tick,
+      ended: endedAs(ctx, wolf, !!hit, bites.length),
+    },
+    line,
+  );
   for (const b of bites)
     wound(
       ctx,
       target,
       {
         part: b.part,
-        kind: 'bite',
+        kind: b.kind,
         severity: b.severity,
         what: 'was bitten by a wolf',
         where: 'town',
@@ -199,6 +209,13 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
       addMemory(ctx, q.id, folk.memories.attack, line, target.id);
   if (bites.length) ranFrom(ctx, target, line);
   drawOff(ctx, line);
+}
+
+/** How a wolf fight ended, for its row: the wolf killed or fled, else the one fallen on bitten or
+ * unhurt. */
+function endedAs(ctx: SystemContext, wolf: EntityRow, hit: boolean, bites: number): string {
+  if (hit) return (wolf['hurt'] as number) + 1 >= ctx.content.wild.folk.hits ? 'killed' : 'fled';
+  return bites ? 'bitten' : 'unhurt';
 }
 
 /** 6E (V-253 q2): a grown-up bitten, the nearest grown-up who ran for shelter ahead of them
@@ -221,7 +238,7 @@ function describe(
   ctx: SystemContext,
   wolf: EntityRow,
   target: EntityRow,
-  bites: readonly Bite[],
+  bites: readonly Blow[],
   hit: { by: EntityRow; weapon: string } | undefined,
 ) {
   const { content } = ctx;
@@ -236,7 +253,7 @@ function describe(
         .replace('{their}', pronouns(hit.by).their)
         .replace('{weapon}', tool(hit.weapon))}`
     : '';
-  const part = (b: Bite) =>
+  const part = (b: Blow) =>
     words.bitePart
       .replace('{part}', content.health.parts.find((x) => x.id === b.part)?.name ?? b.part)
       .replace('{severity}', content.health.severities.find((s) => s.id === b.severity)!.name);

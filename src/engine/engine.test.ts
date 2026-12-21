@@ -83,6 +83,7 @@ const fixtureContent: EngineContent = {
   items: content.items,
   metal: content.metal,
   wild: content.wild,
+  fight: content.fight,
   creatures: content.creatures,
   flock: content.flock,
   events: [

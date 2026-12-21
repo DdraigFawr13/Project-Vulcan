@@ -29,7 +29,13 @@ import { stumbleMinute } from './stumble.ts';
 import { hourNow, MIND_FIELDS, think } from './mind.ts';
 import { markUsed } from '../crafts/index.ts';
 import { risk, apartHour, careMinute } from '../care/index.ts';
-import { attacksMinute, syncLures, tracksMinute, herdWatch } from '../herding/index.ts';
+import {
+  attacksMinute,
+  FIGHT_TABLES,
+  syncLures,
+  tracksMinute,
+  herdWatch,
+} from '../herding/index.ts';
 
 export const PEOPLE_TABLES: Schemas = {
   person: {
@@ -75,6 +81,7 @@ export const PEOPLE_TABLES: Schemas = {
   ...FORAGE_TABLES,
   ...TOOL_TABLES,
   ...KNAP_TABLES,
+  ...FIGHT_TABLES,
 };
 
 /** Where the band came from: the valley's neighbours, or the home culture for a plain seed. */

@@ -5,7 +5,8 @@
 // runners (`answer`) run, a step more a minute than a walk, and wait beside them once there,
 // remembering they stood (`stood-together`). Nobody is sent (V-041): their own nerve, as at a
 // sighting. With nobody in earshot the fight is at once, as before. State (the people system's):
-// `fWolf`, `fTarget`, `fUntil`, `fCry`, `fFled`, the target's `fX`, `fY`, the wolf's `fWx`, `fWy`.
+// `fWolf`, `fTarget`, `fUntil`, `fCry`, `fFled`, `fFrom` (when it began), the target's `fX`, `fY`,
+// the wolf's `fWx`, `fWy`.
 import { cheb, list, type EntityRow } from '../core/index.ts';
 import { people, spotOf, stepAlong, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
@@ -14,9 +15,20 @@ import { addMemory } from '../needs/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { animalsOf } from '../wild/index.ts';
-import { readyToStand } from './flee.ts';
+import { readyToStand, whyHelp } from './courage.ts';
 
-const KEYS = ['fWolf', 'fTarget', 'fUntil', 'fCry', 'fFled', 'fX', 'fY', 'fWx', 'fWy'] as const;
+const KEYS = [
+  'fWolf',
+  'fTarget',
+  'fUntil',
+  'fCry',
+  'fFled',
+  'fX',
+  'fY',
+  'fWx',
+  'fWy',
+  'fFrom',
+] as const;
 
 /** Whether `p` is in a fight under way: held by the wolf or running to answer the cry. */
 export const inCry = (ctx: SystemContext, p: EntityRow): boolean =>
@@ -73,13 +85,16 @@ export function startCry(
       species,
       them: pronouns(target).them,
       why,
-      names: list(runners.map((q) => q['name'] as string)),
+      names: list(
+        runners.map((q) => `${q['name'] as string} (${whyHelp(ctx, q, target).join(', ')})`),
+      ),
     },
   });
   Object.assign(state, {
     fWolf: wolf.id,
     fTarget: target.id,
     fUntil: world.tick + content.wild.folk.cry.minutes,
+    fFrom: world.tick,
     fCry: line,
     fFled: target['doing'] === 'flee' ? 1 : 0,
     fX: target['x'] as number,

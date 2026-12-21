@@ -30,7 +30,7 @@ import { tileTemperature } from '../weather/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { stackOf } from './build.ts';
 import { able, goBeside, outranked, people, priorityLine, same, scaled } from '../band/index.ts';
-import { couldHave, spotOf, walkTo, wantTool, worked } from '../band/index.ts';
+import { childJobs, couldHave, spotOf, walkTo, wantTool, worked } from '../band/index.ts';
 import { cheb } from '../core/index.ts';
 
 /** What `p` would do: tend a fire (`fire` and the fuel `item` to fetch) or split `logs`. */
@@ -162,7 +162,8 @@ function pick(ctx: SystemContext, p: EntityRow, cold = false): Pick | undefined 
   const busy = people(world).some(
     (q) => q.id !== p.id && q['job'] === FUEL_JOB && (q['plan'] as number) < 0,
   );
-  const axe = couldHave(ctx, p, 'split');
+  // A child feeds a fire but splits no wood (V-376 q5: babies were taking axes to split).
+  const axe = couldHave(ctx, p, 'split') && !childJobs(world, content, p);
   const logs = fuel && want > have && !busy && axe ? logsOf(ctx, p) : undefined;
   if (fuel && logs) {
     const n = Math.min(
@@ -213,7 +214,7 @@ export function takeUpTending(ctx: SystemContext, p: EntityRow): boolean {
   if (!able(content, p, FUEL_JOB) || outranked(ctx, p, FUEL_JOB, (q) => pick(ctx, q) !== undefined))
     return false;
   const got = pick(ctx, p);
-  if (!got && splitWanted(ctx)) wantTool(ctx, p, 'split');
+  if (!got && splitWanted(ctx) && !childJobs(ctx.world, content, p)) wantTool(ctx, p, 'split');
   return !!got && begin(ctx, p, got);
 }
 
