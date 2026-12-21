@@ -165,6 +165,22 @@ function choiceWords(
   return why ? ran.replace('{why}', why) : ran.replace(' ({why})', '');
 }
 
+/** `p`'s choice in words, or nothing when they made the same choice for the same reasons in a
+ * line within the day (a pack laid up by the town had two standers told every hour of every night
+ * for months, Anvil 2026-12-21). What is told is noted in `told` until the line is written. */
+function retold(ctx: SystemContext, p: EntityRow, words: string, told: Map<number, number>) {
+  const { state, world } = ctx;
+  for (const k of Object.keys(state))
+    if (k.startsWith('toldAt') && world.tick - state[k]! >= TICKS_PER_DAY) {
+      delete state[k];
+      delete state[`told${k.slice(6)}`];
+    }
+  const said = hashString(words);
+  if (state[`told${p.id}`] === said) return [];
+  told.set(p.id, said);
+  return [words];
+}
+
 /** The decisions of everyone newly in sight of a predator, as one group: each weighs standing
  * (courage.ts), a grown-up near a child takes them in, and the `wild.sighted` line (when none was
  * written in the hour) names each choice and its reasons. */
@@ -186,6 +202,7 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
     choices.set(q.id, weigh(ctx, q, beside, danger, Math.max(1, seenBy(ctx, q).length)));
   }
   const told: string[] = [];
+  const fresh = new Map<number, number>();
   const children = new Set([...carried.values()].map((c) => c.id));
   for (const q of group) {
     if (carried.has(q.id)) continue;
@@ -195,7 +212,8 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
     if (choice?.stand) q['doing'] = 'stand';
     else q['doing'] = 'flee';
     const house = choice?.stand ? undefined : runFrom(ctx, q, spotOf(seen));
-    if (!children.has(q.id)) told.push(choiceWords(ctx, q, choice, house));
+    if (!children.has(q.id))
+      told.push(...retold(ctx, q, choiceWords(ctx, q, choice, house), fresh));
   }
   for (const [id, child] of carried) {
     const by = awake.find((q) => q.id === id)!;
@@ -206,14 +224,11 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
         .replace('{child}', child['name'] as string),
     );
   }
-  // One line an hour, unless a child is taken in: who chose to is always told (V-376 q5). The same
-  // choices told again within the day are not (a pack laid up by the town had one stander told
-  // every hour of every night for months, Anvil 2026-12-21).
-  const said = hashString(told.join('; '));
-  const since = world.tick - (state['sightedAt'] ?? 0);
-  if (!carried.size && state['sighted'] && since < 60) return;
-  if (!carried.size && state['sightedSaid'] === said && since < TICKS_PER_DAY) return;
-  state['sightedSaid'] = said;
+  // One line an hour, unless a child is taken in: who chose to is always told (V-376 q5).
+  if (!told.length) return;
+  if (!carried.size && state['sighted'] && world.tick - (state['sightedAt'] ?? 0) < 60) return;
+  for (const [id, said] of fresh)
+    Object.assign(state, { [`told${id}`]: said, [`toldAt${id}`]: world.tick });
   const pack = packOf(world)!;
   const green = greenOf(world);
   const when = whenWord(ctx);

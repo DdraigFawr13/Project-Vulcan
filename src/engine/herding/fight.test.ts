@@ -92,9 +92,8 @@ describe('the sighting line', () => {
       Object.assign(wolf, { ...openRing(w, spot, 4), path: [], state: '' });
       step(w, sim, 61);
     }
-    const told = lines(w, 'wild.sighted').map((e) => e.data['told']);
-    expect(told.length).toBeGreaterThan(0);
-    expect(new Set(told).size).toBe(told.length);
+    const told = lines(w, 'wild.sighted').map((e) => e.data['told'] as string);
+    expect(told.filter((t) => t.includes(parent['name'] as string))).toHaveLength(1);
   });
 });
 
