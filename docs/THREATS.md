@@ -52,6 +52,6 @@ Assumptions to check in Slice 1's mock-up: the keep rate can be slowed per store
 
 Everyday spells first (small, finishes Phase 7's aim, no new system). The fight before everything that fights. Levers before raids so the player has a bell when the first raid comes. The storyteller before raids so raids come through one dial. Fire and famine need no fight, so they can run beside Slice 5. Below and magic in the fight need the fight. Dragons last of the threats (rarest). Screens after the engine slices they show. Speed pass, then balance.
 
-## 6. Answers
+## 6. Answers (V-374)
 
-Not yet answered.
+Morgan answered on 2026-12-21 ("Go with everything as recommended"): every recommendation, no default vetoed. Threats: a quiet first year, then about one a year rising with wealth and people, a breather after a death, each valley's temper from its region. Raiders want goods, beasts and tribute, no captives. A Gifted who chose to fight may cast their school's fighting spell, seen and told, and may burn out. Everyday spells: keep it fresh (water), drying wind (air), green hand (life), settle a quarrel (mind). Dragons only where the world's history puts one near the valley. Every default on the round's veto list stands (V-374 row). Next: Slice 1 mock-up in a fresh design thread.

@@ -1,12 +1,12 @@
 # Phase 8: Threats and the storyteller
 
-Pressure and pacing without scripted plots, watched rather than commanded (plan pillar: indirect control). Built from the plan's Phase 8 file (P8.1 to P8.8), V-015, V-019, V-031, V-140, V-193, and what Phase 7 left here: everyday spells for water, air, life and mind (Morgan's card, V-373), spells in a fight and the restless-dead host (V-320). Spec round: `questions-p8-spec-1`. Detail: `docs/THREATS.md`.
+Pressure and pacing without scripted plots, watched rather than commanded (plan pillar: indirect control). Built from the plan's Phase 8 file (P8.1 to P8.8), V-015, V-019, V-031, V-140, V-193, and what Phase 7 left here: everyday spells for water, air, life and mind (Morgan's card, V-373), spells in a fight and the restless-dead host (V-320). Spec round `questions-p8-spec-1`, every recommendation (V-374); page https://claude.ai/artifact/3FnJnof3WM5veW5p2eaDaN. Detail: `docs/THREATS.md`.
 
 Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 
 ## Status
 
-- [ ] Spec round answered
+- [x] Spec round answered 2026-12-21, every rec (V-374)
 - [ ] Slice 1, everyday spells (engine)
 - [ ] Slice 2, the fight (engine)
 - [ ] Slice 3, defence levers and works (UI)
