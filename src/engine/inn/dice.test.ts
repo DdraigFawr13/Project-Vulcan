@@ -35,6 +35,7 @@ describe('dice', () => {
       ...{ kind: 'bread', count: 2, quality: 'plain', x: -1, y: -1, z: 0, holder: a.id },
       ...{ owner: a.id, state: 'hid', wear: 0, made: 0, trail: '', worked: 0, worn: 0, rot: 0 },
       steel: 0,
+      wet: 0,
     });
     play(ctx, a, b);
     const item = w.entities['item']!.find((i) => i.id === stash)!;

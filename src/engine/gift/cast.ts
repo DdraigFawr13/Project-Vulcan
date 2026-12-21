@@ -16,6 +16,7 @@ import { healTarget } from './heal.ts';
 import { mayCast, seeCast } from './seen.ts';
 import { calmTarget, readTarget, sweetTarget } from './land.ts';
 import { findTarget } from './water.ts';
+import { dryTarget, freshTarget, greenTarget, settleTarget } from './everyday.ts';
 import { warmTarget } from './warm.ts';
 import { isGifted, liftOf, spellsOf } from './tables.ts';
 
@@ -32,6 +33,8 @@ export interface Target {
   hard?: { key: string; need: string; life?: boolean };
   /** The one the spell is for, if a person (Slice 4: helped, they think one step softer). */
   helps?: number;
+  /** A mind turned (settle a quarrel, P8 Slice 1 q3): all who see it fear meddling. */
+  meddles?: boolean;
 }
 
 /** Uses of each spell today, `spell=n|…`. */
@@ -124,6 +127,11 @@ function handTarget(
   };
 }
 
+/** The everyday spells (P8 Slice 1), cast wherever they are awake. */
+const EVERYDAY: Record<string, (ctx: SystemContext, p: EntityRow) => Target | undefined> = {
+  ...{ fresh: freshTarget, dry: dryTarget, green: greenTarget, settle: settleTarget },
+};
+
 /** What casting `spell` would do for `p` this hour, if anything. */
 function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string) {
   const def = ctx.content.gift.cast.spells[spell];
@@ -139,6 +147,8 @@ function targetOf(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string)
   if (!atWork) return undefined;
   if (def.does === 'read') return readTarget(ctx, p);
   if (def.does === 'calm') return calmTarget(ctx, p);
+  const daily = EVERYDAY[def.does];
+  if (daily) return daily(ctx, p);
   if (def.does === 'kindle') return kindleTarget(ctx, p, def.minutes ?? 0);
   return handTarget(ctx, g, p, def.minutes ?? 0);
 }

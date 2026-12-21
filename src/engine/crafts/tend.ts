@@ -10,6 +10,7 @@
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { furnitureOf, noteBurn } from '../build/index.ts';
 import { fireOf, firesOf, fuelOf, pieceOfFire, placeOf } from '../fire/index.ts';
+import { wetMinutes } from '../keep/index.ts';
 import { occupied } from './hearth.ts';
 import { fedPastLaw, tendRule } from './hearthlaw.ts';
 import { isWatchFire } from '../herding/index.ts';
@@ -258,10 +259,11 @@ function bringFuel(ctx: SystemContext, p: EntityRow, fire: EntityRow, wanted: nu
   if (count === (item['count'] as number)) item['holder'] = p.id;
   else {
     takeFrom(world, item, count);
-    const id = layItem(world, {
-      ...{ kind: item['kind'] as string, count, ...spotOf(p) },
-      made: item['made'] as number,
-    });
+    const id = layItem(
+      world,
+      { ...{ kind: item['kind'] as string, count, ...spotOf(p) }, made: item['made'] as number },
+      { wet: item['wet'] as number },
+    );
     itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
   }
   p['target'] = -1;
@@ -292,8 +294,10 @@ export function tending(ctx: SystemContext, p: EntityRow): boolean {
   if (!(here.z === 0 && Math.abs(here.x - x) + Math.abs(here.y - y) <= 1))
     return goBeside(ctx, p, x, y) || stop(p);
   const n = Math.min(load['count'] as number, room(fuel.minutes));
+  const wet = load['wet'] as number;
   takeFrom(world, load, n);
-  fire['fuel'] = (fire['fuel'] as number) + n * fuel.minutes;
+  // Wood the rain wet burns shorter (keep `wet.ts`, P8 Slice 1).
+  fire['fuel'] = (fire['fuel'] as number) + n * wetMinutes(content, fuel.minutes, wet);
   // A winter's firewood counts against the house (6B stages: a draughty house asks for stone).
   noteBurn(world, content, piece, n, p['took'] as number);
   fire['kind'] = fuel.id;

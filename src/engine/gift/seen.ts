@@ -85,6 +85,14 @@ function thankKin(ctx: SystemContext, g: EntityRow, p: EntityRow, t: Target): vo
       addMemory(ctx, k.id, content.gift.seen.healedKin, line, p.id);
 }
 
+/** A mind turned is feared as meddling by all who see it, whatever their people, once a season
+ * each like any spell seen (V-375 q3). */
+function meddled(ctx: SystemContext, g: EntityRow, p: EntityRow, t: Target, seers: EntityRow[]) {
+  if (!t.meddles) return;
+  const why = (g['castLine'] as number) || t.cite;
+  for (const q of seers) addMemory(ctx, q.id, ctx.content.gift.cast.daily.meddle, why, p.id);
+}
+
 /** After a cast: those who saw it and have no tale of this Gifted's magic this season get one;
  * under Watch a spell seen outside the household is marked for the moot even with no new tale. */
 export function seeCast(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: Target) {
@@ -95,6 +103,7 @@ export function seeCast(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: s
   const all = seenBy(world, content, p);
   const outside = breaksWatch(ctx, p, t, all);
   const seers = all.filter((q) => told.get(q.id) !== season);
+  meddled(ctx, g, p, t, seers);
   if (!seers.length) {
     if (outside) g['outsideLine'] = (g['castLine'] as number) || t.cite;
     return;

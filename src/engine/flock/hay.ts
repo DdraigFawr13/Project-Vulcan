@@ -114,3 +114,13 @@ export function setMowDay(ctx: SystemContext, flock: EntityRow): void {
 }
 
 export { yearNow } from '../core/index.ts';
+
+/** Cut tiles whose hay has not dried yet (drying wind, gift `everyday.ts`, P8 Slice 1). */
+export const dampSwaths = (content: EngineContent, flock: EntityRow): number =>
+  list(flock, 'swathDry').filter((d) => d < content.flock.hay.dry).length;
+
+/** Drying wind: every swath of the flock's cut hay is dry at once, ready for the rick. */
+export function dryHay(content: EngineContent, flock: EntityRow): void {
+  const dry = list(flock, 'swathDry');
+  for (let k = 0; k < dry.length; k += 1) dry[k] = Math.max(dry[k]!, content.flock.hay.dry);
+}

@@ -197,6 +197,7 @@
   {"id":"pilgrim-town","mood":2,"decayDays":84,"text":"Lives where a prophecy came true","weight":6,"thoughts":["People walk days to see where it was foretold. Here."]},
   {"id":"grew-pilgrim","mood":0,"decayDays":3360,"text":"Grew up among pilgrims","weight":8,"thoughts":["Strangers came every season to see our valley. I thought every valley had them."]},
   {"id":"saw-witchcraft","mood":-2,"decayDays":84,"text":"Saw {about} work witchcraft","weight":3,"thoughts":["I saw what they did. That is not natural."]},
+  {"id":"saw-mind-turned","mood":-3,"decayDays":84,"text":"Saw {about} turn a mind with magic","weight":3,"thoughts":["They reached into a mind. Whose next?"]},
   {"id":"saw-gift-good","mood":2,"decayDays":84,"text":"Saw {about}'s gift at work","weight":3,"thoughts":["Some here have a gift. The valley is the better for it."]},
   {"id":"witch-tested","mood":-6,"decayDays":56,"text":"Put to the witch's test by {about}","weight":4,"thoughts":["They watch to see what I will do at the door."]},
   {"id":"ducked","mood":-10,"decayDays":56,"text":"Ducked in the cold river by {about}","weight":5,"thoughts":["I still feel the cold of the water."]},

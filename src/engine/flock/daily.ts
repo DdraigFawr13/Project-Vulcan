@@ -133,6 +133,15 @@ function bear(ctx: SystemContext, flock: EntityRow, dayOfMonth: number): void {
   }
 }
 
+/** Weak young still to die (green hand, gift `everyday.ts`, P8 Slice 1). */
+export const weakYoung = (world: WorldState, flock: EntityRow): EntityRow[] =>
+  keptOf(world, flock).filter((a) => (a['dies'] as number) > 0);
+
+/** Green hand: a weak young grows strong and will not die of it. */
+export function saveYoung(a: EntityRow): void {
+  a['dies'] = 0;
+}
+
 /** Weak young die when their day comes: `flock.youngDied`, no carcass worth a good. */
 function youngDie(ctx: SystemContext, flock: EntityRow): void {
   const { world, content } = ctx;

@@ -85,12 +85,29 @@ export const GIFT_SCHEMAS = {
       job: obj({ id: ref('jobs'), sit: count, warmFrom: num({ min: 0, max: 23 }) }),
       spells: map(
         obj({
-          does: oneOf('kindle', 'warm', 'hand', 'heal', 'read', 'calm', 'sweeten', 'find'),
+          does: oneOf(
+            'kindle',
+            'warm',
+            'hand',
+            'heal',
+            'read',
+            'calm',
+            'sweeten',
+            'find',
+            'fresh',
+            'dry',
+            'green',
+            'settle',
+          ),
           jobs: opt(list(ref('jobs'))),
           minutes: opt(count),
         }),
         'abilities',
       ),
+      daily: obj({
+        ...{ near: count, fresh: num({ min: 0, max: 100 }), meddle: ref('memories') },
+        not: list(ref('memories')),
+      }),
       words: map(text),
     }),
     seen: obj({

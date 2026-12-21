@@ -9,6 +9,13 @@ import { count, id, share, text } from './schema-fields';
 // is one line every `week` days. Food losing at least `haulFirst` a day is carried before other
 // loads up to `haulBonus` tiles nearer. `words`: the places' names in the lines.
 export const KEEP = obj({
+  // Rain on what lies out (P8 Slice 1, V-375 q1): the `kinds` lying in the open or on the home
+  // store's pile get wet on a wet day and dry after `days` dry days; wet `cloth` loses `loss` a
+  // day; wet wood burns `burn` per cent of its minutes.
+  wet: obj({
+    ...{ kinds: list(ref('items')), cloth: list(ref('items')), days: num({ min: 1 }) },
+    ...{ loss: share, burn: num({ min: 1, max: 100 }) },
+  }),
   place: obj({
     open: num({ min: 0 }),
     store: num({ min: 0 }),

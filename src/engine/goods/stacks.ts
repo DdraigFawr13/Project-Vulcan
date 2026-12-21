@@ -35,6 +35,8 @@ export const GOODS_TABLES: Schemas = {
     rot: 'count',
     /** The smith who made a tool knowing steel (6C Slice 5, V-219): it wears half as fast; else 0. */
     steel: 'entity',
+    /** Dry days still needed after rain wet it (keep `wet.ts`, P8 Slice 1); 0 for dry. */
+    wet: 'count',
   },
 };
 
@@ -95,6 +97,7 @@ export function layItem(
     steel?: number;
     quality?: string;
     trail?: string;
+    wet?: number;
   } = {},
 ): number {
   return addEntity(world, 'item', {
@@ -109,6 +112,7 @@ export function layItem(
     worn: 0,
     rot: 0,
     steel: extra.steel ?? 0,
+    wet: extra.wet ?? 0,
   });
 }
 
