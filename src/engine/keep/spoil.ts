@@ -112,7 +112,7 @@ export const floorsOf = (world: WorldState, content: EngineContent): Set<number>
   roomFloors(world, content);
 
 /** The key a loss is counted under: a store of a kind's id, the home store (0) or the open (-1). */
-function keyOf(world: WorldState, i: EntityRow, place: Place): number {
+export function keyOf(world: WorldState, i: EntityRow, place: Place): number {
   if (place === 'walled' || place === 'below') {
     const d = depotAt(world, i['x'] as number, i['y'] as number, i['z'] as number);
     return d ? d.id : -1;

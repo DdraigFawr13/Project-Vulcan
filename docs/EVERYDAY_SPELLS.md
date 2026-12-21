@@ -31,16 +31,16 @@ Round `questions-p8-s1-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 ## Build (2026-12-21, V-376)
 
 - **Code:** gift `everyday.ts` (the four targets, cast by `cast.ts` wherever a taught Gifted is awake), keep `wet.ts` (rain) and `fresh.ts` (kept fresh), crafts `tend.ts` (wet wood), needs `softenMemory`, flock `dampSwaths`, `dryHay`, `weakYoung`, `saveYoung`, build `growAhead`. Dials: work.json `keep.wet` (2 dry days, cloth 2% a day while wet, wet wood 50% of its minutes); gift.json `cast.daily` (`near` 10 tiles, `fresh` 50%, `meddle` memory `saw-mind-turned`, `not` cold-night). Test: `src/engine/gift/everyday.test.ts`.
-- **As built:** keep it fresh marks the nearest store with spoiling food within 10 tiles fresh till dawn. Drying wind is cast rain or shine on the cut hay not yet dry, else the nearest wet pile anywhere (a pile dried on a wet day gets wet again at midnight, but burns full that day). Green hand saves a weak young within 10 tiles, else pulls a sown field within 10 tiles a day nearer ripe; herb beds have no growing clock, so they are left out. Settle a quarrel eases the strongest grudge against a living person held by someone who sees the caster, else their strongest fresh hurt with a day or more left. The meddling memory (mood -3, 84 days, weight 3) goes once a season to each who saw it, like any spell seen, and leans the Strange ways law as witchcraft does (Welcome -4, Watch +4, Drive out +6).
+- **As built:** keep it fresh marks the nearest store with spoiling food within 10 tiles fresh till the dawn after the coming midnight, so a cast in the small hours still covers that night. Drying wind is cast rain or shine on the cut hay not yet dry, else the nearest pile still wet tomorrow (wet two days, or rain today; a pile dried on a wet day gets wet again at midnight, but burns full that day). Wet stays with a load when it is split or hauled. Green hand saves a weak young within 10 tiles, else pulls a sown field within 10 tiles a day nearer ripe, never in winter; herb beds have no growing clock, so they are left out. Settle a quarrel eases the strongest grudge against a living person held by someone who sees the caster, else their strongest fresh hurt with a day or more left; it never eases the fear of a meddling it caused. The meddling memory (mood -3, 84 days, weight 3) goes once a season to each who saw it, like any spell seen, and leans the Strange ways law as witchcraft does (Welcome -4, Watch +4, Drive out +6).
 - **Measured (this branch, one year each, a grown founder of each school taught by hand at day 0, Strange ways set to Welcome; scratch runner and data in the project files `vulcan/p8-s1-build/`):** casts a year (all spells, each everyday spell at most once a day):
 
 | Valley | Water | Air | Life | Mind | Uncited casts |
 | --- | --- | --- | --- | --- | --- |
-| anvil/1 | 337 | 93 | 44 | 298 | 0 |
-| smoke/2 | 337 | 46 | 106 | 320 | 0 |
-| tallow/1 | 338 | 138 | 81 | 339 | 0 |
+| anvil/1 | 337 | 110 | 43 | 196 | 0 |
+| smoke/2 | 337 | 105 | 111 | 306 | 0 |
+| tallow/1 | 339 | 133 | 89 | 339 | 0 |
 
-- **Under Watch** (Smoke's and Tallow's own law, levers left alone otherwise) a Gifted casts only at home, so the same set-up gave water 13 and 279, air 93 and 4, life 0 and 14, mind 7 and 12. That is the law working (V-334), not a miss.
+- **Under Watch** (measured before the review fixes; Smoke's and Tallow's own law, levers left alone otherwise) a Gifted casts only at home, so the same set-up gave water 13 and 279, air 93 and 4, life 0 and 14, mind 7 and 12. That is the law working (V-334), not a miss.
 - **Levers left alone, nobody set up:** no Gifted was taught in year one on any of the three, so no everyday spell was cast; rain wetted piles 28 to 34 days and cloth rotted in 5 to 7 weeks.
 - **Open for the playtest and balance:** water and mind cast almost daily once taught; green hand can pull one field forward a day every day; keep it fresh halves the main store's loss most nights.
 

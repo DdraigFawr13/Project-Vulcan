@@ -79,13 +79,25 @@ describe('everyday spells', () => {
     expect(String(wetted.data['what'])).toContain('wool');
     keepDay(w, 0);
     expect(row()['wet']).toBe(1);
-    // A dry day with only the wool wet: drying wind dries it, citing the rain.
+    // One more dry day of a pile drying by itself: no wind cast on it.
     for (const i of itemsOf(w)) if (i.id !== wool) i['wet'] = 0;
+    w.tick += 12 * 60;
+    castHour(ctx, overcast);
+    expect(casts(w)).toHaveLength(0);
+    keepDay(w, 0);
+    expect(row()['wet']).toBe(0);
+    // Wet again, then a dry noon: drying wind dries it, citing the rain.
+    keepDay(w, 1);
+    const wetAgain = allLines(w)
+      .filter((e) => e.type === 'keep.wetted')
+      .at(-1)!;
+    for (const i of itemsOf(w)) if (i.id !== wool) i['wet'] = 0;
+    w.systems['weather']!['wet'] = 0;
     w.tick += 12 * 60;
     castHour(ctx, overcast);
     const [line] = casts(w);
     expect(line!.data['spell']).toBe('drying wind');
-    expect(line!.causes).toContain(wetted.id);
+    expect(line!.causes).toContain(wetAgain.id);
     expect(row()['wet']).toBe(0);
     // Wet wood gives burn per cent of its minutes.
     expect(wetMinutes(content, 60, 1)).toBe((60 * content.work.keep.wet.burn) / 100);

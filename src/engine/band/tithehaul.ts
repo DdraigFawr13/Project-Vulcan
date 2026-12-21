@@ -77,7 +77,7 @@ export function tithePickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): 
   const id = layItem(
     world,
     { kind: item['kind'] as string, count: n, ...spotOf(p), made: item['made'] as number },
-    { trail: item['trail'] as string, state: TITHE },
+    { trail: item['trail'] as string, state: TITHE, wet: item['wet'] as number },
   );
   itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
   row['due'] = (row['due'] as number) - n;

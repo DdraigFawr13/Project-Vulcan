@@ -62,7 +62,7 @@ export function askPickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): bo
   const id = layItem(
     ctx.world,
     { kind: item['kind'] as string, count: n, ...spotOf(p), made: item['made'] as number },
-    { trail: item['trail'] as string, state: ASK },
+    { trail: item['trail'] as string, state: ASK, wet: item['wet'] as number },
   );
   itemsOf(ctx.world).find((i) => i.id === id)!['holder'] = p.id;
   return true;

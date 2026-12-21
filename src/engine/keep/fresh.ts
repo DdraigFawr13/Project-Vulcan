@@ -3,19 +3,11 @@
 // tick it ends); that midnight its food loses gift.json `cast.daily.fresh` per cent of its loss
 // (spoil.ts `freshShare`). The cast's need is the store's food and what it lost last week.
 import { TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
-import { depotAt, depotsOf, itemsOf, storeOf } from '../goods/index.ts';
+import { depotsOf, itemsOf, storeOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { floorsOf, placeOf, rateOf } from './spoil.ts';
+import { floorsOf, keyOf, placeOf, rateOf } from './spoil.ts';
 
 const rows = (ctx: SystemContext): EntityRow[] => ctx.world.entities['spoilWeek'] ?? [];
-
-/** The store key of a stack: a store of a kind's id, 0 the home store, -1 elsewhere. */
-function storeKey(ctx: SystemContext, i: EntityRow, floors: ReadonlySet<number>): number {
-  const place = placeOf(ctx.world, i, floors);
-  if (place === 'store') return 0;
-  if (place !== 'walled' && place !== 'below') return -1;
-  return depotAt(ctx.world, i['x'] as number, i['y'] as number, i['z'] as number)?.id ?? -1;
-}
 
 /** Whether a store's food keeps fresh tonight. */
 export const isFresh = (ctx: SystemContext, store: number): boolean =>
@@ -42,7 +34,7 @@ function nearestStore(ctx: SystemContext, p: EntityRow, near: number): number | 
     if (i['holder'] || i['z'] !== z) continue;
     const d = Math.max(Math.abs((i['x'] as number) - x), Math.abs((i['y'] as number) - y));
     if (d > near || (best && d >= best.d)) continue;
-    const store = storeKey(ctx, i, floors);
+    const store = keyOf(world, i, placeOf(world, i, floors));
     if (store < 0 || isFresh(ctx, store) || !rateOf(world, content, i, floors)) continue;
     best = { store, d };
   }
@@ -68,10 +60,10 @@ function described(ctx: SystemContext, store: number) {
   };
 }
 
-/** Marks a store's food fresh till the next dawn (life.json `sleep.to`). */
+/** Marks a store's food fresh till the dawn after the next midnight (life.json `sleep.to`), so
+ * a cast in the small hours still covers the night's spoiling. */
 export function keepFresh(ctx: SystemContext, store: number): void {
-  const day = Math.floor(ctx.world.tick / TICKS_PER_DAY) * TICKS_PER_DAY;
-  const dawn = day + ctx.content.life.sleep.to * TICKS_PER_HOUR;
+  const midnight = (Math.floor(ctx.world.tick / TICKS_PER_DAY) + 1) * TICKS_PER_DAY;
   (ctx.world.systems['keep'] ??= {})[`fresh:${store}`] =
-    dawn > ctx.world.tick ? dawn : dawn + TICKS_PER_DAY;
+    midnight + ctx.content.life.sleep.to * TICKS_PER_HOUR;
 }

@@ -8,7 +8,7 @@
 // grudge someone who sees them holds against one still living, else their fresh hurt (none of
 // `cast.daily.not`), fades in half its days left and weighs one less (needs `softenMemory`);
 // all who see it fear meddling with minds (seen.ts, q3). Each line names the need it answered.
-import { itemName, lower, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
+import { clockAt, itemName, lower, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { fieldPlace, fieldTiles, growAhead, liveFields } from '../build/index.ts';
 import { personOf } from '../entity/index.ts';
 import { animalWord, dampSwaths, dryHay, flocksOf, saveYoung, weakYoung } from '../flock/index.ts';
@@ -59,7 +59,10 @@ export function dryTarget(ctx: SystemContext, p: EntityRow): Target | undefined 
       tell: true,
     };
   }
-  const pile = wetPiles(ctx, { x: p['x'] as number, y: p['y'] as number })[0];
+  // A pile drying by itself tonight needs no wind, unless it rains today.
+  const pile = wetPiles(ctx, { x: p['x'] as number, y: p['y'] as number }).find(
+    (i) => (i['wet'] as number) > 1 || !!weather?.['wet'],
+  );
   if (!pile) return undefined;
   const where = `at ${pile['x'] as number}, ${pile['y'] as number}`;
   return {
@@ -92,6 +95,9 @@ export function greenTarget(ctx: SystemContext, p: EntityRow): Target | undefine
       tell: true,
     };
   }
+  // Nothing grows in winter (V-375 defaults).
+  const season = content.calendar.seasons[clockAt(world.tick, content.calendar).season];
+  if (season === 'winter') return undefined;
   const w = world.map.width;
   const field = liveFields(world).find(
     (f) => f['state'] === 'sown' && fieldTiles(f).some((i) => near(ctx, p, i % w, (i / w) | 0)),
@@ -115,7 +121,9 @@ export function greenTarget(ctx: SystemContext, p: EntityRow): Target | undefine
 /** A fresh bad memory worth easing: a day or more of it left, not one the spell leaves be. */
 function sore(ctx: SystemContext, m: EntityRow): number {
   const def = ctx.content.memories.find((d) => d.id === m['memory']);
-  if (!def || def.mood >= 0 || ctx.content.gift.cast.daily.not.includes(def.id)) return 0;
+  const { not, meddle } = ctx.content.gift.cast.daily;
+  // Never their own fear of meddling: a spell must not make its own need.
+  if (!def || def.mood >= 0 || not.includes(def.id) || def.id === meddle) return 0;
   return (m['until'] as number) - ctx.world.tick >= TICKS_PER_DAY ? -def.mood : 0;
 }
 

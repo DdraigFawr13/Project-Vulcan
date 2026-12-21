@@ -93,6 +93,8 @@ export function deliver(ctx: SystemContext, p: EntityRow, load: EntityRow): void
   );
   if (stack) {
     stack['count'] = (stack['count'] as number) + count;
+    // A wet load wets the stack it joins (keep `wet.ts`).
+    stack['wet'] = Math.max(stack['wet'] as number, load['wet'] as number);
     // The stack keeps where both lots came from.
     const trails = [trailOf(stack), trailOf(load)];
     stack['trail'] = trailText(mergeTrails(trails, content.metal.trail.most));
@@ -193,7 +195,7 @@ function pickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): void {
       ...spotOf(p),
       made: item['made'] as number,
     },
-    { trail: item['trail'] as string },
+    { trail: item['trail'] as string, wet: item['wet'] as number },
   );
   const carried = itemsOf(ctx.world).find((i) => i.id === id)!;
   carried['holder'] = p.id;
