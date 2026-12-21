@@ -10,7 +10,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 1, everyday spells (engine): mock-up V-375, built 2026-12-21 (V-377, `docs/EVERYDAY_SPELLS.md` "Build")
 - [ ] Slice 2, the fight (engine): mock-up round `questions-p8-s2-1` answered by recommendation 2026-12-21 (V-376, `docs/THE_FIGHT.md`); build part 1 (children, courage, wounds by weapon and armour) V-379, part 2 (trades, bows, outlaws) next
 - [ ] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered by recommendation 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); build next
-- [ ] Slice 4, the storyteller (engine)
+- [ ] Slice 4, the storyteller (engine): mock-up round `questions-p8-s4-1` answered by recommendation 2026-12-21 (V-380, `docs/STORYTELLER.md`); build next
 - [ ] Slice 5, raids and sieges (UI)
 - [ ] Slice 6, fire, outbreak and famine (engine)
 - [ ] Slice 7, below: cave beasts, breaches, the restless dead (engine)
@@ -64,7 +64,7 @@ Taste board for how fights look (VR-56), then a screen mock-up: the Militia law,
 
 Mock-up: Engine (threat rates across six valleys by wealth and year). Done when: event rates across seeds in a table (P8.7); no threat without a cause in the ledger; a death lowers the odds for a while.
 
-- Reading list: `docs/THREATS.md`; `src/engine/turning/MODULE.md`; `src/engine/colony/MODULE.md`; `src/engine/sim/MODULE.md`
+- Reading list: `docs/THREATS.md`; `docs/STORYTELLER.md`; `src/engine/turning/MODULE.md`; `src/engine/colony/MODULE.md`; `src/engine/sim/MODULE.md`
 
 ### Slice 5: raids and sieges
 
