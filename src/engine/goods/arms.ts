@@ -7,15 +7,6 @@ import { itemsByKind, takeFrom } from './stacks.ts';
 import { removeEntity } from '../entity/index.ts';
 import { HELD } from './tools.ts';
 
-/** Every item kind that is arms: bows, arrows and armour put on to stand. */
-export function armsKinds(content: EngineContent): string[] {
-  const f = content.fight;
-  return [
-    ...f.bows.flatMap((b) => [b.item, ...b.arrows]),
-    ...f.armour.filter((a) => a.put === 'stand').map((a) => a.item),
-  ];
-}
-
 /** The items of `kind` `person` holds. */
 export function armsHeld(world: WorldState, person: number, kind: string): EntityRow[] {
   return (itemsByKind(world).get(kind) ?? []).filter(

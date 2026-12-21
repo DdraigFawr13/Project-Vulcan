@@ -6,7 +6,7 @@
 // decisions of everyone who sees it in one go are one line, `wild.sighted`, naming each, at most
 // an hour (the later come to their own, silently). Stance is `doing`: `stand` or `flee`, which
 // holds while a predator stays in sight. Nobody is ordered (V-041); it is their own nerve.
-import { clockAt, type EntityRow, cheb } from '../core/index.ts';
+import { clockAt, type EntityRow, cheb, hashString, TICKS_PER_DAY } from '../core/index.ts';
 import { dirFrom, greenOf, housesOf, houseName, rectOf, roomAt } from '../build/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
 import { hoursOf } from '../law/index.ts';
@@ -206,8 +206,14 @@ function decide(ctx: SystemContext, group: readonly EntityRow[], seen: EntityRow
         .replace('{child}', child['name'] as string),
     );
   }
-  // One line an hour, unless a child is taken in: who chose to is always told (V-376 q5).
-  if (!carried.size && state['sighted'] && world.tick - (state['sightedAt'] ?? 0) < 60) return;
+  // One line an hour, unless a child is taken in: who chose to is always told (V-376 q5). The same
+  // choices told again within the day are not (a pack laid up by the town had one stander told
+  // every hour of every night for months, Anvil 2026-12-21).
+  const said = hashString(told.join('; '));
+  const since = world.tick - (state['sightedAt'] ?? 0);
+  if (!carried.size && state['sighted'] && since < 60) return;
+  if (!carried.size && state['sightedSaid'] === said && since < TICKS_PER_DAY) return;
+  state['sightedSaid'] = said;
   const pack = packOf(world)!;
   const green = greenOf(world);
   const when = whenWord(ctx);

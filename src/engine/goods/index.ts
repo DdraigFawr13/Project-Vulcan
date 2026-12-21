@@ -97,7 +97,6 @@ export {
 } from './asks.ts';
 export {
   armsHeld,
-  armsKinds,
   arrowFor,
   arrowsHeld,
   giveArms,
