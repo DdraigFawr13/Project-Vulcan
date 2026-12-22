@@ -27,3 +27,13 @@ Round `questions-p8-s4-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Two threats never within 14 days of each other.
 - The storyteller writes no line of its own: each threat's first line names its cause; skip-ahead stops on it (the Attacks stop).
 - Odds on their own seeded stream: the same seed brings the same threats on the same days.
+
+## Build (V-388)
+
+- **Module `src/engine/story`** (`MODULE.md`), content `storyteller.json`. Hourly before turning, stream `danger`: reads new lines (a death starts the breather; a turning point, a flood into homes or a death starts the quiet spell); at 06:00 lets undrawn threats lapse, then rolls the day's odds × the share of kind weight whose cause stands and, on a hit, writes a `threat` row (kind, neighbour, reason kind, the record's line, citing the settling line). No line of its own; each kind's own slice takes its rows (`threatsDue`) and tells the first line. Until Slice 5, a drawn raid lapses after 7 days, and still starts a quiet spell.
+- **Kinds:** only the raid's cause is checked now (a hostile neighbour, region `hostileOf`); fire, outbreak, breach and dragon join `storyteller.json` with their slices.
+- **Hostile:** the record's `hunger` reason kind (famine, a bad harvest, cold or dry years began, as the mock-up measured), a feud or a war; the settling line names them as "hunger", "a feud", "war". Temper by their count (region `temperOf`), named once on the settling line.
+- **Wealth:** as the round, with raw gold and silver ore, obsidian, aura-stone and herbs at 0, wares 1, the helm artifact not counted.
+- **Defences:** a built watch post 0.15, guard post 0.1, each rack good held 0.04, at most 0.33, on raids only. Walls count once Slice 5 builds them.
+- **Turning points:** the three-season `gap` is gone; at 07:00 with enough since the last (V-331) and a kind ready, on a calm day, at 1 a year by odds (`storyteller.turning.perYear`); at most two a year; the elder's death and a killing still at once.
+- **Left:** any `health.died` brings the breather, an outlaw dying at the camp too.

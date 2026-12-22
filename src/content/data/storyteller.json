@@ -6,10 +6,10 @@
     "hostile": [
       { "kind": "war", "word": "war" },
       { "kind": "feud", "word": "a feud" },
-      { "kind": "hunger", "word": "famine" }
+      { "kind": "hunger", "word": "hunger" }
     ],
     "kinds": [
-      { "id": "calm", "from": 0, "factor": 0.75, "words": "calm: no war, feud or famine on the record of its nearest neighbours" },
+      { "id": "calm", "from": 0, "factor": 0.75, "words": "calm: no war, feud or hunger on the record of its nearest neighbours" },
       { "id": "uneasy", "from": 1, "factor": 1, "words": "uneasy: {lines} on its neighbours' record" },
       { "id": "stormy", "from": 4, "factor": 1.25, "words": "stormy: {lines} on its neighbours' record" }
     ],
@@ -36,8 +36,19 @@
       "tools": 3,
       "luxury": 10
     },
-    "items": { "iron-ingot": 2, "copper-ingot": 2, "tin-ingot": 2, "bronze-ingot": 2 },
-    "skip": ["blade", "bow", "stone-spear", "bronze-spear", "iron-spear"],
+    "items": {
+      "iron-ingot": 2,
+      "copper-ingot": 2,
+      "tin-ingot": 2,
+      "bronze-ingot": 2,
+      "gold-ore": 0,
+      "silver-ore": 0,
+      "obsidian": 0,
+      "aura-stone": 0,
+      "herbs": 0,
+      "wares": 1
+    },
+    "skip": ["blade", "bow", "helm", "stone-spear", "bronze-spear", "iron-spear"],
     "beast": 5
   },
   "defences": {

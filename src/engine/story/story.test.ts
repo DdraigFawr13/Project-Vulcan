@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import {
+  addEntity,
   alive,
   allLines,
   clockAt,
@@ -47,7 +48,16 @@ function at(w: World, sim: ReturnType<typeof createSim>, day: number): void {
 const line = (w: World, type: string, actors: number[] = []) =>
   emit(w, templatesOf(content.events), type, {
     actors,
-    data: { name: 'x', where: 'here', cause: '', house: 'x', other: 'y', days: 'x', why: 'y' },
+    data: {
+      name: 'x',
+      where: 'here',
+      cause: '',
+      house: 'x',
+      other: 'y',
+      days: 'x',
+      why: 'y',
+      what: 'x',
+    },
   });
 
 describe('the storyteller', () => {
@@ -150,5 +160,24 @@ describe('the storyteller', () => {
     expect(defenceCut(w, content)).toBe(0);
     layItem(w, { kind: 'iron-spear', count: 1, x: 0, y: 0, z: 0, made: 0 }, { state: 'racked' });
     expect(defenceCut(w, content)).toBe(S.defences.racked);
+    // Built posts cut more, never past a third; a post still planned cuts nothing.
+    addEntity(w, 'furniture', { kind: 'watch-post', x: 1, y: 1, z: 0, state: 'planned' });
+    expect(defenceCut(w, content)).toBe(S.defences.racked);
+    for (const kind of ['watch-post', 'guard-post'])
+      addEntity(w, 'furniture', { kind, x: 2, y: 2, z: 0, state: 'built' });
+    const big = { ...content, storyteller: { ...S, defences: { ...S.defences, racked: 0.3 } } };
+    expect(defenceCut(w, big)).toBe(S.defences.most);
+  });
+
+  it('a turning point holds threats for the quiet spell too', () => {
+    const sim = createSim(sure);
+    const w = createWorld(sim, HOSTILE);
+    w.tick = (S.quietYear + 1) * DAY;
+    line(w, 'turning.point');
+    at(w, sim, S.quietYear + 1);
+    at(w, sim, S.quietYear + S.quiet.days);
+    expect(threatsDue(w)).toEqual([]);
+    at(w, sim, S.quietYear + S.quiet.days + 1);
+    expect(threatsDue(w)).toHaveLength(1);
   });
 });
