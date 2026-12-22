@@ -10,6 +10,7 @@ import {
   allLines,
   createSim,
   createWorld,
+  emit,
   itemsOf,
   layItem,
   restOf,
@@ -26,9 +27,10 @@ import { neighboursOf } from '../region/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { ageOf } from '../family/index.ts';
 import { addAsk } from './asks.ts';
+import { guestsAsk, guestsMinute } from './guests.ts';
 import { callsNow, villagesCall } from './calls.ts';
 import { asksSystem } from './system.ts';
-import { regardOf, villagesDue } from './villages.ts';
+import { BED, regardOf, villagesDue } from './villages.ts';
 import { visitsDue } from './visits.ts';
 
 const content = withoutAccidents(game);
@@ -150,6 +152,7 @@ describe('what a village asks for', () => {
     expect(a['due']).toBe(due);
     a['got'] = a['count']!;
     villagesDue(ctx);
+    expect(lines(w, 'neighbour.word')).toHaveLength(1);
     const left = ((a['due'] as number) - w.tick) / DAY;
     expect(left).toBeGreaterThanOrEqual(1);
     expect(left).toBeLessThanOrEqual(calls.fetch);
@@ -178,6 +181,49 @@ describe('the second visit', () => {
       if (short) expect(brought[0]!['kind']).toBe(visit.food.kind);
       expect(lines(w, short ? 'ask.gift' : 'neighbour.helped')).toHaveLength(0);
     }
+  });
+
+  it('of a village helped brings herbs when someone here is ill, citing the illness too', () => {
+    const run = start();
+    const { w } = run;
+    stock(w, 'preserved', 20_000);
+    asked(run, 'herbs', { state: 'taken', got: 5 });
+    const ill = allLines(w).at(-1)!.id;
+    addEntity(w, 'ill', {
+      ...{ person: w.entities['person']![0]!.id, ill: 'flux', state: 'sick', line: ill },
+      ...{ caught: 0, shows: 0, ends: 1e9, crisis: 0, grave: 0, how: 'test', cause: ill },
+    });
+    toVisit(run);
+    const [came] = lines(w, 'neighbour.helped');
+    expect(came!.causes).toEqual([lines(w, 'ask.done')[0]!.id, ill]);
+    expect(itemsOf(w).find((i) => i['made'] === came!.id)!['kind']).toBe(visit.sick.kind);
+  });
+
+  it('of one refused in need waits its days after the last stranger', () => {
+    const run = start();
+    const { w, ctx, place } = run;
+    asked(run, 'herbs');
+    w.tick += TICKS_PER_HOUR;
+    villagesDue(ctx);
+    w.tick = regardOf(ctx, place)['comes'] as number;
+    (w.systems['strangers'] ??= {})['came'] = w.tick - 1;
+    visitsDue(ctx);
+    expect(lines(w, 'neighbour.setOut')).toHaveLength(0);
+    w.tick += content.strangers.notice.gap * DAY;
+    visitsDue(ctx);
+    expect(lines(w, 'neighbour.setOut')).toHaveLength(1);
+  });
+
+  it('is one at a time: trouble on its way is not lost to a later small refusal', () => {
+    const run = start();
+    const { w, ctx } = run;
+    for (const id of ['herbs', 'stone']) {
+      asked(run, id);
+      w.tick += TICKS_PER_HOUR;
+      villagesDue(ctx);
+    }
+    const row = regardOf(ctx, run.place);
+    expect([row['why'], row['owes']]).toEqual(['sickness', lines(w, 'ask.unanswered')[0]!.id]);
   });
 
   it('of one refused in need is its grown-ups at the gate with nothing; twice, a cause for raids', () => {
@@ -226,6 +272,7 @@ describe('the second visit', () => {
       ages.push(...about.map((p) => ageOf(w, content, p)));
       for (const p of about) p['status'] = 'left';
       row['owes'] = w.begunEvent;
+      w.tick += content.strangers.notice.gap * DAY;
       visitsDue(ctx);
     }
     expect(ages.length).toBeGreaterThanOrEqual(20);
@@ -257,5 +304,50 @@ describe('the second visit', () => {
     expect(row['regard']).toBe(regard.start + regard.late);
     expect(regard.late).toBeGreaterThan(regard.passed);
     expect([row['owes'], row['refused'], row['cold']]).toEqual([0, 0, 0]);
+  });
+});
+
+describe("a feud's guest", () => {
+  /** A stranger of `place` fleeing a feud, just turned away, asks for a bed and gets no answer. */
+  function bed({ w, sim, ctx, place }: ReturnType<typeof start>): EntityRow {
+    const p = w.entities['person']![0]!;
+    const { templates } = sim;
+    const data = { names: 'Wyn', place, dir: 'east', bundle: '', words: '', draw: '' };
+    const came = emit(w, templates, 'people.strangerCame', { causes: [w.begunEvent], data });
+    emit(w, templates, 'people.strangerTurnedAway', {
+      ...{ causes: [came], actors: [p.id] },
+      data: { names: 'Wyn', spoke: '', why: '', verb: 'was', dir: 'east', spokeFor: '' },
+    });
+    Object.assign(p, { status: 'stranger', stranger: came, waits: -1, guest: 0, partner: 0 });
+    Object.assign(p, { reason: 'feud', home: place, homeDir: 'east' });
+    guestsAsk(ctx, -1);
+    const ask = asks(w).at(-1)!;
+    w.tick = ask['due'] as number;
+    guestsMinute(ctx);
+    return ask;
+  }
+
+  it('asks as their village, and refused is a refusal in need', () => {
+    const run = start();
+    expect(bed(run)).toMatchObject({ source: 'neighbour', kind: BED });
+    const row = regardOf(run.ctx, run.place);
+    expect([row['refused'], row['why'], row['what']]).toEqual([1, 'feud', 'a bed']);
+  });
+
+  it('asks for themselves alone while no village may ask, and nothing is counted', () => {
+    const run = start();
+    Object.assign(asked(run, 'stone'), { state: 'done' });
+    expect(bed(run)).toMatchObject({ source: 'guest', kind: '' });
+    expect(regardOf(run.ctx, run.place)['refused']).toBe(0);
+  });
+
+  it('counts towards the most a village asks in a year', () => {
+    const run = start();
+    const { w, ctx, place } = run;
+    bed(run);
+    Object.assign(asked(run, 'herbs'), { state: 'done' });
+    w.tick += calls.gap * DAY;
+    expect(callsNow(ctx).some((c) => c.n.name === place)).toBe(false);
+    expect(callsNow(ctx).length).toBeGreaterThan(0);
   });
 });

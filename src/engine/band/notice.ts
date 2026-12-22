@@ -19,7 +19,7 @@ import { neighboursOf, type Neighbour } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bearing, HEARD_TABLES, hearLaws, heardLaws, lawKeep, type Heard } from './abroad.ts';
 import { drawGroup } from './band.ts';
-import { come, strangerAbout } from './come.ts';
+import { come, roadClear } from './come.ts';
 import { oddsOf } from './odds.ts';
 import { quietReason } from './road.ts';
 import { namesOf } from './verdict.ts';
@@ -102,10 +102,8 @@ export function chancesOf(
  * group at a time, `gap` days apart. */
 function open(ctx: SystemContext, shut: boolean): boolean {
   const { world, content, state } = ctx;
-  const { draw, notice } = content.strangers;
-  if (shut || strangerAbout(world)) return false;
-  if (!state['first'] && draw.first.hall && !hallOf(world)) return false;
-  return !state['came'] || world.tick - state['came'] >= notice.gap * TICKS_PER_DAY;
+  if (shut || !roadClear(world, content)) return false;
+  return !!state['first'] || !content.strangers.draw.first.hall || !!hallOf(world);
 }
 
 const callerOf = (world: WorldState, p: Pair): EntityRow | undefined =>

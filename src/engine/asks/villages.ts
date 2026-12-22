@@ -70,7 +70,10 @@ export function owe(ctx: SystemContext, place: string, a: EntityRow, how: string
   const why = how === 'done' || !need ? '' : (def?.record ?? 'feud');
   const days = ctx.rng().between(v.days[0]!, v.days[1]!);
   const comes = world.tick + days * TICKS_PER_DAY;
-  Object.assign(row, { owes: line, how, what: a['what'] as string, why, comes });
+  const what = a['kind'] === BED ? 'a bed' : (def?.said ?? (a['what'] as string));
+  // One visit at a time: help, a gift or trouble still on the way comes before a later one.
+  if (!row['owes'] || (row['how'] !== 'done' && !row['why']))
+    Object.assign(row, { owes: line, how, what, why, comes });
   if (how === 'done') Object.assign(row, { refused: 0, refusal: 0, cold: 0 });
   else if (need) Object.assign(row, { refused: (row['refused'] as number) + 1, refusal: line });
   else row['cold'] = world.tick + v.cold * TICKS_PER_DAY;
@@ -81,7 +84,16 @@ function fetchSoon(ctx: SystemContext, a: EntityRow): void {
   if (a['state'] !== 'taken' || (a['got'] as number) < (a['count'] as number)) return;
   const days = ctx.content.asks.calls.fetch;
   if ((a['due'] as number) - ctx.world.tick <= days * TICKS_PER_DAY) return;
-  a['due'] = ctx.world.tick + ctx.rng().between(1, days) * TICKS_PER_DAY;
+  const n = ctx.rng().between(1, days);
+  a['due'] = ctx.world.tick + n * TICKS_PER_DAY;
+  ctx.emit('neighbour.word', {
+    causes: [a['line'] as number],
+    data: {
+      place: a['of'] as string,
+      what: a['what'] as string,
+      days: n > 1 ? `${n} days` : 'a day',
+    },
+  });
 }
 
 /** Each hour: a village's ask whose day has come is fetched and settled, and its regard moves. */

@@ -2,7 +2,7 @@
 export { drawBand, knownOf, nameFrom, tradeOf } from './band.ts';
 export { drawChild, type Inherited } from './child.ts';
 export type { Home, Person } from './band.ts';
-export { come, strangerAbout, type Coming } from './come.ts';
+export { come, roadClear, type Coming } from './come.ts';
 export { dayOf } from './day.ts';
 export type { Day } from './day.ts';
 export { cooked, eat } from './eat.ts';

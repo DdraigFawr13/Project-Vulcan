@@ -31,6 +31,8 @@ export interface VillageAskDef extends Partial<GoodAskDef> {
   /** Anyone can gather it; else the valley must hold some or have the workplace `at`. */
   raw?: boolean;
   at?: string;
+  /** Its short name in what is told of it afterwards (else `what`). */
+  said?: string;
 }
 
 /** Help a village sends back in need: what it had `heard`, and the goods. */

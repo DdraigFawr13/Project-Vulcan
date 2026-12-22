@@ -5,8 +5,10 @@
 import {
   clockAt,
   COURTING_AGE,
+  type EngineContent,
   type EntityRow,
   type RngStream,
+  TICKS_PER_DAY,
   type WorldState,
 } from '../core/index.ts';
 import { people } from '../entity/index.ts';
@@ -27,6 +29,13 @@ export const strangersOf = (world: WorldState): EntityRow[] =>
 /** Whether a stranger is on their way in or waiting: one group at a time. */
 export const strangerAbout = (world: WorldState): boolean =>
   strangersOf(world).some((p) => (p['waits'] as number) >= 0);
+
+/** Whether someone may set out: nobody about, and `notice.gap` days since the last came. */
+export function roadClear(world: WorldState, content: EngineContent): boolean {
+  const came = world.systems['strangers']?.['came'];
+  const gap = content.strangers.notice.gap * TICKS_PER_DAY;
+  return !strangerAbout(world) && (!came || world.tick - came >= gap);
+}
 
 /** Why someone comes, and what is particular to their road. */
 export interface Coming {

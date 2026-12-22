@@ -19,6 +19,7 @@ interface Village extends Want {
   months?: number[];
   leans?: Record<string, Want>;
   words?: string;
+  at?: string;
 }
 
 interface Asks {
@@ -87,6 +88,9 @@ function leanErrors(files: Files, at: string, wants: Record<string, Want>): stri
 function villageErrors(files: Files, asks: Asks, kinds: string[]): string[] {
   const errors: string[] = [];
   const seen = new Set<string>();
+  const { furniture } = files['buildings'] as { furniture: { kinds: { id: string }[] } };
+  // The kiln is a station, not furniture (crafts station.ts).
+  const places = ['kiln', ...furniture.kinds.map((k) => k.id)];
   for (const a of asks.village) {
     const at = `asks.village.${a.id}`;
     if (seen.has(a.id)) errors.push(`${at}: given twice`);
@@ -94,6 +98,7 @@ function villageErrors(files: Files, asks: Asks, kinds: string[]): string[] {
     if (a.record && !kinds.includes(a.record)) errors.push(`${at}.record: no such stranger kind`);
     if (!a.record && !a.kinds && !a.months && !a.leans) errors.push(`${at}: give a cause`);
     if (!a.record && !a.words) errors.push(`${at}: give words for its cause`);
+    if (a.at && !places.includes(a.at)) errors.push(`${at}.at: "${a.at}" is no workplace`);
     if (!a.leans) errors.push(...wantErrors(files, at, a));
     if (a.leans) errors.push(...leanErrors(files, `${at}.leans`, a.leans));
   }

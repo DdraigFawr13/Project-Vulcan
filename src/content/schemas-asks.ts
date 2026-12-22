@@ -48,10 +48,12 @@ export const ASKS_SCHEMAS = {
     // the season (`months`, first and last), or what the valley is known for (`leans`, a want
     // each); `words` say why after "which" (the record's kind has its own). `need`: a real need.
     // Asked only if the valley holds some, can always gather it (`raw`) or has the workplace `at`.
+    // `said` names it shortly in what is told of the ask afterwards (else `what`).
     village: list(
       obj({
         ...{ id: str(), record: opt(str()), kinds: opt(list(str())), months: opt(range()) },
         ...{ words: opt(text), need: opt(bool()), raw: opt(bool()), at: opt(str()) },
+        said: opt(text),
         ...{ ...want, what: opt(text), leans: opt(map(obj(want))) },
       }),
     ),

@@ -15,12 +15,14 @@ import {
 } from '../core/index.ts';
 import { nameFrom } from '../band/index.ts';
 import { hallOf, piecesOf, stationOf } from '../build/index.ts';
+import { personOf } from '../entity/index.ts';
 import { asksOf, fitsAsk, haveOf, itemsOf, liveAsks } from '../goods/index.ts';
 import { knownLeans, leanDef, leanWord } from '../lean/index.ts';
 import { neighboursOf, type Neighbour } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { passShut } from '../weather/index.ts';
 import { addAsk, wantsOf } from './asks.ts';
+import { BED } from './villages.ts';
 
 const MILLION = 1_000_000;
 
@@ -44,6 +46,35 @@ const lately = (ctx: SystemContext): EntityRow[] => {
     (a) => a['source'] === 'neighbour' && a['kind'] && (a['at'] as number) > since,
   );
 };
+
+/** The village that asked `a`: a feud's guest names it only by their home. */
+const villageOf = (ctx: SystemContext, a: EntityRow): string => {
+  if (a['kind'] !== BED) return a['of'] as string;
+  return (personOf(ctx.world, Number(a['of']))?.['home'] as string | undefined) ?? '';
+};
+
+/** Whether the last village ask is long enough settled and `calls.gap` days past. */
+function quiet(ctx: SystemContext, past: readonly EntityRow[]): boolean {
+  const { world, content } = ctx;
+  if (liveAsks(world).some((a) => a['source'] === 'neighbour')) return false;
+  const last = Math.max(0, ...past.map((a) => a['at'] as number));
+  return !last || world.tick - last >= content.asks.calls.gap * TICKS_PER_DAY;
+}
+
+/** Whether village `place` may ask at all: not twice this year, nor while it is cold. */
+function mayAsk(ctx: SystemContext, past: readonly EntityRow[], place: string): boolean {
+  const rows = ctx.world.entities['regard'] ?? [];
+  return (
+    past.filter((a) => villageOf(ctx, a) === place).length < ctx.content.asks.calls.most &&
+    !rows.some((r) => r['place'] === place && (r['cold'] as number) > ctx.world.tick)
+  );
+}
+
+/** Whether a feud's guest asks for their village `place` today, by the limits every ask keeps. */
+export function bedCall(ctx: SystemContext, place: string): boolean {
+  const past = lately(ctx);
+  return quiet(ctx, past) && mayAsk(ctx, past, place) && !past.some((a) => a['kind'] === BED);
+}
 
 /** Whether the valley could give `want`: some lies free, its workplace stands, or it is `raw`. */
 function canGive(ctx: SystemContext, def: VillageAskDef, want: GoodAskDef): boolean {
@@ -96,12 +127,8 @@ export function callsNow(ctx: SystemContext): Call[] {
       .filter((x) => canGive(ctx, def, x.want))
       .map((x) => ({ def, ...x })),
   );
-  const rows = world.entities['regard'] ?? [];
-  const asks = (n: Neighbour) =>
-    past.filter((a) => a['of'] === n.name).length < calls.most &&
-    !rows.some((r) => r['place'] === n.name && (r['cold'] as number) > world.tick);
   return neighboursOf(world.seed, content)
-    .filter(asks)
+    .filter((n) => mayAsk(ctx, past, n.name))
     .flatMap((n) =>
       wants.flatMap(({ def, want, words, known }) => {
         const reason = n.reasons.find((r) => r.kind === def.record);
@@ -135,9 +162,7 @@ export function villagesCall(ctx: SystemContext): void {
   const [whether, which] = [dice.int(MILLION), dice.int(MILLION)];
   if (whether >= (calls.yearly * MILLION) / calls.again) return;
   if (!hallOf(world) || passShut(world)) return;
-  const asked = liveAsks(world).some((a) => a['source'] === 'neighbour');
-  const last = Math.max(0, ...lately(ctx).map((a) => a['at'] as number));
-  if (asked || (last && world.tick - last < calls.gap * TICKS_PER_DAY)) return;
+  if (!quiet(ctx, lately(ctx))) return;
   const open = callsNow(ctx);
   if (open.length) ask(ctx, fallsOn(open, which));
 }

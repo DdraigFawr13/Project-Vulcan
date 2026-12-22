@@ -15,7 +15,7 @@
 {"law":"feasts","settings":["few"],"who":{"wander":50},"keeps":"the few feasts"},
 {"law":"feasts","settings":["many"],"who":{"wander":200},"opens":"table","draws":"feasts are many here"},
 {"law":"sickness","settings":["sickhouse"],"who":{"sickness":150},"draws":"the sick are given a house here"},
-{"law":"sickness","settings":["away"],"who":{"sickness":25},"keeps":"the sick sent away"},
+{"law":"sickness","settings":["away"],"who":{"sickness":25},"keeps":"the sick being sent away"},
 {"law":"lord","settings":["defiant"],"who":{"move":150},"opens":"free","draws":"no lord is bowed to here"},
 {"law":"lord","settings":["loyal"],"who":{"war":150},"draws":"a lord stands behind this valley"},
 {"law":"militia","settings":["willing","able"],"who":{"war":150,"feud":150},"draws":"spears stand guard here"}

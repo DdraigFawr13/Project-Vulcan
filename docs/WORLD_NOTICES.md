@@ -99,6 +99,10 @@ Measured on main `0dbaa56`, one 672-day run each, no input after day 1, starting
 Settled while building (small forks, WS-02):
 
 - An ask met wipes the count of refusals and the cold.
-- A second visit waits for an open pass, and refused people wait until no other stranger is about.
+- A second visit waits for an open pass; refused people also wait until no stranger is about and `notice.gap` days have passed.
+- One visit is owed at a time: help, a gift or trouble on its way comes before a later one.
+- A feud's guest asks for a bed as their village only when a village may ask; else as any guest, and nothing is counted.
+- "Has made or can make" is: some lies free, its workplace stands (forge, loom, kiln), or anyone can gather it. Soap, casks, hides and candles are asked for only while some lies free, since goods are not made for an ask.
+- Regard and cold move a village's share of the day's chance, not the day's chance itself.
 - The asks begin once the hall stands, as strangers do.
 - Saves from before do not open: the content changed (the existing rule).
