@@ -788,6 +788,8 @@ table.grid th small {
  * while it rings. */
 #hud .alertrow {
   flex: 1 0 100%;
+  /* Narrower than its longest line, so a long alert cuts short and Bell stays on screen. */
+  min-width: 0;
   display: flex;
   gap: 6px;
   max-width: 540px;
