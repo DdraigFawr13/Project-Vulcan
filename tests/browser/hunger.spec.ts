@@ -51,8 +51,9 @@ test('a hungry colonist\'s Food "why?" names the line that ate the last of the f
   // face (a bored line may come first).
   await setStop(page, 'mood', 'slow');
   // A newcomer may be hungry from the road, their line citing their coming, not the food: the check
-  // goes on to the next "is hungry" line until one cites the food line (VR-63, VER-04).
-  const isHungry = /(\S+) is hungry/;
+  // goes on to the next hunger alert until one cites the food line (VR-63, VER-04). Hunger alerts
+  // once it lasts a whole day, one line naming everyone hungry (V-393); the first named is followed.
+  const isHungry = /Hungry (?:a whole day|while sick or hurt): (\S+?)[,. ]/;
   const chain = panel.getByTestId('chain');
   const ateLast = "ate the last of the band's food";
   for (let tries = 0; tries < 4; tries++) {

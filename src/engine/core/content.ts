@@ -74,6 +74,8 @@ export interface EngineContent
     template: string;
     importance?: number;
     notable?: Readonly<Record<string, string>>;
+    /** What the recaps keep in place of `notable`, where the two differ (V-391). */
+    recap?: Readonly<Record<string, string>>;
   }[];
   terrain: TerrainDef;
   biomes: BiomesDef;

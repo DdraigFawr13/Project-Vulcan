@@ -251,7 +251,38 @@ export function worked(ctx: SystemContext, p: EntityRow, use: string): void {
   });
   removeEntity(world, 'item', tool.id);
   toolsChanged(world);
+  tallyBroken(world, content, tool['kind'] as string);
   lastOne(ctx, kind, broke);
+}
+
+/** The season's broken tools (V-391), for the Stock sheet now that a break is no alert: counts
+ * per item in the people system's state (owner of the tool tables), `broke:<item>`, cleared when
+ * a new season (`brokeIn`, 1 + year × seasons + season) begins. */
+function tallyBroken(world: SystemContext['world'], content: EngineContent, item: string): void {
+  const st = (world.systems['people'] ??= {});
+  const season = seasonNumber(world.tick, content);
+  if (st['brokeIn'] !== season)
+    for (const k of Object.keys(st)) if (k.startsWith('broke:')) delete st[k];
+  st['brokeIn'] = season;
+  st[`broke:${item}`] = (st[`broke:${item}`] ?? 0) + 1;
+}
+
+const seasonNumber = (tick: number, content: EngineContent): number => {
+  const c = clockAt(tick, content.calendar);
+  return 1 + (c.year - 1) * content.calendar.seasons.length + c.season;
+};
+
+/** Tools broken this season, by item, most first: what the Stock sheet tells (V-391). */
+export function brokenThisSeason(
+  world: SystemContext['world'],
+  content: EngineContent,
+): { item: string; count: number }[] {
+  const st = world.systems['people'] ?? {};
+  if (st['brokeIn'] !== seasonNumber(world.tick, content)) return [];
+  return Object.entries(st)
+    .filter(([k]) => k.startsWith('broke:'))
+    .map(([k, count]) => ({ item: k.slice(6), count }))
+    .sort((a, b) => b.count - a.count || (a.item < b.item ? -1 : 1));
 }
 
 /** Every tool of `kind` in the valley, free or held. */
@@ -265,6 +296,8 @@ export const toolsOfKind = (
  * (V-195), kept as the line the waiting and knapping cite. */
 function lastOne(ctx: SystemContext, kind: EngineContent['tools']['kinds'][number], broke: number) {
   if (!kind.needed?.length || toolsOfKind(ctx.world, ctx.content, kind.id).length) return;
+  // Stock warns while none of the kind is left (V-391), kept with the season's breaks.
+  (ctx.world.systems['people'] ??= {})[`lost:${kind.id}`] = 1;
   ctx.state[`none.${kind.id}`] = ctx.emit('tool.lastBroke', {
     causes: [broke],
     data: { kind: kind.name, stops: kind.stops ?? kind.needed.join(' and ') },

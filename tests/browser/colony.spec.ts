@@ -26,10 +26,11 @@ test('a faction petitions on the Laws sheet, and the mood word opens its causes'
     .getByRole('button', { name: 'Hunger rations' })
     .click();
   await page.keyboard.press('Escape');
-  // Skip stops on each notable line; the petition is one (refusals and full plates come first).
-  for (let i = 0; i < 20 && !/ask that the Rations law/.test(await alertText(page)); i++)
+  // Skip stops on each notable line; the faction's forming is one, and its petition comes with it
+  // as a ledger line (V-393; refusals come first).
+  for (let i = 0; i < 20 && !/stand together against/.test(await alertText(page)); i++)
     await skipOnce(page);
-  expect(await alertText(page)).toMatch(/ask that the Rations law be Short rations/);
+  expect(await alertText(page)).toMatch(/stand together against/);
   await laws();
   const petition = panel.locator('.petition');
   await expect(petition).toContainText('They ask that the Rations law be Short rations');

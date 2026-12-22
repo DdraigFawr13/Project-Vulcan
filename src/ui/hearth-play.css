@@ -82,6 +82,27 @@
     0 0 0 2px var(--oak-dark),
     0 0 0 4px var(--ember);
 }
+/* A need under its line (V-391): a paper tag over the face's foot, amber once it is an alert. */
+.pslot .ntag {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 3px;
+  font: 700 11px/13px var(--read);
+  color: var(--ink);
+  background: var(--bone);
+  border: 1px solid var(--oak-dark);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pslot .ntag.alert {
+  background: var(--mood-low);
+  color: var(--oak-dark);
+}
+.pslot .ntag[hidden] {
+  display: none;
+}
 .pslot .pname {
   max-width: 100%;
   overflow: hidden;

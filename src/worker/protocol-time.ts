@@ -21,8 +21,9 @@ export const SPEEDS = [1, 2, 3, 4, 5, 6] as const;
 export type JumpSpan = 'next' | 'month' | 'season' | 'year';
 
 /** What a notable line of a kind does to the clock: Pause stops it, Slow drops it to 1× and leaves
- * it there, Note only adds the line to the alerts. */
-export type StopAct = 'pause' | 'slow' | 'note';
+ * it there, Note only adds the line to the alerts, Quiet leaves it in the ledger and chronicle
+ * with no alert (V-391). */
+export type StopAct = 'pause' | 'slow' | 'note' | 'quiet';
 
 /** The player's setting per stop kind (content `stops`); a kind left out keeps its default. */
 export type StopSettings = Readonly<Record<string, StopAct>>;

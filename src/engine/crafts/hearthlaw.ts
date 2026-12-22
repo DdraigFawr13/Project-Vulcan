@@ -12,6 +12,7 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import { placeOf } from '../fire/index.ts';
+import { foldOf } from '../log/index.ts';
 import { answerTo, flout, lawDef, settingOf } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -80,6 +81,6 @@ export function fedPastLaw(
   ctx.emit('fire.stoked', {
     causes: [by.a['line'] as number],
     actors: [p.id],
-    data: { name: p['name'] as string, where, days: by.s.days },
+    data: { name: p['name'] as string, where, days: by.s.days, fold: foldOf(ctx, 'fire') },
   });
 }

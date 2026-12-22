@@ -10,7 +10,7 @@ export const tick = async (page: Page) =>
 export const alertText = async (page: Page) =>
   (await page.getByTestId('alert').getAttribute('aria-label')) ?? '';
 
-type StopAct = 'pause' | 'slow' | 'note';
+type StopAct = 'pause' | 'slow' | 'note' | 'quiet';
 
 /** Sets every stop kind on this page's device (V-191) before it loads, but for the kinds named in
  * `except`: `slow` makes Next event stop at every notable line, as these specs were written for;

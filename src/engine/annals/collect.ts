@@ -19,7 +19,8 @@ function keptOf(content: EngineContent): Kept {
   if (!k) {
     k = {
       important: new Set(content.events.filter((e) => e.importance === 3).map((e) => e.id)),
-      notable: notableOf(content.events),
+      // The recaps keep the lines they kept before V-391 quietened the alerts (`recap`).
+      notable: notableOf(content.events.map((e) => ({ id: e.id, notable: e.recap ?? e.notable }))),
       skip: new Set(content.annals.skip),
     };
     kept.set(content, k);

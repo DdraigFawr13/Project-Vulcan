@@ -1,5 +1,6 @@
 // What the needs, goods and people's daily round read from content: Vulcan's life file (P2.2)
 // and the forked items list. Need values run from 0 to `scale`; rates are per game hour.
+import type { NeedDef } from './needdef.ts';
 import type { TripDials } from './trip.ts';
 import type { MillDef } from './mill.ts';
 import type { ArtifactParts } from './cunning.ts';
@@ -8,32 +9,15 @@ import type { RoadsDef, StoresDef } from './ground.ts';
 import type { MasonryDef, RoofsDef } from './masonry.ts';
 import type { CookDef, CooperDef, CureDef, KeepDef, PotterDef } from './food.ts';
 
-export interface NeedDef {
-  id: string;
-  name: string;
-  /** Fall an hour; under `low` a warning line; under `seek` they go to put it right. */
-  fall: number;
-  low: number;
-  seek: number;
-  lowWord: string;
-  okWord: string;
-  /** Its share of the mood. */
-  weight: number;
-  /** Its warning line is notable once a person a day (V-092). */
-  quiet?: boolean;
-  asleepFall?: number; // falls this much an hour asleep, not `fall`
-  /** The memory gained while under the line (V-154). */
-  memory?: string;
-  /** What a person under the line thinks (V-154). */
-  thoughts: readonly string[];
-}
-
 export interface LifeDef {
   scale: number;
   /** How far above `low` a need must get back to be met again. */
   again: number;
   /** How far a person sees: tiles on the same level, besides the same house (needs `sees`). */
   sight: number;
+  /** What alerts (V-391): a lasting need under its line `hours` or while sick or hurt (words
+   * `day` and `hurt`); a mood fallen to `miserable`, again only after `steady` or better. */
+  alerts: { hours: number; day: string; hurt: string; miserable: string; steady: string };
   needs: readonly NeedDef[];
   /** Each need's value on arrival, in the order of `needs`. */
   start: readonly number[];

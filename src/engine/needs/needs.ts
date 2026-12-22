@@ -18,6 +18,7 @@ import { bedOwnedBy, houseAt, inRockHome, type Room } from '../build/index.ts';
 import { comfortOf, roomHere } from './comfort.ts';
 import { clothesWarmth, outdoors, wearClothes } from './clothes.ts';
 import { DIET_TABLES } from './diet.ts';
+import { noteMood, noteNeed, sickOrHurt, tellAlerts, type Alerts } from './alerts.ts';
 import { addMemory, expireMemories, MEMORY_TABLES, memoriesOf, memoryMood } from './memory.ts';
 
 export const NEEDS_TABLES: Schemas = {
@@ -32,10 +33,14 @@ export const NEEDS_TABLES: Schemas = {
     line: 'event',
     /** 1 + the game day of the last notable low line of a quiet need (V-092), else 0. */
     noted: 'count',
+    /** The tick it last went under its line, and 1 once that has been an alert (V-391). */
+    since: 'int',
+    told: 'count',
   },
   ...MEMORY_TABLES,
   ...DIET_TABLES,
-  mood: { person: 'entity', value: 'int', word: 'text', line: 'event' },
+  /** `told` 1 once a fall to Miserable has been an alert, till Steady again (V-391). */
+  mood: { person: 'entity', value: 'int', word: 'text', line: 'event', told: 'count' },
 };
 
 const rowsOf = (world: WorldState, kind: string): EntityRow[] => world.entities[kind] ?? [];
@@ -84,10 +89,12 @@ export function seedPerson(world: WorldState, content: EngineContent, p: EntityR
       low: 0,
       line,
       noted: 0,
+      since: 0,
+      told: 0,
     }),
   );
   const value = moodValue(content, world, p.id);
-  addEntity(world, 'mood', { person: p.id, value, word: wordFor(content, value), line });
+  addEntity(world, 'mood', { person: p.id, value, word: wordFor(content, value), line, told: 0 });
 }
 
 // Lying hurt (P5.6) rests as sleep does.
@@ -228,8 +235,11 @@ export function runNeeds(ctx: SystemContext): void {
   const { world, content } = ctx;
   const life = content.life;
   expireMemories(world, content);
+  const alerts: Alerts = new Map();
   for (const p of rowsOf(world, 'person')) {
     if (p['status'] !== 'alive') continue;
+    let hurt: boolean | undefined;
+    const risk = () => (hurt ??= sickOrHurt(world, p.id));
     wearClothes(ctx, p, feelsBare(ctx, p));
     const name = p['name'] as string;
     let worst: EntityRow | undefined;
@@ -241,6 +251,7 @@ export function runNeeds(ctx: SystemContext): void {
       if (!row) continue;
       changeNeed(content, row, hourOf(ctx, p, def.id, def.fall, where));
       crossed(ctx, p, row, def);
+      noteNeed(ctx, alerts, p, row, def, risk);
       // Hungry or cold, the memory of it is kept fresh hour by hour (V-154), citing the low line.
       if (row['low'] && def.memory) addMemory(ctx, p.id, def.memory, row['line'] as number);
       if (!worst || (row['value'] as number) < (worst['value'] as number)) worst = row;
@@ -274,10 +285,12 @@ export function runNeeds(ctx: SystemContext): void {
         actors: [p.id],
         data: { name, way, word },
       });
+      noteMood(content, alerts, p, mood, word, mood['line'] as number);
       mood['word'] = word;
     }
     mood['value'] = value;
   }
+  tellAlerts(ctx, alerts);
 }
 
 /** Writes the line when a need goes under its warning line or gets back over it. */
@@ -300,6 +313,8 @@ export function crossed(
       data: { ...data, word: def.lowWord.toLowerCase(), quiet: quiet ? 'yes' : 'no' },
     });
     row['low'] = 1;
+    row['since'] = ctx.world.tick;
+    if (row['told'] !== 2) row['told'] = 0; // told while hurt holds till well (alerts.ts)
   } else if (row['low'] && value >= def.low + ctx.content.life.again) {
     row['line'] = ctx.emit('need.met', {
       causes: [row['line'] as number],
@@ -307,5 +322,6 @@ export function crossed(
       data: { ...data, word: def.lowWord.toLowerCase(), ok: def.okWord.toLowerCase() },
     });
     row['low'] = 0;
+    if (row['told'] !== 2) row['told'] = 0; // told while hurt holds till well (alerts.ts)
   }
 }

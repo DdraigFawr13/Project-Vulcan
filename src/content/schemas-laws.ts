@@ -74,6 +74,8 @@ export const LAWS_SCHEMAS = {
             // 6D Slice 4: a shorter name for the setting's button where `name` does not fit 390 px.
             short: opt(text),
             days: text,
+            // V-391: the setting as refusal and faction lines name it, where `days` reads wrong.
+            against: opt(text),
             // P6.5: what the setting does, in words for the Laws sheet.
             about: opt(text),
             ask: num(),

@@ -16,7 +16,7 @@ export function flout(
   const kept = ctx.emit('law.keptCustom', {
     causes: [a['line'] as number],
     actors: [p.id],
-    data: { name: p['name'] as string, did, days: s.days },
+    data: { name: p['name'] as string, did, days: s.against ?? s.days },
   });
   const saw = seenBy(ctx.world, ctx.content, p);
   if (!saw.length || !s.saw) return;

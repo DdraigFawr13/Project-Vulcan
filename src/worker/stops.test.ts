@@ -14,13 +14,16 @@ const MONTH = 28 * DAY;
 describe('stops', () => {
   it('a tick asks the strongest act of its notable lines, as the player set each kind', () => {
     const stops = stopSettings();
-    expect(actOf([line('need.low')], always, stops)).toBe('note');
-    expect(actOf([line('need.low'), line('family.born')], always, stops)).toBe('slow');
+    expect(actOf([line('need.lasting')], always, stops)).toBe('note');
+    expect(actOf([line('need.lasting'), line('family.born')], always, stops)).toBe('slow');
     expect(actOf([line('family.born'), line('health.died')], always, stops)).toBe('pause');
     expect(actOf([line('health.died')], () => false, stops)).toBeUndefined();
+    // Quiet (V-391): Building and works start on it, so a house built asks nothing of the clock.
+    expect(actOf([line('build.houseBuilt')], always, stops)).toBeUndefined();
+    expect(actOf([line('build.houseBuilt'), line('need.lasting')], always, stops)).toBe('note');
     const mine = stopSettings({ death: 'note', mood: 'pause', nonsense: 'pause' });
     expect(actOf([line('health.died')], always, mine)).toBe('note');
-    expect(actOf([line('need.low')], always, mine)).toBe('pause');
+    expect(actOf([line('need.lasting')], always, mine)).toBe('pause');
     expect(Object.keys(mine)).not.toContain('nonsense');
   });
 

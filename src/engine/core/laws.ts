@@ -20,6 +20,9 @@ export interface LawSettingDef {
   name: string;
   /** "the long days", for lines. */
   days: string;
+  /** How a refusal or a faction line names the setting where `days` reads wrong after "refuses"
+   * or "against" ("the watch on strange folk", V-391); the Laws sheet's `say` keeps `days`. */
+  against?: string;
   /** P6.5: what the setting does, for the Laws sheet. */
   about?: string;
   ask: number;

@@ -69,7 +69,7 @@ function partings(ctx: SystemContext, law: string, s: LawSettingDef, hour: numbe
 export const lawSystem: System = {
   id: 'law',
   every: 'hour',
-  emits: ['law.custom', 'law.set', 'law.answered', 'law.keptCustom', 'law.saw'],
+  emits: ['law.custom', 'law.set', 'law.answered', 'law.refused', 'law.keptCustom', 'law.saw'],
   tables: LAW_TABLES,
   commands: { setLaw: (ctx, command, cause) => setLaw(ctx, command.data, cause) },
   run(ctx) {
