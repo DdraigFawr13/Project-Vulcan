@@ -2,7 +2,7 @@
 
 Morgan asked for "mockups on completely reworking the UI and new graphic designs" (2026-12-22) and picked Firelit cloth over three rounds: dark cloth menus, a band of people below the map, and map people who can be told apart. Pictures: https://claude.ai/artifact/PQYyxebjRDhCWDMp4PSG13. Answers, where every screen of today goes, colours and art: `docs/FIRELIT_CLOTH.md`. Mock-up source: project files `vulcan/ui-rework-mockup/`.
 
-**Draft: nothing is built until Morgan answers round `spec-approval-ui-rework-1`. Lines marked (q1) to (q5) are recommendations, not decisions.**
+**Draft, posted 2026-12-22 (page https://claude.ai/artifact/FsU34g4xRZrpTGDuJqm7mS): nothing is built until Morgan answers round `spec-approval-ui-rework-1`. Lines marked (q1) to (q5) are recommendations, not decisions.**
 
 ## Status
 
