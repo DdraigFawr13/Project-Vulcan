@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import {
   addEntity,
+  ageOf,
   allLines,
   bondOf,
   createSim,
@@ -113,6 +114,46 @@ describe('families: courtship and weddings', () => {
     expect(feast ?? none).toBeDefined();
     if (feast) expect(feast.data['where']).toBe('round the fire on the green');
   });
+
+  // V-401 (Morgan, blind playtest 2026-12-22): 18 at least for both, whatever their race, and an
+  // elf, dwarf, giant or halfling no sooner than their race is grown.
+  it.each(content.races.map((r) => [r.id, r.maturityYears] as const))(
+    'no %s grows close, courts or weds before 18, nor anyone with them',
+    (race, maturity) => {
+      const { w, p, q } = couple('smoke');
+      const from = Math.max(18, maturity);
+      const year = ageOf(w, sim.content, p) + (p['born'] as number);
+      const bond = addEntity(w, 'bond', {
+        ...{ a: Math.min(p.id, q.id), b: Math.max(p.id, q.id), close: fam.court.from + 40 },
+        ...{ state: '', since: 0, line: 0, due: 0, expect: 0, last: 0 },
+      });
+      const row = bondOf(w, p.id, q.id)!;
+      expect(row.id).toBe(bond);
+      const day = () => courtingDay(contextFor(w, sim, familySystem));
+      // The younger is of `race`, then the older one is: each side is held to the rule.
+      for (const [young, old] of [
+        [p, q],
+        [q, p],
+      ] as const) {
+        Object.assign(old, { race: 'human', born: year - 40, doing: 'relax', x: 10, y: 10, z: 0 });
+        Object.assign(young, { race, born: year - from + 1, doing: 'relax', x: 10, y: 10, z: 0 });
+        const was = row['close'];
+        hourTogether(w, sim.content);
+        expect(row['close']).toBe(was);
+        day();
+        expect(row['state']).toBe('');
+        // Courting already, their days up: still no wedding.
+        Object.assign(row, { state: 'courting', since: w.tick - fam.court.days * TICKS_PER_DAY });
+        day();
+        expect([row['state'], young['partner'], old['partner']]).toEqual(['', 0, 0]);
+      }
+      expect(lines(w, 'family.courting').concat(lines(w, 'family.wed'))).toEqual([]);
+      // A year on they may.
+      q['born'] = year - from;
+      day();
+      expect(row['state']).toBe('courting');
+    },
+  );
 
   // 6B review q1 (V-207): the wedding line names the home given up.
   it('names the home the wed leave, built or planned', () => {
