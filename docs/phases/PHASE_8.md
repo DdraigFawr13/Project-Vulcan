@@ -11,14 +11,14 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 2, the fight (engine): mock-up V-376 (`docs/THE_FIGHT.md`); built 2026-12-21, part 1 V-379, part 2 (trades, bows, breaking, outlaws) V-382
 - [x] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); built in 4 parts (bell, posts, racks, the fight's look) V-384 to V-387
 - [x] Slice 4, the storyteller (engine): mock-up V-380 (`docs/STORYTELLER.md`); built 2026-12-22 (V-388)
-- [ ] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); build next
-- [ ] Slice 6, fire, outbreak and famine (engine): mock-up round `questions-p8-s6-1` answered by recommendation 2026-12-21 (V-383, `docs/FIRE_AND_FAMINE.md`); build next
+- [ ] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); waits for Phase 8P (V-389)
+- [ ] Slice 6, fire, outbreak and famine (engine): mock-up round `questions-p8-s6-1` answered by recommendation 2026-12-21 (V-383, `docs/FIRE_AND_FAMINE.md`); waits for 8P
 - [ ] Slice 7, below: cave beasts, breaches, the restless dead (engine)
 - [ ] Slice 8, magic in the fight (engine)
 - [ ] Slice 9, dragons (UI)
 - [ ] Slice 10, threats on screen (UI)
 - [ ] Slice 11, legends: annals, lives, the hall wall (UI)
-- [ ] Slice 12, speed pass
+- [ ] Slice 12, speed pass (moved to 8P)
 - [ ] Balance and review
 
 ## The rule all of this keeps (V-015, V-019, V-041)
