@@ -148,7 +148,8 @@
   outline: 2px solid var(--night);
   background: #2a2a24;
 }
-/* The map's own drawing (P1.5), unchanged: labels, rivers, glyphs and valley markers. */
+/* The map's own drawing (P1.5), unchanged until Slice 5: labels, rivers and glyphs. The valley
+   markers match the cards' numbers. */
 .rmap .lab {
   font:
     600 8.5px system-ui,
@@ -240,7 +241,7 @@
 .vcard.on {
   border-image-source: var(--stitch-on);
   outline: 3px solid var(--ember-text);
-  outline-offset: -1px;
+  outline-offset: -3px;
 }
 .vcard ul {
   margin: 4px 0;

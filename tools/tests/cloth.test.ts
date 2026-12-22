@@ -88,6 +88,13 @@ describe('Firelit cloth', () => {
     expect(low).toEqual([]);
   });
 
+  it('tells moods apart, and sleep from free time, by lightness as well as hue', () => {
+    const apart = (a: string, b: string) => contrast(rgb(a), rgb(b));
+    expect(apart('--mood-ok', '--mood-low')).toBeGreaterThanOrEqual(1.5);
+    expect(apart('--sleep', '--track')).toBeGreaterThanOrEqual(3);
+    expect(apart('--sleep', '--plain-thread')).toBeGreaterThanOrEqual(1.5);
+  });
+
   it('keeps colours, faces and tokens in tokens.css', () => {
     const bad: string[] = [];
     for (const file of walk(ui, (f: string) => /\.css$/.test(f))) {
@@ -98,7 +105,11 @@ describe('Firelit cloth', () => {
       if (path.basename(file) === 'tokens.css') continue;
       // The region map's own drawing keeps its colours until Phase 8U Slice 5.
       for (const [rule] of text.matchAll(/[^{}]+\{[^{}]*\}/g))
-        if (/#[0-9a-f]{3,8}\b(?=[^{}]*\})|rgba?\(/i.test(rule.slice(rule.indexOf('{'))))
+        if (
+          /#[0-9a-f]{3,8}\b(?=[^{}]*\})|rgba?\(|\bserif\b|system-ui|monospace|gentium|almendra/i.test(
+            rule.slice(rule.indexOf('{')),
+          )
+        )
           if (!rule.trim().startsWith('.rmap')) bad.push(`${path.basename(file)}: ${rule.trim()}`);
     }
     expect(bad).toEqual([]);

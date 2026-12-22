@@ -273,7 +273,7 @@
 }
 .day .s,
 .legend .s {
-  background: var(--button-page);
+  background: var(--sleep);
 }
 .day .w,
 .legend .w {

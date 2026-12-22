@@ -15,7 +15,7 @@ Ornament never costs readability.
 
 ## Tokens
 
-`src/ui/tokens.css` holds every value; nothing else in `src/ui` writes a colour or a font name (`tools/tests/cloth.test.ts`).
+`src/ui/tokens.css` holds every value; no other sheet writes a colour or a font name (`tools/tests/cloth.test.ts`), but for the region map's drawing until Slice 5.
 
 | Token | Use |
 | --- | --- |
@@ -26,9 +26,10 @@ Ornament never costs readability.
 | `cream`, `cream-soft`, `cream-on` | text; asides, labels and times; text on a patch |
 | `ember-text` | what a tap explains or sets: "why?", links, the present setting, an entry's number |
 | `bad-text` | a warning in words |
-| `seam`, `hair`, `track`, `night`, `shade` | stitches; hairlines between rows; a bar's empty part; outlines; a veil over the map |
+| `seam`, `hair`, `track`, `night`, `shade` | stitches; hairlines; a bar's empty part; outlines; a veil over the map |
+| `plain-thread`, `sleep` | an amount with no mood; sleep on the day strip |
 | `bang`, `bang-ground` | "needs an answer": red on white in a red ring, always with a mark or count |
-| `mood-ok`, `mood-low`, `mood-bad` | moss, amber and red threads: mood, need and memory only |
+| `mood-ok`, `mood-low`, `mood-bad` | moss, amber and red threads: mood, need, memory, health and progress |
 | `gilt`, `gilt-leaf` | magic's school marks only, never text (V-338) |
 | `map-*`, `blood` | marks drawn on the map, which keep their look until Phase 8U Slice 7 |
 

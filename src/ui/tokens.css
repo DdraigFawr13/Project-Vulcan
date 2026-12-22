@@ -1,9 +1,9 @@
 /* Firelit cloth tokens (docs/UI_STYLE.md, V-397): every colour, face and art piece the screens use.
-   No other stylesheet writes a hex value or a font name. tools/tests/cloth.test.ts measures each
+   No other stylesheet writes a hex value or a font name, but for the region map's drawing (`.rmap`). tools/tests/cloth.test.ts measures each
    text colour on each cloth under its lightest thread. */
 :root {
   /* Cloths: plum is the ground of every page and the bar. The seven dyes tell things apart and
-     never carry a meaning of their own. */
+     never carry a meaning of their own (the seventh waits for the homes list, Slice 4). */
   --plum: #402b33;
   --plum-deep: #21151b;
   --dye-1: #5a3a34;
@@ -32,6 +32,7 @@
   --hair: #75594f;
   --track: #21151b;
   --plain-thread: #b9a48c;
+  --sleep: #6b7ea3;
   --night: #170d10;
   --shade: rgba(23, 13, 16, 0.72);
 
@@ -39,8 +40,8 @@
   --bang: #a5260f;
   --bang-ground: #fffaf0;
 
-  /* Mood, need and memory threads: moss, amber, red. */
-  --mood-ok: #9bbb60;
+  /* Mood, need and memory threads, and other amounts: moss, amber, red, apart in lightness too. */
+  --mood-ok: #c0df88;
   --mood-low: #dba23c;
   --mood-bad: #e8624b;
   /* Gilt (P7 Slice 5, V-338): the school marks of magic only, never text. */

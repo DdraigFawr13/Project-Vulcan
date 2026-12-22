@@ -120,7 +120,7 @@ If the map people drawn by code look worse than today's in Slice 8's round, Morg
 ## Risks to measure early
 
 - **Short phone screens.** The pictures are 844 px tall. A phone browser with its bars showing gives about 664 px (Playwright's iPhone 14), and the band, line and menu take 288 of them (43%). There the figures shrink to head and shoulders so the map keeps its 40%.
-- **Speed.** Never tried on a real phone. Slice 1 bakes the cloth, compares frame time with main and ends with Morgan trying it on their phone. Main's first load is 633 KB of page code and 8 KB of styles, gzipped (built 2026-12-22 at `468b9ee`).
+- **Speed.** Never tried on a real phone. Slice 1 baked the cloth; in a town of 20 (Tallow 1, Year 2, headless Chromium, five 9-second runs each) it drew 1,307 frames to main's 1,317. Morgan tries it on their phone next. Main's first load is 633 KB of page code and 8 KB of styles, gzipped (built 2026-12-22 at `468b9ee`).
 - **A big village.** The 60 people were invented; Slices 3 and 4 test with a large settled valley or a made one.
 - **Tests.** 36 browser spec files find controls by name or test id. Slice 3 keeps the ids and changes the shared steps in `tests/browser/helpers.ts` first.
 - **Blind playtest of 2026-12-22** (PR #402, not merged): a phone tester could not find Build and Laws behind ⋯, and read alerts cut short. The five-word menu and the two-line alert answer both.
