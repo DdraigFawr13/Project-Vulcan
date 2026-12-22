@@ -4,6 +4,7 @@ import { annalsSystem } from './annals/index.ts';
 import { beesSystem } from './bees/index.ts';
 import { buildSystem } from './build/index.ts';
 import { calendarSystem } from './calendar/index.ts';
+import { cardSystem } from './card/index.ts';
 import { fireSystem } from './fire/index.ts';
 import { flockSystem } from './flock/index.ts';
 import { goodsSystem } from './goods/index.ts';
@@ -100,6 +101,7 @@ export * from './bigwork/index.ts';
 export { spareOf } from './pastime/index.ts';
 export { bloodOf, fightScene, type FightScene } from './herding/index.ts';
 export * from './cell/index.ts';
+export * from './card/index.ts';
 export * from './weather/index.ts';
 export * from './wild/index.ts';
 // Two names more than one system exports: the engine's surface takes these.
@@ -177,6 +179,7 @@ export const SYSTEMS: readonly System[] = [
   flockSystem,
   beesSystem,
   keepSystem,
+  cardSystem,
   annalsSystem,
 ];
 

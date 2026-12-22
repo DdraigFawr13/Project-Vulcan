@@ -1,6 +1,6 @@
 # tales
 
-Tales and beliefs (P6.3, V-140, V-155, V-162): events become tales that pass and bend as told; the version held forms a belief; songs and bynames (6B).
+Tales and beliefs (P6.3, V-140, V-155, V-162): events become tales that bend as told and form beliefs; songs and bynames (6B).
 
 - **Public API:** `index.ts`: `talesSystem`, `TALES_TABLES`, `storiesOf(world)`, `talesOf(world, person)` (newest story first), `beliefsOf(world, person)` (strongest first), `taleDef(content, id)`, `taleText(content, story, level)` (a story's words at a level, filled from the event's data), `feedBelief`, `bestow(ctx, person, word, tale, cause)` and `freeWord(ctx, words)` (a byname for a deed with no story, engine contest), `recall(ctx, person, story, line)` (a mark brings a tale back: refreshed, or learnt at its truth; 6E S7).
 - **Content:** `tales.json`: `tales` (each copies one ledger `event`, with `only` data values; `levels` of words mildest to worst; `truth` the level of what happened; `belief` formed at level `from` or worse; `word` when no one sees it), `beliefs` (id, about person / place / law / colony, text), `see`, `pass`, `bend`, `beliefFadeDays`, `forgetDays`, `strength` (the words for 1 to 4), `evening.mend` (people `evening.ts`). `validate-tales.ts` checks events, beliefs and levels.

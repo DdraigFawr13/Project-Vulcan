@@ -260,6 +260,19 @@ describe('bad air, the lost and the knockers (V-272 q8)', () => {
     ).toBe(false);
   });
 
+  it('a candle anywhere the Stock sheet counts it is a candle to bring (8P Slice 2)', () => {
+    // A lost miner once said "no candle in the store" while 12 lay at the chandler's bench and
+    // in homes: the check now reads the Stock sheet's count, not the store depots alone.
+    const lost = { ...under.lost, far: 1, odds: 1 };
+    const { sim, world, foot } = sunk(dials(quiet, { lost, air: { ...under.air, level: 9 } }));
+    const { startX: x, startY: y } = world.map;
+    addEntity(world, 'item', { kind: 'candle', count: 12, x: x + 1, y: y + 1, z: 0, made: 0 });
+    for (let k = 1; k <= 8; k += 1) dig(sim, world, foot.x + k, foot.y, shaftId(world));
+    const gone = lines(world, 'mine.lost');
+    expect(gone.length).toBe(1);
+    expect(gone[0]!.data['why']).toBe('a draught put out their candle');
+  });
+
   it('left alone, the lost feel their own way out after days', () => {
     const lost = { ...under.lost, far: 1, odds: 1, missed: 99999 };
     const { sim, world, foot } = sunk(dials(quiet, { lost, air: { ...under.air, level: 9 } }));

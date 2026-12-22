@@ -262,6 +262,8 @@ describe('fields', () => {
       ...['takeAsk', 'passAsk'],
       // The bell (P8 Slice 3, V-384): rung for the whole valley; the safe place names a building, nobody.
       ...['ringBell', 'setSafe'],
+      // Decision cards (8P Slice 2, V-390): an answer kept, and a secret the valley hears; nobody acts.
+      ...['chooseCard', 'hearSecret'],
     ];
     const kinds = SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {}));
     expect(kinds.filter((k) => !levers.includes(k) && !TEST_TOOLS.includes(k))).toEqual([]);

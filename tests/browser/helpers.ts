@@ -14,7 +14,8 @@ type StopAct = 'pause' | 'slow' | 'note' | 'quiet';
 
 /** Sets every stop kind on this page's device (V-191) before it loads, but for the kinds named in
  * `except`: `slow` makes Next event stop at every notable line, as these specs were written for;
- * `note` lets play run unpaused. Season and year recaps are off unless `recaps` (recaps.spec.ts),
+ * `note` lets play run unpaused. Decision cards (8P Slice 2) are `quiet` unless named, so a spec
+ * written before them still stops on its own lines. Season and year recaps are off unless `recaps` (recaps.spec.ts),
  * so a run past a season's turn is not paused by its recap. */
 export const stopsAll = (
   page: Page,
@@ -28,7 +29,7 @@ export const stopsAll = (
       const all = [...kinds, 'asks', 'danger', 'mood', 'works', 'ways', 'world', 'turns'];
       localStorage.setItem(
         'vulcan.stops',
-        JSON.stringify({ ...Object.fromEntries(all.map((k) => [k, a])), ...but }),
+        JSON.stringify({ ...Object.fromEntries(all.map((k) => [k, a])), cards: 'quiet', ...but }),
       );
       // Only before the first load: a reload keeps what the spec switched since.
       if (localStorage.getItem('vulcan.recaps') === null)

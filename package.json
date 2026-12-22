@@ -34,6 +34,7 @@
     "teach": "node tools/teach.mjs",
     "callings": "node tools/callings.mjs",
     "dark": "node tools/dark.mjs",
+    "cards": "node tools/cards.mjs",
     "decade": "node tools/decade.mjs",
     "timeuse": "node tools/timeuse.mjs",
     "same": "node tools/same.mjs",

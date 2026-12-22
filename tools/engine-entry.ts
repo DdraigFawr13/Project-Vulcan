@@ -29,6 +29,8 @@ export {
   sleepsIn,
   step,
   submitCommand,
+  openCards,
+  cardOf,
   SYSTEMS,
   TICKS_PER_DAY,
   WATER,

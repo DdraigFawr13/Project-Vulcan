@@ -32,3 +32,11 @@ Round `questions-p8p-s2-1` on the form inbox https://claude.ai/artifact/3uwwnUzq
 - A dream and a village's ask: take it up, or say nothing (letting it pass and saying nothing are the same). A dream's take-up sets 20 stone apart for him to dress.
 - A petition: grant it, let the law stand, or say nothing; say nothing counts as ignoring them after a week (standing −6, against −3 for a no and +6 for a yes).
 - "Close the gate" reads "When the valley is split over a stranger, they are turned away".
+
+## Build (8P Slice 2, V-394)
+
+- **Where:** engine `src/engine/card/` (content `cards.json`, events `card.*`, stop kind Decisions, default Pause); the card on screen is `src/ui/decision.ts`, held by the time bar in the stop card's place.
+- **Measured (year 1, default laws, headless answers take the first plate that acts):** Smoke 2 11 cards, 11 of 15 pauses carry a choice (73%); Tallow 1 10 cards, 10 of 10 (100%). Before the review fixes: 11 and 69% (accepted then, noted for the balance pass), 9 and 100%. Before asks skipped the week limit: 7 cards and 44%; with asks also skipping the kind's rest: 15 cards (over 12).
+- **Defaults the build added (vetoable, V-394):** cards have their own stop kind, Decisions (Pause); the card rises on the same minute as its line; an open card lapses after a day; any card rises only when a plate other than Say nothing would act; a law plate never loosens a law (`from`); attacks and the asks (a dream, a village, a stranger turned away, the shrine's, the lord's and a master's) skip the one-a-week limit, since their lines pause anyway, but every kind rests 84 days; a feud acts at 20:00 on its 14th day, as blows at the tavern unless the ale has run dry; kin coming offers Strangers to Open; a hard season or the lord's hard year offers its law one step; an ask taken up goes in at priority 2; the great work's plates are first (1) or last (4) on the Build sheet; running time with the card still up is Say nothing.
+- **Herbs line:** ships with the approved wording ("Fill the herb store") until Morgan answers q1; the reworded line is one string in `cards.json`.
+- **Fixed with it:** a lost miner's light check reads the Stock sheet's count (`haveOf`), so "no candle in the store" no longer shows while candles lie at the bench or in homes.

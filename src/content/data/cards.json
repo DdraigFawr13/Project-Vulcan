@@ -1,0 +1,205 @@
+{
+  "hour": 7,
+  "week": 7,
+  "rest": 84,
+  "open": 1,
+  "exempt": ["attack", "turned", "dream", "village", "ask"],
+  "first": ["winter", "attack"],
+  "level": 2,
+  "winter": { "month": "Leaffall" },
+  "feud": { "days": 14, "hour": 20 },
+  "kinds": [
+    {
+      "id": "path",
+      "name": "a dark path begins",
+      "lines": ["dark.opened"],
+      "kicker": "A turning point",
+      "title": "{name} turns down a dark road",
+      "titles": { "quack": "{name} turns to false cures" },
+      "body": "{Name} {sign}. {elder}Nobody else knows.",
+      "plates": [
+        { "id": "moot", "lever": "secret", "name": "Have it heard at the moot", "cost": "All learn of it. {Name} {may}will not forget it." },
+        { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "plenty", "paths": ["quack"], "name": "Fill the herb store", "cost": "Herbs from {herbs} to 30, so the sick need no cures. Fewer hands for food." },
+        { "id": "none", "name": "Say nothing", "cost": "{stays}{Name} goes on as now, and the valley may come to know of it in time.", "for": { "quack": "{stays}The sick may pay {them} for nothing." } }
+      ]
+    },
+    {
+      "id": "mine",
+      "name": "a mine fall",
+      "lines": ["mine.fellIn"],
+      "match": { "why": "no prop" },
+      "kicker": "In the mine",
+      "title": "The tunnel fell in on level {level}",
+      "body": "It fell where it stood unpropped. {wood} wood in store.",
+      "plates": [
+        { "id": "props", "lever": "stock", "good": "logs", "to": "plenty", "under": "plenty", "name": "Keep wood for props", "cost": "Wood to Plenty (200). Props can be set, and rotted ones renewed. Fewer hands for other work." },
+        { "id": "none", "name": "Say nothing", "cost": "The tunnels stand as they are." }
+      ]
+    },
+    {
+      "id": "grave",
+      "name": "a grave sickness",
+      "lines": ["health.grave"],
+      "kicker": "Sickness",
+      "title": "{name}'s sickness turns grave",
+      "body": "It may take {them}. Those who sleep near {them} may catch it.",
+      "plates": [
+        { "id": "apart", "lever": "law", "law": "sickness", "to": "sickhouse", "from": ["home"], "name": "Tend the sick apart", "cost": "Sickness law to Sick-house. The builders put one up at the edge, and it passes to fewer. Hands to build it." },
+        { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "some", "name": "Fill the herb store", "cost": "Herbs from {herbs} to 30: draughts take one herb a day. Fewer hands for food." },
+        { "id": "none", "name": "Say nothing", "cost": "{They} is nursed as now." }
+      ]
+    },
+    {
+      "id": "winter",
+      "name": "a hungry winter ahead",
+      "lines": ["card.winter"],
+      "kicker": "The store",
+      "title": "The store will not last",
+      "body": "{food} food feeds the {mouths} of us for about {days} days. The next harvest is {harvest} days off.",
+      "plates": [
+        { "id": "short", "lever": "law", "law": "rations", "to": "short", "from": ["full"], "name": "Short rations", "cost": "Each eats less, and the store lasts longer. Hunger and grumbling." },
+        { "id": "gate", "lever": "law", "law": "strangers", "to": "closed", "from": ["open", "need"], "name": "Close the gate", "cost": "Strangers law to Closed. When the valley is split over a stranger, they are turned away." },
+        { "id": "none", "name": "Say nothing", "cost": "Full plates. The store may run low before the harvest." }
+      ]
+    },
+    {
+      "id": "attack",
+      "name": "an attack",
+      "lines": ["wild.attacked", "outlaw.fought"],
+      "actor": { "outlaw.fought": 1 },
+      "kicker": "An attack",
+      "title": "{name} was set upon",
+      "body": "Nobody in the valley keeps arms.",
+      "plates": [
+        { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Keep arms", "cost": "Militia law to The willing. Those who choose keep arms and answer the bell. Racks and spears need iron." },
+        { "id": "none", "name": "Say nothing", "cost": "The valley goes on unarmed." }
+      ]
+    },
+    {
+      "id": "turned",
+      "name": "a stranger turned away",
+      "lines": ["guest.asked"],
+      "kicker": "At the gate",
+      "title": "{names} ask for a bed",
+      "body": "They were turned away, and ask the valley for {what}.",
+      "plates": [
+        { "id": "take", "lever": "ask", "name": "Give them a bed for a season", "cost": "They eat from the store and work a little. Those who spoke against them will resent it." },
+        { "id": "none", "name": "Say nothing", "cost": "They go back tomorrow." }
+      ]
+    },
+    {
+      "id": "dream",
+      "name": "a dream",
+      "lines": ["dream.asked"],
+      "kicker": "A dream",
+      "title": "{name}'s dream",
+      "body": "{Name} asks the valley to back {their} dream: {what}.",
+      "plates": [
+        { "id": "take", "lever": "ask", "name": "Back {their} dream", "cost": "What it needs is set apart for {them}. {They} will remember it." },
+        { "id": "none", "name": "Say nothing", "cost": "The dream goes unbacked, and {they} will remember that too." }
+      ]
+    },
+    {
+      "id": "village",
+      "name": "a village in need",
+      "lines": ["neighbour.asked"],
+      "kicker": "A neighbour asks",
+      "title": "{place} asks for help",
+      "body": "{name} of {place} asks for {what}.",
+      "plates": [
+        { "id": "take", "lever": "ask", "name": "Take it up", "cost": "It is set apart for them. {place} will think better of us, and may send a gift." },
+        { "id": "none", "name": "Say nothing", "cost": "It passes on its day. {place} will think less of us." }
+      ]
+    },
+    {
+      "id": "ask",
+      "name": "an ask",
+      "lines": ["faith.asked", "lord.asked", "master.asked"],
+      "kicker": "An ask",
+      "title": "{asker} asks for {what}",
+      "body": "",
+      "plates": [
+        { "id": "take", "lever": "ask", "name": "Take it up", "cost": "It is worked and set apart before it is due. Hands for it." },
+        { "id": "none", "name": "Say nothing", "cost": "It passes on its day, unanswered." }
+      ]
+    },
+    {
+      "id": "feud",
+      "name": "a feud",
+      "lines": ["turning.point"],
+      "match": { "kind": "feud" },
+      "kicker": "A turning point",
+      "title": "{a}'s and {b}'s houses feud",
+      "body": "The blows between the two houses are not forgotten. Within days they may come to blows again at the tavern.",
+      "plates": [
+        { "id": "ale", "lever": "stock", "good": "ale", "to": "none", "name": "Brew no more ale", "cost": "Ale to None. The tavern runs dry in time: fewer cups, fewer blows. Evenings are glummer." },
+        { "id": "none", "name": "Say nothing", "cost": "The houses may come to blows again." }
+      ]
+    },
+    {
+      "id": "hard",
+      "name": "a hard season",
+      "lines": ["turning.point"],
+      "match": { "kind": "hard" },
+      "kicker": "A turning point",
+      "title": "The {season} of {trouble}",
+      "body": "Nobody will forget it.",
+      "plates": [
+        { "id": "law", "lever": "trouble", "name": "{law} to {setting}", "cost": "What those who felt it ask for. Others may grumble." },
+        { "id": "none", "name": "Say nothing", "cost": "The laws stand as they are." }
+      ]
+    },
+    {
+      "id": "lord",
+      "name": "the lord's hard year",
+      "lines": ["turning.point"],
+      "match": { "kind": "lord" },
+      "kicker": "A turning point",
+      "title": "The lord's hard year",
+      "body": "{names} will not carry his share as they did.",
+      "plates": [
+        { "id": "law", "lever": "trouble", "trouble": "lord", "name": "{law} to {setting}", "cost": "They are heard. The lord's favour may fall." },
+        { "id": "none", "name": "Say nothing", "cost": "The Lord law stands. They may grumble." }
+      ]
+    },
+    {
+      "id": "kin",
+      "name": "kin coming",
+      "lines": ["turning.point"],
+      "match": { "kind": "family" },
+      "kicker": "A turning point",
+      "title": "Word goes to {place}",
+      "body": "{names} have stayed, and their kin may come.",
+      "plates": [
+        { "id": "open", "lever": "law", "law": "strangers", "to": "open", "name": "Open the door", "cost": "Strangers law to Open door. Their kin are let in, and more mouths come to the table." },
+        { "id": "none", "name": "Say nothing", "cost": "The Strangers law stands; the valley weighs them when they come." }
+      ]
+    },
+    {
+      "id": "petition",
+      "name": "a petition",
+      "lines": ["colony.petition"],
+      "kicker": "A petition",
+      "title": "{faction} ask to change the {law}",
+      "body": "{names} ask that the {law} be {asks}, not {setting}.",
+      "plates": [
+        { "id": "grant", "lever": "grant", "name": "Grant it", "cost": "{law} to {asks}. They are heard." },
+        { "id": "stand", "lever": "stand", "name": "Let the law stand", "cost": "The law stays {setting}. They think less of the valley, and may grumble." },
+        { "id": "none", "name": "Say nothing", "cost": "After a week it counts as ignored: they think worse of the valley than if you said no." }
+      ]
+    },
+    {
+      "id": "work",
+      "name": "the great work",
+      "lines": ["bigwork.chosen", "bigwork.warned"],
+      "kicker": "The great work",
+      "title": "{name}",
+      "body": "It is built through the Build sheet.",
+      "plates": [
+        { "id": "first", "lever": "build", "level": 1, "name": "Put it first", "cost": "Hands go to it before other building. Homes and walls wait." },
+        { "id": "last", "lever": "build", "level": 4, "name": "Put it last", "cost": "Built only when nothing else waits. Left long with nothing laid, it is given up." },
+        { "id": "none", "name": "Say nothing", "cost": "It takes its turn with the rest." }
+      ]
+    }
+  ]
+}
