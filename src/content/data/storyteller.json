@@ -55,7 +55,8 @@
     "most": 0.33,
     "works": [
       { "kind": "watch-post", "cut": 0.15 },
-      { "kind": "guard-post", "cut": 0.1 }
+      { "kind": "guard-post", "cut": 0.1 },
+      { "kind": "stake-fence", "cut": 0.1 }
     ],
     "racked": 0.04
   },
