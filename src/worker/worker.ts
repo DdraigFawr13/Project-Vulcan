@@ -175,7 +175,7 @@ function snapshot(w: WorldState): void {
       ...(clock.pace.span && { jump: jumpView(w.tick) }),
       ...(jumpEnd && { jumpEnd }),
       landings: landingsOf(w.tick),
-      ...cardView(w),
+      ...cardView(w, clock.stops),
       day: { ...lawHours(w, content), ...sunOf(w.tick) },
       law: lawsOf(w, line),
       asks: asksView(w, line),
