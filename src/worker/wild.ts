@@ -266,7 +266,8 @@ export function fightView(world: WorldState): FightView | undefined {
     x: f['x'] as number,
     y: f['y'] as number,
     drops: f['blood'] as number,
-    age: Math.min(1, (world.tick - (f['to'] as number)) / days),
+    // By the hour, so the map redraws blood once an hour, not every snapshot.
+    age: Math.min(1, Math.floor((world.tick - (f['to'] as number)) / 60) / (days / 60)),
   }));
   if (!scene && !blood.length) return undefined;
   return {

@@ -6,13 +6,17 @@
 import Phaser from 'phaser';
 import type { FightView } from '../worker/index.ts';
 import { hashAt } from './frames.ts';
-import { cssToken } from './tokens.ts';
+import { tokenColour } from './tokens.ts';
 
 const TILE = 32;
 /** The ring, marks and trails: over the people (8) and the night (8.6), under the dark marks. */
 const DEPTH = 8.8;
 /** Blood lies on the ground: over prints (1.8), under features (2). */
 const BLOOD_DEPTH = 1.9;
+/** A fight's ring stays this long (real ms), fading, after its last foe leaves the view: a stand
+ * often breaks off and closes again a game minute later (one valley-year in Smoke, 2026-12-22, saw
+ * 54 fights of 1 to 2 minutes on one day), which would flicker. */
+const LINGER_MS = 1500;
 /** The ring's dashes round its edge, every other one drawn. */
 const SEGMENTS = 48;
 
@@ -22,9 +26,6 @@ export interface Drawn {
   x: number;
   y: number;
 }
-
-const colour = (name: string, fallback: string): number =>
-  Phaser.Display.Color.HexStringToColor(cssToken(name, fallback)).color;
 
 /** Where to draw one in the fight: on its sprite if drawn, else the middle of its tile. */
 function placed(t: { id: number; x: number; y: number }, drawn: Map<number, Drawn>): Drawn {
@@ -55,6 +56,9 @@ export class FightMarks {
   private marks: Phaser.GameObjects.Graphics | undefined;
   private blood: Phaser.GameObjects.Graphics | undefined;
   private bloodKey = '';
+  /** The last view with a foe, and ms since: drawn fading for LINGER_MS. */
+  private held: FightView | undefined;
+  private since = LINGER_MS;
   private readonly parent: HTMLElement;
   private readonly people: () => Drawn[];
   private readonly animals: () => Drawn[];
@@ -72,13 +76,17 @@ export class FightMarks {
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
         this.marks = scene.add.graphics().setDepth(DEPTH);
         this.blood = scene.add.graphics().setDepth(BLOOD_DEPTH);
-        scene.events.on(Phaser.Scenes.Events.UPDATE, () => this.frame());
+        this.drawBlood();
+        scene.events.on(Phaser.Scenes.Events.UPDATE, (_: number, delta: number) =>
+          this.frame(delta),
+        );
       }),
     );
   }
 
   set(view: FightView | undefined): void {
     this.view = view;
+    if (view?.foes.length) [this.held, this.since] = [view, 0];
     // For the browser check: who the fight marks now, and the blood lying.
     this.parent.dataset['fight'] = view
       ? `${view.foes.length},${view.stand.length},${view.run.length}`
@@ -93,15 +101,18 @@ export class FightMarks {
     this.drawBlood();
   }
 
-  private frame(): void {
+  private frame(delta: number): void {
     const g = this.marks;
     if (!g) return;
     g.clear();
-    const v = this.view;
+    this.since += delta;
+    const live = !!this.view?.foes.length;
+    const v = live || this.since >= LINGER_MS ? this.view : this.held;
     if (!v || this.z !== 0) return;
-    const ink = colour('--oak-dark', '#1a110b');
-    const bone = colour('--bone', '#efe2c2');
-    const rubric = colour('--rubric', '#8e2f22');
+    g.setAlpha(live || v === this.view ? 1 : 1 - this.since / LINGER_MS);
+    const ink = tokenColour('--oak-dark', '#1a110b');
+    const bone = tokenColour('--bone', '#efe2c2');
+    const rubric = tokenColour('--rubric', '#8e2f22');
     const people = new Map(this.people().map((d) => [d.id, d]));
     const animals = new Map(this.animals().map((d) => [d.id, d]));
     for (const r of v.run) trail(g, r.way, bone, ink);
@@ -109,7 +120,7 @@ export class FightMarks {
     const stand = v.stand.map((s) => placed(s, people));
     if (foes.length) dashedRing(g, ringOf([...foes, ...stand]), bone, rubric);
     for (const f of foes) foeMark(g, f.x, f.y - TILE * 0.7, rubric, ink);
-    const iron = colour('--iron', '#5c5e5e');
+    const iron = tokenColour('--iron', '#5c5e5e');
     for (const s of stand) standMark(g, s.x, s.y - TILE * 0.75, iron, ink);
   }
 
@@ -122,7 +133,7 @@ export class FightMarks {
     if (key === this.bloodKey) return;
     this.bloodKey = key;
     g.clear();
-    const red = colour('--blood', '#6e1410');
+    const red = tokenColour('--blood', '#6e1410');
     for (const b of list) splash(g, b, red);
   }
 }

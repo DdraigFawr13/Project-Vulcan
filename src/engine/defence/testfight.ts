@@ -8,6 +8,7 @@ import { addEntity, alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { greenOf, housesOf } from '../build/index.ts';
 import { walkTo } from '../band/index.ts';
+import { stopFor } from '../health/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { animalsOf, packOf } from '../wild/index.ts';
 
@@ -20,8 +21,13 @@ export function showFight(
   const [a, b, c] = alive(world).filter((p) => grown(world, content, p));
   const wolf = animalsOf(world).find((x) => x['pack']);
   if (!a || !wolf) return;
-  const [x, y] = [Number(data['x'] ?? 0), Number(data['y'] ?? 0)];
-  const still = { z: 0, path: [], job: '', target: -1, stride: 0 };
+  // Kept 3 tiles inside the map's edge, so the wolf and the runner stand on it.
+  const { width, height } = world.map;
+  const x = Math.min(width - 4, Math.max(3, Number(data['x'] ?? 0)));
+  const y = Math.min(height - 4, Math.max(3, Number(data['y'] ?? 0)));
+  // Each set down drops what they carried and their work, as a wound would.
+  for (const p of [a, b, c]) if (p) stopFor(ctx, p, false);
+  const still = { z: 0, path: [], stride: 0 };
   Object.assign(a, { ...still, x, y, doing: 'stand' });
   if (b) Object.assign(b, { ...still, x: x + 1, y, doing: 'stand' });
   Object.assign(wolf, { x: x - 3, y, z: 0, path: [], state: '' });
