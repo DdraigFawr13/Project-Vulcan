@@ -30,6 +30,7 @@ export {
   step,
   submitCommand,
   openCards,
+  choicesOf,
   cardOf,
   SYSTEMS,
   TICKS_PER_DAY,

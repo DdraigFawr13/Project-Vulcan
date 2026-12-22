@@ -1,0 +1,106 @@
+// What you decided (Phase 8P Slice 3, V-395): a season's recap opens with each choice made on a card
+// that season, with its weightiest result so far ("Nothing has come of it yet" when none; for Say
+// nothing, what followed from the event itself); then, under "Still coming of earlier choices",
+// the last season's choices that something new came of. A year's recap opens with every choice of
+// the year, each with its weightiest result. Each sentence cites the choice and that result.
+import {
+  clockAt,
+  TICKS_PER_DAY,
+  type EngineContent,
+  type SimEvent,
+  type Stub,
+  type WorldState,
+} from '../core/index.ts';
+import { choicesOf, newestSince, type Choice } from '../card/index.ts';
+import { recordOf, renderEvent, templatesOf, type Templates } from '../log/index.ts';
+import type { SystemContext } from '../sim/index.ts';
+import type { Sentence } from './season.ts';
+import { countWord, fill } from './words.ts';
+
+const templates = new WeakMap<EngineContent, Templates>();
+
+/** "13 Leaffall". */
+function dateOf(content: EngineContent, tick: number): string {
+  const c = clockAt(tick, content.calendar);
+  return `${c.day} ${content.calendar.monthNames[c.month] ?? ''}`;
+}
+
+const isLine = (e: SimEvent | Stub): e is SimEvent => 'data' in e;
+
+/** A line's ledger words, or '' when only its stub is left. */
+function wordsOfLine(world: WorldState, content: EngineContent, id: number): string {
+  const e = id ? recordOf(world, id) : undefined;
+  if (!e || !isLine(e)) return '';
+  let t = templates.get(content);
+  if (!t) templates.set(content, (t = templatesOf(content.events)));
+  return renderEvent(e, t);
+}
+
+/** One choice as a sentence: what was chosen and when, then what came of it (`came` from `since`). */
+function sentenceOf(
+  world: WorldState,
+  content: EngineContent,
+  c: Choice,
+  section: string,
+  more?: number,
+): Sentence {
+  const w = content.annals.decided;
+  const words = {
+    date: dateOf(content, c.at),
+    title: c.title,
+    plate: c.plate,
+    best: wordsOfLine(world, content, c.best),
+    count: countWord(content, more ?? c.came),
+  };
+  const head = more !== undefined ? w.more : c.said ? w.said : w.chose;
+  const once = more !== undefined || c.came === 1;
+  const tail = !c.best
+    ? w.none
+    : more !== undefined
+      ? w.among
+      : c.said
+        ? w.followed
+        : once
+          ? w.best
+          : w.many;
+  const by = c.undoneYou ? w.until : w.changed;
+  const until = c.undone ? ` ${fill(by, { date: dateOf(content, c.undone) })}` : '';
+  const text = `${fill(head, words)} ${fill(tail, words)}${until}`;
+  return {
+    section,
+    text,
+    lines: [c.said ? c.event : c.line, c.best].filter((l) => l > 0),
+    weight: 0,
+  };
+}
+
+/** The season just ended: its choices, then the last season's that something new came of. The
+ * count each was told at is kept in state (`came<card>`), dropped once it is no longer followed. */
+export function decidedSeason(ctx: SystemContext): Sentence[] {
+  const { world, content, state } = ctx;
+  const { calendar } = content;
+  const season =
+    ((calendar.daysPerMonth * calendar.monthsPerYear) / calendar.seasons.length) * TICKS_PER_DAY;
+  const from = world.tick - season;
+  const out: Sentence[] = [];
+  const earlier: Sentence[] = [];
+  for (const c of choicesOf(world, content)) {
+    const key = `came${c.card}`;
+    if (c.at >= from) out.push(sentenceOf(world, content, c, 'decided'));
+    else if (state[key] !== undefined && c.came > state[key]!) {
+      // What is new: the newest first of its kind this season, else the weightiest.
+      const best = newestSince(world, c.card, from) || c.best;
+      earlier.push(sentenceOf(world, content, { ...c, best }, 'coming', c.came - state[key]!));
+    }
+    if (c.at >= from - season) state[key] = c.came;
+    else delete state[key];
+  }
+  return [...out, ...earlier];
+}
+
+/** The year just ended: every choice made in it, one sentence each. */
+export function decidedYear(world: WorldState, content: EngineContent, year: number): Sentence[] {
+  return choicesOf(world, content)
+    .filter((c) => clockAt(c.at, content.calendar).year === year)
+    .map((c) => sentenceOf(world, content, c, 'decided'));
+}

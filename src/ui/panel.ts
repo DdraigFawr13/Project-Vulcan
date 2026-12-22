@@ -269,7 +269,7 @@ export class Panel {
     if (top) this.root.scrollTop = 0;
   }
 
-  /** A ledger line: its number, when, its text and "why?" when it has causes. */
+  /** A ledger line: its number, when, its text, the choice it came of, and "why?" if it has causes. */
   lineRow(line: LedgerLine, prefix = '', why = true): HTMLElement {
     const row = el('div', { class: 'line', 'data-line': String(line.id) });
     row.append(
@@ -278,6 +278,7 @@ export class Panel {
     );
     const text = el('span', {}, line.text);
     if (line.mark) text.prepend(giftMark(line.mark));
+    if (line.chose) text.append(' ', el('i', { class: 'chose' }, line.chose));
     if (why && line.why) {
       text.append(' ');
       text.append(

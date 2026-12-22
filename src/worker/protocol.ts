@@ -142,12 +142,12 @@ export interface LedgerLine {
   actors?: number[];
   /** A notable line (content `events`): an alert, and play reacts as its stop kind is set. */
   notable?: true;
-  /** For a notable line about someone: where they stood as it was sent, and that place in words
-   * ("at the camp", "12 tiles north of the camp"), for the alert feed and its Show button. */
+  /** A notable line about someone: where they stood when sent, in words ("at the camp"), for Show. */
   where?: { x: number; y: number; z: number; words: string };
-  /** A spell line's school (gift.json `sheet.marked`, P7 Slice 5, V-338): the gilt mark before
-   * its text. Lines about magic seen or heard carry none. */
+  /** A spell line's school (gift.json `sheet.marked`, P7 S5, V-338); none for magic seen. */
   mark?: string;
+  /** The choice it is the first result of its kind from (8P S3, V-395): "Because you chose …". */
+  chose?: string;
 }
 
 /** How long ticks take (ms of worker time): mean and 95th percentile, and the slowest system. */

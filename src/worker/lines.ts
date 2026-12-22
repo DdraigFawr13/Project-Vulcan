@@ -1,11 +1,15 @@
 // Ledger lines as the page shows them: text, clock, why, and where a notable line's person
-// stands as it is sent. A pure read of the world.
+// stands as it is sent, and the choice a line is the first result of. A pure read of the world.
 import { content } from '../content/index.ts';
 import {
   bynameOf,
   giftOf,
   entityOf,
+  firstsOf,
   renderEvent,
+  rowsVersion,
+  tableOf,
+  type Choice,
   type SimEvent,
   type Sim,
   type Stub,
@@ -69,7 +73,24 @@ export function lineOf(
     ...(e.actors.length > 0 && { actors: [...e.actors] }),
     ...(sim.notable(e) && { notable: true as const, ...whereOf(world, e) }),
     ...markOf(world, e),
+    ...choseOf(world, e),
   };
+}
+
+const firsts = new WeakMap<WorldState, { rows: unknown; v: number; by: Map<number, Choice> }>();
+
+/** The first result of its kind from a card's choice names it (8P Slice 3, V-395). */
+function choseOf(world: WorldState | undefined, e: SimEvent): Pick<LedgerLine, 'chose'> {
+  if (!world) return {};
+  const rows = tableOf(world, 'cameFirst');
+  let had = firsts.get(world);
+  if (!had || had.rows !== rows || had.v !== rowsVersion(rows))
+    firsts.set(world, (had = { rows, v: rowsVersion(rows), by: firstsOf(world, content) }));
+  const c = had.by.get(e.id);
+  if (!c) return {};
+  const at = clockView(c.at);
+  const date = `${at.day} ${at.monthName}`;
+  return { chose: content.cards.came.because.replace('{plate}', c.plate).replace('{date}', date) };
 }
 
 /** A spell line's school mark (P7 Slice 5, V-338): the caster's school, read from their gift. */

@@ -5,8 +5,10 @@
 // answer, `hearSecret` lets the valley hear a dark path. Stream `cards` (a feud's blows).
 import { TICKS_PER_HOUR } from '../core/index.ts';
 import type { System } from '../sim/index.ts';
-import type { Schemas } from '../entity/index.ts';
+import { tableOf, type Schemas } from '../entity/index.ts';
+import { findEvent } from '../log/index.ts';
 import { chooseCard, feudActs, hearSecret, winterOutlook } from './act.ts';
+import { followCame, pruneCame } from './came.ts';
 import { lapseCards, raiseCards } from './raise.ts';
 
 export const CARD_TABLES: Schemas = {
@@ -17,7 +19,26 @@ export const CARD_TABLES: Schemas = {
   card: {
     ...{ kind: 'text', line: 'event', at: 'int', about: 'entity', state: 'text' },
     ...{ raised: 'event', plate: 'text', answer: 'event', title: 'text', offered: 'text' },
+    lever: 'text',
+    ...{
+      chosen: 'int',
+      until: 'int',
+      undone: 'int',
+      undoneYou: 'int',
+      came: 'int',
+      best: 'event',
+      bestAlert: 'int',
+    },
   },
+  /** A line followed from a law's setting (`owner` `l<law>`) (Slice 3, V-395): its depth,
+   * whether it carries the root on (`pass`), its kind and tick. */
+  came: { owner: 'text', line: 'event', depth: 'int', pass: 'int', type: 'text', at: 'int' },
+  /** The same for a choice (`owner` `c<card>`), held while followed, so "why?" from a late
+   * result still walks back to the card. */
+  cameCard: { owner: 'text', line: 'event', depth: 'int', pass: 'int', type: 'text', at: 'int' },
+  /** The first counted line of each kind from a root (a law's: this year's): held, so "Because
+   * you chose" and the Laws sheet's results keep their words. */
+  cameFirst: { owner: 'text', line: 'event', type: 'text', at: 'int' },
   /** A feud's turning point (its line and its two), acted on `feud.days` later (`done` 1). */
   feud: { line: 'event', a: 'entity', b: 'entity', at: 'int', done: 'int' },
 };
@@ -40,8 +61,22 @@ export const cardSystem: System = {
       winterOutlook(ctx);
       feudActs(ctx);
       lapseCards(ctx.world, ctx.content);
+      pruneCame(ctx);
     }
     raiseCards(ctx);
+    followCame(ctx);
   },
   commands: { chooseCard, hearSecret },
+  // The lever sent with a card's choice (`card` in its data, its kind the plate's, within the hour
+  // the choice was kept) cites the `card.chosen` line, so "why?" walks from what it changed to the
+  // card (Slice 3, V-395). The hour covers a tick the worker ran between the two orders.
+  cites(world, command) {
+    const card = command.data['card'];
+    if (typeof card !== 'number') return undefined;
+    const row = tableOf(world, 'card').find((r) => r.id === card);
+    const answer = row?.['answer'] as number | undefined;
+    const at = answer ? findEvent(world.log, answer)?.tick : undefined;
+    if (!answer || at === undefined || row!['lever'] !== command.kind) return undefined;
+    return world.tick - at <= TICKS_PER_HOUR ? answer : undefined;
+  },
 };

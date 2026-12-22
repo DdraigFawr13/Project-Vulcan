@@ -56,6 +56,14 @@ export interface LawView {
   colony: ColonyView;
   /** P8 Slice 3 (V-378): the bell plate at the alert line's end. */
   bell: RingView;
+  /** 8P Slice 3 (V-395 q4): what each law caused this year, by law id. */
+  came: Record<string, CameView>;
+}
+
+/** What a law caused this year: the count in words and up to three results (8P Slice 3). */
+export interface CameView {
+  tally: string;
+  lines: LedgerLine[];
 }
 
 /** The bell plate (P8 Slice 3): ringing, with the line that rang it. */

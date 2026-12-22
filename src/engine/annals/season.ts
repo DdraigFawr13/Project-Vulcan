@@ -17,6 +17,7 @@ import { foodDays } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { aheadOf } from './ahead.ts';
 import { entryOf } from './collect.ts';
+import { decidedSeason } from './decided.ts';
 import { markSaid, sayOf } from './say.ts';
 import { cap, fill, noun, sentenceOf, type Words } from './words.ts';
 
@@ -152,7 +153,8 @@ export function writeSeason(ctx: SystemContext, said: ReadonlyMap<number, number
     (r) => r['year'] === clock.year && r['season'] === clock.season,
   );
   const groups = groupsOf(world, content, rows);
-  const sentences = told(content, groups);
+  // What you decided opens the season (8P Slice 3, V-395).
+  const sentences = [...decidedSeason(ctx), ...told(content, groups)];
   sentences.push(...still(world, content, sentences));
   const opened = state['opened'] ?? 0;
   const line = turnLine(world, opened);

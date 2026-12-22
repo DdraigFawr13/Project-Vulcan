@@ -11,6 +11,7 @@ import { die, homeHouse } from '../health/index.ts';
 import { inTavern, tavernName } from '../inn/index.ts';
 import { isDark } from '../lamp/index.ts';
 import { isWinter } from '../law/index.ts';
+import { recordOf } from '../log/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { endPath, stepBack } from './end.ts';
@@ -141,12 +142,14 @@ export function knowing(ctx: SystemContext): void {
     const { stories, others, holds } = wordOf(world, content, row);
     if (!stories.size) continue;
     if (!holds.length || holds.length * 100 < d.known * others.length) continue;
-    const sign = tableOf(world, 'story')
+    const told = tableOf(world, 'story')
       .filter((s) => stories.has(s.id))
       .map((s) => s['event'] as number)
-      .sort((a, b) => b - a)[0];
+      .sort((a, b) => b - a);
+    // Heard at the moot (a card's choice): the hearing is cited too, so "why?" reaches it (V-395).
+    const heard = told.find((id) => recordOf(world, id)?.type === 'card.heard');
     const line = ctx.emit('dark.known', {
-      causes: [sign ?? 0, row['line'] as number].filter((c) => c > 0),
+      causes: [...new Set([heard ?? 0, told[0] ?? 0, row['line'] as number])].filter((c) => c > 0),
       actors: [p.id],
       data: {
         ...{ name: p['name'] as string, path: def.id, known: def.known ?? def.name },
