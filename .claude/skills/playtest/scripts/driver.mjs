@@ -1,37 +1,53 @@
 // Playwright driver for the playtest harness. The harness calls only the methods listed in createDriver's
 // return value; none of them returns page text. Playwright is loaded from the project, then from the
-// global install; when neither has it the driver reports `missing` and the harness refuses every action.
+// global install; when neither starts a browser the driver reports `missing` and the harness refuses every action.
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
-function loadPlaywright(cwd) {
-  const tries = [() => createRequire(join(cwd, 'package.json'))('playwright')];
-  tries.push(() => {
-    const root = execFileSync('npm', ['root', '-g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    return createRequire(join(root, 'noop.js'))('playwright');
-  });
-  for (const t of tries) {
+/** Loaders for each Playwright to try: the project's, then the global one. */
+function playwrights(cwd) {
+  return [
+    () => createRequire(join(cwd, 'package.json'))('playwright'),
+    () => {
+      const root = execFileSync('npm', ['root', '-g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      return createRequire(join(root, 'noop.js'))('playwright');
+    },
+  ];
+}
+
+/**
+ * Start Chromium with the first Playwright that can. A project's pinned Playwright often loads but wants a
+ * browser build the container doesn't have, so loading alone proves nothing.
+ * @returns {Promise<object|null>} the browser, or null when none starts.
+ */
+async function launch(loaders) {
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
+  for (const load of loaders) {
     try {
-      return t();
+      return await load().chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
     } catch {
-      // try the next place
+      // try the next one
     }
   }
   return null;
 }
 
+/** Whether a browser starts here at all. */
+export async function browserStarts({ cwd = process.cwd(), loaders = playwrights(cwd) } = {}) {
+  const browser = await launch(loaders);
+  await browser?.close();
+  return browser !== null;
+}
+
 /**
  * @param {{url:string, view:'desktop'|'phone', width:number, height:number}} config
- * @returns {Promise<object>} the driver, or `{ missing: true }` when Playwright can't be loaded.
+ * @returns {Promise<object>} the driver, or `{ missing: true }` when no Playwright can start a browser.
  */
-export async function createDriver(config, { cwd = process.cwd(), playwright = loadPlaywright(cwd) } = {}) {
-  if (!playwright) return { missing: true };
+export async function createDriver(config, { cwd = process.cwd(), loaders = playwrights(cwd) } = {}) {
+  const browser = await launch(loaders);
+  if (!browser) return { missing: true };
   const phone = config.view === 'phone';
-  const browser = await playwright.chromium.launch({
-    headless: true,
-    ...(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {}),
-  });
   const context = await browser.newContext({
     viewport: { width: config.width, height: config.height },
     deviceScaleFactor: 1,

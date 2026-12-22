@@ -13,19 +13,19 @@ const VIEW = {
   phone: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true },
 }['<desktop or phone>'];
 
-/** Playwright from the project, then from the global install. */
-function playwright() {
+/** Chromium from the project's Playwright, or the global one when the project's has no browser here. */
+async function launch() {
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
+  const start = (dir) => createRequire(join(dir, 'noop.js'))('playwright').chromium.launch({ headless: true, executablePath });
   try {
-    return createRequire(join(process.cwd(), 'package.json'))('playwright');
+    return await start(process.cwd());
   } catch {
-    const root = execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim();
-    return createRequire(join(root, 'noop.js'))('playwright');
+    return start(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim());
   }
 }
 
 test('<what a person expects, from the note>', { timeout: 60_000 }, async (t) => {
-  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
-  const browser = await playwright().chromium.launch({ headless: true, executablePath });
+  const browser = await launch();
   t.after(() => browser.close());
   const page = await (await browser.newContext(VIEW)).newPage();
   await page.goto(PAGE);

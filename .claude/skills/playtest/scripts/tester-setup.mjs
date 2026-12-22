@@ -2,7 +2,7 @@
 // Set up one blind playtest run in the tester's session, before the gate is on (spec, "Tester session and gate").
 //   node tester-setup.mjs '<request json>'
 // Prints only `ready` or `failed: <step>`; nothing about the app. Steps: checkout, data, install, serve, folder,
-// harness, gate. The request: { runId, commit, view, seed, maxActions?, stuckAfter?, maxMinutes?, parent,
+// browser, harness, gate. The request: { runId, commit, view, seed, maxActions?, stuckAfter?, maxMinutes?, parent,
 // brief (base64 of brief.md), page?, dir?, data? }. `page` is a repo-relative static page opened as a file: URL
 // instead of the project's dev server (the master's fixture uses it). `dir` is the app's folder when its
 // package.json isn't at the repo's root. `data` is a .tar.gz of built files git ignores, unpacked at the root.
@@ -15,6 +15,7 @@ import { createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { browserStarts } from './driver.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SAFE_PATH = /^\/[\w./-]+$/;
@@ -82,10 +83,10 @@ const INSTALL = [
 
 /**
  * @param {string} text the request JSON
- * @param {{root?:string, home?:string, harnessDir?:string, serveTimeoutMs?:number}} opts
+ * @param {{root?:string, home?:string, harnessDir?:string, serveTimeoutMs?:number, probe?:Function}} opts
  * @returns {Promise<{ runDir: string, url: string }>} throws StepFailed with the step name
  */
-export async function setup(text, { root, home = homedir(), harnessDir = HERE, serveTimeoutMs = 120_000 } = {}) {
+export async function setup(text, { root, home = homedir(), harnessDir = HERE, serveTimeoutMs = 120_000, probe = browserStarts } = {}) {
   const req = readRequest(text);
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' }).trim();
   try {
@@ -172,7 +173,10 @@ export async function setup(text, { root, home = homedir(), harnessDir = HERE, s
     fail('folder');
   }
 
-  // 3. the harness, detached, on the run's socket
+  // 3. a browser that starts; without this the tester learns it on its first look, after the gate has shut
+  if (!(await probe({ cwd: root }))) fail('browser');
+
+  // 4. the harness, detached, on the run's socket
   try {
     const log = openSync(join(runDir, 'harness.log'), 'a');
     const child = spawn(process.execPath, [join(harnessDir, 'harness.mjs'), runDir], { cwd: root, detached: true, stdio: ['ignore', log, log] });
@@ -184,7 +188,7 @@ export async function setup(text, { root, home = homedir(), harnessDir = HERE, s
   }
   if (!(await waitFor(() => existsSync(join(runDir, 'harness.sock')), 10_000))) fail('harness');
 
-  // 4. the gate skill in the user's skills folder, where Claude Code registers its hooks
+  // 5. the gate skill in the user's skills folder, where Claude Code registers its hooks
   installGate({ harnessDir, runDir, parent: req.parent, runId: req.runId, home });
   return { runDir, url };
 }
