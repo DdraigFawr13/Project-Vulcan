@@ -2,7 +2,7 @@
 // over their head while it is open; anyone else's shows for SHOW_MS when their thought changes,
 // at most OTHERS at once. Bubbles show only at 1x or closer, never under the bar or on top of
 // another bubble: one that would meet the bar sits below the head, one that would cover another
-// is left out. Paper and ink on the page (hearth-play.css `.bubble`), never a button (V-041):
+// is left out. Cream on night cloth (cloth-play.css `.bubble`), never a button (V-041):
 // view state only, and the words are the worker's.
 import Phaser from 'phaser';
 import type { WalkerView } from '../worker/index.ts';

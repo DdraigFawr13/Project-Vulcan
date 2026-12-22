@@ -110,9 +110,9 @@ export class FightMarks {
     const v = live || this.since >= LINGER_MS ? this.view : this.held;
     if (!v || this.z !== 0) return;
     g.setAlpha(live || v === this.view ? 1 : 1 - this.since / LINGER_MS);
-    const ink = tokenColour('--oak-dark', '#1a110b');
-    const bone = tokenColour('--bone', '#efe2c2');
-    const rubric = tokenColour('--rubric', '#8e2f22');
+    const ink = tokenColour('--map-dark', '#1a110b');
+    const bone = tokenColour('--map-bone', '#efe2c2');
+    const rubric = tokenColour('--map-red', '#8e2f22');
     const people = new Map(this.people().map((d) => [d.id, d]));
     const animals = new Map(this.animals().map((d) => [d.id, d]));
     for (const r of v.run) trail(g, r.way, bone, ink);
@@ -120,7 +120,7 @@ export class FightMarks {
     const stand = v.stand.map((s) => placed(s, people));
     if (foes.length) dashedRing(g, ringOf([...foes, ...stand]), bone, rubric);
     for (const f of foes) foeMark(g, f.x, f.y - TILE * 0.7, rubric, ink);
-    const iron = tokenColour('--iron', '#5c5e5e');
+    const iron = tokenColour('--map-iron', '#5c5e5e');
     for (const s of stand) standMark(g, s.x, s.y - TILE * 0.75, iron, ink);
   }
 

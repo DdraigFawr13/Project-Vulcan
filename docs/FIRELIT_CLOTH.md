@@ -112,7 +112,7 @@ Those Morgan would see were on the round's veto list; none was vetoed.
 
 Drawn values, to start from: cloth `#402b33`, cream `#f3e4c8`, soft cream `#d5c0a4`, ember text `#ffb27a` and link `#ffa866`, open word `#a13d26`, on-cream `#fbf0da`, "!" `#a5260f` on `#fffaf0`. The dyes and the cloth's drawing are in the mock-up's `src3/folk.js`, `blend.js` and `h.css`.
 
-Measured on the pictures: cream on plum 10.4 to 1, soft cream 7.4, ember text 6.9 to 7.4, cream on the open word 5.8. Cream on the brightest ember drawn (`#c4501f`) is 4.1, under the 4.5 floor, so Slice 1 darkens that fill.
+Measured on the pictures: cream on plum 10.4 to 1, soft cream 7.4, ember text 6.9 to 7.4, cream on the open word 5.8. Cream on the brightest ember drawn (`#c4501f`) is 4.1, under the 4.5 floor, so Slice 1 darkened that fill to `#a03c17`, and four of the dyes with it. The built values are in `src/ui/tokens.css`; `tools/tests/cloth.test.ts` measures them under the lightest thread.
 
 ## Art, and how it is made
 
@@ -120,8 +120,9 @@ PixelLab's plan expired on 2026-12-22, and nothing here needs it. Everything is 
 
 | Art | Slice | How |
 | --- | --- | --- |
-| Cloths, seams, buttons, knob and thread, tabs | 1 | `tools/draw-ui.mjs` grows; small images that tile, baked, so a phone never weaves cloth while playing |
-| Two faces from Google Fonts: Almendra, Gentium Book Plus (both under the Open Font License) | 1 | replace the three used now |
+| Cloths, seams, buttons, tabs, the knot on a thread | 1 | built: `tools/draw-ui.mjs`, five small images that tile, 7 KB, baked, so a phone never weaves cloth while playing |
+| The knob slid along a thread | 4 | same script; today's layout has no slider, so it comes with the pages that use one |
+| Faces from Google Fonts: Almendra, Gentium Book Plus, and Gentium Plus for digits alone (Open Font License) | 1 | built; Almendra's 1 reads as an I ("Tile I5I"), so numbers in names and buttons take the third face, 7 KB |
 | Three map button pictures, a sewn picture per good | 3, 4 | same script; the mock-up drew nine goods |
 | Faces and band figures, seven peoples | 3 | one parts table, drawn on the page once per person and kept |
 | Region map's towns and hills | 5 | same script |
@@ -133,7 +134,7 @@ If the map people drawn by code look worse than today's in Slice 8's round, Morg
 ## Risks to measure early
 
 - **Short phone screens.** The pictures are 844 px tall. A phone browser with its bars showing gives about 664 px (Playwright's iPhone 14), and the band, line and menu take 288 of them (43%). There the figures shrink to head and shoulders so the map keeps its 40%.
-- **Speed.** Never tried on a real phone. Slice 1 bakes the cloth, compares frame time with main and ends with Morgan trying it on their phone. Main's first load is 633 KB of page code and 8 KB of styles, gzipped (built 2026-12-22 at `468b9ee`).
+- **Speed.** Never tried on a real phone. Slice 1 baked the cloth; in a town of 20 (Tallow 1, Year 2, headless Chromium, five 9-second runs each) it drew 1,307 frames to main's 1,317. Morgan tries it on their phone next. Main's first load is 633 KB of page code and 8 KB of styles, gzipped (built 2026-12-22 at `468b9ee`).
 - **A big village.** The 60 people were invented; Slices 3 and 4 test with a large settled valley or a made one.
 - **Tests.** 36 browser spec files find controls by name or test id. Slice 3 keeps the ids and changes the shared steps in `tests/browser/helpers.ts` first.
 - **Blind playtest of 2026-12-22** (PR #402): a phone tester could not find Build and Laws behind ⋯, and read alerts cut short. The five-word menu and the two-line alert answer both.

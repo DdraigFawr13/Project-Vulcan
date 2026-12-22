@@ -50,8 +50,8 @@ export class Overview {
       .graphics()
       .setDepth(DEPTH + 1)
       .setVisible(false);
-    this.ember = tokenColour('--ember', '#c8743a');
-    this.edge = tokenColour('--ink', '#2b2016');
+    this.ember = tokenColour('--map-ember', '#c8743a');
+    this.edge = tokenColour('--map-ink', '#2b2016');
   }
 
   /** A new world: drops every level's picture. */

@@ -240,7 +240,7 @@ function giftFace(slot: HTMLElement, w: WalkerView): string {
   return on ? `, Gifted (${g!.known ? 'known' : 'secret'})` : '';
 }
 
-/** The worst of food, rest, warmth and water on the face (V-391): a paper tag while it passes,
+/** The worst of food, rest, warmth and water on the face (V-391): a small tag while it passes,
  * amber once it is an alert; none on the dead. Its word for the face's label. */
 function needTag(slot: HTMLElement, w: WalkerView, dead: boolean): string {
   const tag = slot.querySelector<HTMLElement>('.ntag');

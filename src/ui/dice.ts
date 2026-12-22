@@ -1,4 +1,4 @@
-// The seed die (6W Slice 1, V-192): a pixel die on an iron plate that rolls a two-word seed
+// The seed die (6W Slice 1, V-192): a pixel die on a stitched patch that rolls a two-word seed
 // (`ember-hollow`) from region.json's word lists. The roll is the page's own pick of a seed, not a
 // game rule, so it may use Math.random (GAME-01 binds the engine); the world a seed makes is
 // unchanged, and a typed seed still makes the same world.
@@ -22,7 +22,7 @@ const FACE = [
   '#ssssssssss#',
   '.##########.',
 ];
-/** Each art pixel's class; the colours are tokens in hearth-screens.css. */
+/** Each art pixel's class; the colours are tokens in cloth-screens.css. */
 const PART: Readonly<Record<string, string>> = { '#': 'o', b: 'f', s: 's', p: 'p' };
 
 /** A two-word seed from the content lists; `random` is 0 to 1 (Math.random on the page). */

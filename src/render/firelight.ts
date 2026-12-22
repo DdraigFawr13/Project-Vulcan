@@ -138,7 +138,7 @@ export class Firelight {
       this.key = key;
       for (const p of this.pools) p.image.destroy();
       this.pools = [];
-      const tint = tokenColour('--ember', '#c8743a');
+      const tint = tokenColour('--map-ember', '#c8743a');
       if (surface)
         for (const f of this.fires)
           this.pools.push({
@@ -152,7 +152,7 @@ export class Firelight {
             phase: f.x * 1.7 + f.y * 2.9,
           });
       // A candlelit room's pool: paler (the bone token) and flat, over the floor's bounding box.
-      const pale = tokenColour('--bone', '#efe2c2');
+      const pale = tokenColour('--map-bone', '#efe2c2');
       if (surface)
         for (const r of this.lit)
           this.pools.push({

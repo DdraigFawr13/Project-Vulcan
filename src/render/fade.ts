@@ -10,7 +10,7 @@ export const FADE = 0.33;
 
 /** The page colour token (docs/UI_STYLE.md), read from CSS, as `#rrggbb`. */
 export const pageHex = (): string =>
-  getComputedStyle(document.documentElement).getPropertyValue('--page').trim() || '#ded0b0';
+  getComputedStyle(document.documentElement).getPropertyValue('--map-page').trim() || '#ded0b0';
 
 /** The page-coloured sheet under the surface's tiles, shown with them on the surface only. */
 export class Backdrop {

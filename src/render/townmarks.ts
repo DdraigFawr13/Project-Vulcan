@@ -82,9 +82,9 @@ export class TownMarks {
           .setDepth(CART_DEPTH),
       );
     const look = {
-      fontFamily: cssToken('--name', 'Georgia, serif'),
-      color: cssToken('--bone', '#efe2c2'),
-      stroke: cssToken('--oak-dark', '#1a110b'),
+      fontFamily: cssToken('--display', 'Georgia, serif'),
+      color: cssToken('--map-bone', '#efe2c2'),
+      stroke: cssToken('--map-dark', '#1a110b'),
     };
     this.names = view.streets.map((s) => this.label(s, look));
     for (const m of view.workMarks) this.work(m, look);
