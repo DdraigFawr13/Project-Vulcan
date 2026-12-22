@@ -9,10 +9,11 @@
 import { clockAt, TICKS_PER_DAY, type Command, type EntityRow } from '../core/index.ts';
 import { addEntity, alive, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { daysToHarvest, foodDays, haveOf, storeLasts } from '../goods/index.ts';
+import { daysToHarvest, foodDays, haveOf, stockOf, storeLasts } from '../goods/index.ts';
 import { blows } from '../inn/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import type { Fields } from './fields.ts';
+import { followChoice } from './came.ts';
 import { secretOpen } from './plates.ts';
 
 const refuse = (ctx: SystemContext, kind: string, reason: string, cause: number): void =>
@@ -41,6 +42,8 @@ export function chooseCard(ctx: SystemContext, command: Command, cause: number):
     actors: row['about'] ? [row['about'] as number] : [],
     data: { kind: def.id, plate: plate.id, words },
   });
+  // What comes of it is followed from the choice, or for Say nothing from the event itself.
+  followChoice(ctx, row, plate.lever ? (row['answer'] as number) : (row['line'] as number));
 }
 
 /** `hearSecret {path}`: the moot hears of a grown-up's dark path, not yet known or heard. */
@@ -110,8 +113,10 @@ function act(ctx: SystemContext, t: EntityRow): void {
     blows(ctx, a, b, [cause]);
     return;
   }
+  // The dry tavern cites what keeps it dry: the ale's stock level (V-395).
+  const stock = stockOf(world, 'ale')?.['line'] as number | undefined;
   ctx.emit('card.feudDry', {
-    causes: [cause],
+    causes: [cause, stock ?? 0].filter((c) => c > 0),
     actors: [a.id, b.id],
     data: { a: a['name'] as string, b: b['name'] as string },
   });

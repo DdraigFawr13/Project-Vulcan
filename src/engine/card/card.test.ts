@@ -177,7 +177,10 @@ describe('decision cards', () => {
     }
     expect(acted()).toHaveLength(1);
     expect(Math.floor(acted()[0]!.tick / 60) % 24).toBe(hour);
-    expect(acted()[0]!.causes).toEqual([line]);
+    // The dry tavern cites the ale's stock level too (V-395); a brawl only the feud.
+    const ale = v.w.entities['stock']!.find((r) => r['good'] === 'ale')!['line'] as number;
+    const dry = acted()[0]!.type === 'card.feudDry';
+    expect(acted()[0]!.causes).toEqual(dry ? [line, ale] : [line]);
     // Once only.
     v.w.tick += TICKS_PER_DAY;
     feudActs(v.ctx);

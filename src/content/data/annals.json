@@ -293,10 +293,11 @@
     "smith": "The smith still has no metal, so worn tools wait to be made.",
     "days": ["no days", "one day", "{n} days"]
   },
+  "decided": {"chose": "{Title}, {date}: you chose \"{plate}\".", "said": "{Title}, {date}: you said nothing.", "more": "{Title}, {date}: {count} more came of it.", "best": "Of it came: {best}", "many": "{count} things came of it, the weightiest: {best}", "followed": "What followed: {best}", "none": "Nothing has come of it yet.", "until": "It held until you changed it on {date}."},
   "page": {
     "kicker": "The chronicle · {Season}, year {year}",
     "kickerYear": "The chronicle · Year {year}",
-    "heads": {
+    "heads": { "decided": "What you decided", "coming": "Still coming of earlier choices",
       "turn": "What turned",
       "left": "It left",
       "came": "Who came",

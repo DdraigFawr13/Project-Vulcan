@@ -8,6 +8,15 @@
   "level": 2,
   "winter": { "month": "Leaffall" },
   "feud": { "days": 14, "hour": 20 },
+  "came": {
+    "seasons": 2,
+    "shown": 3,
+    "because": "Because you chose {plate} on {date}.",
+    "caused": "What it caused this year: {count}. The first of each kind:",
+    "nothing": "Nothing has come of it this year.",
+    "stop": ["tale.told", "mood.changed", "colony.standing", "colony.chair", "colony.chairEmpty", "law.saw", "colony.mootTalk", "song.sung", "card.raised", "law.set", "law.custom"],
+    "echo": ["law.set", "law.answered", "law.custom", "ask.taken", "goods.stockSet", "build.wantSet", "card.chosen", "card.raised", "card.heard", "tale.told", "mood.changed", "colony.standing", "colony.mootTalk", "law.saw", "colony.chair", "colony.chairEmpty", "colony.mootStayed", "colony.moot", "colony.mootAway", "work.tookUpBuilding", "work.tookUpCarpentry", "work.tookUpThatching", "skill.rose", "pastime.tookUp", "pastime.metAnimal", "song.sung", "rite.sat", "command.applied"]
+  },
   "kinds": [
     {
       "id": "path",
@@ -19,7 +28,7 @@
       "body": "{Name} {sign}. {elder}Nobody else knows.",
       "plates": [
         { "id": "moot", "lever": "secret", "name": "Have it heard at the moot", "cost": "All learn of it. {Name} {may}will not forget it." },
-        { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "plenty", "paths": ["quack"], "name": "Fill the herb store", "cost": "Herbs from {herbs} to 30, so the sick need no cures. Fewer hands for food." },
+        { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "plenty", "paths": ["quack"], "name": "Fill the herb store", "cost": "Herbs to 30. A sick one given a draught will not buy {their} cures. Fewer hands for food." },
         { "id": "none", "name": "Say nothing", "cost": "{stays}{Name} goes on as now, and the valley may come to know of it in time.", "for": { "quack": "{stays}The sick may pay {them} for nothing." } }
       ]
     },

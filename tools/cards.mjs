@@ -7,8 +7,8 @@
 // `npm run cards -- smoke/2 tallow/1 -- 1 [harsh]`; one valley a process for parallel runs.
 import { engine } from './engine.mjs';
 
-const { createSim, createWorld, step, content, renderEvent, submitCommand, openCards, cardOf } =
-  engine;
+const { createSim, createWorld, step, content, renderEvent, submitCommand } = engine;
+const { openCards, cardOf, choicesOf, recordOf } = engine;
 const args = process.argv.slice(2);
 const cut = args.indexOf('--');
 const seeds = (cut < 0 ? args : args.slice(0, cut)).filter(Boolean);
@@ -37,8 +37,9 @@ for (const seed of seeds.length ? seeds : ['smoke/2', 'tallow/1']) {
     );
   const names = (id) => w.entities.person.find((p) => p.id === id)?.name ?? `#${id}`;
   const years_ = Array.from({ length: years }, () => ({ stops: new Map(), cards: [] }));
-  for (let hour = 0; hour < YEAR * years * 24; hour += 1) {
-    const y = years_[Math.floor(hour / 24 / YEAR)];
+  // A season past the last year, so its last choices have their next season (Slice 3).
+  for (let hour = 0; hour < (YEAR * years + YEAR / 4) * 24; hour += 1) {
+    const y = years_[Math.floor(hour / 24 / YEAR)] ?? { stops: new Map(), cards: [] };
     for (const line of step(w, sim, 60)) {
       if (!sim.notable(line) || !pauses.has(kindOf.get(line.type) ?? '')) continue;
       const at = y.stops.get(line.tick) ?? { card: false, types: [] };
@@ -55,11 +56,15 @@ for (const seed of seeds.length ? seeds : ['smoke/2', 'tallow/1']) {
         `d${(Math.floor(hour / 24) % YEAR) + 1} ${card.kind}: ${card.title} -> ${plate.name}` +
           (line ? ` (${renderEvent(line, sim.templates, names).slice(0, 90)})` : ''),
       );
-      submitCommand(w, { tick: w.tick + 1, ...plate.command });
       submitCommand(w, {
         tick: w.tick + 1,
         kind: 'chooseCard',
         data: { card: card.id, plate: plate.id },
+      });
+      submitCommand(w, {
+        tick: w.tick + 1,
+        kind: plate.command.kind,
+        data: { ...plate.command.data, card: card.id },
       });
     }
   }
@@ -78,5 +83,40 @@ for (const seed of seeds.length ? seeds : ['smoke/2', 'tallow/1']) {
         ` (${stops.length ? Math.round((100 * withCard) / stops.length) : 0}%)`,
     );
     for (const s of stops.filter((x) => !x.card)) console.log(`    no card: ${s.types.join(', ')}`);
+    cameOf(w, names, k);
   });
+}
+
+// Slice 3 (V-395): each choice of year `k` other than Say nothing, with a counted result by the
+// end of the next season, and whether "why?" walks from that result back to the choice.
+function cameOf(w, names, k) {
+  const sim = createSim(content);
+  const mine = choicesOf(w, content).filter((c) => Math.floor(c.at / 1440 / YEAR) === k && !c.said);
+  const reaches = (from, to) => {
+    const seen = new Set([from]);
+    for (let q = [from]; q.length;) {
+      const r = recordOf(w, q.pop());
+      for (const c of r && 'causes' in r ? r.causes : []) {
+        if (c === to) return true;
+        if (!seen.has(c)) q.push(seen.add(c) && c);
+      }
+    }
+    return false;
+  };
+  const got = mine.filter((c) => c.came > 0 && reaches(c.best, c.line));
+  for (const c of mine) {
+    const best = c.best && recordOf(w, c.best);
+    const words =
+      best && 'data' in best ? renderEvent(best, sim.templates, names).slice(0, 90) : '';
+    console.log(
+      `    d${(Math.floor(c.at / 1440) % YEAR) + 1} ${c.plate}: ${c.came} results` +
+        (c.came && !reaches(c.best, c.line) ? ' (why? does not reach it)' : '') +
+        ` ${words}`,
+    );
+  }
+  console.log(
+    `  year ${k + 1}: choices other than Say nothing ${mine.length}, ` +
+      `with a result reached by why? ${got.length}` +
+      ` (${mine.length ? Math.round((100 * got.length) / mine.length) : 0}%)`,
+  );
 }

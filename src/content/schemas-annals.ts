@@ -78,6 +78,11 @@ export const ANNALS_SCHEMAS = {
     // The recap page's words (slice 3): the line above the title, and each section's heading; a
     // year's season paragraphs open with their season's name and need none.
     page: obj({ kicker: text, kickerYear: text, heads: map(text) }),
+    // What you decided (8P Slice 3, V-395): a choice, then what came of it.
+    decided: obj({
+      ...{ chose: text, said: text, more: text, best: text, many: text },
+      ...{ followed: text, none: text, until: text },
+    }),
     year: obj({
       season: text,
       perSeason: count,

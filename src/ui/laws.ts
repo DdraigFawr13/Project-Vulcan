@@ -173,8 +173,11 @@ export class LawSheet {
 
   /** The faction standing against a law, for its fold line. */
   private faction?: (law: string) => string;
+  /** What each law caused this year (8P Slice 3, V-395 q4). */
+  private came: LawView['came'] = {};
 
   rows(view: LawView): HTMLElement[] {
+    this.came = view.came;
     this.faction = (law) => {
       const f = view.colony.factions.find((x) => x.law === law);
       return f ? ` · ${f.name} (${f.count})` : '';
@@ -243,8 +246,17 @@ export class LawSheet {
       ...top(),
       el('p', { class: 'aside' }, l.about),
       since,
+      ...this.cameRows(l.id),
       ...body(),
     ];
+  }
+
+  /** What the law caused this year, under who set it: the count, then the first of each kind. */
+  private cameRows(law: string): HTMLElement[] {
+    const c = this.came[law];
+    if (!c) return [];
+    const tally = el('p', { class: 'aside', 'data-testid': 'law-came' }, c.tally);
+    return [tally, ...c.lines.map(this.actions.lineRow)];
   }
 
   private hours(view: LawView): HTMLElement[] {

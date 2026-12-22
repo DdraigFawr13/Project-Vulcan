@@ -1,3 +1,5 @@
 // Public surface of the decision cards (Phase 8P Slice 2, V-392).
 export { cardSystem } from './system.ts';
 export { cardOf, openCards } from './view.ts';
+export { choicesOf, firstsOf, lawResults } from './results.ts';
+export type { Choice } from './results.ts';

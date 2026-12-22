@@ -68,6 +68,11 @@ export interface AnnalsDef {
     days: readonly string[];
   };
   page: { kicker: string; kickerYear: string; heads: Readonly<Record<string, string>> };
+  /** What you decided (8P Slice 3, V-395): a choice's sentence (`chose`, `said`, `more`), then what
+   * came of it (`best`, `many`, `followed`, `none`) and `until` a law set again. */
+  decided: Readonly<
+    Record<'chose' | 'said' | 'more' | 'best' | 'many' | 'followed' | 'none' | 'until', string>
+  >;
   year: {
     season: string;
     perSeason: number;

@@ -53,7 +53,11 @@ function applyCommand(world: WorldState, sim: Sim, command: Command): void {
     emit(world, sim.templates, 'command.refused', { data: { ...data, reason: 'unknown order' } });
     return;
   }
-  const cause = emit(world, sim.templates, 'command.applied', { data });
+  const answers = sim.systems.map((s) => s.cites?.(world, command)).find((id) => id);
+  const cause = emit(world, sim.templates, 'command.applied', {
+    causes: answers ? [answers] : [],
+    data,
+  });
   system.commands![command.kind]!(contextFor(world, sim, system), command, cause);
 }
 
@@ -83,7 +87,7 @@ function cited(world: WorldState, sim: Sim): Set<number> {
  * ways known, whose lines the Skills tab and the Laws sheet open (V-221). The lines these cite
  * keep their words (V-177). */
 const HELD = [
-  ...['memory', 'belief', 'tale', 'answer', 'defy', 'annalLine', 'annalText'],
+  ...['memory', 'belief', 'tale', 'answer', 'defy', 'annalLine', 'annalText', 'cameFirst'],
   ...['puzzle', 'hint', 'knows'],
 ] as const;
 
