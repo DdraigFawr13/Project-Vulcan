@@ -11,6 +11,7 @@ import type { System, SystemContext } from '../sim/index.ts';
 import { packOf } from '../wild/index.ts';
 import { guardOn } from './guard.ts';
 import { safeNamed } from './refuge.ts';
+import { springTraps, tendGate } from './fence.ts';
 import { showFight } from './testfight.ts';
 import { planDefences, whereOf } from './works.ts';
 
@@ -111,9 +112,23 @@ export const defenceSystem: System = {
     'defence.led',
     'defence.guard',
     'defence.drill',
+    'defence.gateShut',
+    'defence.gateOpen',
+    'defence.trapWounded',
+    'defence.trapKilled',
   ],
-  initialState: { ring: 0, rungAt: 0, seenAt: 0, x: -1, y: -1, safe: 0, safeLine: 0 },
-  refs: ['ring', 'safeLine'],
+  initialState: {
+    ring: 0,
+    rungAt: 0,
+    seenAt: 0,
+    x: -1,
+    y: -1,
+    safe: 0,
+    safeLine: 0,
+    raidLine: 0,
+    gateShut: 0,
+  },
+  refs: ['ring', 'safeLine', 'raidLine', 'gateShut'],
   commands: {
     ringBell: (ctx, command, cause) => {
       if (command.data['on'] === 0) standDown(ctx, ctx.content.fight.defence.words.player, cause);
@@ -127,6 +142,8 @@ export const defenceSystem: System = {
     const { state, world } = ctx;
     // Hourly, the Defences row's works (Part 2).
     if (world.tick % 60 === 0) planDefences(ctx);
+    springTraps(ctx);
+    tendGate(ctx);
     if (!state['ring']) return guardSees(ctx);
     const foe = foeInSight(ctx);
     if (foe) Object.assign(state, { seenAt: world.tick, x: foe.x, y: foe.y });

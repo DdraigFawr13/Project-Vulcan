@@ -2,7 +2,7 @@
 
 The valley already makes stories; this pass gives the player something to decide in them, shows what each decision caused, and makes the world outside answer. Morgan approved the plan and the decision card in chat on 2026-12-21 (V-390). Plan page https://claude.ai/artifact/F6h2ZZZpgrzzrqJut6g87g; card mock-up https://claude.ai/artifact/2zzizMgJ7YBTx71YQrXvMM. Measurements, the approved card and the option not taken: `docs/PLAY_PASS.md`.
 
-It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate and traps, PR #394) was already building and may merge; the rest of Phase 8 Slices 5 to 12 waits. Hard limits stand (V-250 q6): no harm to children, no sexual violence.
+It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate and traps, #394, V-389) has merged; the rest of Phase 8 Slices 5 to 12 waits. Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 
 ## Status
 

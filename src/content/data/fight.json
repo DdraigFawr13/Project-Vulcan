@@ -89,7 +89,7 @@
     "muster": 3,
     "room": 1,
     "row": {"name": "Defences", "start": 3},
-    "works": ["guard-post", "watch-post", "weapon-rack"],
+    "works": ["guard-post", "watch-post", "weapon-rack", "stake-fence", "fence-gate", "pit-trap"],
     "rack": {
       "piece": "weapon-rack",
       "goods": [
@@ -107,6 +107,18 @@
     },
     "post": {"near": 4, "strain": "the militia", "why": "{pack} came down to {where}", "where": "on the side {pack} came from"},
     "watch": {"reach": 10, "rise": 4, "sight": 2, "why": "to see {pack} twice as far from high ground", "where": "on the high ground by the guard post"},
+    "fence": {
+      "half": 3,
+      "why": "trouble came from outside and left with what it could",
+      "where": "on the side the trouble came from",
+      "open": { "outside": "someone is outside the fence", "clear": "no foe is in sight" }
+    },
+    "trap": {
+      "past": 3,
+      "reach": 8,
+      "why": "to catch what comes the same way again",
+      "where": "on the way it came, beyond the fields"
+    },
     "guard": {"wake": 11, "why": {"post": "the guard post stands", "watch": "the watch post stands, and sees twice as far"}},
     "drill": {"weekday": 6, "hour": 17, "minutes": 60, "near": 3, "skill": "fighting"},
     "next": {
@@ -114,6 +126,8 @@
       "calm": "Nothing yet: no foe has come near the town.",
       "post": "A guard post {where}, because {why}.",
       "rack": "A weapon rack {where}, {why}.",
+      "fence": "A stake fence and gate {where}, because {why}.",
+      "trap": "A pit trap {where}, {why}.",
       "watch": "A watch post {where}, {why}.",
       "done": "Nothing more for now: the guard post and the watch post stand.",
       "low": "No high ground near the town for a watch post."

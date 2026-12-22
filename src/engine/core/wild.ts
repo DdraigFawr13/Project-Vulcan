@@ -198,9 +198,22 @@ export interface FightDef {
     works: readonly string[];
     post: { near: number; strain: string; why: string; where: string };
     watch: { reach: number; rise: number; sight: number; why: string; where: string };
+    /** Slice 5: the stake fence (`half` tiles each side of its gate) and the pit traps. */
+    fence: {
+      half: number;
+      why: string;
+      where: string;
+      open: { outside: string; clear: string };
+    };
+    trap: { past: number; reach: number; why: string; where: string };
     guard: { wake: number; why: { post: string; watch: string } };
     drill: { weekday: number; hour: number; minutes: number; near: number; skill: string };
-    next: Readonly<Record<'none' | 'calm' | 'post' | 'watch' | 'rack' | 'done' | 'low', string>>;
+    next: Readonly<
+      Record<
+        'none' | 'calm' | 'post' | 'watch' | 'rack' | 'fence' | 'trap' | 'done' | 'low',
+        string
+      >
+    >;
     /** Part 3 (V-386): weapon racks in the hall and the safe place, filled by stock levels. */
     rack: {
       piece: string;

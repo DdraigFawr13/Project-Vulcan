@@ -19,19 +19,21 @@ export function scareHerd(ctx: SystemContext, herd: number): void {
  * `by` (a person's id) strikes the predator `animal`, because of the line `cause`. The first
  * blow hurts it: it runs for `folk.limp` minutes (`wild.predatorWounded`). The `folk.hits`th
  * kills it (`wild.predatorKilled`, its hide, bone and offal laid where it fell). Returns the line.
+ * `as` names other events for the two lines (a trap's, with `by` 0).
  */
 export function woundPredator(
   ctx: SystemContext,
   animal: EntityRow,
   by: number,
   cause: number,
+  as = { wounded: 'wild.predatorWounded', killed: 'wild.predatorKilled' },
 ): number {
   const { world, content } = ctx;
   const hits = (animal['hurt'] as number) + 1;
   if (hits >= content.wild.folk.hits) {
     const pack = packRow(world);
     if (pack && pack['size']) pack['size'] = (pack['size'] as number) - 1;
-    return killAnimal(ctx, animal, by, cause, 'wild.predatorKilled');
+    return killAnimal(ctx, animal, by, cause, as.killed);
   }
   Object.assign(animal, {
     hurt: hits,
@@ -42,7 +44,7 @@ export function woundPredator(
   world.systems['wild']!['fleeing'] = 1;
   const person = (world.entities['person'] ?? []).find((p) => p.id === by);
   const def = content.wild.predators.find((p) => p.kind === animal['kind'])!;
-  return ctx.emit('wild.predatorWounded', {
+  return ctx.emit(as.wounded, {
     causes: [cause].filter((c) => c > 0),
     actors: by ? [by] : [],
     data: {
