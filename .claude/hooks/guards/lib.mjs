@@ -282,9 +282,16 @@ export function withDirs(commands, cwd) {
 
 // ---------- running checks ----------
 
-export function note({ check, mode, message, rule }) {
-  // A deny reaches the agent only, never the owner (D-074): it says what to do instead.
-  const after = mode === 'deny' ? '. Blocked: do it another way; if there is none, stop and tell the owner what is needed' : '';
+/** How a note ends, by mode. A deny reaches the agent only, never the owner (D-074): it says what to do instead. */
+const ENDINGS = {
+  deny: '. Blocked: do it another way; if there is none, stop and tell the owner what is needed',
+  warn: '. Advisory: carry on if this was intended.',
+};
+/** A check's own `ending`, for a deny with no other way around it (D-111). */
+export const STOP_ENDING = '. Blocked. Stop and tell the owner what is needed';
+
+export function note({ check, mode, message, rule, ending }) {
+  const after = ending ?? ENDINGS[mode] ?? '';
   return `${PREFIX} ${check} (${mode}): ${message} (${rule})${after}`;
 }
 
@@ -326,7 +333,7 @@ export function run(event, checks, input, { env = process.env, clock = createClo
     try {
       if (check.projectModes && !check.projectModes.includes(facts ? facts.projectMode : 'full')) continue;
       const message = check.test(input, facts);
-      if (message) warnings.push({ check: check.id, rule: check.rule, message, mode: check.mode ?? MODE });
+      if (message) warnings.push({ check: check.id, rule: check.rule, message, mode: check.mode ?? MODE, ending: check.ending });
     } catch (err) {
       errors.push({ check: check.id, message: firstLine(err) });
     }

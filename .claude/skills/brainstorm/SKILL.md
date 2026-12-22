@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: "Start a new project, or a big change of direction, by comparing concepts before design: open questions in Morgan's words, optional research, 3-5 distinct concepts on a phone form, a fresh critique, combine-and-kill rounds, then docs/CONCEPT.md as the brief planning-interview starts from. Use when starting a new project, when Morgan has an idea but not a clear concept, or before bootstrapping a new repo. Not for a phase or feature of an existing concept; use planning-interview. On trial (D-048)."
+description: "Start a new project, or a big change of direction, by comparing 3-5 distinct concepts with Morgan before design, ending in a one-page concept brief. Use when starting a new project, when Morgan has an idea but not a clear concept, or before bootstrapping a new repo. Not for a phase or feature of an existing concept; use `planning-interview`. On trial (D-048)."
 ---
 
 # Brainstorm

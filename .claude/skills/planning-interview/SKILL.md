@@ -1,6 +1,6 @@
 ---
 name: planning-interview
-description: Plan a new project, phase or major feature with Morgan through rounds of fillable phone forms (rounds on the project's one inbox page, which saves answers), an honest review plus an independent adversarial review, and a final approval round, before any code. Use when starting a project, when asked to plan, deep-dive, scope or "get aligned" on something, when a wishlist of features arrives, or after a brainstorm (the `brainstorm` skill) and before bootstrapping a new repo. Also use its "Building a form" steps alone whenever questions with options go to Morgan outside planning, never a read-only page that says "reply in chat" (WS-03). Not for one small question with a default; ask that in chat.
+description: Plan a new project, phase or major feature with Morgan through rounds of fillable phone forms, an honest review plus an independent adversarial one, and a final approval round, before any code. Use when starting a project, when asked to plan, deep-dive, scope or "get aligned" on something, when a wishlist of features arrives, or after a brainstorm and before bootstrapping a new repo. Also use its "Building a form" steps alone whenever questions with options go to Morgan outside planning (WS-03). Not for one small question with a default; ask that in chat.
 ---
 
 # Planning interview
@@ -12,7 +12,7 @@ The flow below ran the Project Terra planning on 2026-10-27/28: three question r
 ## Before round 1
 
 1. If `docs/CONCEPT.md` exists, read it first. Its Design brief is the starting prompt: don't ask what it answers.
-2. Read what exists (CTX-01): the repo's README, HANDOFF, DECISIONS. Never ask what a file already answers. Finding facts is your job: send the `reader` agent for facts in the repo (DEL-03), and put only decisions to Morgan.
+2. Read what exists (CTX-01): the repo's README, HANDOFF, DECISIONS. Never ask what a file already answers. Finding facts is your job: find them yourself, use the `reader` agent only for a long read (DEL-08), and put only decisions to Morgan.
 3. If Morgan gave a wishlist, reply in chat first with what they missed: a short list, most important first, each with one line on why. Name the one or two design forks that decide the most.
 4. Tell Morgan how the rounds work in one line, then build round 1.
 
@@ -39,7 +39,7 @@ Form type: `questions` (every planning round). Round style (D-090 default 5). Mo
 
 - Ask 3-5 questions a round, one at a time: one decision per card. The count is the questions Morgan answers by choosing (`single` or `multi`); open text boxes, the pre-mortem, "What did I miss?", "Veto any default" and `priority` rows don't count.
 - Put everything you would otherwise recommend on a defaults list: one `multi` question titled "Veto any default", one option per default. Say in its `why` that blank means all defaults stand. Ask a question only when the choice is hard to undo, changes the plan, and only Morgan knows the answer.
-- On a question that is hard to undo, ask Morgan's view in a `text` card placed before the options card, so Morgan answers it before seeing the recommendation.
+- On a question that is hard to undo, ask Morgan's view in a `text` card placed before the options card, with the question's id plus `-view` as its id (`storage-view` before `storage`; the check refuses any other), so Morgan answers it before seeing the recommendation.
 - Offer no "not sure" option: in the research it was offered 14 times and never chosen. Explain a technical fork in its `why` instead.
 - End each round with one "What did I miss?" `text` question (section `missed`).
 - Give 2–5 short options, written as what Morgan would say.

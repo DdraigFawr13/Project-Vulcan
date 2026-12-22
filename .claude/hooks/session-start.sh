@@ -96,7 +96,7 @@ if command -v git >/dev/null && git rev-parse --git-dir >/dev/null 2>&1; then
     n=$((n + 1)); [ "$n" -le 8 ] && others="${others}${b} "
   done < <(timeout 10 git ls-remote --heads origin 2>/dev/null)
   [ "$n" -gt 8 ] && others="${others}(+$((n - 8)) more) "
-  [ "$n" -gt 0 ] && say "unmerged branches on origin: ${others}- check them and their PRs for work in flight before starting (GIT-06)"
+  [ "$n" -gt 0 ] && say "unmerged branches on origin: ${others}- check only those related to your task, and their PRs, for work in flight before starting (GIT-06)"
 fi
 
 # 6. HANDOFF over its cap (CTX-02, D-055): the same numbers sync --check prints as a note.

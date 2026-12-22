@@ -18,7 +18,7 @@ Files in this skill's folder: `assets/report.md` (the template), `scripts/audit-
 
 - Read DECISIONS, the project's canon if it has one (the files it names as the source of truth for story or world facts), and the last report in `docs/audit/`, for its open items. Only you read earlier audits.
 - List the areas (one folder or file group per reader) and the protected paths: the folders or files the project's AGENTS.md says agents must not read or quote, such as `secrets/` (SAFE-02).
-- Estimate the cost as the number of areas × $0.76, the routing skill's measured delegated `reviewer` run. Label it an estimate. If it is over $10, ask the owner before starting.
+- Estimate the cost as the number of areas × $0.66, the measured cost of an audit reader (6 readers, $3.94, 2026-12-04, in the master's `docs/audit/2026-12-04-repo.md`). Label it an estimate. If it is over $10, ask the owner before starting.
 
 ## Reading the areas
 
@@ -66,7 +66,7 @@ Files in this skill's folder: `assets/report.md` (the template), `scripts/audit-
 - Form type: `audit-veto`. Send it as the `planning-interview` skill's "Building a form" says (a project without that skill reads it from the master). Config:
   - round `audit-veto-<YYYY-MM-DD>-<n>`, `<n>` 1, or 2 for a report with the `-2` suffix, so two rounds never share answers; heading `Audit <YYYY-MM-DD>`
   - intro `["Tick only the fixes you veto; blank means every Fix stands. Then say \"audit replies done\" in chat."]`. The round is short, like a `planning-interview` round (D-090 default 5).
-  - section `veto`, titled `Veto any fix`, with `notes: false`, holding one `multi` item, id `veto`, with `q` "Veto any fix", `why` "Blank means every Fix stands.", and one option per finding: `F<n> <title> (<rework>): <Fix>`.
+  - section `veto`, titled `Veto any fix`, with `notes: false`, holding one `multi` item, id `veto`, with `q` "Veto any fix", `why` "Blank means every Fix stands.", and one option per finding: `F<n> <title> (<rework>): <Fix>`. The check takes 1 to 40 options: with no findings, send no form and say so; past 40, list only the high and medium ones, and say in the intro that the low ones are in the report and stand.
   - section `replies`, titled `Your call`, with one `reply` card (`id` the finding id, `title`, `body` the Case, `take` the Fix, `sev` the rework value, `src` unset) only for a high finding or one whose Fix needs the owner's choice; at most 5. Leave the section out when none qualify.
   - last, a section `missed`, titled `What did I miss?`, with `notes: false`, holding one `text` item, id `missed`, with `q` "What did I miss?".
 - Report text goes only in option, `reply` and `why` fields, which the inbox renders as text; `intro` and `info` render as HTML, so never quote the report there.
@@ -75,7 +75,7 @@ Files in this skill's folder: `assets/report.md` (the template), `scripts/audit-
 ## After the owner replies
 
 - Fill Outcome: one plain line per finding (no bullet; replace `Pending`): `F<n> accepted`, `F<n> rejected: <reason>`, `F<n> fixed in <sha>` or `F<n> deliberate (<D-id>)`. A finding not vetoed and with no reply card is accepted. Log rejections with the owner's reason.
-- Put the measured cost on the Cost line: run `scripts/agent-usage.mjs` on each reader's transcript (the output file its completion notice names) and add them up. Check each output's `model=`: the script prices an unknown model as Opus. The figure covers agents only, at list price, as the Cost line says.
+- Put the measured cost on the Cost line: run `scripts/agent-usage.mjs` on each reader's transcript (the output file its completion notice names) and add them up. Check each output's `model=`: the script prices an unknown model as Opus and prints `unknown-model` after it. The figure covers agents only, at list price, as the Cost line says.
 - Add the accepted items to HANDOFF's Next list.
 - Commit the report on its own branch, with no other changes, and open a draft PR. Fixes come in a later PR on a new branch.
 
