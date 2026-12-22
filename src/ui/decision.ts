@@ -1,6 +1,6 @@
-// The decision card (Phase 8P Slice 2, V-390, approved as drawn): paper in the stop card's place
+// The decision card (Phase 8P Slice 2, V-390, approved as drawn): cloth in the stop card's place
 // while play is paused on an open card. A kicker, the title, what is known, then a full-width
-// iron plate per choice with its name and one italic line of likely cost. A choice is held here
+// patch per choice with its name and one italic line of likely cost. A choice is held here
 // until time runs again (Think again undoes it); then the page sends `chooseCard` and the plate's
 // lever, a command the game already has, naming the card. Closing the card, or running time without a choice, is
 // Say nothing. Shows what the worker says; decides nothing (GAME-02).

@@ -85,7 +85,7 @@ export class DarkMarks {
       const svg = markSvg(
         w.school,
         cssToken('--gilt-leaf', '#d9a93a'),
-        cssToken('--oak-dark', '#1a110b'),
+        cssToken('--map-dark', '#1a110b'),
       );
       tex.once(`addtexture-${key}`, () => ((this.key = ''), this.draw()));
       tex.addBase64(key, `data:image/svg+xml;base64,${btoa(svg)}`);
@@ -96,15 +96,15 @@ export class DarkMarks {
   }
 
   private mark(m: DarkMark): Phaser.GameObjects.Graphics {
-    const ink = hex('--oak-dark', '#1a110b');
-    const bone = hex('--bone', '#efe2c2');
+    const ink = hex('--map-dark', '#1a110b');
+    const bone = hex('--map-bone', '#efe2c2');
     const g = this.scene.add.graphics().setDepth(DEPTH);
     const [cx, cy] = [(m.x + 0.5) * TILE, (m.y + 0.5) * TILE];
     ring(g, cx, cy, m.known, ink, bone);
     const draw = SIGNS[m.kind];
     if (draw) draw(g, cx, cy, bone, ink);
     else if (m.kind === 'camp') smoke(g, cx, cy, bone, ink);
-    else if (m.kind === 'lights') lights(g, cx, cy, hex('--ember', '#c8743a'), ink);
+    else if (m.kind === 'lights') lights(g, cx, cy, hex('--map-ember', '#c8743a'), ink);
     else sack(g, cx, cy, bone, ink);
     return g;
   }

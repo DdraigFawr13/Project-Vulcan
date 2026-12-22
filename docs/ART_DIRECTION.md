@@ -4,7 +4,7 @@ Morgan chose this look on 2026-11-18 in two PixelLab rounds (V-166): [round 1, f
 
 ## The look
 
-- **Hearthlight by day:** a muted earthy valley of olive greens, warm browns and greys, soft light from the top left, and a dark selective outline (dark only where a shape meets the ground). It is drawn at the grain of the oak and iron controls (UI_STYLE.md).
+- **Hearthlight by day:** a muted earthy valley of olive greens, warm browns and greys, soft light from the top left, and a dark selective outline (dark only where a shape meets the ground).
 - **Ember and Frost at night and in winter:** cold slate blue and grey, with ember orange as the only warm colour, coming from fires, lit windows and the forge.
 - **One shared palette:** every asset is drawn on, or cleaned to, `art/palette.gpl`. Grass goes one step more muted than PixelLab Pro's first pick, toward olive.
 - **Hand-crafted pixel art:** careful clusters and readable silhouettes at 32 px, never a downscaled painting.
