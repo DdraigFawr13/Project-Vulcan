@@ -98,7 +98,8 @@ function call(ctx: SystemContext, p: EntityRow, { act, g, need }: Due): void {
     actors: [p.id],
     data: { name: p['name'] as string, did, where: at ? sky.words.circle : '', harder, kind },
   });
-  addEntity(world, 'skycall', { caller: p.id, kind, day: today(world) + 1, by, line });
+  const day = today(world) + 1;
+  addEntity(world, 'skycall', { caller: p.id, kind, day, by, line, blamed: 0, eased: 0 });
   ctx.state[`call@${p.id}`] = world.tick;
   pay(ctx, p, { over: !strong || !!act.harder, weak: !strong, at }, line);
 }
