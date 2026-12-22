@@ -1,10 +1,10 @@
 # UI style: Firelit cloth
 
-Morgan picked this look on 2026-12-22 (V-397); it replaced Hearth and Page (V-037) when Phase 8U Slice 1 merged (V-398). Pictures: https://claude.ai/artifact/PQYyxebjRDhCWDMp4PSG13. Every screen and every screen mock-up follows this file. `docs/FIRELIT_CLOTH.md` holds the coming layout, which replaces "Sizes and layout" slice by slice.
+Morgan picked this look on 2026-12-22 (V-397, V-398), replacing V-037. Pictures: https://claude.ai/artifact/PQYyxebjRDhCWDMp4PSG13. Every screen and every screen mock-up follows this file. `docs/FIRELIT_CLOTH.md` holds the coming layout, which replaces "Sizes and layout" slice by slice.
 
 ## The idea
 
-The menus are dark woven cloth seen by firelight, over a valley that keeps its own light.
+Dark woven cloth by firelight, over a valley that keeps its own light.
 
 - **The page is plum cloth.** The bar, sheets, trays, cards and full pages are one weave, ended by a woven band.
 - **What you press is a patch sewn on.** Brown on the bar and the map, slate on a page, always with a stitched edge.

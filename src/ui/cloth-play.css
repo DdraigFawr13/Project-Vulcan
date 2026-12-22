@@ -646,8 +646,9 @@ table.grid th small {
 
 /* The Names button at the strip's end (Morgan, 2026-10-25): a patch like the bar's, lit while
    the names show. */
+/* A whole width, so the faces beside it scroll all the way to the last one's edge. */
 #hud button.namesbtn {
-  flex: 0 0 auto;
+  flex: 0 0 72px;
   align-self: flex-start;
   height: var(--tap);
   padding: 0 2px;
