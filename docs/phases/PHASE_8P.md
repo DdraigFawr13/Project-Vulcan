@@ -11,8 +11,8 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Slice 1, quiet the valley (UI): built (V-391, V-393, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
 - [x] Slice 2, the moot asks you (UI): built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%; each card fits 390 px; every choice works while paused); the reworded herbs line shipped with Slice 3
 - [x] Slice 3, what came of it (UI): built (V-396, `docs/WHAT_CAME_OF_IT.md` "Build"; choices with a result reached by "why?" 82% to 89% on four valleys)
-- [x] Gate dropped by Morgan 2026-12-22: "continue without the play test and just go with recommended" (V-398)
-- [ ] Slice 4, a world that notices (engine): mock-up answered (V-398, `docs/WORLD_NOTICES.md`), round open for vetoes; build next
+- [x] Gate dropped by Morgan 2026-12-22: "continue without the play test and just go with recommended" (V-399)
+- [ ] Slice 4, a world that notices (engine): mock-up answered (V-399, `docs/WORLD_NOTICES.md`), round open for vetoes; build next
 - [ ] Slice 5, a valley with a purpose (UI)
 - [ ] Slice 6, someone to follow (UI)
 - [ ] Speed pass (`PHASE_8.md` Slice 12, moved here)
@@ -54,7 +54,7 @@ A line caused by a choice names it. The season's chronicle opens with "What you 
 
 - Reading list: `docs/WHAT_CAME_OF_IT.md`; `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/card/MODULE.md`; `src/engine/annals/MODULE.md`; `src/engine/log/MODULE.md`; `src/engine/law/MODULE.md`
 
-### Gate: dropped (V-398)
+### Gate: dropped (V-399)
 
 Morgan's 30-minute playtest no longer holds any slice.
 

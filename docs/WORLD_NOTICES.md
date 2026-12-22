@@ -1,6 +1,6 @@
 # A world that notices (Phase 8P Slice 4)
 
-Detail for Slice 4 of `docs/phases/PHASE_8P.md`. This file holds the mock-up's measurements, the answers (V-398), the rules and the defaults the build keeps.
+Detail for Slice 4 of `docs/phases/PHASE_8P.md`. This file holds the mock-up's measurements, the answers (V-399), the rules and the defaults the build keeps.
 
 ## Mock-up (2026-12-22)
 
@@ -25,7 +25,7 @@ Measured on main `0dbaa56`, one 672-day run each, no input after day 1, starting
 - On Smoke 2 with every village ask taken up, two of four were met, both fetched on their last day; one gift came, 56 days later, with that village's next stranger.
 - Stores: no valley held soap or a barrel in the 21 months after the first season (Anvil 1 both, Tallow 1 harsh, Smoke 2 with asks taken up); firewood never reached 40 or candles often 20, so the counts below are small.
 
-## Answers (V-398; recommendations)
+## Answers (V-399; recommendations)
 
 - **q1 What laws do:** the Strangers law sets how many come; every other law changes who, and some open a reason nobody would have come for. Nobody is barred outright.
 - **q2 Kept away:** at most one ledger line a season, citing the law.
