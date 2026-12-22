@@ -9,7 +9,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 - [x] Look picked, rounds `questions-ui-rework-1` to `-3`, 2026-12-22
 - [x] Spec round answered 2026-12-22 (V-397)
 - [ ] Slice 1, the cloth on every screen (UI): build next; its PR stays a draft until Morgan has played the 8P gate
-- [ ] Slice 2, what isn't drawn yet (design round)
+- [x] Slice 2, what isn't drawn yet: round `questions-8u-s2-1`, recommendations taken, open for vetoes (V-398)
 - [ ] Slice 3, the main screen (UI)
 - [ ] Slice 4, People, Stores, Moot and Laws (UI)
 - [ ] Slice 5, one person and the book (UI)
