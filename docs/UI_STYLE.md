@@ -59,7 +59,7 @@ Drawn by `tools/draw-ui.mjs` at 2 art pixels to 1 CSS pixel, baked to small imag
 
 - **Tap targets are at least 44 px** in both directions, including a sheet's round ✕ and the speed buttons (V-077). The browser smoke checks it at 390 px.
 - The top bar holds the clock line, ❚❚, the speed patch ("3× ▾", a list of 1× to 6×), ▸▸ (the Jump ahead tray, V-191), the river's word in a spate, and Ledger. Everything else goes in the ⋯ menu, so the bar never overflows at 390 px.
-- Under the bar: the portrait strip (mood ring, face, name) and the one-line alert patch with its count. Faces keep `--slot-w`; a colony wider than the screen scrolls them sideways, with a fade at the row's end, and the Names button stays put.
+- Under the map: the band (four sewn figures and "N more"; nine from 641 px), then the news, two lines at most. Marks keep their corners: "!", pin or "†" top right, dark path top left, "+" bottom left, gift bottom right; mood is the thread under the name. Under 740 px high the figures show to the waist, so the map keeps 40%.
 - A sheet opens to at most 40% of the screen and scrolls inside itself, its title and ✕ pinned. At least a third of the map stays visible.
 - The selected tile gets a pale gold outline with a dark edge, visible on every ground.
 - On desktop the same parts are used, with the sheet docked on the right.

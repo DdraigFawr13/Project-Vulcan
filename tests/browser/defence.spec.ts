@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { alertText, phoneRules, settle, tick } from './helpers';
 
-// P8 Slice 3 (V-378), in its own spec: at 390 px and paused, the bell plate at the alert line's
-// right end rings with one tap (ember, a "Bell rung" alert) and stands down with a second; the
+// P8 Slice 3 (V-378), in its own spec: at 390 px and paused, the Bell over the band's right end
+// rings with one tap (ember, a "Bell rung" alert) and stands down with a second; the
 // Militia law leads the Laws sheet, its settings and the safe place levers apply while paused.
 // Where people go at the bell is checked in the engine (defence.test.ts).
 test('the bell and the Militia law work while paused at 390 px', async ({ page }) => {

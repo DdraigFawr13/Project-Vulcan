@@ -1,5 +1,5 @@
-// The P2.5 to P2.7 screens wired together: the portrait strip and alert line under the bar, the
-// person sheet, the Work and Build sheets, the Alerts sheet and the dawn page (P2.9). Levers go out as commands for the next tick;
+// The P2.5 to P2.7 screens wired together: the band and the news under the map (play.ts), the
+// person sheet, the Work and Build sheets, the Alerts page and the dawn page (P2.9). Levers go out as commands for the next tick;
 // Show on an alert moves the camera to the place, never a person (V-015).
 import type {
   AsksView,
@@ -26,19 +26,22 @@ import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
 import { LawSheet } from './laws.ts';
 import { PersonSheet } from './personsheet.ts';
+import { Alerts } from './alerts.ts';
+import { Pins } from './pins.ts';
 import { Play } from './play.ts';
 import { Recaps } from './recaps.ts';
 import { testModeOn } from './testmode.ts';
 import { TownSheet } from './townsheet.ts';
 import { WorkSheet, type Day } from './work.ts';
 
-/** Those on the map and the Work sheet: not one taken by the Fair Folk (P7 Slice 9), whose face
- * alone stays in the strip. */
+/** Those on the map and the Work sheet: not one taken by the Fair Folk (P7 Slice 9), whose
+ * figure alone stays in the band. */
 const here = (people: readonly PersonView[]): readonly PersonView[] =>
   people.filter((p) => !p.taken);
 
 export interface SheetDeps {
-  bar: HTMLElement;
+  /** The HUD; the band and the news stand at its foot. */
+  root: HTMLElement;
   panel: Panel;
   send(message: ToWorker): void;
   /** The tick of the last snapshot; levers are asked for the tick after it. */
@@ -47,7 +50,7 @@ export interface SheetDeps {
   lines(): readonly LedgerLine[];
   /** Moves the camera to a place (and its level) and marks it; `keep` leaves the sheet open. */
   show(x: number, y: number, z: number, keep?: boolean): void;
-  /** A sheet opened from the strip, the alert line or another sheet: the bar shows no panel
+  /** A sheet opened from the band, the news or another sheet: the bar shows no panel
    * button pressed, or only `kind`'s. */
   opened(kind?: string): void;
   /** Draws everyone on the map: as the world begins or loads, and when someone comes or goes. */
@@ -90,6 +93,11 @@ export class Sheets {
   private readonly person: PersonSheet;
   private readonly dawn: Dawn;
   private readonly recaps: Recaps;
+  /** Who the player keeps in the band (8U Slice 3): this device's, never the save's. */
+  private readonly pins = new Pins((people) => {
+    this.deps.send({ type: 'setPins', people: [...people] });
+    this.play.band.setPins(people);
+  });
   /** The mood, town and hall pages, opened by the words by the clock (6D Slice 4). */
   readonly town: TownSheet;
 
@@ -130,6 +138,7 @@ export class Sheets {
       work: (p, w) => this.work.personRows(p, w),
       lines: deps.lines,
       item: (id) => this.openItem(id),
+      pin: this.pins.button,
       ...(testModeOn(new URLSearchParams(location.search)) && {
         hurt: (person: number, part: string, severity: string) =>
           command('hurt', { person, part, severity }),
@@ -146,30 +155,37 @@ export class Sheets {
         deps.opened(kind);
       },
     });
-    this.play = new Play(deps.bar, {
-      person: (p) => this.showPerson(p),
-      find: (p) => deps.find(p.id),
+    const alerts = new Alerts({
+      panel: deps.panel,
+      show: (x, y, z) => deps.show(x, y, z),
+      opened: () => (this.select(undefined), deps.opened()),
+      why: (id) => deps.send({ type: 'why', id }),
+    });
+    this.play = new Play(deps.root, alerts, {
+      person: (p) => (this.showPerson(p), deps.find(p.id)),
+      more: () => (this.open('work'), deps.opened('work')),
       names: (on) => deps.names(on),
-      alerts: () => this.showAlerts(),
       bell: (on) => command('ringBell', { on: on ? 1 : 0 }),
     });
   }
 
   /** The band, as a world begins or loads. */
-  setPeople(people: readonly PersonView[]): void {
+  setPeople(people: readonly PersonView[], valley: string): void {
     this.people = here(people);
     this.loaded = true;
     this.dawn.reset();
     this.recaps.reset();
     this.deps.drawPeople(this.people);
     this.play.setPeople(people);
+    this.pins.open(valley, people);
   }
 
-  /** Someone came, stayed or left (P5.9): the strip follows, the alerts stay. */
+  /** Someone came, stayed or left (P5.9): the band follows, the alerts stay. */
   updatePeople(people: readonly PersonView[]): void {
     this.people = here(people);
     this.deps.drawPeople(this.people);
     this.play.setPeople(people, true);
+    this.pins.people(people);
     // An open page of one taken by the Fair Folk follows them home.
     const now = people.find((p) => p.id === this.person.id);
     if (now && this.person.shown?.taken && !now.taken) this.person.show(now);
@@ -249,33 +265,6 @@ export class Sheets {
     this.select(undefined);
   }
 
-  showAlerts(): void {
-    const rows = this.play.read().map((line) => {
-      const row = this.deps.panel.lineRow(line);
-      const at = line.where;
-      if (at) {
-        const show = el(
-          'button',
-          { type: 'button', class: 'show', 'data-testid': 'alert-show' },
-          'Show',
-        );
-        show.addEventListener('click', () => this.deps.show(at.x, at.y, at.z));
-        const text = row.lastElementChild!;
-        text.firstChild!.after(` · ${at.words}`);
-        text.append(' ', show);
-      }
-      return row;
-    });
-    const none = el(
-      'p',
-      { class: 'muted' },
-      'Nothing notable yet. Skip ahead stops on lines like these.',
-    );
-    this.deps.panel.showView('alerts', 'Alerts', rows.length ? rows : [none]);
-    this.select(undefined);
-    this.deps.opened();
-  }
-
   /** The Ledger's Chronicle tab (V-191). */
   chronicle(): HTMLElement[] {
     return this.recaps.chronicle();
@@ -291,9 +280,9 @@ export class Sheets {
     return this.recaps.rows();
   }
 
-  /** The strip and the map ring the person whose sheet is open; a newly opened one pulses. */
+  /** The band lights and the map rings the person whose sheet is open; a newly opened one pulses. */
   private select(id: number | undefined): void {
-    this.play.select(id);
+    this.play.band.select(id);
     this.deps.follow(id, id !== this.selected);
     this.selected = id;
   }
@@ -317,7 +306,7 @@ export class Sheets {
     this.recaps.snapshot(message);
     const food = message.stock.find((s) => s.good === content.work.forage.good)?.have;
     this.dawn.snapshot(message.yesterday, food, message.speed === 1 && !message.skipping);
-    this.play.setWalkers(walkers);
+    this.play.snapshot(walkers, message.band);
     this.play.setBell(law.bell);
     // Settled here, not only by the Work sheet: a person's Work tab shows the same pending levers.
     this.work.settle(walkers);

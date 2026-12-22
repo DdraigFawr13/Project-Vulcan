@@ -15,6 +15,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../engine/index.ts';
+import { lowestNeed, needsYou } from './bandview.ts';
 import { coatOf, wearingRows } from './clothesview.ts';
 import { feedsOf } from './comfort.ts';
 import { healthOf } from './healthview.ts';
@@ -62,6 +63,7 @@ export function peopleOf(world: WorldState): PersonView[] {
       raceName: nameOf(content.races, p['race'] as string),
       cultureName: nameOf(content.cultures, p['culture'] as string),
       age: year - (p['born'] as number),
+      sex: p['sex'] as string,
       home: p['home'] as string,
       homeDays: p['homeDays'] as number,
       homeDir: p['homeDir'] as string,
@@ -102,18 +104,20 @@ function orientationOf(p: EntityRow): { name: string; description: string }[] {
   return [{ name: (p['sex'] === 'f' && def.woman) || def.name, description: def.description }];
 }
 
-/** Everyone, again, when anyone came, stayed or left (or was first drawn, P6.1) since the last
- * call; else none. */
+/** Everyone, again, when anyone came, stayed or left (or was first drawn, P6.1) or the year turned
+ * since the last call; else none. */
 export function peopleFeed() {
   let sent = '';
   return {
     next(world: WorldState): PersonView[] | undefined {
-      const who = JSON.stringify(
+      const who = JSON.stringify([
+        // Everyone is a year older, and a child a little taller (8U Slice 3).
+        clockAt(world.tick, content.calendar).year,
         (world.entities['person'] ?? []).map((p) => [
           ...[p.id, p['status'], p['orientation']],
           takenRow(world, p)?.id ?? 0,
         ]),
-      );
+      ]);
       if (who === sent) return undefined;
       sent = who;
       return peopleOf(world);
@@ -140,16 +144,16 @@ function restWords(world: WorldState, p: EntityRow): string | undefined {
   return g && g['castDay'] === today && g['uses'] ? content.gift.sheet.restSpells : undefined;
 }
 
-/** The face's tag (V-391): the lowest lasting need under its line, amber once it alerted. */
-function tagOf(world: WorldState, p: EntityRow): Pick<WalkerView, 'tag'> {
-  let worst: { row: EntityRow; word: string } | undefined;
-  for (const def of content.life.needs) {
-    const row = def.lasting ? needOf(world, p.id, def.id) : undefined;
-    if (!row?.['low']) continue;
-    if (!worst || (row['value'] as number) < (worst.row['value'] as number))
-      worst = { row, word: def.lowWord };
-  }
-  return worst ? { tag: { word: worst.word, alert: !!worst.row['told'] } } : {};
+/** The figure's tag (V-391), the lowest lasting need under its line, and why they need the player,
+ * if they do (8U Slice 3). */
+function askingOf(
+  world: WorldState,
+  p: EntityRow,
+  health: WalkerView['health'],
+): Pick<WalkerView, 'tag' | 'needsYou'> {
+  const tag = lowestNeed(world, p);
+  const word = needsYou(world, p, health?.badge);
+  return { ...(tag && { tag }), ...(word && { needsYou: word }) };
 }
 
 /** A person's mood and needs as bars. */
@@ -187,54 +191,56 @@ function barsOf(world: WorldState, p: EntityRow): { mood: NeedView; needs: NeedV
 
 /** Where everyone stands this tick (P2.3), with their needs (P2.2), for every snapshot. */
 export const walkersOf = (world: WorldState): WalkerView[] =>
-  shown(world).map((p) => ({
-    id: p.id,
-    x: p['x'] as number,
-    y: p['y'] as number,
-    z: p['z'] as number,
-    ...barsOf(world, p),
-    ...tagOf(world, p),
-    doing: doingOf(p),
-    now: nowOf(world, p),
-    ...wearingOf(world, p),
-    ...withHealth(healthOf(world, p)),
-    memories: memoriesView(world, p),
-    ...talesView(world, p),
-    ...selfView(world, p),
-    thought: thoughtView(world, p),
-    ...lawOfWalker(world, p),
-    tools: personTools(world, p.id),
-    ...keptView(world, p),
-    ...castGlint(world, p),
-    ...seenOf(world, p),
-    skills: skillsOf(world, p),
-    ...withHome(homeOf(world, p), strangerOf(world, p)),
-    ...kinView(world, p),
-    ...personWays(world, p),
-    ...giftView(world, p),
-    ...darkView(world, p),
-    // Rows appear once their station exists (V-071).
-    work: content.work.priority.jobs
-      .filter((job) => jobShown(world, job))
-      .map((job) => {
-        const level = levelOf(world, content, p.id, job);
-        const declined = declinedLine(world, p.id, job);
-        const waits = toolWaits(world, content, job);
-        // The Scouting row says who is out, or when the last trip came home (6W Slice 6).
-        const about = job === content.work.scout.job ? scoutingWords(world) : undefined;
-        const skill = content.jobs.find((j) => j.id === job)?.skill;
-        return {
-          job,
-          name: nameOf(content.jobs, job),
-          ...(skill && { skill }),
-          level,
-          word: content.work.priority.words[level - 1] ?? '',
-          ...(declined !== undefined && { declined }),
-          ...(waits && { waits }),
-          ...(about && { about }),
-        };
-      }),
-  }));
+  shown(world).map((p) => walkerOf(world, p, healthOf(world, p)));
+
+const walkerOf = (world: WorldState, p: EntityRow, health: WalkerView['health']): WalkerView => ({
+  id: p.id,
+  x: p['x'] as number,
+  y: p['y'] as number,
+  z: p['z'] as number,
+  ...barsOf(world, p),
+  ...askingOf(world, p, health),
+  doing: doingOf(p),
+  now: nowOf(world, p),
+  ...wearingOf(world, p),
+  ...(health && { health }),
+  memories: memoriesView(world, p),
+  ...talesView(world, p),
+  ...selfView(world, p),
+  thought: thoughtView(world, p),
+  ...lawOfWalker(world, p),
+  tools: personTools(world, p.id),
+  ...keptView(world, p),
+  ...castGlint(world, p),
+  ...seenOf(world, p),
+  skills: skillsOf(world, p),
+  ...withHome(homeOf(world, p), strangerOf(world, p)),
+  ...kinView(world, p),
+  ...personWays(world, p),
+  ...giftView(world, p),
+  ...darkView(world, p),
+  // Rows appear once their station exists (V-071).
+  work: content.work.priority.jobs
+    .filter((job) => jobShown(world, job))
+    .map((job) => {
+      const level = levelOf(world, content, p.id, job);
+      const declined = declinedLine(world, p.id, job);
+      const waits = toolWaits(world, content, job);
+      // The Scouting row says who is out, or when the last trip came home (6W Slice 6).
+      const about = job === content.work.scout.job ? scoutingWords(world) : undefined;
+      const skill = content.jobs.find((j) => j.id === job)?.skill;
+      return {
+        job,
+        name: nameOf(content.jobs, job),
+        ...(skill && { skill }),
+        level,
+        word: content.work.priority.words[level - 1] ?? '',
+        ...(declined !== undefined && { declined }),
+        ...(waits && { waits }),
+        ...(about && { about }),
+      };
+    }),
+});
 
 const withHome = (home: WalkerView['home'], stranger: WalkerView['stranger']) => ({
   ...(home && { home }),
@@ -247,8 +253,6 @@ const wearingOf = (world: WorldState, p: EntityRow): Pick<WalkerView, 'wearing' 
   const coat = coatOf(world, p);
   return { ...(wearing.length && { wearing }), ...(coat && { coat }) };
 };
-
-const withHealth = (health: WalkerView['health']) => (health ? { health } : {});
 
 /** A person's skills with practice towards the next level (P2.5). */
 function skillsOf(world: WorldState, p: EntityRow): WalkerView['skills'] {

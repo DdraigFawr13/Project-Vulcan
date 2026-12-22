@@ -1,0 +1,335 @@
+/* Firelit cloth: the band of people and the line of news under the map (8U Slice 3,
+   docs/FIRELIT_CLOTH.md). Tokens only (tokens.css). */
+.hud.lower {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 6px max(0px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom))
+    max(0px, env(safe-area-inset-left));
+  background:
+    var(--band) 0 0 / 16px 9px repeat-x border-box,
+    var(--woven),
+    var(--plum);
+  border-top: 9px solid transparent;
+  box-shadow: 0 -2px 8px var(--shade);
+}
+/* Names and Bell sit on the map, over the band's right end. */
+.mapbtns {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 17px);
+  display: flex;
+  gap: 6px;
+}
+#hud .mapbtns button {
+  min-width: 60px;
+}
+
+/* A place for each person: their sewn figure on the green, their name on a thread of mood. */
+.folk {
+  display: flex;
+  justify-content: center;
+}
+#hud :is(button.pslot, button.bandmore) {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 96px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: linear-gradient(transparent 94px, var(--dye-2) 94px 126px, transparent 126px);
+}
+#hud :is(.pslot, .bandmore):active:not(:disabled) {
+  background-color: var(--button);
+}
+.stand {
+  height: 126px;
+  display: flex;
+  justify-content: center;
+}
+#hud canvas.sewn {
+  flex: none;
+  width: 104px;
+  height: 124px;
+  image-rendering: auto;
+}
+.folk .pname {
+  align-self: center;
+  max-width: calc(100% - 4px);
+  padding: 2px 1px 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 15px/18px var(--display);
+  color: var(--cream);
+}
+.pslot .pname {
+  border-bottom: 3px solid var(--mood-ok);
+}
+.pslot.low .pname {
+  border-bottom-color: var(--mood-low);
+}
+.pslot.bad .pname {
+  border-bottom-color: var(--mood-bad);
+}
+.pslot:is(.dead, .taken) .pname {
+  border-bottom-color: var(--plain-thread);
+}
+.pslot.sel .pname {
+  color: var(--ember-text);
+}
+/* Whoever needs you stands on ember, under a red "!" on white. */
+#hud :is(.pslot, .bandmore).needs {
+  background: var(--woven), var(--main);
+}
+.folk .bang {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  border: 2px solid var(--bang);
+  border-radius: 12px;
+  background: var(--bang-ground);
+  color: var(--bang);
+  font: 700 17px/20px var(--text);
+  text-align: center;
+  text-shadow: none;
+}
+.pslot.dead .bang {
+  background: var(--night);
+  border-color: var(--plain-thread);
+  color: var(--cream);
+}
+.pslot:is(.dead, .taken) .sewn {
+  filter: grayscale(1) brightness(0.75);
+}
+
+/* The pin: a cream head on the cloth, where "!" would stand. */
+.pslot .pinmark {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+  background: var(--cream);
+}
+/* A dark path (6E Slice 5): a diamond, hollow while secret, filled once known. Not red: it is a
+   mark, not an alarm. */
+.pslot .darkmark {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  background: var(--cream);
+  border: 2px solid var(--night);
+  box-shadow: 0 0 0 1px var(--cream);
+}
+.pslot .darkmark.known {
+  background: var(--night);
+}
+/* Hurt or ill (P5.6): a red "+" at the lower left. */
+.pslot .hbadge {
+  position: absolute;
+  bottom: 28px;
+  left: 3px;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--bang-ground);
+  border-radius: 50%;
+  background: var(--bang);
+  color: var(--bang-ground);
+  font: 700 16px/18px var(--text);
+  text-align: center;
+}
+/* The Gifted (P7 Slice 5): the school's gilt mark at the lower right. */
+.pslot .gface {
+  position: absolute;
+  bottom: 28px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  fill: var(--night);
+  stroke: var(--gilt-leaf);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.pslot .gface.known {
+  fill: var(--gilt-leaf);
+  stroke: var(--night);
+  stroke-width: 3.2;
+  paint-order: stroke;
+}
+.pslot .gface.s-air {
+  fill: none;
+  stroke: var(--gilt-leaf);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.pslot .gface .pupil {
+  fill: var(--gilt-leaf);
+  stroke: none;
+}
+.pslot .gface.known .pupil {
+  fill: var(--night);
+}
+.pslot .gface.known.s-air {
+  stroke-width: 3.4;
+}
+/* A need under its line (V-391), and "taken" (P7 Slice 9), over the feet. */
+.pslot :is(.ntag, .ptaken) {
+  position: absolute;
+  bottom: 27px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  background: var(--plum-deep);
+  border: 1px solid var(--seam);
+  color: var(--cream);
+  font: 700 12px/15px var(--text);
+  text-shadow: none;
+  white-space: nowrap;
+}
+.pslot .ntag.alert {
+  background: var(--mood-low);
+  color: var(--night);
+}
+
+/* "14 more": a few of them behind, small, in two rows. */
+.stand.crowd {
+  position: relative;
+}
+#hud .crowd canvas.sewn {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 52px;
+  height: 62px;
+  margin-left: -26px;
+}
+#hud .crowd canvas:nth-child(3n + 1) {
+  transform: translateX(-19px);
+}
+#hud .crowd canvas:nth-child(3n) {
+  transform: translateX(19px);
+}
+#hud .crowd canvas:nth-child(-n + 3) {
+  bottom: 40px;
+}
+#hud .crowd canvas:only-child,
+#hud .crowd canvas:nth-child(-n + 3):nth-last-child(-n + 3) {
+  bottom: 4px;
+}
+.bandmore .pname {
+  color: var(--ember-text);
+}
+.bandmore.needs .pname {
+  color: var(--cream-on);
+}
+
+/* A short screen shows them from the head to the waist, so the map keeps its share. */
+@media (max-height: 740px) {
+  #hud :is(button.pslot, button.bandmore) {
+    background: linear-gradient(transparent 50px, var(--dye-2) 50px 66px, transparent 66px);
+  }
+  .stand {
+    height: 66px;
+    overflow: hidden;
+  }
+  .pslot canvas.sewn {
+    margin-top: calc(4px - var(--head, 0px));
+  }
+  #hud .crowd canvas.sewn {
+    top: 2px;
+    bottom: auto;
+  }
+  #hud .crowd canvas:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* The line of news: the newest alert with its hour, over two lines at most, so its height never
+   moves the map. */
+#hud button.alertplate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 2px 10px;
+  border: 0;
+  border-image: none;
+  background: none;
+  color: var(--cream);
+  font: 400 16px/21px var(--text);
+  text-align: left;
+}
+.alertplate .txt {
+  flex: 1;
+  min-width: 0;
+  max-height: 42px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.alertplate .newswhy {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  color: var(--ember-text);
+  font-style: italic;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.alertplate .count {
+  flex: none;
+  color: var(--ember-text);
+  font-weight: 700;
+}
+/* A running jump's line takes its place. */
+#hud:has(.bar.jumping) .alertplate {
+  visibility: hidden;
+}
+
+/* The Alerts page: those not read before on ember cloth, Show on a row of its own. */
+.line.new {
+  background: var(--woven), var(--main);
+}
+.line.new :is(.no, .when, .why, .chose) {
+  color: var(--cream-on);
+}
+#hud .line > button.show {
+  justify-self: start;
+  margin: 6px 0;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+/* The pin by the name on a person's page. */
+#hud .panel-head button.pin {
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 0 10px;
+  border-radius: 22px;
+  font: 700 15px/1 var(--display);
+}
+#hud .panel-head button.pin[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--night);
+  text-shadow: none;
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { clickMap, phoneRules, settle } from './helpers';
 
 // P8 Slice 3 part 4 (V-378 q1), in its own spec at 390 px, paused. A real fight waits on a hungry
 // pack by night, so test mode lays one ("Show a fight") at the tapped tile: two stand, the wolf
@@ -15,9 +15,7 @@ test('a fight and its blood are marked on the map while paused', async ({ page }
   await expect(map).toHaveAttribute('data-fight', '0,0,0');
   await expect(map).toHaveAttribute('data-blood', '0');
   const panel = page.getByTestId('panel');
-  const canvas = map.locator('canvas');
-  const box = (await canvas.boundingBox())!;
-  await canvas.click({ position: { x: box.width / 2 - 60, y: box.height / 2 - 120 } });
+  await clickMap(page, -60, -224);
   await panel.getByRole('button', { name: 'Show a fight' }).click();
   await page.keyboard.press('Escape');
   await expect(map).toHaveAttribute('data-blood', '1');

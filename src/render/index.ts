@@ -57,7 +57,7 @@ export interface Renderer {
   /** Centres the view on a tile, below the bar; moves the camera only. */
   lookAt(x: number, y: number): void;
   /** The page's bar covers the top `px` of the view; fitting and scrolling keep clear of it. */
-  setTopInset(px: number): void;
+  setInsets(top: number, bottom: number): void;
   /** Shows level `z`: 0 the surface, 1 to 4 below. */
   setLevel(z: number): void;
   /** Finds a person: their tile and level now, or undefined if not drawn. */
@@ -270,9 +270,9 @@ function viewHandle(l: Layers) {
     setAura: (spots: readonly AuraView[]) => scene.setAura(spots),
     zoomStep: (direction: 1 | -1) => scene.zoomStep(direction),
     lookAt: (x: number, y: number) => scene.controls?.lookAt((x + 0.5) * TILE, (y + 0.5) * TILE),
-    setTopInset: (px: number) => {
-      scene.setTopInset(px);
-      bubbles.setTopInset(px);
+    setInsets: (top: number, bottom: number) => {
+      scene.setInsets(top, bottom);
+      bubbles.setInsets(top, bottom);
     },
     setLevel: (z: number) => {
       scene.setLevel(z);
@@ -330,6 +330,7 @@ function peopleHandle(l: Layers) {
       clock.seen(at.tick, TICKS_PER_SECOND[at.speed], at.skipping);
       people.move(walkers);
       bubbles.setThoughts(walkers);
+      finder.setNeeds(walkers);
     },
     setAnimals: (list: readonly AnimalView[]) => {
       wild.set(list);

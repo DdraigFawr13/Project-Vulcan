@@ -89,10 +89,6 @@
   transform: none;
 }
 
-/* While a jump runs the alert line gives way to the jump line. */
-.bar.jumping .alertplate {
-  display: none !important;
-}
 .jumpline {
   flex: 1 0 100%;
   order: 2;

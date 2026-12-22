@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { clickMap, phoneRules, settle } from './helpers';
 
 // 6F Slice 8 part 2 (V-306), in its own spec at 390 px, paused: test mode plans two flood bank
 // parts side by side and a terrace, which draw joined from the buildings sheet without an error,
@@ -11,18 +11,16 @@ test('works on the land draw joined and page while paused', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'smoke', 2);
   const panel = page.getByTestId('panel');
-  const canvas = page.getByTestId('game').locator('canvas');
-  const box = (await canvas.boundingBox())!;
   await page.getByTestId('speed-0').click();
-  // The view opens at 1x: one tile is 32 px; the bell's row (P8 Slice 3) sets it a tile lower. Three bare tiles in a row, looked for row by row in
-  // the map's strip between the bar (to 208 px) and the page (from 515 px).
+  // The view opens at 1x: one tile is 32 px. Three bare tiles in a row, looked for row by row in the
+  // clear map between the bar and the page (offsets from its middle).
   const step = 32;
   // A tap on another tile while a page is open opens that tile's page (two taps close together
   // in time would zoom in, so the page stays open between them).
   const head = panel.locator('h2');
   const tap = async (at: { x: number; y: number }) => {
     const was = (await head.count()) ? await head.innerText() : '';
-    await canvas.click({ position: at });
+    await clickMap(page, at.x, at.y);
     await expect(head).not.toHaveText(was);
   };
   const bare = async (x: number, y: number) => {
@@ -31,16 +29,16 @@ test('works on the land draw joined and page while paused', async ({ page }) => 
     return text.startsWith('Tile') && !/on it|lying here|water|planned/.test(text);
   };
   let row = 0;
-  for (const dy of [-120, -184, -56, -152, -88, -24]) {
-    const x = box.width / 2 + 60;
-    const y = box.height / 2 + dy;
+  for (const dy of [-224, -160, -256, -192, -128, -96]) {
+    const x = 60;
+    const y = dy;
     if ((await bare(x, y)) && (await bare(x + step, y)) && (await bare(x + 2 * step, y))) {
       row = y;
       break;
     }
   }
   expect(row).not.toBe(0);
-  const at = (dx: number) => ({ x: box.width / 2 + 60 + dx * step, y: row });
+  const at = (dx: number) => ({ x: 60 + dx * step, y: row });
 
   for (const [dx, label, name] of [
     [0, 'Plan flood bank', 'flood bank, planned'],

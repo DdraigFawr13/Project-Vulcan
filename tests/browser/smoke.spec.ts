@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseSpeed, phoneRules, stopsAll, tick } from './helpers';
+import { clickMap, chooseSpeed, phoneRules, stopsAll, tick } from './helpers';
 
 // The one browser smoke (RULES.md VR-23): the bare link shows the title, a seed opens the site
 // picker, a valley is settled, the band's arrival screen names who can build and cook, the game
@@ -66,10 +66,8 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   const panel = page.getByTestId('panel');
   // A tap on someone standing there opens their sheet instead (where they stand depends on how
   // far the 3x run went, which varies with the machine's speed), so that spot is passed over.
-  const view = page.getByTestId('game').locator('canvas');
-  const middle = (await view.boundingBox())!;
   for (const dx of [0, 40, -40, 80, -80]) {
-    await view.click({ position: { x: middle.width / 2 + dx, y: middle.height / 2 } });
+    await clickMap(page, dx, -64);
     await expect(panel).toContainText(/Tile|Doing now/);
     if (!/Doing now/.test(await panel.innerText())) break;
   }
@@ -131,12 +129,10 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   // A shaft cannot go down through a tree or water, so tap around the centre for open ground. A tap
   // on someone standing there opens their sheet instead (where they stand depends on how far the
   // valley ran, which varies with the machine's speed: CI, PR #70), so that spot is passed over.
-  const canvas = page.getByTestId('game').locator('canvas');
-  const box = (await canvas.boundingBox())!;
   for (const [dx, dy] of [0, 40, -40, 80, -80].flatMap((dx) =>
     [0, 40, -40].map((dy) => [dx, dy]),
   )) {
-    await canvas.click({ position: { x: box.width / 2 + dx!, y: box.height / 2 + dy! } });
+    await clickMap(page, dx!, dy! - 64);
     await expect(panel).toContainText(/ground|Doing now/);
     const text = await panel.innerText();
     if (/Doing now/.test(text)) continue;
