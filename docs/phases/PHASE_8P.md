@@ -9,7 +9,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Plan and decision card approved 2026-12-21 (V-390)
 - [x] Bell stays on screen beside a long alert (with this spec)
 - [x] Slice 1, quiet the valley (UI): built (V-391, V-393, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
-- [ ] Slice 2, the moot asks you (UI): engine part built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%); screen part next; the reworded herbs line waits for Morgan
+- [x] Slice 2, the moot asks you (UI): built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%; each card fits 390 px; every choice works while paused); the reworded herbs line waits for Morgan
 - [ ] Slice 3, what came of it (UI)
 - [ ] Gate: Morgan's 30-minute phone playtest
 - [ ] Slice 4, a world that notices (engine)

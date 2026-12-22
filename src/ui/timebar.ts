@@ -5,15 +5,17 @@
 // Shows what the worker says (landings, progress, how a jump ended); decides nothing (GAME-02).
 import {
   SPEEDS,
+  type CardView,
   type JumpEndView,
   type JumpSpan,
   type JumpView,
   type LandingsView,
   type Speed,
 } from '../worker/index.ts';
+import { DecisionCard, type DecisionActions } from './decision.ts';
 import { el } from './dom.ts';
 
-export interface TimeActions {
+export interface TimeActions extends Pick<DecisionActions, 'command' | 'why'> {
   setSpeed(speed: Speed): void;
   jump(span: JumpSpan): void;
   /** The tray's "Change what stops play". */
@@ -45,10 +47,14 @@ export class TimeBar {
   readonly tray = el('div', { class: 'tray', 'data-testid': 'jump-tray', hidden: '' });
   /** After a jump stopped early on a Pause line: the line, Jump on and Stay here, under the bar. */
   readonly card = el('div', { class: 'tray stopcard', 'data-testid': 'jump-stopped', hidden: '' });
+  /** The decision card (8P Slice 2), in the stop card's place while play is paused on one. */
+  readonly decision: DecisionCard;
   private readonly cardLine = el('p', { class: 'stopline' });
   private readonly cardTo = el('small');
   /** The span Jump on sets out on again: it lands where the stopped jump was going. */
   private again: JumpSpan = 'next';
+  /** A jump stopped early and its card has not been answered (it may sit under a decision card). */
+  private stopped = false;
   /** Shown only while a jump runs, in place of the alert line. */
   readonly line = el('div', { class: 'jumpline', 'data-testid': 'jump-line', hidden: '' });
   private readonly pause = plate({ 'aria-label': 'Pause', 'data-testid': 'speed-0' }, '❚❚');
@@ -78,6 +84,9 @@ export class TimeBar {
 
   constructor(actions: TimeActions) {
     this.actions = actions;
+    const { command, why } = actions;
+    const goOn = () => this.goOn();
+    this.decision = new DecisionCard({ command, why, goOn, closed: () => this.uncover() });
     this.pause.addEventListener('click', () => actions.setSpeed(0));
     this.plate.addEventListener('click', () => this.fold(this.list.hidden ? 'list' : undefined));
     this.open.addEventListener('click', () => this.fold(this.tray.hidden ? 'tray' : undefined));
@@ -116,11 +125,13 @@ export class TimeBar {
     on.append(el('b', {}, 'Jump on'), this.cardTo);
     on.addEventListener('click', () => {
       this.card.hidden = true;
-      this.actions.jump(this.again);
+      this.stopped = false;
+      this.jumpTo(this.again);
     });
     const stay = plate({ 'data-testid': 'jump-stay' }, 'Stay here');
     stay.addEventListener('click', () => {
       this.card.hidden = true;
+      this.stopped = false;
       this.actions.stay();
     });
     const acts = el('div', { class: 'jumps' });
@@ -141,7 +152,7 @@ export class TimeBar {
       b.append(el('b', {}, name), land);
       b.addEventListener('click', () => {
         this.fold();
-        this.actions.jump(span);
+        this.jumpTo(span);
       });
       grid.append(b);
     }
@@ -155,9 +166,42 @@ export class TimeBar {
     this.tray.append(head, grid, about);
   }
 
+  /** The bar's elements under the jump line: the stop card and the decision card. */
+  get cards(): HTMLElement[] {
+    return [this.card, this.decision.root];
+  }
+
+  /** A jump sets out; an open decision card's choice (or its Say nothing) goes first. */
+  private jumpTo(span: JumpSpan): void {
+    this.decision.commit();
+    this.actions.jump(span);
+  }
+
+  /** The newest open decision card, up only while paused, over the stop card's place. */
+  private showDecision(card: CardView | undefined, paused: boolean): void {
+    this.decision.show(card, paused);
+    if (this.decision.open) this.card.hidden = true;
+  }
+
+  /** A decision card's Go on: Jump on where a jump stopped early, else play at the last speed. */
+  goOn(): void {
+    if (this.stopped) {
+      this.stopped = false;
+      this.card.hidden = true;
+      this.jumpTo(this.again);
+    } else this.actions.setSpeed(this.shown);
+  }
+
+  /** A decision card closed unanswered: the jump's stop card, if any, shows again. */
+  uncover(): void {
+    this.card.hidden = !this.stopped;
+  }
+
   /** A world began or loaded: no stop card from the last one. */
   reset(): void {
     this.card.hidden = true;
+    this.stopped = false;
+    this.decision.reset();
   }
 
   /** Opens the speed list or the tray (closing the other), or folds both. */
@@ -183,6 +227,7 @@ export class TimeBar {
     jump?: JumpView;
     jumpEnd?: JumpEndView;
     landings: LandingsView;
+    card?: CardView;
   }): void {
     const { speed, skipping, jump, jumpEnd, landings } = s;
     if (jumpEnd?.line && !jumpEnd.landed) {
@@ -190,8 +235,13 @@ export class TimeBar {
       this.cardLine.textContent = jumpEnd.line.text;
       this.cardTo.textContent = `to ${jumpEnd.to}`;
       this.card.hidden = false;
+      this.stopped = true;
       this.fold();
-    } else if (skipping || speed !== 0) this.card.hidden = true;
+    } else if (skipping || speed !== 0) {
+      this.card.hidden = true;
+      this.stopped = false;
+    }
+    this.showDecision(s.card, speed === 0 && !skipping);
     if (speed !== 0) this.shown = speed;
     this.pause.setAttribute('aria-pressed', String(!skipping && speed === 0));
     this.plate.setAttribute('aria-pressed', String(!skipping && speed !== 0));
