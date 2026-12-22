@@ -4,6 +4,7 @@
 import {
   pronouns,
   TICKS_PER_DAY,
+  type CardKindDef,
   type EngineContent,
   type EntityRow,
   type SimEvent,
@@ -24,6 +25,10 @@ export const fillCard = (text: string, fields: Fields): string =>
     const v = fields[key] ?? fields[key.charAt(0).toLowerCase() + key.slice(1)] ?? '';
     return key.charAt(0) === key.charAt(0).toUpperCase() ? cap(v) : v;
   });
+
+/** The person a card raised by `e` is about: its kind's `actor` for the line, else the first. */
+export const aboutOf = (def: CardKindDef, e: SimEvent): number =>
+  e.actors[def.actor?.[e.type] ?? 0] ?? 0;
 
 export const askFor = (world: WorldState, line: number): EntityRow | undefined =>
   tableOf(world, 'ask').find((a) => a['line'] === line);
@@ -121,9 +126,15 @@ function turningFields(world: WorldState, content: EngineContent, e: SimEvent, f
 }
 
 /** The fields a card raised by `e` fills in. */
-export function fieldsOf(world: WorldState, content: EngineContent, e: SimEvent): Fields {
+export function fieldsOf(
+  world: WorldState,
+  content: EngineContent,
+  e: SimEvent,
+  def: CardKindDef,
+): Fields {
   const data = Object.fromEntries(Object.entries(e.data).map(([k, v]) => [k, String(v)]));
-  const f: Fields = { ...data, ...personFields(world, e.actors[0] ?? 0) };
+  // The line's own words first: a great work's `name` is the work, not the first voice.
+  const f: Fields = { ...personFields(world, aboutOf(def, e)), ...data };
   f['herbs'] = String(haveOf(world, content, 'herbs'));
   f['wood'] = String(haveOf(world, content, 'logs'));
   pathFields(world, content, e, f);

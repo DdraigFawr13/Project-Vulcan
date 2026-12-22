@@ -12,11 +12,14 @@ import { lapseCards, raiseCards } from './raise.ts';
 export const CARD_TABLES: Schemas = {
   /** A card (V-390): its kind (cards.json), the line it answers (`line`), the tick, whom it is
    * about, `state` (`open`, `held` by the limits, `answered`, `lapsed`), the `card.raised` line,
-   * the plate chosen and the `card.chosen` line. Held like a memory (V-177). */
+   * the plate chosen and the `card.chosen` line; the title and plates (id to name, JSON) as offered.
+   * Held like a memory (V-177). */
   card: {
     ...{ kind: 'text', line: 'event', at: 'int', about: 'entity', state: 'text' },
-    ...{ raised: 'event', plate: 'text', answer: 'event' },
+    ...{ raised: 'event', plate: 'text', answer: 'event', title: 'text', offered: 'text' },
   },
+  /** A feud's turning point (its line and its two), acted on `feud.days` later (`done` 1). */
+  feud: { line: 'event', a: 'entity', b: 'entity', at: 'int', done: 'int' },
 };
 
 export const cardSystem: System = {

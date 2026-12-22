@@ -17,7 +17,7 @@ import {
 import { tablesProblem } from '../entity/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { knowing } from '../dark/watch.ts';
-import { chooseCard, hearSecret } from './act.ts';
+import { chooseCard, feudActs, hearSecret } from './act.ts';
 import { raiseCards } from './raise.ts';
 import { cardOf, openCards } from './view.ts';
 
@@ -125,18 +125,62 @@ describe('decision cards', () => {
     const [row] = openCards(v.w);
     const plate = cardOf(v.w, content, row!)!.plates.find((p) => p.id === 'moot')!;
     const cause = v.ctx.emit('command.applied', { data: { kind: 'hearSecret' } });
-    hearSecret(
-      v.ctx,
-      command(v.w, 'hearSecret', plate.command!.data as Record<string, number>),
-      cause,
-    );
+    const hear = command(v.w, 'hearSecret', plate.command!.data as Record<string, number>);
+    hearSecret(v.ctx, hear, cause);
+    // Heard once: a second command before the valley's daily test finds nothing left to hear.
+    hearSecret(v.ctx, hear, cause);
     expect(lines(v.w, 'card.heard')).toHaveLength(1);
+    expect(lines(v.w, 'command.refused')).toHaveLength(1);
     knowing(contextFor(v.w, createSim(content), darkSystem));
     expect(lines(v.w, 'dark.known')[0]?.actors).toEqual([v.a.id]);
     chooseCard(v.ctx, command(v.w, 'chooseCard', { card: row!.id, plate: 'moot' }), cause);
     chooseCard(v.ctx, command(v.w, 'chooseCard', { card: row!.id, plate: 'none' }), cause);
     expect(row!['plate']).toBe('moot');
     expect(lines(v.w, 'card.chosen')).toHaveLength(1);
-    expect(lines(v.w, 'command.refused')).toHaveLength(1);
+    expect(lines(v.w, 'card.chosen')[0]!.data['words']).toContain(
+      'you chose "Have it heard at the moot"',
+    );
+    expect(lines(v.w, 'command.refused')).toHaveLength(2);
+  });
+
+  it('takes only a plate the card offered, and nothing once it has lapsed', () => {
+    const v = valley();
+    quack(v);
+    raiseCards(v.ctx);
+    const [row] = openCards(v.w);
+    const cause = v.ctx.emit('command.applied', { data: { kind: 'chooseCard' } });
+    chooseCard(v.ctx, command(v.w, 'chooseCard', { card: row!.id, plate: 'gate' }), cause);
+    row!['state'] = 'lapsed';
+    chooseCard(v.ctx, command(v.w, 'chooseCard', { card: row!.id, plate: 'none' }), cause);
+    expect(lines(v.w, 'card.chosen')).toHaveLength(0);
+    expect(lines(v.w, 'command.refused')).toHaveLength(2);
+  });
+
+  it("acts a feud on its day at its hour, though the turning point's line has gone from the log", () => {
+    const v = valley();
+    const [a, b] = living(v.w) as [EntityRow, EntityRow];
+    const line = v.ctx.emit('turning.point', {
+      actors: [a.id, b.id],
+      data: { kind: 'feud', what: 'the feud' },
+    });
+    raiseCards(v.ctx);
+    const { days, hour } = content.cards.feud;
+    // The day's ledger is sealed long before the act: the line is no longer in the log.
+    v.w.log = v.w.log.filter((e) => e.id !== line);
+    v.w.tick += (days - 1) * TICKS_PER_DAY;
+    feudActs(v.ctx);
+    const acted = () => [...lines(v.w, 'card.feudDry'), ...lines(v.w, 'tavern.brawled')];
+    expect(acted()).toHaveLength(0);
+    for (let h = 0; h < 72 && acted().length === 0; h += 1) {
+      v.w.tick += 60;
+      feudActs(v.ctx);
+    }
+    expect(acted()).toHaveLength(1);
+    expect(Math.floor(acted()[0]!.tick / 60) % 24).toBe(hour);
+    expect(acted()[0]!.causes).toEqual([line]);
+    // Once only.
+    v.w.tick += TICKS_PER_DAY;
+    feudActs(v.ctx);
+    expect(acted()).toHaveLength(1);
   });
 });

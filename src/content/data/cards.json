@@ -44,7 +44,7 @@
       "title": "{name}'s sickness turns grave",
       "body": "It may take {them}. Those who sleep near {them} may catch it.",
       "plates": [
-        { "id": "apart", "lever": "law", "law": "sickness", "to": "sickhouse", "name": "Tend the sick apart", "cost": "Sickness law to Sick-house. The builders put one up at the edge, and it passes to fewer. Hands to build it." },
+        { "id": "apart", "lever": "law", "law": "sickness", "to": "sickhouse", "from": ["home"], "name": "Tend the sick apart", "cost": "Sickness law to Sick-house. The builders put one up at the edge, and it passes to fewer. Hands to build it." },
         { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "some", "name": "Fill the herb store", "cost": "Herbs from {herbs} to 30: draughts take one herb a day. Fewer hands for food." },
         { "id": "none", "name": "Say nothing", "cost": "{They} is nursed as now." }
       ]
@@ -57,8 +57,8 @@
       "title": "The store will not last",
       "body": "{food} food feeds the {mouths} of us for about {days} days. The next harvest is {harvest} days off.",
       "plates": [
-        { "id": "short", "lever": "law", "law": "rations", "to": "short", "name": "Short rations", "cost": "Each eats less, and the store lasts longer. Hunger and grumbling." },
-        { "id": "gate", "lever": "law", "law": "strangers", "to": "closed", "name": "Close the gate", "cost": "Strangers law to Closed. When the valley is split over a stranger, they are turned away." },
+        { "id": "short", "lever": "law", "law": "rations", "to": "short", "from": ["full"], "name": "Short rations", "cost": "Each eats less, and the store lasts longer. Hunger and grumbling." },
+        { "id": "gate", "lever": "law", "law": "strangers", "to": "closed", "from": ["open", "need"], "name": "Close the gate", "cost": "Strangers law to Closed. When the valley is split over a stranger, they are turned away." },
         { "id": "none", "name": "Say nothing", "cost": "Full plates. The store may run low before the harvest." }
       ]
     },
@@ -66,11 +66,12 @@
       "id": "attack",
       "name": "an attack",
       "lines": ["wild.attacked", "outlaw.fought"],
+      "actor": { "outlaw.fought": 1 },
       "kicker": "An attack",
       "title": "{name} was set upon",
       "body": "Nobody in the valley keeps arms.",
       "plates": [
-        { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "name": "Keep arms", "cost": "Militia law to The willing. Those who choose keep arms and answer the bell. Racks and spears need iron." },
+        { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Keep arms", "cost": "Militia law to The willing. Those who choose keep arms and answer the bell. Racks and spears need iron." },
         { "id": "none", "name": "Say nothing", "cost": "The valley goes on unarmed." }
       ]
     },

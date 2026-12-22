@@ -54,6 +54,8 @@ export interface CardPlateDef {
   law?: string;
   good?: string;
   to?: string;
+  /** A law plate shows only while the law stands at one of these (it never loosens a law). */
+  from?: readonly string[];
   under?: string;
   level?: number;
   trouble?: string;
@@ -69,6 +71,8 @@ export interface CardKindDef {
   name: string;
   lines: readonly string[];
   match?: Readonly<Record<string, string>>;
+  /** Per line type, which of its actors the card is about (default the first). */
+  actor?: Readonly<Record<string, number>>;
   kicker: string;
   title: string;
   titles?: Readonly<Record<string, string>>;

@@ -16,6 +16,7 @@ import { tableOf } from '../entity/index.ts';
 import { buildWantOf, WORK_KIND } from '../build/index.ts';
 import { haveOf } from '../goods/index.ts';
 import { settingOf } from '../law/index.ts';
+import { recordOf } from '../log/index.ts';
 import {
   askFor,
   factionFor,
@@ -61,10 +62,11 @@ interface LeverArgs {
 }
 type Made = PlateCommand | false;
 
-const lawTo = (a: LeverArgs, id: string, to: string): Made =>
-  settingOf(a.world, a.content, id).id === to
-    ? false
-    : { kind: 'setLaw', data: { law: id, setting: to } };
+const lawTo = (a: LeverArgs, id: string, to: string, from?: readonly string[]): Made => {
+  const now = settingOf(a.world, a.content, id).id;
+  if (now === to || (from && !from.includes(now))) return false;
+  return { kind: 'setLaw', data: { law: id, setting: to } };
+};
 
 function stockCommand({ world, content, plate }: LeverArgs): Made {
   const good = plate.good!;
@@ -90,16 +92,28 @@ function buildCommand({ world, content, plate }: LeverArgs): Made {
   return { kind: 'setBuild', data: { kind: WORK_KIND, level: plate.level! } };
 }
 
+/** Whether dark path `row` is still a secret the moot could hear: not known, not ended, its
+ * `<path>-seen` tale exists, and no card has had it heard already. */
+export function secretOpen(world: WorldState, content: EngineContent, row: EntityRow): boolean {
+  const tale = `${row['path'] as string}-seen`;
+  if (row['known'] || row['ended'] || !content.tales.tales.some((t) => t.id === tale)) return false;
+  return !tableOf(world, 'story').some(
+    (s) =>
+      s['tale'] === tale &&
+      s['about'] === row['person'] &&
+      recordOf(world, s['event'] as number)?.type === 'card.heard',
+  );
+}
+
 function secretCommand({ world, content, e }: LeverArgs): Made {
   const row = pathFor(world, e.id);
-  if (!row || row['known'] || row['ended']) return false;
-  if (!content.tales.tales.some((t) => t.id === `${row['path'] as string}-seen`)) return false;
+  if (!row || !secretOpen(world, content, row)) return false;
   return { kind: 'hearSecret', data: { path: row.id } };
 }
 
 /** Each lever's command now, or false when it would change nothing. */
 const LEVER_COMMANDS: Record<CardLever, (a: LeverArgs) => Made> = {
-  law: (a) => lawTo(a, a.plate.law!, a.plate.to!),
+  law: (a) => lawTo(a, a.plate.law!, a.plate.to!, a.plate.from),
   stock: stockCommand,
   ask: ({ world, content, e }) => {
     const ask = askFor(world, e.id);
@@ -138,7 +152,7 @@ export function wordsOf(
   content: EngineContent,
   def: CardKindDef,
   e: SimEvent,
-  fields: Fields = fieldsOf(world, content, e),
+  fields: Fields = fieldsOf(world, content, e, def),
 ): CardWords {
   const path = pathOf(world, e);
   const plates: Plate[] = [];

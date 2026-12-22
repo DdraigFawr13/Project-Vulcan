@@ -6,43 +6,33 @@
 // valley comes to know it by its usual rule; what follows is the valley's own law. Never a child's
 // secret (dark paths never open for a child). The card's own lines: the hungry winter's outlook,
 // and a feud's act `feud.days` after its turning point unless the tavern is dry.
-import {
-  clockAt,
-  TICKS_PER_DAY,
-  type Command,
-  type EntityRow,
-  type SimEvent,
-} from '../core/index.ts';
+import { clockAt, TICKS_PER_DAY, type Command, type EntityRow } from '../core/index.ts';
 import { addEntity, alive, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { daysToHarvest, foodDays, haveOf, storeLasts } from '../goods/index.ts';
 import { blows } from '../inn/index.ts';
-import { findEvent } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { fillCard } from './fields.ts';
-import { kindFor } from './raise.ts';
-import { wordsOf } from './plates.ts';
+import type { Fields } from './fields.ts';
+import { secretOpen } from './plates.ts';
 
 const refuse = (ctx: SystemContext, kind: string, reason: string, cause: number): void =>
   void ctx.emit('command.refused', { causes: [cause], data: { kind, reason } });
 
-const lineOf = (ctx: SystemContext, id: number): SimEvent | undefined =>
-  findEvent(ctx.world.log, id);
-
-/** `chooseCard {card, plate}`: the answer kept and told. */
+/** `chooseCard {card, plate}`: the answer kept and told, for an open card and a plate it offered. */
 export function chooseCard(ctx: SystemContext, command: Command, cause: number): void {
   const { world, content } = ctx;
   const row = tableOf(world, 'card').find((r) => r.id === Number(command.data['card']));
-  const e = row && lineOf(ctx, row['line'] as number);
-  const def = e && kindFor(content, e);
-  const plate = def?.plates.find((p) => p.id === command.data['plate']);
-  if (!row || row['state'] === 'held' || row['plate'] || !e || !def || !plate) {
+  const def = row && content.cards.kinds.find((k) => k.id === row['kind']);
+  const offered = JSON.parse((row?.['offered'] as string | undefined) || '{}') as Fields;
+  const id = String(command.data['plate'] ?? '');
+  const plate = def?.plates.find((p) => p.id === id && offered[id] !== undefined);
+  if (!row || row['state'] !== 'open' || !def || !plate) {
     refuse(ctx, 'chooseCard', 'no such card or choice', cause);
     return;
   }
-  const title = wordsOf(world, content, def, e).title;
+  const title = row['title'] as string;
   const words = plate.lever
-    ? `On ${def.name}, ${title}: you chose "${fillCard(plate.name, {})}".`
+    ? `On ${def.name}, ${title}: you chose "${offered[id]}".`
     : `You knew of ${def.name}, ${title}, and said nothing.`;
   row['plate'] = plate.id;
   row['state'] = 'answered';
@@ -53,49 +43,47 @@ export function chooseCard(ctx: SystemContext, command: Command, cause: number):
   });
 }
 
-/** `hearSecret {path}`: the moot hears of a dark path, not yet known. */
+/** `hearSecret {path}`: the moot hears of a grown-up's dark path, not yet known or heard. */
 export function hearSecret(ctx: SystemContext, command: Command, cause: number): void {
   const { world, content } = ctx;
   const row = tableOf(world, 'path').find((r) => r.id === Number(command.data['path']));
-  const tale = row && `${row['path'] as string}-seen`;
   const def = row && content.callings.callings.find((c) => c.id === row['path']);
-  if (
-    !row ||
-    !def ||
-    row['known'] ||
-    row['ended'] ||
-    !content.tales.tales.some((t) => t.id === tale)
-  ) {
+  const p = row && alive(world).find((q) => q.id === row['person']);
+  if (!row || !def || !p || !grown(world, content, p) || !secretOpen(world, content, row)) {
     refuse(ctx, 'hearSecret', 'no secret path', cause);
     return;
   }
-  const p = row['person'] as number;
-  const name = (tableOf(world, 'person').find((q) => q.id === p)?.['name'] as string) ?? '';
-  const others = alive(world).filter((q) => q.id !== p && grown(world, content, q));
+  const tale = `${row['path'] as string}-seen`;
+  const name = p['name'] as string;
+  const others = alive(world).filter((q) => q.id !== p.id && grown(world, content, q));
   const day = Math.floor(world.tick / TICKS_PER_DAY);
   const line = ctx.emit('card.heard', {
     causes: [cause, row['line'] as number].filter((c) => c > 0),
-    actors: [p],
+    actors: [p.id],
     data: { name, known: def.known ?? def.name, n: others.length },
   });
   const words = JSON.stringify({ name, seen: def.stages[0]?.seen?.text ?? '' });
-  const story = addEntity(world, 'story', { tale: tale!, event: line, words, about: p, told: 0 });
+  const story = addEntity(world, 'story', { tale, event: line, words, about: p.id, told: 0 });
   const level = content.callings.dark.believe;
   for (const q of others)
     addEntity(world, 'tale', { person: q.id, story, level, teller: 0, line, heard: day, day });
 }
 
-/** On the first day of `winter.month`: the store's outlook to the harvest, told when it falls short. */
+/** On `cards.hour` of the first day of `winter.month`, once a year: the store's outlook to the
+ * harvest, told when it falls short, citing the month's line. */
 export function winterOutlook(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const c = clockAt(world.tick, content.calendar);
   const month = content.calendar.monthNames.indexOf(content.cards.winter.month);
-  if (c.month !== month || c.day !== 1 || state['winter'] === c.year + 1) return;
+  if (c.month !== month || c.day !== 1 || c.hour !== content.cards.hour) return;
+  if (state['winter'] === c.year + 1) return;
   state['winter'] = c.year + 1;
   if (storeLasts(world, content, 0)) return;
   const mouths = alive(world).length;
   const { food, days } = foodDays(world, content, mouths);
+  const began = world.log.findLast((e) => e.type === 'calendar.month');
   ctx.emit('card.winter', {
+    causes: began ? [began.id] : [],
     data: { food, mouths, days, harvest: daysToHarvest(world, content) },
   });
 }
@@ -103,28 +91,27 @@ export function winterOutlook(ctx: SystemContext): void {
 /** A feud's turning point waits `feud.days`; then, at `feud.hour`, its two come to blows at the
  * tavern unless it is dry (no ale in the valley's store). */
 export function feudActs(ctx: SystemContext): void {
-  const { world, content, state } = ctx;
+  const { world, content } = ctx;
   const f = content.cards.feud;
   if (clockAt(world.tick, content.calendar).hour !== f.hour) return;
-  for (const t of tableOf(world, 'turning')) {
-    if (t['kind'] !== 'feud' || t.id <= (state['feud'] ?? 0)) continue;
-    if (world.tick - (t['at'] as number) < f.days * TICKS_PER_DAY) continue;
-    state['feud'] = t.id;
+  for (const t of tableOf(world, 'feud')) {
+    if (t['done'] || world.tick - (t['at'] as number) < f.days * TICKS_PER_DAY) continue;
+    t['done'] = 1;
     act(ctx, t);
   }
 }
 
 function act(ctx: SystemContext, t: EntityRow): void {
   const { world, content } = ctx;
-  const e = lineOf(ctx, t['line'] as number);
-  const [a, b] = (e?.actors ?? []).map((id) => alive(world).find((p) => p.id === id));
-  if (!e || !a || !b || !grown(world, content, a) || !grown(world, content, b)) return;
+  const [a, b] = [t['a'], t['b']].map((id) => alive(world).find((p) => p.id === id));
+  if (!a || !b || !grown(world, content, a) || !grown(world, content, b)) return;
+  const cause = t['line'] as number;
   if (haveOf(world, content, 'ale') > 0) {
-    blows(ctx, a, b, [e.id]);
+    blows(ctx, a, b, [cause]);
     return;
   }
   ctx.emit('card.feudDry', {
-    causes: [e.id],
+    causes: [cause],
     actors: [a.id, b.id],
     data: { a: a['name'] as string, b: b['name'] as string },
   });

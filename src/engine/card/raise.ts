@@ -17,7 +17,7 @@ import {
 import { addEntity, tableOf } from '../entity/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { fieldsOf } from './fields.ts';
+import { aboutOf, fieldsOf } from './fields.ts';
 import { hasChoice, wordsOf } from './plates.ts';
 
 /** The card kind line `e` raises, if any. */
@@ -28,9 +28,6 @@ export function kindFor(content: EngineContent, e: SimEvent): CardKindDef | unde
       Object.entries(k.match ?? {}).every(([key, v]) => String(e.data[key] ?? '').startsWith(v)),
   );
 }
-
-/** The person the card is about (its line's first actor), for the row. */
-const aboutOf = (e: SimEvent): number => e.actors[0] ?? 0;
 
 /** Whether a card of `kind` may be raised now under the week and rest limits. */
 function allowed(world: WorldState, content: EngineContent, kind: string): boolean {
@@ -63,20 +60,30 @@ export function raiseCards(ctx: SystemContext): void {
 /** One card: raised and told, or held. */
 function raise(ctx: SystemContext, def: CardKindDef, e: SimEvent): void {
   const { world, content } = ctx;
-  const fields = fieldsOf(world, content, e);
-  const words = wordsOf(world, content, def, e, fields);
+  noteFeud(world, e);
+  const words = wordsOf(world, content, def, e, fieldsOf(world, content, e, def));
   if (!hasChoice(words)) return;
-  const row = { kind: def.id, line: e.id, at: world.tick, about: aboutOf(e), plate: '', answer: 0 };
+  // The words as offered are kept: the answer tells them, and only an offered plate is taken.
+  const offered = JSON.stringify(Object.fromEntries(words.plates.map((p) => [p.id, p.name])));
+  const about = aboutOf(def, e);
+  const row = { kind: def.id, line: e.id, at: world.tick, about, plate: '', answer: 0 };
+  const said = { title: words.title, offered };
   if (!allowed(world, content, def.id)) {
-    addEntity(world, 'card', { ...row, state: 'held', raised: 0 });
+    addEntity(world, 'card', { ...row, ...said, state: 'held', raised: 0 });
     return;
   }
   const raised = ctx.emit('card.raised', {
     causes: [e.id],
-    actors: e.actors.slice(0, 1),
+    actors: about ? [about] : [],
     data: { kind: def.id, title: words.title },
   });
-  addEntity(world, 'card', { ...row, state: 'open', raised });
+  addEntity(world, 'card', { ...row, ...said, state: 'open', raised });
+}
+
+/** A feud's turning point, kept with its two (its line may be sealed by the day it acts). */
+function noteFeud(world: WorldState, e: SimEvent): void {
+  if (e.type !== 'turning.point' || e.data['kind'] !== 'feud' || e.actors.length < 2) return;
+  addEntity(world, 'feud', { line: e.id, a: e.actors[0]!, b: e.actors[1]!, at: e.tick, done: 0 });
 }
 
 /** Open cards left `open` days lapse, unanswered (a headless run, or a card nobody saw). */
