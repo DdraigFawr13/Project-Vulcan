@@ -1,28 +1,15 @@
 // Playtest 2026-12-22-1736-desktop, note F8: the why? chain ends in the raw command id setLaw.
 // Fails while the bug is there and passes once it is fixed. Run it from the project's root, with the app served:
-//   PLAYTEST_URL=http://127.0.0.1:5301/ node --test .playtest/runs/2026-12-22-1736-desktop/repro/F8.repro.mjs
+//   PLAYTEST_URL=http://127.0.0.1:5301/ node --test docs/playtest/2026-12-22-1736-desktop/repro/F8.repro.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { launch } from '../../launch.mjs';
 
 const PAGE = process.env.PLAYTEST_URL ?? 'http://localhost:43677/';
 const VIEW = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true },
 }['desktop'];
-
-/** Chromium from the project's Playwright, or the global one when the project's has no browser here. */
-async function launch() {
-  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
-  const start = (dir) => createRequire(join(dir, 'noop.js'))('playwright').chromium.launch({ headless: true, executablePath });
-  try {
-    return await start(process.cwd());
-  } catch {
-    return start(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim());
-  }
-}
 
 test("the why? chain ends in plain words", { timeout: 110_000 }, async (t) => {
   const browser = await launch();
