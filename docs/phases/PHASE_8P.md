@@ -10,7 +10,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Bell stays on screen beside a long alert (with this spec)
 - [x] Slice 1, quiet the valley (UI): built (V-391, V-393, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
 - [x] Slice 2, the moot asks you (UI): built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%; each card fits 390 px; every choice works while paused); the reworded herbs line waits for Morgan
-- [ ] Slice 3, what came of it (UI)
+- [ ] Slice 3, what came of it (UI): mock-up answered (V-395, `docs/WHAT_CAME_OF_IT.md`); build next
 - [ ] Gate: Morgan's 30-minute phone playtest
 - [ ] Slice 4, a world that notices (engine)
 - [ ] Slice 5, a valley with a purpose (UI)
@@ -50,9 +50,9 @@ The stop card becomes the approved decision card. Eleven cards (V-392 dropped th
 
 ### Slice 3: what came of it
 
-A line caused by a choice names it. The season's chronicle opens with "What you decided", each choice with its result so far. The Laws sheet shows what each law caused this year. Done when: half of a year's choices other than "say nothing" have a cited result by the end of the next season, each reached by "why?".
+A line caused by a choice names it. The season's chronicle opens with "What you decided", each choice with its result so far. The Laws sheet shows what each law caused this year. Done when: half of a year's choices other than "say nothing" have a cited result by the end of the next season, each reached by "why?". Answers and defaults (V-395): `docs/WHAT_CAME_OF_IT.md`; measured 64% to 86% once the lever's line cites the choice (none today).
 
-- Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/annals/MODULE.md`; `src/engine/log/MODULE.md`; `src/engine/law/MODULE.md`
+- Reading list: `docs/WHAT_CAME_OF_IT.md`; `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/card/MODULE.md`; `src/engine/annals/MODULE.md`; `src/engine/log/MODULE.md`; `src/engine/law/MODULE.md`
 
 ### Gate: Morgan's playtest
 
