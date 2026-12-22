@@ -230,14 +230,16 @@ export function drawStranger(
 }
 
 /** One stranger, or a couple (`strangers.couple` in 100). Both of a couple are old enough to be
- * wed (family.json `court.age`, V-401): a first one drawn too young is drawn again. */
+ * wed (family.json `court.age`, V-401): a first one drawn too young is drawn again.
+ * Someone alone is `alone` years old at least. */
 export function drawGroup(
   rng: RngStream,
   content: EngineContent,
   home: Home,
   taken: readonly string[],
+  alone = 0,
 ): Person[] {
-  const first = drawStranger(rng, content, home, taken);
+  const first = drawStranger(rng, content, home, taken, undefined, alone);
   if (rng.int(100) >= content.strangers.couple) return [first];
   const least = content.family.court.age;
   const a = first.age < least ? drawStranger(rng, content, home, taken, undefined, least) : first;

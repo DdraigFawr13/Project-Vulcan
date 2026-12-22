@@ -1,7 +1,6 @@
-// 6C Slice 3 (V-225): the other askers. A stranger come with their village's trouble asks for it,
-// citing their coming; on its day the village's regard moves with a line (done, a gift comes back
-// with its next stranger); at a harvest home the shrine's priest asks for what the faith holds
-// sacred, worked by its faithful only; letting it pass gives the faithful a sour memory.
+// 6C Slice 3 (V-225): the other askers (a village's: villages.test.ts). At a harvest home
+// the shrine's priest asks for what the faith holds sacred, worked by its
+// faithful only; letting it pass gives the faithful a sour memory.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import {
@@ -35,60 +34,6 @@ function start() {
   const w = createWorld(sim, 'ledger');
   return { sim, w, ctx: contextFor(w, sim, asksSystem) };
 }
-
-describe('a neighbouring village', () => {
-  it('asks when its stranger comes, and its regard moves on the day with a line', () => {
-    const { sim, w } = start();
-    const [a, b] = people(w);
-    const came = emit(w, sim.templates, 'people.strangerCame', {
-      causes: [w.begunEvent],
-      data: { names: 'Wyn', place: 'Oakby', dir: 'east', bundle: '', words: '', draw: '' },
-    });
-    Object.assign(a!, { stranger: came, reason: 'sickness', home: 'Oakby' });
-    step(w, sim, 2);
-    const [asked] = lines(w, 'neighbour.asked');
-    expect(asked!.causes).toContain(came);
-    const ask = asks(w).find((x) => x['source'] === 'neighbour')!;
-    expect(ask['of']).toBe('Oakby');
-    expect(ask['good']).toBe('herbs');
-    // Let pass; its day comes.
-    submitCommand(w, { tick: w.tick + 1, kind: 'passAsk', data: { ask: ask.id } });
-    step(w, sim, 2);
-    ask['due'] = w.tick + 1;
-    step(w, sim, TICKS_PER_HOUR);
-    const [passed] = lines(w, 'ask.passed');
-    const [fell] = lines(w, 'ask.regard');
-    expect(fell!.causes).toContain(passed!.id);
-    expect(fell!.data['way']).toBe('falls');
-    expect(fell!.data['regard']).toBe(
-      String(content.asks.regard.start + content.asks.regard.passed),
-    );
-    // The row keeps its last move's line, for the Region sheet's "why?" (Slice 4).
-    expect(w.entities['regard']![0]!['line']).toBe(fell!.id);
-    // A year on (the first ask set back a year), the next ask is done: the regard rises and the
-    // village's next stranger brings a gift.
-    ask['due'] = -400 * 1440;
-    const again = emit(w, sim.templates, 'people.strangerCame', {
-      causes: [w.begunEvent],
-      data: { names: 'Wyn', place: 'Oakby', dir: 'east', bundle: '', words: '', draw: '' },
-    });
-    Object.assign(b!, { stranger: again, reason: 'hunger', home: 'Oakby' });
-    step(w, sim, 2);
-    const second = asks(w).filter((x) => x['source'] === 'neighbour')[1]!;
-    Object.assign(second, { state: 'taken', level: 1, got: second['count'], due: w.tick + 1 });
-    step(w, sim, TICKS_PER_HOUR);
-    const done = lines(w, 'ask.done').at(-1)!;
-    expect(lines(w, 'ask.regard').at(-1)!.causes).toContain(done.id);
-    const third = emit(w, sim.templates, 'people.strangerCame', {
-      causes: [w.begunEvent],
-      data: { names: 'Wyn', place: 'Oakby', dir: 'east', bundle: '', words: '', draw: '' },
-    });
-    a!['stranger'] = third;
-    step(w, sim, 2);
-    const [gift] = lines(w, 'ask.gift');
-    expect(gift!.causes).toEqual([done.id, third]);
-  });
-});
 
 describe("the shrine's priest", () => {
   it('asks at harvest home citing it, worked by the faithful only; passing sours them', () => {
@@ -231,28 +176,5 @@ describe('a dream long unfulfilled', () => {
     );
     expect(backed?.['person']).toBe(mate!.id);
     expect(itemsOf(w).some((i) => i['made'] === done.id && i['kind'] === 'logs')).toBe(true);
-  });
-});
-
-describe("a neighbouring village's regard (6C review q2)", () => {
-  it('falls less for an ask taken up and not ready than for one let pass', () => {
-    const { sim, w } = start();
-    const [a] = people(w);
-    const came = emit(w, sim.templates, 'people.strangerCame', {
-      causes: [w.begunEvent],
-      data: { names: 'Wyn', place: 'Oakby', dir: 'east', bundle: '', words: '', draw: '' },
-    });
-    Object.assign(a!, { stranger: came, reason: 'sickness', home: 'Oakby' });
-    step(w, sim, 2);
-    const ask = asks(w).find((x) => x['source'] === 'neighbour')!;
-    Object.assign(ask, { state: 'taken', level: 1, got: 0, due: w.tick + 1 });
-    step(w, sim, TICKS_PER_HOUR);
-    const [late] = lines(w, 'ask.late');
-    const [fell] = lines(w, 'ask.regard');
-    expect(fell!.causes).toContain(late!.id);
-    const r = content.asks.regard;
-    const now = Number(fell!.data['regard']);
-    expect(now).toBeLessThan(r.start);
-    expect(now).toBeGreaterThan(r.start + r.passed);
   });
 });

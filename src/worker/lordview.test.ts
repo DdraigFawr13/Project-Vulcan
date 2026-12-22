@@ -131,7 +131,7 @@ describe('the lord on screen', () => {
     expect(lordView(named)!.ladder).toContain('grants the valley her forest');
     expect(tithe.apart).toBe('Nothing is set apart in the barn for asks.');
     const world = structuredClone(named);
-    addEntity(world, 'regard', { place: 'Kraghurnar', regard: 60, gift: 1, line: 7 });
+    addEntity(world, 'regard', { place: 'Kraghurnar', regard: 60, line: 7, owes: 1, how: 'done' });
     const { lord, regard } = regionDetail(world);
     expect(lord!.text).toMatch(/^Held by .+ of the .+\. (His|Her) favour: 50 of 100\.$/);
     expect(regard).toEqual([
@@ -139,7 +139,7 @@ describe('the lord on screen', () => {
         place: 'Kraghurnar',
         regard: 60,
         why: 7,
-        text: 'Its regard for the colony: 60. A gift waits for their next stranger.',
+        text: 'Its regard for the colony: 60. They mean to send something back.',
       },
     ]);
   });

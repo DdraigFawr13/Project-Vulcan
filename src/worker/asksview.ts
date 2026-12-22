@@ -105,8 +105,8 @@ function costsOf(world: WorldState, a: EntityRow): string {
       const row = (world.entities['regard'] ?? []).find((g) => g['place'] === a['of']);
       const now = (row?.['regard'] as number | undefined) ?? r.start;
       return (
-        `Done: ${name}'s regard for the colony ${signed(r.done)}, from ${now}, and their next ` +
-        `stranger brings a gift. Let pass: ${signed(r.passed)}. Taken up and late: ${signed(r.late)}.`
+        `Done: ${name}'s regard for the colony ${signed(r.done)}, from ${now}, and someone ` +
+        `comes back with thanks. Let pass: ${signed(r.passed)}. Taken up and late: ${signed(r.late)}.`
       );
     }
     case 'faith':

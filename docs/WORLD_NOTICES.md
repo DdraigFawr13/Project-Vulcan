@@ -87,3 +87,18 @@ Measured on main `0dbaa56`, one 672-day run each, no input after day 1, starting
 - Measure the done-when in real runs on the three seeds. About one throw in seven misses it on Tallow 1 and Anvil 1 by the estimate; if a seed misses, report the count and do not pick another seed.
 - Pace: harsh laws will leave valleys emptier (Smoke 2 ended at 4 people and Tallow 1 at 3 already). That is allowed; check the ledger still has stories.
 - Every new history shifts long runs: tests that pin a stranger's day need their example found again, not loosened.
+
+## Build (V-402)
+
+- **Who comes (band):** `notice.ts` throws every pair's die each day at `strangers.draw.hour` on the stream `notice`, whether or not anyone may come, and the first pair to hit sets out (`come.ts`). The month's odds stay in `odds.ts`. `abroad.ts` keeps the table `heard`: each law as the neighbours last heard it, updated once a change has stood `notice.word` days. Rows of `strangers.json` `notice.laws` say, for some settings of a law, how many percent it makes of everyone (`all`) and of a reason (`who`), a reason it `opens`, and the words that draw and keep away. A valley with no neighbours keeps its monthly draw by the road (`strangers.ts` `drawRoad`).
+- **Kept away:** a pair whose die would have hit with no laws at all, and did not only because of one that puts its reason off, gives the season's one `people.keptAway` line, citing that law.
+- **Asks (asks):** `calls.ts` throws two dice a day on the stream `calls`: whether, and which. `asks.json` `village` is the list; a sixteenth, a bed, is the feud's turned-away guest (`guests.ts`). `raw` asks can always be gathered; `at` names a workplace that makes the thing; else some must lie free in the valley.
+- **After it (asks):** `villages.ts` settles it and keeps what is owed in the `regard` row; `visits.ts` pays it.
+- **Raids (story):** a `regard` row with `refused` at `asks.visit.raid` joins `hostileOf`'s causes, citing the last refusal.
+
+Settled while building (small forks, WS-02):
+
+- An ask met wipes the count of refusals and the cold.
+- A second visit waits for an open pass, and refused people wait until no other stranger is about.
+- The asks begin once the hall stands, as strangers do.
+- Saves from before do not open: the content changed (the existing rule).

@@ -1,7 +1,7 @@
 // Shape of Vulcan's strangers file (src/content/data/strangers.json, Phase 5 Bundle 4, P5.9 and
 // P5.14): when people want homes of their own, what draws strangers, why they come and how the
 // band weighs them. Rates are percents, days game days, minutes game minutes.
-import { bool, list, map, num, obj, range, ref, str } from './schema';
+import { bool, list, map, num, obj, opt, range, ref, str } from './schema';
 import { count, id, text, texts } from './schema-fields';
 
 const percent = num({ min: 0, max: 100 });
@@ -21,7 +21,7 @@ export const STRANGERS_SCHEMAS = {
     // is sited leaning toward their work: every `toward` tiles nearer it count as one tile nearer
     // the green. `work` names the table whose first row is the work of each trade (skill).
     home: obj({ after: count, toward: num({ min: 1 }), work: map(str(), 'abilities') }),
-    // Each month at `hour` on its first day: `base` percent, times the `food` rate of the first
+    // The chance a month, thrown daily at `hour` (monthly by the road): `base` percent, times the `food` rate of the first
     // step whose `days` the store lasts everyone (at `eat` food a head a day), times `noBed`
     // percent with no free bed, plus `name` percent for each stranger who stayed, times `winter`
     // percent in winter. The first stranger always comes on `first`.
@@ -37,6 +37,23 @@ export const STRANGERS_SCHEMAS = {
       // The valley's name abroad (road.ts, V-214): percent a song made here and a living byname
       // holder add to the draw, to at most `most`; a charter (V-242) `charter` more, its `words`.
       fame: obj({ song: percent, byname: percent, most: percent, charter: percent, words: text }),
+    }),
+    // Who hears of the valley (Phase 8P Slice 4, V-399, notice.ts): each day every neighbour and
+    // reason throws a die. A pair weighs `record` for a reason on its record, `wander` for
+    // wandering (`alone` with no record), `opened` for a reason a law opens, by `near` over the
+    // days of road; `cold` percent from a village refused something small. A changed law is heard
+    // once it stood `word` days; groups are `gap` days apart; a pair rests `rest` days. `laws`:
+    // the settings that scale `all` or some reasons (`who`, percent), open one, what of them
+    // `draws` people (after "that") and the name of what `keeps` them away.
+    notice: obj({
+      ...{ record: count, wander: count, alone: count, opened: count, near: count },
+      ...{ cold: percent, word: count, gap: count, rest: count },
+      laws: list(
+        obj({
+          ...{ law: id, settings: list(str()), all: opt(count), who: opt(map(count)) },
+          ...{ opens: opt(str()), draws: opt(text), keeps: opt(text) },
+        }),
+      ),
     }),
     // `way`: with no neighbours on record, a stranger comes by the road from a place of the founders'
     // people `days` (lowest, highest) away, of site `kind`; `words` name the songs in their line.

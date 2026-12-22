@@ -1,6 +1,6 @@
 // Shape of Vulcan's asks file (src/content/data/asks.json, 6C Slice 3, V-225): what the colony is
 // asked for, by whom and by when.
-import { bool, list, map, num, obj, oneOf, opt, str } from './schema';
+import { bool, list, map, num, obj, oneOf, opt, range, str } from './schema';
 import { text } from './schema-fields';
 
 // What an ask wants: a tool kind or goods (item kinds or goods joined by `|`), a count or a share.
@@ -8,6 +8,8 @@ const want = {
   ...{ what: text, tool: opt(str()), good: opt(str()) },
   ...{ count: opt(num({ min: 1 })), share: opt(num({ min: 1, max: 100 })), quality: opt(str()) },
 };
+
+const help = { heard: text, what: text, kind: str(), count: num({ min: 1 }) };
 
 export const ASKS_SCHEMAS = {
   asks: obj({
@@ -34,8 +36,33 @@ export const ASKS_SCHEMAS = {
       ...{ days: num({ min: 1 }), comes: text },
       words: obj({ done: text, passed: text, late: text }),
     }),
-    // A village's ask by the trouble its stranger carries.
-    village: map(obj(want)),
+    // When villages ask (Phase 8P Slice 4, V-399): a day's odds are `yearly` over the year, but
+    // asks are `gap` days apart, no kind comes twice in `again` days and no village asks more than
+    // `most` times in them. A cause on a village's record weighs `record`, any other 1. What is
+    // ready is fetched within `fetch` days.
+    calls: obj({
+      ...{ yearly: num({ min: 0 }), gap: num({ min: 0 }), again: num({ min: 1 }) },
+      ...{ most: num({ min: 1 }), record: num({ min: 1 }), fetch: num({ min: 1 }) },
+    }),
+    // What villages ask for and because of what: a reason on the `record`, the village's `kinds`,
+    // the season (`months`, first and last), or what the valley is known for (`leans`, a want
+    // each); `words` say why after "which" (the record's kind has its own). `need`: a real need.
+    // Asked only if the valley holds some, can always gather it (`raw`) or has the workplace `at`.
+    village: list(
+      obj({
+        ...{ id: str(), record: opt(str()), kinds: opt(list(str())), months: opt(range()) },
+        ...{ words: opt(text), need: opt(bool()), raw: opt(bool()), at: opt(str()) },
+        ...{ ...want, what: opt(text), leans: opt(map(obj(want))) },
+      }),
+    ),
+    // The second visit, `days` after the ask is settled: what a helped village sends when the
+    // food left is under `food.days` or someone is `sick` (else its gift); a small thing refused
+    // keeps a village from asking for `cold` days; `raid` refusals in need are a cause for raids.
+    visit: obj({
+      ...{ days: range(), cold: num({ min: 0 }), raid: num({ min: 1 }), raided: text },
+      food: obj({ days: num({ min: 0 }), ...help }),
+      sick: obj(help),
+    }),
     // The gift sent back for an ask done, by the village's kind (`else` for the rest).
     gifts: map(obj({ kind: str(), count: num({ min: 1 }) })),
     // The shrine's yearly ask by its faith's first sacred tag; the faithful's memories.

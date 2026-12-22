@@ -13,7 +13,7 @@ import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { addAsk, settleAsk } from './asks.ts';
 import { masterIn, masterTaught } from './masters.ts';
-import { moveRegard } from './villages.ts';
+import { BED, moveRegard, owe } from './villages.ts';
 import { isWitch, witchGoes, witchKept, witchTaught } from './witch.ts';
 
 const FEUD = 'feud';
@@ -64,6 +64,7 @@ export function guestsAsk(ctx: SystemContext, last: number): number {
     addAsk(ctx, {
       ...{ source: feud ? 'neighbour' : 'guest', asker: namesOf(group), what, count: 1 },
       ...{ cite: away.id, line, due, of: String(p.id), good: 'guest' },
+      kind: feud ? BED : '',
     });
     return seasonOf(ctx);
   }
@@ -113,6 +114,7 @@ function feudRegard(
   if (a['source'] !== 'neighbour' || !place) return;
   const r = ctx.content.asks.regard;
   moveRegard(ctx, place, r[how], line, r.words[how].replace('{what}', a['what'] as string));
+  owe(ctx, place, a, how, line);
 }
 
 /** Let pass or unanswered: the ask passes and they walk on home. */

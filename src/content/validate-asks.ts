@@ -12,9 +12,19 @@ interface Want {
   quality?: string;
 }
 
+interface Village extends Want {
+  id: string;
+  record?: string;
+  kinds?: string[];
+  months?: number[];
+  leans?: Record<string, Want>;
+  words?: string;
+}
+
 interface Asks {
   lord: { asks: (Want & { temper: string })[] };
-  village: Record<string, Want>;
+  village: Village[];
+  visit: { days: number[]; food: { kind: string }; sick: { kind: string } };
   gifts: Record<string, { kind: string }>;
   shrine: { done: string; passed: string; asks: Record<string, Want> };
   guests: { against: string };
@@ -62,6 +72,34 @@ function wantErrors(files: Files, at: string, a: Want): string[] {
   return errors;
 }
 
+/** A want for each lean with an ask; an ore lean names its metal ({what}), here any: iron. */
+function leanErrors(files: Files, at: string, wants: Record<string, Want>): string[] {
+  type Lean = { id: string; ask?: unknown };
+  const leans = (files['leans'] as { kinds: Lean[] }).kinds.filter((l) => l.ask).map((l) => l.id);
+  const errors = Object.entries(wants).flatMap(([lean, w]) =>
+    wantErrors(files, `${at}.${lean}`, { ...w, good: (w.good ?? '').replace('{what}', 'iron') }),
+  );
+  const same = leans.join() === Object.keys(wants).join();
+  return same ? errors : [...errors, `${at}: give one for each lean with an ask, in order`];
+}
+
+/** Each village ask has an id of its own, a cause and words for it, and one want (or one a lean). */
+function villageErrors(files: Files, asks: Asks, kinds: string[]): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  for (const a of asks.village) {
+    const at = `asks.village.${a.id}`;
+    if (seen.has(a.id)) errors.push(`${at}: given twice`);
+    seen.add(a.id);
+    if (a.record && !kinds.includes(a.record)) errors.push(`${at}.record: no such stranger kind`);
+    if (!a.record && !a.kinds && !a.months && !a.leans) errors.push(`${at}: give a cause`);
+    if (!a.record && !a.words) errors.push(`${at}: give words for its cause`);
+    if (!a.leans) errors.push(...wantErrors(files, at, a));
+    if (a.leans) errors.push(...leanErrors(files, `${at}.leans`, a.leans));
+  }
+  return errors;
+}
+
 export function checkAsks(files: Files): string[] {
   const asks = files['asks'] as Asks;
   const tempers = Object.keys((files['lord'] as { tempers: Record<string, number> }).tempers);
@@ -78,10 +116,9 @@ export function checkAsks(files: Files): string[] {
   for (const t of tempers)
     if (!asks.lord.asks.some((a) => a.temper === t))
       errors.push(`asks.lord.asks: no ask for temper "${t}"`);
-  for (const [kind, a] of Object.entries(asks.village)) {
-    if (!kinds.includes(kind)) errors.push(`asks.village.${kind}: no such stranger kind`);
-    errors.push(...wantErrors(files, `asks.village.${kind}`, a));
-  }
+  errors.push(...villageErrors(files, asks, kinds));
+  for (const [at, h] of Object.entries({ food: asks.visit.food, sick: asks.visit.sick }))
+    if (!items.includes(h.kind)) errors.push(`asks.visit.${at}.kind: "${h.kind}" is no item`);
   for (const [kind, g] of Object.entries(asks.gifts))
     if (!items.includes(g.kind)) errors.push(`asks.gifts.${kind}.kind: "${g.kind}" is no item`);
   if (!asks.gifts['else']) errors.push('asks.gifts: give an "else" gift');
