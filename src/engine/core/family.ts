@@ -1,6 +1,10 @@
 // What the family system reads from content (family.json, P6.1, V-145, V-161): closeness, courtship
 // and weddings.
 
+/** The least years anyone, of any race, must have to court, wed or come as one of a couple (V-401).
+ * A fixed limit, not a dial: it stays out of family.json, so no content can lower it. */
+export const COURTING_AGE = 18;
+
 export interface FamilyDef {
   /** The hour of the day closeness fades and courtships move on. */
   hour: number;
@@ -14,9 +18,8 @@ export interface FamilyDef {
   told: number;
   /** Closeness lost each day, per cent. */
   fade: number;
-  /** `age`: the least years to court or wed, whatever the race (V-401); `mourn`: days one widowed
-   * mourns before courting again (V-214). */
-  court: { age: number; from: number; days: number; part: number; mourn: number };
+  /** `mourn`: days one widowed mourns before courting again (V-214). */
+  court: { from: number; days: number; part: number; mourn: number };
   /** Whom a person is drawn to, one drawn per person by `weight`; `woman` is her word for it. */
   orientations: readonly {
     id: string;

@@ -1,6 +1,12 @@
 // The family tables and their reads (P6.1, V-145, V-161): how close two unwed adults have grown,
 // and their courtship.
-import { yearNow, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
+import {
+  COURTING_AGE,
+  yearNow,
+  type EngineContent,
+  type EntityRow,
+  type WorldState,
+} from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import { personOf } from '../entity/index.ts';
 
@@ -47,15 +53,15 @@ export function grown(world: WorldState, content: EngineContent, p: EntityRow): 
   return !race || ageOf(world, content, p) >= race.maturityYears;
 }
 
-/** Whether `p` is old enough to court or wed: grown for their race, and at least `court.age`
- * years old whatever it is (V-401: goblins and orcs are grown sooner). */
-export const ofCourtingAge = (world: WorldState, content: EngineContent, p: EntityRow): boolean =>
-  grown(world, content, p) && ageOf(world, content, p) >= content.family.court.age;
+/** Whether `p` is under `COURTING_AGE`, whatever their race (V-401). */
+export const underAge = (world: WorldState, content: EngineContent, p: EntityRow): boolean =>
+  ageOf(world, content, p) < COURTING_AGE;
 
-/** Whether `p` is free to court: alive, of courting age, with no living partner (one out in the woods as
+/** Whether `p` is free to court: alive, grown for their race and not `underAge`, with no living partner (one out in the woods as
  * an outlaw, 6E Slice 3, is still theirs). */
 export function unwed(world: WorldState, content: EngineContent, p: EntityRow): boolean {
-  if (p['status'] !== 'alive' || !ofCourtingAge(world, content, p)) return false;
+  if (p['status'] !== 'alive' || !grown(world, content, p)) return false;
+  if (underAge(world, content, p)) return false;
   const partner = personOf(world, p['partner']);
   return !partner || (partner['status'] !== 'alive' && partner['status'] !== 'outlaw');
 }
