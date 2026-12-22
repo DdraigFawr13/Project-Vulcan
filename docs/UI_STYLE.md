@@ -1,6 +1,6 @@
 # UI style: Firelit cloth
 
-Morgan picked this look on 2026-12-22 (V-397, V-398), replacing V-037. Pictures: https://claude.ai/artifact/PQYyxebjRDhCWDMp4PSG13. Every screen and every screen mock-up follows this file. `docs/FIRELIT_CLOTH.md` holds the coming layout, which replaces "Sizes and layout" slice by slice.
+Morgan picked this look on 2026-12-22 (V-397, V-400), replacing V-037. Pictures: https://claude.ai/artifact/PQYyxebjRDhCWDMp4PSG13. Every screen and every screen mock-up follows this file. `docs/FIRELIT_CLOTH.md` holds the coming layout, which replaces "Sizes and layout" slice by slice.
 
 ## The idea
 

@@ -8,7 +8,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 
 - [x] Look picked, rounds `questions-ui-rework-1` to `-3`, 2026-12-22
 - [x] Spec round answered 2026-12-22 (V-397)
-- [x] Slice 1, the cloth on every screen (UI), 2026-12-22 (V-398). The 8P playtest no longer comes first: Morgan, 2026-12-22, "continue without the play test and just go with recommended"
+- [x] Slice 1, the cloth on every screen (UI), 2026-12-22 (V-400). The 8P playtest no longer comes first: Morgan, 2026-12-22, "continue without the play test and just go with recommended"
 - [ ] Slice 2, what isn't drawn yet (design round)
 - [ ] Slice 3, the main screen (UI)
 - [ ] Slice 4, People, Stores, Moot and Laws (UI)
