@@ -18,31 +18,47 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import { addEntity, rowsVersion, tableOf } from '../entity/index.ts';
-import { linesAfter, notableOf, type Notable } from '../log/index.ts';
+import { findEvent, linesAfter, notableOf, type Notable } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 /** An owner's key: `c<card row>` for a choice, `l<law id>` for a law. */
 type Owner = string;
 
-const SEASON = 84 * TICKS_PER_DAY;
+/** A choice's rows go in `cameCard`, held so "why?" walks from a late result to the card; a
+ * law's in `came`, not held. */
+const tableFor = (owner: Owner): string => (owner.startsWith('c') ? 'cameCard' : 'came');
+const TABLES = ['came', 'cameCard'] as const;
 
 interface Index {
-  rows: readonly EntityRow[];
-  version: number;
+  /** Each table's rows and version, as the index was built from them. */
+  seen: string;
   /** Line id to the owners it carries on, each with its depth. */
   by: Map<number, Map<Owner, number>>;
 }
 const indexes = new WeakMap<WorldState, Index>();
 const notables = new WeakMap<EngineContent, Notable>();
 
+const tableRows = new WeakMap<readonly EntityRow[], number>();
+let tableCount = 0;
+
+/** The tables' identity and versions, as one key. */
+function seenOf(world: WorldState): string {
+  return TABLES.map((t) => {
+    const rows = tableOf(world, t);
+    if (!tableRows.has(rows)) tableRows.set(rows, ++tableCount);
+    return `${tableRows.get(rows)}.${rowsVersion(rows)}`;
+  }).join(':');
+}
+
 function indexOf(world: WorldState): Index {
-  const rows = tableOf(world, 'came');
+  const seen = seenOf(world);
   const had = indexes.get(world);
-  if (had && had.rows === rows && had.version === rowsVersion(rows)) return had;
+  if (had && had.seen === seen) return had;
   const by = new Map<number, Map<Owner, number>>();
-  for (const r of rows)
-    if (r['pass']) carry(by, r['line'] as number, r['owner'] as string, r['depth'] as number);
-  const index = { rows, version: rowsVersion(rows), by };
+  for (const t of TABLES)
+    for (const r of tableOf(world, t))
+      if (r['pass']) carry(by, r['line'] as number, r['owner'] as string, r['depth'] as number);
+  const index = { seen, by };
   indexes.set(world, index);
   return index;
 }
@@ -61,8 +77,14 @@ export function notableLine(content: EngineContent, e: SimEvent): boolean {
 }
 
 /** A season boundary: the end of the season after the one `tick` falls in. */
-export const followUntil = (content: EngineContent, tick: number): number =>
-  (Math.floor(tick / SEASON) + content.cards.came.seasons) * SEASON;
+export function followUntil(content: EngineContent, tick: number): number {
+  const season = seasonTicks(content);
+  return (Math.floor(tick / season) + content.cards.came.seasons) * season;
+}
+
+/** A season's length in ticks, from the calendar. */
+export const seasonTicks = ({ calendar }: EngineContent): number =>
+  ((calendar.daysPerMonth * calendar.monthsPerYear) / calendar.seasons.length) * TICKS_PER_DAY;
 
 /** A row of `came`, written and indexed. */
 function keep(
@@ -76,10 +98,10 @@ function keep(
   const id = typeof line === 'number' ? line : line.id;
   const type = typeof line === 'number' ? '' : line.type;
   const index = indexOf(world);
-  addEntity(world, 'came', { owner, line: id, depth, pass: pass ? 1 : 0, type, at: world.tick });
+  const row = { owner, line: id, depth, pass: pass ? 1 : 0, type, at: world.tick };
+  addEntity(world, tableFor(owner), row);
   // The index follows the row it was built from, so it is not built again for every row.
-  index.rows = tableOf(world, 'came');
-  index.version = rowsVersion(index.rows);
+  index.seen = seenOf(world);
   if (pass) carry(index.by, id, owner, depth);
 }
 
@@ -130,13 +152,25 @@ function undone(
   for (const [before, line] of moved)
     for (const [owner, card] of owners)
       if (owner.startsWith('c') && by.get(before)?.has(owner) && !by.get(line)?.has(owner))
-        Object.assign(card, { until: ctx.world.tick, undone: ctx.world.tick });
+        Object.assign(card, {
+          ...{ until: ctx.world.tick, undone: ctx.world.tick },
+          undoneYou: byCommand(ctx.world, line) ? 1 : 0,
+        });
+}
+
+/** Whether line `id` was written by a player's order (it cites a `command.applied` line). */
+function byCommand(world: WorldState, id: number): boolean {
+  const e = findEvent(world.log, id);
+  const cause = e && 'causes' in e ? e.causes[0] : undefined;
+  return cause !== undefined && findEvent(world.log, cause)?.type === 'command.applied';
 }
 
 /** Removes the `came` rows `gone` picks. */
 function drop(world: WorldState, gone: (r: EntityRow) => boolean): void {
-  const rows = tableOf(world, 'came');
-  if (rows.some(gone)) world.entities['came'] = rows.filter((r) => !gone(r));
+  for (const t of TABLES) {
+    const rows = tableOf(world, t);
+    if (rows.some(gone)) world.entities[t] = rows.filter((r) => !gone(r));
+  }
 }
 
 /** Each minute: the new lines followed from every live root. */
@@ -218,7 +252,9 @@ const yearStart = (world: WorldState, content: EngineContent): number => {
   return Math.floor(world.tick / year) * year;
 };
 
-/** Hourly: rows of choices past their time go, and laws' rows from before this year. */
+/** Hourly: rows of choices past their time go, and laws' rows from before this year but the
+ * answers and other direct lines of a standing law, which later lines still cite (a full plate
+ * cites its taker's answer). */
 export function pruneCame(ctx: SystemContext): void {
   const { world, content } = ctx;
   const owners = live(world);
@@ -226,7 +262,7 @@ export function pruneCame(ctx: SystemContext): void {
   drop(world, (r) =>
     (r['owner'] as string).startsWith('c')
       ? !owners.has(r['owner'] as string)
-      : r['depth'] !== 0 && (r['at'] as number) < since,
+      : (r['depth'] as number) > 1 && (r['at'] as number) < since,
   );
   const firsts = tableOf(world, 'cameFirst');
   const old = (r: EntityRow) =>

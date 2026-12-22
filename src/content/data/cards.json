@@ -14,8 +14,8 @@
     "because": "Because you chose {plate} on {date}.",
     "caused": "What it caused this year: {count}. The first of each kind:",
     "nothing": "Nothing has come of it this year.",
-    "stop": ["tale.told", "mood.changed", "colony.standing", "colony.chair", "colony.chairEmpty", "law.saw", "colony.mootTalk", "song.sung", "card.raised", "law.set", "law.custom"],
-    "echo": ["law.set", "law.answered", "law.custom", "ask.taken", "goods.stockSet", "build.wantSet", "card.chosen", "card.raised", "card.heard", "tale.told", "mood.changed", "colony.standing", "colony.mootTalk", "law.saw", "colony.chair", "colony.chairEmpty", "colony.mootStayed", "colony.moot", "colony.mootAway", "work.tookUpBuilding", "work.tookUpCarpentry", "work.tookUpThatching", "skill.rose", "pastime.tookUp", "pastime.metAnimal", "song.sung", "rite.sat", "command.applied"]
+    "stop": ["command.refused", "tale.told", "mood.changed", "colony.standing", "colony.chair", "colony.chairEmpty", "law.saw", "colony.mootTalk", "song.sung", "card.raised", "law.set", "law.custom"],
+    "echo": ["command.refused", "law.set", "law.answered", "law.custom", "ask.taken", "goods.stockSet", "build.wantSet", "card.chosen", "card.raised", "card.heard", "tale.told", "mood.changed", "colony.standing", "colony.mootTalk", "law.saw", "colony.chair", "colony.chairEmpty", "colony.mootStayed", "colony.moot", "colony.mootAway", "work.tookUpBuilding", "work.tookUpCarpentry", "work.tookUpThatching", "skill.rose", "pastime.tookUp", "pastime.metAnimal", "song.sung", "rite.sat", "command.applied"]
   },
   "kinds": [
     {

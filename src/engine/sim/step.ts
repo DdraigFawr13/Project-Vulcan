@@ -88,6 +88,7 @@ function cited(world: WorldState, sim: Sim): Set<number> {
  * keep their words (V-177). */
 const HELD = [
   ...['memory', 'belief', 'tale', 'answer', 'defy', 'annalLine', 'annalText', 'cameFirst'],
+  ...['card', 'cameCard'],
   ...['puzzle', 'hint', 'knows'],
 ] as const;
 

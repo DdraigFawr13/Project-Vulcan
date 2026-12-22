@@ -18,7 +18,7 @@ import {
 } from '../index.ts';
 import { recordOf } from '../log/index.ts';
 import { contextFor } from '../sim/system.ts';
-import { followCame } from './came.ts';
+import { followCame, pruneCame } from './came.ts';
 import { choicesOf, firstsOf, lawResults } from './results.ts';
 import { cardOf, openCards } from './view.ts';
 
@@ -126,6 +126,24 @@ describe('what came of it', () => {
     expect(choicesOf(v.w, content)[0]!.came).toBe(came + 1);
     expect(lawResults(v.w, content, 'rations').count).toBe(0);
     expect(row['state']).toBe('answered');
+  });
+
+  it("keeps a standing law's answers past the year's turn, and counts no refused order", () => {
+    const v = valley();
+    answered(v, 'short');
+    const answer = lines(v.w, 'law.answered').at(-1)!;
+    const [a, b] = living(v.w) as [EntityRow, EntityRow];
+    const pair = { a: a['name'] as string, b: b['name'] as string };
+    v.w.tick += 336 * TICKS_PER_DAY;
+    pruneCame(v.ctx);
+    const count = lawResults(v.w, content, 'rations').count;
+    v.ctx.emit('card.feudDry', { causes: [answer.id], actors: [a.id], data: pair });
+    followCame(v.ctx);
+    expect(lawResults(v.w, content, 'rations').count).toBe(count + 1);
+    const set = lines(v.w, 'law.set').at(-1)!;
+    v.ctx.emit('command.refused', { causes: [set.id], data: { kind: 'setLaw', reason: 'x' } });
+    followCame(v.ctx);
+    expect(lawResults(v.w, content, 'rations').count).toBe(count + 1);
   });
 
   it('follows Say nothing from the event itself', () => {

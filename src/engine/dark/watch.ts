@@ -11,7 +11,7 @@ import { die, homeHouse } from '../health/index.ts';
 import { inTavern, tavernName } from '../inn/index.ts';
 import { isDark } from '../lamp/index.ts';
 import { isWinter } from '../law/index.ts';
-import { findEvent } from '../log/index.ts';
+import { recordOf } from '../log/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { endPath, stepBack } from './end.ts';
@@ -147,7 +147,7 @@ export function knowing(ctx: SystemContext): void {
       .map((s) => s['event'] as number)
       .sort((a, b) => b - a);
     // Heard at the moot (a card's choice): the hearing is cited too, so "why?" reaches it (V-395).
-    const heard = told.find((id) => findEvent(world.log, id)?.type === 'card.heard');
+    const heard = told.find((id) => recordOf(world, id)?.type === 'card.heard');
     const line = ctx.emit('dark.known', {
       causes: [...new Set([heard ?? 0, told[0] ?? 0, row['line'] as number])].filter((c) => c > 0),
       actors: [p.id],

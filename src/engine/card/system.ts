@@ -19,11 +19,23 @@ export const CARD_TABLES: Schemas = {
   card: {
     ...{ kind: 'text', line: 'event', at: 'int', about: 'entity', state: 'text' },
     ...{ raised: 'event', plate: 'text', answer: 'event', title: 'text', offered: 'text' },
-    ...{ chosen: 'int', until: 'int', undone: 'int', came: 'int', best: 'event', bestAlert: 'int' },
+    lever: 'text',
+    ...{
+      chosen: 'int',
+      until: 'int',
+      undone: 'int',
+      undoneYou: 'int',
+      came: 'int',
+      best: 'event',
+      bestAlert: 'int',
+    },
   },
-  /** A line followed from a choice (`owner` `c<card>`) or a law's setting (`l<law>`) (Slice 3,
-   * V-395): its depth, whether it carries the root on (`pass`), its kind and tick. */
+  /** A line followed from a law's setting (`owner` `l<law>`) (Slice 3, V-395): its depth,
+   * whether it carries the root on (`pass`), its kind and tick. */
   came: { owner: 'text', line: 'event', depth: 'int', pass: 'int', type: 'text', at: 'int' },
+  /** The same for a choice (`owner` `c<card>`), held while followed, so "why?" from a late
+   * result still walks back to the card. */
+  cameCard: { owner: 'text', line: 'event', depth: 'int', pass: 'int', type: 'text', at: 'int' },
   /** The first counted line of each kind from a root (a law's: this year's): held, so "Because
    * you chose" and the Laws sheet's results keep their words. */
   cameFirst: { owner: 'text', line: 'event', type: 'text', at: 'int' },
@@ -55,13 +67,16 @@ export const cardSystem: System = {
     followCame(ctx);
   },
   commands: { chooseCard, hearSecret },
-  // A lever sent with a card's choice (`card` in its data, on the tick it was chosen) cites the
-  // `card.chosen` line, so "why?" walks from what it changed to the card (Slice 3, V-395).
+  // The lever sent with a card's choice (`card` in its data, its kind the plate's, within the hour
+  // the choice was kept) cites the `card.chosen` line, so "why?" walks from what it changed to the
+  // card (Slice 3, V-395). The hour covers a tick the worker ran between the two orders.
   cites(world, command) {
     const card = command.data['card'];
     if (typeof card !== 'number') return undefined;
     const row = tableOf(world, 'card').find((r) => r.id === card);
     const answer = row?.['answer'] as number | undefined;
-    return answer && findEvent(world.log, answer)?.tick === world.tick ? answer : undefined;
+    const at = answer ? findEvent(world.log, answer)?.tick : undefined;
+    if (!answer || at === undefined || row!['lever'] !== command.kind) return undefined;
+    return world.tick - at <= TICKS_PER_HOUR ? answer : undefined;
   },
 };

@@ -11,7 +11,7 @@ import {
   type Stub,
   type WorldState,
 } from '../core/index.ts';
-import { choicesOf, type Choice } from '../card/index.ts';
+import { choicesOf, newestSince, type Choice } from '../card/index.ts';
 import { recordOf, renderEvent, templatesOf, type Templates } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import type { Sentence } from './season.ts';
@@ -54,8 +54,17 @@ function sentenceOf(
   };
   const head = more !== undefined ? w.more : c.said ? w.said : w.chose;
   const once = more !== undefined || c.came === 1;
-  const tail = !c.best ? w.none : c.said ? w.followed : once ? w.best : w.many;
-  const until = c.undone ? ` ${fill(w.until, { date: dateOf(content, c.undone) })}` : '';
+  const tail = !c.best
+    ? w.none
+    : more !== undefined
+      ? w.among
+      : c.said
+        ? w.followed
+        : once
+          ? w.best
+          : w.many;
+  const by = c.undoneYou ? w.until : w.changed;
+  const until = c.undone ? ` ${fill(by, { date: dateOf(content, c.undone) })}` : '';
   const text = `${fill(head, words)} ${fill(tail, words)}${until}`;
   return {
     section,
@@ -78,8 +87,11 @@ export function decidedSeason(ctx: SystemContext): Sentence[] {
   for (const c of choicesOf(world, content)) {
     const key = `came${c.card}`;
     if (c.at >= from) out.push(sentenceOf(world, content, c, 'decided'));
-    else if (state[key] !== undefined && c.came > state[key]!)
-      earlier.push(sentenceOf(world, content, c, 'coming', c.came - state[key]!));
+    else if (state[key] !== undefined && c.came > state[key]!) {
+      // What is new: the newest first of its kind this season, else the weightiest.
+      const best = newestSince(world, c.card, from) || c.best;
+      earlier.push(sentenceOf(world, content, { ...c, best }, 'coming', c.came - state[key]!));
+    }
     if (c.at >= from - season) state[key] = c.came;
     else delete state[key];
   }

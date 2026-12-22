@@ -15,6 +15,7 @@ import type { SystemContext } from '../sim/index.ts';
 import type { Fields } from './fields.ts';
 import { followChoice } from './came.ts';
 import { secretOpen } from './plates.ts';
+import { cardOf } from './view.ts';
 
 const refuse = (ctx: SystemContext, kind: string, reason: string, cause: number): void =>
   void ctx.emit('command.refused', { causes: [cause], data: { kind, reason } });
@@ -32,6 +33,8 @@ export function chooseCard(ctx: SystemContext, command: Command, cause: number):
     return;
   }
   const title = row['title'] as string;
+  // The lever's command kind, so only that command, sent with the choice, cites it (`cites`).
+  row['lever'] = cardOf(world, content, row)?.plates.find((p) => p.id === id)?.command?.kind ?? '';
   const words = plate.lever
     ? `On ${def.name}, ${title}: you chose "${offered[id]}".`
     : `You knew of ${def.name}, ${title}, and said nothing.`;

@@ -33,3 +33,13 @@ Round `questions-p8p-s3-1` on the form inbox https://claude.ai/artifact/3uwwnUzq
 - A choice undone later (the law set again) shows "until you changed it on <date>", and its results stop there.
 - "What it caused this year" counts from the first day of the year, or from when the law was set if later; laws at their custom or set by the lord count too.
 - Done when (spec): half of a year's choices other than Say nothing have a cited result by the end of the next season, each reached by "why?" (measured 64% to 86% with the link).
+
+## Build (2026-12-22, V-396)
+
+- Measured (`npm run cards -- <seed> -- 1`, year 1 at default laws, then one more season; choices other than Say nothing with a result reached by "why?"): Smoke 2 9 of 11 (82%), Anvil 1 6 of 7 (86%), Tallow 1 7 of 9 (78%), Smoke 2 harsh 9 of 11 (82%). Done when (half) met on all four.
+- The page sends `chooseCard` first, then the lever with the card's id; the lever's `command.applied` cites `card.chosen` when the card was answered within the hour and its lever is that command (`System.cites`).
+- A choice's followed lines sit in a held table (`cameCard`), so "why?" from a result months later still walks back through the ask, the stock line or the law to the card; a law's lines (`came`) are not held and are pruned to this year, except the law's own first lines.
+- The weightiest result is the first alert among each kind's first line, else the first line.
+- A law set again by anything but the card ends the choice's results: "It held until you changed it on <date>" when the player set it, "until the law was changed" otherwise.
+- A refused command is neither counted nor carries a choice on.
+- The herbs plate's reworded line (approved 2026-12-22) uses `{their}`, so it fits whoever is sick.

@@ -25,8 +25,9 @@ export interface Choice {
   /** Counted results so far, and the weightiest (0 when none). */
   came: number;
   best: number;
-  /** The tick the choice's law was set again by something else, if it was. */
+  /** The tick the choice's law was set again by something else, if it was, and whether by you. */
   undone?: number;
+  undoneYou?: boolean;
 }
 
 /** Every choice made on a card, oldest first. */
@@ -46,7 +47,7 @@ export function choicesOf(world: WorldState, content: EngineContent): Choice[] {
       ...{ kind: def.name, title: r['title'] as string, at: chosenAt(r) },
       ...{ line: r['answer'] as number, event: r['line'] as number },
       ...{ came: (r['came'] as number) || 0, best: (r['best'] as number) || 0 },
-      ...(r['undone'] ? { undone: r['undone'] as number } : {}),
+      ...(r['undone'] ? { undone: r['undone'] as number, undoneYou: !!r['undoneYou'] } : {}),
     });
   }
   return out;
@@ -89,4 +90,12 @@ export function lawResults(
     .slice(0, content.cards.came.shown)
     .map((r) => r['line'] as number);
   return { count, lines };
+}
+
+/** The newest first-of-its-kind result of card `card` since `since`, or 0: what is new of it. */
+export function newestSince(world: WorldState, card: number, since: number): number {
+  const rows = tableOf(world, 'cameFirst').filter(
+    (r) => r['owner'] === `c${card}` && (r['at'] as number) >= since,
+  );
+  return (rows.at(-1)?.['line'] as number | undefined) ?? 0;
 }
