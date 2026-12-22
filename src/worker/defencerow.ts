@@ -20,6 +20,10 @@ export function defenceRow(world: WorldState): DefenceRow {
   const level = buildWantOf(world, content, DEFENCE_KIND).level;
   const works = furnitureOf(world)
     .filter((f) => d.works.includes(f['kind'] as string))
+    // The fence is many pieces asked on one line: one row for it, planned while any piece is.
+    .sort((a, b) => Number(a['state'] === 'built') - Number(b['state'] === 'built') || a.id - b.id)
+    .filter((f, n, all) => all.findIndex((g) => g['line'] === f['line']) === n)
+    .sort((a, b) => a.id - b.id)
     .map((f) => {
       const kind = content.buildings.furniture.kinds.find((k) => k.id === f['kind']);
       const why = findEvent(world.log, f['line'] as number)?.data?.['why'];
