@@ -1,4 +1,4 @@
-// V-391/V-392: a broken tool is a ledger line, not an alert; Stock tells what broke this season,
+// V-391/V-393: a broken tool is a ledger line, not an alert; Stock tells what broke this season,
 // and the valley's last tool of a needed kind breaking still alerts, as a danger.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';

@@ -8,8 +8,8 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 
 - [x] Plan and decision card approved 2026-12-21 (V-390)
 - [x] Bell stays on screen beside a long alert (with this spec)
-- [x] Slice 1, quiet the valley (UI): built (V-391, V-392, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
-- [ ] Slice 2, the moot asks you (UI): card approved; the other eleven cards need their round
+- [x] Slice 1, quiet the valley (UI): built (V-391, V-393, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
+- [ ] Slice 2, the moot asks you (UI): card approved; mock-up answered (V-392, `docs/DECISION_CARDS.md`; the herbs line waits for Morgan); build after Slice 1
 - [ ] Slice 3, what came of it (UI)
 - [ ] Gate: Morgan's 30-minute phone playtest
 - [ ] Slice 4, a world that notices (engine)
@@ -44,9 +44,9 @@ Low needs and broken tools show on the strip and Stock, and alert only when they
 
 ### Slice 2: the moot asks you
 
-The stop card becomes the approved decision card. Twelve cards: a dark path begins, a mine fall, a grave sickness, a festering wound, a hungry winter ahead, an attack, a stranger turned away, a dream, a village in need, a feud, a petition, the great work. A turning point leads to an act within 14 days unless a choice prevents it. Closing the card is "say nothing". Done when: 70% of pausing stops in year 1 carry a choice; year 1 at default laws gives 8 to 12 cards on smoke/2 and tallow/1, pausing or not (the mock-up re-measures and brings Morgan any change); each card fits 390 px; every choice works while paused.
+The stop card becomes the approved decision card. Eleven cards (V-392 dropped the festering wound): a dark path begins, a mine fall, a grave sickness, a hungry winter ahead, an attack, a stranger turned away, a dream, a village in need, a feud, a petition, the great work. A turning point leads to an act within 14 days unless a choice prevents it. Closing the card is "say nothing". Done when: 70% of pausing stops in year 1 carry a choice; year 1 at default laws gives 6 to 12 cards on smoke/2 and tallow/1, pausing or not (V-392: asks and law-answerable turning points come as cards too; measured 8 and 7); each card fits 390 px; every choice works while paused.
 
-- Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/turning/MODULE.md`; `src/engine/dark/MODULE.md`; `src/engine/asks/MODULE.md`; `src/engine/story/MODULE.md`
+- Reading list: `docs/DECISION_CARDS.md`; `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/turning/MODULE.md`; `src/engine/dark/MODULE.md`; `src/engine/asks/MODULE.md`; `src/engine/story/MODULE.md`
 
 ### Slice 3: what came of it
 

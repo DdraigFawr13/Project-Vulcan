@@ -27,7 +27,7 @@ test('a faction petitions on the Laws sheet, and the mood word opens its causes'
     .click();
   await page.keyboard.press('Escape');
   // Skip stops on each notable line; the faction's forming is one, and its petition comes with it
-  // as a ledger line (V-392; refusals come first).
+  // as a ledger line (V-393; refusals come first).
   for (let i = 0; i < 20 && !/stand together against/.test(await alertText(page)); i++)
     await skipOnce(page);
   expect(await alertText(page)).toMatch(/stand together against/);
