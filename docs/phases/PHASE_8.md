@@ -10,7 +10,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 1, everyday spells (engine): mock-up V-375, built 2026-12-21 (V-377, `docs/EVERYDAY_SPELLS.md` "Build")
 - [x] Slice 2, the fight (engine): mock-up V-376 (`docs/THE_FIGHT.md`); built 2026-12-21, part 1 V-379, part 2 (trades, bows, breaking, outlaws) V-382
 - [x] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); built in 4 parts (bell, posts, racks, the fight's look) V-384 to V-387
-- [ ] Slice 4, the storyteller (engine): mock-up round `questions-p8-s4-1` answered by recommendation 2026-12-21 (V-380, `docs/STORYTELLER.md`); build next
+- [x] Slice 4, the storyteller (engine): mock-up V-380 (`docs/STORYTELLER.md`); built 2026-12-22 (V-388)
 - [ ] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); build next
 - [ ] Slice 6, fire, outbreak and famine (engine): mock-up round `questions-p8-s6-1` answered by recommendation 2026-12-21 (V-383, `docs/FIRE_AND_FAMINE.md`); build next
 - [ ] Slice 7, below: cave beasts, breaches, the restless dead (engine)
