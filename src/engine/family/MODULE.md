@@ -1,6 +1,6 @@
 # family
 
-Families (P6.1, V-145, V-161): courting, weddings and households, children growing up, orphans taken in, and old age. No lever picks whom anyone marries (V-041).
+Families (P6.1, V-145, V-161): courting, weddings, households, children, orphans taken in, old age. No lever picks who marries (V-041).
 
 - **Public API:** `index.ts`: `familySystem` (in `SYSTEMS` after tales), `FAMILY_TABLES`, `bondOf`, `bondsOf`, `otherOf`, `courtingOf` (0 for no one), `ageOf` (years from `born`), `grown` (at their race's `maturityYears`), `unwed` (alive, grown, not `underAge` (18, any race, V-401), no living partner), `unpairYoung` (`unpair.ts`: parts an older save's pairs under 18), `mayCourt` (both unwed, each drawn to the other: `drawn.ts` draws `orientation` from stream `kin`), `likeOf` (an hour together's worth).
 - **Content:** `family.json` (schema `schemas-family.ts`): `hour`, `leisure` (`doing` values), `near`, `like` (`base`, `shared`, `clash`), `told`, `fade`, `court` (`from`, `days`, `part`), `orientations` (`drawn`: other, same, both, none; `weight`), `feastDays`, `words` (the lines' phrases), `memories` (`wed`, `feast`); events `family.*`; memories `married`, `wedding-feast`.
