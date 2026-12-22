@@ -3,7 +3,7 @@
   "counts": {
     "longFunctions": 24,
     "complexOver25": 19,
-    "complexOver15": 120,
+    "complexOver15": 119,
     "copiedHelpers": 0
   },
   "modules": {
@@ -13,7 +13,7 @@
     "src/engine/map/MODULE.md": 10496,
     "src/engine/wild/MODULE.md": 6948,
     "src/render/MODULE.md": 9070,
-    "src/ui/MODULE.md": 13217,
+    "src/ui/MODULE.md": 13174,
     "src/worker/MODULE.md": 15878
   }
 }
