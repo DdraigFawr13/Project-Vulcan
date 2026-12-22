@@ -199,6 +199,9 @@ describe('the necromancer', () => {
     expect(raised?.actors).toEqual([p.id, d.id]);
     expect(said(raised)).toContain('lay down at dawn');
     expect(logs() - had).toBe(dead.labour.hours);
+    // The goods cite the raising, not the tick: a tick made the save unreadable.
+    const laid = w.entities['item']!.at(-1)!;
+    expect(laid['made']).toBe(lines(w, 'rite.raised')[0]!.id);
   });
 
   it('a raising seen is heard at the moot: warned, then cast out; the kin hold it', () => {

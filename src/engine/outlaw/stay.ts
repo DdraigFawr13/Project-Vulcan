@@ -46,6 +46,7 @@ function campFor(ctx: SystemContext): EntityRow | undefined {
   const id = addEntity(world, 'camp', {
     ...{ ...at, line: 0, since: world.tick, food: 0, known: 0, hungry: 0, raided: 0, poached: 0 },
     ...{ helped: 0, joined: world.tick, tell: [], tellLines: [], told: 0, toldBy: 0, ended: 0 },
+    deeds: '',
   });
   return tableOf(world, 'camp').find((c) => c.id === id);
 }

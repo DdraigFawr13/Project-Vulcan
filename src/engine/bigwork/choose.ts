@@ -220,5 +220,6 @@ function takeUp(
     ...{ stage: 0, x: 0, y: 0, w: 0, h: 0, sx: 0, sy: 0, sw: 0, sh: 0, sent: 0, tried: 0 },
     ...{ part: '', last: '', at: 0 },
     ...{ sited: 0, staged: 0, ...now },
+    ...{ bed: [], dam: [], gate: [], pond: [] },
   });
 }

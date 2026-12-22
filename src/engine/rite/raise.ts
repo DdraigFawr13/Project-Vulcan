@@ -128,7 +128,7 @@ export function raise(ctx: SystemContext, row: EntityRow, p: EntityRow): boolean
     data: { name: p['name'] as string, what: r.what, does: r.does },
   });
   if (r.kind === 'beast') ctx.state['deadBeastUp'] = r.cite;
-  if (r.goods) lay(ctx, door, r.goods);
+  if (r.goods) lay(ctx, door, r.goods, line);
   const seen = witness(ctx, p, door, line);
   addEntity(world, 'raised', {
     ...{ kind: r.kind, of: r.of, what: r.what, by: p.id, home, until: r.until, line },
@@ -138,8 +138,13 @@ export function raise(ctx: SystemContext, row: EntityRow, p: EntityRow): boolean
   return true;
 }
 
-/** The night's goods laid by the door, on the nearest free tiles. */
-function lay(ctx: SystemContext, door: number, goods: { kind: string; n: number }): void {
+/** The night's goods laid by the door under the raising's `line`, on the nearest free tiles. */
+function lay(
+  ctx: SystemContext,
+  door: number,
+  goods: { kind: string; n: number },
+  line: number,
+): void {
   const { world, content } = ctx;
   const W = world.map.width;
   const [dx, dy] = [door % W, Math.floor(door / W)];
@@ -147,7 +152,7 @@ function lay(ctx: SystemContext, door: number, goods: { kind: string; n: number 
     for (let y = dy - r; y <= dy + r; y++)
       for (let x = dx - r; x <= dx + r; x++) {
         if (!freeTile(world, content, x, y)) continue;
-        layItem(world, { kind: goods.kind, count: goods.n, x, y, z: 0, made: world.tick });
+        layItem(world, { kind: goods.kind, count: goods.n, x, y, z: 0, made: line });
         return;
       }
 }
