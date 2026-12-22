@@ -171,3 +171,9 @@ First run of these goals that saw the game. Two earlier testers (2026-12-22-1658
 10. Draw sleeping people lying down: desktop F5 (seen once).
 
 The numbers are the same in both views' reports. The two testers played different valleys, because New game picks a random seed; the repro files open each tester's own seed with `?seed=`.
+
+## Picks
+
+Morgan, 2026-12-22, about both playtest rounds: "Do all as recommended". Read as Keep (fix now) for all 10 action items, and Agree with every finding on round `review-playtest-vulcan-1`. No answers were saved on the form itself, so the triage has no finding-by-finding score. Each fix gets its own PR, with its repro file copied into the project's tests.
+
+Item 1 is a game rule: people court and wed only from the age of 18, for every race. The PR that builds it adds the DECISIONS line.
