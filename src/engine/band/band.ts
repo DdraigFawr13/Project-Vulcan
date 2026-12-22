@@ -1,7 +1,7 @@
 // Draws the band that arrives (P2.1): five people from the valley's neighbouring settlements, each
 // with a culture's given name, an age, attributes from their race, traits, and skills with a fixed
 // potential. Pure: every draw comes from the stream it is given.
-import type { BandDef, EngineContent, RngStream } from '../core/index.ts';
+import { COURTING_AGE, type BandDef, type EngineContent, type RngStream } from '../core/index.ts';
 import { clamp, dice } from '../core/index.ts';
 
 export interface Home {
@@ -123,7 +123,12 @@ export function drawTraits(rng: RngStream, content: EngineContent): string[] {
   return traits;
 }
 
-function drawPerson(rng: RngStream, content: EngineContent, homes: readonly Home[]): Person {
+function drawPerson(
+  rng: RngStream,
+  content: EngineContent,
+  homes: readonly Home[],
+  least = 0,
+): Person {
   const { band } = content;
   const home = rng.weighted(
     homes.map((h) => [h, Math.max(1, Math.floor(60 / Math.max(1, h.days)))] as const),
@@ -136,7 +141,8 @@ function drawPerson(rng: RngStream, content: EngineContent, homes: readonly Home
     1,
     Math.floor((race.lifespanYears * band.ageShare) / 100) - race.maturityYears,
   );
-  const lived = band.minAdult + rng.int(Math.max(1, span - band.minAdult));
+  const from = Math.max(band.minAdult, least - race.maturityYears);
+  const lived = from + rng.int(Math.max(1, span - from));
   const adult = Math.min(100, Math.floor((lived * 100) / span)); // percent of adult life lived
   const [lo, hi] = race.attributeRange as [number, number];
   const attributes: Record<string, number> = {};
@@ -208,18 +214,35 @@ export function drawBand(rng: RngStream, content: EngineContent, homes: readonly
 }
 
 /** A stranger from `home` (P5.9), drawn as one of the band is; `sex` when it must be that one
- * (a couple's second), and a given name none of `taken` has. */
+ * (a couple's second), `least` years old at least, and a given name none of `taken` has. */
 export function drawStranger(
   rng: RngStream,
   content: EngineContent,
   home: Home,
   taken: readonly string[],
   sex?: string,
+  least = 0,
 ): Person {
-  let p = drawPerson(rng, content, [home]);
+  let p = drawPerson(rng, content, [home], least);
   for (let k = 0; k < 20 && (taken.includes(p.name) || (sex && p.sex !== sex)); k += 1)
-    p = drawPerson(rng, content, [home]);
+    p = drawPerson(rng, content, [home], least);
   return p;
+}
+
+/** One stranger, or a couple (`strangers.couple` in 100). Both of a couple are old enough to be
+ * wed (`COURTING_AGE`, V-401): a first one drawn too young is drawn again. */
+export function drawGroup(
+  rng: RngStream,
+  content: EngineContent,
+  home: Home,
+  taken: readonly string[],
+): Person[] {
+  const first = drawStranger(rng, content, home, taken);
+  if (rng.int(100) >= content.strangers.couple) return [first];
+  const least = COURTING_AGE;
+  const a = first.age < least ? drawStranger(rng, content, home, taken, undefined, least) : first;
+  const other = a.sex === 'f' ? 'm' : 'f';
+  return [a, drawStranger(rng, content, home, [...taken, a.name], other, least)];
 }
 
 /** The skill a place is known for and the key that says why: its site kind's, else its culture's

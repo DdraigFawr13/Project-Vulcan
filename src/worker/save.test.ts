@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { content, contentHash } from '../content/index.ts';
 import {
   addEntity,
+  ageOf,
   allLines,
   createSim,
   createWorld,
@@ -14,8 +15,10 @@ import {
   submitCommand,
   TICKS_PER_DAY,
   toNdjson,
+  type EntityRow,
   type System,
 } from '../engine/index.ts';
+import { peopleOf } from './people.ts';
 import { checkSave, OtherVersion, SAVE_VERSION, saveOf, type SaveFile } from './save.ts';
 
 // A test-only entity kind (P2.0): real kinds arrive with P2.1 (colonists) and P2.4 (items). Its
@@ -83,6 +86,36 @@ describe('saves', () => {
     // Two 10-day runs of a whole world (28 days each took 11 s under a full local run; the
     // rule is the same at any length once the sealed segments are in play, as they are by day 10).
   }, 30000);
+
+  // V-401: a valley saved when goblins could wed at 10 opens, with nobody under 18 paired and
+  // whom they are drawn to left off their sheet.
+  it('opens an older save with those wed or courting under 18 unpaired, and no one else', () => {
+    const old = structuredClone(saveOf(world, contentHash));
+    const [a, b, c, d] = old.state.entities['person']!;
+    const year = ageOf(old.state, content, a!) + (a!['born'] as number);
+    const wed = (p: EntityRow, q: EntityRow) => {
+      [p['partner'], q['partner']] = [q.id, p.id];
+      const row = { a: Math.min(p.id, q.id), b: Math.max(p.id, q.id), close: 80, state: 'wed' };
+      addEntity(old.state, 'bond', { ...row, since: 0, line: 1, due: 9e6, expect: 1, last: 0 });
+    };
+    old.state.entities['bond'] = [];
+    Object.assign(a!, { race: 'goblin', born: year - 14 });
+    for (const p of [b!, c!, d!]) p['born'] = year - 60;
+    wed(a!, b!);
+    wed(c!, d!);
+    const loaded = checkSave(structuredClone(old), contentHash, content, sim.tables);
+    const [x, y, z, w] = loaded.entities['person']!;
+    expect([x, y, z, w].map((p) => p!['partner'])).toEqual([0, 0, d!.id, c!.id]);
+    expect(loaded.entities['bond']!.map((r) => r['a'])).toEqual([Math.min(c!.id, d!.id)]);
+    const drawn = new Set(content.family.orientations.flatMap((o) => [o.name, o.woman]));
+    const shows = peopleOf(loaded).map((p) => p.traits.some((t) => drawn.has(t.name)));
+    expect(shows.slice(0, 4)).toEqual([false, true, true, true]);
+    // It plays on, and saves and opens again.
+    step(loaded, sim, 2 * TICKS_PER_DAY);
+    expect(x!['partner']).toBe(0);
+    const again = structuredClone(saveOf(loaded, contentHash));
+    expect(checkSave(again, contentHash, content, sim.tables)).toEqual(loaded);
+  });
 
   it('refuses a save from other content, another format or damaged', () => {
     const save = () => structuredClone(saveOf(world, contentHash));
