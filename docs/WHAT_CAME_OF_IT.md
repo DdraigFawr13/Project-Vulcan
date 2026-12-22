@@ -36,7 +36,7 @@ Round `questions-p8p-s3-1` on the form inbox https://claude.ai/artifact/3uwwnUzq
 
 ## Build (2026-12-22, V-396)
 
-- Measured (`npm run cards -- <seed> -- 1`, year 1 at default laws, then one more season; choices other than Say nothing with a result reached by "why?"): Smoke 2 9 of 11 (82%), Anvil 1 6 of 7 (86%), Tallow 1 7 of 9 (78%), Smoke 2 harsh 9 of 11 (82%). Done when (half) met on all four.
+- Measured (`npm run cards -- <seed> -- 1`, year 1 at default laws, then one more season; choices other than Say nothing with a result reached by "why?"): Smoke 2 9 of 11 (82%), Anvil 1 6 of 7 (86%), Tallow 1 8 of 9 (89%), Smoke 2 harsh 9 of 11 (82%). Done when (half) met on all four.
 - The page sends `chooseCard` first, then the lever with the card's id; the lever's `command.applied` cites `card.chosen` when the card was answered within the hour and its lever is that command (`System.cites`).
 - A choice's followed lines sit in a held table (`cameCard`), so "why?" from a result months later still walks back through the ask, the stock line or the law to the card; a law's lines (`came`) are not held and are pruned to this year, except the law's own first lines.
 - The weightiest result is the first alert among each kind's first line, else the first line.
