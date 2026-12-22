@@ -1,0 +1,65 @@
+{
+  "hour": 6,
+  "quietYear": 336,
+  "pace": { "base": 0.7, "person": 0.03, "wealth": 0.0001, "most": 2.5 },
+  "temper": {
+    "hostile": [
+      { "kind": "war", "word": "war" },
+      { "kind": "feud", "word": "a feud" },
+      { "kind": "hunger", "word": "hunger" }
+    ],
+    "kinds": [
+      { "id": "calm", "from": 0, "factor": 0.75, "words": "calm: no war, feud or hunger on the record of its nearest neighbours" },
+      { "id": "uneasy", "from": 1, "factor": 1, "words": "uneasy: {lines} on its neighbours' record" },
+      { "id": "stormy", "from": 4, "factor": 1.25, "words": "stormy: {lines} on its neighbours' record" }
+    ],
+    "line": " The road says the valley is {words}."
+  },
+  "breather": { "none": 28, "back": 56 },
+  "quiet": { "days": 14, "lines": ["turning.point", "build.homeFlooded", "health.died"] },
+  "deaths": ["health.died"],
+  "wealth": {
+    "goods": {
+      "food": 0.05,
+      "flour": 1,
+      "cloth": 1,
+      "leather": 1,
+      "clothes": 1,
+      "salt": 1,
+      "candles": 1,
+      "soap": 1,
+      "wax": 1,
+      "pots": 1,
+      "fleece": 1,
+      "hides": 1,
+      "draughts": 1,
+      "tools": 3,
+      "luxury": 10
+    },
+    "items": {
+      "iron-ingot": 2,
+      "copper-ingot": 2,
+      "tin-ingot": 2,
+      "bronze-ingot": 2,
+      "gold-ore": 0,
+      "silver-ore": 0,
+      "obsidian": 0,
+      "aura-stone": 0,
+      "herbs": 0,
+      "wares": 1
+    },
+    "skip": ["blade", "bow", "helm", "stone-spear", "bronze-spear", "iron-spear"],
+    "beast": 5
+  },
+  "defences": {
+    "most": 0.33,
+    "works": [
+      { "kind": "watch-post", "cut": 0.15 },
+      { "kind": "guard-post", "cut": 0.1 }
+    ],
+    "racked": 0.04
+  },
+  "kinds": [{ "id": "raid", "weight": 3, "cause": "neighbour", "defences": true }],
+  "wait": 7,
+  "turning": { "perYear": 1.6 }
+}

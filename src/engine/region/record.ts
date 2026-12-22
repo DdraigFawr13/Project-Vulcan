@@ -2,7 +2,7 @@
 // the Story Generator world give someone to leave for, by reason kind (strangers.json `reasons`):
 // hunger, sickness, a feud, war, a people on the move. Each kind keeps its most telling event
 // (the most important, then the latest) in the package's own words. Pure; draws no randomness.
-import type { EngineContent } from '../core/index.ts';
+import type { EngineContent, TemperDef } from '../core/index.ts';
 import { narrator, storyWorld, type WorldState } from './story.ts';
 import { siteOf, valleyOf } from './system.ts';
 
@@ -70,4 +70,27 @@ export function neighboursOf(seed: string, content: EngineContent): Neighbour[] 
   });
   cache.set(seed, out);
   return out;
+}
+
+/** A hostile line on a neighbour's record (V-380 q1): its reason kind and where. */
+export interface HostileLine {
+  neighbour: string;
+  kind: string;
+  line: string;
+}
+
+/** The neighbours' record lines of a hostile kind (storyteller.json `temper.hostile`: a war, a
+ * feud, a famine in their last `strangers.years` years): who may raid, and the valley's temper. */
+export function hostileOf(seed: string, content: EngineContent): HostileLine[] {
+  const kinds = content.storyteller.temper.hostile.map((h) => h.kind);
+  return neighboursOf(seed, content).flatMap((n) =>
+    n.reasons.filter((r) => kinds.includes(r.kind)).map((r) => ({ neighbour: n.name, ...r })),
+  );
+}
+
+/** The valley's temper (V-380 q1): the last kind whose `from` the hostile lines reach. */
+export function temperOf(seed: string, content: EngineContent): TemperDef {
+  const n = hostileOf(seed, content).length;
+  const kinds = content.storyteller.temper.kinds;
+  return kinds.filter((k) => n >= k.from).at(-1) ?? kinds[0]!;
 }

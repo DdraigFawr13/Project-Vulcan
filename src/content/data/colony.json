@@ -101,7 +101,6 @@
   "turning": {
     "hour": 7,
     "blows": ["defy.brawled", "tavern.brawled"],
-    "gap": 3,
     "most": 2,
     "recall": 336,
     "heap": { "lines": 12, "importance": 3 },

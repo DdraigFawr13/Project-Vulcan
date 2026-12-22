@@ -5,6 +5,7 @@ import { addEntity } from '../entity/index.ts';
 import type { System } from '../sim/index.ts';
 import { makeRegion, type Region, type RegionValley } from './region.ts';
 import { list } from '../core/index.ts';
+import { hostileOf, temperOf } from './record.ts';
 
 /** The region seed and valley number a world seed names, or undefined for a plain seed. */
 export function siteOf(seed: string): { region: string; site: number } | undefined {
@@ -22,6 +23,15 @@ export function valleyOf(
   const region = makeRegion(at.region, content);
   const valley = region.valleys[at.site - 1];
   return valley && { region, valley };
+}
+
+/** The valley's temper named once on its settling line (V-380 q1): the hostile record lines. */
+function temperWords(seed: string, content: EngineContent): string {
+  const t = content.storyteller.temper;
+  const word = (k: string) => t.hostile.find((h) => h.kind === k)?.word ?? k;
+  const lines = list(hostileOf(seed, content).map((h) => `${word(h.kind)} at ${h.neighbour}`));
+  const words = temperOf(seed, content).words.replace('{lines}', lines);
+  return t.line.replace('{words}', words);
 }
 
 export const regionSystem: System = {
@@ -54,6 +64,7 @@ export const regionSystem: System = {
         neighbours: list(
           valley.near.map((n) => `${n.name} of the ${n.culture} (${n.days} days ${n.dir})`),
         ),
+        temper: temperWords(ctx.world.seed, ctx.content),
       },
     });
     addEntity(ctx.world, 'colony', { name: valley.name, settled });

@@ -48,6 +48,7 @@ export const STREAMS = [
   'river',
   'storms',
   'cunning',
+  'danger',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 
@@ -153,8 +154,7 @@ export interface MapState {
   biomes: Uint8Array;
   /** How well the ground grows crops, 0 to 100, at `y * width + x`. */
   fertility: Uint8Array;
-  /** What grows or lies on each tile: 0 for nothing, else 1 + an index into
-   * `EngineContent.features`. */
+  /** What grows or lies on a tile: 0 for none, else 1 + an index into `EngineContent.features`. */
   features: Uint8Array;
   /** 1 where rock lies under snow (colder than the snow line), else 0. The tile keeps its rock. */
   snow: Uint8Array;

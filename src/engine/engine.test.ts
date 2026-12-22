@@ -33,6 +33,7 @@ import { counted } from './core/index.ts';
 const fixtureContent: EngineContent = {
   calendar: { ...content.calendar, seasons: content.calendar.monthNames },
   lamp: content.lamp,
+  storyteller: content.storyteller,
   pastimes: content.pastimes,
   leans: content.leans,
   works: content.works,

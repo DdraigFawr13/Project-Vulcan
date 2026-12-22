@@ -27,3 +27,25 @@ Round `questions-p8-s4-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Two threats never within 14 days of each other.
 - The storyteller writes no line of its own: each threat's first line names its cause; skip-ahead stops on it (the Attacks stop).
 - Odds on their own seeded stream: the same seed brings the same threats on the same days.
+
+## Build (V-388)
+
+- **Module `src/engine/story`** (`MODULE.md`), content `storyteller.json`. Hourly before turning, stream `danger`: reads new lines (a death starts the breather; a turning point, a flood into homes or a death starts the quiet spell); at 06:00 lets undrawn threats lapse, then rolls the day's odds × the share of kind weight whose cause stands and, on a hit, writes a `threat` row (kind, neighbour, reason kind, the record's line, citing the settling line). No line of its own; each kind's own slice takes its rows (`threatsDue`) and tells the first line. Until Slice 5, a drawn raid lapses after 7 days, and still starts a quiet spell.
+- **Kinds:** only the raid's cause is checked now (a hostile neighbour, region `hostileOf`); fire, outbreak, breach and dragon join `storyteller.json` with their slices.
+- **Hostile:** the record's `hunger` reason kind (famine, a bad harvest, cold or dry years began, as the mock-up measured), a feud or a war; the settling line names them as "hunger", "a feud", "war". Temper by their count (region `temperOf`), named once on the settling line.
+- **Wealth:** as the round, with raw gold and silver ore, obsidian, aura-stone and herbs at 0, wares 1, the helm artifact not counted.
+- **Defences:** a built watch post 0.15, guard post 0.1, each rack good held 0.04, at most 0.33, on raids only. Walls count once Slice 5 builds them.
+- **Turning points:** the three-season `gap` is gone; at 07:00 with enough since the last (V-331) and a kind ready, on a calm day, at 1.6 a year by odds (`storyteller.turning.perYear`); at most two a year; the elder's death and a killing still at once.
+- **Measured (P8.7; build commit with turning at 1 a year; three years each, Smoke 2.2 and Tallow 2.1 years, time-boxed; runner and data in the project files `vulcan/p8-s4-build/`):** mean daily odds in years 2 and 3 (threats a year, after quiet spells and breathers), threats drawn, turning points:
+
+| Valley | Temper (hostile lines) | Odds y2 / y3 | Threats drawn | Turning points (days) | Deaths |
+| --- | --- | --- | --- | --- | --- |
+| Anvil | uneasy (1) | 0.86 / 0.83 | 2 (Kraghthar, hunger) | 333, 643, 729 | 1 |
+| Smoke | uneasy (1) | 1.23 / 0.25 (to day 755) | 1 (Azgahold, feud) | none | 0 |
+| Tallow | stormy (4) | 1.33 / 0.18 (to day 699) | 0 | 240, 328, 344 | 1 |
+| Crow | uneasy (3) | 0.77 / 0.99 | 0 | 248, 395 | 1 |
+| Glen | calm (0) | 0.57 / 0.76 | 0 (no hostile neighbour) | 543, 951 | 2 |
+| Ledger | uneasy (3) | 0.99 / 1.11 | 2 (Holmholm, Ketilfjord, hunger) | none | 0 |
+
+  Every drawn threat names a hostile neighbour's record line; none in a first year. Pace at the end: 0.79 (Glen, 8 people) to 2.12 (Tallow, 23 people, wealth 3,074). Turning points came 10 in 16.3 valley-years (0.6 a year, two valleys none), short of "about one a year", so `turning.perYear` went to 1.6; re-run on Crow, Ledger and Smoke (same seeds; the day's roll is the same draw, so the days match where both hit): Crow 248, 395 in 3 years, Ledger 133, 247 by day 951, Smoke 226 by day 615, about 0.65 a year. Turning points are now rare and uneven (a kind must be ready on a calm day); left to the Phase 8 balance slice with the three-run limit spent.
+- **Left:** any `health.died` brings the breather, an outlaw dying at the camp too.

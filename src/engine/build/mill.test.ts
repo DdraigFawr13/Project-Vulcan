@@ -14,6 +14,7 @@ import {
   withoutAccidents,
 } from '../index.ts';
 import { tablesProblem } from '../entity/index.ts';
+import { isDown } from '../health/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import { furnitureOf, hallOf, millOf, roomsOf, turning } from './index.ts';
 import { millsOf } from './mill.ts';
@@ -29,6 +30,8 @@ let hallAtFeast: boolean | undefined;
 // Who was walking to the supper in the hour it was eaten and missed it: it waits for them until
 // its hard stop (people feast.ts), so one finishing a dig deep below may come too late.
 let lateToFeast: number[] = [];
+// Who was laid up (down) when it was eaten: the supper does not wait for them (people feast.ts).
+let downAtFeast: number[] = [];
 let atMill: WorldState | undefined;
 const hallRoom = (w: WorldState) =>
   roomsOf(w, content).some((r) => r.h.id === hallOf(w)?.id && r.room?.tiles.length);
@@ -46,6 +49,7 @@ const until = (w: WorldState, done: () => boolean, days: number) => {
       hallAtFeast = hallRoom(w);
       const ate = hour.find((e) => e.type === 'hall.feast')!.actors ?? [];
       lateToFeast = walking.filter((id) => !ate.includes(id));
+      downAtFeast = (w.entities['person'] ?? []).filter((p) => isDown(w, p.id)).map((p) => p.id);
     }
     if (!atMill && millOf(w)) atMill = structuredClone(w);
   }
@@ -72,12 +76,12 @@ describe('the mill and harvest home', () => {
     expect(feasts[0]!.data['where']).toBe(
       hallAtFeast ? 'in the hall' : 'round the fire on the green',
     );
-    // Everyone but a scout out on a trip, who camps where night finds them (V-206), and anyone
+    // Everyone but one laid up, a scout out on a trip, who camps where night finds them (V-206), and anyone
     // still on the way at the hard stop; most of the band is there.
     const scout = (p: { [k: string]: unknown }) =>
       p['packed'] && p['job'] === content.work.scout.job;
     const home = (world.entities['person'] ?? []).filter(
-      (p) => p['status'] === 'alive' && !scout(p),
+      (p) => p['status'] === 'alive' && !scout(p) && !downAtFeast.includes(p.id),
     );
     expect(home.length).toBeGreaterThan(1);
     expect(lateToFeast.length * 2).toBeLessThan(home.length);
