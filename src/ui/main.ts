@@ -56,6 +56,7 @@ let titleWaits = false;
 const cover = (on: boolean): void => void hudRoot.classList.toggle('covered', on);
 const pace = new SpeedState(send, () => !stopped && ready && !saves.loading);
 const setSpeed = pace.set;
+pace.beforeRun = () => hud.time.decision.commit(); // a card's choice goes before time runs
 const renderer = startRenderer(parent, {
   onHover: (tile) => hud.showTile(tile),
   onSelect: (tile) => {
@@ -74,6 +75,8 @@ const hud = new Hud(
   {
     setSpeed,
     jump: (span) => ready && !stopped && !saves.loading && void send({ type: 'jump', span }),
+    command: (kind, data) => send({ type: 'command', tick: worldTick + 1, kind, data }),
+    why: (id) => send({ type: 'why', id }),
     zoom: (direction) => renderer.zoomStep(direction),
     level: (direction) => setLevel(level + direction),
     reload: () => location.reload(),
@@ -139,11 +142,8 @@ stops.more = () => sheets.recapRows();
 const picker = new Picker(hudRoot, {
   settle: (chosen) => {
     // A reload comes straight back to this valley; New game or a new seed opens the picker again.
-    history.replaceState(
-      null,
-      '',
-      `?seed=${encodeURIComponent(seed)}&site=${chosen}${debug ? '&debug' : ''}`,
-    );
+    const url = `?seed=${encodeURIComponent(seed)}&site=${chosen}${debug ? '&debug' : ''}`;
+    history.replaceState(null, '', url);
     picker.hide();
     hud.showScreen('Waking the valley', 'Settling the band in the valley.');
     send({ type: 'settle', site: chosen });

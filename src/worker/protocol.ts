@@ -2,7 +2,7 @@
 // Speed and pause are worker settings, not game commands, so they never enter the command log.
 // Saving, exporting and the inspector's questions only read the world: answering them never
 // steps it, writes a ledger line or draws from an RNG stream.
-import type { MagicSection, TakenView } from './protocol-people.ts';
+import type { MagicSection, TakenView, WalkerView } from './protocol-people.ts';
 import type { AsksView } from './protocol-asks.ts';
 import type { Command, EventData } from '../engine/index.ts';
 import type { RegionView, ValleyPreview } from './protocol-region.ts';
@@ -11,7 +11,6 @@ import type { GoodsView, ItemView, StockView, StoreView, WorksView } from './pro
 export type { GoodsView, ItemView, Spot3, StockView } from './protocol-goods.ts';
 import type { HoursView, LawView } from './protocol-law.ts';
 export type { AnswerView, HoursView, LawView, StrangersLawView } from './protocol-law.ts';
-import type { WalkerView } from './protocol-people.ts';
 export type { HealthView, NeedView, StrangerView, WalkerView } from './protocol-people.ts';
 import type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
 import type { AuraView, FindMark, FindView, TripsView, WeatherView } from './protocol-land.ts';
@@ -27,8 +26,8 @@ import type {
   RoomView,
   ShaftView,
 } from './protocol-build.ts';
-
 import type {
+  CardView,
   JumpSpan,
   JumpEndView,
   JumpView,
@@ -324,6 +323,7 @@ export type FromWorker =
       /** The jump that ended since the last snapshot, once. */
       jumpEnd?: JumpEndView;
       landings: LandingsView;
+      card?: CardView; // the newest open decision card (8P Slice 2)
       /** The colony's day (P2.5): work from and until, and bedtime, in whole hours; since P4.8 the
        * hours the work-hours law sets this season. */
       day: HoursView;

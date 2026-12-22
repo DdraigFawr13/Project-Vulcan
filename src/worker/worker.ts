@@ -7,13 +7,9 @@ import { content, contentHash } from '../content/index.ts';
 import {
   applyDue,
   townNamed,
-  chunksAcross,
-  chunksDown,
-  chunkTiles,
   createSim,
   createWorld,
   lawHours,
-  layerOf,
   makeRegion,
   neighboursOf,
   siteOf,
@@ -30,9 +26,11 @@ import {
 import { createPace, jump, jumpDone, setSpeed, SKIP_MS, ticksDue } from './pace.ts';
 import { cutJump, runTicks, type Clock } from './clock.ts';
 import { alertsSim, landing, landingsOf, stopSettings } from './stops.ts';
+import { cardView } from './cardview.ts';
+import { changedChunks } from './chunksent.ts';
 import { recapFeed } from './recaps.ts';
 import { createTiming, recordTick, timedSystems } from './timing.ts';
-import type { ChunkView, FromWorker, LedgerLine, ToWorker } from './protocol.ts';
+import type { FromWorker, LedgerLine, ToWorker } from './protocol.ts';
 import type { JumpEndView, JumpSpan, JumpView } from './protocol-time.ts';
 import { pickerBuffers, previewOf, regionView } from './region.ts';
 import { checkSave, OtherVersion } from './save.ts';
@@ -149,27 +147,6 @@ function jumpEndView(): JumpEndView | undefined {
 /** Line `e` for the page, as the running world sees it. */
 const line = (e: SimEvent | Stub): LedgerLine => lineOf(world, alertsSim(sim, clock.stops), e);
 
-/** Chunks changed since they were last sent, on every reached level; a surface chunk also when
- * its known land grew (6W Slice 6). */
-function changedChunks(w: WorldState): ChunkView[] {
-  const chunks: ChunkView[] = [];
-  const across = chunksAcross(w.map);
-  const grown = knownSent.grown(w.map, w.tick);
-  for (let z = 0; z <= w.map.levels.length; z += 1) {
-    const layer = layerOf(w.map, z);
-    if (!layer) continue;
-    const seen = (sent[z] ??= []);
-    for (let cy = 0; cy < chunksDown(w.map); cy += 1)
-      for (let cx = 0; cx < across; cx += 1) {
-        const i = cy * across + cx;
-        if (seen[i] === layer.chunkVersions[i] && !(z === 0 && grown.has(i))) continue;
-        seen[i] = layer.chunkVersions[i]!;
-        chunks.push(chunkTiles(w.map, cx, cy, z, w.tick));
-      }
-  }
-  return chunks;
-}
-
 function snapshot(w: WorldState): void {
   const yesterday = yesterdayOf(w, content);
   // The Build view goes out only when it changes, like the chunks.
@@ -185,7 +162,7 @@ function snapshot(w: WorldState): void {
     post({ type: 'events', batch: unposted.map(line) });
     unposted = [];
   }
-  const chunks = changedChunks(w);
+  const chunks = changedChunks(w, sent, knownSent.grown(w.map, w.tick));
   const finds = findsSent.next(w);
   const [reeve, tithe, fight] = [reeveView(w), titheView(w), fightView(w)];
   post(
@@ -198,6 +175,7 @@ function snapshot(w: WorldState): void {
       ...(clock.pace.span && { jump: jumpView(w.tick) }),
       ...(jumpEnd && { jumpEnd }),
       landings: landingsOf(w.tick),
+      ...cardView(w, clock.stops),
       day: { ...lawHours(w, content), ...sunOf(w.tick) },
       law: lawsOf(w, line),
       asks: asksView(w, line),

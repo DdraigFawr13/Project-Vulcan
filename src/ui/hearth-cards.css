@@ -1,0 +1,50 @@
+/* The decision card (8P Slice 2, approved mock-up): the tray's paper card in the stop card's
+   place, a small kicker over a large title, what is known with its "why?", then a full-width iron
+   plate per choice, its name in the label face over one italic line of likely cost. Once chosen,
+   "You decided" with Think again and Go on. It scrolls inside the screen on a short phone. */
+.tray.decision {
+  max-height: calc(100dvh - var(--bar-h, 64px) - 16px);
+  overflow-y: auto;
+}
+.decision .cardhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.decision .kicker {
+  font: 400 12px/1.3 var(--label);
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+.decision p {
+  margin: 4px 0 8px;
+  font: 400 16px/1.3 var(--read);
+  color: var(--ink);
+}
+#hud .decision button.cardplate {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 66px;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  text-align: left;
+}
+#hud .decision button.cardplate b {
+  font: 400 13px/1.1 var(--label);
+}
+#hud .decision button.cardplate small {
+  font: italic 400 15px/1.25 var(--read);
+  text-shadow: none;
+}
+#hud .decision .jumps button {
+  min-height: 56px;
+}
+#hud .decision .jumps button.go {
+  border-image-source: var(--plate-on);
+  color: var(--oak-dark);
+  text-shadow: none;
+}

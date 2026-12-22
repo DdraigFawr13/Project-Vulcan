@@ -15,7 +15,7 @@ import type {
   WeatherView,
 } from '../worker/index.ts';
 import { el } from './dom.ts';
-import { TimeBar } from './timebar.ts';
+import { TimeBar, type TimeActions } from './timebar.ts';
 import { versionTag } from './version.ts';
 
 /** The panels the bar opens. */
@@ -34,7 +34,7 @@ export type PanelButton =
   | 'river'
   | 'stops';
 
-export interface HudActions {
+export interface HudActions extends Pick<TimeActions, 'command' | 'why'> {
   setSpeed(speed: Speed): void;
   /** Jump ahead (V-191): to the next Pause or Slow line, or a month, a season or a year. */
   jump(span: JumpSpan): void;
@@ -116,9 +116,8 @@ export class Hud {
     // iOS Safari applies :active (the pressed plate) only when the page listens for touches.
     document.addEventListener('touchstart', () => {}, { passive: true });
     this.debug.hidden = !debug;
-    const { setSpeed, jump, stay } = actions;
     const stops = () => actions.togglePanel('stops');
-    this.time = new TimeBar({ setSpeed, jump, stay, stops, opened: () => this.showMenu(false) });
+    this.time = new TimeBar({ ...actions, stops, opened: () => this.showMenu(false) });
     const group = this.time.group;
     this.mood.addEventListener('click', () => actions.togglePanel('mood'));
     this.stage.addEventListener('click', () => actions.togglePanel('town'));
@@ -162,7 +161,7 @@ export class Hud {
     this.menu = { root: menu, button: more };
     const status = el('div', { class: 'status' });
     status.append(group, panels);
-    bar.append(this.clock, status, this.time.line, this.time.tray, this.time.card);
+    bar.append(this.clock, status, this.time.line, this.time.tray, ...this.time.cards);
     const zoom = el('div', { class: 'hud zoom' });
     this.up.addEventListener('click', () => actions.level(-1));
     this.down.addEventListener('click', () => actions.level(1));
@@ -208,6 +207,7 @@ export class Hud {
     town?: { word: string; way?: { word?: string } };
     /** The river's plate and sheet (6F Slice 8). */
     river?: RiverView;
+    card?: NonNullable<Parameters<TimeBar['show']>[0]['card']>;
   }): void {
     const { clock, tick, at, weather, mood } = s;
     const pad = (n: number) => String(n).padStart(2, '0');

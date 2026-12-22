@@ -1,0 +1,59 @@
+import { expect, test, type Page } from '@playwright/test';
+import { phoneRules, settle, tick } from './helpers';
+
+// The decision card at 390 px (8P Slice 2, V-390, V-392), in its own spec and the alone lane (its
+// first card is weeks into the year): Next event stops on the card, which sits in the stop card's
+// place with its plates, Say nothing last; a plate is chosen while paused (the clock does not move),
+// Think again takes it back, and Go on sends it, so the Ledger tells what was chosen. Which cards
+// rise and what each plate does is src/engine/card/card.test.ts.
+test.describe.configure({ mode: 'serial', timeout: 120_000 });
+
+let page: Page;
+const errors: string[] = [];
+const card = () => page.getByTestId('decision');
+
+test.beforeAll(async ({ browser }) => {
+  page = await (await browser.newContext()).newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  // Only Decisions pause: Next event runs to the first card.
+  await settle(page, 'tallow', 1, true, 'note', { cards: 'pause' });
+});
+test.afterAll(() => page.context().close());
+
+test('Next event stops on a decision card that fits a phone', async () => {
+  await page.getByTestId('jump-open').click();
+  await page.getByTestId('jump-next').click();
+  await expect(card()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('jump-stopped')).toBeHidden();
+  await expect(page.getByTestId('card-title')).not.toBeEmpty();
+  const plates = card().locator('button.cardplate');
+  expect(await plates.count()).toBeGreaterThanOrEqual(2);
+  await expect(plates.last().locator('b')).toHaveText('Say nothing');
+  const box = (await card().boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(await phoneRules(page)).toEqual([]);
+});
+
+test('a choice is made while paused, taken back, and sent when time runs', async () => {
+  const at = await tick(page);
+  const first = card().locator('button.cardplate').first();
+  const name = (await first.locator('b').textContent())!;
+  await first.click();
+  await expect(card()).toContainText('You decided');
+  await page.getByTestId('card-back').click();
+  await expect(card().locator('button.cardplate').first()).toBeVisible();
+  await card().locator('button.cardplate').first().click();
+  // Still paused: choosing never moved the clock.
+  expect(await tick(page)).toBe(at);
+  await page.getByTestId('card-on').click();
+  await expect(card()).toBeHidden();
+  await expect.poll(() => tick(page)).toBeGreaterThan(at);
+  await page.getByTestId('speed-0').click();
+  await page.getByTestId('open-ledger').click();
+  await expect(page.getByTestId('panel')).toContainText(`you chose "${name}"`, {
+    timeout: 15_000,
+  });
+  expect(errors).toEqual([]);
+});
