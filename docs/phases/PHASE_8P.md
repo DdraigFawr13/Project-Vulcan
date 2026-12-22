@@ -15,52 +15,52 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [ ] Slice 4, a world that notices (engine)
 - [ ] Slice 5, a valley with a purpose (UI)
 - [ ] Slice 6, someone to follow (UI)
-- [ ] Speed pass (Phase 8 Slice 12, moved here)
+- [ ] Speed pass (`PHASE_8.md` Slice 12, moved here)
 - [ ] Balance and review
 
 ## The rule all of this keeps (V-015, V-041)
 
-A choice acts through a law, a stock level, a building want or what the valley knows. It never gives one person a task, moves anyone or picks a target in a fight. Colonists still weigh it and may refuse. New with V-390: a card may let the valley hear a secret about a named person; that tells people something and orders nobody.
+A choice acts through a law, a stock level, a building want or what the valley knows. It never gives one person a task, moves anyone or picks a target in a fight. Colonists still weigh it and may refuse. New with V-390: a card may let the valley hear a secret about a named grown-up, never a child's; that tells people something and orders nobody, and what follows is the valley's own law.
 
 ## Design (VR-62)
 
-- **Cards (Slices 2, 3).** Owns: content `cards.json` (the lines a card answers, its words, two or three choices, each choice's lever and its likely cost) and a row per card answered (card, line, choice, tick). Reads: the stopping line, the law weighing for who would welcome or resent a choice. Gives: a command for the choice, a ledger line that later lines cite. Lever reused: `setLaw`, `setStock`, `setBuild`, `takeAsk`; one new command, letting the valley hear a secret, through `dark`'s own spreading. Fact home: `cards.json`. Fails: a line with no card stops as today. Test: no choice's command names a person to do a task.
+- **Cards (Slices 2, 3).** Owns: content `cards.json` (the lines a card answers, its words, two or three choices, each choice's lever and its likely cost) and a row per card raised (card, line, choice or held, tick), which holds its lines like a memory (V-177). Raised by: a queue in engine state fed by each card's lines, whether or not the player's stop settings pause on them. Reads: the line, the law weighing for who would welcome or resent a choice. Gives: a command for the choice, a ledger line that later lines cite. Lever reused: `setLaw`, `setStock`, `setBuild`, `takeAsk`; one new command, letting the valley hear a secret, through `dark`'s own spreading. Fact home: `cards.json`. Fails: a line with no card stops as today. Test: no choice's command names a person to do a task. Headless checks choose the first choice that is not "say nothing". Rules the checks found: `docs/PLAY_PASS.md` "Settled by the spec checks".
 - **Alerts (Slice 1).** Owns nothing new: `events.json` `notable` and the emitting systems' own limits. Fails: a need that lasts still alerts. Test: alert counts for year 1.
 - **Arrivals (Slice 4).** Grown from band `strangers.ts` and `strangers.json` `draw`. Reads: laws, town path, songs, regard. Lever reused: every law. Fails: a valley nobody has heard of still gets the base odds. Test: the same seed under two law sets.
 - **Promise and aims (Slice 5).** Owns: the promise and the season's aim (a row each, with their causes). Reads: founders' traits and homes, stores, leans, asks, threats. Gives: starting laws through `setLaw`; a line when kept or broken; the chronicle's judgement. Fails: no aim fits, so none is offered. Test: every aim cites the state it came from.
 - **Following (Slice 6).** Owns: who is followed, a page setting and never a command. Reads: `tales`, `annals`, `self`. Fails: the followed one dies or leaves, and the page offers who comes next. Test: the same seed gives the same ledger with and without following.
 
-Left out on purpose: direct orders, cards written by an LLM, new dark or magic paths, new trades.
+Left out on purpose: direct orders and cards written by an LLM. No new dark or magic paths, trades or Phase 9 work until the gate passes.
 
 ## Slices
 
 Numbers are starting targets, settled at each mock-up. Each unapproved slice gets its round, then a fresh build thread (VR-74); over 1,200 lines it splits (VR-58).
 
-### Slice 1: quiet the valley
+### Slice 1: quiet the valley (UI and engine)
 
-Low needs and broken tools show on the strip and Stock, and alert only when they last or put someone at risk; a person's refusal of the same law is told once until it changes; a disbanded faction does not re-form on the same law within a season; fires fold into one line a day; the mood word weighs the sick and hurt; "keeps keep a watch" is worded right. Done when: year 1 on smoke/2 and tallow/1 raises at most 60 alerts at default laws and 150 at harsh ones (407, 273 and 3,018 measured), and no death, attack or food line is lost.
+Low needs and broken tools show on the strip and Stock, and alert only when they last or put someone at risk; a person's refusal of the same law is told once until it changes; a disbanded faction does not re-form on the same law within a season; fires fold into one line a day; the mood word weighs the sick and hurt; "keeps keep a watch" is worded right. Done when: year 1 on smoke/2 and tallow/1 raises at most 60 alerts at default laws, and smoke/2 at most 150 at harsh ones (407, 273 and 3,018 measured before the storyteller; re-measured first), and no death, attack or food line is lost.
 
 - Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/colony/MODULE.md`; `src/engine/needs/MODULE.md`; `src/engine/law/MODULE.md`
 
 ### Slice 2: the moot asks you
 
-The stop card becomes the approved decision card. Twelve cards: a dark path begins, a mine fall, a grave sickness, a festering wound, a hungry winter ahead, an attack, a stranger turned away, a dream, a village in need, a feud, a petition, the great work. A turning point leads to an act within 14 days unless a choice prevents it. Closing the card is "say nothing". Done when: 70% of pausing stops in year 1 carry a choice; year 1 at default laws gives 8 to 12 decisions; each card fits 390 px; every choice works while paused.
+The stop card becomes the approved decision card. Twelve cards: a dark path begins, a mine fall, a grave sickness, a festering wound, a hungry winter ahead, an attack, a stranger turned away, a dream, a village in need, a feud, a petition, the great work. A turning point leads to an act within 14 days unless a choice prevents it. Closing the card is "say nothing". Done when: 70% of pausing stops in year 1 carry a choice; year 1 at default laws gives 8 to 12 cards on smoke/2 and tallow/1, pausing or not (the mock-up re-measures and brings Morgan any change); each card fits 390 px; every choice works while paused.
 
 - Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/turning/MODULE.md`; `src/engine/dark/MODULE.md`; `src/engine/asks/MODULE.md`; `src/engine/story/MODULE.md`
 
 ### Slice 3: what came of it
 
-A line caused by a choice names it. The season's chronicle opens with "What you decided", each choice with its result so far. The Laws sheet shows what each law caused this year. Done when: half of a year's choices have a cited result by the end of the next season, each reached by "why?".
+A line caused by a choice names it. The season's chronicle opens with "What you decided", each choice with its result so far. The Laws sheet shows what each law caused this year. Done when: half of a year's choices other than "say nothing" have a cited result by the end of the next season, each reached by "why?".
 
 - Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/annals/MODULE.md`; `src/engine/log/MODULE.md`; `src/engine/law/MODULE.md`
 
 ### Gate: Morgan's playtest
 
-Thirty minutes on the phone. Was there a decision worth hesitating over? Did a result trace back to it? Was there a wish to play one more season? A no on either of the first two sends Slice 2 back for rework before Slice 4 starts.
+Thirty minutes on the phone; Slice 4 waits for Morgan's answer. Was there a decision worth hesitating over? Did a result trace back to it? Was there a wish to play one more season? A no on either of the first two sends Slice 2 back for rework before Slice 4 starts.
 
 ### Slice 4: a world that notices
 
-Strangers may come on any day; laws, the town's way and its name change who comes; village asks grow from 3 kinds to at least 12, none repeated within a year; a village helped or refused sends a different second visit. Done when: on one seed, harsh and default laws share at most half their arrivals after the first season (the first four groups were the same people on the same days).
+Strangers may come on any day; laws, the town's way and its name change who comes; village asks grow from 3 kinds to at least 12, none repeated within a year; a village helped or refused sends a different second visit. Done when: on three seeds, harsh and default laws share at most half their arrivals after the first season (the first four groups were the same people on the same days), and each arrival line names what drew them.
 
 - Reading list: `docs/PLAY_PASS.md`; `docs/STRANGERS_AND_HOMES.md`; `src/engine/band/MODULE.md`; `src/engine/asks/MODULE.md`; `src/engine/region/MODULE.md`
 
@@ -72,6 +72,6 @@ Arrival ends with a founding promise the player chooses from three drawn from th
 
 ### Slice 6: someone to follow
 
-Follow one colonist: their lines come first in the alerts and the chronicle; at their death their life is told in order and kin, a rival or an apprentice is offered next. Founders' faces differ clearly. Takes the "lives of the notable dead" from Phase 8 Slice 11. Done when: a followed life reads as a story on one page.
+Follow one colonist: their lines come first in the alerts and the chronicle; at their death their life is told in order and kin, a rival or an apprentice is offered next. Founders' faces differ clearly. Takes the "lives of the notable dead" from Phase 8 Slice 11. The followed one's lines are held like a memory (V-177). Done when: a followed life reads as a story on one page (Morgan's sign-off).
 
 - Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/tales/MODULE.md`; `src/engine/annals/MODULE.md`; `src/engine/self/MODULE.md`

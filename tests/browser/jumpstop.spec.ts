@@ -33,6 +33,8 @@ test('a season jump that stops early shows the line on a card, and no recap', as
   await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
   expect(await phoneRules(page)).toEqual([]);
   // The long line that stopped it cuts short: the alert and Bell stay on screen.
+  const txt = page.getByTestId('alert').locator('.txt');
+  expect(await txt.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
   for (const id of ['alert', 'bell']) {
     const box = (await page.getByTestId(id).boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(390);

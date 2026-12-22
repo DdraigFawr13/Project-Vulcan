@@ -48,3 +48,17 @@ Drawn over the real scene at 390 px. Paper card in the stop card's place: a Silk
 - At most one card a week of game time, except a death or an attack; a card kind rests a season after use. Held cards become ordinary alerts.
 - No card about a child's secret, and no choice that exposes, blames or sentences a child.
 - A choice shows only what the player may know, and its cost is a likelihood, not a promise.
+
+## Settled by the spec checks (2026-12-22)
+
+Fresh-context checks and a reviewer read the spec before merge. What they found that the slices must keep:
+
+- **A card is raised, not only stopped.** Cards come from a queue in engine state fed by their lines, whatever the player's stop settings. A dark path that begins in secret makes no stop today (`dark/MODULE.md` "secret lines are not notable"), so its card is raised from `dark.opened` itself. A held card becomes an ordinary alert, and Slice 1's limits count it.
+- **Hearing a secret.** The new command adds the tale that the path's own `dark.known` rule reads, held by the grown-ups at the moot, so the valley comes to know it by its usual test. What follows (losing the elder's place, being cast out under the valley's laws) is the valley's own law, not a target the player picks. Never about a child. Slice 2's mock-up names the tale and checks each outcome an exposure can reach on a real seed.
+- **When a choice acts.** A choice takes effect when time runs again; until then Think again undoes it. "Say nothing" is a choice: its row is kept, and the ledger says you knew.
+- **The herbs plate.** Raising herbs to Plenty needs a gatherer, a healer and the herb months, and the quack skips only those who already had a draught (`dark/cure.ts`). Slice 2 proves the plate's effect on smoke/1; if it does not hold, the likely-cost line is reworded as a likelihood and shown to Morgan, since the card was approved as drawn.
+- **Kept lines.** Card rows and the followed person hold their lines like a memory (V-177), so "why?" and a followed life do not end at "An older record".
+- **Alerts and recaps.** `notable` also decides what the recaps keep (`annals/collect.ts`). Slice 1 separates what alerts from what the chronicle keeps, and checks the same seed's chronicle before and after.
+- **Aims and promises.** Slice 5's mock-up names, for each promise and aim, its lever (a law, stock level, building want or ask), what keeps or breaks it, and when an aim ends. A law change that would break the promise says so before it is made.
+- **Arrivals.** Slice 4's check runs on three seeds and each arrival names what drew it, so a difference is not chance alone.
+- **Not taken:** building two or three cards before the gate instead of twelve. Morgan's plan has the gate test the full Slice 2.
