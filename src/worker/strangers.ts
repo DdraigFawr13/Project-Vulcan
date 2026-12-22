@@ -27,7 +27,7 @@ import {
 import { answerView, lawView } from './law.ts';
 import { ringView } from './defenceview.ts';
 import { colonyView } from './colonyview.ts';
-import { ruledIds, ruledView } from './lawsheet.ts';
+import { cameView, ruledIds, ruledView } from './lawsheet.ts';
 import type { HouseView } from './protocol-build.ts';
 import type { AnswerView, LawView, StrangersLawView } from './protocol-law.ts';
 import type { LedgerLine } from './protocol.ts';
@@ -121,8 +121,8 @@ export function strangerOf(world: WorldState, p: EntityRow): StrangerView | unde
   };
 }
 
-/** Households who want a home of their own and have none built to sleep in, the longest waiting
- * first and a couple before someone alone the same day: each as its lowest id's row. */
+/** Households wanting a home and sleeping in none, longest waiting first, a couple first on a day;
+ * each as its lowest id's row. */
 function waiting(world: WorldState): EntityRow[][] {
   const seen = new Set<number>();
   const out: EntityRow[][] = [];
@@ -396,4 +396,5 @@ export const lawsOf = (world: WorldState, line?: Parameters<typeof ruledView>[2]
   ruled: ruledIds(world).map((id) => ruledView(world, id, line)),
   colony: colonyView(world),
   bell: ringView(world),
+  came: cameView(world, line),
 });

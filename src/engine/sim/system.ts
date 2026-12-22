@@ -35,6 +35,9 @@ export interface System {
    * when a world is loaded from a save, which already holds what it laid out. */
   init?(ctx: SystemContext): void;
   run?(ctx: SystemContext): void;
+  /** The line a command answers, if this system knows one (a card's choice sent with its lever):
+   * the command's `command.applied` line cites it. */
+  cites?(world: WorldState, command: Command): number | undefined;
   /** Handlers by command kind. `cause` is the `command.applied` event, for cause links. */
   commands?: Readonly<
     Record<string, (ctx: SystemContext, command: Command, cause: number) => void>

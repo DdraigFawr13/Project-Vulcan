@@ -109,3 +109,4 @@ export function ruledView(world: WorldState, id: string, line?: Line): RuledLawV
     ...(id === MILITIA && { bell: bellView(world) }),
   };
 }
+export { cameView } from './cameview.ts';

@@ -57,6 +57,9 @@ export function raiseCards(ctx: SystemContext): void {
   for (const { e, def } of found) raise(ctx, def, e);
 }
 
+/** What came of it (Slice 3, `came.ts`): nothing yet, until it is answered. */
+const UNFOLLOWED = { chosen: 0, until: 0, undone: 0, undoneYou: 0, came: 0, best: 0, bestAlert: 0 };
+
 /** One card: raised and told, or held. */
 function raise(ctx: SystemContext, def: CardKindDef, e: SimEvent): void {
   const { world, content } = ctx;
@@ -66,8 +69,8 @@ function raise(ctx: SystemContext, def: CardKindDef, e: SimEvent): void {
   // The words as offered are kept: the answer tells them, and only an offered plate is taken.
   const offered = JSON.stringify(Object.fromEntries(words.plates.map((p) => [p.id, p.name])));
   const about = aboutOf(def, e);
-  const row = { kind: def.id, line: e.id, at: world.tick, about, plate: '', answer: 0 };
-  const said = { title: words.title, offered };
+  const row = { kind: def.id, line: e.id, at: world.tick, about, plate: '', answer: 0, lever: '' };
+  const said = { title: words.title, offered, ...UNFOLLOWED };
   if (!allowed(world, content, def.id)) {
     addEntity(world, 'card', { ...row, ...said, state: 'held', raised: 0 });
     return;

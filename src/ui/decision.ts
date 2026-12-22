@@ -1,8 +1,8 @@
 // The decision card (Phase 8P Slice 2, V-390, approved as drawn): paper in the stop card's place
 // while play is paused on an open card. A kicker, the title, what is known, then a full-width
 // iron plate per choice with its name and one italic line of likely cost. A choice is held here
-// until time runs again (Think again undoes it); then the page sends the plate's lever, a command
-// the game already has, and `chooseCard`. Closing the card, or running time without a choice, is
+// until time runs again (Think again undoes it); then the page sends `chooseCard` and the plate's
+// lever, a command the game already has, naming the card. Closing the card, or running time without a choice, is
 // Say nothing. Shows what the worker says; decides nothing (GAME-02).
 import type { CardView } from '../worker/index.ts';
 import { el } from './dom.ts';
@@ -70,8 +70,11 @@ export class DecisionCard {
     this.answered.add(card.id);
     this.root.hidden = true;
     if (!plate) return;
-    if (plate.command) this.actions.command(plate.command.kind, { ...plate.command.data });
+    // The choice first, then its lever naming the card, so what the lever changes cites the
+    // choice (Slice 3, V-395).
     this.actions.command('chooseCard', { card: card.id, plate: plate.id });
+    if (plate.command)
+      this.actions.command(plate.command.kind, { ...plate.command.data, card: card.id });
   }
 
   private plate(p: Plate): HTMLButtonElement {
