@@ -118,7 +118,7 @@ export function fightRaid(
   recordFight(
     ctx,
     { kind: 'outlaw', at, target: outlaw.id, foe: outlaw.id, sides: standers.map((q) => q.id) },
-    { from: world.tick, ended },
+    { from: world.tick, ended, blood: blows.length },
     line,
   );
   return { ended, line };

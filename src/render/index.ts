@@ -7,6 +7,7 @@ import {
   type AuraView,
   type BuildView,
   type ChunkView,
+  type FightView,
   type FloodLineView,
   type ClockView,
   type FindMark,
@@ -26,6 +27,7 @@ import { GoodsSprites } from './goods.ts';
 import { GreenSprites } from './green.ts';
 import { TownMarks } from './townmarks.ts';
 import { DarkMarks } from './darkmarks.ts';
+import { FightMarks } from './fightmarks.ts';
 import { LandMarks } from './landmarks.ts';
 import { PeopleSprites } from './people.ts';
 import { ReeveSprite } from './reeve.ts';
@@ -38,6 +40,7 @@ import { FloodLayer } from './flood.ts';
 import { CanopyLayer } from './canopy.ts';
 import { FlagLayer } from './flags.ts';
 import { TrailClock } from './trail.ts';
+import { thumbnailOf } from './thumbnail.ts';
 import { TILE, ValleyScene, type Hover } from './scene.ts';
 
 export type { Hover } from './scene.ts';
@@ -72,6 +75,8 @@ export interface Renderer {
   personAt(x: number, y: number): PersonView | undefined;
   /** Draws the live animals (the snapshot's `animals`, when sent) on the surface (Bundle 2). */
   setAnimals(animals: readonly AnimalView[]): void;
+  /** Marks the fight on the map and the blood fights left (P8 Slice 3 part 4); none clears. */
+  setFight(view: FightView | undefined): void;
   /** The animal standing on a tile of the surface, if any: its id. */
   animalAt(x: number, y: number): number | undefined;
   /** Draws the lord's reeve and cart while in the valley; none clears them (6C). */
@@ -154,11 +159,12 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   scene.window.layers.push(wear, flood, canopy, wild);
   scene.spots = () => people.spots();
   const finder = new Finder(game, scene, () => people.spots());
+  const fight = new FightMarks(game, scene, parent, { people, animals: wild });
   const bubbles = new Bubbles(game, scene, parent, () => people.spots());
   return {
     ...{ game, scene, parent, clock, people, goods, build, fields, shafts, burial, furniture },
     ...{ green, marks, dark, light, bars, wild, reeve, wear, canopy, flags, finder, bubbles },
-    ...{ flood, land },
+    ...{ flood, land, fight },
   };
 }
 
@@ -285,6 +291,7 @@ function viewHandle(l: Layers) {
         flood,
         l.canopy,
         l.flags,
+        l.fight,
       ])
         layer.setLevel(z);
     },
@@ -334,6 +341,7 @@ function peopleHandle(l: Layers) {
       parent.dataset['reeve'] = view ? '1' : '0';
     },
     reeveAt: (x: number, y: number) => l.reeve.at(x, y),
+    setFight: (view: FightView | undefined) => l.fight.set(view),
   };
 }
 
@@ -360,39 +368,4 @@ function goodsHandle(l: Layers) {
     },
     setFinds: (marks: readonly FindMark[]) => l.flags.set(marks, l.parent),
   };
-}
-
-const THUMB = { width: 112, height: 80 };
-
-// The renderer's snapshot, cropped to fill a small frame. A failure or a slow snapshot gives no
-// picture rather than holding up the save.
-function thumbnailOf(game: Phaser.Game): Promise<string> {
-  return new Promise((resolve) => {
-    const late = setTimeout(() => resolve(''), 1000);
-    const finish = (url: string) => {
-      clearTimeout(late);
-      resolve(url);
-    };
-    const draw = (image: HTMLImageElement) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = THUMB.width;
-      canvas.height = THUMB.height;
-      const g = canvas.getContext('2d');
-      if (!g || !image.width || !image.height) return finish('');
-      const scale = Math.max(THUMB.width / image.width, THUMB.height / image.height);
-      const w = image.width * scale;
-      const h = image.height * scale;
-      g.drawImage(image, (THUMB.width - w) / 2, (THUMB.height - h) / 2, w, h);
-      finish(canvas.toDataURL('image/jpeg', 0.7));
-    };
-    try {
-      game.renderer.snapshot((image) => {
-        if (!(image instanceof HTMLImageElement)) return finish('');
-        if (image.complete) draw(image);
-        else image.onload = () => draw(image);
-      });
-    } catch {
-      finish('');
-    }
-  });
 }

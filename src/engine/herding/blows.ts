@@ -10,11 +10,11 @@ import type { SystemContext } from '../sim/index.ts';
 
 export const FIGHT_TABLES: Schemas = {
   /** A fight: its foe kind (`wolf`), where, the minutes it began and ended, the foe, those who
-   * fought (`sides`), the one fallen on, how it ended (`fled`, `killed`, `unhurt`, `bitten`) and
-   * its line. */
+   * fought (`sides`), the one fallen on, how it ended (`fled`, `killed`, `unhurt`, `bitten`), the
+   * wounds it left (`blood`, the blood drawn on the map after, P8 Slice 3 part 4) and its line. */
   fight: {
     ...{ kind: 'text', x: 'int', y: 'int', from: 'int', to: 'int', foe: 'entity' },
-    ...{ sides: 'ints', target: 'entity', ended: 'text', line: 'event' },
+    ...{ sides: 'ints', target: 'entity', ended: 'text', blood: 'count', line: 'event' },
   },
 };
 
@@ -89,13 +89,13 @@ export function blowOn(
 export function recordFight(
   ctx: SystemContext,
   row: { kind: string; at: { x: number; y: number }; target: number; foe: number; sides: number[] },
-  how: { from: number; ended: string },
+  how: { from: number; ended: string; blood: number },
   line: number,
 ): void {
   const { world } = ctx;
   addEntity(world, 'fight', {
     ...{ kind: row.kind, x: row.at.x, y: row.at.y, from: how.from, to: world.tick },
-    ...{ foe: row.foe, sides: row.sides, target: row.target, ended: how.ended },
+    ...{ foe: row.foe, sides: row.sides, target: row.target, ended: how.ended, blood: how.blood },
     line,
   });
 }

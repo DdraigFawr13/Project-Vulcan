@@ -211,6 +211,9 @@ export interface FightDef {
       took: string;
     };
     words: Readonly<Record<'by' | 'seen' | 'none' | 'quiet' | 'player' | 'home' | 'calm', string>>;
+    /** Part 4 (V-378 q1): the fight on the map takes in those within `near` tiles of a foe; the
+     * blood a fight drew lies `blood` days. */
+    look: { near: number; blood: number };
   };
   raid: {
     words: Readonly<

@@ -350,6 +350,7 @@ export type FromWorker =
       animals?: AnimalView[];
       /** The lord's reeve while he is in the valley (6C Slice 4); absent when he is not. */
       reeve?: ReeveView;
+      fight?: import('./protocol-wild.ts').FightView; // the fight on the map and blood (P8 S3 p4)
       /** The flags on found places, when they changed (6W Slice 6). */
       finds?: FindMark[];
       /** The Stock sheet's Leftovers block and the game and fish counted as food. */

@@ -96,6 +96,7 @@ export * from './townpath/index.ts';
 export * from './gift/index.ts';
 export * from './bigwork/index.ts';
 export { spareOf } from './pastime/index.ts';
+export { bloodOf, fightScene, type FightScene } from './herding/index.ts';
 export * from './cell/index.ts';
 export * from './weather/index.ts';
 export * from './wild/index.ts';
@@ -120,6 +121,7 @@ export const TEST_TOOLS: readonly string[] = [
   'raiseMarks',
   'holdWay',
   'showMagic',
+  'showFight',
 ];
 
 /** The game's systems in tick order. Later milestones add theirs here. */

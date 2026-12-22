@@ -4,8 +4,10 @@
 import { content } from '../content/index.ts';
 import {
   animalsOf,
+  bloodOf,
   dirFrom,
   entityOf,
+  fightScene,
   greenOf,
   haveOf,
   wildHerdsOf,
@@ -22,7 +24,7 @@ import {
 import { flockPlate } from './flock.ts';
 import { keptPage } from './flockpage.ts';
 import type { LedgerLine, TileView } from './protocol.ts';
-import type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
+import type { AnimalPage, AnimalView, FightView, LeftoversView } from './protocol-wild.ts';
 import { plural } from './words.ts';
 
 type LineOf = (e: SimEvent | Stub) => LedgerLine;
@@ -245,5 +247,39 @@ export function tileWild(world: WorldState, i: number): Partial<TileView> {
     ...(world.map.snowLie[i] && {
       snowLies: `lying; it goes on the next day above about ${content.seasons.snowMelt} °C`,
     }),
+  };
+}
+
+// The fight's look on the map (P8 Slice 3 part 4, V-378 q1): who is in the fight now and the
+// blood fights left, from the engine's pure reads (`fightScene`, `bloodOf`). Nothing is a lever.
+/** How many steps of a runner's way the map dots. */
+const STEPS = 8;
+
+const at = (r: EntityRow) => ({ id: r.id, x: r['x'] as number, y: r['y'] as number });
+
+/** The fight to draw, or undefined when there is none, nobody runs and no blood lies. */
+export function fightView(world: WorldState): FightView | undefined {
+  const scene = fightScene(world, content);
+  const width = world.map.width;
+  const days = content.fight.defence.look.blood * TICKS_PER_DAY;
+  const blood = bloodOf(world, content).map((f) => ({
+    x: f['x'] as number,
+    y: f['y'] as number,
+    drops: f['blood'] as number,
+    age: Math.min(1, (world.tick - (f['to'] as number)) / days),
+  }));
+  if (!scene && !blood.length) return undefined;
+  return {
+    foes: scene?.foes.map(at) ?? [],
+    stand: scene?.stand.map(at) ?? [],
+    run: (scene?.run ?? []).map((p) => ({
+      ...at(p),
+      // A step below the surface (a node past the first level) is not drawn.
+      way: (p['path'] as number[])
+        .slice(0, STEPS)
+        .filter((t) => t < width * world.map.height)
+        .map((t): [number, number] => [t % width, Math.floor(t / width)]),
+    })),
+    blood,
   };
 }

@@ -16,7 +16,8 @@ export type TestOrder =
   | 'raiseRiver'
   | 'raiseMarks'
   | 'holdWay'
-  | 'showMagic';
+  | 'showMagic'
+  | 'showFight';
 
 /** The parts the row offers to plan, with their buttons' words. */
 const PLANS = [
@@ -59,6 +60,8 @@ export function testTools(
     add('Make it the hard town', 'holdWay');
     // P7 Slice 9: the magic the screens show, laid at once (real Gifted are rare).
     add('Show the magic', 'showMagic');
+    // P8 Slice 3 part 4: a fight on the map, laid at once (real ones wait on a hungry pack).
+    add('Show a fight', 'showFight');
   }
   if (tile.plan && tile.plan.state !== 'down') add('Take down', 'deconstruct');
   if (!tools.length && !tile.marked) return [];

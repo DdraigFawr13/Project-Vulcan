@@ -39,3 +39,15 @@ export interface LeftoversView {
   /** The tithe block at the top of Stock, once the lord is named (6C Slice 4). */
   tithe?: TitheView;
 }
+
+/** A fight on the map (P8 Slice 3 part 4, V-378 q1), sent only while there is something to draw:
+ * the foes, those who face them and the ways of those who run, while it lasts; the blood fights
+ * drew in the last days. Tiles, surface only; a pure read of the engine (`fightScene`). */
+export interface FightView {
+  foes: { id: number; x: number; y: number }[];
+  stand: { id: number; x: number; y: number }[];
+  /** Each runner's way ahead, its first steps as tiles. */
+  run: { id: number; x: number; y: number; way: [number, number][] }[];
+  /** Blood: where, how many wounds the fight drew, and how faded, 0 fresh to 1 gone. */
+  blood: { x: number; y: number; drops: number; age: number }[];
+}

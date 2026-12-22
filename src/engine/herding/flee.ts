@@ -6,7 +6,14 @@
 // decisions of everyone who sees it in one go are one line, `wild.sighted`, naming each, at most
 // an hour (the later come to their own, silently). Stance is `doing`: `stand` or `flee`, which
 // holds while a predator stays in sight. Nobody is ordered (V-041); it is their own nerve.
-import { clockAt, type EntityRow, cheb, TICKS_PER_DAY } from '../core/index.ts';
+import {
+  clockAt,
+  type EngineContent,
+  type EntityRow,
+  cheb,
+  TICKS_PER_DAY,
+  type WorldState,
+} from '../core/index.ts';
 import { dirFrom, greenOf, housesOf, houseName, rectOf, roomAt } from '../build/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
 import { hoursOf } from '../law/index.ts';
@@ -42,14 +49,17 @@ const PREDATORS = new WeakMap<object, { tick: number; list: EntityRow[] }>();
 export function predatorsOf(ctx: SystemContext): EntityRow[] {
   const kept = PREDATORS.get(ctx.world);
   if (kept && kept.tick === ctx.world.tick) return kept.list;
-  const pack = packOf(ctx.world);
-  const den = pack ? { x: pack['denX'] as number, y: pack['denY'] as number, z: 0 } : undefined;
-  const far = ctx.content.wild.folk.den;
-  const list = animalsOf(ctx.world).filter(
-    (a) => a['pack'] !== 0 && (!den || cheb(spotOf(a), den) > far),
-  );
+  const list = awayFromDen(ctx.world, ctx.content);
   PREDATORS.set(ctx.world, { tick: ctx.world.tick, list });
   return list;
+}
+
+/** The same, read afresh from the world alone, for the map's read of a fight (look.ts). */
+export function awayFromDen(world: WorldState, content: EngineContent): EntityRow[] {
+  const pack = packOf(world);
+  const den = pack ? { x: pack['denX'] as number, y: pack['denY'] as number, z: 0 } : undefined;
+  const far = content.wild.folk.den;
+  return animalsOf(world).filter((a) => a['pack'] !== 0 && (!den || cheb(spotOf(a), den) > far));
 }
 
 /** The predators `p` sees now: within sight, not at the den. */

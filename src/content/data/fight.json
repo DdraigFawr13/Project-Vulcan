@@ -126,6 +126,7 @@
       "player": "you let it fall quiet",
       "home": "their own homes",
       "calm": "no foe came in sight within the hour"
-    }
+    },
+    "look": { "near": 8, "blood": 3 }
   }
 }
