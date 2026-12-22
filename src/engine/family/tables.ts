@@ -47,10 +47,15 @@ export function grown(world: WorldState, content: EngineContent, p: EntityRow): 
   return !race || ageOf(world, content, p) >= race.maturityYears;
 }
 
-/** Whether `p` is free to court: alive, grown, with no living partner (one out in the woods as
+/** Whether `p` is old enough to court or wed: grown for their race, and at least `court.age`
+ * years old whatever it is (V-401: goblins and orcs are grown sooner). */
+export const ofCourtingAge = (world: WorldState, content: EngineContent, p: EntityRow): boolean =>
+  grown(world, content, p) && ageOf(world, content, p) >= content.family.court.age;
+
+/** Whether `p` is free to court: alive, of courting age, with no living partner (one out in the woods as
  * an outlaw, 6E Slice 3, is still theirs). */
 export function unwed(world: WorldState, content: EngineContent, p: EntityRow): boolean {
-  if (p['status'] !== 'alive' || !grown(world, content, p)) return false;
+  if (p['status'] !== 'alive' || !ofCourtingAge(world, content, p)) return false;
   const partner = personOf(world, p['partner']);
   return !partner || (partner['status'] !== 'alive' && partner['status'] !== 'outlaw');
 }
