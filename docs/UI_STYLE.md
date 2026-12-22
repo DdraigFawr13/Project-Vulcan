@@ -1,6 +1,6 @@
 # UI style: Hearth and Page
 
-Morgan chose this look on 2026-10-18 (V-037). Direction board, with the mock every rule below was measured on: https://claude.ai/artifact/MDzojC3P246evWWQsx8JFn. Every screen, and every screen mock-up from then on, follows this file.
+Morgan chose this look on 2026-10-18 (V-037). Direction board, with the mock every rule below was measured on: https://claude.ai/artifact/MDzojC3P246evWWQsx8JFn. Every screen, and every screen mock-up from then on, follows this file, until Phase 8U Slice 1 rewrites it as Firelit cloth (V-397, `docs/FIRELIT_CLOTH.md`).
 
 ## The idea
 

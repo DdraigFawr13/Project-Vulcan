@@ -1,6 +1,6 @@
 # Firelit cloth (Phase 8U detail)
 
-Detail for `docs/phases/PHASE_8U.md`: what Morgan answered, where every control of today goes, colours, art and risks. Draft until round `spec-approval-ui-rework-1` is answered; lines marked (q1) to (q5) are recommendations.
+Detail for `docs/phases/PHASE_8U.md`: what Morgan answered, where every control of today goes, colours, art and risks. Approved 2026-12-22 (V-397).
 
 ## Morgan's answers so far (2026-12-22)
 
@@ -8,7 +8,9 @@ Detail for `docs/phases/PHASE_8U.md`: what Morgan answered, where every control 
 - **Round 2**, blends (https://claude.ai/artifact/MjvrbYSnawMtatyBohPkfk): dark Firelit cloth; the figures in a band below the map; the map people redrawn so each can be told apart.
 - **Round 3**, every screen (https://claude.ai/artifact/PQYyxebjRDhCWDMp4PSG13): build it; the band holds who needs you, then today's news, then people you pinned; People goes by home, folded to one line each when the village is big; five main menus, Work inside People and Build inside Stores; the cloth, the band and the menus first.
 
-## Asked in the spec round
+## The spec round, answered 2026-12-22
+
+Round `spec-approval-ui-rework-1`: "Approved, start building", the recommendation on every question, no default vetoed, no notes.
 
 - **q1 Page size:** the look replaces Hearth and Page, and a menu page covers about nine-tenths of a phone screen (drawn: from 92 of 844 px, 89%) instead of at most 40%.
 - **q2 A tap on the map** (tile, building, animal, item): a low cloth sheet of at most 40%, so the map stays in view. A person opens their full page.
@@ -61,7 +63,7 @@ The mark, a white "!" on ember cloth, goes to someone who is:
 - ill, down or bleeding (who gets the strip's red + today; a healing graze does not);
 - Miserable (the mood that alerts, V-391).
 
-This is narrower than the mock-up page, which also counted a Low mood and any passing need. V-391 made those quiet on purpose, and the band should not shout what the alerts leave alone; it is on the veto list. A passing need keeps today's small tag with its word, in cream. The map shows the same "!" over the same people, one size at every zoom.
+This is narrower than the mock-up page, which also counted a Low mood and any passing need. V-391 made those quiet on purpose, and the band should not shout what the alerts leave alone; Morgan saw this on the veto list and let it stand. A passing need keeps today's small tag with its word, in cream. The map shows the same "!" over the same people, one size at every zoom.
 
 Measured with the orders left alone, three looks a day for the first year (336 days): the band marks somebody in 28% of looks on Anvil 1, 16% on Smoke 2 and 1% on Tallow 1, never more than three at once. Counting a Low mood and passing needs would give 29%, 21% and 3%, and all five people at once on Smoke 2. Somebody is in the last day's news in only 14% to 21% of looks, so most days the band shows the fill below. The villages were 5 to 8 people. Half of Tallow 1's second year, as it grew from 8 to 17, gave 9%, never more than one at a time. Nothing bigger was run.
 
@@ -69,7 +71,7 @@ The rest of the band: people named in today's notable lines, newest first; then 
 
 ## Defaults the build keeps
 
-On the round's veto list where Morgan would see them; blank means each stands.
+Those Morgan would see were on the round's veto list; none was vetoed.
 
 - **Main screen.** A tap on a band figure opens their page, whose Show finds them on the map; a long name shortens. When more than four need you, the last spot turns ember and counts the rest. The line under the band shows the newest alert with its hour and "why?", and "2 more" when others are unread; a tap opens Alerts. The menu stays on every page, and the open word closes back to the map, as does ×.
 - **Between Slices 3 and 4.** People opens today's Work sheet, Stores opens Stock with a second tab for Build, Laws and Moot open today's Laws and Asks sheets, and the book opens its list with today's sheets behind it.

@@ -2,13 +2,13 @@
 
 Morgan asked for "mockups on completely reworking the UI and new graphic designs" (2026-12-22) and picked Firelit cloth over three rounds: dark cloth menus, a band of people below the map, and map people who can be told apart. Pictures: https://claude.ai/artifact/PQYyxebjRDhCWDMp4PSG13. Answers, where every screen of today goes, colours and art: `docs/FIRELIT_CLOTH.md`. Mock-up source: project files `vulcan/ui-rework-mockup/`.
 
-**Draft, posted 2026-12-22 (page https://claude.ai/artifact/FsU34g4xRZrpTGDuJqm7mS): nothing is built until Morgan answers round `spec-approval-ui-rework-1`. Lines marked (q1) to (q5) are recommendations, not decisions.**
+**Approved by Morgan 2026-12-22, "Approved, start building"** (V-397; round `spec-approval-ui-rework-1`, page https://claude.ai/artifact/FsU34g4xRZrpTGDuJqm7mS): every recommendation (q1 to q5), no veto, no notes.
 
 ## Status
 
 - [x] Look picked, rounds `questions-ui-rework-1` to `-3`, 2026-12-22
-- [ ] Spec round answered, V-row written
-- [ ] Slice 1, the cloth on every screen (UI)
+- [x] Spec round answered 2026-12-22 (V-397)
+- [ ] Slice 1, the cloth on every screen (UI): build next; its PR stays a draft until Morgan has played the 8P gate
 - [ ] Slice 2, what isn't drawn yet (design round)
 - [ ] Slice 3, the main screen (UI)
 - [ ] Slice 4, People, Stores, Moot and Laws (UI)
@@ -22,7 +22,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 
 The game under it. No rule, number, law, save or engine line changes; the same seed writes the same ledger. Levers stay V-041's: nothing here orders one person or marks a tile. Every tap target is 44 px, every lever works while paused, text is 11 px or more, and the page still computes no rule (GAME-02).
 
-## What it replaces, once approved
+## What it replaces
 
 - V-037 and all of `docs/UI_STYLE.md`: oak, iron and paper, the three faces, and "sheets at most 40%" (q1). Slice 1 rewrites UI_STYLE in its PR; until then the old file binds.
 - "Ember means on and nothing else": new colour roles in FIRELIT_CLOTH "Colours".
@@ -31,7 +31,7 @@ The game under it. No rule, number, law, save or engine line changes; the same s
 
 ## Order against the play pass and Phase 8 (q5)
 
-Morgan plays the 30-minute 8P playtest on today's look before Slice 1 merges; Slice 1 may be built meanwhile and waits as a draft. If the cards fail the test they are reworked before Slice 6 dresses them. Slices 1 to 6 then run; 8P Slice 4 (engine only) may build beside them. 8P Slices 5 and 6 and Phase 8's open screens (Slices 5, 9, 10, 11) come after Slice 6 and are drawn in the new look. Pinning (Slice 3) is the start of 8P Slice 6's following, which grows it rather than adding a second mark. Phase 8 Slice 10 keeps threats on the map and drops the top-bar alarm.
+Morgan plays the 30-minute 8P playtest on today's look before Slice 1 merges; Slice 1 may be built meanwhile and waits as a draft. If the cards fail the test they are reworked before Slice 6 dresses them. Slices 1 to 6 then run; 8P Slice 4 (engine only) may build beside them. 8P Slices 5 and 6 and Phase 8's open screens (Slices 5, 9, 10, 11) come after Slice 6 and are drawn in the new look. Pinning (Slice 3) is the start of 8P Slice 6's following, which grows it rather than adding a second mark. Phase 8 Slice 10's alarm on the top bar loses that bar, so its mock-up asks where it goes.
 
 ## Design (VR-62)
 
