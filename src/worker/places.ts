@@ -13,6 +13,7 @@ import {
   onGround,
   greenOf,
   houseAt,
+  itemsOf,
   openWounds,
   piecesOf,
   rectOf,
@@ -49,13 +50,30 @@ export function burialGoods(world: WorldState): Pick<GoodsView, 'graves' | 'buri
   };
 }
 
-/** Who lies down, who is dead, buried or away, for the map: each snapshot's walkers get these. */
+/** What a sleeper lies in on their tile: a built bed (its facing says where the pillow is), a laid
+ * bedroll, or bare ground. */
+function bedUnder(world: WorldState, p: EntityRow): Pick<WalkerView, 'bed'> {
+  const here = (r: EntityRow): boolean =>
+    r['x'] === p['x'] && r['y'] === p['y'] && r['z'] === p['z'];
+  const bed = piecesOf(world, 'bed').find(here);
+  if (bed) return { bed: bed['facing'] === 'h' ? 'h' : 'v' };
+  const roll = content.life.cart.bedroll;
+  const laid = itemsOf(world).some((i) => i['kind'] === roll && i['state'] === 'laid' && here(i));
+  return laid ? { bed: 'v' } : {};
+}
+
+/** Asleep where they mean to sleep, not on the way there. */
+const asleep = (p: EntityRow): boolean =>
+  p['doing'] === 'sleep' && !((p['path'] as number[] | undefined) ?? []).length;
+
+/** Who lies down or asleep, who is dead, buried or away, for the map: each snapshot's walkers get these. */
 export function withLying(world: WorldState, walkers: WalkerView[]): WalkerView[] {
   const bodies = new Map(bodiesOf(world).map((b) => [b['person'], b]));
-  const status = new Map(people(world).map((p) => [p.id, p['status']]));
+  const rows = new Map(people(world).map((p) => [p.id, p]));
   return walkers.map((w) => {
     const body = bodies.get(w.id);
-    const s = status.get(w.id);
+    const p = rows.get(w.id);
+    const s = p?.['status'];
     // Away from the valley (P6.5), or died out there, they are not on the map.
     const away = s === 'away' || !!body?.['away'];
     const lying = away
@@ -67,7 +85,7 @@ export function withLying(world: WorldState, walkers: WalkerView[]): WalkerView[
           : body?.['down']
             ? 'down'
             : '';
-    if (!lying) return w;
+    if (!lying) return p && asleep(p) ? { ...w, lying: 'asleep', ...bedUnder(world, p) } : w;
     return { ...w, lying, ...(body?.['carrier'] ? { carried: true as const } : {}) };
   });
 }
