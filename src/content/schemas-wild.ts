@@ -268,6 +268,9 @@ export const FIGHT_SCHEMAS = {
         ...{ by: text, seen: text, none: text, quiet: text, player: text, home: text },
         calm: text,
       }),
+      // Part 4 (V-378 q1): the fight on the map takes in those within `near` tiles of a foe; the
+      // blood a fight drew lies `blood` days.
+      look: obj({ near: count, blood: num({ min: 1 }) }),
     }),
   }),
 };

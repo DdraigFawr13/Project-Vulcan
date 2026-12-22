@@ -11,6 +11,7 @@ import type { System, SystemContext } from '../sim/index.ts';
 import { packOf } from '../wild/index.ts';
 import { guardOn } from './guard.ts';
 import { safeNamed } from './refuge.ts';
+import { showFight } from './testfight.ts';
 import { planDefences, whereOf } from './works.ts';
 
 /** The foe in sight of anyone up and about on the surface nearest one of them, if any. */
@@ -119,6 +120,8 @@ export const defenceSystem: System = {
       else ringBell(ctx, cause);
     },
     setSafe: (ctx, command, cause) => setSafe(ctx, command.data, cause),
+    // Test mode only (part 4): a fight laid at once for the map's check.
+    showFight: (ctx, command, cause) => showFight(ctx, command.data, cause),
   },
   run(ctx) {
     const { state, world } = ctx;

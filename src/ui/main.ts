@@ -223,6 +223,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       renderer.movePeople(message.walkers, message);
       if (message.animals) renderer.setAnimals(message.animals);
       renderer.setReeve(message.reeve);
+      renderer.setFight(message.fight);
       if (message.finds) renderer.setFinds(message.finds);
       // The worker changes speed itself (a jump ends, a line stops play); the bar follows it.
       pace.snapshot(message);

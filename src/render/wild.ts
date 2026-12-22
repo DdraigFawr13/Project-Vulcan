@@ -134,6 +134,13 @@ export class WildSprites {
     return undefined;
   }
 
+  /** Every animal drawn now, at the middle of its sprite's tile in map px (the fight's marks). */
+  spots(): { id: number; x: number; y: number }[] {
+    return [...this.animals.values()]
+      .filter((s) => s.image.visible)
+      .map((s) => ({ id: s.view.id, x: s.image.x + TILE / 2, y: s.image.y + TILE / 2 }));
+  }
+
   /** Where the first animal (of art kind `kind`, if given) stands, in map px: the smoke's way to
    * find one to tap. */
   first(kind?: string): { x: number; y: number } | undefined {

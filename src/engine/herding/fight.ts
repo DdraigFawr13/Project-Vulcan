@@ -183,6 +183,7 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
     {
       from: (ctx.state['fFrom'] as number | undefined) || world.tick,
       ended: endedAs(ctx, wolf, !!hit, bites.length),
+      blood: bites.length + (hit ? 1 : 0),
     },
     line,
   );

@@ -63,3 +63,14 @@ Engine `defence` `rack.ts`; content `fight.json` `defence.rack`, six `work.json`
 - **The bell:** each militia member first takes what they lack from the nearest rack ("Uzgoth took a bronze spear, a bow and a helm from the rack at the hall at the bell."), else keeps what they hold, and keeps what they took.
 - **Measured (one year, The willing, spears, bows, arrows, helms at Some; runner `vulcan/p8-s3-build3/`):** rack asked day 100, 86, 109 (`smoke/2`, `tallow/1`, `anvil/1`), built in 1 to 3 days; 2, 4, 8 pieces made for it; spears only in Anvil (bronze). Anvil's two militia armed from it at the day 244 bell; Smoke's one bell armed nobody (not traced). A first run found every hall room full all year and no rack; hence beside the house.
 - **Left:** fence, gate, traps go to Slice 5 (2026-12-22); part 4 the fight's look; rack art at Slice 10.
+
+## Build part 4 (V-387)
+
+Engine `herding` `look.ts` (pure reads), the `fight` row's `blood`; content `fight.json` `defence.look`; worker `wild.ts` `fightView` (snapshot `fight`); map `src/render/fightmarks.ts`; token `--blood`.
+
+- **The fight (q1, taste board B):** a foe is a predator away from its den within 8 tiles (`look.near`) of one who stands, answers a cry, is fallen on or musters at the bell. While one is, the map draws a dashed ellipse, bone under rubric, round the foes and those who stand; a small rubric point over each foe; an iron plate over each who stands. All follow the drawn sprites.
+- **Running:** each who flees or goes to shelter at the bell shows bone dots along their next 8 steps, with or without a foe near.
+- **Blood:** a fight row keeps how many wounds it drew (bites and a hit on the wolf; blows either way with an outlaw). Two drops a wound, up to eight, lie where it was fought, fading over 3 days (`look.blood`), under trees and people.
+- **Test mode:** "Show a fight" on a tile lays one at once (two stand, the wolf three tiles off, a third runs, a fight's blood), since a real one waits on a hungry pack by night; `tests/browser/fight.spec.ts` checks it at 390 px.
+- **Measured (one year each under The willing, levers otherwise left alone, the map's read taken every minute; runner `vulcan/p8-s3-build4/`):** `smoke/2`: a fight marked in 166 minutes over 54 stands, 51 of them on day 143 (4 wolves, 1 to 3 standing, often 1 to 2 minutes each, so the ring lingers 1.5 s fading rather than flicker); runners shown 307 more minutes; one wolf fight (day 290, bitten) left blood 3 days. `tallow/1`: no fight; runners 2 minutes.
+- **Left:** a tap on blood opens nothing new (the fight's line is in the ledger); outlaw raids mark only their blood until Slice 5 makes raiders foes; real art for the marks waits for the Slice 10 art pass, if Morgan wants it.

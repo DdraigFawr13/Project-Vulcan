@@ -2,7 +2,14 @@
 // danger chooses to take them in (q5), and a blow's wound goes by weapon and armour (q4).
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
-import { cheb, clockAt, deriveStreamState, RngStream, yearNow } from '../core/index.ts';
+import {
+  cheb,
+  clockAt,
+  deriveStreamState,
+  RngStream,
+  TICKS_PER_DAY,
+  yearNow,
+} from '../core/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { greenOf } from '../build/index.ts';
 import { addEntity, removeEntity } from '../entity/index.ts';
@@ -10,7 +17,7 @@ import { HELD, layItem } from '../goods/index.ts';
 import { reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import { createSim, createWorld, step, withoutAccidents, type WorldState } from '../index.ts';
 import { animalsOf, packOf } from '../wild/index.ts';
-import { armourOf, blowOn, fightsOf } from './index.ts';
+import { armourOf, blowOn, bloodOf, fightScene, fightsOf } from './index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 const content = withoutAccidents(game);
@@ -142,5 +149,33 @@ describe('a blow by weapon and armour (V-376 q4)', () => {
     expect(row['kind']).toBe('wolf');
     expect(row['target']).toBe(parent.id);
     expect(['fled', 'killed', 'bitten', 'unhurt']).toContain(row['ended']);
+    // The blood it drew lies on the map for the look's days (P8 Slice 3 part 4).
+    const drew = row['ended'] === 'unhurt' ? 0 : 1;
+    expect(Math.min(1, row['blood'] as number)).toBe(drew);
+    expect(bloodOf(w, content)).toHaveLength(drew);
+    w.tick += content.fight.defence.look.blood * TICKS_PER_DAY;
+    expect(bloodOf(w, content)).toHaveLength(0);
+  });
+});
+
+describe('the fight on the map (P8 Slice 3 part 4, V-378 q1)', () => {
+  it('takes in the foe near those who stand, and those who run with a way ahead', () => {
+    const { w, parent, child, wolf, spot } = setUp(12);
+    const runner = (w.entities['person'] as EntityRow[])[2]!;
+    put(parent, spot, 'stand');
+    put(child, { ...greenOf(w), z: 0 }, 'sleep');
+    put(runner, openRing(w, spot, 3), 'flee');
+    runner['path'] = [spot.y * w.map.width + spot.x];
+    Object.assign(wolf, { ...openRing(w, spot, 4), path: [], state: '' });
+    const scene = fightScene(w, content)!;
+    expect(scene.foes.map((a) => a.id)).toEqual([wolf.id]);
+    expect(scene.stand.map((p) => p.id)).toEqual([parent.id]);
+    expect(scene.run.map((p) => p.id)).toEqual([runner.id]);
+    // Out of the look's reach of anyone who stands, the wolf is no foe on the map.
+    const near = content.fight.defence.look.near;
+    Object.assign(wolf, openRing(w, spot, near + 1));
+    expect(fightScene(w, content)!.foes).toHaveLength(0);
+    put(runner, spot, '');
+    expect(fightScene(w, content)).toBeUndefined();
   });
 });

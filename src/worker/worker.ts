@@ -48,7 +48,7 @@ import { sunOf } from './lampview.ts';
 import { clockView, greenOf, weatherOf } from './views.ts';
 import { regionDetail } from './lordview.ts';
 import { reeveView, titheView } from './reeveview.ts';
-import { animalFeed, leftoversView } from './wild.ts';
+import { animalFeed, fightView, leftoversView } from './wild.ts';
 import { findFeed, knownFeed } from './finds.ts';
 
 /** How often the worker wakes (ms). Timing comes from the clock, not from this interval. */
@@ -187,7 +187,7 @@ function snapshot(w: WorldState): void {
   }
   const chunks = changedChunks(w);
   const finds = findsSent.next(w);
-  const [reeve, tithe] = [reeveView(w), titheView(w)];
+  const [reeve, tithe, fight] = [reeveView(w), titheView(w), fightView(w)];
   post(
     {
       type: 'snapshot',
@@ -213,6 +213,7 @@ function snapshot(w: WorldState): void {
       ...(moved && { animals: moved }),
       ...(finds && { finds }),
       ...(reeve && { reeve }),
+      ...(fight && { fight }),
       leftovers: { ...leftoversView(w), ...(tithe && { tithe }) },
       goods: goodsOf(w),
       stock: stockView(w),
