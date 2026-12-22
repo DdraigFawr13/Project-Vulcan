@@ -1,6 +1,6 @@
 ---
 name: ledger
-description: Make or update a project's progress page (the ledger) in the standard layout from assets/ledger.html - Now with a Live box and Waiting on you, Building with one card per track, then Next, Later, Done and Pages - and take every track's state from open PRs, branches and running threads, never from the page's last version. Use when a PR merges, a thread starts or finishes a step, a plan changes, or the owner asks for a progress, roadmap or ledger page; and when a slice, milestone or phase closes, to delete the Artifact pages it no longer needs. Not for the full plan document or a form that asks questions (use planning-interview's inbox).
+description: Make or update a project's progress page (the ledger) in the standard layout, with every track's state taken from open PRs, branches and running threads, never from the page's last version. Use when a PR merges, a thread starts or finishes a step, a plan changes, or the owner asks for a progress, roadmap or ledger page; and when a slice, milestone or phase closes, to delete the pages it no longer needs. Not for the full plan document or a form that asks questions (use `planning-interview`).
 ---
 
 # Ledger

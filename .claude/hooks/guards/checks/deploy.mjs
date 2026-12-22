@@ -6,6 +6,7 @@
 // Synced from AI-Master-Instructions (hook/guards); edit it there.
 import fs from 'node:fs';
 import path from 'node:path';
+import { STOP_ENDING } from '../lib.mjs';
 import { gitSubcommand, hasFlag, operands } from '../parse.mjs';
 import { parsePush } from './git.mjs';
 
@@ -220,6 +221,7 @@ export const checks = [
     id: 'deploy.first',
     rule: 'SAFE-01',
     mode: 'deny',
+    ending: STOP_ENDING,
     events: ['PreToolUse'],
     // No `tools`: the runtime matches tool names exactly, and this check covers Bash plus any server's deploy tools.
     test(input, facts) {
@@ -239,6 +241,7 @@ export const checks = [
     id: 'pentest.scope',
     rule: 'SAFE-01',
     mode: 'deny',
+    ending: STOP_ENDING,
     events: ['PreToolUse'],
     tools: ['Bash'],
     // Every repo, deployable or not: pen tests run against the project's own local build only (D-090).

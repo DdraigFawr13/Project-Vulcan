@@ -1,6 +1,6 @@
 ---
 name: routing
-description: Decide whether to do a job in the main session or hand it to a subagent, and which agent to pick, using measured costs. Use when DEL-08 leaves you unsure, before briefing a reader, implementer, reviewer, test-runner or ci-fixer on a job you could do yourself, or when asked what delegating costs. Not for choosing the main session's own model or effort.
+description: Decide whether to do a job in the main session or hand it to a subagent, and which agent to pick, using measured costs. Use when DEL-08 leaves you unsure, before briefing a reader, implementer, reviewer, test-runner or ci-fixer on a job you could do yourself, when asked what delegating costs, or when choosing the model or effort for a session, thread or agent.
 ---
 
 # Routing
@@ -42,19 +42,18 @@ All costs are at list price, from the tool's reported cost (REP-01). A delegated
 
 Every pilot arm passed every task 3 of 3, so these compare cost at equal quality. Every pilot task's median inline run was under $0.80 and 3 minutes; larger jobs are not measured yet.
 
-## The graded table
+A decision table by job shape was tested too and failed its grade, so there is none here ([the table and its grade](https://github.com/DdraigFawr13/AI-Master-Instructions/blob/main/decisions/benchmarks/2026-11-02-routing-table.md), D-033).
 
-The table below was fixed before the pilot and graded as written ([grade](https://github.com/DdraigFawr13/AI-Master-Instructions/blob/main/decisions/benchmarks/evals/2026-11-02-routing-pilot-notes.md), D-033). Don't route by it: it **failed**. Its route matched the label on 1 of 6 tasks, and routing by it cost $2.21 against $2.03 all-inline (109%; the bar was 80%). No task was lost. It is kept unchanged as the record of what was tested; `scripts/eval/routing-grade.mjs` grades it.
+## Model and effort
 
-## Decision table
+Starting points, not measured (D-111). Change one only on a measured run, and record it.
 
-| shape | route | why |
+| Who | Model | Effort |
 | --- | --- | --- |
-| `dependent-chain` | inline | each step needs the last one's result; the cost guide found the orchestrator alone ahead |
-| `small` | inline | a subagent's cold start costs more than the work |
-| `restricted-tools` | delegated | a narrower tool set is the point |
-| `over-context` | delegated | it doesn't fit in one context |
-| `verbose-read` | delegated | the reading would fill the main context |
-| `long-tail` | delegated | rare, slow runs shouldn't hold the main session |
-| `mechanical-multi-file` | delegated | spec'd edits a cheaper model does well |
-| `review-large` | delegated | a fresh reviewer, outside the main context |
+| Main session, coordinators, build threads | Opus 5.6 | medium; high only for a hard design or a stuck bug, then back |
+| `reader`, `test-runner` | Haiku | low |
+| `implementer`, `reviewer`, `ci-fixer`, the fiction lenses | Sonnet | medium |
+| Web research sweeps | general-purpose agent, `model: sonnet` | the agent's default |
+
+- Each agent sets its own `model` and `effort`, because an agent on another model doesn't take the main session's effort level ([docs](https://code.claude.com/docs/en/sub-agents), read 2026-12-22). `CLAUDE_CODE_EFFORT_LEVEL` in the environment overrides them all.
+- Agents name a model family, not a version, so they move to a new release by themselves. After one, check the costs above.

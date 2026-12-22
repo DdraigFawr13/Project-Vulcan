@@ -7,11 +7,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { matchesAny } from '../glob.mjs';
-import { updateSession } from '../lib.mjs';
+import { STOP_ENDING, updateSession } from '../lib.mjs';
 import { operands } from '../parse.mjs';
 import { written } from './synced.mjs';
 
-export const DECLARE = '.claude/hooks/guards/design-session.mjs';
+/** Where the declaration script sits: in a synced project, and in AI-Master-Instructions itself. */
+export const DECLARE = ['.claude/hooks/guards/design-session.mjs', 'core/hooks/guards/design-session.mjs'];
 /** Prototype's one spec, and the line that marks it approved. */
 export const FIRST_SPEC = 'docs/specs/first.md';
 const APPROVED = /^- \*\*Status:\*\* Approved\b/m;
@@ -49,7 +50,7 @@ function targets(input, facts) {
 /** True when the Bash call runs the declaration script. */
 function declares(input, facts) {
   if (input.tool_name !== 'Bash') return false;
-  return facts.commands().some((c) => c.name === 'node' && operands(c.args).length > 0 && facts.rel(operands(c.args)[0], c.dir) === DECLARE);
+  return facts.commands().some((c) => c.name === 'node' && operands(c.args).length > 0 && DECLARE.includes(facts.rel(operands(c.args)[0], c.dir)));
 }
 
 /** A new file (not on disk yet) that marks a design session: a design path, or any path naming a mock-up. */
@@ -68,6 +69,7 @@ export const checks = [
     rule: 'WS-02',
     tools: ['Edit', 'Write', 'NotebookEdit', 'Bash'],
     mode: 'deny',
+    ending: STOP_ENDING,
     projectModes: ['prototype', 'full'],
     test(input, facts) {
       if (prototypeApproved(facts)) return null;

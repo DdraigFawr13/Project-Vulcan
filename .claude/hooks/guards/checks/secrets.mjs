@@ -69,6 +69,84 @@ function excused(c, commands) {
   return later.every((x) => (FILTERS.has(x.name) && !writesFile(x)) || stripsValues(x)) && later.some(stripsValues);
 }
 
+/**
+ * Commands whose `-n` or `-c` takes the next word as its value. For any other (`cat -n`, `less -n`,
+ * `bat -n`) those are plain flags, and the word after them is a file it opens.
+ */
+const COUNT_VALUED = { head: ['-n', '-c'], tail: ['-n', '-c'], bash: ['-c'], sh: ['-c'], zsh: ['-c'], python: ['-c'], python3: ['-c'] };
+
+/** Short options of the search commands: `flags` take no value, `text` take one that is not a file. */
+const GREP = { flags: 'EFGPivwxycLloqsbHhnTZaUIrRzu0123456789', text: 'ABCmdD' };
+const RG = { flags: 'FivwxclNnoqsSuUzaHIpPLh0.', text: 'ABCmtTjMrEd' };
+const SEARCHERS = { grep: GREP, egrep: GREP, fgrep: GREP, zgrep: GREP, rg: RG };
+const SEARCH_LONG_FLAGS = /^--(ignore-case|no-ignore-case|line-number|count|files-with-matches|files-without-match|recursive|fixed-strings|extended-regexp|perl-regexp|word-regexp|line-regexp|invert-match|only-matching|quiet|silent|no-messages|with-filename|no-filename|text|hidden|no-ignore|smart-case|colou?r)$/;
+
+/**
+ * The words a search command may open: its operands without the pattern. Null when an option isn't
+ * one we know, so the caller falls back to every operand: `--include .env KEY .` must not pass
+ * `.env` off as the pattern.
+ */
+function searchedFiles(args, { flags, text }) {
+  const files = [];
+  const words = [];
+  let patternGiven = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') {
+      words.push(...args.slice(i + 1));
+      break;
+    }
+    if (!a.startsWith('-') || a === '-') {
+      words.push(a);
+      continue;
+    }
+    if (a.startsWith('--')) {
+      if (a.startsWith('--regexp=')) patternGiven = true;
+      else if (!SEARCH_LONG_FLAGS.test(a) && !/^--colou?r=/.test(a)) return null;
+      continue;
+    }
+    for (let j = 1; j < a.length; j++) {
+      const ch = a[j];
+      if (flags.includes(ch)) continue;
+      if (ch !== 'e' && ch !== 'f' && !text.includes(ch)) return null;
+      const value = a.slice(j + 1) || args[++i];
+      if (ch === 'e' || ch === 'f') patternGiven = true;
+      if (ch === 'f' && value !== undefined) files.push(value);
+      break;
+    }
+  }
+  return files.concat(patternGiven ? words : words.slice(1));
+}
+
+/**
+ * True when `find` only lists names: it runs nothing (`-exec`, `-ok`), and its output reaches no
+ * command that could open what it found (a pipe to `xargs cat`, `cat $(find …)`, a list file).
+ */
+function onlyLists(c, commands, source) {
+  if (c.args.some((a) => /^-(exec|ok)/.test(a))) return false;
+  if (/\$\(|`|[<>]\(/.test(source)) return false;
+  const line = commands.filter((x) => x.pipeline === c.pipeline);
+  if (line.some((x) => x.redirects.some((r) => r !== '/dev/null'))) return false;
+  return line.every((x) => x.stage <= c.stage || (FILTERS.has(x.name) && !writesFile(x)));
+}
+
+/** The words of a command that may name a file it opens. */
+function opened(c, commands, source) {
+  if (SEARCHERS[c.name]) {
+    const files = searchedFiles(c.args, SEARCHERS[c.name]);
+    if (files) return files;
+  }
+  if (c.name === 'find' && onlyLists(c, commands, source)) {
+    // The start folders come before the first test; after it, words are names to match.
+    const test = c.args.findIndex((a) => /^[-(!]/.test(a) && !/^-([HLP]|O\d)$/.test(a));
+    return operands(test < 0 ? c.args : c.args.slice(0, test));
+  }
+  const ops = operands(c.args, new Set(COUNT_VALUED[c.name] ?? []));
+  // `cp`'s last operand is where it writes (`cp .env.example .env`), unless -t names the target.
+  if (c.name === 'cp' && !c.args.some((a) => a === '-t' || a.startsWith('--target-directory'))) return ops.slice(0, -1);
+  return ops;
+}
+
 /** Names of the key patterns that match text, without repeats. */
 export function keyNames(text) {
   if (typeof text !== 'string' || !text) return [];
@@ -176,9 +254,7 @@ export const checks = [
         if (c.name === 'printenv') return '`printenv` prints environment variables, which can hold secrets';
         if (c.name === 'env' && !c.args.length) return '`env` with no command prints environment variables, which can hold secrets';
         if (NON_READERS.has(c.name)) continue;
-        let ops = operands(c.args, new Set(['-n', '-c']));
-        // `cp`'s last operand is where it writes (`cp .env.example .env`), unless -t names the target.
-        if (c.name === 'cp' && !c.args.some((a) => a === '-t' || a.startsWith('--target-directory'))) ops = ops.slice(0, -1);
+        const ops = [...opened(c, commands, input.tool_input?.command ?? ''), ...(c.inputs ?? [])];
         const hit = ops.map((o) => facts.rel(o, c.dir)).find((r) => isProtected(r, facts));
         if (hit) return `\`${c.name}\` ${PRINTERS.has(c.name) ? 'prints' : 'reads'} protected file \`${hit}\``;
       }
