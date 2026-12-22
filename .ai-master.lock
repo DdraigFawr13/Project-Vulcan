@@ -1,7 +1,7 @@
 {
-  "version": "v10.9.1",
-  "commit": "b9f040bd69f7cf42603b4739c7d1d9b4256b8e49",
-  "manifest": "fa01f3ad2915b648886120b6cf0154484ffbd143873a6ac627a5363662750e18",
+  "version": "v10.9.2",
+  "commit": "e8a44a4b2904bcff4f8bf8a45d8652685d147aa0",
+  "manifest": "59b2fd5722295202da1d899e27e6b8af40348e19566b4456fd019d760b827295",
   "budget": {
     "lines": 200,
     "bytes": 24576
@@ -49,7 +49,7 @@
     ".claude/hooks/guards/user-pre-tool-use.mjs": "c6a275fe3d483586102cf456911bb2d5fe6368f1feda228929d99a19a029aaf9",
     ".claude/hooks/guards/user-session-start.mjs": "7ab89724f93081a68cb490b1ded27626ff3e44e739a7d20f8580f15896fecacf",
     ".claude/hooks/session-start.sh": "3c9a3d98401dd7f617be669751b94f0ea7dea9b792571dde5b0cde30cf903f06",
-    ".claude/master/RULES.md": "69f383f95eb5dd46b8bfec85c0e6c035d3e7cf8ccb92d622b33ce47423bc2cbb",
+    ".claude/master/RULES.md": "f48a9856f5339cdf83c9c57574a1751b02c06b8b5671b7e880270cacd264068b",
     ".claude/master/sync.mjs": "39b4cc0810ce16941e582f26745e818c6346e93d7424353c87c576b572186ab9",
     ".claude/skills/audit/assets/report.md": "4f42a650e556f4ea3e1909f1e1a288f26cf2a79fd6e4ab3c63a05fd278836161",
     ".claude/skills/audit/references/design.md": "745fec1d297a493cc688e831d705972ca350749d719983b4c2a34807ed8e8c20",
@@ -67,7 +67,7 @@
     ".claude/skills/autonomous-run/scripts/run.mjs": "4dabb876c7e43015fffc1a14fe0a602526e3c7b7c0efb6456e00cd62001144e1",
     ".claude/skills/autonomous-run/SKILL.md": "419fcc12d751d0fba668d5454a243ab3e3fc51dcbb1ff6876dc1b3ef12f277f5",
     ".claude/skills/brainstorm/assets/CONCEPT.md": "13b58724e64193254b9aba4fdd20d0fadd437a3f4d463e4a59e2aa8ffa34e504",
-    ".claude/skills/brainstorm/SKILL.md": "8639d02bd43221fb6eac4f3c567b2f66adaec550f065d5161ace1b0584932153",
+    ".claude/skills/brainstorm/SKILL.md": "aad6c720a6d9fd09f8b4702688fb839b330c1849022cd9fdf2d8e969a95b1780",
     ".claude/skills/change-mode/SKILL.md": "761b522fc9e2243e22ba6cd4acc124cd93eca1b37bf7a174e589a8e086b5968d",
     ".claude/skills/efficient-github-actions/references/agent-policy.md": "64bab1f4ed8c5a86156c7a066b81f3ed0a4ac1c9f36c942a8dd362c07e80e08a",
     ".claude/skills/efficient-github-actions/references/patterns.md": "d69383f7e07d13f6f8bfd918a3c519138ed21f1213e416230f006e6897b9c935",
@@ -92,7 +92,7 @@
     ".claude/skills/playtest/scripts/tester-prompt.mjs": "59a1cc37cb67652d19982df8180c552693daef6a77f43526e56df6fe9ed3af5f",
     ".claude/skills/playtest/scripts/tester-setup.mjs": "eac492ab0229629f179c6c62f2e504ab68ead51ac9bda8b9c6ca9370a84662d5",
     ".claude/skills/playtest/scripts/triage.mjs": "45fd5e192db0705c4e10d65dd3d31f91731f66ddc2c35a19253cc47f532800d5",
-    ".claude/skills/playtest/SKILL.md": "b8de019a34436cd643af2ea0e179b36120787190f9fa59d02e465aa84e3f1d41",
+    ".claude/skills/playtest/SKILL.md": "bd3648bf52d76d846e67ad2cb290b5c2cf01652027253efe5a02a5dd210de763",
     ".claude/skills/refactor/scripts/hotspots.mjs": "92ca0454da1345b7b8b5be29442ba0913c01358dfc5aea0033490a0ad93f54a3",
     ".claude/skills/refactor/SKILL.md": "a47d9ac4f1eb416e46bae5f817d0db4f1d05b801901ebd45f5a9ebf28448f864",
     ".claude/skills/research/SKILL.md": "e0b4c534b4aa68f97427c005525a9913b2a4883778917dbb2bf51a7bc4e94ced",

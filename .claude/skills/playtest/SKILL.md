@@ -39,7 +39,7 @@ Below, `S` is this skill's `scripts/` folder and `RUN` is `.playtest/runs/<runId
 
 ## What a run costs
 
-The budget is $10 for the tester and triage together. Measured on a small test shop (2026-12-22, Opus): $2.98 on desktop and $2.64 at phone size, 21 actions each, of which about $1 is start-up. The cost of an action grows, because every screenshot stays in the tester's context, so the default cap is 60 actions, about $7 (an estimate from that run). 80 would come to about $10 before triage. Triage came to about $1.10-1.25 a run on that shop (an estimate from its context size; 6-8 notes, 2-6 minutes). Raise `--max-actions` only when the owner agrees to the cost.
+The budget is $10 for the tester and triage together. Measured on a small test shop (2026-12-22, Opus): $2.98 on desktop and $2.64 at phone size, 21 actions each, of which about \$1 is start-up. The cost of an action grows, because every screenshot stays in the tester's context, so the default cap is 60 actions, about \$7 (an estimate from that run). 80 would come to about $10 before triage. Triage came to about $1.10-1.25 a run on that shop (an estimate from its context size; 6-8 notes, 2-6 minutes). Raise `--max-actions` only when the owner agrees to the cost.
 
 ## What is in `scripts/`
 

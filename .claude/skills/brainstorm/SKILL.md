@@ -116,8 +116,8 @@ Each later round only narrows: drop what Morgan cut, and offer nothing new unles
 
 ## Cost
 
-- The cap is $5 per brainstorm, for all agents together.
-- Estimate before each agent and keep a running total. When the running total plus the next agent's estimate is over $5, stop and ask Morgan (SAFE-01).
+- The cap is \$5 per brainstorm, for all agents together.
+- Estimate before each agent and keep a running total. When the running total plus the next agent's estimate is over \$5, stop and ask Morgan (SAFE-01).
 - After each agent, measure it: pass its transcript (the agent's output file) to the master's `core/skills/audit/scripts/agent-usage.mjs` (in a synced project also `.claude/skills/audit/scripts/agent-usage.mjs`), and add it to the total.
 - If neither script exists (a project that excludes `audit`), estimate from token counts and label it an estimate (REP-01).
 - The final total goes on the brief's date line as `Agent cost`.

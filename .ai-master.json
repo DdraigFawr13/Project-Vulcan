@@ -1,5 +1,5 @@
 {
-  "version": "v10.9.1",
+  "version": "v10.9.2",
   "layers": ["core", "stacks/node-web", "project-types/game"],
   "overrides": [
     {
