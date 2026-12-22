@@ -1,21 +1,33 @@
 // What stops play (Phase 6T, V-191): each notable line's stop kind from content (`events` `stop`),
-// what the player set it to (Pause, Slow or Note, defaults from `stops`), and where each jump would
+// what the player set it to (Pause, Slow, Note or Quiet, defaults from `stops`), and where each jump would
 // land. Words and settings only; the clock itself is pace.ts.
 import { content } from '../content/index.ts';
-import { clockAt, ticksPerMonth, type SimEvent } from '../engine/index.ts';
+import { clockAt, ticksPerMonth, type Sim, type SimEvent } from '../engine/index.ts';
 import type { JumpSpan, LandingsView, StopAct, StopSettings } from './protocol-time.ts';
 
 const kindOf = new Map<string, string>(
   content.events.flatMap((e) => (e.stop ? [[e.id, e.stop] as const] : [])),
 );
-const defaults: StopSettings = Object.fromEntries(content.stops.map((s) => [s.id, s.default]));
-const strength: Record<StopAct, number> = { note: 0, slow: 1, pause: 2 };
+const defaults: StopSettings = Object.fromEntries(
+  content.stops.map((s) => [s.id, s.default as StopAct]),
+);
+const strength: Record<StopAct, number> = { quiet: -1, note: 0, slow: 1, pause: 2 };
 
 /** The settings in force: the content defaults, overridden by the player's for known kinds. */
 export function stopSettings(player: StopSettings = {}): StopSettings {
   const known = Object.entries(player).filter(([k, v]) => k in defaults && v in strength);
   return { ...defaults, ...Object.fromEntries(known) };
 }
+
+/** The sim as the page's lines see it: a line is an alert (`notable`) only when its kind is not
+ * set to Quiet under `stops` (V-391). */
+export const alertsSim = (
+  sim: Pick<Sim, 'templates' | 'notable'>,
+  stops: StopSettings,
+): Pick<Sim, 'templates' | 'notable'> => ({
+  templates: sim.templates,
+  notable: (e) => sim.notable(e) && stops[kindOf.get(e.type) ?? ''] !== 'quiet',
+});
 
 /** The strongest act asked by `lines`, the notable ones of a tick (`notable` is `sim.notable`). */
 export const actOf = (
@@ -35,6 +47,7 @@ export function stopOf(
   for (const line of lines) {
     if (!notable(line)) continue;
     const act = stops[kindOf.get(line.type) ?? ''] ?? 'note';
+    if (act === 'quiet') continue;
     if (found === undefined || strength[act] > strength[found.act]) found = { act, line };
   }
   return found;

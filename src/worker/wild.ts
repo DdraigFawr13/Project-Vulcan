@@ -5,11 +5,15 @@ import { content } from '../content/index.ts';
 import {
   animalsOf,
   bloodOf,
+  brokenThisSeason,
   dirFrom,
   entityOf,
   fightScene,
   greenOf,
   haveOf,
+  itemName,
+  list,
+  toolsOfKind,
   wildHerdsOf,
   packOf,
   printsAt,
@@ -82,7 +86,25 @@ export function leftoversView(world: WorldState): LeftoversView {
     game: haveOf(world, content, 'game'),
     fish: haveOf(world, content, 'fish'),
     ...(flock && { flock }),
+    ...toolsLeft(world),
   };
+}
+
+/** Tools broken this season and needed kinds with none left (V-391): Stock's tools block. */
+function toolsLeft(world: WorldState): Pick<LeftoversView, 'tools'> {
+  const broke = brokenThisSeason(world, content).map(({ item, count }) => {
+    const name = itemName(content, item);
+    return count > 1 ? plural(count, name) : `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
+  });
+  const lost = world.systems['people'] ?? {};
+  const none = content.tools.kinds
+    .filter((k) => lost[`lost:${k.id}`] && !toolsOfKind(world, content, k.id).length)
+    .map(
+      (k) =>
+        `No ${k.name} left: no more ${k.stops ?? k.needed!.join(' and ')} until someone knaps or smiths one.`,
+    );
+  if (!broke.length && !none.length) return {};
+  return { tools: { broke: broke.length ? `Broke this season: ${list(broke)}.` : '', none } };
 }
 
 /** How far and which way (x, y) lies from the green: "14 tiles north-east of the green". */

@@ -546,3 +546,9 @@
 .dice .p {
   fill: var(--ink);
 }
+
+/* Stock's tools block (V-391): a kind with none left reads in rubric, not as an alarm. */
+.panel .aside.warn {
+  color: var(--rubric);
+  font-style: normal;
+}

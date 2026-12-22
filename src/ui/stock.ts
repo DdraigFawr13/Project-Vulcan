@@ -57,6 +57,7 @@ export function stockRows(
     ...(leftovers.tithe ? [titheBlock(leftovers.tithe)] : []),
     el('p', {}, 'How much the colony keeps in its stores. Whoever is free and able does the work.'),
     ...rows,
+    ...(leftovers.tools ? [toolsBlock(leftovers.tools)] : []),
     ...(leftovers.flock ? [flockBlock(leftovers.flock)] : []),
     leftoverBlock(leftovers),
   ];
@@ -197,4 +198,14 @@ export function drawStock(
   if (key === drawn) fillStock(body, stock, leftovers);
   else body.replaceChildren(...stockRows(stock, set, leftovers));
   return key;
+}
+
+/** Tools (V-391): what broke this season, and a warning per needed kind with none left; a broken
+ * tool is no alert now, so this is where it shows. */
+function toolsBlock(tools: NonNullable<LeftoversView['tools']>): HTMLElement {
+  const block = el('div', { 'data-testid': 'stock-tools' });
+  block.append(el('p', {}, el('b', {}, 'Tools')));
+  if (tools.broke) block.append(el('p', { class: 'aside' }, tools.broke));
+  for (const w of tools.none) block.append(el('p', { class: 'aside warn' }, w));
+  return block;
 }

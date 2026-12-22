@@ -1,7 +1,8 @@
-// What stops play (Phase 6T, V-191): a row per stop kind (content `stops`) with Pause, Slow and
-// Note. The choice is kept on this device (`localStorage`), so it holds for every game, and goes to
+// What stops play (Phase 6T, V-191): a row per stop kind (content `stops`) with Pause, Slow, Note
+// and Quiet (V-391). The choice is kept on this device (`localStorage`), so it holds for every game, and goes to
 // the worker as a setting of the clock, never a game command (V-041). Pause stops the game, Slow
-// drops it to 1× and leaves it there, Note only adds the line to the alerts.
+// drops it to 1× and leaves it there, Note only adds the line to the alerts, Quiet leaves it in the
+// ledger and chronicle with no alert.
 import { content } from '../content/index.ts';
 import type { StopAct, StopSettings } from '../worker/index.ts';
 import { el } from './dom.ts';
@@ -12,6 +13,7 @@ const ACTS: readonly [StopAct, string][] = [
   ['pause', 'Pause'],
   ['slow', 'Slow'],
   ['note', 'Note'],
+  ['quiet', 'Quiet'],
 ];
 
 /** The settings in force on this device: the content defaults with the player's choices. */
@@ -21,7 +23,7 @@ function load(): Record<string, StopAct> {
     const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, unknown>;
     for (const s of content.stops) {
       const v = kept[s.id];
-      if (v === 'pause' || v === 'slow' || v === 'note') all[s.id] = v;
+      if (ACTS.some(([a]) => a === v)) all[s.id] = v as StopAct;
     }
   } catch {
     // storage blocked or the kept value spoilt: the defaults stand
@@ -53,7 +55,7 @@ export class Stops {
     const intro = el(
       'p',
       { class: 'aside' },
-      'Pause stops the game. Slow drops it to 1× and leaves it there. Note only puts the line in the alerts. Next event stops for Pause or Slow; a month, a season or a year stops early only for Pause.',
+      'Pause stops the game. Slow drops it to 1× and leaves it there. Note only puts the line in the alerts. Quiet keeps it in the ledger and the chronicle, with no alert. Next event stops for Pause or Slow; a month, a season or a year stops early only for Pause.',
     );
     const rows = content.stops.map((s) => {
       const row = el('div', { class: 'stoprow', 'data-testid': `stop-${s.id}` });

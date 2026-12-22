@@ -31,3 +31,11 @@ Round `questions-p8p-s1-1` on the form inbox https://claude.ai/artifact/3uwwnUzq
 - What alerts and what the recaps keep (`annals/collect.ts`) become two lists; the recaps keep today's.
 - With four plates, each Stops row puts its words above them; every plate stays 44 px tall.
 - Moved so nothing risky goes quiet: to Dangers `mine.flooded`, `mine.floodedGround`, `mine.badAir`, `tool.lastBroke`, `weather.snowedIn`, `flock.cullEarly`, `teach.lost`; to Quarrels `dark.foretold`, `rite.raised`, `rite.deadWarned`, `rite.deadCast`; to Comings and goings `rite.feyTaken`, `rite.feyHome`, `rite.feyNever`; to Turning points `town.fell`.
+
+## Build (2026-12-22, V-392)
+
+- **Measured (this branch, one 336-day run each, the mock-up's runners):** alerts in year 1: Smoke 2 401 -> 69 (aim 80), Tallow 1 293 -> 42 (aim 60), Smoke 2 at harsh laws 2,828 -> 290 (aim 300). Deaths 2, 0, 9 and attacks 1, 0, 1 all still alert; no food line in these runs. At default laws the chronicle, the people and every ledger count other than the new lines match main. Under harsh laws the world parts from main's once the faction wait holds (factions 44 -> 20), so its chronicle differs (deaths 8 on main, 9 here; each alerts).
+- **Harsh year's commonest alerts:** `mood.miserable` 44, `need.lasting` 43, `defy.caught` 42, `defy.punished` 26, `law.refused` 23, `defy.brawled` 21, `colony.faction` 20.
+- **Folding:** a lasting line names everyone low in the same need the same way ("Cold a whole day: ..."); the four needs share one fold, so the day's first such line alerts and later ones stay ledger lines. Moods and refusals fold the same way. A sick or hurt person's low need alerts once until they are well, not daily.
+- **One default beyond the round (veto on the inbox):** `colony.petition` is a ledger line, no alert: it always comes with the faction's own line, which still alerts. It took harsh from 310 to 290.
+- **Lines:** new `need.lasting`, `mood.miserable` and `law.refused`, each with a `fold` slot; `need.low` and `mood.changed` stay ledger lines; `events.json` `recap` keeps the recaps' old list where an event's `notable` changed.

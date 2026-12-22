@@ -89,6 +89,24 @@ describe('the work-hours law', () => {
     expect(hoursOf(w, tilted, second!.id).workTo).toBe(20);
   });
 
+  it('tells a refusal once a setting, in one line naming who (V-391)', () => {
+    const w = band('anvil');
+    const [first] = people(w);
+    const told = () => lines(w, 'law.refused');
+    expect(told()).toHaveLength(1);
+    expect(told()[0]!.actors).toContain(first!.id);
+    const a = answers(w).find((r) => r['person'] === first!.id)!;
+    expect(told()[0]!.causes).toContain(a['line']);
+    expect(sim.notable(told()[0]!)).toBe(true);
+    // Wavering back to refusing the same setting is a ledger line, not told again.
+    Object.assign(a, { answer: 'grumbles', mems: 'wavered', at: 0 });
+    const before = a['line'];
+    step(w, sim, 2 * 60);
+    expect(a['answer']).toBe('refuses');
+    expect(a['line']).not.toBe(before);
+    expect(told()).toHaveLength(1);
+  });
+
   it('spreads a refusal to whoever sees the refuser down tools', () => {
     const w = band('smoke');
     const [first, second] = people(w);

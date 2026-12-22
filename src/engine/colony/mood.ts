@@ -2,12 +2,12 @@
 // (life.json `mood`), and its biggest causes: each need under its line (how far under, by its
 // weight) and each memory moving mood, summed over everyone, biggest first.
 import type { EngineContent, WorldState } from '../core/index.ts';
-import { memoriesOf, moodOf, needOf } from '../needs/index.ts';
+import { hurtLineOf, memoriesOf, moodOf, needOf, sickOrHurt } from '../needs/index.ts';
 import { alive } from '../entity/index.ts';
 
 export interface MoodCause {
-  /** `need` or `memory`, and its id. */
-  kind: 'need' | 'memory';
+  /** `need`, `memory` or `hurt` (the sick and hurt, V-391), and its id. */
+  kind: 'need' | 'memory' | 'hurt';
   id: string;
   /** "Hungry", "On short meals". */
   name: string;
@@ -29,9 +29,11 @@ export interface ColonyMood {
 export function colonyMood(world: WorldState, content: EngineContent): ColonyMood {
   const { life } = content;
   const band = alive(world);
+  const hurt = hurtOf(world, content);
   const value = band.length
     ? Math.floor(
-        band.reduce((n, p) => n + ((moodOf(world, p.id)?.['value'] as number) ?? 0), 0) /
+        (band.reduce((n, p) => n + ((moodOf(world, p.id)?.['value'] as number) ?? 0), 0) -
+          hurt.drop) /
           band.length,
       )
     : 0;
@@ -81,6 +83,32 @@ export function colonyMood(world: WorldState, content: EngineContent): ColonyMoo
     .sort(
       (a, b) => Math.abs(b.by) - Math.abs(a.by) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
     )
-    .slice(0, content.colony.mood.causes);
-  return { value, word: life.mood[rank]?.word ?? '', rank, causes };
+    .slice(0, content.colony.mood.causes - (hurt.cause ? 1 : 0));
+  const all = hurt.cause
+    ? [{ ...hurt.cause, by: -Math.round(hurt.drop / band.length) }, ...causes]
+    : causes;
+  return { value, word: life.mood[rank]?.word ?? '', rank, causes: all };
+}
+
+/** The sick and hurt (V-391): each counts as no better than the top of Low (just under
+ * `alerts.steady`) in the colony's mean, and heads its causes. `drop`: mood points taken off in
+ * all; the cause, with the newest wound or bout line, when anyone is. */
+function hurtOf(
+  world: WorldState,
+  content: EngineContent,
+): { drop: number; cause?: Omit<MoodCause, 'by'> } {
+  const { life } = content;
+  const top = (life.mood.find((m) => m.word === life.alerts.steady)?.at ?? 0) - 1;
+  let drop = 0;
+  let people = 0;
+  let line = 0;
+  for (const p of alive(world)) {
+    if (!sickOrHurt(world, p.id)) continue;
+    const v = (moodOf(world, p.id)?.['value'] as number) ?? 0;
+    drop += Math.max(0, v - top);
+    people += 1;
+    line = Math.max(line, hurtLineOf(world, p.id));
+  }
+  if (!people) return { drop };
+  return { drop, cause: { kind: 'hurt', id: 'hurt', name: 'Sick or hurt', people, line } };
 }

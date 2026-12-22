@@ -315,6 +315,7 @@ export const strangersSystem: System = {
       'people.broughtAnimal',
       'people.broughtGoods',
       'law.answered',
+      'law.refused',
     ],
   ],
   // `first` 1 once the first stranger came; `stayed` how many stayed, the colony's name; `last`

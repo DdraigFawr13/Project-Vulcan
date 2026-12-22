@@ -8,7 +8,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 
 - [x] Plan and decision card approved 2026-12-21 (V-390)
 - [x] Bell stays on screen beside a long alert (with this spec)
-- [ ] Slice 1, quiet the valley (UI): mock-up answered (V-391, `docs/QUIET_VALLEY.md`); build next
+- [x] Slice 1, quiet the valley (UI): built (V-391, V-392, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
 - [ ] Slice 2, the moot asks you (UI): card approved; the other eleven cards need their round
 - [ ] Slice 3, what came of it (UI)
 - [ ] Gate: Morgan's 30-minute phone playtest

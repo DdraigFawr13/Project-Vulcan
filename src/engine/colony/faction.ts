@@ -68,9 +68,21 @@ const answerLine = (world: WorldState, law: string, person: number): number =>
 function form(ctx: SystemContext, def: LawDef, members: number[]): void {
   const { world, content } = ctx;
   const s = settingOf(world, content, def.id);
-  const named = nameFaction(ctx, def.id, s.id, s.faction ?? [], members, `Those against ${s.days}`);
+  const named = nameFaction(
+    ctx,
+    def.id,
+    s.id,
+    s.faction ?? [],
+    members,
+    `Those against ${s.against ?? s.days}`,
+  );
   const causes = members.map((m) => answerLine(world, def.id, m)).filter((l) => l > 0);
-  addFaction(ctx, def, members, { ...named, days: s.days, causes, asks: stepBack(def, s.id) });
+  addFaction(ctx, def, members, {
+    ...named,
+    days: s.against ?? s.days,
+    causes,
+    asks: stepBack(def, s.id),
+  });
 }
 
 /** What a new faction is: its name and what it was made from, what it stands against in words,
@@ -123,6 +135,8 @@ export function breakUp(ctx: SystemContext, f: EntityRow, why: string, causes: n
   const setting = f['trouble'] ? `trouble.${f['trouble'] as string}` : (f['setting'] as string);
   const [stock, how, lead] = [f['stock'], f['how'], f['lead']] as number[];
   keepName(ctx, f['law'] as string, setting, { stock: stock!, how: how!, lead: lead! });
+  // No faction forms again against this setting for `again` days (V-391).
+  ctx.state[`gone:${f['law'] as string}:${setting}`] = ctx.world.tick;
   ctx.emit('colony.disbanded', {
     causes: [f['line'] as number, ...causes],
     actors: f['members'] as number[],
@@ -228,6 +242,8 @@ export function factionsDay(ctx: SystemContext): void {
   }
   for (const def of asking(world, content)) {
     if (factionsOf(world).some((f) => f['law'] === def.id)) continue;
+    const gone = ctx.state[`gone:${def.id}:${settingOf(world, content, def.id).id}`];
+    if (gone !== undefined && world.tick < gone + fd.again * TICKS_PER_DAY) continue;
     const g = grudges(world, content, def.id);
     const strong = [...g].filter(([, by]) => by >= fd.strong).map(([p]) => p);
     if (strong.length >= fd.least && strong.length * 100 >= fd.share * band.length)

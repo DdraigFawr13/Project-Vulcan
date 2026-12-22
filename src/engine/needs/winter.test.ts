@@ -114,20 +114,26 @@ describe('clothes', () => {
 });
 
 describe('quiet winter', () => {
-  it('writes a cold line notable at most once a person a day, other needs staying notable', () => {
+  it('marks a cold line loud at most once a person a day; alerts only fold, a day at a time (V-391)', () => {
     const sim = createSim(coldWith({ warmth: 0 }));
     const w = createWorld(sim, SEED);
     step(w, sim, 6 * DAY);
     const notable = sim.notable;
-    const lows = allLines(w).filter((e) => e.type === 'need.low');
+    const lines = allLines(w);
+    const lows = lines.filter((e) => e.type === 'need.low');
     const cold = lows.filter((e) => e.data['need'] === 'warmth');
     const loud = new Map<string, number>();
-    for (const e of cold.filter(notable)) {
+    for (const e of cold.filter((e) => e.data['quiet'] === 'no')) {
       const key = `${e.actors[0]}:${Math.floor(e.tick / DAY)}`;
       loud.set(key, (loud.get(key) ?? 0) + 1);
     }
     expect(cold.length).toBeGreaterThan(loud.size);
     expect([...loud.values()].every((v) => v === 1)).toBe(true);
-    expect(lows.filter((e) => e.data['need'] !== 'warmth').every(notable)).toBe(true);
+    // A low need is a ledger line only; an alert is the folded lasting line, one a day at most
+    // (alerts.test.ts proves when one comes).
+    expect(lows.some(notable)).toBe(false);
+    const alerts = lines.filter((e) => e.type === 'need.lasting').filter(notable);
+    const days = alerts.map((e) => Math.floor(e.tick / DAY));
+    expect(new Set(days).size).toBe(days.length);
   });
 });

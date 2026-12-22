@@ -13,7 +13,7 @@ The band as bodies and hands, below all work: who they are, where they stand and
 - **Weather lore (V-286):** `sky.ts`: weather `MODULE.md`.
 - **Tithe, asks:** `tithehaul.ts`, `askhaul.ts`.
 - **The midden (V-072):** haulers carry `offal` (`work.haul.midden`) only to build `middensOf`, used up with no line; a whole kill to `butcherYard` (6D, GROWING_TOWN).
-- **Tools (Bundle 3, V-195):** `tools.ts` (`toolFactor`, `scaled`, `worked`, worn and handed-down tools), `knap.ts` (needed tools, knapping): `docs/TOOLS_AND_SMITHY.md`.
+- **Tools (Bundle 3, V-195):** `tools.ts` (`toolFactor`, `scaled`, `worked`, worn and handed-down tools; `brokenThisSeason`, kept in people's state, V-391), `knap.ts` (needed tools, knapping): `docs/TOOLS_AND_SMITHY.md`.
 - **State owned:** tables `person` fields from `row.ts` (newcomers) and `walk.ts` (`path`, `stride`, `rest`), `skill` (person, skill, level, potential, xp, used), `priority` (person, job, level, line, declined), the tool tables; the day's tally. The `person` table itself is declared by `people` `PEOPLE_TABLES`.
 - **Invariants:** draws only from the `people` stream (the band in `init`, `wander` each minute); only teaching takes a level past its potential; imports no other people-side system.
 - **Tests:** `strangers.test.ts` (slow tier); `priority.test.ts` (priorities, declining, skills, the day); `lines.test.ts` (today and food hooks; `lines.ts` is the only reader); `people.test.ts` (ten bands, each able to build and cook); `tools.test.ts`; `needed.test.ts`; `goods.test.ts`; `handdown.test.ts`.

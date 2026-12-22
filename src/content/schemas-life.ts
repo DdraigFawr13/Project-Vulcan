@@ -5,17 +5,9 @@ import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, effect, id, motion, text, texts } from './schema-fields';
 import { COOK, COOPER, CURE, KEEP, POTTER } from './schemas-food';
 import { SCOUT } from './schemas-ground';
+import { ALERTS, HOUSE_SIZE } from './schemas-parts';
 import { TOWN_SCHEMAS } from './schemas-town';
 import { MASONRY_SCHEMAS } from './schemas-masonry';
-
-// A house size or stage: a footprint of walls round a floor, and how many it sleeps.
-const size = obj({
-  id,
-  name: text,
-  w: num({ min: 3 }),
-  h: num({ min: 3 }),
-  sleeps: num({ min: 1 }),
-});
 
 export const LIFE_SCHEMAS = {
   life: obj({
@@ -39,6 +31,7 @@ export const LIFE_SCHEMAS = {
         weight: num({ min: 1 }),
         // `quiet`: warning line notable once a person a day (V-092); `asleepFall`: fall asleep.
         quiet: opt(bool()),
+        lasting: opt(bool()), // V-391: an alert after `alerts.hours` or while sick or hurt
         asleepFall: opt(count),
         // The memory a person gains while under the line (V-154) and what they think then.
         memory: opt(ref('memories')),
@@ -80,6 +73,7 @@ export const LIFE_SCHEMAS = {
     bite: obj({ far: count, most: num({ min: 1 }), days: num({ min: 1 }) }),
     // Mood words, highest first: the first whose `at` the mood reaches.
     mood: list(obj({ word: text, at: count })),
+    alerts: ALERTS, // what alerts (V-391, schemas-parts.ts)
     // The band's handcart and what it carries; each person also brings a `bedroll`.
     cart: obj({
       kind: ref('items'),
@@ -313,8 +307,8 @@ export const LIFE_SCHEMAS = {
       walls: list(text),
       door: text,
       floor: text,
-      sizes: list(size),
-      stage: size,
+      sizes: list(HOUSE_SIZE),
+      stage: HOUSE_SIZE,
       private: num({ min: 1, max: 8 }),
     }),
     // P4.7 (V-049, V-051, V-089): the town ring is the ground houses are sited in, `ring` tiles

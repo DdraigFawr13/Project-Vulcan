@@ -8,9 +8,9 @@
 {"id":"comings","name":"Comings and goings","hint":"a stranger, someone leaving or coming back","default":"slow"},
 {"id":"sickness","name":"Sickness","hint":"someone falls sick, a sickness spreads","default":"slow"},
 {"id":"quarrel","name":"Quarrels and crime","hint":"defiance, factions, petitions","default":"slow"},
-{"id":"danger","name":"Dangers","hint":"a pack at the edge, blight, frost, a hungry flock","default":"slow"},
-{"id":"mood","name":"Moods and needs","hint":"a need or a mood running low, work declined","default":"note"},
-{"id":"works","name":"Building and works","hint":"built, sited, waiting, a tool broke, a new way gone wrong","default":"note"},
+{"id":"danger","name":"Dangers","hint":"a pack at the edge, blight, frost, a hungry flock, a mine flooded, the last tool of a kind broke","default":"slow"},
+{"id":"mood","name":"Moods and needs","hint":"a need low a whole day or while sick or hurt, a mood fallen to Miserable, cold with no fire, work declined","default":"note"},
+{"id":"works","name":"Building and works","hint":"built, sited, waiting, a new way gone wrong","default":"quiet"},
 {"id":"ways","name":"Finds and new ways","hint":"a new way found, a way lost with its last knower","default":"slow"},
-{"id":"world","name":"Seasons, weather and firsts","hint":"a new season, ice, a first fine thing, a feast","default":"note"}
+{"id":"world","name":"Seasons, weather and firsts","hint":"a new season, ice, a first fine thing, a feast","default":"quiet"}
 ]

@@ -38,6 +38,9 @@ export interface LeftoversView {
   flock?: FlockPlate;
   /** The tithe block at the top of Stock, once the lord is named (6C Slice 4). */
   tithe?: TitheView;
+  /** Tools (V-391): what broke this season in words, and a warning per needed kind with none
+   * left ("No axe left: no felling until someone knaps or smiths one."). */
+  tools?: { broke: string; none: string[] };
 }
 
 /** A fight on the map (P8 Slice 3 part 4, V-378 q1), sent only while there is something to draw:

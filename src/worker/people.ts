@@ -140,6 +140,18 @@ function restWords(world: WorldState, p: EntityRow): string | undefined {
   return g && g['castDay'] === today && g['uses'] ? content.gift.sheet.restSpells : undefined;
 }
 
+/** The face's tag (V-391): the lowest lasting need under its line, amber once it alerted. */
+function tagOf(world: WorldState, p: EntityRow): Pick<WalkerView, 'tag'> {
+  let worst: { row: EntityRow; word: string } | undefined;
+  for (const def of content.life.needs) {
+    const row = def.lasting ? needOf(world, p.id, def.id) : undefined;
+    if (!row?.['low']) continue;
+    if (!worst || (row['value'] as number) < (worst.row['value'] as number))
+      worst = { row, word: def.lowWord };
+  }
+  return worst ? { tag: { word: worst.word, alert: !!worst.row['told'] } } : {};
+}
+
 /** A person's mood and needs as bars. */
 function barsOf(world: WorldState, p: EntityRow): { mood: NeedView; needs: NeedView[] } {
   const { life } = content;
@@ -181,6 +193,7 @@ export const walkersOf = (world: WorldState): WalkerView[] =>
     y: p['y'] as number,
     z: p['z'] as number,
     ...barsOf(world, p),
+    ...tagOf(world, p),
     doing: doingOf(p),
     now: nowOf(world, p),
     ...wearingOf(world, p),

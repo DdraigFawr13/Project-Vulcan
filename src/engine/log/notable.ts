@@ -7,7 +7,7 @@ import type { SimEvent } from '../core/index.ts';
 export type Notable = (event: Pick<SimEvent, 'type' | 'data'>) => boolean;
 
 export function notableOf(
-  events: readonly { id: string; notable?: Readonly<Record<string, string>> }[],
+  events: readonly { id: string; notable?: Readonly<Record<string, string>> | undefined }[],
 ): Notable {
   const when = new Map<string, [string, string[]][]>();
   for (const e of events)

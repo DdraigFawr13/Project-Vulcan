@@ -64,6 +64,9 @@ export interface WalkerView {
   z: number;
   mood: NeedView;
   needs: NeedView[];
+  /** The worst of food, rest, warmth and water under its line, for a tag on the face (V-391):
+   * `alert` once it has lasted a day or they are sick or hurt. */
+  tag?: { word: string; alert: boolean };
   /** "Sleeping", "Eating", "Taking it easy"... */
   doing: string;
   /** Cast a spell in the last hour (P7 S9): their school, for a gilt glint on the map. */

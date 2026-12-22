@@ -79,6 +79,8 @@ export interface ColonyDef {
     hold: number;
     /** Days after breaking up within which a faction against the same setting keeps its name. */
     keepName: number;
+    /** Days before a faction forms again against the same setting, or a protest is told again (V-391). */
+    again: number;
     /** Patterns that make a stock name the valley's own: `{stock}`, `{who}`, `{place}` (V-318). */
     named: readonly string[];
   };

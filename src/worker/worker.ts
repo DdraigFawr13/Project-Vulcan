@@ -29,7 +29,7 @@ import {
 } from '../engine/index.ts';
 import { createPace, jump, jumpDone, setSpeed, SKIP_MS, ticksDue } from './pace.ts';
 import { cutJump, runTicks, type Clock } from './clock.ts';
-import { landing, landingsOf, stopSettings } from './stops.ts';
+import { alertsSim, landing, landingsOf, stopSettings } from './stops.ts';
 import { recapFeed } from './recaps.ts';
 import { createTiming, recordTick, timedSystems } from './timing.ts';
 import type { ChunkView, FromWorker, LedgerLine, ToWorker } from './protocol.ts';
@@ -147,7 +147,7 @@ function jumpEndView(): JumpEndView | undefined {
 }
 
 /** Line `e` for the page, as the running world sees it. */
-const line = (e: SimEvent | Stub): LedgerLine => lineOf(world, sim, e);
+const line = (e: SimEvent | Stub): LedgerLine => lineOf(world, alertsSim(sim, clock.stops), e);
 
 /** Chunks changed since they were last sent, on every reached level; a surface chunk also when
  * its known land grew (6W Slice 6). */

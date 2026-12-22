@@ -140,8 +140,15 @@
   text-shadow: none;
 }
 
-/* What stops play: a kind's name and hint, then its three plates. */
-.stoprow,
+/* What stops play: a kind's name and hint above its four plates (V-391); a recap row beside its. */
+.stoprow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
 .recaprow {
   display: flex;
   align-items: center;
@@ -168,7 +175,9 @@
   gap: 2px;
 }
 #hud .stopacts button {
+  flex: 1;
   min-width: 52px;
+  min-height: 44px;
   font-size: 11px;
 }
 

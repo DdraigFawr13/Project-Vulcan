@@ -24,3 +24,4 @@ export {
   seedPerson,
 } from './needs.ts';
 export { sees, seenBy } from './sight.ts';
+export { hurtLineOf, sickOrHurt } from './alerts.ts';

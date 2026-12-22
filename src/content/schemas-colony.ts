@@ -79,6 +79,9 @@ export const COLONY_SCHEMAS = {
       stands: text,
       hold: count,
       keepName: count,
+      // No faction forms again against the same law setting within `again` days of one breaking
+      // up (V-391), nor is a moot's protest against the same law told again within them.
+      again: count,
       named: list(text),
     }),
     petition: obj({ days: num({ min: 1 }) }),

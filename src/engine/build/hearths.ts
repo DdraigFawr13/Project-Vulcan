@@ -6,6 +6,7 @@
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
 import { inStore, itemsAt, raiseStock } from '../goods/index.ts';
+import { foldOf } from '../log/index.ts';
 import { isKnown } from '../map/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -134,7 +135,10 @@ export function planRoomHearths(ctx: SystemContext): void {
       h['cold'] ||= ctx.emit('fire.noFloor', {
         causes: [cause].filter((c) => c > 0),
         actors: [who.id],
-        data: { name: who['name'] as string, room: roomName(world, content, h) },
+        data: {
+          ...{ name: who['name'] as string, room: roomName(world, content, h) },
+          fold: foldOf(ctx, 'fire'),
+        },
       });
       continue;
     }

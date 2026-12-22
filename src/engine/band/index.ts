@@ -71,6 +71,7 @@ export {
   toolFactor,
   toolPercent,
   toolsDaily,
+  brokenThisSeason,
   toolsOfKind,
   worked,
   wornHeld,

@@ -1,8 +1,9 @@
 // The band's answers to a law (P4.8, V-091): worked out for everyone when its setting changes,
 // and again for someone when a memory that weighs on it is added. Obeys keeps the law's hours;
 // grumbles keeps them and remembers it; refuses keeps the customary hours.
-import { TICKS_PER_DAY, type EntityRow, type LawSettingDef } from '../core/index.ts';
+import { list, TICKS_PER_DAY, type EntityRow, type LawSettingDef } from '../core/index.ts';
 import { addEntity, removeEntity, type Schemas, alive } from '../entity/index.ts';
+import { foldOf } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { lawDef, lawRow } from './hours.ts';
@@ -30,13 +31,37 @@ export const LAW_TABLES: Schemas = {
      * a refuser last took a full plate in a line (rations.ts). */
     left: 'int',
     flouted: 'int',
+    /** The setting this person's refusal was last told for (V-391): told once until it changes. */
+    told: 'text',
   },
 };
 
 export const answersOf = (ctx: SystemContext, law: string): EntityRow[] =>
   (ctx.world.entities['answer'] ?? []).filter((a) => a['law'] === law);
 
-/** Writes `p`'s answer line and row; a grumbler remembers it. */
+/** Refusals not told yet (V-391), folded into one `law.refused` line for the people in `told`,
+ * citing each one's answer line. */
+function tellRefused(ctx: SystemContext, s: LawSettingDef, told: Told[]): void {
+  if (!told.length) return;
+  ctx.emit('law.refused', {
+    causes: told.map((t) => t.line),
+    actors: told.map((t) => t.person),
+    data: {
+      names: list(told.map((t) => t.name)),
+      what: s.against ?? s.days,
+      fold: foldOf(ctx, 'refused'),
+    },
+  });
+}
+
+interface Told {
+  person: number;
+  name: string;
+  line: number;
+}
+
+/** Writes `p`'s answer line and row; a grumbler remembers it. A refusal of a setting not told for
+ * this person since the law last changed (`told`, kept across a fresh answer) is returned. */
 function record(
   ctx: SystemContext,
   law: string,
@@ -45,7 +70,9 @@ function record(
   w: Weighed,
   causes: number[],
   row: EntityRow | undefined,
-): void {
+  told = (row?.['told'] as string | undefined) ?? '',
+): Told | undefined {
+  const fresh = w.answer === 'refuses' && told !== s.id;
   const reasons = [...w.against, ...w.for].slice(0, 3).join(', ') || 'no more to it';
   const line = ctx.emit('law.answered', {
     causes: [...new Set([...causes, ...w.cites])],
@@ -55,7 +82,7 @@ function record(
       now: row ? 'now ' : '',
       verb: ctx.content.laws.words[w.answer],
       answer: w.answer,
-      days: s.days,
+      days: s.against ?? s.days,
       reasons,
     },
   });
@@ -67,6 +94,7 @@ function record(
     cites: w.cites,
     mems: w.mems,
     line,
+    told: fresh ? s.id : told,
   };
   if (row) Object.assign(row, fields, { at: ctx.world.tick });
   else
@@ -80,6 +108,7 @@ function record(
       flouted: -1,
     });
   if (w.answer === 'grumbles' && s.grumbled) addMemory(ctx, p.id, s.grumbled, line);
+  return fresh ? { person: p.id, name: p['name'] as string, line } : undefined;
 }
 
 /** Whether everyone weighs `s` while it stands: not the law's start (the custom asks nothing), nor
@@ -100,13 +129,16 @@ export function answerAll(ctx: SystemContext, law: string, s: LawSettingDef, cau
     removeEntity(ctx.world, 'answer', a.id);
   }
   if (!answered(ctx, law, s)) return;
+  const told: Told[] = [];
   for (const p of alive(ctx.world)) {
-    record(ctx, law, s, p, weigh(ctx.world, ctx.content, p.id, s), [cause], undefined);
+    const t = record(ctx, law, s, p, weigh(ctx.world, ctx.content, p.id, s), [cause], undefined);
+    if (t) told.push(t);
     const was = kept.get(p.id);
     const row = answersOf(ctx, law).find((a) => a['person'] === p.id);
     if (was && row)
       Object.assign(row, { left: Math.min(was.left, shareOf(ctx, s)), flouted: was.flouted });
   }
+  tellRefused(ctx, s, told);
 }
 
 /** Answers for whoever joined since `s` was set, and again for whoever holds a memory that weighs
@@ -120,9 +152,13 @@ export function reweigh(ctx: SystemContext, law: string, s: LawSettingDef): void
   const rows = answersOf(ctx, law);
   // Someone who joined since the law was set answers it now, citing the line that set it.
   const set = lawRow(ctx.world, law)?.['line'] as number | undefined;
+  const told: Told[] = [];
+  const add = (t: Told | undefined) => t && told.push(t);
   for (const p of band)
     if (!rows.some((r) => r['person'] === p.id))
-      record(ctx, law, s, p, weigh(ctx.world, ctx.content, p.id, s), set ? [set] : [], undefined);
+      add(
+        record(ctx, law, s, p, weigh(ctx.world, ctx.content, p.id, s), set ? [set] : [], undefined),
+      );
   for (const row of rows) {
     const p = band.find((q) => q.id === row['person']);
     if (!p) continue;
@@ -134,9 +170,10 @@ export function reweigh(ctx: SystemContext, law: string, s: LawSettingDef): void
       .split(',')
       .some((k) => k.startsWith('faction:') && !(row['mems'] as string).split(',').includes(k));
     if (at && ctx.world.tick < at + settle && !joined) continue;
-    if (w.answer !== row['answer']) record(ctx, law, s, p, w, [], row);
+    if (w.answer !== row['answer']) add(record(ctx, law, s, p, w, [], row));
     else row['mems'] = w.mems;
   }
+  tellRefused(ctx, s, told);
 }
 
 /** `p` answers a law that asks nothing of the day, at one moment (the Strangers law, P5.9, when
@@ -165,6 +202,7 @@ export function answerNow(
   // Each split is answered afresh: the answer is to this stranger, not a change of mind.
   const row = answersOf(ctx, law).find((a) => a['person'] === p.id);
   if (row) removeEntity(ctx.world, 'answer', row.id);
-  record(ctx, law, s, p, moved, causes, undefined);
+  const told = record(ctx, law, s, p, moved, causes, undefined, (row?.['told'] as string) ?? '');
+  tellRefused(ctx, s, told ? [told] : []);
   return answer;
 }

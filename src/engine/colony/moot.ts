@@ -180,15 +180,22 @@ function mootLine(ctx: SystemContext, m: EntityRow, came: number[], vote: string
   const grudged = (m['grudged'] as number[]).filter((id) => came.includes(id));
   const law = m['protest'] as string;
   const def = law && law !== 'elder' ? lawDef(content, law) : undefined;
-  if (def)
+  if (def) {
+    // A protest against the same law is an alert at most once in `again` days (V-391).
+    const last = ctx.state[`protest:${law}`];
+    const told =
+      last !== undefined && world.tick < last + content.colony.faction.again * TICKS_PER_DAY;
+    if (!told) ctx.state[`protest:${law}`] = world.tick;
     return ctx.emit('colony.mootProtest', {
       causes: m['said'] as number[],
       actors: came,
       data: {
         ...{ where: where(m), came: String(came.length), count: String(grudged.length) },
         ...{ law: def.law, setting: settingOf(world, content, law).name, words: `${out}${vote}` },
+        told: told ? 'yes' : 'no',
       },
     });
+  }
   const stayed = (m['grudged'] as number[]).length - grudged.length;
   const home = stayed ? `, ${stayed} stayed home` : '';
   return ctx.emit('colony.moot', {
