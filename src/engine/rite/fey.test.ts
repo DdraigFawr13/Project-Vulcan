@@ -110,6 +110,9 @@ describe('the fey-touched', () => {
     feyDay(lucky.ctx);
     expect(lucky.said('rite.feyGift')[0]).toContain('left on the step');
     expect((lucky.w.entities['item'] ?? []).length).toBe(items + 1);
+    // The find cites its line, not the tick: a tick made the save unreadable.
+    const find = lucky.w.entities['item']!.at(-1)!;
+    expect(find['made']).toBe(lucky.lines('rite.feyGift')[0]!.id);
     const rot = valley(1, base.callings.dark.fey.hour, withFey({ luck: 0 }));
     const before = base.callings.dark.fey.rot.map((k) => inStoreOf(rot.w, k));
     expect(before.some((n) => n > 0)).toBe(true);

@@ -119,9 +119,11 @@ function gift(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
   if (door < 0) return;
   const rng = ctx.rng();
   let what = '';
+  let laid = 0;
   if (rng.int(100) < f.luck) {
     const kind = rng.pick(f.finds);
-    if (!lay(ctx, door, kind, f.count)) return;
+    laid = lay(ctx, door, kind, f.count);
+    if (!laid) return;
     const name = itemDef(content, kind)?.name ?? kind;
     what = f.words.find.replace('{n}', String(f.count)).replace('{what}', name);
   } else {
@@ -133,27 +135,27 @@ function gift(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
     const n = takeFrom(world, pile, pile['count'] as number);
     what = f.words.rot.replace('{n}', String(n)).replace('{what}', name);
   }
-  ctx.emit('rite.feyGift', {
+  const line = ctx.emit('rite.feyGift', {
     causes: [row['line'] as number],
     actors: [p.id],
     data: { name: p['name'] as string, what },
   });
+  const item = laid && (world.entities['item'] ?? []).find((i) => i.id === laid);
+  if (item) item['made'] = line;
   ctx.state[`gifts@${p.id}`] = world.tick;
 }
 
-/** Lays `count` of `kind` on a free tile near the door; false when none is free. */
-function lay(ctx: SystemContext, door: number, kind: string, count: number): boolean {
+/** Lays `count` of `kind` on a free tile near the door: the item's id, 0 when none is free. */
+function lay(ctx: SystemContext, door: number, kind: string, count: number): number {
   const { world, content } = ctx;
   const W = world.map.width;
   const [dx, dy] = [door % W, Math.floor(door / W)];
   for (let r = 1; r <= 3; r++)
     for (let y = dy - r; y <= dy + r; y++)
       for (let x = dx - r; x <= dx + r; x++)
-        if (freeTile(world, content, x, y)) {
-          layItem(world, { kind, count, x, y, z: 0, made: world.tick });
-          return true;
-        }
-  return false;
+        if (freeTile(world, content, x, y))
+          return layItem(world, { kind, count, x, y, z: 0, made: 0 });
+  return 0;
 }
 
 /** Goods left at the old place by night: the household's luck. */

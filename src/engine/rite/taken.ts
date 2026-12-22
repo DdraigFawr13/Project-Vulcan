@@ -35,7 +35,8 @@ export function take(ctx: SystemContext, row: EntityRow, p: EntityRow, place: st
   });
   const f = content.callings.dark.fey;
   const back = world.tick + f.away * TICKS_PER_DAY;
-  addEntity(world, 'taken', { person: p.id, place, at: world.tick, back, line, path: row.id });
+  const at = world.tick;
+  addEntity(world, 'taken', { person: p.id, place, at, back, line, path: row.id, done: 0 });
   Object.assign(row, { ended: world.tick, end: 'taken' });
   for (const id of householdOf(world, p.id).filter((id) => id !== p.id))
     addMemory(ctx, id, f.grief, line, p.id);

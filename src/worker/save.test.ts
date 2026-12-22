@@ -184,6 +184,66 @@ describe('saves', () => {
     expect(check(gap)).toThrow('other fields');
   });
 
+  it('loads a save made once the moot has chosen a big work, and one from before the fix', () => {
+    const w = createWorld(sim, 'anvil');
+    const line = w.begunEvent;
+    const at = w.tick;
+    addEntity(w, 'lean', {
+      ...{ kind: 'fish', state: 'known', was: '', line, at, base: 0, last: 0, due: 0, known: line },
+      ...{ fail: 0, gone: 0, since: at, low: 0, piece: 0, asked: 0, got: 0, tried: 0, of: 0 },
+      ...{ what: '', seen: 0, once: 0, cause: '', quiet: 0 },
+    });
+    addEntity(w, 'cause', { cause: 'fedWinter', by: 8, text: 'fed', line, until: 1e9 });
+    const there = w.entities['person']!.map((p) => p.id);
+    for (const p of w.entities['person']!) p['trade'] = 'fishing';
+    addEntity(w, 'moot', {
+      ...{ kind: 'moot', day: 0, state: 'held', called: there, there, outside: [], grudged: [] },
+      ...{ protest: '', room: 4, line, law: '', talk: 0, lean: 0, heard: [], said: [], at },
+    });
+    while (!w.entities['bigwork']?.length && w.tick < at + TICKS_PER_DAY) step(w, sim, 60);
+    expect(w.entities['bigwork']).toHaveLength(1);
+    const load = (s: SaveFile) => checkSave(s, contentHash, content, sim.tables);
+    const save = structuredClone(saveOf(w, contentHash));
+    expect(load(structuredClone(save))).toEqual(w);
+    for (const f of ['bed', 'dam', 'gate', 'pond']) delete save.state.entities['bigwork']![0]![f];
+    expect(load(save)).toEqual(w);
+  });
+
+  it('mends the other rows made without a field before 2026-12-22', () => {
+    const w = structuredClone(world);
+    const [person, line, at] = [w.entities['person']![0]!.id, w.begunEvent, w.tick];
+    const camp = {
+      ...{ x: 1, y: 1, where: 'the woods', line, since: at, food: 0, known: 0, hungry: 0 },
+      ...{ raided: 0, poached: 0, helped: 0, joined: at, tell: [], tellLines: [], told: 0 },
+      ...{ toldBy: 0, ended: 0 },
+    };
+    const old: [string, Record<string, number | string | number[]>, Record<string, unknown>][] = [
+      ['camp', camp, { deeds: '' }],
+      ['skill', { person, skill: 'singing', level: 0, potential: 9, xp: 0 }, { used: 0 }],
+      ['skycall', { caller: person, kind: 'rain', day: 9, by: 0, line }, { blamed: 0, eased: 0 }],
+      ['taken', { person, place: 'the old wood', at, back: at, line, path: 0 }, { done: 0 }],
+    ];
+    for (const [table, row] of old) addEntity(w, table, row);
+    const loaded = checkSave(
+      structuredClone(saveOf(w, contentHash)),
+      contentHash,
+      content,
+      sim.tables,
+    );
+    for (const [table, row, mended] of old)
+      expect(loaded.entities[table]!.at(-1)).toMatchObject({ ...row, ...mended });
+  });
+
+  it('replaces the tick a gift of the fey was once given for its line', () => {
+    const save = structuredClone(saveOf(world, contentHash));
+    const [gift, other] = save.state.entities['item']!;
+    const kept = other!['made'];
+    gift!['made'] = save.state.nextEventId + 5;
+    const items = checkSave(save, contentHash, content, sim.tables).entities['item']!;
+    expect(items[0]!['made']).toBe(world.begunEvent);
+    expect(items[1]!['made']).toBe(kept);
+  });
+
   it('stores nothing for a level until it is reached', () => {
     const fresh = createWorld(sim, 'save-test');
     const bytes = () => serialize(fresh.map.levels).length;

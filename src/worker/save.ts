@@ -35,43 +35,53 @@ export const saveOf = (world: WorldState, contentHash: string): SaveFile => ({
 export class OtherVersion extends Error {}
 
 /**
- * Gives `hurt: 0` to each animal row that lacks it. Lambs born before 2026-11-22 were made without
- * the field, so their saves failed the table check; no system reads a lamb's `hurt`, and 0 is what
- * every other animal starts with, so the mended world plays on as it would have.
+ * Fields that rows were once made without, by table, at the value the game now starts them with.
+ * Only these known gaps are mended; a row that lacks anything else is still refused.
  */
-function mendLambs(world: WorldState): void {
-  const animals = world.entities['animal'];
-  if (!Array.isArray(animals)) return;
-  for (const row of animals)
-    if (row && typeof row === 'object' && !('hurt' in row)) row['hurt'] = 0;
+const MENDS: Readonly<Record<string, Readonly<Record<string, number | string | number[]>>>> = {
+  // Lambs born before 2026-11-22.
+  animal: { hurt: 0 },
+  // The lord was copied without his last take's fields (6C Slice 4); 6C Slice 7 (V-240) added his
+  // coming and the elder's plea, and the reeve's riding with him; 6D Slice 6 (V-258) the market right.
+  lord: {
+    ...{ tithed: 0, tookAt: 0, took: '', came: 0, plea: 0 },
+    ...{ charter: '', chartered: 0, charterAt: 0, market: 0 },
+  },
+  reeve: { lord: 0, feast: 0, wait: 0, judged: 0, favourIn: 0 },
+  // Rows made before 2026-12-22: a big work other than a turned river, a bard's first singing, an
+  // outlaw camp with no deed yet, a called sky nobody has blamed, someone the fey still hold.
+  bigwork: { bed: [], dam: [], gate: [], pond: [] },
+  skill: { used: 0 },
+  camp: { deeds: '' },
+  skycall: { blamed: 0, eased: 0 },
+  taken: { done: 0 },
+};
+
+/** Gives old rows the fields in `MENDS` they lack; the mended world plays on as it would have. */
+function mendRows(world: WorldState): void {
+  for (const [table, fields] of Object.entries(MENDS)) {
+    const rows = world.entities[table];
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows)
+      if (row && typeof row === 'object')
+        for (const [k, v] of Object.entries(fields))
+          if (!(k in row)) row[k] = Array.isArray(v) ? [...v] : v;
+  }
 }
 
 /**
- * Gives the lord's and the reeve's rows the fields they lack, at their starting values: the lord
- * was copied without his last take's fields (6C Slice 4), so a save between the first visit and
- * the second was refused; and 6C Slice 7 (V-240) added his own coming and the elder's plea, and the
- * reeve's riding with him; 6D Slice 6 (V-258) the market right. The mended world plays on as it would have.
+ * Replaces a `made` no line can have on items and the spoilage counted from them. Before 2026-12-22
+ * a find left by the fey and the goods of a raised worker were given the tick, far past the newest
+ * line, and the save was refused. Those items cite the valley's beginning instead.
  */
-function mendLord(world: WorldState): void {
-  const add = (table: string, fields: Readonly<Record<string, number | string>>) => {
+function mendMade(world: WorldState): void {
+  for (const table of ['item', 'spoilage']) {
     const rows = world.entities[table];
-    if (Array.isArray(rows))
-      for (const row of rows)
-        if (row && typeof row === 'object')
-          for (const [k, v] of Object.entries(fields)) if (!(k in row)) row[k] = v;
-  };
-  add('lord', {
-    tithed: 0,
-    tookAt: 0,
-    took: '',
-    came: 0,
-    plea: 0,
-    charter: '',
-    chartered: 0,
-    charterAt: 0,
-    market: 0,
-  });
-  add('reeve', { lord: 0, feast: 0, wait: 0, judged: 0, favourIn: 0 });
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows)
+      if (Number.isSafeInteger(row?.['made']) && (row['made'] as number) >= world.nextEventId)
+        row['made'] = world.begunEvent;
+  }
 }
 
 /** The world in `save`, or a throw naming why it cannot be loaded with this content. */
@@ -94,8 +104,8 @@ export function checkSave(
   const world = save['state'] as unknown as WorldState;
   // Deeper checks a matching content hash makes cheap (savecheck.ts).
   if (!fitsContent(world, content)) throw new Error('The save is damaged.');
-  mendLambs(world);
-  mendLord(world);
+  mendRows(world);
+  mendMade(world);
   const tablesWrong = tablesProblem(world, tables);
   if (tablesWrong) throw new Error(`The save is damaged: ${tablesWrong}.`);
   return world;

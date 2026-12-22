@@ -43,7 +43,8 @@ function singing(ctx: SystemContext, bard: EntityRow): EntityRow {
   );
   const [lo, hi] = content.band.potential;
   const potential = clamp(aptitude + content.band.potentialOffset, lo!, hi!);
-  const id = addEntity(world, 'skill', { person: bard.id, skill, level: 0, potential, xp: 0 });
+  const fields = { person: bard.id, skill, level: 0, potential, xp: 0, used: 0 };
+  const id = addEntity(world, 'skill', fields);
   return world.entities['skill']!.find((s) => s.id === id)!;
 }
 
