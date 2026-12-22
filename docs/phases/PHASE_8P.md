@@ -8,7 +8,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 
 - [x] Plan and decision card approved 2026-12-21 (V-390)
 - [x] Bell stays on screen beside a long alert (with this spec)
-- [ ] Slice 1, quiet the valley (UI): mock-up next
+- [ ] Slice 1, quiet the valley (UI): mock-up answered (V-391, `docs/QUIET_VALLEY.md`); build next
 - [ ] Slice 2, the moot asks you (UI): card approved; the other eleven cards need their round
 - [ ] Slice 3, what came of it (UI)
 - [ ] Gate: Morgan's 30-minute phone playtest
@@ -38,9 +38,9 @@ Numbers are starting targets, settled at each mock-up. Each unapproved slice get
 
 ### Slice 1: quiet the valley (UI and engine)
 
-Low needs and broken tools show on the strip and Stock, and alert only when they last or put someone at risk; a person's refusal of the same law is told once until it changes; a disbanded faction does not re-form on the same law within a season; fires fold into one line a day; the mood word weighs the sick and hurt; "keeps keep a watch" is worded right. Done when: year 1 on smoke/2 and tallow/1 raises at most 60 alerts at default laws, and smoke/2 at most 150 at harsh ones (407, 273 and 3,018 measured before the storyteller; re-measured first), and no death, attack or food line is lost.
+Low needs and broken tools show on the strip and Stock, and alert only when they last or put someone at risk; a person's refusal of the same law is told once until it changes; a disbanded faction does not re-form on the same law within a season; fires fold into one line a day; the mood word weighs the sick and hurt; "keeps keep a watch" is worded right. Done when (V-391): year 1 raises at most 80 alerts on smoke/2 and 60 on tallow/1 at default laws, and 300 on smoke/2 at harsh ones (401, 293 and 2,828 on main `3f83cec`), no death, attack or food alert is lost, and the same seed's chronicle is unchanged. Answers and defaults: `docs/QUIET_VALLEY.md`.
 
-- Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/colony/MODULE.md`; `src/engine/needs/MODULE.md`; `src/engine/law/MODULE.md`
+- Reading list: `docs/QUIET_VALLEY.md`; `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/colony/MODULE.md`; `src/engine/needs/MODULE.md`; `src/engine/law/MODULE.md`
 
 ### Slice 2: the moot asks you
 
