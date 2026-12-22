@@ -1,12 +1,12 @@
 # Phase 8P: The play pass
 
-The valley already makes stories; this pass gives the player something to decide in them, shows what each decision caused, and makes the world outside answer. Morgan approved the plan and the decision card in chat on 2026-12-21 (V-389). Plan page https://claude.ai/artifact/F6h2ZZZpgrzzrqJut6g87g; card mock-up https://claude.ai/artifact/2zzizMgJ7YBTx71YQrXvMM. Measurements, the approved card and the option not taken: `docs/PLAY_PASS.md`.
+The valley already makes stories; this pass gives the player something to decide in them, shows what each decision caused, and makes the world outside answer. Morgan approved the plan and the decision card in chat on 2026-12-21 (V-390). Plan page https://claude.ai/artifact/F6h2ZZZpgrzzrqJut6g87g; card mock-up https://claude.ai/artifact/2zzizMgJ7YBTx71YQrXvMM. Measurements, the approved card and the option not taken: `docs/PLAY_PASS.md`.
 
-It runs between Phase 8 Slice 4 (done) and Slice 5. Phase 8 Slices 5 to 12 wait for it. Hard limits stand (V-250 q6): no harm to children, no sexual violence.
+It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate and traps, PR #394) was already building and may merge; the rest of Phase 8 Slices 5 to 12 waits. Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 
 ## Status
 
-- [x] Plan and decision card approved 2026-12-21 (V-389)
+- [x] Plan and decision card approved 2026-12-21 (V-390)
 - [x] Bell stays on screen beside a long alert (with this spec)
 - [ ] Slice 1, quiet the valley (UI): mock-up next
 - [ ] Slice 2, the moot asks you (UI): card approved; the other eleven cards need their round
@@ -20,7 +20,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Phase 8 Slices 5 to 12 wait 
 
 ## The rule all of this keeps (V-015, V-041)
 
-A choice acts through a law, a stock level, a building want or what the valley knows. It never gives one person a task, moves anyone or picks a target in a fight. Colonists still weigh it and may refuse. New with V-389: a card may let the valley hear a secret about a named person; that tells people something and orders nobody.
+A choice acts through a law, a stock level, a building want or what the valley knows. It never gives one person a task, moves anyone or picks a target in a fight. Colonists still weigh it and may refuse. New with V-390: a card may let the valley hear a secret about a named person; that tells people something and orders nobody.
 
 ## Design (VR-62)
 

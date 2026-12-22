@@ -1,6 +1,6 @@
 # The play pass (Phase 8P detail)
 
-Detail for `docs/phases/PHASE_8P.md` (V-389). What was measured, the options, and the approved decision card.
+Detail for `docs/phases/PHASE_8P.md` (V-390). What was measured, the options, and the approved decision card.
 
 ## Measured (2026-12-21, main `d157133`, before the storyteller)
 
