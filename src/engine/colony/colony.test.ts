@@ -150,8 +150,14 @@ describe('standing, the elder and factions', () => {
     const formed = lines(w, 'colony.faction').findLast((e) => e.data['faction'] === name)!;
     expect(days * TICKS_PER_DAY).toBeGreaterThanOrEqual(fd.hold * TICKS_PER_DAY - TICKS_PER_DAY);
     expect(w.tick - formed.tick).toBeGreaterThanOrEqual(fd.hold * TICKS_PER_DAY);
-    // The grievance back within a season: the faction forms again under its old name.
+    // The grievance back at once: no faction forms against the same setting for `again` days
+    // (V-391); once they have passed it forms again under its old name (`keepName` days).
     const onRations = () => factionsOf(w).find((x) => x['law'] === 'rations');
+    for (let d = 0; d < 4; d++) toReckoning(w);
+    expect(onRations()).toBeUndefined();
+    const gone = 'gone:rations:hunger';
+    expect(w.systems['colony']![gone]).toBeDefined();
+    w.systems['colony']![gone]! -= fd.again * TICKS_PER_DAY;
     for (let d = 0; d < 6 && !onRations(); d++) toReckoning(w);
     expect(onRations()?.['name']).toBe(name);
     // 9 s alone on the 250-tile valley (V-202), over the 15 s default on CI's two cores.
