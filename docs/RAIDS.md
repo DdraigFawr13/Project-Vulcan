@@ -31,3 +31,4 @@ Round `questions-p8-s5-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - New: a raider left down is tended and sent home once able, or buried under the Dead law; never kept.
 - Proposal: no torches until Slice 6; then raiders refused may fire an empty roof, never a house with someone in it.
 - Each raid's first line names the neighbour and quotes its record; the skip-ahead stops on it (the Attacks stop).
+- From Slice 3 (V-386): stake fence, gate and traps (`docs/THREAT_LEVERS.md` defaults).

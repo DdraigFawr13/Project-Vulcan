@@ -200,7 +200,16 @@ export interface FightDef {
     watch: { reach: number; rise: number; sight: number; why: string; where: string };
     guard: { wake: number; why: { post: string; watch: string } };
     drill: { weekday: number; hour: number; minutes: number; near: number; skill: string };
-    next: Readonly<Record<'none' | 'calm' | 'post' | 'watch' | 'done' | 'low', string>>;
+    next: Readonly<Record<'none' | 'calm' | 'post' | 'watch' | 'rack' | 'done' | 'low', string>>;
+    /** Part 3 (V-386): weapon racks in the hall and the safe place, filled by stock levels. */
+    rack: {
+      piece: string;
+      goods: readonly { good: string; items: readonly string[] }[];
+      why: string;
+      where: { hall: string; safe: string };
+      made: string;
+      took: string;
+    };
     words: Readonly<Record<'by' | 'seen' | 'none' | 'quiet' | 'player' | 'home' | 'calm', string>>;
   };
   raid: {
@@ -217,6 +226,8 @@ export interface ArmsMake {
   count: number;
   minutes: number;
   from: readonly (readonly { kind: string; count: number }[])[];
+  /** Made only for a weapon rack, never for one person (P8 Slice 3 part 3). */
+  rack?: boolean;
 }
 export type CourageReason =
   | 'bold'

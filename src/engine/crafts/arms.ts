@@ -10,7 +10,9 @@
 import type { ArmsMake, EntityRow } from '../core/index.ts';
 import { piecesOf } from '../build/index.ts';
 import { grown } from '../family/index.ts';
-import { arrowsHeld, armsHeld, giveArms, layItem } from '../goods/index.ts';
+import { arrowsHeld, armsHeld, giveArms, layItem, RACKED, rackedCount } from '../goods/index.ts';
+import { rackGoodOf, stockOf, wantOf } from '../goods/index.ts';
+import { rackWhere } from '../defence/index.ts';
 import { pronouns, woundsOf } from '../health/index.ts';
 import { heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -18,9 +20,9 @@ import { able, declineIfUnable, fetchKind, goBeside, outranked, people } from '.
 import { practise, priorityLine, reachableOf, skillOf, spotOf, useHeld } from '../band/index.ts';
 import { scaled, worked } from '../band/index.ts';
 
-/** One want: who it is for, what to make, from which inputs, and why they want it. */
+/** One want: who it is for (none for a weapon rack), what to make, from which inputs, and why. */
 interface ArmsWant {
-  person: EntityRow;
+  person?: EntityRow;
   make: ArmsMake;
   alt: number;
   why: string;
@@ -65,12 +67,33 @@ function choose(ctx: SystemContext, maker: EntityRow, job: string): ArmsWant | u
     const reason = reasonOf(ctx, person);
     if (!reason) continue;
     for (const make of makes) {
-      if (!lacks(ctx, person, make)) continue;
+      if (make.rack || !lacks(ctx, person, make)) continue;
       const alt = make.from.findIndex((ins) =>
         ins.every((i) => reachableOf(ctx, maker, i.kind) >= i.count),
       );
       if (alt >= 0) return { person, make, alt, ...reason };
     }
+  }
+  return rackWant(ctx, maker, makes);
+}
+
+/** With no one's own want, what a standing weapon rack lacks against its Stock level (part 3,
+ * V-386), citing the level's line. */
+function rackWant(
+  ctx: SystemContext,
+  maker: EntityRow,
+  makes: readonly ArmsMake[],
+): ArmsWant | undefined {
+  const { world, content } = ctx;
+  if (!piecesOf(world, content.fight.defence.rack.piece).length) return undefined;
+  for (const make of makes) {
+    const g = rackGoodOf(content, make.item);
+    if (!g || rackedCount(world, content, g.good) >= wantOf(world, content, g.good)) continue;
+    const alt = make.from.findIndex((ins) =>
+      ins.every((i) => reachableOf(ctx, maker, i.kind) >= i.count),
+    );
+    const cause = (stockOf(world, g.good)?.['line'] as number | undefined) ?? 0;
+    if (alt >= 0) return { make, alt, why: '', cause };
   }
   return undefined;
 }
@@ -103,7 +126,12 @@ function takeUp(ctx: SystemContext, p: EntityRow, job: string): boolean {
   p['took'] = priorityLine(world, p.id, job) ?? 0;
   Object.assign(p, {
     // `make` is `item:alternative:person` (fetching uses `target` for the stack walked to).
-    ...{ job, plan: at.id, target: -1, make: `${want.make.item}:${want.alt}:${want.person.id}` },
+    ...{
+      job,
+      plan: at.id,
+      target: -1,
+      make: `${want.make.item}:${want.alt}:${want.person?.id ?? 0}`,
+    },
     work: scaled(ctx, p, job, Math.ceil((want.make.minutes * 2 * skilled) / (skilled + level))),
   });
   return arming(ctx, p);
@@ -121,16 +149,24 @@ function whatOf(ctx: SystemContext, make: ArmsMake): string {
   return `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
 }
 
-/** One minute at an arms trade; false when it is done or cannot be done. */
-export function arming(ctx: SystemContext, p: EntityRow): boolean {
+/** One minute at an arms trade, or carrying a piece to a rack; false when it is done or cannot be
+ * done. */
+export const arming = (ctx: SystemContext, p: EntityRow): boolean =>
+  String(p['make']).startsWith('rack:') ? toRack(ctx, p) : making(ctx, p);
+
+/** Who a piece is for: the living person, null for a rack (`0`), undefined when they are gone. */
+const forWhom = (ctx: SystemContext, of: string | undefined): EntityRow | null | undefined =>
+  of === '0' ? null : people(ctx.world).find((q) => q.id === Number(of) && q['status'] === 'alive');
+
+function making(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const job = p['job'] as string;
   const [item, alt, of] = String(p['make']).split(':');
   const make = content.fight.arms.makes.find((m) => m.item === item && m.job === job);
   const from = make?.from[Number(alt)];
   const at = piecesOf(world).find((f) => f.id === p['plan']);
-  const person = people(world).find((q) => q.id === Number(of) && q['status'] === 'alive');
-  if (!make || !from || !at || !person) return stop(p);
+  const person = forWhom(ctx, of);
+  if (!make || !from || !at || person === undefined) return stop(p);
   for (const input of from) {
     const got = fetchKind(ctx, p, input.kind, input.count);
     if (got === 'none') return stop(p);
@@ -145,9 +181,67 @@ export function arming(ctx: SystemContext, p: EntityRow): boolean {
   practise(ctx, p, content.jobs.find((j) => j.id === job)?.skill ?? '', p['took'] as number);
   if ((p['work'] as number) > 0) return true;
   for (const input of from) useHeld(ctx, p, input.kind, input.count);
+  return made(ctx, p, person, make);
+}
+
+/** The piece is done: theirs, or carried on to a rack (still true: the walk takes minutes). */
+function made(ctx: SystemContext, p: EntityRow, person: EntityRow | null, make: ArmsMake) {
+  if (!person) return (forRack(ctx, p, make), true);
   finish(ctx, p, person, make);
   stop(p);
   return true;
+}
+
+/** The nearest standing weapon rack to `p`. */
+function rackNear(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
+  const here = spotOf(p);
+  const far = (f: EntityRow) =>
+    Math.abs((f['x'] as number) - here.x) + Math.abs((f['y'] as number) - here.y);
+  return piecesOf(ctx.world, ctx.content.fight.defence.rack.piece).sort(
+    (a, b) => far(a) - far(b) || a.id - b.id,
+  )[0];
+}
+
+/** Made for a rack: `arms.made` citing the Stock level, and carried to the nearest rack
+ * (`make` becomes `rack:<item>`). */
+function forRack(ctx: SystemContext, p: EntityRow, make: ArmsMake): void {
+  const { world, content } = ctx;
+  const rack = rackNear(ctx, p);
+  const g = rackGoodOf(content, make.item);
+  const cause = (g && (stockOf(world, g.good)?.['line'] as number | undefined)) || 0;
+  const line = ctx.emit('arms.made', {
+    causes: [cause, p['took'] as number].filter((c) => c > 0),
+    actors: [p.id],
+    data: {
+      made: content.fight.defence.rack.made
+        .replace('{name}', p['name'] as string)
+        .replace('{what}', whatOf(ctx, make))
+        .replace('{where}', rack ? rackWhere(world, content, rack) : ''),
+    },
+  });
+  const id = layItem(world, { kind: make.item, count: make.count, ...spotOf(p), made: line });
+  if (!rack) return void stop(p);
+  (world.entities['item'] ?? []).find((i) => i.id === id)!['holder'] = p.id;
+  Object.assign(p, { make: `rack:${id}`, plan: rack.id });
+}
+
+/** Carrying a piece made for a rack to it, then setting it there (`racked`). */
+function toRack(ctx: SystemContext, p: EntityRow): boolean {
+  const id = Number(String(p['make']).slice(5));
+  const item = (ctx.world.entities['item'] ?? []).find((i) => i.id === id && i['holder'] === p.id);
+  const rack = piecesOf(ctx.world).find((f) => f.id === p['plan']) ?? rackNear(ctx, p);
+  if (!item) return stop(p);
+  const here = spotOf(p);
+  const put = (at: { x: number; y: number; z: number }, state: string) => {
+    Object.assign(item, { holder: 0, ...at, state });
+    return stop(p);
+  };
+  if (!rack) return put(here, '');
+  const [x, y] = [rack['x'] as number, rack['y'] as number];
+  if (here.z === 0 && Math.abs(here.x - x) + Math.abs(here.y - y) <= 1)
+    return put({ x, y, z: 0 }, RACKED) || true;
+  if ((p['path'] as number[]).length || goBeside(ctx, p, x, y)) return true;
+  return put(here, '');
 }
 
 /** The piece is made: `arms.made`, citing why it was wanted, and it is theirs. */

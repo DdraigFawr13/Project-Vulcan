@@ -14,6 +14,7 @@ import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { packOf } from '../wild/index.ts';
 import { MILITIA } from './militia.ts';
+import { planRack, rackWanted } from './rack.ts';
 
 export const GUARD_POST = 'guard-post';
 export const WATCH_POST = 'watch-post';
@@ -95,7 +96,7 @@ export function whereOf(world: WorldState, content: EngineContent): string {
 /** What the Defences row would put up next and why (none planned or in hand). */
 export type NextWork =
   | { kind: 'none' | 'calm' | 'done' | 'low' }
-  | { kind: 'post' | 'watch'; why: string; where: string };
+  | { kind: 'post' | 'watch' | 'rack'; why: string; where: string };
 
 /** What comes next on the Defences row, from the law, the last sign and the posts standing. */
 export function nextDefence(world: WorldState, content: EngineContent): NextWork {
@@ -103,13 +104,16 @@ export function nextDefence(world: WorldState, content: EngineContent): NextWork
   const d = content.fight.defence;
   if (!settingOf(world, content, MILITIA).militia) return { kind: 'none' };
   const pack = packName(world, (state['signPack'] as number | undefined) ?? 0);
+  // A weapon rack (part 3) waits behind a post the colony can put up now.
+  const rack = rackWanted(world, content);
+  const racked: NextWork | undefined = rack && { kind: 'rack', why: d.rack.why, where: rack.where };
   if (!postsOf(world, GUARD_POST).length) {
-    if (!state['sign']) return { kind: 'calm' };
+    if (!state['sign']) return racked ?? { kind: 'calm' };
     const why = d.post.why.replace('{pack}', pack).replace('{where}', whereOf(world, content));
     return { kind: 'post', why, where: d.post.where.replace('{pack}', pack) };
   }
-  if (postsOf(world, WATCH_POST).length) return { kind: 'done' };
-  if (state['noHigh']) return { kind: 'low' };
+  if (postsOf(world, WATCH_POST).length) return racked ?? { kind: 'done' };
+  if (state['noHigh']) return racked ?? { kind: 'low' };
   return { kind: 'watch', why: d.watch.why.replace('{pack}', pack), where: d.watch.where };
 }
 
@@ -136,5 +140,5 @@ export function planDefences(ctx: SystemContext): void {
     if (!at) return void (state['noHigh'] = 1);
     const words = { ...next, strain: d.post.strain };
     planWork(ctx, WATCH_POST, at, words, [(post?.['made'] as number) ?? 0, state['sign'] ?? 0]);
-  }
+  } else if (next.kind === 'rack') planRack(ctx, next.why);
 }

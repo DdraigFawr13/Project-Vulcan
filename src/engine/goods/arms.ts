@@ -58,3 +58,29 @@ export function giveArms(world: WorldState, item: EntityRow, person: number): vo
   }
   Object.assign(item, { owner: person, state: 'held', holder: 0, ...HELD });
 }
+
+/** Arms set on a weapon rack (P8 Slice 3 part 3, V-386) lie on its tile in this state: nobody's,
+ * not a free tool (arms are no hauled kind), until a militia member takes them up at the bell. */
+export const RACKED = 'racked';
+
+/** The rack good (fight.json `defence.rack.goods`: spears, bows...) an item kind counts towards. */
+export const rackGoodOf = (content: EngineContent, kind: string) =>
+  content.fight.defence.rack.goods.find((g) => g.items.includes(kind));
+
+/** The racked items of rack good `good`, on any rack; with `at`, only those on that tile. */
+export function rackedOf(
+  world: WorldState,
+  content: EngineContent,
+  good: string,
+  at?: { x: number; y: number },
+): EntityRow[] {
+  const kinds = content.fight.defence.rack.goods.find((g) => g.good === good)?.items;
+  const by = itemsByKind(world);
+  return (kinds ?? [])
+    .flatMap((k) => by.get(k) ?? [])
+    .filter((i) => i['state'] === RACKED && (!at || (i['x'] === at.x && i['y'] === at.y)));
+}
+
+/** How many of rack good `good` the racks hold (arrows count each). */
+export const rackedCount = (world: WorldState, content: EngineContent, good: string): number =>
+  rackedOf(world, content, good).reduce((n, i) => n + ((i['count'] as number) || 1), 0);

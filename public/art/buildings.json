@@ -4920,9 +4920,29 @@
         "h": 32
       }
     },
-    "furn.well": {
+    "furn.weapon-rack": {
       "frame": {
         "x": 273,
+        "y": 477,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "furn.well": {
+      "frame": {
+        "x": 307,
         "y": 477,
         "w": 32,
         "h": 32
@@ -4942,7 +4962,7 @@
     },
     "furn.wheel.1": {
       "frame": {
-        "x": 307,
+        "x": 341,
         "y": 477,
         "w": 32,
         "h": 32
@@ -4962,7 +4982,7 @@
     },
     "furn.wheel.2": {
       "frame": {
-        "x": 341,
+        "x": 375,
         "y": 477,
         "w": 32,
         "h": 32
@@ -4982,7 +5002,7 @@
     },
     "furn.wheel.3": {
       "frame": {
-        "x": 375,
+        "x": 409,
         "y": 477,
         "w": 32,
         "h": 32
@@ -5002,7 +5022,7 @@
     },
     "furn.wheel.ice": {
       "frame": {
-        "x": 409,
+        "x": 443,
         "y": 477,
         "w": 32,
         "h": 32
@@ -5022,7 +5042,7 @@
     },
     "pasture.cocks": {
       "frame": {
-        "x": 443,
+        "x": 477,
         "y": 477,
         "w": 32,
         "h": 32
@@ -5042,7 +5062,7 @@
     },
     "pasture.meadow": {
       "frame": {
-        "x": 477,
+        "x": 511,
         "y": 477,
         "w": 32,
         "h": 32
@@ -5062,7 +5082,7 @@
     },
     "pasture.rick.1": {
       "frame": {
-        "x": 511,
+        "x": 545,
         "y": 477,
         "w": 32,
         "h": 32
@@ -5082,26 +5102,6 @@
     },
     "pasture.rick.2": {
       "frame": {
-        "x": 545,
-        "y": 477,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "pasture.rick.3": {
-      "frame": {
         "x": 1,
         "y": 511,
         "w": 32,
@@ -5120,7 +5120,7 @@
         "h": 32
       }
     },
-    "pasture.stubble": {
+    "pasture.rick.3": {
       "frame": {
         "x": 35,
         "y": 511,
@@ -5140,7 +5140,7 @@
         "h": 32
       }
     },
-    "pasture.swath": {
+    "pasture.stubble": {
       "frame": {
         "x": 69,
         "y": 511,
@@ -5160,7 +5160,7 @@
         "h": 32
       }
     },
-    "pasture.tuft": {
+    "pasture.swath": {
       "frame": {
         "x": 103,
         "y": 511,
@@ -5180,7 +5180,7 @@
         "h": 32
       }
     },
-    "work.barn": {
+    "pasture.tuft": {
       "frame": {
         "x": 137,
         "y": 511,
@@ -5200,7 +5200,7 @@
         "h": 32
       }
     },
-    "work.barrow": {
+    "work.barn": {
       "frame": {
         "x": 171,
         "y": 511,
@@ -5220,7 +5220,7 @@
         "h": 32
       }
     },
-    "work.bridge": {
+    "work.barrow": {
       "frame": {
         "x": 205,
         "y": 511,
@@ -5240,7 +5240,7 @@
         "h": 32
       }
     },
-    "work.forge": {
+    "work.bridge": {
       "frame": {
         "x": 239,
         "y": 511,
@@ -5260,7 +5260,7 @@
         "h": 32
       }
     },
-    "work.fulling": {
+    "work.forge": {
       "frame": {
         "x": 273,
         "y": 511,
@@ -5280,7 +5280,7 @@
         "h": 32
       }
     },
-    "work.granary": {
+    "work.fulling": {
       "frame": {
         "x": 307,
         "y": 511,
@@ -5300,7 +5300,7 @@
         "h": 32
       }
     },
-    "work.lodge": {
+    "work.granary": {
       "frame": {
         "x": 341,
         "y": 511,
@@ -5320,7 +5320,7 @@
         "h": 32
       }
     },
-    "work.salting": {
+    "work.lodge": {
       "frame": {
         "x": 375,
         "y": 511,
@@ -5340,7 +5340,7 @@
         "h": 32
       }
     },
-    "work.stone": {
+    "work.salting": {
       "frame": {
         "x": 409,
         "y": 511,
@@ -5360,7 +5360,7 @@
         "h": 32
       }
     },
-    "work.wall": {
+    "work.stone": {
       "frame": {
         "x": 443,
         "y": 511,
@@ -5380,7 +5380,7 @@
         "h": 32
       }
     },
-    "work.weir": {
+    "work.wall": {
       "frame": {
         "x": 477,
         "y": 511,
@@ -5400,9 +5400,29 @@
         "h": 32
       }
     },
-    "work.wellhouse": {
+    "work.weir": {
       "frame": {
         "x": 511,
+        "y": 511,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "work.wellhouse": {
+      "frame": {
+        "x": 545,
         "y": 511,
         "w": 32,
         "h": 32
@@ -5673,6 +5693,7 @@
       "furn.table",
       "furn.tub",
       "furn.watch-post",
+      "furn.weapon-rack",
       "furn.well",
       "furn.wheel.1",
       "furn.wheel.2",
