@@ -1,5 +1,6 @@
 // Shell command parser for the guards. No dependencies; Node 18 or newer.
 // parse(command) → [{ name, args, redirects, pipeline, stage }], one entry per simple command, nested ones included.
+// A command fed a file with `<` also has `inputs`, the files' names; it is left out when there are none.
 // `pipeline` is unique within the whole parse (nested bodies included) and changes at every separator
 // other than `|` and `|&`; `stage` is the command's position in its pipeline, from 0.
 // It reads commands well enough to find a command word; it is not a full shell grammar.
@@ -23,18 +24,20 @@ export function parse(command, depth = 0, ctx = { next: 0 }) {
   const out = [];
   let words = [];
   let redirects = [];
+  let inputs = [];
   let heredocs = [];
   let pending = null;
   let pipeline = ctx.next++;
   let stage = 0;
   const flush = () => {
-    if (words.length || redirects.length || heredocs.length) {
+    if (words.length || redirects.length || inputs.length || heredocs.length) {
       if (ctx.heads && words.length && !(pipeline in ctx.heads)) ctx.heads[pipeline] = words[0];
       const [first, ...inner] = build(words, redirects, heredocs, depth, ctx);
-      out.push({ ...first, pipeline, stage }, ...inner);
+      out.push({ ...first, ...(inputs.length && { inputs }), pipeline, stage }, ...inner);
     }
     words = [];
     redirects = [];
+    inputs = [];
     heredocs = [];
     pending = null;
   };
@@ -59,6 +62,7 @@ export function parse(command, depth = 0, ctx = { next: 0 }) {
     if (pending) {
       const dup = (pending === '>&' || pending === '<&') && /^(\d+|-)$/.test(t.value);
       if (OUTPUT_REDIRECTS.has(pending) && !dup) redirects.push(t.value);
+      else if (pending === '<') inputs.push(t.value);
       else if (!INPUT_REDIRECTS.has(pending) && !dup) words.push(t.value);
       pending = null;
       continue;

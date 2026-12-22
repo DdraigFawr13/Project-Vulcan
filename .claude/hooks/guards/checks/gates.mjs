@@ -226,7 +226,7 @@ export const checks = [
       if (nudged.includes(key)) return null;
       updateSession(facts, { ciNudged: [...nudged, key].slice(-20) });
       const what = usePush ? `pushed ${push.ref} at ${hhmm(at)} UTC` : `marked a PR ready at ${hhmm(at)} UTC`;
-      return `${what} and scheduled no CI check: schedule one about 5 minutes out (send_later) and read the check runs then; don't promise a CI notice`;
+      return `${what} and scheduled no CI check: schedule one about 5 minutes out (send_later) and read the check runs then; don't promise a CI notice. Skip this if the branch has no ready PR`;
     },
   },
   {

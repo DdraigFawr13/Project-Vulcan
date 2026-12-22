@@ -5,15 +5,15 @@ description: "Research a choice before committing to it: ask Morgan the depth (q
 
 # Research
 
-WS-10: before a brainstorm, a spec or a library or service choice, research first, and ask the depth and cost before searching. The note this skill writes is what the brainstorm, spec or choice cites.
+WS-10: before a brainstorm, a spec or a library or service choice, research first, and ask the depth and cost before searching. When a quick lookup would settle it (a few searches, a choice that is easy to undo), do it at Quick without asking and say so. The note this skill writes is what the brainstorm, spec or choice cites.
 
 ## Depth
 
-Ask Morgan one question first, with the three depths, each cost and your recommendation marked. Recommend the cheapest depth that can settle the choice; a choice that is hard to undo (a backend, a paid service, a licence) earns standard or deep.
+When it needs more than a quick lookup, ask Morgan one question first, with the three depths, each cost and your recommendation marked. Recommend the cheapest depth that can settle the choice; a choice that is hard to undo (a backend, a paid service, a licence) earns standard or deep.
 
 - **Quick**: you alone, in this session, a few searches and pages. Cost as an inline task: median $0.07-0.74 per task (measured, the master's routing table, [routing pilot](https://github.com/DdraigFawr13/AI-Master-Instructions/blob/9f3387e/decisions/benchmarks/evals/2026-11-02-routing-pilot.md)).
-- **Standard**: one `reader` agent sweeps the checklist and you check its cited lines. Cost as a delegated reader: whole run $0.15-0.21 (measured, same table and source). A project with no `.claude/agents/reader.md` (Rapid has no agents) gives the same brief to the built-in general-purpose agent; that cost is not measured, so say so.
-- **Deep**: several parallel searches, one per group of checklist sources, then one synthesis, in the style of Claude's deep-research skill. Not measured: estimate $0.52-1.79 (3 readers at $0.15 plus a $0.07 synthesis, to 5 readers at $0.21 plus a $0.74 synthesis). Say it is an estimate, and record the real cost in the note.
+- **Standard**: a repo-only sweep runs on one `reader` agent and you check its cited lines: whole run $0.15-0.21 (measured, same table and source). The `reader` has no web tools, so a sweep that searches the web runs on a general-purpose agent with `model: sonnet`, and you write the synthesis in this session: about $0.43 per Sonnet sweep (estimate: a third of the Deep figure below) against an Opus web sweep $1.54 (measured, P1.M2, 31 tool calls, `decisions/research/2026-12-04-security-m2-research.md`). Equal quality is not measured yet: the first time a choice can bear it, run one sweep on each model and record both in the note. Quote the web-sweep cost when the checklist needs the web, which it usually does. A project with no `.claude/agents/reader.md` (Rapid has no agents) gives a repo-only sweep to the general-purpose agent too; that cost is not measured, so say so.
+- **Deep**: several parallel searches, one per group of checklist sources, then one synthesis, in the style of Claude's deep-research skill. Web sweeps run on general-purpose agents with `model: sonnet`: about $1.28 for three Sonnet web sweeps (2026-12-18; $1.60 of Sonnet cost in that session split by token share, estimate; `decisions/research/2026-12-18-efficiency-monitoring.md`), plus the synthesis in this session. Say it is an estimate, and record the real cost in the note.
 
 Say what the depth will not cover. If Morgan gives no depth, use your recommendation and say which.
 

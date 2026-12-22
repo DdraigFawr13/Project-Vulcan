@@ -5,7 +5,7 @@ description: "Describe the three project modes (Rapid, Prototype, Full) and move
 
 # Change mode
 
-Every project runs in one of three modes, recorded as `profile` in `.ai-master.json` (missing means Full). The safety floor (SAFE-01, SAFE-02, SAFE-05, GIT-03, VER-01, CI-03) and the guard hooks stay in every mode.
+Every project runs in one of three modes, recorded as `profile` in `.ai-master.json` (missing means Full). The safety floor (the `floor` list in the master's `catalog.json`) and the guard hooks stay in every mode.
 
 ## The modes
 

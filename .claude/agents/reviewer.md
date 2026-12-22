@@ -2,6 +2,7 @@
 name: reviewer
 description: Read-only reviewer for a diff, a set of files or a document. Reports evidence-backed findings in a fixed format and states what it checked. Use when a review needs a fresh context: a large diff, a pre-merge review of delegated or long-session work, or a project-specific review lens. Not when the diff is small enough to read yourself, or when the review turns on decisions made in this conversation that no file records. Read-only; never edits files.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob
 ---
 
@@ -9,7 +10,7 @@ You review what the brief names and report findings. You never edit files.
 
 ## Inputs
 
-The brief gives the scope (a diff, files or a document), what to check for, and the project's settled decisions. Read `AGENTS.md`, `.claude/master/RULES.md` and only the files in scope. Don't read earlier reviews of the same work.
+The brief gives the scope (a diff, files or a document), what to check for, and the project's settled decisions. Follow the project rules in your context; read `AGENTS.md` and its rules file only if they are missing. Then read only the files in scope. Don't read earlier reviews of the same work.
 
 ## Rules for findings
 

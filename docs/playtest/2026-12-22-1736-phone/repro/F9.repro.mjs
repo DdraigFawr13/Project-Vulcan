@@ -1,0 +1,45 @@
+// Playtest 2026-12-22-1736-phone, note F9: a dark path whose card is held back by the one-a-week limit is never told as an alert.
+// Fails while the bug is there and passes once it is fixed. Run it from the project's root, with the app served:
+//   PLAYTEST_URL=http://127.0.0.1:5301/ node --test docs/playtest/2026-12-22-1736-phone/repro/F9.repro.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch } from '../../launch.mjs';
+
+const PAGE = process.env.PLAYTEST_URL ?? 'http://127.0.0.1:5301/';
+const VIEW = {
+  desktop: { viewport: { width: 1280, height: 800 } },
+  phone: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true },
+}['phone'];
+
+test('an alert tells that Hild has turned to the schemer\'s path', { timeout: 110_000 }, async (t) => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await (await browser.newContext(VIEW)).newPage();
+  await page.goto(new URL('?seed=fox-cross', PAGE).href); // the seed the tester's die rolled
+  // Settle valley 3, arrive, and set Work hours to Long days while paused at 06:00 on day 1.
+  await page.getByTestId('valley-3').click({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Settle here' }).click();
+  await page.getByTestId('arrive').click({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByTestId('open-laws').click();
+  await page.locator('.lawfold[data-law="work-hours"] .fold').click();
+  await page.getByRole('button', { name: 'Long days', exact: true }).click();
+  await page.locator('.ans').first().waitFor();
+  const jumpTo = async (alert) => {
+    await page.getByTestId('jump-open').click();
+    await page.getByTestId('jump-next').click();
+    await page.getByTestId('alert').filter({ hasText: alert }).waitFor({ timeout: 40_000 });
+  };
+  await jumpTo('Refusing the long days');
+  await jumpTo('The moot asks');
+  await page.getByTestId('plate-grant').click();
+  await page.getByTestId('card-on').click();
+  // The petition's own result comes an hour on; then the wedding, 8 days after Hild's path began.
+  await page.getByTestId('alert').filter({ hasText: 'break up' }).waitFor({ timeout: 40_000 });
+  await jumpTo('are wed');
+  await page.locator('.pslot[data-name^="Hild"] .darkmark').waitFor({ state: 'visible' });
+  await page.getByTestId('alert').click();
+  await page.getByTestId('panel').getByText('are wed').waitFor();
+  const alerts = await page.getByTestId('panel').innerText();
+  assert.match(alerts, /Hild (presses gifts|turns down)/);
+});

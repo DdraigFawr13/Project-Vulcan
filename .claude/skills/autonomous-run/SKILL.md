@@ -1,6 +1,6 @@
 ---
 name: autonomous-run
-description: "Run a named milestone on your own: a capped coordinator builds and merges the milestone's approved slices without the owner, through one thread per slice and a fresh reviewer before each merge, until a cap (3 slices or 8 hours by default) or a stop fires, then publishes a report page. Uses scripts/run.mjs (queue, init, status, scope, check) and a run record in docs/runs/. Use when the owner says \"run P<n>.M<n> on your own\", asks for an autonomous run, says \"keep building while I'm away\" or asks to build overnight. Needs an approved spec and an `## Autonomous runs` section in AGENTS.md; writes one for approval if missing. Not for writing specs, mock-ups or forms, and never starts a run the owner didn't name."
+description: "Run a named milestone on your own: a capped coordinator builds and merges its approved slices without the owner, with a fresh reviewer before each merge, until a cap (3 slices or 8 hours by default) or a stop, then reports. Use when the owner says \"run P<n>.M<n> on your own\", asks for an autonomous run, says \"keep building while I'm away\" or asks to build overnight. Needs an approved spec. Not for writing specs, mock-ups or forms, and never starts a run the owner didn't name."
 ---
 
 # Autonomous run
@@ -24,7 +24,7 @@ Run the script from the project root: `node .claude/skills/autonomous-run/script
    4. Rename the session `★ <project> · P<n>.M<n> RUN · <milestone>` (`set_session_title` in cloud sessions).
    5. Send the owner one line: the cap, the queue and the record path.
    6. Update the `ledger` skill's Live box with the record link; the record is the run's state, the page links it (SRC-01).
-2. **Start threads.** Start one thread for each `queued` slice whose `Waits on` slices are all `merged`, at most 2 building at once. Title each `<project> · P<n>.M<n>.S<k> <slice title>` (the `ledger` skill's naming, D-097). Each brief holds:
+2. **Start threads.** Start one thread for each `queued` slice whose `Waits on` slices are all `merged`, at most 2 building at once, and merged plus building never exceeds the slice cap (a slice past it would be built, then parked). Title each `<project> · P<n>.M<n>.S<k> <slice title>` (the `ledger` skill's naming, D-097). Each brief holds:
    - the slice text verbatim, from its heading to the next;
    - "build only this slice; if it needs a mock-up that isn't approved, or a question only the owner can answer, stop and report (stop 5)";
    - a pointer to `write-spec` step 8, "Build, slice by slice";

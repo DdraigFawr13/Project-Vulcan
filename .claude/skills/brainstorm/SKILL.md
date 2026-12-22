@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: "Start a new project, or a big change of direction, by comparing concepts before design: open questions in Morgan's words, optional research, 3-5 distinct concepts on a phone form, a fresh critique, combine-and-kill rounds, then docs/CONCEPT.md as the brief planning-interview starts from. Use when starting a new project, when Morgan has an idea but not a clear concept, or before bootstrapping a new repo. Not for a phase or feature of an existing concept; use planning-interview. On trial (D-048)."
+description: "Start a new project, or a big change of direction, by comparing 3-5 distinct concepts with Morgan before design, ending in a one-page concept brief. Use when starting a new project, when Morgan has an idea but not a clear concept, or before bootstrapping a new repo. Not for a phase or feature of an existing concept; use `planning-interview`. On trial (D-048)."
 ---
 
 # Brainstorm
@@ -116,8 +116,8 @@ Each later round only narrows: drop what Morgan cut, and offer nothing new unles
 
 ## Cost
 
-- The cap is $5 per brainstorm, for all agents together.
-- Estimate before each agent and keep a running total. When the running total plus the next agent's estimate is over $5, stop and ask Morgan (SAFE-01).
+- The cap is \$5 per brainstorm, for all agents together.
+- Estimate before each agent and keep a running total. When the running total plus the next agent's estimate is over \$5, stop and ask Morgan (SAFE-01).
 - After each agent, measure it: pass its transcript (the agent's output file) to the master's `core/skills/audit/scripts/agent-usage.mjs` (in a synced project also `.claude/skills/audit/scripts/agent-usage.mjs`), and add it to the total.
 - If neither script exists (a project that excludes `audit`), estimate from token counts and label it an estimate (REP-01).
 - The final total goes on the brief's date line as `Agent cost`.

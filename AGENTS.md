@@ -2,7 +2,7 @@
 
 Project Vulcan (working title): a RimWorld-style colony sim in the Story Generator's world, where colonists interpret laws rather than obey them. TypeScript, Phaser 4, Vite; the simulation runs deterministically in a Web Worker. Vercel deploys from `main`.
 
-Shared rules come from AI-Master-Instructions through CLAUDE.md (`.claude/master/RULES.md`). Don't edit synced files; see `.ai-master.json`.
+Shared rules come from AI-Master-Instructions through CLAUDE.md (`.claude/master/RULES.md`). Don't edit synced files.
 
 ## Start here (read only these, then your reading list)
 
@@ -22,6 +22,7 @@ Open `docs/RULES.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `TOOLKIT.md` and `ART.m
 - Test time budgets (VR-67): `npm run check` under 40 s; `npm run check:full` under 120 s (V-200).
 - UI or render changes: also `npm run test:browser`.
 - Map or terrain changes: `npm run map:stats` (the seed table against Phase 1's done-whens; seeds in `src/engine/map/seeds.ts`) and `npm run map:render` (PNGs in `tmp/maps/`, not committed), as the `map-check` skill says.
+- Playtest hosts: none.
 - After adding or changing a module's `index.ts` or `MODULE.md`: `npm run codemap`.
 
 Cloud sessions: the synced session hook installs Node 24.19.0 and npm 11.9.0 and sets `PLAYWRIGHT_CHROMIUM_PATH`; never download them by hand.
@@ -51,7 +52,7 @@ GIT-07, GIT-08 override: in an autonomous run, a slice thread marks its PR ready
 
 ## Overrides
 
-Master rules this project deliberately changes; the same entries are in `.ai-master.json`.
+Master rules this project deliberately changes (also in `.ai-master.json`).
 
 - **CTX-01, CTX-02, CTX-03**: no HANDOFF.md. Sessions start from AGENT_BRIEF and the phase spec; status lives in the spec's Status section, the plan's phase table and CHANGELOG, updated at each merge.
 - **SRC-04**: DECISIONS is a one-line table; its decisions serve the pillars in the project plan's §1.

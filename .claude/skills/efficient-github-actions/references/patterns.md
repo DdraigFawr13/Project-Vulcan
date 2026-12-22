@@ -35,17 +35,21 @@ Add `paths-ignore: ['docs/**', '**/*.md']` to both events only if (a) no require
 ```yaml
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
 
 concurrency:
-  group: ci-${{ (github.event.action == 'labeled' && github.event.label.name != 'full-regression') && github.run_id || github.ref }}
+  # another label gets a throwaway group; the rest is pattern 1's group with its draft state
+  group: ci-${{ (github.event.action == 'labeled' && github.event.label.name != 'full-regression') && github.run_id || github.ref }}-${{ github.event.pull_request.draft && 'draft' || 'ready' }}
   cancel-in-progress: true
 
 jobs:
   unit:
-    if: github.event.action != 'labeled' || github.event.label.name == 'full-regression'
-  # gate jobs: if: always() && (github.event.action != 'labeled' || github.event.label.name == 'full-regression')
+    name: ${{ github.event.pull_request.draft && 'unit (draft)' || 'unit' }}
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event.action != 'labeled' || github.event.label.name == 'full-regression')
+  # gate jobs: the same `name` expression, and always() && in front of the same condition
 ```
+
+The `name` expression matters for labels too: another label on a ready PR skips `unit`, and a skipped job with a plain name would report the required check as passing (pattern 1).
 
 Pass `contains(github.event.pull_request.labels.*.name, 'full-regression')` into the scope step. Every later push stays in full mode until the label is removed.
 
@@ -94,8 +98,9 @@ Run several shards sequentially in one job (a small runner script looping over `
 
 ```yaml
   browser:
+    name: ${{ github.event.pull_request.draft && 'browser (draft)' || 'browser' }}
     needs: [unit, browser-tests]
-    if: always()
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -109,7 +114,7 @@ Run several shards sequentially in one job (a small runner script looping over `
       # full mode only: download partition reports and run the coverage verifier here
 ```
 
-If branch protection is added, require only the gate names; they always report.
+The gate skips drafts like every other job, and its `name` expression keeps that skip from counting as the required check (pattern 1). With pattern 2's label, add its label condition too. If branch protection is added, require only the gate names; on a ready PR they always report.
 
 ## 6. Full-regression dispatch wrapper (calls the same CI file)
 

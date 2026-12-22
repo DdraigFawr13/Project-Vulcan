@@ -16,6 +16,7 @@ src/content/data/
 .ai-master.lock
 .claude/agents/ci-fixer.md
 .claude/agents/implementer.md
+.claude/agents/playtest-triage.md
 .claude/agents/reader.md
 .claude/agents/reviewer.md
 .claude/agents/test-runner.md
@@ -57,6 +58,7 @@ src/content/data/
 .claude/skills/efficient-github-actions/
 .claude/skills/ledger/
 .claude/skills/planning-interview/
+.claude/skills/playtest/
 .claude/skills/refactor/
 .claude/skills/research/
 .claude/skills/routing/

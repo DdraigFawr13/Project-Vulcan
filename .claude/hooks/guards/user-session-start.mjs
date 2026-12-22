@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const MODE_PROMPT = 'No project mode is set: ask the owner Rapid, Prototype or Full before anything else (WS-09).';
+export const MODE_PROMPT = 'When starting a new project here, ask Rapid, Prototype or Full first (WS-09). Otherwise carry on with the task.';
 const OWNER_RE = /github\.com[:/]([^/]+)\//i;
 const here = fileURLToPath(import.meta.url);
 

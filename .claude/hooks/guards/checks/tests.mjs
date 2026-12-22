@@ -122,6 +122,7 @@ export const checks = [
   {
     id: 'tests.weaken',
     rule: 'VER-01',
+    ending: '. Advisory: carry on if no test is lost or weakened.',
     tools: ['Edit', 'Write'],
     // Warned, not asked: test edits are routine, and CI and review catch a weakened test (D-074).
     test(input, facts) {
@@ -139,6 +140,7 @@ export const checks = [
   {
     id: 'tests.delete',
     rule: 'VER-01',
+    ending: '. Advisory: carry on if no test is lost or weakened.',
     tools: ['Bash'],
     // Warned, not asked: test edits are routine, and CI and review catch a weakened test (D-074).
     test(input, facts) {

@@ -11,4 +11,6 @@ playwright-report/
 __pycache__/
 *.pyc
 tmp/
+# Blind playtest runs (playtest skill); reports go in docs/playtest/.
+.playtest/
 .claude/worktrees/

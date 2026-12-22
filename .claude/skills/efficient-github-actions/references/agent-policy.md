@@ -9,7 +9,7 @@ Paste these sections into the repository's `AGENTS.md`. Replace each `<...>` wit
 - <area> changes: also `<targeted integration command>`
 - Before a milestone merge: `<full local suite>` if time allows; the CI full regression is the binding gate.
 
-## What GitHub runs automatically
+## What CI runs
 
 <one line per workflow: trigger -> what it runs>
 
