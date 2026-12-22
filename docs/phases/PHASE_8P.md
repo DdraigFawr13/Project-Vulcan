@@ -10,8 +10,8 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Bell stays on screen beside a long alert (with this spec)
 - [x] Slice 1, quiet the valley (UI): built (V-391, V-393, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
 - [x] Slice 2, the moot asks you (UI): built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%; each card fits 390 px; every choice works while paused); the reworded herbs line shipped with Slice 3
-- [x] Slice 3, what came of it (UI): built (V-396, `docs/WHAT_CAME_OF_IT.md` "Build"; choices with a result reached by "why?" 82% to 89% on four valleys); Morgan's playtest next
-- [ ] Gate: Morgan's 30-minute phone playtest, on today's look (V-397)
+- [x] Slice 3, what came of it (UI): built (V-396, `docs/WHAT_CAME_OF_IT.md` "Build"; choices with a result reached by "why?" 82% to 89% on four valleys)
+- [x] Gate: Morgan's phone playtest, set aside by Morgan 2026-12-22 (V-398)
 - [ ] Slice 4, a world that notices (engine)
 - [ ] Slice 5, a valley with a purpose (UI)
 - [ ] Slice 6, someone to follow (UI)
@@ -56,7 +56,7 @@ A line caused by a choice names it. The season's chronicle opens with "What you 
 
 ### Gate: Morgan's playtest
 
-Thirty minutes on the phone; Slice 4 waits for Morgan's answer. Was there a decision worth hesitating over? Did a result trace back to it? Was there a wish to play one more season? A no on either of the first two sends Slice 2 back for rework before Slice 4 starts.
+Set aside (V-398): nothing waits for it. As planned: thirty minutes on the phone. Was there a decision worth hesitating over? Did a result trace back to it? Was there a wish to play one more season? A no on either of the first two sends Slice 2 back for rework before Slice 4 starts.
 
 ### Slice 4: a world that notices
 

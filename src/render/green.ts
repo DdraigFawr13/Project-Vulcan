@@ -55,7 +55,7 @@ export class GreenSprites {
     if (this.z !== 0) return;
     const [cx, cy] = [(view.green.x + 0.5) * TILE, (view.green.y + 0.5) * TILE];
     const ring = this.scene.add.graphics().setDepth(RING_DEPTH);
-    const grass = tokenColour('--bone-soft', '#efe2c2');
+    const grass = tokenColour('--map-bone-soft', '#efe2c2');
     ring.fillStyle(grass, 0.12).fillCircle(cx, cy, RADIUS * TILE);
     ring.lineStyle(3, grass, 0.85);
     const step = (Math.PI * 2) / DASHES;
@@ -75,11 +75,11 @@ export class GreenSprites {
     const css = (name: string) => style.getPropertyValue(name).trim();
     return this.scene.add
       .text(x, y, text, {
-        fontFamily: css('--read') || 'Georgia, serif',
+        fontFamily: css('--text') || 'Georgia, serif',
         fontSize: '16px',
         fontStyle: 'bold',
-        color: css('--bone') || '#efe2c2',
-        stroke: css('--oak-dark') || '#1a110b',
+        color: css('--map-bone') || '#efe2c2',
+        stroke: css('--map-dark') || '#1a110b',
         strokeThickness: 4,
         resolution: 2,
       })

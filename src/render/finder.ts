@@ -70,8 +70,8 @@ export class Finder {
     pulse.clear();
     this.age = Math.min(PULSE_MS, this.age + delta);
     const zoom = this.scene.cameras.main.zoom;
-    const ember = colour(cssToken('--ember', '#c8743a'));
-    const dark = colour(cssToken('--oak-dark', '#1a110b'));
+    const ember = colour(cssToken('--map-ember', '#c8743a'));
+    const dark = colour(cssToken('--map-dark', '#1a110b'));
     const named = new Set<number>();
     for (const s of this.spots()) {
       const mine = s.id === this.followed;
@@ -109,11 +109,11 @@ export class Finder {
     if (!text) {
       text = this.scene.add
         .text(0, 0, s.name.split(' ')[0]!, {
-          fontFamily: cssToken('--read', 'Georgia, serif'),
+          fontFamily: cssToken('--text', 'Georgia, serif'),
           fontSize: `${NAME_PX}px`,
           fontStyle: 'bold',
-          color: cssToken('--bone', '#efe2c2'),
-          stroke: cssToken('--oak-dark', '#1a110b'),
+          color: cssToken('--map-bone', '#efe2c2'),
+          stroke: cssToken('--map-dark', '#1a110b'),
           strokeThickness: 4,
           resolution: 3,
         })

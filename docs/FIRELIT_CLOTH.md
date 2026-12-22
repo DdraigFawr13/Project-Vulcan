@@ -98,7 +98,7 @@ Those Morgan would see were on the round's veto list; none was vetoed.
 
 Drawn values, to start from: cloth `#402b33`, cream `#f3e4c8`, soft cream `#d5c0a4`, ember text `#ffb27a` and link `#ffa866`, open word `#a13d26`, on-cream `#fbf0da`, "!" `#a5260f` on `#fffaf0`. The dyes and the cloth's drawing are in the mock-up's `src3/folk.js`, `blend.js` and `h.css`.
 
-Measured on the pictures: cream on plum 10.4 to 1, soft cream 7.4, ember text 6.9 to 7.4, cream on the open word 5.8. Cream on the brightest ember drawn (`#c4501f`) is 4.1, under the 4.5 floor, so Slice 1 darkens that fill.
+Measured on the pictures: cream on plum 10.4 to 1, soft cream 7.4, ember text 6.9 to 7.4, cream on the open word 5.8. Cream on the brightest ember drawn (`#c4501f`) is 4.1, under the 4.5 floor, so Slice 1 darkened that fill to `#a03c17`, and four of the dyes with it. The built values are in `src/ui/tokens.css`; `tools/tests/cloth.test.ts` measures them under the lightest thread.
 
 ## Art, and how it is made
 
@@ -106,8 +106,9 @@ PixelLab's plan expired on 2026-12-22, and nothing here needs it. Everything is 
 
 | Art | Slice | How |
 | --- | --- | --- |
-| Cloths, seams, buttons, knob and thread, tabs | 1 | `tools/draw-ui.mjs` grows; small images that tile, baked, so a phone never weaves cloth while playing |
-| Two faces from Google Fonts: Almendra, Gentium Book Plus (both under the Open Font License) | 1 | replace the three used now |
+| Cloths, seams, buttons, tabs, the knot on a thread | 1 | built: `tools/draw-ui.mjs`, five small images that tile, 7 KB, baked, so a phone never weaves cloth while playing |
+| The knob slid along a thread | 4 | same script; today's layout has no slider, so it comes with the pages that use one |
+| Faces from Google Fonts: Almendra, Gentium Book Plus, and Gentium Plus for digits alone (Open Font License) | 1 | built; Almendra's 1 reads as an I ("Tile I5I"), so numbers in names and buttons take the third face, 7 KB |
 | Three map button pictures, a sewn picture per good | 3, 4 | same script; the mock-up drew nine goods |
 | Faces and band figures, seven peoples | 3 | one parts table, drawn on the page once per person and kept |
 | Region map's towns and hills | 5 | same script |

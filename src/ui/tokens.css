@@ -1,37 +1,75 @@
-/* Hearth and Page tokens (docs/UI_STYLE.md, V-037): every colour, face and art piece the screens
-   use. No other stylesheet writes a hex value or a font name. */
+/* Firelit cloth tokens (docs/UI_STYLE.md, V-397): every colour, face and art piece the screens use.
+   No other stylesheet writes a hex value or a font name. tools/tests/cloth.test.ts measures each
+   text colour on each cloth under its lightest thread. */
 :root {
-  --oak: #4a3322;
-  --oak-dark: #1a110b;
-  --iron: #5c5e5e;
-  --ember: #c8743a;
-  --page: #ded0b0;
-  --ink: #2b2016;
-  --ink-soft: #5a4630;
-  --rubric: #8e2f22;
-  /* Blood left where a fight was (P8 Slice 3 part 4, V-378 q1): the map only. */
-  --blood: #6e1410;
-  --bone: #efe2c2;
-  --bone-soft: #cbbd9c;
-  --rule: #b08d55;
-  --track: #c5b48c;
-  /* Gilt (P7 Slice 5, V-338): the school marks of magic only, never text; ember stays "on". */
+  /* Cloths: plum is the ground of every page and the bar. The seven dyes tell things apart and
+     never carry a meaning of their own. */
+  --plum: #402b33;
+  --plum-deep: #21151b;
+  --dye-1: #5a3a34;
+  --dye-2: #3a4536;
+  --dye-3: #35415a;
+  --dye-4: #4f3f25;
+  --dye-5: #55395a;
+  --dye-6: #294648;
+  --dye-7: #63322a;
+  /* Buttons: brown on the bar and the map, slate on a page. */
+  --button: #5c3a24;
+  --button-page: #3c4b63;
+  /* Ember fills: what is on, and a page's main button. */
+  --on: #a13d26;
+  --main: #a03c17;
+
+  /* Text. Ember text is what a tap explains or sets, and what runs short. */
+  --cream: #f3e4c8;
+  --cream-soft: #d5c0a4;
+  --cream-on: #fbf0da;
+  --ember-text: #ffb27a;
+  --bad-text: #ffa08a;
+
+  /* Threads: seams between things, hairlines between rows, the empty part of a bar, the outline. */
+  --seam: #b98a4a;
+  --hair: #75594f;
+  --track: #21151b;
+  --plain-thread: #b9a48c;
+  --night: #170d10;
+  --shade: rgba(23, 13, 16, 0.72);
+
+  /* "Needs an answer": red on white in a red ring, always with its mark or count. */
+  --bang: #a5260f;
+  --bang-ground: #fffaf0;
+
+  /* Mood, need and memory threads: moss, amber, red. */
+  --mood-ok: #9bbb60;
+  --mood-low: #dba23c;
+  --mood-bad: #e8624b;
+  /* Gilt (P7 Slice 5, V-338): the school marks of magic only, never text. */
   --gilt: #6b4f12;
   --gilt-leaf: #d4ac3c;
-  --mood-ok: #6f8a3a;
-  --mood-low: #d29a2e;
-  --mood-bad: #c0412c;
-  --dusk: rgba(26, 17, 11, 0.72);
 
-  --read: 'Alegreya', Georgia, serif;
-  --name: 'Alegreya SC', Georgia, serif;
-  --label: 'Silkscreen', ui-monospace, monospace;
+  --text: 'Gentium Book Plus', Georgia, serif;
+  /* Gentium Plus is loaded with its ten digits alone, so names and numbers both read plainly. */
+  --display: 'Gentium Plus', 'Almendra', Georgia, serif;
 
-  --plank: url('/art/ui/plank.png');
-  --plate: url('/art/ui/iron.png');
-  --plate-on: url('/art/ui/iron.on.png');
-  --frame: url('/art/ui/oak-frame.png');
-  --paper: url('/art/ui/paper.png');
+  /* Baked cloth (tools/draw-ui.mjs), 2 art px to 1 CSS px. `--woven` goes over any dye. */
+  --woven: url('/art/ui/weave.png') 0 0 / 160px 112px;
+  --stitch: url('/art/ui/stitch.png');
+  --stitch-on: url('/art/ui/stitch.on.png');
+  --band: url('/art/ui/band.png');
+  --knot: url('/art/ui/knot.png');
+
+  /* The map's own marks (src/render): the look of the valley stays as it was until Slice 7. */
+  --map-ember: #c8743a;
+  --map-dark: #1a110b;
+  --map-ink: #2b2016;
+  --map-bone: #efe2c2;
+  --map-bone-soft: #cbbd9c;
+  --map-iron: #5c5e5e;
+  --map-oak: #4a3322;
+  --map-red: #8e2f22;
+  --map-page: #ded0b0;
+  /* Blood left where a fight was (P8 Slice 3 part 4, V-378 q1). */
+  --blood: #6e1410;
 
   /* Phone rules: tap targets and the bottom sheet's share of the screen. */
   --tap: 44px;

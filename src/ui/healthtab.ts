@@ -30,7 +30,7 @@ function figure(parts: HealthView['parts'] | undefined): SVGSVGElement {
     content.health.parts.map((q) => `${q.name}: ${status(q.id)}`).join(', '),
   );
   svg.innerHTML =
-    '<defs><pattern id="vlc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#efe2c2"/><rect width="2" height="5" fill="#5a4630"/></pattern></defs>';
+    '<defs><pattern id="vlc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch" width="5" height="5"/><rect class="hatch" width="2" height="5"/></pattern></defs>';
   for (const part of content.health.parts) {
     const [x, y, w, h, r = 4] = PARTS[part.id] ?? [0, 0, 0, 0];
     const rect = document.createElementNS(SVG, 'rect');

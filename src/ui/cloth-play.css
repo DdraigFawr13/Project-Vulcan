@@ -1,4 +1,4 @@
-/* Hearth and Page (docs/UI_STYLE.md), P2.5 to P2.7: the portrait strip and alert line under the
+/* Firelit cloth (docs/UI_STYLE.md), P2.5 to P2.7: the portrait strip and alert line under the
    bar, the person sheet's tabs, the Work sheet and the Alerts sheet. Tokens only (tokens.css). */
 
 /* The sheet starts under the bar, which grows by the strip and the alert line. */
@@ -9,7 +9,7 @@
   }
 }
 
-/* The portrait strip: a face per person in an iron frame, ringed by their mood. */
+/* The portrait strip: a face per person on cloth, ringed by their mood. */
 .strip {
   flex: 1 0 100%;
   display: flex;
@@ -37,7 +37,7 @@
 }
 /* More faces past the edge: the last one fades out, so the row reads as one that scrolls. */
 .facerow.more {
-  mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, var(--cream) calc(100% - 32px), transparent);
 }
 #hud button.pslot {
   flex: 1 0 var(--slot-w);
@@ -57,11 +57,11 @@
   height: 40px;
   border-radius: 50%;
   border: 3px solid var(--mood-ok);
-  background: var(--iron);
+  background: var(--woven), var(--button);
   overflow: hidden;
   display: grid;
   place-items: center;
-  box-shadow: 0 0 0 2px var(--oak-dark);
+  box-shadow: 0 0 0 2px var(--night);
 }
 /* The ring is the face's frame: the arrival card's .portrait border would widen the canvas to
    46 px inside a 40 px ring and push the head off centre (Morgan, Phase 3 playtest). */
@@ -79,26 +79,26 @@
 }
 .pslot.sel .face {
   box-shadow:
-    0 0 0 2px var(--oak-dark),
-    0 0 0 4px var(--ember);
+    0 0 0 2px var(--night),
+    0 0 0 4px var(--ember-text);
 }
-/* A need under its line (V-391): a paper tag over the face's foot, amber once it is an alert. */
+/* A need under its line (V-391): a dark tag over the face's foot, amber once it is an alert. */
 .pslot .ntag {
   position: absolute;
   top: 28px;
   left: 50%;
   transform: translateX(-50%);
   padding: 0 3px;
-  font: 700 11px/13px var(--read);
-  color: var(--ink);
-  background: var(--bone);
-  border: 1px solid var(--oak-dark);
+  font: 700 11px/13px var(--text);
+  color: var(--cream);
+  background: var(--plum-deep);
+  border: 1px solid var(--seam);
   white-space: nowrap;
   pointer-events: none;
 }
 .pslot .ntag.alert {
   background: var(--mood-low);
-  color: var(--oak-dark);
+  color: var(--night);
 }
 .pslot .ntag[hidden] {
   display: none;
@@ -107,9 +107,9 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font: 700 13px/1 var(--name);
-  color: var(--bone);
-  text-shadow: 1px 1px 0 var(--oak-dark);
+  font: 700 14px/1 var(--display);
+  color: var(--cream);
+  text-shadow: 0 1px 2px var(--night);
 }
 
 /* The alert line: the newest notable line, with the count not yet read. */
@@ -121,9 +121,9 @@
   max-width: 480px;
   padding: 0 4px 0 2px;
   border-width: 8px;
-  border-image: var(--plate) 5 fill / 8px stretch;
-  color: var(--bone);
-  font: 400 15px/1.2 var(--read);
+  border-image: var(--stitch) 20 / 8px round;
+  color: var(--cream);
+  font: 400 16px/1.2 var(--text);
   text-align: left;
 }
 #hud button.alertplate[hidden] {
@@ -136,14 +136,17 @@
   text-overflow: ellipsis;
 }
 .alertplate .count {
+  box-sizing: border-box;
   min-width: 26px;
   height: 26px;
   display: grid;
   place-items: center;
-  background: var(--rubric);
-  color: var(--bone);
-  font: 400 12px/1 var(--label);
-  border: 2px solid var(--oak-dark);
+  border-radius: 13px;
+  background: var(--bang-ground);
+  color: var(--bang);
+  font: 700 14px/1 var(--text);
+  text-shadow: none;
+  border: 2px solid var(--bang);
 }
 
 /* Sheets. */
@@ -151,33 +154,33 @@
   margin: 0;
   font-size: 14px;
   font-style: italic;
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 .panel h3 {
   margin: 6px 0 0;
-  font: 700 15px/1.2 var(--name);
+  font: 700 18px/1.2 var(--display);
 }
 .tabs {
   display: flex;
   gap: 2px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 2px dashed var(--seam);
 }
+/* Tabs: the open one is a patch of ember cloth. */
 #hud .tabs button {
   /* Six tabs share a 390 px row by their width (P6.2). */
   flex: 1 1 auto;
   min-width: 0;
-  padding-inline: 3px;
+  padding-inline: 2px;
   border: 0;
-  border-bottom: 3px solid transparent;
   border-image: none;
   background: none;
-  color: var(--ink-soft);
-  font: 700 14px/1 var(--name);
+  color: var(--cream-soft);
+  font: 700 15px/1 var(--display);
   text-shadow: none;
 }
 #hud .tabs button[aria-pressed='true'] {
-  color: var(--ink);
-  border-bottom-color: var(--ember);
+  background: var(--woven), var(--on);
+  color: var(--cream-on);
 }
 .pager {
   display: flex;
@@ -187,12 +190,12 @@
 .pager .who {
   flex: 1;
   text-align: center;
-  font: 700 17px/1.2 var(--name);
+  font: 700 19px/1.2 var(--display);
 }
 .pager .who small {
   display: block;
-  font: italic 400 14px/1.2 var(--read);
-  color: var(--ink-soft);
+  font: italic 400 14px/1.2 var(--text);
+  color: var(--cream-soft);
 }
 .prio {
   display: grid;
@@ -203,12 +206,12 @@
   padding: 2px 0 6px;
 }
 .prio .job {
-  font: 700 16px/1.2 var(--read);
+  font: 700 17px/1.2 var(--display);
 }
 .prio .job small {
   display: block;
-  font: italic 400 14px/1.2 var(--read);
-  color: var(--ink-soft);
+  font: italic 400 14px/1.2 var(--text);
+  color: var(--cream-soft);
 }
 .prio .note,
 .prio .chain,
@@ -216,11 +219,11 @@
   grid-column: 1 / -1;
 }
 .prio .note {
-  color: var(--rubric);
+  color: var(--ember-text);
 }
 /* A trade heading (V-071): ruled off, a text-like fold button of at least 44 px, its rows indented. */
 .prio.head {
-  border-top: 2px solid var(--rule);
+  border-top: 2px solid var(--hair);
 }
 .prio.under {
   margin-left: 18px;
@@ -231,14 +234,14 @@
   min-width: var(--tap);
   padding: 0 6px 0 0;
   background: none;
-  color: var(--ink);
+  color: var(--cream);
   text-shadow: none;
   text-align: left;
-  font: 700 18px/1.2 var(--name);
+  font: 700 18px/1.2 var(--display);
 }
 #hud .prio .fold:active:not(:disabled) {
   background: var(--track);
-  color: var(--ink);
+  color: var(--cream);
   transform: translateY(1px);
 }
 .step {
@@ -252,33 +255,33 @@
 .step .val {
   min-width: 4.6em;
   text-align: center;
-  font: 700 15px/1.1 var(--read);
+  font: 700 16px/1.1 var(--text);
 }
 .step .val small {
   display: block;
-  font: 400 12px/1 var(--label);
-  color: var(--ink-soft);
+  font: 400 14px/1.1 var(--text);
+  color: var(--cream-soft);
 }
 .day {
   display: grid;
   grid-template-columns: repeat(96, 1fr);
   height: 22px;
-  border: 1px solid var(--ink-soft);
+  border: 1px solid var(--cream-soft);
 }
 .day i {
   display: block;
 }
 .day .s,
 .legend .s {
-  background: var(--ink-soft);
+  background: var(--button-page);
 }
 .day .w,
 .legend .w {
-  background: var(--oak);
+  background: var(--plain-thread);
 }
 .day .l,
 .legend .l {
-  background: repeating-linear-gradient(135deg, var(--oak) 0 2px, var(--track) 2px 4px);
+  background: repeating-linear-gradient(135deg, var(--plain-thread) 0 2px, var(--track) 2px 4px);
 }
 .day .f,
 .legend .f {
@@ -287,13 +290,13 @@
 .dayk {
   display: flex;
   justify-content: space-between;
-  font: 400 12px/1 var(--label);
-  color: var(--ink-soft);
+  font: 700 13px/1 var(--text);
+  color: var(--cream-soft);
 }
 .legend {
   margin: 0;
   font-size: 14px;
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 .legend b {
   display: inline-block;
@@ -312,7 +315,7 @@ table.grid {
 }
 table.grid th {
   padding: 2px 8px 2px 0;
-  font: 700 15px/1.2 var(--name);
+  font: 700 15px/1.2 var(--display);
   text-align: left;
 }
 table.grid td {
@@ -322,28 +325,27 @@ table.grid td {
   font-size: 14px;
 }
 
-/* Show on an alert: a small plate in the paper sheet. */
+/* Show on an alert: a small patch on the page. */
 #hud .line button.show {
   min-height: 0;
   height: var(--tap);
   margin: -8px 0;
   padding: 0 6px;
   border-width: 6px;
-  border-image: var(--plate) 5 fill / 6px stretch;
+  border-image: var(--stitch) 20 / 6px round;
   font-size: 12px;
   vertical-align: middle;
 }
 
-/* Doing now (P2.9): a sentence on paper above the tabs, with its why?. */
+/* Doing now (P2.9): a sentence above the tabs, with its why?. */
 .doingnow {
-  border-left: 3px solid var(--rule);
+  border-left: 3px solid var(--hair);
   padding-left: 8px;
 }
 .doingnow small {
   display: block;
-  font: 400 12px/1.2 var(--label);
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
+  font: 700 13px/1.2 var(--text);
+  color: var(--cream-soft);
 }
 .doingnow p {
   margin: 0;
@@ -358,7 +360,7 @@ table.grid td {
 .tally div {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--hair);
 }
 .tally dd {
   margin: 0;
@@ -369,10 +371,11 @@ table.grid td {
   align-items: center;
 }
 #hud .dawnfoot button.link {
+  background: none;
   border: 0;
   border-image: none;
-  color: var(--ink);
-  font: 400 15px/1 var(--read);
+  color: var(--cream);
+  font: 400 15px/1 var(--text);
   text-decoration: underline;
   text-shadow: none;
 }
@@ -386,22 +389,22 @@ table.grid td {
 }
 .group {
   margin: 14px 0 2px;
-  font: 700 15px var(--name);
-  color: var(--rubric);
+  font: 700 17px var(--display);
+  color: var(--ember-text);
 }
 .ans {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
   padding: 8px 0 6px;
 }
 .ans .who {
-  font: 700 16px var(--name);
+  font: 700 17px var(--display);
 }
 .ans p {
   margin: 3px 0;
 }
 .ans .w {
   font-size: 14px;
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 /* P5.9: the work-hours law folds to one line; the band's last word on a stranger. */
 .lawfold {
@@ -414,14 +417,14 @@ table.grid td {
 }
 .lawfold span {
   flex: 1;
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 #hud .lawfold .fold {
   min-width: var(--tap);
   min-height: var(--tap);
 }
 .verdict {
-  border-left: 3px solid var(--rubric);
+  border-left: 3px solid var(--ember-text);
   padding-left: 8px;
   margin: 8px 0;
 }
@@ -437,8 +440,8 @@ table.grid th:first-child {
 }
 table.grid th.who {
   width: auto;
-  padding: 2px 0;
-  font-size: 12px;
+  padding: 2px 1px;
+  font-size: 11px;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -469,23 +472,23 @@ table.grid th small {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--mood-bad);
-  border: 1px solid var(--bone);
-  color: var(--bone);
-  font: 700 13px/14px var(--read);
+  background: var(--bang);
+  border: 1px solid var(--bang-ground);
+  color: var(--bang-ground);
+  font: 700 13px/14px var(--text);
   text-align: center;
 }
 .pslot .hbadge[hidden] {
   display: none;
 }
 .pslot.dead .hbadge {
-  background: var(--iron);
+  background: var(--night);
 }
 .pslot.dead .face canvas {
   filter: grayscale(1) brightness(0.7);
 }
 .pslot.dead .face {
-  border-color: var(--iron);
+  border-color: var(--plain-thread);
 }
 
 /* Taken by the Fair Folk (P7 Slice 9, V-364 q4): a greyed face with the word over its foot, so
@@ -494,7 +497,7 @@ table.grid th small {
   filter: grayscale(1) brightness(0.8);
 }
 .pslot.taken .face {
-  border-color: var(--iron);
+  border-color: var(--plain-thread);
   position: relative;
 }
 .pslot .ptaken {
@@ -502,13 +505,13 @@ table.grid th small {
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--oak-dark);
-  color: var(--bone);
-  font: 11px/13px var(--read);
+  background: var(--night);
+  color: var(--cream);
+  font: 11px/13px var(--text);
   text-align: center;
 }
 
-/* A dark path on the strip (6E Slice 5): a small ink diamond, hollow while secret, filled once
+/* A dark path on the strip (6E Slice 5): a small dark diamond on cream, hollow while secret, filled once
    known; top left, so it never covers the hurt badge. Not red: it is a mark, not an alarm. */
 .pslot .darkmark {
   position: absolute;
@@ -517,23 +520,23 @@ table.grid th small {
   width: 11px;
   height: 11px;
   transform: rotate(45deg);
-  background: var(--bone);
-  border: 2px solid var(--ink);
-  box-shadow: 0 0 0 1px var(--bone);
+  background: var(--cream);
+  border: 2px solid var(--night);
+  box-shadow: 0 0 0 1px var(--cream);
 }
 .pslot .darkmark.known {
-  background: var(--ink);
+  background: var(--night);
 }
 .pslot .darkmark[hidden] {
   display: none;
 }
-/* Its name on the person sheet: an ink outline, dashed while secret, solid once known. */
+/* Its name on the person sheet: a cream outline, dashed while secret, solid once known. */
 .darktag {
   display: inline-block;
-  font: 700 13px/1 var(--name);
+  font: 700 13px/1 var(--display);
   letter-spacing: 0.3px;
   padding: 3px 6px;
-  border: 1.5px dashed var(--ink);
+  border: 1.5px dashed var(--cream);
   border-radius: 3px;
   vertical-align: 2px;
 }
@@ -554,8 +557,8 @@ table.grid th small {
   height: 148px;
 }
 .figure .part {
-  fill: var(--bone);
-  stroke: var(--ink);
+  fill: var(--button-page);
+  stroke: var(--cream);
   stroke-width: 2;
 }
 .figure .part.bleeding {
@@ -567,6 +570,12 @@ table.grid th small {
 .figure .part.lasting {
   fill: url(#vlc-hatch);
 }
+.figure .hatch {
+  fill: var(--button-page);
+}
+.figure .hatch + .hatch {
+  fill: var(--cream-soft);
+}
 .hstate {
   margin: 0 0 6px;
   font-size: 17px;
@@ -574,16 +583,16 @@ table.grid th small {
 .legend {
   margin: 0;
   font-size: 14px;
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 .legend .key {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--cream);
   vertical-align: -1px;
   margin-left: 6px;
-  background: var(--bone);
+  background: var(--button-page);
 }
 .legend .key.bleeding {
   background: var(--mood-bad);
@@ -592,14 +601,14 @@ table.grid th small {
   background: var(--mood-low);
 }
 .legend .key.lasting {
-  background: repeating-linear-gradient(45deg, var(--bone) 0 2px, var(--ink-soft) 2px 3px);
+  background: repeating-linear-gradient(45deg, var(--button-page) 0 2px, var(--cream-soft) 2px 4px);
 }
 .wound {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
   padding: 4px 0;
 }
 .wound b {
-  font: 700 15px/1.2 var(--name);
+  font: 700 15px/1.2 var(--display);
 }
 .wound p {
   margin: 2px 0;
@@ -607,7 +616,7 @@ table.grid th small {
 .hurttool {
   margin-top: 10px;
 }
-/* An illness's course (P5.7): one cell a day, ember gone by, hatched once it turned grave. */
+/* An illness's course (P5.7): one cell a day, amber gone by, hatched once it turned grave. */
 .course {
   display: grid;
   gap: 2px;
@@ -616,26 +625,26 @@ table.grid th small {
 .course i {
   height: 12px;
   background: var(--track);
-  border: 1px solid var(--ink-soft);
+  border: 1px solid var(--cream-soft);
 }
 .course i.d {
-  background: var(--ember);
+  background: var(--mood-low);
 }
 .course i.g {
-  background: repeating-linear-gradient(135deg, var(--ember) 0 3px, var(--track) 3px 6px);
+  background: repeating-linear-gradient(135deg, var(--mood-low) 0 3px, var(--track) 3px 6px);
 }
 .ck {
   display: flex;
   justify-content: space-between;
-  font: 400 12px/1 var(--label);
-  color: var(--ink-soft);
+  font: 700 13px/1 var(--text);
+  color: var(--cream-soft);
 }
 .hurtrow select,
 .hurtrow button {
   min-height: 44px;
 }
 
-/* The Names button at the strip's end (Morgan, 2026-10-25): an iron plate like the bar's, lit while
+/* The Names button at the strip's end (Morgan, 2026-10-25): a patch like the bar's, lit while
    the names show. */
 #hud button.namesbtn {
   flex: 0 0 auto;
@@ -646,7 +655,7 @@ table.grid th small {
 
 /* Memories and thoughts (P6.2, V-154): the Thinking line under Doing now, in the reading face;
    the Memories tab's rows (band, name, why?, then the line on why it matters); the thought
-   bubbles over the map are paper and ink, never buttons. */
+   bubbles over the map are dark cloth, never buttons. */
 .thinking {
   margin-top: 8px;
 }
@@ -662,16 +671,16 @@ table.grid th small {
   border-bottom: 1px solid var(--track);
 }
 .memrow .band {
-  font: 700 13px/1.2 var(--name);
-  color: var(--ink-soft);
+  font: 700 13px/1.2 var(--display);
+  color: var(--cream-soft);
 }
 .memrow .band.heavy,
 .memrow .band.lasting {
-  color: var(--ink);
+  color: var(--cream);
 }
 .memrow .t {
-  font: 16px/1.3 var(--read);
-  color: var(--ink);
+  font: 16px/1.3 var(--text);
+  color: var(--cream);
   min-width: 0;
 }
 .memrow.belief .t {
@@ -679,8 +688,8 @@ table.grid th small {
 }
 .memrow .r {
   grid-column: 2 / 4;
-  font: italic 14px/1.3 var(--read);
-  color: var(--ink-soft);
+  font: italic 14px/1.3 var(--text);
+  color: var(--cream-soft);
 }
 .memrow.belief .r {
   grid-column: 1 / 4;
@@ -695,12 +704,12 @@ table.grid th small {
   position: absolute;
   max-width: 150px;
   padding: 5px 8px;
-  background: var(--page);
-  border: 1px solid var(--oak-dark);
+  background: var(--plum-deep);
+  border: 1px solid var(--seam);
   border-radius: 3px;
-  font: italic 13px/1.25 var(--read);
-  color: var(--ink);
-  box-shadow: 0 1px 0 var(--oak-dark);
+  font: italic 13px/1.25 var(--text);
+  color: var(--cream);
+  box-shadow: 0 1px 4px var(--shade);
   transform: translate(-50%, -100%);
   pointer-events: none;
 }
@@ -711,7 +720,7 @@ table.grid th small {
   bottom: -7px;
   margin-left: -6px;
   border: 6px solid transparent;
-  border-top-color: var(--oak-dark);
+  border-top-color: var(--seam);
   border-bottom: 0;
 }
 .bubble.below {
@@ -721,13 +730,13 @@ table.grid th small {
   bottom: auto;
   top: -7px;
   border: 6px solid transparent;
-  border-bottom-color: var(--oak-dark);
+  border-bottom-color: var(--seam);
   border-top: 0;
 }
 /* P6.5: every law folds to one line, its setting and how the band answers; an opened law comes
    to the top, below the sheet's pinned title. */
 .lawfold {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
   padding-top: 2px;
   scroll-margin-top: 64px;
 }
@@ -735,12 +744,12 @@ table.grid th small {
   font-size: 14px;
 }
 
-/* New ways (6C Slice 6, V-221): a puzzle's hints sit under it, each with its why?, on an ember
-   rule (UI_STYLE: ember marks what is being worked at). */
+/* New ways (6C Slice 6, V-221): a puzzle's hints sit under it, each with its why?, on a
+   seam. */
 .panel .hint {
   margin: 0 0 4px 4px;
   padding-left: 10px;
-  border-left: 2px solid var(--ember);
+  border-left: 2px dashed var(--seam);
   font-size: 15px;
 }
 
@@ -776,7 +785,7 @@ table.grid th small {
   right: calc(50% - 27px);
   width: 18px;
   height: 18px;
-  fill: var(--oak-dark);
+  fill: var(--night);
   stroke: var(--gilt-leaf);
   stroke-width: 1.6;
   stroke-linejoin: round;
@@ -784,7 +793,7 @@ table.grid th small {
 }
 .pslot .gface.known {
   fill: var(--gilt-leaf);
-  stroke: var(--oak-dark);
+  stroke: var(--night);
   stroke-width: 3.2;
   paint-order: stroke;
 }
@@ -799,7 +808,7 @@ table.grid th small {
   stroke: none;
 }
 .pslot .gface.known .pupil {
-  fill: var(--oak-dark);
+  fill: var(--night);
 }
 .pslot .gface.known.s-air {
   stroke-width: 3.4;

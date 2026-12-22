@@ -27,10 +27,10 @@ export class WorkBars {
     game.events.once(Phaser.Core.Events.READY, () =>
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
         this.live = true;
-        const ember = Phaser.Display.Color.ValueToColor(tokenColour('--ember', '#c8743a'));
+        const ember = Phaser.Display.Color.ValueToColor(tokenColour('--map-ember', '#c8743a'));
         this.colours = {
-          edge: tokenColour('--oak', '#4a3322'),
-          track: Phaser.Display.Color.ValueToColor(tokenColour('--iron', '#5c5e5e')).darken(40)
+          edge: tokenColour('--map-oak', '#4a3322'),
+          track: Phaser.Display.Color.ValueToColor(tokenColour('--map-iron', '#5c5e5e')).darken(40)
             .color,
           fill: ember.color,
           tip: ember.clone().lighten(25).color,

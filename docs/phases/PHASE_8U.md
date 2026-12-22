@@ -8,7 +8,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 
 - [x] Look picked, rounds `questions-ui-rework-1` to `-3`, 2026-12-22
 - [x] Spec round answered 2026-12-22 (V-397)
-- [ ] Slice 1, the cloth on every screen (UI): build next; its PR stays a draft until Morgan has played the 8P gate
+- [x] Slice 1, the cloth on every screen (UI), 2026-12-22 (V-398). The 8P playtest no longer comes first: Morgan, 2026-12-22, "continue without the play test and just go with recommended"
 - [ ] Slice 2, what isn't drawn yet (design round)
 - [ ] Slice 3, the main screen (UI)
 - [ ] Slice 4, People, Stores, Moot and Laws (UI)
@@ -24,14 +24,14 @@ The game under it. No rule, number, law, save or engine line changes; the same s
 
 ## What it replaces
 
-- V-037 and all of `docs/UI_STYLE.md`: oak, iron and paper, the three faces, and "sheets at most 40%" (q1). Slice 1 rewrites UI_STYLE in its PR; until then the old file binds.
+- V-037: oak, iron and paper, the three faces (Slice 1 rewrote `docs/UI_STYLE.md`), and "sheets at most 40%" (q1, from Slice 3).
 - "Ember means on and nothing else": new colour roles in FIRELIT_CLOTH "Colours".
 - The look, not the words, of the decision card (V-390, V-394), the bell's place (V-378 q2), the river plate's place (V-306) and the town words' place (V-329).
 - V-166 for faces, and in Slice 8 for people on the map. Its light, buildings and ground stay.
 
 ## Order against the play pass and Phase 8 (q5)
 
-Morgan plays the 30-minute 8P playtest on today's look before Slice 1 merges; Slice 1 may be built meanwhile and waits as a draft. If the cards fail the test they are reworked before Slice 6 dresses them. Slices 1 to 6 then run; 8P Slice 4 (engine only) may build beside them. 8P Slices 5 and 6 and Phase 8's open screens (Slices 5, 9, 10, 11) come after Slice 6 and are drawn in the new look. Pinning (Slice 3) is the start of 8P Slice 6's following, which grows it rather than adding a second mark. Phase 8 Slice 10's alarm on the top bar loses that bar, so its mock-up asks where it goes.
+Slice 1 does not wait for the 8P playtest (Morgan, 2026-12-22). If Morgan later finds the cards wanting, they are reworked before Slice 6 dresses them. Slices 1 to 6 run in order; 8P Slice 4 (engine only) may build beside them. 8P Slices 5 and 6 and Phase 8's open screens (Slices 5, 9, 10, 11) come after Slice 6 and are drawn in the new look. Pinning (Slice 3) is the start of 8P Slice 6's following, which grows it rather than adding a second mark. Phase 8 Slice 10's alarm on the top bar loses that bar, so its mock-up asks where it goes.
 
 ## Design (VR-62)
 
@@ -49,7 +49,7 @@ Sizes are estimates. A slice over 1,200 lines splits (VR-58). Each merges with t
 
 New tokens, two faces (Almendra, Gentium Book Plus), cloth, seams, buttons and tabs baked to images by a script, on every screen in today's layout and sizes. UI_STYLE rewritten. Try: the whole game in the new look. Done when: no old token or art piece is left in `src/ui`; text contrast is 4.5 to 1 on every cloth; the new images total at most 150 KB; the map's frame time on a production build is within 10% of main's at 18 people; every browser spec passes with only looks changed.
 
-- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/UI_STYLE.md`; `src/ui/MODULE.md`; `src/ui/tokens.css`; `src/ui/hearth.css`; `tools/draw-ui.mjs`
+- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/UI_STYLE.md`; `src/ui/MODULE.md`; `src/ui/tokens.css`; `src/ui/cloth.css`; `tools/draw-ui.mjs`
 
 ### Slice 2: what isn't drawn yet
 
