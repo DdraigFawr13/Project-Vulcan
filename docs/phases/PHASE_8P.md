@@ -11,8 +11,8 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Slice 1, quiet the valley (UI): built (V-391, V-393, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
 - [x] Slice 2, the moot asks you (UI): built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%; each card fits 390 px; every choice works while paused); the reworded herbs line shipped with Slice 3
 - [x] Slice 3, what came of it (UI): built (V-396, `docs/WHAT_CAME_OF_IT.md` "Build"; choices with a result reached by "why?" 82% to 89% on four valleys)
-- [x] Gate: Morgan's phone playtest, set aside by Morgan 2026-12-22 (V-400)
-- [ ] Slice 4, a world that notices (engine)
+- [x] Gate dropped by Morgan 2026-12-22: "continue without the play test and just go with recommended" (V-399)
+- [ ] Slice 4, a world that notices (engine): mock-up answered (V-399, `docs/WORLD_NOTICES.md`), round open for vetoes; build next
 - [ ] Slice 5, a valley with a purpose (UI)
 - [ ] Slice 6, someone to follow (UI)
 - [ ] Speed pass (`PHASE_8.md` Slice 12, moved here)
@@ -30,7 +30,7 @@ A choice acts through a law, a stock level, a building want or what the valley k
 - **Promise and aims (Slice 5).** Owns: the promise and the season's aim (a row each, with their causes). Reads: founders' traits and homes, stores, leans, asks, threats. Gives: starting laws through `setLaw`; a line when kept or broken; the chronicle's judgement. Fails: no aim fits, so none is offered. Test: every aim cites the state it came from.
 - **Following (Slice 6).** Owns: who is followed, a page setting and never a command. Reads: `tales`, `annals`, `self`. Fails: the followed one dies or leaves, and the page offers who comes next. Test: the same seed gives the same ledger with and without following.
 
-Left out on purpose: direct orders and cards written by an LLM. No new dark or magic paths, trades or Phase 9 work until the gate passes.
+Left out on purpose: direct orders and cards written by an LLM. No new dark or magic paths, trades or Phase 9 work in this phase.
 
 ## Slices
 
@@ -54,15 +54,15 @@ A line caused by a choice names it. The season's chronicle opens with "What you 
 
 - Reading list: `docs/WHAT_CAME_OF_IT.md`; `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/card/MODULE.md`; `src/engine/annals/MODULE.md`; `src/engine/log/MODULE.md`; `src/engine/law/MODULE.md`
 
-### Gate: Morgan's playtest
+### Gate: dropped (V-399)
 
-Set aside (V-400): nothing waits for it. As planned: thirty minutes on the phone. Was there a decision worth hesitating over? Did a result trace back to it? Was there a wish to play one more season? A no on either of the first two sends Slice 2 back for rework before Slice 4 starts.
+Morgan's 30-minute playtest no longer holds any slice.
 
 ### Slice 4: a world that notices
 
-Strangers may come on any day; laws, the town's way and its name change who comes; village asks grow from 3 kinds to at least 12, none repeated within a year; a village helped or refused sends a different second visit. Done when: on three seeds, harsh and default laws share at most half their arrivals after the first season (the first four groups were the same people on the same days), and each arrival line names what drew them.
+Strangers may come on any day; laws, the town's way and its name change who comes; village asks grow from 3 kinds to at least 12, none repeated within a year; a village helped or refused sends a different second visit. Done when: on three seeds, harsh and default laws share at most half their arrivals after the first season (the first four groups were the same people on the same days), and each arrival line names what drew them. Answers, rules and defaults: `docs/WORLD_NOTICES.md` (estimated 19%, 31% and 20% shared).
 
-- Reading list: `docs/PLAY_PASS.md`; `docs/STRANGERS_AND_HOMES.md`; `src/engine/band/MODULE.md`; `src/engine/asks/MODULE.md`; `src/engine/region/MODULE.md`
+- Reading list: `docs/WORLD_NOTICES.md`; `docs/STRANGERS_AND_HOMES.md`; `src/engine/band/MODULE.md`; `src/engine/asks/MODULE.md`; `src/engine/region/MODULE.md`; `src/engine/card/MODULE.md`
 
 ### Slice 5: a valley with a purpose
 
