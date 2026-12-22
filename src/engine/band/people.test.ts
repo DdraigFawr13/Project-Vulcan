@@ -6,6 +6,7 @@ import { streamFor } from '../core/index.ts';
 import { entityOf } from '../entity/index.ts';
 import { createSim, createWorld } from '../index.ts';
 import { drawBand, tradeOf, type Home } from '../people/index.ts';
+import { drawGroup } from './band.ts';
 
 const SEEDS = Array.from({ length: 10 }, (_, k) => `band-${k + 1}`);
 const CULTURES = content.cultures.map((c) => c.id);
@@ -18,6 +19,21 @@ const homesFor = (k: number): Home[] =>
     days: 2 + j * 4,
     dir: 'north',
   }));
+
+describe('couples on the road', () => {
+  // V-401: whatever the race, nobody comes already paired under 18.
+  it.each(content.cultures.map((c) => [c.id, c.raceId] as const))(
+    'both of a %s (%s) couple are 18 or older',
+    (culture) => {
+      const always = { ...content, strangers: { ...content.strangers, couple: 100 } };
+      const rng = streamFor({ seed: `couple-${culture}`, rng: {} }, 'people');
+      const home: Home = { name: 'Oakby', culture, days: 2, dir: 'north' };
+      const groups = Array.from({ length: 60 }, () => drawGroup(rng, always, home, []));
+      expect(groups.every((g) => g.length === 2)).toBe(true);
+      expect(Math.min(...groups.flat().map((p) => p.age))).toBeGreaterThanOrEqual(18);
+    },
+  );
+});
 
 describe('the band', () => {
   const bands = SEEDS.map((seed, k) =>

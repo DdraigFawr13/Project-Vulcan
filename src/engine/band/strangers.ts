@@ -20,7 +20,7 @@ import { foodDays, putOn } from '../goods/index.ts';
 import { neighboursOf, type Neighbour } from '../region/index.ts';
 import type { RngStream } from '../core/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
-import { bringKnown, drawStranger, knownOf } from './band.ts';
+import { bringKnown, drawGroup, knownOf } from './band.ts';
 import { comeOnPath } from './onpath.ts';
 import { addPerson } from './row.ts';
 import { drawSmithing } from './smithing.ts';
@@ -94,18 +94,6 @@ function drawnBy(ctx: SystemContext, from: number[]): number {
           : '',
     },
   });
-}
-
-/** One stranger, or a couple (`strangers.couple` in 100). */
-function drawGroup(
-  rng: RngStream,
-  content: EngineContent,
-  home: Parameters<typeof drawStranger>[2],
-  taken: string[],
-) {
-  const a = drawStranger(rng, content, home, taken);
-  if (rng.int(100) >= content.strangers.couple) return [a];
-  return [a, drawStranger(rng, content, home, [...taken, a.name], a.sex === 'f' ? 'm' : 'f')];
 }
 
 /** Why someone comes: a lean's trade (6U Slice 3), the market (6D Slice 6), else one of the
