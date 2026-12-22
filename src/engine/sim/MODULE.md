@@ -1,6 +1,6 @@
 # sim
 
-The tick loop: runs each system when it is due, in a fixed order, and applies the player's levers on the tick they are stamped for.
+The tick loop: runs each due system in a fixed order and applies levers on the tick they are stamped for.
 
 - **Public API:** `index.ts`: `createSim(content, systems, recentDays?)` (checks ids, command kinds and entity kinds are unique, and that every type a system lists in `emits` has a template; gathers the systems' `tables` into `sim.tables`), `createWorld(sim, seed, look?)` (writes `world.begun`; `look` 1 makes the same valley with the band's first green sent back, set in the map system's state before `init`), `submitCommand(world, {tick, kind, data})` (returns the stamped command), `applyDue(world, sim)` (applies the commands due next tick now, as that tick would, for a paused game), `step(world, sim, ticks, stopAt?)` (returns the recent lines written; with `stopAt`, a set of event types or a test such as `sim.notable`, it stops after the first tick that writes one, for P2.7's skip ahead), `replay(sim, seed, commandLog, tick)`; types `Sim`, `System`, `SystemContext`, `Cadence`.
 - **Events:** emits `world.begun`, `command.applied` (the cause a handler cites) and `command.refused` (no system handles the kind).

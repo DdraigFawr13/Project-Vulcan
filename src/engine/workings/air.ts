@@ -5,7 +5,7 @@
 // tile is dug, from the digger's stream: a draw is made only past `far`.
 import { pronouns, type EntityRow, type EngineContent, type WorldState } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
-import { inStore, itemsOf } from '../goods/index.ts';
+import { haveOf } from '../goods/index.ts';
 import { shaftsOf } from '../mine/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -39,13 +39,9 @@ export function clearDark(world: WorldState): void {
 
 /** Whether a candle lies in the stores. */
 function candleHeld(world: WorldState, content: EngineContent): boolean {
-  const kinds = new Set(content.lamp.candles.map((c) => c.item));
-  return itemsOf(world).some(
-    (i) =>
-      !i['holder'] &&
-      kinds.has(i['kind'] as string) &&
-      inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
-  );
+  // The Stock sheet's count (8P Slice 2: a miner said "no candle in the store" while it held 12,
+  // which lay at the chandler's bench and in homes, not in a store depot).
+  return haveOf(world, content, 'candles') > 0;
 }
 
 /** `p` dug `at` under `line`: bad air there, or their light lost, as far from the shaft says. */

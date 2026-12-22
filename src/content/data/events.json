@@ -776,5 +776,10 @@
 {"id":"rite.feyBargain","importance":2,"template":"{name} left {what} at the {place} by night, for the household's luck."},
 {"id":"rite.feyTaken","importance":3,"template":"{name} went out to the {place} in the night and did not come back: taken by the Fair Folk.","stop":"comings","notable":{}},
 {"id":"rite.feyHome","importance":3,"template":"{name} came home from the {place} after a year and a day, changed: {change}; {watch}.","stop":"comings","notable":{}},
-{"id":"rite.feyNever","importance":3,"template":"A year and a day passed and {name} did not come home from the {place}: {watch}, and {they} are mourned with no grave.","stop":"comings","notable":{}}
+{"id":"rite.feyNever","importance":3,"template":"A year and a day passed and {name} did not come home from the {place}: {watch}, and {they} are mourned with no grave.","stop":"comings","notable":{}},
+{"id":"card.raised","importance":3,"template":"The moot asks what you would have done: {title}.","stop":"cards","notable":{}},
+{"id":"card.chosen","importance":2,"template":"{words}"},
+{"id":"card.heard","importance":2,"template":"At the moot the valley hears that {name} is {known}: {n} grown-ups are told it."},
+{"id":"card.winter","importance":3,"template":"The store will not last to the harvest: {food} food feeds the {mouths} of us for about {days} days, and the harvest is {harvest} days off.","stop":"food","notable":{}},
+{"id":"card.feudDry","importance":2,"template":"{a} and {b} keep from each other at the tavern: it is dry."}
 ]

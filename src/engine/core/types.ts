@@ -49,6 +49,7 @@ export const STREAMS = [
   'storms',
   'cunning',
   'danger',
+  'cards',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 
@@ -238,8 +239,7 @@ export interface Find {
   y: number;
   good: string;
   count: number;
-  /** The scout (a person id). */
-  who: number;
+  who: number; // the scout (a person id)
   line: number;
   tick: number;
   /** 6W Slice 5 (V-206): the tick the scout means to be home by; the worry line once they are a

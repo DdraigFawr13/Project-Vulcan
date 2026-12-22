@@ -43,6 +43,53 @@ export interface StorytellerDef {
   turning: { perYear: number };
 }
 
+/** How a decision card's choice acts (Phase 8P Slice 2, V-392): a lever already in the game. */
+export type CardLever =
+  'law' | 'stock' | 'ask' | 'grant' | 'stand' | 'build' | 'trouble' | 'secret';
+
+/** One choice on a card; with no `lever` it is Say nothing. */
+export interface CardPlateDef {
+  id: string;
+  lever?: CardLever;
+  law?: string;
+  good?: string;
+  to?: string;
+  under?: string;
+  level?: number;
+  trouble?: string;
+  paths?: readonly string[];
+  name: string;
+  cost: string;
+  for?: Readonly<Record<string, string>>;
+}
+
+/** A kind of decision card: the lines that raise it and its words and plates. */
+export interface CardKindDef {
+  id: string;
+  name: string;
+  lines: readonly string[];
+  match?: Readonly<Record<string, string>>;
+  kicker: string;
+  title: string;
+  titles?: Readonly<Record<string, string>>;
+  body: string;
+  plates: readonly CardPlateDef[];
+}
+
+export interface CardsDef {
+  hour: number;
+  week: number;
+  rest: number;
+  open: number;
+  exempt: readonly string[];
+  first: readonly string[];
+  level: number;
+  winter: { month: string };
+  feud: { days: number; hour: number };
+  kinds: readonly CardKindDef[];
+}
+
 export interface StoryDefs {
   storyteller: StorytellerDef;
+  cards: CardsDef;
 }
