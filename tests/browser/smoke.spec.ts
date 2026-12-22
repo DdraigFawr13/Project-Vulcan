@@ -148,7 +148,7 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   // sheet shows the stairs with a way down before time runs, and follows it (it covers the level
   // buttons). The bar says test mode is on.
   await page.setViewportSize({ width: 390, height: 844 });
-  // Hearth and Page on a phone (UI_STYLE.md): every tap target 40 px or more, every text 11 px or
+  // Firelit cloth on a phone (UI_STYLE.md): every tap target 40 px or more, every text 11 px or
   // more, nothing wider than the screen, and Region and Saves folded under ⋯.
   expect(await phoneRules(page)).toEqual([]);
   await expect(page.getByTestId('open-saves')).toBeHidden();

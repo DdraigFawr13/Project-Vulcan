@@ -1,4 +1,4 @@
-/* Hearth and Page (docs/UI_STYLE.md), P6.6: the colony's mood word under the clock and its page,
+/* Firelit cloth (docs/UI_STYLE.md), P6.6: the colony's mood word under the clock and its page,
    and the Laws sheet's head (standing, the elder, petitions). Tokens only (tokens.css). */
 
 /* The mood word: a word in its mood's colour after the season. Its box is 44 px (the tap rule),
@@ -15,34 +15,34 @@
   border: 0;
   border-image: none;
   background: none;
-  font: italic 700 13px/1 var(--read);
+  font: italic 700 13px/1 var(--text);
   color: var(--mood-ok);
   text-decoration: underline dotted;
   text-underline-offset: 2px;
-  text-shadow: 1px 1px 0 var(--oak-dark);
+  text-shadow: 0 1px 2px var(--night);
 }
 #hud button.moodword[data-rank='1'] {
-  color: var(--bone);
+  color: var(--cream);
 }
 #hud button.moodword[data-rank='2'] {
   color: var(--mood-low);
 }
 #hud button.moodword[data-rank='3'] {
-  color: var(--mood-bad);
+  color: var(--bad-text);
 }
 .moodhead {
-  font: 700 22px/1.2 var(--name);
+  font: 700 22px/1.2 var(--display);
   color: var(--mood-ok);
   margin: 4px 0;
 }
 .moodhead[data-rank='1'] {
-  color: var(--ink);
+  color: var(--cream);
 }
 .moodhead[data-rank='2'] {
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 .moodhead[data-rank='3'] {
-  color: var(--rubric);
+  color: var(--ember-text);
 }
 
 /* Standing: the number and word, a bar on the track, then its causes. */
@@ -56,19 +56,19 @@
   margin: 0;
 }
 .standing .sword {
-  font: 700 16px/1.2 var(--name);
-  color: var(--ink);
+  font: 700 16px/1.2 var(--display);
+  color: var(--cream);
 }
 .sbar {
   height: 8px;
   margin: 4px 0;
   background: var(--track);
-  border: 1px solid var(--oak);
+  border: 1px solid var(--hair);
 }
 .sbar span {
   display: block;
   height: 100%;
-  background: var(--ember);
+  background: var(--woven), var(--plain-thread);
 }
 .fticks {
   position: relative;
@@ -85,8 +85,8 @@
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  font: 12px/16px var(--label);
-  color: var(--ink-soft);
+  font: 13px/16px var(--text);
+  color: var(--cream-soft);
 }
 .scause {
   margin: 2px 0;
@@ -94,15 +94,15 @@
 .scause b {
   display: inline-block;
   min-width: 32px;
-  font: 700 14px/1.3 var(--name);
+  font: 700 14px/1.3 var(--display);
 }
 .elder {
   margin: 10px 0;
 }
 
-/* A petition: a rubric rule like the Strangers verdict, its two answers as 44 px plates. */
+/* A petition: a seam like the Strangers verdict, its two answers as 44 px plates. */
 .petition {
-  border-left: 3px solid var(--rubric);
+  border-left: 3px solid var(--ember-text);
   padding-left: 8px;
   margin: 8px 0 12px;
 }
@@ -110,7 +110,7 @@
   min-height: var(--tap);
 }
 
-/* The Asks sheet (6C Slice 4, V-237): a red count on Asks and on ⋯, then each ask as a card. */
+/* The Asks sheet (6C Slice 4, V-237): a red-ringed count on Asks and on ⋯, then each ask as a card. */
 #hud button .askcount {
   display: inline-grid;
   place-items: center;
@@ -119,9 +119,11 @@
   margin-left: 6px;
   padding: 0 4px;
   border-radius: 10px;
-  background: var(--rubric);
-  color: var(--bone);
-  font: 400 11px/1 var(--label);
+  border: 2px solid var(--bang);
+  background: var(--bang-ground);
+  color: var(--bang);
+  font: 700 13px/1 var(--text);
+  text-shadow: none;
   vertical-align: middle;
 }
 #hud button.more {
@@ -141,23 +143,25 @@
   margin-left: 8px;
   padding: 0 5px;
   border-radius: 11px;
-  background: var(--iron);
-  color: var(--bone);
-  font: 400 11px/1 var(--label);
+  background: var(--button-page);
+  color: var(--cream);
+  font: 700 12px/1 var(--text);
   vertical-align: middle;
 }
 .askhead .askn.hot {
-  background: var(--rubric);
+  border: 2px solid var(--bang);
+  background: var(--bang-ground);
+  color: var(--bang);
 }
 .ask {
   padding: 10px 0 12px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
 }
 .ask p {
   margin: 2px 0;
 }
 .askwho i {
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 .asksays {
   font-size: 17px;
@@ -174,55 +178,54 @@
   padding: 0 14px;
 }
 
-/* 6D Slice 4: the town's stage by the clock, in bone (ember stays for "on"), and the town page's
+/* 6D Slice 4: the town's stage by the clock, in cream, and the town page's
    way up: a mark, the stage's name and when, and what it meant or waits on. */
 #hud button.stageword {
   font-style: normal;
-  color: var(--bone);
+  color: var(--cream);
   margin-left: 0;
 }
 .stg {
   display: grid;
   grid-template-columns: 28px 1fr;
   gap: 4px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
   padding: 8px 0 6px;
 }
 .stg .mk {
   font-size: 15px;
-  color: var(--ink-soft);
+  color: var(--cream-soft);
   text-align: center;
 }
 .stg.now .mk,
 .stg.lean.known .mk {
-  color: var(--rubric);
+  color: var(--ember-text);
 }
 .stg.lean.gone b {
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 .stg b {
-  font: 700 16px var(--name);
-  font-variant: small-caps;
+  font: 700 17px var(--display);
 }
 .stg i {
-  color: var(--ink-soft);
+  color: var(--cream-soft);
 }
 .stg p {
   margin: 3px 0 0;
 }
 
-/* The Build sheet's Felt notes (6D Slice 8): a rubric rule on the left, the words, and a thin ink
+/* The Build sheet's Felt notes (6D Slice 8): a seam on the left, the words, and a thin
    bar whose mark sits half way; the words say the same, so it reads without the bar. */
 .felt {
-  border-left: 3px solid var(--ink-soft);
+  border-left: 3px solid var(--cream-soft);
   padding: 2px 0 6px 12px;
   margin: 6px 0 10px;
 }
 .felt .felthead {
-  font-family: var(--name);
+  font-family: var(--display);
   font-weight: 700;
-  color: var(--rubric);
-  font-size: 14px;
+  color: var(--ember-text);
+  font-size: 16px;
 }
 .felt p {
   margin: 2px 0 6px;
@@ -230,13 +233,13 @@
 .feltbar {
   position: relative;
   height: 10px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--cream);
   background: transparent;
 }
 .feltbar .fill {
   display: block;
   height: 100%;
-  background: var(--ink-soft);
+  background: var(--plain-thread);
 }
 .feltbar .mk {
   position: absolute;
@@ -244,25 +247,24 @@
   top: -3px;
   bottom: -3px;
   width: 2px;
-  background: var(--ink);
+  background: var(--cream);
 }
 
-/* The Memories tab's Ambitions (6U Slice 8): the one held now in ink, the rest soft; older ones
+/* The Memories tab's Ambitions (6U Slice 8): the one held now in cream, the rest soft; older ones
    fold under Earlier, a 44 px summary. */
 .memrow[data-band='Now'] .band {
-  color: var(--ink);
+  color: var(--cream);
 }
 .earlier summary {
   min-height: 44px;
   display: flex;
   align-items: center;
-  font: 700 15px var(--name);
-  font-variant: small-caps;
-  color: var(--rubric);
+  font: 700 17px var(--display);
+  color: var(--ember-text);
   cursor: pointer;
 }
 
-/* The river (6F Slice 8, V-306): the plate between the speeds and Ledger takes the iron plate of
+/* The river (6F Slice 8, V-306): the plate between the speeds and Ledger takes the cloth of
    every bar button (ember while its sheet is open, like Ledger); the weather words by the clock are
    a word that opens the same sheet, in the clock line's own colour. */
 #hud button.moodword.skyword {
@@ -275,16 +277,16 @@
   gap: 2px;
   height: 56px;
   margin: 4px 0 2px;
-  border-bottom: 1px solid var(--ink-soft);
+  border-bottom: 1px solid var(--cream-soft);
   position: relative;
 }
 .rstrip i {
   flex: 1;
   display: block;
-  background: var(--ink-soft);
+  background: var(--plain-thread);
 }
 .rstrip i.deep {
-  background: var(--rubric);
+  background: var(--ember-text);
 }
 .rstrip::before,
 .rstrip::after {
@@ -295,15 +297,15 @@
 }
 .rstrip::before {
   bottom: var(--wade);
-  border-top: 1px dashed var(--rubric);
+  border-top: 1px dashed var(--ember-text);
 }
 .rstrip::after {
   bottom: var(--bank);
-  border-top: 1px dotted var(--ink);
+  border-top: 1px dotted var(--cream);
 }
 .rstripkey {
   display: flex;
   justify-content: space-between;
-  font: 14px var(--read);
-  color: var(--ink-soft);
+  font: 14px var(--text);
+  color: var(--cream-soft);
 }

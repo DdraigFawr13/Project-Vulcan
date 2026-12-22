@@ -12,10 +12,7 @@ import {
 } from '../engine/index.ts';
 
 /** The content a save is checked against. */
-export type SaveContent = Pick<
-  EngineContent,
-  'terrain' | 'biomes' | 'features' | 'schools' | 'weather' | 'buildings'
->;
+export type SaveContent = EngineContent;
 
 type Shape = Record<string, unknown>;
 type Layer = typeof Int16Array | typeof Int32Array | typeof Uint8Array | typeof Uint16Array;

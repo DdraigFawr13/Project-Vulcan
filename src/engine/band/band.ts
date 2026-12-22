@@ -1,7 +1,7 @@
 // Draws the band that arrives (P2.1): five people from the valley's neighbouring settlements, each
 // with a culture's given name, an age, attributes from their race, traits, and skills with a fixed
 // potential. Pure: every draw comes from the stream it is given.
-import type { BandDef, EngineContent, RngStream } from '../core/index.ts';
+import { COURTING_AGE, type BandDef, type EngineContent, type RngStream } from '../core/index.ts';
 import { clamp, dice } from '../core/index.ts';
 
 export interface Home {
@@ -230,7 +230,7 @@ export function drawStranger(
 }
 
 /** One stranger, or a couple (`strangers.couple` in 100). Both of a couple are old enough to be
- * wed (family.json `court.age`, V-401): a first one drawn too young is drawn again.
+ * wed (`COURTING_AGE`, V-401): a first one drawn too young is drawn again.
  * Someone alone is `alone` years old at least. */
 export function drawGroup(
   rng: RngStream,
@@ -241,7 +241,7 @@ export function drawGroup(
 ): Person[] {
   const first = drawStranger(rng, content, home, taken, undefined, alone);
   if (rng.int(100) >= content.strangers.couple) return [first];
-  const least = content.family.court.age;
+  const least = COURTING_AGE;
   const a = first.age < least ? drawStranger(rng, content, home, taken, undefined, least) : first;
   const other = a.sex === 'f' ? 'm' : 'f';
   return [a, drawStranger(rng, content, home, [...taken, a.name], other, least)];

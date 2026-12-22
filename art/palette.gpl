@@ -118,7 +118,7 @@ Columns: 4
 # Wattle and daub walls (V-096): pale clay, and the darker frame lines left showing through it.
 205 180 138	clay wash
  92  80  60	clay frame
-# Hearth and Page controls (P2.8, docs/UI_STYLE.md): oak, iron, ember and paper.
+# Oak, iron, ember and paper: the first controls' colours (P2.8), kept for the map art drawn in them.
  74  51  34	ui oak
 107  74  48	ui oak light
  58  40  26	ui oak grain
@@ -134,3 +134,13 @@ Columns: 4
 208 192 156	ui page dark
 # Wild valley tracks (Phase 5A Bundle 2): the one colour of every print frame.
  93 106 120	print
+# Firelit cloth (Phase 8U Slice 1, docs/UI_STYLE.md): stitches, band and knot; the cloths' own
+# colours are src/ui/tokens.css.
+ 23  13  16	cloth night
+185 138  74	cloth seam
+243 217 168	cloth seam lit
+ 47  74 107	cloth indigo
+207  90  34	cloth ember
+211 160  47	cloth weld
+240 223 186	cloth cream
+216  64  42	cloth red

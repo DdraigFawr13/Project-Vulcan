@@ -68,7 +68,7 @@ export function glintOn(
   if (!cast) return void had?.destroy();
   if (had) return;
   const hex = (n: string, f: string) => Number.parseInt(cssToken(n, f).slice(1), 16);
-  const [gilt, ink] = [hex('--gilt-leaf', '#d9a93a'), hex('--oak-dark', '#1a110b')];
+  const [gilt, ink] = [hex('--gilt-leaf', '#d9a93a'), hex('--map-dark', '#1a110b')];
   const g = scene.add.graphics().setName('glint');
   const star = (r: number, c: number) => {
     g.fillStyle(c, 1).beginPath();

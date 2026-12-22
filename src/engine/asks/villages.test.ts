@@ -20,6 +20,7 @@ import {
   withoutAccidents,
   type EntityRow,
 } from '../index.ts';
+import { COURTING_AGE } from '../core/index.ts';
 import { liveAsks } from '../goods/index.ts';
 import { neighboursOf } from '../region/index.ts';
 import { contextFor } from '../sim/system.ts';
@@ -192,7 +193,7 @@ describe('the second visit', () => {
     for (const p of group) {
       expect(p['reason']).toBe('sickness');
       expect(p['home']).toBe(place);
-      expect(ageOf(w, content, p)).toBeGreaterThanOrEqual(content.family.court.age);
+      expect(ageOf(w, content, p)).toBeGreaterThanOrEqual(COURTING_AGE);
     }
     for (let h = 0; h < 48 && !lines(w, 'people.strangerCame').length; h += 1) step(w, sim, 60);
     const [came] = lines(w, 'people.strangerCame');
@@ -213,12 +214,9 @@ describe('the second visit', () => {
   });
 
   it('never sends a child, however often it is refused', () => {
-    // A grown-up's age set high, so that any race here shows it is kept to.
-    const grown = 40;
-    const run = start({
-      ...content,
-      family: { ...content.family, court: { ...content.family.court, age: grown } },
-    });
+    // Grown at four, so that any race here would send one too young.
+    const races = content.races.map((r) => ({ ...r, maturityYears: 4 }));
+    const run = start({ ...content, races });
     const { w, ctx } = run;
     asked(run, 'herbs');
     const row = toVisit(run);
@@ -231,7 +229,7 @@ describe('the second visit', () => {
       visitsDue(ctx);
     }
     expect(ages.length).toBeGreaterThanOrEqual(20);
-    expect(Math.min(...ages)).toBeGreaterThanOrEqual(grown);
+    expect(Math.min(...ages)).toBeGreaterThanOrEqual(COURTING_AGE);
   });
 
   it('of one refused something small is a cold word, and it asks nothing for a year', () => {

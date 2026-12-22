@@ -2,7 +2,13 @@
 // road and walking in from their home's side to the green, where the band speaks (verdict.ts).
 // Every road to the green ends here: the daily dice (notice.ts), the road with no neighbours, a
 // market day, a lean's trade, kin (strangers.ts), and a village refused in need (engine asks).
-import { clockAt, type EntityRow, type RngStream, type WorldState } from '../core/index.ts';
+import {
+  clockAt,
+  COURTING_AGE,
+  type EntityRow,
+  type RngStream,
+  type WorldState,
+} from '../core/index.ts';
 import { people } from '../entity/index.ts';
 import { putOn } from '../goods/index.ts';
 import { expose, illDef } from '../health/index.ts';
@@ -48,7 +54,7 @@ export function come(ctx: SystemContext, rng: RngStream, n: Neighbour, c: Coming
   const drawn = c.by || drawnBy(ctx, from);
   const home = { name: n.name, culture: n.culture, days: n.days, dir: n.dir };
   const taken = people(world).map((p) => p['name'] as string);
-  const group = drawGroup(rng, content, home, taken, c.nothing ? content.family.court.age : 0);
+  const group = drawGroup(rng, content, home, taken, c.nothing ? COURTING_AGE : 0);
   const known = c.skill
     ? { skill: c.skill, key: reason.kind }
     : knownOf(content, n.kind, n.culture);

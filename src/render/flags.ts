@@ -28,9 +28,9 @@ export class FlagLayer {
     game.events.once(Phaser.Core.Events.READY, () =>
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
         this.g = scene.add.graphics().setDepth(NEAR);
-        this.rubric = tokenColour('--rubric', '#8e2f22');
-        this.ink = tokenColour('--ink', '#2b2016');
-        this.pole = tokenColour('--oak', '#4a3322');
+        this.rubric = tokenColour('--map-red', '#8e2f22');
+        this.ink = tokenColour('--map-ink', '#2b2016');
+        this.pole = tokenColour('--map-oak', '#4a3322');
         scene.events.on(Phaser.Scenes.Events.UPDATE, () => this.frame());
       }),
     );

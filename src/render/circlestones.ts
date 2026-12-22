@@ -17,9 +17,9 @@ export function circleStones(
   laid: number,
 ): void {
   const [ink, iron, bone] = [
-    hex('--oak-dark', '#1a110b'),
-    hex('--iron', '#6b6660'),
-    hex('--bone-soft', '#d8cba8'),
+    hex('--map-dark', '#1a110b'),
+    hex('--map-iron', '#6b6660'),
+    hex('--map-bone-soft', '#d8cba8'),
   ];
   const cx = (m.x + m.w / 2) * TILE;
   const cy = (m.y + m.h / 2) * TILE;
