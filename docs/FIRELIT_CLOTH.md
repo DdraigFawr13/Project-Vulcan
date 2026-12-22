@@ -18,40 +18,54 @@ Round `spec-approval-ui-rework-1`: "Approved, start building", the recommendatio
 - **q4 Time:** the round 1× button opens the list of 1× to 6×, and » opens Jump ahead, as today's plates do.
 - **q5 Order:** `PHASE_8U.md` "Order against the play pass and Phase 8".
 
+## Slice 2's round (2026-12-22)
+
+Round `questions-8u-s2-1`, pictures https://claude.ai/artifact/G5PnQ8AdtEbzr8kGuo8dih. Morgan: "just go with recommended", so the recommendations are taken and the round stays open for vetoes (V-398).
+
+- **Peoples and children** as drawn: each people has its own outline (ears, tusks, bulk, curls, bare feet). Children have a rounder face, bigger eyes and no beard, and grow each year to full height at their people's grown-up age. Human, dwarf and giant children are told apart by size.
+- **Decision card:** strips one under another, in the cards' own words, over the band and part of the map. The person's face and place on the map stay in view, and so does the menu.
+- **Low sheet:** a small sewn picture of what was tapped, then its name, the rows today's sheet has, and the newest line. A tapped person is ringed; anything else gets a stitched outline.
+- **Wide screens:** nine figures in the band with the menu under it. Zoom buttons show only here.
+- **Marks, each in its own corner:** "!" top right, dark path top left (empty while secret, filled once known), illness bottom left, gift bottom right. The dead and the taken turn grey; † takes the "!" corner, and "taken" is written across the ring.
+- **Alerts:** new ones on ember cloth, seen ones under "Seen before". **River:** days too deep to wade are ember with a cross.
+- A giant's head touches the band's top edge; the band does not grow for it.
+
+Checked in red-, green- and blue-blind simulations: marks, band and river still read by shape. The numbers on the low sheets, stranger, taken, dead, recap and "What came of it" pictures are examples; build from today's sheets. Source: project files `vulcan/8u-s2-mockup/`.
+
 ## Where everything goes
 
 | Today | New place | Taps from the map | Drawn |
 | --- | --- | --- | --- |
-| Clock, date, weather, mood, stage, "Known for", town's way | Top line: the valley's name, the date and time, one line of weather and mood. A tap opens the valley's page with the rest | 0, 1 | line yes, page no |
+| Clock, date, weather, mood, stage, "Known for", town's way | Top line: the valley's name, the date and time, one line of weather and mood. A tap opens the valley's page with the rest | 0, 1 | yes, page S2 |
 | ❚❚ | Round button, top right | 1 | yes |
-| Speed plate, 1× to 6× | 1× button opens the list (q4) | 2 | button only |
-| ▸▸ Jump ahead, "Change what stops play" | » opens it (q4) | 1 | button only |
-| Jump line, stopped-jump card, decision card | Over the band's line and the map, as today over the alert plate | 0 | no |
-| River plate (Spate, Flood, Storm), River sheet | The weather words always open the River sheet; Spate, Flood or Storm joins them with "!" | 1 | no |
+| Speed plate, 1× to 6× | 1× button opens the list (q4) | 2 | S2 |
+| ▸▸ Jump ahead, "Change what stops play" | » opens it (q4) | 1 | S2 |
+| Jump line, stopped-jump card, decision card | Over the band's line and the map, as today over the alert plate | 0 | S2 |
+| River plate (Spate, Flood, Storm), River sheet | The weather words always open the River sheet; Spate, Flood or Storm joins them with "!" | 1 | S2 |
 | Portrait strip | The band: four people and "N more", which opens People. Mood ring, need tag, red +, greyed † and "taken" sit on the figure or its name as today | 0, 1 | yes |
-| Alert plate and count | The line under the band; a tap opens Alerts, its Show and "why?" as today | 0, 1 | line yes, list and count no |
+| Alert plate and count | The line under the band; a tap opens Alerts, its Show and "why?" as today | 0, 1 | yes, list and count S2 |
 | Bell | Round button on the map | 1 | yes |
 | Names | Map button, then Names. Go to the green is beside it | 2 | yes |
-| ▲ ▼ levels | Map button, then Below ground, which shows today's ▲ level ▼ over the map until closed; "Not reached yet" as today | 2 | entry only |
+| ▲ ▼ levels | Map button, then Below ground, which shows today's ▲ level ▼ over the map until closed; "Not reached yet" as today | 2 | S2 |
 | + − zoom | Pinch on a phone; kept on wide screens | 1 | n/a |
-| Ledger, Chronicle, Trips | Book button, Ledger, three tabs | 2, 3 | Trips no |
+| Ledger, Chronicle, Trips | Book button, Ledger, three tabs | 2, 3 | yes, Trips S2 |
 | Yesterday, Region, Stops, Saves | Book button | 1, 2 | yes |
 | Asks, petitions | Moot, with the count | 1 | yes |
-| Laws, Lord, standing, elder | Laws | 1 | yes, but not "What came of it" |
+| Laws, Lord, standing, elder | Laws | 1 | yes, "What came of it" S2 |
 | Stock, tithe, flock, tools, leftovers | Stores, Goods | 1 | first nine goods; rest listed |
 | Build, great work, defences, roads | Stores, Building | 2 | yes |
 | Work | People, By work (a job at a time, a row per person); and each person's Work. Wide screens keep today's grid | 2 | yes |
-| Person: Doing now, Thinking, the dark-path line | Above the tabs on every person tab, as today | 1 | first only |
+| Person: Doing now, Thinking, the dark-path line | Above the tabs on every person tab, as today | 1 | S2 |
 | Person: Needs, Memories, Health, Skills, Work | The same pages; Memories is called Memory | 2 | yes |
-| Person: Ledger | The foot of their Memory page | 3 | no |
-| Stranger, the taken, the dead before burial | The person page, one tab, as today | 1 | no |
-| Tile, item, animal, reeve, hall, market, grave | The low sheet (q2) | 1 | no |
-| Title, picker, arrival, recaps, errors | Same layouts in the cloth | n/a | no |
+| Person: Ledger | The foot of their Memory page | 3 | S2 |
+| Stranger, the taken, the dead before burial | The person page, one tab, as today | 1 | S2 |
+| Tile, item, animal, reeve, hall, market, grave | The low sheet (q2) | 1 | S2 |
+| Title, picker, arrival, recaps, errors | Same layouts in the cloth | n/a | S2 |
 | Test mode, debug line, version, tile readout | Unchanged; the version moves to the Saves page | n/a | n/a |
 
 New: a person's Ties page (from their kin, home, teachers and pupils, which the person page lists today), pins, "What people talk of" on Yesterday (tales already told that day), and a name on each home from who sleeps there.
 
-**Not drawn:** every "no" above, more than one alert at once, wide screens, colour-blind views, the dark-path and gift marks on a face, and any person who is not a human grown-up but one dwarf. The three valleys drawn were all human; the game has seven peoples (dwarf, elf, giant, goblin, halfling, human, orc) and children. Slice 2 draws these.
+**Not drawn:** nothing. Slice 2 drew the rows marked S2.
 
 **Dropped:** nothing on purpose. If a build finds a control this table misses, it keeps today's place and asks.
 
@@ -122,4 +136,4 @@ If the map people drawn by code look worse than today's in Slice 8's round, Morg
 - **Speed.** Never tried on a real phone. Slice 1 bakes the cloth, compares frame time with main and ends with Morgan trying it on their phone. Main's first load is 633 KB of page code and 8 KB of styles, gzipped (built 2026-12-22 at `468b9ee`).
 - **A big village.** The 60 people were invented; Slices 3 and 4 test with a large settled valley or a made one.
 - **Tests.** 36 browser spec files find controls by name or test id. Slice 3 keeps the ids and changes the shared steps in `tests/browser/helpers.ts` first.
-- **Blind playtest of 2026-12-22** (PR #402, not merged): a phone tester could not find Build and Laws behind ⋯, and read alerts cut short. The five-word menu and the two-line alert answer both.
+- **Blind playtest of 2026-12-22** (PR #402): a phone tester could not find Build and Laws behind ⋯, and read alerts cut short. The five-word menu and the two-line alert answer both.
