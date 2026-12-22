@@ -31,6 +31,8 @@ test("the Skills tab shows a puzzle's hints with why?, and the Laws sheet the co
     await page.getByTestId('jump-month').click();
     // Paused before and after. The line is seen first, as in time.spec.ts: checked at once, it
     // could read hidden before the jump had shown it (CI, PR #212), with the jump still running.
+    // Seen, not only its words: hidden, it keeps the last jump's words, which match at once.
+    await expect(page.getByTestId('jump-line')).toBeVisible();
     await expect(page.getByTestId('jump-line')).toContainText('Jumping to');
     await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true', {
       timeout: 60_000,
