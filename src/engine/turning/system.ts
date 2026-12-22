@@ -1,13 +1,14 @@
 // The turning system (6U Slice 6, V-285 q4 to q6): hourly it reads the new ledger lines for causes
 // (causes.ts); the elder's death or a killing brings its turning point at once. At colony.json
-// `turning.hour` each day, `gap` seasons after the last and once `heap.lines` lines a recap would
-// tell have come since it (V-331: the valley's own happenings set the day, not the calendar), it
-// draws one kind by weight (stream `storyteller`) from those whose cause in the last `recall` days
-// still stands (marks.ts). At most `most` a year; with nothing to draw from, nothing turns. State:
+// `turning.hour` each day, once `heap.lines` lines a recap would tell have come since the last
+// (V-331) and on a calm day of the storyteller's one clock, by its odds (V-380 q5, amends V-298's
+// three-season gap), it draws one kind by weight (stream `storyteller`) from those whose cause in
+// the last `recall` days still stands (marks.ts). At most `most` a year; with nothing to draw from, nothing turns. State:
 // `seen`, `elder`, `heap`, `last` (the tick of the last, +1), `year` and `count`, and `kin`,
 // `kinAt`, `kinFrom` for band strangers.
 import { clockAt, TICKS_PER_DAY, type Clock } from '../core/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
+import { calmNow } from '../story/index.ts';
 import { readCauses, TURNING_TABLES } from './causes.ts';
 import { ready, turn } from './marks.ts';
 
@@ -32,16 +33,22 @@ function due(ctx: SystemContext, c: Clock): boolean {
   return c.hour === t.hour && (ctx.state['heap'] ?? 0) >= t.heap.lines;
 }
 
-function draw(ctx: SystemContext): void {
+/** A day for a turning point (V-380 q5, amends V-298's timing): no quiet spell (the storyteller's
+ * clock, and `quiet.days` since the last), then the day's odds, `turning.perYear` a year. */
+function calmDay(ctx: SystemContext): boolean {
   const { world, content, state } = ctx;
-  const t = content.colony.turning;
-  const season =
-    (content.calendar.daysPerMonth * content.calendar.monthsPerYear) /
-    content.calendar.seasons.length;
+  const s = content.storyteller;
   const last = state['last'] ?? 0;
-  if (last && world.tick - (last - 1) < t.gap * season * TICKS_PER_DAY - TICKS_PER_DAY) return;
-  const open = t.kinds.filter((k) => ready(world, content, k.id));
-  if (!open.length) return;
+  if (last && world.tick - (last - 1) < s.quiet.days * TICKS_PER_DAY) return false;
+  if (!calmNow(world, content)) return false;
+  const year = content.calendar.daysPerMonth * content.calendar.monthsPerYear;
+  return ctx.rng().chance(s.turning.perYear / year);
+}
+
+function draw(ctx: SystemContext): void {
+  const { world, content } = ctx;
+  const open = content.colony.turning.kinds.filter((k) => ready(world, content, k.id));
+  if (!open.length || !calmDay(ctx)) return;
   const k = ctx.rng().weighted(open.map((x) => [x, x.weight] as const));
   turned(ctx, k.id);
 }

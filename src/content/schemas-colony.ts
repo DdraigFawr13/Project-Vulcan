@@ -132,11 +132,10 @@ export const COLONY_SCHEMAS = {
         }),
       ),
     }),
-    // Turning points (V-285 q4 to q6): at a season's turn `gap` seasons after the last, `most` a
-    // year, from causes in the last `recall` days.
+    // Turning points (V-285 q4 to q6): drawn by the storyteller's odds on a calm day (V-380 q5,
+    // storyteller.json `turning`), `most` a year, from causes in the last `recall` days.
     turning: obj({
       hour: num({ min: 0, max: 23 }),
-      gap: num({ min: 1 }),
       most: num({ min: 1 }),
       recall: num({ min: 1 }),
       // What has to happen before one is drawn (V-331): recap lines since the last.

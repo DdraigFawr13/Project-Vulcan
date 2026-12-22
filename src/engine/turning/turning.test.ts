@@ -1,6 +1,7 @@
 // 6U Slice 6 done-when (V-285 q4 to q6): every turning point cites a cause line already in the
 // ledger; with nothing to draw from, nothing turns; the elder's death brings one at once; at the
-// hour of a day three seasons after the last, once enough has happened (V-331), at most two a year; the feud marks two households;
+// hour of a calm day, by the storyteller's odds (V-380 q5), once enough has happened (V-331), at
+// most two a year; the feud marks two households;
 // the storyteller's push is a turning point and no longer fires on its own; a kind is a content
 // entry (V-318).
 import { describe, expect, it } from 'vitest';
@@ -35,9 +36,10 @@ const adults = (w: World) =>
   (w.entities['person'] ?? []).filter((p) => p['status'] === 'alive' && grown(w, content, p));
 
 /** Content whose only turning point is `kind`, drawn after any one recap line (the world's
- * begun line is one), so a draw is certain. */
+ * begun line is one) on any calm day, so a draw is certain. */
 const only = (kind: string, lines = 1): EngineContent => ({
   ...content,
+  storyteller: { ...content.storyteller, turning: { perYear: 336 } },
   colony: {
     ...content.colony,
     turning: {
@@ -77,7 +79,7 @@ describe('turning points', () => {
     expect(lines(w, 'turning.point')).toEqual([]);
   });
 
-  it('a feud from blows in the last year marks both households, then waits three seasons', () => {
+  it('a feud from blows in the last year marks both households, then waits out a quiet spell', () => {
     const sim = createSim(only('feud'));
     const w = createWorld(sim, 'anvil');
     const ctx = contextFor(w, sim, turningSystem);
@@ -91,12 +93,12 @@ describe('turning points', () => {
         (m) => m['person'] === p.id && m['memory'] === T.feud && m['about'] === about.id,
       );
     expect([feud(a, b), feud(b, a)]).toEqual([true, true]);
-    // New blows the next day: too soon. Three seasons on: the next.
+    // New blows the next day: too soon. Past the quiet spell: the next.
     blows(w, sim);
     toTurnHour(w);
     turningSystem.run!(ctx);
     expect(lines(w, 'turning.point')).toHaveLength(1);
-    w.tick += T.gap * 84 * TICKS_PER_DAY - 2 * TICKS_PER_DAY;
+    w.tick += content.storyteller.quiet.days * TICKS_PER_DAY - 2 * TICKS_PER_DAY;
     toTurnHour(w);
     blows(w, sim);
     turningSystem.run!(ctx);
@@ -198,6 +200,7 @@ describe('turning points', () => {
     const winter = { ...hard, id: 'bitter-winter', weight: 1, troubles: ['cold'] };
     const sim = createSim({
       ...content,
+      storyteller: { ...content.storyteller, turning: { perYear: 336 } },
       colony: {
         ...content.colony,
         turning: { ...T, heap: { ...T.heap, lines: 1 }, kinds: [winter] },

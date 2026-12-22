@@ -48,6 +48,7 @@ export const STREAMS = [
   'river',
   'storms',
   'cunning',
+  'danger',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 

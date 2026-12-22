@@ -3,6 +3,7 @@
 import type { PeopleDefs } from './people.ts';
 import type { FlockDefs } from './flock.ts';
 import type { WildDefs } from './wild.ts';
+import type { StoryDefs } from './story.ts';
 import type { StrangersDefs } from './strangers.ts';
 import type { LampDefs } from './lamp.ts';
 import type { ClothesDefs } from './clothes.ts';
@@ -39,6 +40,7 @@ export interface EngineContent
   extends
     PeopleDefs,
     WildDefs,
+    StoryDefs,
     FlockDefs,
     StrangersDefs,
     LampDefs,

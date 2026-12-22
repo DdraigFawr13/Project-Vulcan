@@ -156,9 +156,8 @@ export interface TurningKind {
 export interface TurningDefs {
   /** The hour of each day turning points are looked at. */
   hour: number;
-  /** Seasons after the last before the next; at most `most` a year; causes from the last
+  /** At most `most` a year (the day by the storyteller's odds, V-380 q5); causes from the last
    * `recall` days. */
-  gap: number;
   most: number;
   recall: number;
   /** What has to happen first (V-331): `lines` ledger lines of at least `importance` (lines a
