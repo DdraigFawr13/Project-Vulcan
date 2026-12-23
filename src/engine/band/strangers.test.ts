@@ -136,6 +136,20 @@ describe('strangers and homes', () => {
       step(w, sim, DAY);
       const answers = (w.entities['answer'] ?? []).filter((a) => a['law'] === 'strangers');
       expect(answers).toHaveLength(band.length);
+      // What speaks for the stranger speaks for a law that let them in, against one that did not
+      // (V-406), and an answer's line gives only its own side.
+      for (const a of answers) {
+        const [pro, con] = [(a['pro'] as string).split('|'), (a['con'] as string).split('|')];
+        const kin = a['person'] === band[0]!.id;
+        const own = (setting === 'open') === kin ? pro : con;
+        expect(own).toContain(kin ? 'one of their own people' : 'another people');
+        const said = lines(w, 'law.answered').find((e) => e.id === a['line'])!;
+        const side = a['answer'] === 'obeys' ? pro : con;
+        const reasons = String(said.data['reasons']);
+        expect([...side, 'no more to it', 'it asks too much']).toSatisfy((all: string[]) =>
+          all.some((r) => reasons.startsWith(r)),
+        );
+      }
       if (setting === 'closed') {
         const away = lines(w, 'people.strangerTurnedAway')[0]!;
         expect(away.data['why']).toContain('Closed');

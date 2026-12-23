@@ -111,6 +111,9 @@ function secretCommand({ world, content, e }: LeverArgs): Made {
   return { kind: 'hearSecret', data: { path: row.id } };
 }
 
+/** Said on a card that offers the moot (V-406): a first-time player does not know the word. */
+const MOOT = ' The moot is where all the grown-ups meet to talk.';
+
 /** Each lever's command now, or false when it would change nothing. */
 const LEVER_COMMANDS: Record<CardLever, (a: LeverArgs) => Made> = {
   law: (a) => lawTo(a, a.plate.law!, a.plate.to!, a.plate.from),
@@ -142,6 +145,8 @@ function commandOf(
   return plate.lever ? LEVER_COMMANDS[plate.lever]({ world, content, plate, e }) : undefined;
 }
 
+const hears = (p: Plate): boolean => p.command?.kind === 'hearSecret';
+
 /** The path a card is about, for plates limited to some paths. */
 const pathOf = (world: WorldState, e: SimEvent): string =>
   (pathFor(world, e.id)?.['path'] as string | undefined) ?? '';
@@ -172,7 +177,7 @@ export function wordsOf(
     kind: def.id,
     kicker: def.kicker,
     title: fillCard(def.titles?.[path] ?? def.title, fields),
-    body: fillCard(def.body, fields),
+    body: fillCard(def.body, fields) + (plates.some(hears) ? MOOT : ''),
     plates,
   };
 }

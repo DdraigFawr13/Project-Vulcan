@@ -54,19 +54,10 @@ function tellRefused(ctx: SystemContext, s: LawSettingDef, told: Told[]): void {
   });
 }
 
-/** A weighing about to be told; `split` when it settles a split over one stranger. */
-type Answering = Weighed & { split?: true };
-
 /** What an answer line gives as its grounds (V-402): only what weighed its way, for keeping the law
  * or against it, with the lines behind it; what is new since their last answer (`row`) first. The
- * other side is on their answer row, which the Laws sheet shows under its own heading. A split's answer
- * (`answerNow`) gives both: what spoke for a stranger speaks against a law that turned them away. */
-function grounds(w: Answering, row: EntityRow | undefined): { reasons: string; cites: number[] } {
-  if (w.split)
-    return {
-      reasons: [...w.against, ...w.for].slice(0, 3).join(', ') || 'no more to it',
-      cites: w.cites,
-    };
+ * other side is on their answer row, which the Laws sheet shows under its own heading. */
+function grounds(w: Weighed, row: EntityRow | undefined): { reasons: string; cites: number[] } {
   const keeps = w.answer === 'obeys';
   const words = keeps ? w.for : w.against;
   const cites = keeps ? w.citesFor : w.citesAgainst;
@@ -96,7 +87,7 @@ function record(
   law: string,
   s: LawSettingDef,
   p: EntityRow,
-  w: Answering,
+  w: Weighed,
   causes: number[],
   row: EntityRow | undefined,
   told = (row?.['told'] as string | undefined) ?? '',
@@ -220,8 +211,9 @@ export function reweigh(ctx: SystemContext, law: string, s: LawSettingDef): void
 }
 
 /** `p` answers a law that asks nothing of the day, at one moment (the Strangers law, P5.9, when
- * it settles a split): their weighing of `s`, with `by` more and the reasons of their own put
- * first on each side, replacing any earlier answer. A grumbler remembers it; returns the answer. */
+ * it settles a split): their weighing of `s`, with `by` more and the reasons of their own, for what
+ * the law did and against it, put first on each side, replacing any earlier answer. A grumbler
+ * remembers it; returns the answer. */
 export function answerNow(
   ctx: SystemContext,
   law: string,
@@ -235,9 +227,8 @@ export function answerNow(
   const will = w.will + shift.by;
   const answer = will >= dial.obey ? 'obeys' : will >= dial.grumble ? 'grumbles' : 'refuses';
   const join = (a: string[], b: string[]) => [...new Set([...a, ...b])];
-  const moved: Answering = {
+  const moved: Weighed = {
     ...w,
-    split: true,
     will,
     answer,
     for: join(shift.for, w.for),

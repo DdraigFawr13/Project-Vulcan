@@ -132,8 +132,8 @@ export class Hud {
     under.append(this.depth, this.sky, this.mood);
     const words = el('div', { class: 'topline' });
     words.append(this.title, under);
-    bar.append(words, this.time.group, this.time.tray);
-    this.over.append(this.time.line, ...this.time.cards);
+    bar.append(words, this.time.group, this.time.tray, this.time.decision.root);
+    this.over.append(this.time.line, this.time.card);
     const { root: buttons, levels, zoom, unreached } = this.map;
     this.screen.addEventListener('click', (e) => {
       const action = (e.target as HTMLElement).dataset['action'];

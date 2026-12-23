@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { rawContent, validateContent } from '../content/index.ts';
 import type { SimEvent } from '../engine/index.ts';
 import { createPace, jump, skipEnds, stopSkip } from './pace.ts';
-import { actOf, landing, landingWords, stopSettings } from './stops.ts';
+import { actOf, alertsSim, landing, landingWords, stopSettings } from './stops.ts';
 
 const line = (type: string): SimEvent => ({ type, data: {} }) as unknown as SimEvent;
 const always = (): boolean => true;
@@ -25,6 +25,21 @@ describe('stops', () => {
     expect(actOf([line('health.died')], always, mine)).toBe('note');
     expect(actOf([line('need.lasting')], always, mine)).toBe('pause');
     expect(Object.keys(mine)).not.toContain('nonsense');
+  });
+
+  it('alerts a line whose card was held back, though its kind never alerts, and stops for nothing', () => {
+    const sim = {
+      templates: new Map(),
+      notable: (e: { type: string }) => e.type === 'health.died',
+    };
+    const secret = { ...line('dark.opened'), id: 7 };
+    const alerts = (player: Record<string, 'quiet'>, held: number) =>
+      alertsSim(sim, stopSettings(player), (id) => id === held).notable(secret);
+    expect(alerts({}, 7)).toBe(true);
+    expect(alerts({}, 8)).toBe(false);
+    // Decisions set to Quiet ask for no word of them.
+    expect(alerts({ cards: 'quiet' }, 7)).toBe(false);
+    expect(actOf([secret], sim.notable, stopSettings())).toBeUndefined();
   });
 
   it('a planted death ends a year jump early and leaves the game paused', () => {

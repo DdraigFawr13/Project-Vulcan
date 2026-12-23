@@ -37,9 +37,8 @@ const worker = spawnSimWorker(debug);
 const send = (message: ToWorker): void => worker.postMessage(message);
 let ready = false;
 /** The level on screen (0 the surface), how many lie below, and which of them are reached. */
-let [level, depth] = [0, 0];
+let [level, depth, worldTick] = [0, 0, 0];
 let reached: boolean[] = [];
-let worldTick = 0;
 let [waiting, stopped, frame] = [false, false, 0];
 let shown: TileView | undefined;
 const orders = new Orders((message) => send(message));
@@ -115,6 +114,7 @@ const panel = new Panel(
     showAt: (x, y) => find.focus(x, y),
     page: (kind) => openPanel(kind),
     close: () => closePanel(),
+    opened: () => hud.time.decision.fold(),
   },
   debug,
 );
@@ -286,7 +286,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
           'Region',
           'This world began from a plain seed, before regions, so it has no region map.',
         );
-    } else if (message.type === 'causes') panel.showCauses(message.id, message.lines);
+    } else if (message.type === 'causes') hud.time.causes(message, panel.showCauses(message));
     else if (message.type === 'loadRefused' && !ready) {
       // The save no longer loads: the title offers New game alone and says why; a reload begins afresh.
       saves.loading = false;

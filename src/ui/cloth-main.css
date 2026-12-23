@@ -286,6 +286,16 @@
   margin: 0 auto 8px;
 }
 
+/* The decision card opens there too; folded, it is a line of the top line's own (cloth-cards.css). */
+.bar {
+  flex-wrap: wrap;
+}
+.bar .tray.decision:not(.folded) {
+  position: fixed;
+  top: auto;
+  bottom: calc(var(--menu-h) + 8px);
+}
+
 /* A page: tall on a phone, from under the top line to the menu; a tapped thing is a low sheet. */
 .panel {
   top: var(--bar-h, 64px);
@@ -348,7 +358,7 @@
 }
 /* A stopped jump's card and a decision wait behind a page, and are there when it closes. */
 @media (max-width: 999px) {
-  #hud:has(.panel:not([hidden])) .over .tray {
+  #hud:has(.panel:not([hidden])) :is(.over .tray, .decision:not(.folded)) {
     display: none;
   }
 }
@@ -360,6 +370,9 @@
   }
   #hud:has(.panel:not([hidden])) :is(.bar, .lower, .over) {
     right: 400px;
+  }
+  #hud:has(.panel:not([hidden])) .decision:not(.folded) {
+    right: 408px;
   }
 }
 

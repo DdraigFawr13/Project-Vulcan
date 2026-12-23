@@ -19,13 +19,14 @@ test('a secret Gifted shows to the player alone, and the Laws page does not name
   await chooseSpeed(page, 6);
   await expect(marked).toHaveCount(1, { timeout: 30_000 });
   await pause(page);
-  const at = await tick(page);
   await expect(marked.locator('svg.gface')).not.toHaveClass(/known/);
   await expect(marked).toHaveAttribute('aria-label', /Gifted \(secret\)/);
   await marked.click();
   await panel.getByRole('button', { name: 'Skills' }).click();
   const head = panel.getByTestId('gift-head');
   await expect(head).toContainText('The gift');
+  // Read once the worker has answered the page: a snapshot sent before the pause has landed by then.
+  const at = await tick(page);
   await expect(head.locator('.darktag')).toHaveText('Secret');
   await expect(head.locator('svg.gm')).toHaveCount(1);
   const bands = await panel.getByTestId('gift-row').locator('.band').allTextContents();
