@@ -127,9 +127,9 @@ PixelLab's plan expired on 2026-12-22, and nothing here needs it. Everything is 
 | Faces and band figures, seven peoples | 3 | one parts table, drawn on the page once per person and kept |
 | Region map's towns and hills | 5 | same script |
 | Light, snow, flames | 7 | code on the map |
-| Map people | 8 | the parts table at map size. Today's sheet holds 1,461 of the game's 2,244 frames, many made with PixelLab (V-166) |
+| Map people | 8 | the parts table at map size (V-413, `MAP_PEOPLE.md`). Today's sheet holds 1,461 of the game's 2,244 frames, many made with PixelLab (V-166) |
 
-If the map people drawn by code look worse than today's in Slice 8's round, Morgan chooses there between keeping today's and paying for PixelLab, with the cost named. Nothing is bought before that. The pass planned after Phase 8 Slice 10 (V-374) no longer needs portraits.
+Slice 8's round (2026-12-23) recommends the people drawn by code, taken; keeping today's and paying for PixelLab stay on the form for Morgan. Nothing is bought. The pass planned after Phase 8 Slice 10 (V-374) no longer needs portraits.
 
 ## Risks to measure early
 
