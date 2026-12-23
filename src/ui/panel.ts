@@ -52,6 +52,12 @@ const TRIP_LINE = /^land\.|^work\.tookUpScouting(Beyond)?$/;
 /** The ledger panel keeps this many newest lines; the full ledger is in saves and the export. */
 export const LEDGER_LINES = 200;
 
+/** The worker's answer to a "why?". */
+export interface Causes {
+  id: number;
+  lines: readonly (LedgerLine & { depth: number })[];
+}
+
 export interface PanelActions {
   why(id: number): void;
   save(): void;
@@ -76,6 +82,8 @@ export interface PanelActions {
   /** Follows the tile's stairs or shaft to level `z` and inspects the same spot there. */
   go(tile: TileView, z: number): void;
   close(): void;
+  /** A page opened over the map (not a recap or the dawn page, which open by themselves). */
+  opened(): void;
 }
 
 export const pad = (n: number) => String(n).padStart(2, '0');
@@ -247,8 +255,21 @@ export class Panel {
     while (list.childElementCount > LEDGER_LINES) list.lastElementChild!.remove();
   }
 
-  /** Opens the causes of line `id` under each place it is shown. */
-  showCauses(id: number, lines: readonly (LedgerLine & { depth: number })[]): void {
+  /** The causes behind line `id` as a chain of rows, its root marked. */
+  private chain({ id, lines }: Causes): HTMLElement {
+    const chain = el('div', { class: 'chain', 'data-testid': 'chain', 'data-for': String(id) });
+    for (const line of lines) {
+      const row = this.lineRow(line, '', false);
+      row.style.setProperty('--depth', String(line.depth));
+      if (!line.causes.length && !line.older) row.querySelector('.when')!.append(' · the root');
+      chain.append(row);
+    }
+    return chain;
+  }
+
+  /** Opens the causes of line `id` under each place it is shown. Returns what makes one more such
+   * chain, for the decision card. */
+  showCauses({ id, lines }: Causes): () => HTMLElement {
     // The panel's own rows (not rows inside another line's open chain) and the place that was
     // tapped, wherever it sits (a memory, a lean link).
     const hosts = new Set(this.body.querySelectorAll<HTMLElement>(`:scope > [data-line="${id}"]`));
@@ -256,15 +277,9 @@ export class Panel {
     this.asked = undefined;
     for (const host of hosts) {
       host.querySelector(`:scope > .chain[data-for="${id}"]`)?.remove();
-      const chain = el('div', { class: 'chain', 'data-testid': 'chain', 'data-for': String(id) });
-      for (const line of lines) {
-        const row = this.lineRow(line, '', false);
-        row.style.setProperty('--depth', String(line.depth));
-        if (!line.causes.length && !line.older) row.querySelector('.when')!.append(' · the root');
-        chain.append(row);
-      }
-      host.append(chain);
+      host.append(this.chain({ id, lines }));
     }
+    return () => this.chain({ id, lines });
   }
 
   showSaves(seed: string, saves: readonly SaveMeta[], problem = ''): void {
@@ -282,6 +297,8 @@ export class Panel {
     this.beside.replaceChildren();
     this.root.hidden = false;
     if (top) this.root.scrollTop = 0;
+    // The Alerts are drawn only when asked for, so a tap on them counts though they are open.
+    if ((top || kind === 'alerts') && kind !== 'recap' && kind !== 'dawn') this.actions.opened();
   }
 
   /** A ledger line: its number, when, its text, the choice it came of, and "why?" if it has causes. */

@@ -9,6 +9,11 @@ import { wordsOf, type CardWords } from './plates.ts';
 export const openCards = (world: WorldState): EntityRow[] =>
   tableOf(world, 'card').filter((r) => r['state'] === 'open');
 
+/** Whether line `id` would have raised a card but for the limits (one a week, a season's rest): the
+ * page shows it as an ordinary alert (V-390, V-406). */
+export const heldLine = (world: WorldState, id: number): boolean =>
+  tableOf(world, 'card').some((r) => r['line'] === id && r['state'] === 'held');
+
 /** Card `row`'s words and plates as they stand now, with its id and line. */
 export function cardOf(
   world: WorldState,

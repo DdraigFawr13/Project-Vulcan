@@ -11,12 +11,12 @@ import {
   tableOf,
   type Choice,
   type SimEvent,
-  type Sim,
   type Stub,
   type WorldState,
 } from '../engine/index.ts';
 import { orderWords } from './orderwords.ts';
 import type { LedgerLine } from './protocol.ts';
+import type { LineSim } from './stops.ts';
 import { clockView, placeWords } from './views.ts';
 
 /** Where the person a notable line is about stands as it is sent, in words from the camp; for a
@@ -48,7 +48,7 @@ function withBynames(world: WorldState | undefined, e: SimEvent, text: string): 
 /** Line `e` for the page; a sealed day's stub says only when it was. */
 export function lineOf(
   world: WorldState | undefined,
-  sim: Pick<Sim, 'templates' | 'notable'>,
+  sim: LineSim,
   e: SimEvent | Stub,
 ): LedgerLine {
   const clock = clockView(e.tick);

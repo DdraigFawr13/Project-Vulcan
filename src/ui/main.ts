@@ -109,6 +109,7 @@ const panel = new Panel(
     trips: () => send({ type: 'trips' }),
     showAt: (x, y) => void (setLevel(0, true), renderer.focus(x, y, panel.below())),
     close: () => closePanel(),
+    opened: () => hud.time.decision.fold(),
   },
   debug,
 );
@@ -275,7 +276,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
           'Region',
           'This world began from a plain seed, before regions, so it has no region map.',
         );
-    } else if (message.type === 'causes') panel.showCauses(message.id, message.lines);
+    } else if (message.type === 'causes') hud.time.causes(message, panel.showCauses(message));
     else if (message.type === 'loadRefused' && !ready) {
       // The save no longer loads: the title offers New game alone and says why; a reload begins afresh.
       saves.loading = false;
@@ -335,8 +336,7 @@ const onKey = (e: KeyboardEvent): void =>
 let hiddenAt: typeof pace.speed | undefined;
 function onVisibility(): void {
   if (document.hidden && hiddenAt === undefined) {
-    // The standby copies are written as they come; ask for a fresh autosave too, which lands if
-    // the tab is only switched away.
+    // Beside the standby copies, a fresh autosave: it lands if the tab is only switched away.
     saves.autosave();
     hiddenAt = pace.speed;
     if (pace.speed !== 0 || pace.skipping) send({ type: 'setSpeed', speed: 0 });

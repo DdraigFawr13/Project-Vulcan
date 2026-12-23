@@ -16,10 +16,12 @@ import {
 } from '../index.ts';
 import { tablesProblem } from '../entity/index.ts';
 import { contextFor } from '../sim/system.ts';
+import { darkDefs } from '../dark/index.ts';
+import { open } from '../dark/open.ts';
 import { knowing } from '../dark/watch.ts';
 import { chooseCard, feudActs, hearSecret } from './act.ts';
 import { raiseCards } from './raise.ts';
-import { cardOf, openCards } from './view.ts';
+import { cardOf, heldLine, openCards } from './view.ts';
 
 type World = ReturnType<typeof createWorld>;
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
@@ -116,6 +118,26 @@ describe('decision cards', () => {
       ['winter', 'held'],
       ['attack', 'open'],
     ]);
+    // The held one's line is known by it, so the page can alert it (V-406).
+    expect(rows.map((r) => heldLine(v.w, r['line'] as number))).toEqual([false, true, false]);
+  });
+
+  it('says plainly what each dark path comes to, on its line and its card, and what led to it', () => {
+    for (const def of darkDefs(content)) {
+      const v = valley();
+      const why = { pass: true, score: 0, word: 'passed over', skill: '', cite: 0 };
+      open(v.ctx, def, v.a, [why], 'history');
+      const [line] = lines(v.w, 'dark.opened');
+      const means = String(line!.data['means']);
+      expect(means, def.id).toMatch(/^[A-Z][^{}]+\.$/);
+      expect(line!.data['secret']).toBe(` ${means} Secret: nobody knows yet.`);
+      raiseCards(v.ctx);
+      // A path with no tale of being seen has nothing to be heard, so no card.
+      if (!content.tales.tales.some((t) => t.id === `${def.id}-seen`)) continue;
+      const { body } = cardOf(v.w, content, openCards(v.w)[0]!)!;
+      expect(body, def.id).toContain(`. ${means} What led to it: passed over. `);
+      expect(body).toMatch(/Nobody else knows\. The moot is where/);
+    }
   });
 
   it('lets the moot hear a secret, which the valley then knows by its usual test', () => {

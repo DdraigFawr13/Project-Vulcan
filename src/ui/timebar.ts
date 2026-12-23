@@ -86,7 +86,7 @@ export class TimeBar {
     this.actions = actions;
     const { command, why } = actions;
     const goOn = () => this.goOn();
-    this.decision = new DecisionCard({ command, why, goOn, closed: () => this.uncover() });
+    this.decision = new DecisionCard({ command, why, goOn, folded: (f) => this.uncover(f) });
     this.pause.addEventListener('click', () => actions.setSpeed(0));
     this.plate.addEventListener('click', () => this.fold(this.list.hidden ? 'list' : undefined));
     this.open.addEventListener('click', () => this.fold(this.tray.hidden ? 'tray' : undefined));
@@ -192,9 +192,15 @@ export class TimeBar {
     } else this.actions.setSpeed(this.shown);
   }
 
-  /** A decision card closed unanswered: the jump's stop card, if any, shows again. */
-  uncover(): void {
-    this.card.hidden = !this.stopped;
+  /** The decision card folded or opened by hand: a jump's stop card, if any, shows beside a folded
+   * one. Not when a page folded it: the stop card would cover that page. */
+  private uncover(folded: boolean): void {
+    this.card.hidden = !folded || !this.stopped;
+  }
+
+  /** A "why?" was answered: the decision card shows the chain if it asked. */
+  causes({ id }: { id: number }, chain: () => HTMLElement): void {
+    this.decision.causes(id, chain);
   }
 
   /** A world began or loaded: no stop card from the last one. */

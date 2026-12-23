@@ -87,12 +87,16 @@ export function troubleAsk(
 const settingName = (content: EngineContent, law: string, id: string): string =>
   lawDef(content, law)?.settings.find((s) => s.id === id)?.name ?? id;
 
-/** A dark path's fields: its sign, and what the elder stands to lose. */
+/** A dark path's fields: its sign with what it comes to and what led to it (the line's own words,
+ * V-406), and what the elder stands to lose. */
 function pathFields(world: WorldState, content: EngineContent, e: SimEvent, f: Fields): void {
   const path = pathFor(world, e.id);
   if (!path) return;
   const def = content.callings.callings.find((c) => c.id === path['path']);
-  f['sign'] = def?.stages[0]?.sign ?? '';
+  // `means` ends in its own stop, and the body puts one after the sign.
+  const means = (f['means'] ?? '').replace(/\.$/, '');
+  const led = f['why'] ? `What led to it: ${f['why']}` : '';
+  f['sign'] = [def?.stages[0]?.sign ?? '', means, led].filter(Boolean).join('. ');
   const elder = elderOf(world) === path['person'];
   const they = cap(f['they'] ?? '');
   f['elder'] = elder ? `${they} is the elder. ` : '';

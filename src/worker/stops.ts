@@ -19,14 +19,22 @@ export function stopSettings(player: StopSettings = {}): StopSettings {
   return { ...defaults, ...Object.fromEntries(known) };
 }
 
+/** What a line for the page is drawn with: its templates, and whether it is an alert. */
+export type LineSim = Pick<Sim, 'templates'> & { notable: (e: SimEvent) => boolean };
+
 /** The sim as the page's lines see it: a line is an alert (`notable`) only when its kind is not
- * set to Quiet under `stops` (V-391). */
+ * set to Quiet under `stops` (V-391). One whose card was `held` back is an alert too (V-406), unless
+ * Decisions are Quiet; it stops nothing. */
 export const alertsSim = (
   sim: Pick<Sim, 'templates' | 'notable'>,
   stops: StopSettings,
-): Pick<Sim, 'templates' | 'notable'> => ({
+  held: (id: number) => boolean = () => false,
+): LineSim => ({
   templates: sim.templates,
-  notable: (e) => sim.notable(e) && stops[kindOf.get(e.type) ?? ''] !== 'quiet',
+  notable: (e) =>
+    sim.notable(e)
+      ? stops[kindOf.get(e.type) ?? ''] !== 'quiet'
+      : stops['cards'] !== 'quiet' && held(e.id),
 });
 
 /** The strongest act asked by `lines`, the notable ones of a tick (`notable` is `sim.notable`). */

@@ -10,6 +10,7 @@ import {
   createSim,
   createWorld,
   lawHours,
+  heldLine,
   makeRegion,
   neighboursOf,
   siteOf,
@@ -148,7 +149,9 @@ function jumpEndView(): JumpEndView | undefined {
 }
 
 /** Line `e` for the page, as the running world sees it. */
-const line = (e: SimEvent | Stub): LedgerLine => lineOf(world, alertsSim(sim, clock.stops), e);
+const held = (id: number): boolean => !!world && heldLine(world, id);
+const line = (e: SimEvent | Stub): LedgerLine =>
+  lineOf(world, alertsSim(sim, clock.stops, held), e);
 
 function snapshot(w: WorldState): void {
   const yesterday = yesterdayOf(w, content);
