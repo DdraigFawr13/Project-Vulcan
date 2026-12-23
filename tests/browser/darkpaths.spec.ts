@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openSheet, phoneRules, settle, tick } from './helpers';
+import { openLaw, openSheet, phoneRules, settle, tick } from './helpers';
 
 // 6E Slice 5 (V-263), in its own spec so the smoke keeps its time, at 390 px and paused, on Day 1:
 // the Strange ways law has its row after Killing and is set at once while paused; the
@@ -26,7 +26,7 @@ test('the Strange ways row is set while paused, and the moot laws show their hea
     .locator('.lawfold')
     .evaluateAll((f) => f.map((x) => (x as HTMLElement).dataset['law']));
   expect(order.indexOf('strange-ways')).toBe(order.indexOf('killing') + 1);
-  await panel.getByRole('button', { name: 'Show the strange ways law' }).click();
+  await openLaw(page, 'strange ways');
   const row = panel.getByRole('group', { name: 'Strange ways law' });
   await expect(row.getByRole('button')).toHaveText(['Welcome', 'Watch', 'Drive out']);
   const watching = await row.getByRole('button', { name: 'Watch' }).getAttribute('aria-pressed');
@@ -39,7 +39,7 @@ test('the Strange ways row is set while paused, and the moot laws show their hea
   expect(await phoneRules(page)).toEqual([]);
 
   for (const law of ['punishment', 'killing']) {
-    await panel.getByRole('button', { name: `Show the ${law} law` }).click();
+    await openLaw(page, law);
     await expect(panel).toContainText('Heard at the moot');
     await expect(panel.getByTestId('heard-tally')).toHaveText(
       'Nobody has been heard at the moot under it this year.',

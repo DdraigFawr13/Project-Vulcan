@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openSheet, phoneRules, settle, skipOnce, tick } from './helpers';
+import { openLaw, openSheet, phoneRules, settle, skipOnce, tick } from './helpers';
 
 // 6C Slice 4 (V-237): the lord on screen, at 390 px. On smoke's first valley the reeve first names
 // the lord on day 144 (engine run, the second harvest home); month jumps reach day 140, then Next
@@ -73,7 +73,7 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   // Laws: the Lord law, who he is, and his favour with all five steps marked and said.
   await openSheet(page, 'laws');
   await expect(panel.locator('.lawfold[data-law="lord"]')).toContainText('Loyal');
-  await panel.getByRole('button', { name: 'Show the lord law' }).click();
+  await openLaw(page, 'lord');
   await expect(panel.getByTestId('lord-who')).toContainText(
     /^The valley is held by .+ of the .+\. (His|Her) reeve .+ comes the morning after each harvest home;/,
   );

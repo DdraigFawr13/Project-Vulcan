@@ -2,7 +2,7 @@
 // Speed and pause are worker settings, not game commands, so they never enter the command log.
 // Saving, exporting and the inspector's questions only read the world: answering them never
 // steps it, writes a ledger line or draws from an RNG stream.
-import type { MagicSection, PersonView, WalkerView } from './protocol-people.ts';
+import type { HomeView, MagicSection, PersonView, WalkerView } from './protocol-people.ts';
 import type { AsksView } from './protocol-asks.ts';
 import type { Command, EventData } from '../engine/index.ts';
 import type { RegionView, ValleyPreview } from './protocol-region.ts';
@@ -323,6 +323,7 @@ export type FromWorker =
       /** Everyone's place now (P2.3). */
       walkers: WalkerView[];
       band?: number[]; // everyone's place in the band (bandview.ts), when it changed
+      homes?: HomeView[]; // who sleeps where (homesview.ts), when it changed
       /** The live animals on the surface, only when one has moved since the last snapshot. */
       animals?: AnimalView[];
       /** The lord's reeve while he is in the valley (6C Slice 4); absent when he is not. */

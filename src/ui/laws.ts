@@ -1,22 +1,26 @@
-// The Laws sheet (P4.8, P6.5): what the colony expects, as a setting the player picks, and how
-// each person weighs it. A law is a lever, never an order: people obey, grumble or refuse (V-091).
-// Every law folds to one line (its setting and how the band answers) and one opens at a time, so
-// five laws fit a phone's sheet. The setting applies at once while paused and shows as sent until
-// the snapshot carries it. Everything shown comes from the worker's `LawView` (GAME-02).
+// The Laws pages (P4.8, P6.5, 8U Slice 4): what the colony expects, as a setting the player picks,
+// and how each person weighs it. A law is a lever, never an order: people obey, grumble or refuse
+// (V-091). The list has a line a law, those the people answer on dyed cloth; a tap opens the law as
+// its own page: every setting, how people answer, who wants it changed and what came of it. The
+// setting applies at once while paused and shows as sent until the snapshot carries it. Everything
+// shown comes from the worker's `LawView` (GAME-02).
 import type {
   AnswerView,
+  HoursView,
   LawView,
   LedgerLine,
   RuledLawView,
   StrangersLawView,
 } from '../worker/index.ts';
 import { content } from '../content/index.ts';
+import { answerRows, tally } from './answers.ts';
 import { dayStrip } from './daystrip.ts';
 import { el } from './dom.ts';
 import { bellRows } from './bellrows.ts';
+import { pad } from './panel.ts';
 import { knownGiftedRows } from './giftrows.ts';
 import { lordRows } from './lordrows.ts';
-import { colonyRows } from './standingrows.ts';
+import { elder, factionSays, StandingLine, why } from './standingrows.ts';
 import { colonyWayRows } from './waysrows.ts';
 
 export interface LawActions {
@@ -25,94 +29,51 @@ export interface LawActions {
   setLaw(law: string, setting: string): void;
   /** P8 Slice 3: names the safe place (0: each to their own home). */
   setSafe(house: number): void;
-  /** P6.6: a faction's petition is turned down; the law stands. */
-  letStand(faction: number): void;
   /** The sheet changed on its own (a lever sent): draw it again. */
   refresh(): void;
 }
 
-const why = (line: number): HTMLElement =>
-  el('button', { type: 'button', class: 'why', 'data-why': String(line) }, 'why?');
-
 /** The law whose page lists the homes set out under it (content `town.law.id`). */
 const TOWN_WAYS = content.town.law.id;
 
-const GROUPS = [
-  ['refuses', 'Refuses'],
-  ['grumbles', 'Grumbles'],
-  ['obeys', 'Obeys'],
-] as const;
+/** What each setting of law `id` asks, from content: its sentence, or its hours. */
+function asks(id: string, setting: string, customary: HoursView): string {
+  const law = content.laws.laws.find((l) => l.id === id);
+  const s = law?.settings.find((x) => x.id === setting);
+  if (s?.about) return s.about;
+  if (id !== content.laws.laws[0]!.id) return '';
+  const { from, to } = s?.hours ?? { from: customary.workFrom, to: customary.workTo };
+  const winter = s?.winter ? `; in winter ${pad(s.winter.from)}:00 to ${pad(s.winter.to)}:00` : '';
+  return `Work from ${pad(from)}:00 to ${pad(to)}:00${winter}.`;
+}
 
-/** A law's settings as a group of 44 px buttons, the one in force pressed; a setting's short
- * name where its full one does not fit (6D Slice 4). */
+/** A law's settings down a thread, the knob at the one in force, what each asks beside it. */
 function settingRow(
-  law: { id: string; name: string; settings: { id: string; name: string; short?: string }[] },
+  law: Folded,
   on: string,
+  customary: HoursView,
   pick: (id: string) => void,
 ): HTMLElement {
-  const row = el('div', { class: 'row', role: 'group', 'aria-label': `${law.name} law` });
+  const row = el('div', { class: 'settings', role: 'group', 'aria-label': `${law.name} law` });
   for (const s of law.settings) {
+    const say = asks(law.id, s.id, customary);
+    const line = el('div', { class: s.id === on ? 'setting on' : 'setting' });
     const b = el(
       'button',
-      {
-        type: 'button',
-        'aria-pressed': String(s.id === on),
-        ...(s.id === on && { class: 'solid' }),
-        'data-setting': s.id,
-      },
+      { type: 'button', 'aria-pressed': String(s.id === on), 'data-setting': s.id },
       s.short ?? s.name,
     );
-    b.addEventListener('click', () => s.id !== on && pick(s.id));
-    row.append(b);
+    line.append(b);
+    if (say) {
+      const id = `says-${law.id}-${s.id}`;
+      b.setAttribute('aria-describedby', id);
+      line.append(el('p', { id }, say));
+    }
+    // The whole line answers a tap, the sentence too.
+    line.addEventListener('click', () => s.id !== on && pick(s.id));
+    row.append(line);
   }
   return row;
-}
-
-/** Answers grouped, refusals first, under a count line. */
-const answerRows = (answers: readonly AnswerView[]): HTMLElement[] => [
-  el('p', { class: 'aside' }, `${tally(answers)}. Refusals first.`),
-  ...GROUPS.flatMap(([id, name]) => {
-    const mine = answers.filter((a) => a.answer === id);
-    return mine.length ? [el('p', { class: 'group' }, name), ...mine.map(answerBlock)] : [];
-  }),
-];
-
-/** "1 refuses, 2 grumble, 2 obey" */
-function tally(answers: readonly AnswerView[]): string {
-  const n = (a: AnswerView['answer']) => answers.filter((x) => x.answer === a).length;
-  const verb = (c: number, one: string, many: string) => `${c} ${c === 1 ? one : many}`;
-  const parts = [
-    n('refuses') && verb(n('refuses'), 'refuses', 'refuse'),
-    n('grumbles') && verb(n('grumbles'), 'grumbles', 'grumble'),
-    n('obeys') && verb(n('obeys'), 'obeys', 'obey'),
-  ].filter(Boolean);
-  return parts.join(', ');
-}
-
-/** One person's answer: name, their words and why?, what weighed, and the lines behind it. */
-function answerBlock(a: AnswerView): HTMLElement {
-  const block = el('div', {
-    class: 'ans',
-    'data-line': String(a.why),
-    'data-person': String(a.person),
-  });
-  const say = el('p');
-  say.append(`${a.text} `, why(a.why));
-  const weighed = el('p', { class: 'w' });
-  const text = [
-    a.for.length ? `For: ${a.for.join(', ')}.` : '',
-    a.against.length ? `Against: ${a.against.join(', ')}.` : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  weighed.append(text);
-  for (const l of a.links)
-    weighed.append(
-      ' ',
-      el('button', { type: 'button', class: 'why', 'data-why': String(l.why) }, l.text),
-    );
-  block.append(el('span', { class: 'who' }, a.name), say, weighed);
-  return block;
 }
 
 /** The Strange ways law (6E Slice 5): who keeps strange ways in the valley, a row each. */
@@ -132,7 +93,7 @@ interface Folded {
   id: string;
   name: string;
   setting: string;
-  settings: { id: string; name: string }[];
+  settings: { id: string; name: string; short?: string }[];
   about: string;
   since: string;
   why: number;
@@ -144,8 +105,9 @@ export class LawSheet {
   private pending = new Map<string, string>();
   /** The safe place sent and not yet seen in a snapshot (P8 Slice 3). */
   private safeSent: number | undefined;
-  /** The one law open, if any (P6.5: every law folds to one line). */
+  /** The law whose page is up, if any; else the list. */
   private open: string | undefined;
+  private readonly standing = new StandingLine();
   /** The latest homes set out under the Town ways law (6D Slice 4), from the snapshot. */
   homes: LedgerLine[] = [];
   private readonly actions: LawActions;
@@ -162,7 +124,13 @@ export class LawSheet {
     for (const [law, on] of this.pending)
       if (this.all(view).find((l) => l.id === law)?.setting === on) this.pending.delete(law);
     if (view.ruled.some((l) => l.bell?.safe === this.safeSent)) this.safeSent = undefined;
-    return JSON.stringify([view, [...this.pending], this.open, this.homes.map((l) => l.id)]);
+    return JSON.stringify([
+      view,
+      [...this.pending],
+      this.open,
+      this.standing.open,
+      this.homes.map((l) => l.id),
+    ]);
   }
 
   private pick(law: string, setting: string): void {
@@ -171,92 +139,118 @@ export class LawSheet {
     this.actions.refresh();
   }
 
-  /** The faction standing against a law, for its fold line. */
-  private faction?: (law: string) => string;
   /** What each law caused this year (8P Slice 3, V-395 q4). */
   private came: LawView['came'] = {};
 
+  /** Opens law `id`'s page, or the list. */
+  turn(id?: string): void {
+    this.open = id;
+  }
+
+  /** The page's name: the law's, or the list's. */
+  title(view: LawView): string {
+    return this.all(view).find((l) => l.id === this.open)?.name ?? 'Laws';
+  }
+
   rows(view: LawView): HTMLElement[] {
     this.came = view.came;
-    this.faction = (law) => {
-      const f = view.colony.factions.find((x) => x.law === law);
-      return f ? ` · ${f.name} (${f.count})` : '';
-    };
+    const law = this.all(view).find((l) => l.id === this.open);
+    return law ? this.page(view, law) : this.list(view);
+  }
+
+  private go(id: string | undefined): void {
+    this.open = id;
+    this.actions.refresh();
+  }
+
+  /** Every law on a line: those people answer on dyed cloth, then the rest two abreast, each in
+   * the worker's order. */
+  private list(view: LawView): HTMLElement[] {
+    const all = this.all(view);
+    const heard = (l: Folded) =>
+      l.answers.length > 0 || view.colony.factions.some((f) => f.law === l.id);
+    const quiet = el('div', { class: 'quietlaws' });
+    quiet.append(...all.filter((l) => !heard(l)).map((l) => this.line(view, l)));
     return [
+      ...this.standing.rows(view.colony, () => this.actions.refresh()),
+      ...elder(view.colony),
+      ...all.filter(heard).map((l, i) => this.line(view, l, `var(--dye-${(i % 6) + 1})`)),
+      ...(quiet.childElementCount ? [quiet] : []),
       el(
         'p',
         { class: 'aside' },
         'A law says what the colony expects. Each person weighs it for themselves: they obey, grumble, or refuse. Nobody is made to.',
       ),
-      ...colonyRows(view.colony, {
-        setLaw: (law, setting) => this.pick(law, setting),
-        letStand: (faction) => {
-          this.actions.letStand(faction);
-          this.actions.refresh();
-        },
-      }),
-      el('h4', {}, 'The laws'),
-      ...this.law(
-        view,
-        () => this.hours(view),
-        () => dayStrip(view.hours),
-      ),
-      ...this.law(view.strangers, () => this.strangers(view.strangers)),
-      ...view.ruled.flatMap((l) => this.law(l, () => this.ruled(l))),
     ];
   }
 
-  /** One law: its fold line, and when open, its settings, `top` (the day strip), what the setting
-   * does, since when, and `body` (the answers). */
-  private law(
-    l: Folded,
-    body: () => HTMLElement[],
-    top: () => HTMLElement[] = () => [],
-  ): HTMLElement[] {
-    const isOpen = this.open === l.id;
+  /** One law on the list: its name, its setting and, on `dye`, how people answer it. */
+  private line(view: LawView, l: Folded, dye?: string): HTMLElement {
     const on = this.pending.get(l.id) ?? l.setting;
     const name = l.settings.find((s) => s.id === on)?.name ?? on;
-    const fold = el(
-      'button',
-      {
-        type: 'button',
-        class: 'fold',
-        'aria-expanded': String(isOpen),
-        'aria-label': `${isOpen ? 'Hide' : 'Show'} the ${l.name.toLowerCase().replace(/^the /, '')} law`,
-      },
-      isOpen ? '▾' : '▸',
-    );
-    fold.addEventListener('click', () => {
-      this.open = isOpen ? undefined : l.id;
-      this.actions.refresh();
-      // The law just opened comes to the top of the sheet, so its settings are in view.
-      if (!isOpen) document.querySelector(`.lawfold[data-law="${l.id}"]`)?.scrollIntoView();
+    const against = view.colony.factions.filter((f) => f.law === l.id);
+    const said = [
+      l.answers.length ? tally(l.answers) : '',
+      ...against.map((f) => `${f.name} (${f.count}) ask for a change`),
+    ].filter(Boolean);
+    const b = el('button', {
+      type: 'button',
+      class: dye ? 'lawfold heard' : 'lawfold',
+      'data-law': l.id,
+      'aria-label': [
+        `Show the ${l.name.toLowerCase().replace(/^the /, '')} law`,
+        name,
+        ...said,
+      ].join(', '),
     });
-    const head = el('div', { class: 'lawfold', 'data-law': l.id });
-    const said = l.answers.length ? tally(l.answers) : '';
-    const what = el('span', {}, name);
-    if (said) what.append(el('small', {}, ` · ${said}${this.faction?.(l.id) ?? ''}`));
-    head.append(el('h3', {}, l.name), what, fold);
-    if (!isOpen) return [head];
+    if (dye) b.style.setProperty('--dye', dye);
+    b.append(el('b', {}, l.name), el('span', {}, name));
+    if (said.length) b.append(el('small', {}, said.join(' · ')));
+    if (against.some((f) => f.state === 'open'))
+      b.append(el('span', { class: 'bang', 'aria-hidden': 'true' }, '!'));
+    b.addEventListener('click', () => this.go(l.id));
+    return b;
+  }
+
+  /** One law's own page: its settings, what the one in force comes to and since when, what came of
+   * it, who wants it changed, then how people answer and what is the law's own. */
+  private page(view: LawView, l: Folded): HTMLElement[] {
+    const on = this.pending.get(l.id) ?? l.setting;
+    const back = el('button', { type: 'button', class: 'back', 'data-testid': 'all-laws' });
+    back.append('‹ All laws');
+    back.addEventListener('click', () => this.go(undefined));
     const since = el('p', { class: 'lawset', 'data-line': String(l.why) });
     since.append(`${l.since} `, why(l.why));
+    // The setting's own sentence stands beside it already.
+    const about = l.about.replace(asks(l.id, l.setting, view.customary), '').trim();
+    const against = view.colony.factions.filter((f) => f.law === l.id);
     return [
-      head,
-      settingRow(l, on, (id) => this.pick(l.id, id)),
-      ...top(),
-      el('p', { class: 'aside' }, l.about),
+      back,
+      settingRow(l, on, view.customary, (id) => this.pick(l.id, id)),
+      ...(l === view ? dayStrip(view.hours) : []),
+      ...(about ? [el('p', { class: 'aside' }, about)] : []),
       since,
       ...this.cameRows(l.id),
-      ...body(),
+      ...(against.length
+        ? [el('h4', {}, 'Who wants it changed'), ...against.map(factionSays)]
+        : []),
+      ...this.own(view, l),
     ];
+  }
+
+  /** What only this law shows, with how people answer it. */
+  private own(view: LawView, l: Folded): HTMLElement[] {
+    if (l === view) return this.hours(view);
+    if (l === view.strangers) return this.strangers(view.strangers);
+    return this.ruled(view.ruled.find((r) => r.id === l.id)!);
   }
 
   /** What the law caused this year, under who set it: the count, then the first of each kind. */
   private cameRows(law: string): HTMLElement[] {
     const c = this.came[law];
     if (!c) return [];
-    const tally = el('p', { class: 'aside', 'data-testid': 'law-came' }, c.tally);
-    return [tally, ...c.lines.map(this.actions.lineRow)];
+    const count = el('p', { class: 'aside', 'data-testid': 'law-came' }, c.tally);
+    return [el('h4', {}, 'What came of it'), count, ...c.lines.map(this.actions.lineRow)];
   }
 
   private hours(view: LawView): HTMLElement[] {

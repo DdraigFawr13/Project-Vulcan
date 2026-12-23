@@ -28,6 +28,7 @@ import { createPace, jump, jumpDone, setSpeed, SKIP_MS, ticksDue } from './pace.
 import { cutJump, runTicks, type Clock } from './clock.ts';
 import { alertsSim, landing, landingsOf, stopSettings } from './stops.ts';
 import { bandFeed } from './bandview.ts';
+import { homesFeed } from './homesview.ts';
 import { cardView } from './cardview.ts';
 import { changedChunks } from './chunksent.ts';
 import { recapFeed } from './recaps.ts';
@@ -84,6 +85,7 @@ let sentBuild = '';
 const peopleSent = peopleFeed();
 /** The band's order goes out when it changes; the pins are the page's (8U Slice 3). */
 const bandSent = bandFeed();
+const homesSent = homesFeed();
 /** The animals go out only when one has moved. */
 const animals = animalFeed();
 /** Surface chunks go out again as known land grows; the flags only when they change (6W S6). */
@@ -198,6 +200,7 @@ function snapshot(w: WorldState): void {
       timing: timing.view,
       walkers,
       ...(band && { band }),
+      ...homesSent.next(w),
       ...(moved && { animals: moved }),
       ...(finds && { finds }),
       ...(reeve && { reeve }),
@@ -227,6 +230,7 @@ function adopt(w: WorldState, from: 'seed' | 'save'): void {
   sentBuild = '';
   peopleSent.next(w);
   bandSent.reset();
+  homesSent.reset();
   animals.reset();
   knownSent.reset();
   findsSent.reset();

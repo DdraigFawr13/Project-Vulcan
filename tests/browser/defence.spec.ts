@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { alertText, openSheet, phoneRules, settle, tick, unfold } from './helpers';
+import { alertText, openLaw, openSheet, phoneRules, settle, tick, unfold } from './helpers';
 
 // P8 Slice 3 (V-378), in its own spec: at 390 px and paused, the Bell over the band's right end
 // rings with one tap (ember, a "Bell rung" alert) and stands down with a second; the
@@ -29,7 +29,7 @@ test('the bell and the Militia law work while paused at 390 px', async ({ page }
     .locator('.lawfold')
     .evaluateAll((f) => f.map((x) => (x as HTMLElement).dataset['law']));
   expect(order.indexOf('militia')).toBe(order.indexOf('town-ways') + 1);
-  await panel.getByRole('button', { name: 'Show the militia law' }).click();
+  await openLaw(page, 'militia');
   const row = panel.getByRole('group', { name: 'Militia law' });
   await expect(row.getByRole('button')).toHaveText(['None', 'The willing', 'Every able']);
   await row.getByRole('button', { name: 'The willing' }).click();

@@ -103,7 +103,7 @@ describe('Firelit cloth', () => {
       for (const [, name] of text.matchAll(/var\((--[\w-]+)/g))
         if (
           !css.includes(`${name}:`) &&
-          !/^--(depth|bar-h|foot-h|head|picture|wade|bank|beads?|size)$/.test(name!)
+          !/^--(depth|bar-h|foot-h|head|picture|wade|bank|beads?|size|faces|dye)$/.test(name!)
         )
           bad.push(`${path.basename(file)}: ${name} is no token`);
       if (path.basename(file) === 'tokens.css') continue;

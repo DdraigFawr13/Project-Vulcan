@@ -50,7 +50,7 @@ export type PanelKind =
  * other page is tall there (8U Slice 3, FIRELIT_CLOTH q1 and q2). */
 const LOW = new Set<PanelKind>(['tile', 'item', 'animal', 'hall', 'market']);
 
-/** Pages that share a menu word, as tabs under its title (until 8U Slice 4). */
+/** Pages that share a menu word, as tabs under its title. */
 export type TabPage = 'stock' | 'build' | 'work' | 'people';
 const PAGES: readonly (readonly [TabPage, string])[][] = [
   [
@@ -58,8 +58,8 @@ const PAGES: readonly (readonly [TabPage, string])[][] = [
     ['build', 'Building'],
   ],
   [
+    ['people', 'By home'],
     ['work', 'By work'],
-    ['people', 'Everyone'],
   ],
 ];
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseSpeed, openSheet, pause, phoneRules, settle, tick } from './helpers';
+import { chooseSpeed, openLaw, openSheet, pause, phoneRules, settle, tick } from './helpers';
 
 // P7 Slice 5 (V-338), in its own spec so the smoke keeps its time, at 390 px, paused in the first
 // hours in Tallow, whose founders bring a Gifted: her face carries the gilt school mark, hollow while
@@ -36,7 +36,7 @@ test('a secret Gifted shows to the player alone, and the Laws page does not name
   await page.keyboard.press('Escape');
 
   await openSheet(page, 'laws');
-  await panel.getByRole('button', { name: 'Show the strange ways law' }).click();
+  await openLaw(page, 'strange ways');
   await expect(panel).toContainText('The Gifted the valley knows of');
   await expect(panel.getByTestId('gifted-row')).toHaveCount(0);
   await expect(panel).toContainText('The valley knows of nobody with the gift.');

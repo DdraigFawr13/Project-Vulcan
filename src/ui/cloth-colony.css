@@ -45,7 +45,7 @@
   color: var(--ember-text);
 }
 
-/* Standing: the number and word, a bar on the track, then its causes. */
+/* Standing and favour: the number and word, a bar on the track, then its causes. */
 .standing {
   display: flex;
   align-items: baseline;

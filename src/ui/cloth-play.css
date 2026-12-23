@@ -258,23 +258,7 @@ table.grid td {
   font-size: 14px;
   color: var(--cream-soft);
 }
-/* P5.9: the work-hours law folds to one line; the band's last word on a stranger. */
-.lawfold {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.lawfold h3 {
-  margin: 0;
-}
-.lawfold span {
-  flex: 1;
-  color: var(--cream-soft);
-}
-#hud .lawfold .fold {
-  min-width: var(--tap);
-  min-height: var(--tap);
-}
+/* P5.9: the band's last word on a stranger. */
 .verdict {
   border-left: 3px solid var(--ember-text);
   padding-left: 8px;
@@ -504,17 +488,6 @@ table.grid th small {
   border-bottom-color: var(--seam);
   border-top: 0;
 }
-/* P6.5: every law folds to one line, its setting and how the band answers; an opened law comes
-   to the top, below the sheet's pinned title. */
-.lawfold {
-  border-top: 1px solid var(--hair);
-  padding-top: 2px;
-  scroll-margin-top: 64px;
-}
-.lawfold small {
-  font-size: 14px;
-}
-
 /* New ways (6C Slice 6, V-221): a puzzle's hints sit under it, each with its why?, on a
    seam. */
 .panel .hint {

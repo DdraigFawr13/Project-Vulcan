@@ -70,6 +70,7 @@ import worship from './data/worship.json';
 import type { Infer } from './schema';
 import { SCHEMAS, type ContentFile } from './schemas';
 import { contentHash as hashOf } from './hash';
+import { renamed } from './places.ts';
 import { validateContent } from './validate';
 
 export type Content = { readonly [F in ContentFile]: Infer<(typeof SCHEMAS)[F]> };
@@ -151,7 +152,7 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
 const errors = validateContent(rawContent);
 if (errors.length > 0) throw new Error(`Content is invalid:\n${errors.join('\n')}`);
 
-/** All content, valid by the schemas in schemas.ts. */
-export const content = rawContent as unknown as Content;
-/** Fingerprint of `content`; changes whenever any entry does. */
+/** All content, valid by the schemas in schemas.ts, with pages called by their present names. */
+export const content = renamed(rawContent) as unknown as Content;
+/** Fingerprint of the content files; changes whenever any entry does. */
 export const contentHash: string = hashOf(rawContent);

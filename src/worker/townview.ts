@@ -131,7 +131,7 @@ function hallView(world: WorldState, line: Line): HallView | undefined {
   const fresh = newHallOf(world);
   const plan =
     fresh && fresh['state'] !== 'built'
-      ? `A new hall, a ${sizeOf(content, fresh).name}, is planned ${dirFrom(green, rectOf(fresh))} of the green (Build sheet).`
+      ? `A new hall, a ${sizeOf(content, fresh).name}, is planned ${dirFrom(green, rectOf(fresh))} of the green (Stores, Building).`
       : undefined;
   const last = mootsOf(world)
     .filter((m) => m['kind'] === 'moot' && m['state'] === 'held')

@@ -1,13 +1,14 @@
-// The Asks sheet (6C Slice 4, V-237), the menu's Moot: who wants something of the colony and what
-// answering brings or costs. The colony answers as a colony (V-041): Take up puts an ask into the
+// The Moot (6C Slice 4, V-237; 8U Slice 4): who wants something of the colony and what answering
+// brings or costs, then what its own people petition for. The colony answers as a colony (V-041): Take up puts an ask into the
 // work at second, the Work sheet's 1 to 4 stepper then moves it, and Let pass lets it go; a guest's
 // ask is yes or no. Nothing here names who works it. Every word is the worker's `AsksView`.
-import type { AskCardView, AsksView, LedgerLine } from '../worker/index.ts';
+import type { AskCardView, AsksView, ColonyView, LedgerLine } from '../worker/index.ts';
 import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
+import { petitionRows, petitionsOpen, type PetitionActions } from './standingrows.ts';
 import { stepper, WORDS } from './stepper.ts';
 
-export interface AsksActions {
+export interface AsksActions extends PetitionActions {
   /** `takeAsk {ask, level}`: taken up, or moved, at priority `level`. */
   take(ask: number, level: number): void;
   /** `passAsk {ask}`. */
@@ -58,8 +59,9 @@ function card(c: AskCardView, act: AsksActions): HTMLElement {
   return box;
 }
 
-/** The sheet's rows: waiting, taken up, let pass till their day, and the last three closed. */
-export function asksRows(view: AsksView, act: AsksActions): HTMLElement[] {
+/** The page's rows: asks waiting, taken up, let pass till their day, then the petitions of the
+ * colony's own people, then the last three asks closed. */
+export function asksRows(view: AsksView, colony: ColonyView, act: AsksActions): HTMLElement[] {
   const rows: HTMLElement[] = [
     el(
       'p',
@@ -68,7 +70,8 @@ export function asksRows(view: AsksView, act: AsksActions): HTMLElement[] {
         'let it pass. The colony chooses who works it.',
     ),
   ];
-  const live = view.open.length + view.taken.length + view.passed.length;
+  const petitions = petitionRows(colony, act);
+  const live = view.open.length + view.taken.length + view.passed.length + petitions.length;
   if (!live && !view.closed.length)
     return [...rows, el('p', { class: 'muted' }, 'Nobody has asked the colony for anything yet.')];
   if (view.open.length) {
@@ -83,6 +86,11 @@ export function asksRows(view: AsksView, act: AsksActions): HTMLElement[] {
     rows.push(heading('Let pass, till their day', view.passed.length, 'asks-passed'));
     rows.push(...view.passed.map((c) => card(c, act)));
   }
+  if (petitions.length)
+    rows.push(
+      heading('Petitions from your people', petitionsOpen(colony), 'petitions', true),
+      ...petitions,
+    );
   if (view.closed.length) {
     rows.push(heading('Answered and closed', 0, 'asks-closed'));
     rows.push(...view.closed.map((l) => act.lineRow(l)));
@@ -96,21 +104,31 @@ export function asksRows(view: AsksView, act: AsksActions): HTMLElement[] {
 export class AsksSheet {
   private key = '';
   private readonly send: (kind: string, data: Record<string, number>) => void;
+  private readonly petitions: PetitionActions;
 
-  constructor(send: (kind: string, data: Record<string, number>) => void) {
-    this.send = send;
+  constructor(
+    send: (kind: string, data: Record<string, number>) => void,
+    petitions: PetitionActions,
+  ) {
+    [this.send, this.petitions] = [send, petitions];
   }
 
   /** Draws `view` if the sheet is open (or `open`s it) and it changed; whether it drew. */
-  draw(panel: Panel, view: AsksView | undefined, open: boolean): boolean {
-    if (!view || (!open && panel.kind !== 'asks')) return false;
-    const key = JSON.stringify(view);
+  draw(
+    panel: Panel,
+    view: AsksView | undefined,
+    colony: ColonyView | undefined,
+    open: boolean,
+  ): boolean {
+    if (!view || !colony || (!open && panel.kind !== 'asks')) return false;
+    const key = JSON.stringify([view, colony.factions]);
     if (!open && key === this.key) return false;
     this.key = key;
     panel.showView(
       'asks',
       'The moot',
-      asksRows(view, {
+      asksRows(view, colony, {
+        ...this.petitions,
         take: (ask, level) => this.send('takeAsk', { ask, level }),
         pass: (ask) => this.send('passAsk', { ask }),
         lineRow: (line) => panel.lineRow(line),

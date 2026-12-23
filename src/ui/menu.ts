@@ -1,15 +1,15 @@
 // The five words along the foot of the screen (8U Slice 3, docs/FIRELIT_CLOTH.md): Valley, People,
 // Laws, Stores and Moot. They stay in view under every page; the lit word is the page that is up,
 // and a tap on it goes back to the map. With no page up the player is in the valley, so its word
-// is lit too. Between Slices 3 and 4 they open today's sheets.
+// is lit too.
 import { el } from './dom.ts';
 import type { PanelKind } from './panel.ts';
 
-type Word = 'town' | 'work' | 'laws' | 'stock' | 'asks';
+type Word = 'town' | 'people' | 'laws' | 'stock' | 'asks';
 
 const WORDS: readonly [Word, string][] = [
   ['town', 'Valley'],
-  ['work', 'People'],
+  ['people', 'People'],
   ['laws', 'Laws'],
   ['stock', 'Stores'],
   ['asks', 'Moot'],
@@ -21,9 +21,9 @@ const HOME: Partial<Record<PanelKind, Word>> = {
   river: 'town',
   hall: 'town',
   market: 'town',
-  work: 'work',
-  people: 'work',
-  person: 'work',
+  work: 'people',
+  people: 'people',
+  person: 'people',
   laws: 'laws',
   stock: 'stock',
   build: 'stock',
@@ -58,7 +58,7 @@ export class Menu {
     this.words.get('town')!.classList.toggle('here', !kind);
   }
 
-  /** The red count of asks waiting for an answer (6C Slice 4); none at 0. */
+  /** The red count of asks and petitions waiting for an answer; none at 0. */
   asks(waiting: number): void {
     const moot = this.words.get('asks')!;
     if (moot.dataset['waiting'] === String(waiting)) return;
@@ -66,7 +66,6 @@ export class Menu {
     moot.replaceChildren('Moot');
     if (waiting)
       moot.append(el('span', { class: 'askcount', 'data-testid': 'asks-badge' }, String(waiting)));
-    const asks = `${waiting} ask${waiting === 1 ? '' : 's'} waiting`;
-    moot.setAttribute('aria-label', waiting ? `Moot, ${asks}` : 'Moot');
+    moot.setAttribute('aria-label', waiting ? `Moot, ${waiting} waiting for an answer` : 'Moot');
   }
 }

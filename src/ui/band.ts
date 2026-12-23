@@ -41,10 +41,7 @@ export class Band {
   /** What is laid out now, so places move only when the layout does. */
   private laid = '';
 
-  private readonly actions: BandActions;
-
   constructor(actions: BandActions) {
-    this.actions = actions;
     this.root.addEventListener('click', (e) => {
       const slot = (e.target as HTMLElement).closest<HTMLElement>('[data-person]');
       const p = this.people.get(Number(slot?.dataset['person']));
@@ -96,31 +93,6 @@ export class Band {
   }
 
   private isDead = (id: number): boolean => this.walkers.get(id)?.health?.badge === 'dead';
-
-  /** Everyone by name in the band's order, for the page behind "N more": those who need you with
-   * their word, and a key for what it shows. */
-  list(): { key: string; rows: HTMLElement[] } {
-    const all = this.everyone().map((id) => {
-      const p = this.people.get(id)!;
-      const w = this.walkers.get(id);
-      const word = p.taken ? 'Taken' : this.isDead(id) ? 'Dead' : (w?.needsYou ?? w?.mood.word);
-      return { p, word: word ?? '', needs: !!w?.needsYou };
-    });
-    const rows = all.map(({ p, word, needs }) => {
-      const row = el('button', {
-        type: 'button',
-        class: needs ? 'everyone needs' : 'everyone',
-        'data-testid': 'everyone',
-      });
-      row.append(el('b', {}, p.name), el('span', {}, needs ? `! ${word}` : word));
-      row.addEventListener('click', () => this.actions.person(p));
-      return row;
-    });
-    return {
-      key: JSON.stringify(all.map((r) => [r.p.id, r.word, r.needs])),
-      rows,
-    };
-  }
 
   private shown(): number[] {
     const all = this.everyone();
