@@ -19,6 +19,7 @@ import {
   type WeatherView,
 } from '../worker/index.ts';
 import { BuildSprites } from './build.ts';
+import { onScreen, watchForChecks } from './checks.ts';
 import { pageHex } from './fade.ts';
 import { Lighting } from './lighting.ts';
 import { FurnitureSprites } from './furniture.ts';
@@ -82,7 +83,7 @@ export interface Renderer {
   showNames(on: boolean): void;
   /** Draws the people on the level on screen (P2.1). */
   setPeople(people: readonly PersonView[]): void;
-  /** The person standing on a tile of the level on screen, if any. */
+  /** The person drawn where the last tap fell on a tile of the level on screen, or standing on it. */
   personAt(x: number, y: number): PersonView | undefined;
   /** Draws the live animals (the snapshot's `animals`, when sent) on the surface (Bundle 2). */
   setAnimals(animals: readonly AnimalView[]): void;
@@ -140,17 +141,14 @@ export function startRenderer(
     scene: [scene],
   });
   const l = layersOf(game, scene, parent);
-  watchAnimalFinder(l);
-  watchReeveFinder(l);
-  watchDarkFinder(l);
-  watchWorkFinder(l);
+  watchForChecks(l);
   return { ...viewHandle(l), ...peopleHandle(l), ...goodsHandle(l) };
 }
 
 /** The scene and every sprite layer drawn over it, made in drawing order. */
 function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const clock = new TrailClock();
-  const people = new PeopleSprites(game, scene, clock);
+  const people = new PeopleSprites(game, scene, clock, () => scene.window.far);
   const goods = new GoodsSprites(game, scene);
   const build = new BuildSprites(game, scene);
   const fields = new FieldSprites(game, scene);
@@ -188,80 +186,6 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
 }
 
 type Layers = ReturnType<typeof layersOf>;
-
-/** Where a world point stands on screen, in canvas px, as "x,y". */
-function onScreen(scene: ValleyScene, at: { x: number; y: number }): string {
-  const cam = scene.cameras.main;
-  return [(at.x - cam.worldView.x) * cam.zoom, (at.y - cam.worldView.y) * cam.zoom]
-    .map(Math.round)
-    .join(',');
-}
-
-/** For the smoke: centres on a drawn animal, writes its canvas px to `data-animal-at` and map px
- * to `data-animal-map`; none drawn clears both. */
-function watchAnimalFinder({ game, scene, parent, wild }: Layers): void {
-  parent.addEventListener('vulcan:find-animal', (e) => {
-    const kind = (e as CustomEvent<string | undefined>).detail;
-    delete parent.dataset['animalAt'];
-    delete parent.dataset['animalMap'];
-    const first = wild.first(kind);
-    if (!first) return;
-    scene.controls?.lookAt(first.x, first.y);
-    // The camera's view updates as a frame is drawn.
-    game.events.once(Phaser.Core.Events.POST_RENDER, () => {
-      const at = wild.first(kind) ?? first;
-      parent.dataset['animalAt'] = onScreen(scene, at);
-      parent.dataset['animalMap'] = `${at.x},${at.y}`;
-    });
-  });
-}
-
-/** For the lord's browser check: centres on the drawn reeve and writes his canvas px to
- * `data-reeve-at`; none drawn clears it. */
-function watchReeveFinder({ game, scene, parent, reeve }: Layers): void {
-  parent.addEventListener('vulcan:find-reeve', () => {
-    delete parent.dataset['reeveAt'];
-    const first = reeve.spot();
-    if (!first) return;
-    scene.controls?.lookAt(first.x, first.y);
-    game.events.once(Phaser.Core.Events.POST_RENDER, () => {
-      const at = reeve.spot();
-      if (at) parent.dataset['reeveAt'] = onScreen(scene, at);
-    });
-  });
-}
-
-/** For the dark marks' check: centres on the first mark and writes its canvas px to
- * `data-dark-at`; none drawn clears it. */
-function watchDarkFinder({ game, scene, parent, dark }: Layers): void {
-  parent.addEventListener('vulcan:find-dark', () => {
-    delete parent.dataset['darkAt'];
-    const at = dark.first();
-    if (!at) return;
-    scene.controls?.lookAt(at.x, at.y);
-    game.events.once(Phaser.Core.Events.POST_RENDER, () => {
-      parent.dataset['darkAt'] = onScreen(scene, at);
-    });
-  });
-}
-
-/** Seen at work (V-194): centres on someone working with the named motion, then writes where
- * they stand, the bits in the air and how many hold a tool or a load (`data-*`). */
-function watchWorkFinder({ game, scene, parent, people }: Layers): void {
-  parent.addEventListener('vulcan:find-worker', (e) => {
-    const motion = (e as CustomEvent<string | undefined>).detail;
-    const first = people.working(motion);
-    if (first) scene.controls?.lookAt(first.x, first.y);
-    game.events.once(Phaser.Core.Events.POST_RENDER, () => {
-      const now = people.working(motion);
-      if (now) parent.dataset['workerAt'] = onScreen(scene, now);
-      else delete parent.dataset['workerAt'];
-      parent.dataset['bits'] = String(people.bits);
-      parent.dataset['tools'] = String(people.carrying.tools);
-      parent.dataset['loads'] = String(people.carrying.loads);
-    });
-  });
-}
 
 /** The map, the camera and the level on screen. */
 function viewHandle(l: Layers) {
@@ -343,7 +267,11 @@ function peopleHandle(l: Layers) {
     },
     showNames: (on: boolean) => finder.showNames(on),
     setPeople: (list: readonly PersonView[]) => people.set(list),
-    personAt: (x: number, y: number) => people.at(x, y),
+    personAt: (x: number, y: number) => {
+      const { tap } = scene;
+      const there = Math.floor(tap.x / TILE) === x && Math.floor(tap.y / TILE) === y;
+      return there ? people.at(tap.x, tap.y) : people.at((x + 0.5) * TILE, (y + 0.5) * TILE);
+    },
     movePeople: (
       walkers: readonly WalkerView[],
       at: { tick: number; speed: Speed; skipping: boolean },

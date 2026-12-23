@@ -1,32 +1,29 @@
-// Sleepers on the map: the shown part of the figure lands on the pillow (or the middle of the bare
-// tile) at every size a person is drawn, and a head is as big as the bed whatever the race.
+// People lying on the map: a sleeper's head lands on the pillow, and a body on the ground lies across
+// the middle of its tile, whoever tall they are.
 import { describe, expect, it } from 'vitest';
-import { sleepPose } from './asleep.ts';
+import { lieAt } from './asleep.ts';
 
-/** Where the middle of the shown rows falls on the tile, undoing the container's lift and scale. */
-function shownAt(bed: 'v' | 'h' | undefined, scale: number) {
-  const lift = { x: -16 * (scale - 1), y: -32 * (scale - 1) };
-  const p = sleepPose(bed, scale, lift);
-  const up = (16 - p.rows / 2) * p.scale;
-  const [x, y] = p.angle === 0 ? [p.x, p.y - up] : [p.x - up, p.y];
-  return { x: x * scale + lift.x, y: y * scale + lift.y, size: p.scale * scale, rows: p.rows };
+/** Where a point `up` px over the ground between the feet falls, once turned. */
+function pointAt(on: Parameters<typeof lieAt>[0], tall: number, up: number) {
+  const lie = lieAt(on, tall);
+  const turn = (lie.angle * Math.PI) / 180;
+  return { x: lie.x + Math.sin(turn) * up, y: lie.y - Math.cos(turn) * up };
 }
 
-describe('sleepPose', () => {
-  it.each([1.25, 5 / 3])(
-    'puts the head on the pillow or the body on the ground at %s×',
-    (scale) => {
-      const north = shownAt('v', scale);
-      expect(north.x).toBeCloseTo(16);
-      expect(north.y).toBeLessThan(10);
-      const west = shownAt('h', scale);
-      expect(west.y).toBeCloseTo(16);
-      expect(west.x).toBeLessThan(10);
-      expect([north.size, west.size]).toEqual([expect.closeTo(1), expect.closeTo(1)]);
-      const ground = shownAt(undefined, scale);
-      expect(ground.x).toBeCloseTo(16);
-      expect(ground.size).toBeCloseTo(scale);
-      expect(ground.rows).toBeGreaterThan(north.rows * 2);
-    },
-  );
+describe('lieAt', () => {
+  it.each([14, 33, 40, 54])('lays someone %i px tall on the pillow or the ground', (tall) => {
+    const rows = lieAt('v', tall).rows!;
+    const middle = tall - rows / 2;
+    // The middle of the head on the pillow: north in one bed, west in the other.
+    expect(pointAt('v', tall, middle)).toEqual({ x: 16, y: expect.closeTo(4) });
+    expect(pointAt('h', tall, middle)).toEqual({ x: expect.closeTo(4), y: expect.closeTo(16) });
+    for (const [on, side] of [
+      ['west', -1],
+      ['east', 1],
+    ] as const) {
+      expect(Math.abs(pointAt(on, tall, tall / 2).x - 16)).toBeLessThan(1);
+      expect(Math.sign(pointAt(on, tall, tall).x - 16)).toBe(side);
+      expect(lieAt(on, tall).rows).toBeUndefined();
+    }
+  });
 });

@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import type { ClockView, WeatherView } from '../worker/index.ts';
 import { TILE } from './frames.ts';
+import { TALL } from './spot.ts';
 import { DOOR, nightOf, WALL } from './light-math.ts';
 import { SkyTint } from './skytint.ts';
 import { Snowfall } from './snowfall.ts';
@@ -33,13 +34,13 @@ export class DayShade {
   private readonly feet: Phaser.GameObjects.Image[] = [];
   private readonly scene: Phaser.Scene;
   private readonly surface: Surface;
-  private readonly standing: () => { x: number; y: number }[];
+  private readonly standing: () => { x: number; y: number; tall?: number }[];
 
   constructor(
     game: Phaser.Game,
     scene: Phaser.Scene,
     surface: Surface,
-    standing: () => { x: number; y: number }[],
+    standing: () => { x: number; y: number; tall?: number }[],
   ) {
     [this.scene, this.surface, this.standing] = [scene, surface, standing];
     this.shadows = new WindowPicture(
@@ -111,7 +112,8 @@ export class DayShade {
     this.feet.forEach((foot, k) => {
       const at = spots[k];
       foot.setVisible(!!at).setAlpha(alpha);
-      if (at) foot.setPosition(at.x, at.y + TILE * 0.42);
+      // As long as they are tall.
+      if (at) foot.setPosition(at.x, at.y + TILE * 0.42).setScale((at.tall ?? TALL) / TALL);
     });
   }
 

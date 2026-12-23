@@ -6,7 +6,7 @@
 import Phaser from 'phaser';
 import type { GoodsView } from '../worker/index.ts';
 import type { LevelArrays } from './chunk-store.ts';
-import type { Spot } from './finder.ts';
+import type { Spot } from './spot.ts';
 import { TILE } from './frames.ts';
 import { overColour, type Colours, type Rgba } from './overview-colours.ts';
 import type { Area } from './tile-window.ts';

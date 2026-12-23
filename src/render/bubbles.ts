@@ -6,12 +6,12 @@
 // view state only, and the words are the worker's.
 import Phaser from 'phaser';
 import type { WalkerView } from '../worker/index.ts';
-import type { Spot } from './finder.ts';
+import { crownOf, type Spot } from './spot.ts';
 
 const SHOW_MS = 4000;
 const OTHERS = 2;
 /** Screen px from the middle of the tile to just over the head (or under the feet), at 1x. */
-const HEAD = 18;
+const UNDER = 18;
 const EDGE = 4;
 
 interface Box {
@@ -89,19 +89,20 @@ export class Bubbles {
       const b = this.bubble(id, text);
       const x = (at.x - cam.worldView.x) * cam.zoom;
       const y = (at.y - cam.worldView.y) * cam.zoom;
+      const crown = (crownOf(at) - cam.worldView.y) * cam.zoom;
       const [w, h] = [b.offsetWidth, b.offsetHeight];
       const left = Math.max(EDGE, Math.min(width - w - EDGE, x - w / 2));
       const above = {
         left,
         right: left + w,
-        top: y - HEAD * cam.zoom - h,
-        bottom: y - HEAD * cam.zoom,
+        top: crown - h,
+        bottom: crown,
       };
       const below = {
         left,
         right: left + w,
-        top: y + HEAD * cam.zoom,
-        bottom: y + HEAD * cam.zoom + h,
+        top: y + UNDER * cam.zoom,
+        bottom: y + UNDER * cam.zoom + h,
       };
       const fits = (r: Box) =>
         r.top >= this.insets.top &&

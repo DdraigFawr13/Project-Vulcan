@@ -14,7 +14,7 @@ const person = (over: Partial<PersonView>): PersonView =>
     sex: 'f',
     age: 30,
     trade: 'Cooking',
-    look: { hair: 'long', hairColour: '#553311', clothes: '#777777' },
+    look: { hair: 'long', hairColour: '#553311', dress: '#777777' },
     ...over,
   }) as PersonView;
 
@@ -29,7 +29,13 @@ const everyone = content.races
         ['f', 'm'].flatMap((sex) =>
           hairs.flatMap((hair) =>
             Array.from({ length: 12 }, (_, id) =>
-              person({ id, race: r.id, sex, age, look: { hair, hairColour: '#553311' } as never }),
+              person({
+                id,
+                race: r.id,
+                sex,
+                age,
+                look: { hair, hairColour: '#553311', dress: '#777777' },
+              }),
             ),
           ),
         ),
@@ -57,7 +63,7 @@ describe('figures of the band', () => {
   it('keeps one look for a person, whatever their trade or place', () => {
     for (const p of everyone.slice(0, 50)) {
       const { tool: _, ...was } = lookOf(p);
-      const { tool: __, ...now } = lookOf({ ...p, trade: 'Mining', home: 'Elsewhere' });
+      const { tool: __, ...now } = lookOf({ ...p, trade: 'Mining', ...{ home: 'Elsewhere' } });
       expect(now).toEqual(was);
     }
   });

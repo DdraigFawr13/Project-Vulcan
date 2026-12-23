@@ -11,8 +11,8 @@ Phase 5B Bundle 5 (P5.5, V-134). Content: `src/content/data/clothes.json`. Nobod
 ## Seen on the map (V-190)
 
 - An outer garment's `art` names its coat drawing. Outdoors below the comfort line (needs `coldOutdoors`: on the surface, not in a built house, felt temperature before clothes under `warmth.comfort`) worker `coatOf` adds `coat` to the walker view (`CoatView`: `art`, per cent of life left, worth, and look: `ragged` under `clothes.ragged`, `fine` at the finest worth, else `plain`).
-- The map (`src/render/coats.ts`) draws a whole villager in `person.<race>.v<n>.<art>.<facing>.<frame>`. A ragged or fine look is made once per frame as a small canvas texture by `coat-look.ts` from the coat drawing and the bare villager: coat pixels are those changed below the head; ragged dulls them, tears the hem and makes holes, fine brightens them and adds a brass hem and clasp; every colour snaps to the people sheet's own (palette) colours.
-- The browser check (`tests/browser/coats.spec.ts`) sends `vulcan:try-coat` on `#game` (a `CoatView` dresses everyone, none undresses) and reads `data-coats`. Unit tests: `src/render/coat-look.test.ts`, `src/worker/clothesview.test.ts`.
+- The map draws the coat hanging open over the dress (`src/render/folk/coat.ts`, V-415): a ragged one dull, short and holed, a fine one brighter with a gold edge.
+- The browser check (`tests/browser/coats.spec.ts`) sends `vulcan:try-coat` on `#game` (a `CoatView` dresses everyone, none undresses) and reads `data-coats`. Unit tests: `src/render/folk/stand.test.ts`, `src/worker/clothesview.test.ts`.
 
 ## Changing (people)
 

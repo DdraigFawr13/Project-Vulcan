@@ -3,7 +3,7 @@
 // number picks, so the same person always looks the same. The parts in body.ts and heads.ts
 // read it; nothing here is a game rule and nothing is kept.
 import { content } from '../../content/index.ts';
-import type { PersonView } from '../../worker/index.ts';
+import { ownPick, type PersonView } from '../../worker/index.ts';
 
 export type Race = 'human' | 'elf' | 'dwarf' | 'orc' | 'giant' | 'halfling' | 'goblin';
 export type Tool =
@@ -30,19 +30,7 @@ export interface Look {
 
 export const isChild = (l: Look): boolean => l.grown < 1;
 
-/** The cloth and trim dyes; the skins of each people. */
-const CLOTHS = [
-  '#3f6d86',
-  '#b0482c',
-  '#6b7a3c',
-  '#c08a34',
-  '#7d5a86',
-  '#3f7a6c',
-  '#9c5a34',
-  '#51628f',
-  '#a8566a',
-  '#77694f',
-] as const;
+/** The trim dyes; the skins of each people. The dress itself is the worker's word (dress.ts). */
 const TRIMS = ['#d3a02f', '#f0dfba', '#cf5a22', '#5f86a0'] as const;
 export const SKINS: Readonly<Record<Race, readonly string[]>> = {
   human: ['#e3b08c', '#d99f78', '#cf9068', '#e8bd9c', '#b87a54'],
@@ -71,13 +59,6 @@ const CARRIES: Readonly<Record<string, Tool>> = {
   stoneworking: 'pick',
 };
 
-/** The person's own pick of a list: the same id and slot always give the same one. */
-function pick<T>(id: number, slot: number, list: readonly T[]): T {
-  let n = Math.imul(id * 7 + 13, 374761393) + Math.imul(slot * 31 + 5, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return list[((n ^ (n >>> 16)) >>> 0) % list.length]!;
-}
-
 /** Beards and hats: men's and women's of each people that wears them; the others go bare. */
 function dressed(id: number, race: Race, female: boolean, elder: boolean) {
   if (race === 'dwarf')
@@ -86,19 +67,22 @@ function dressed(id: number, race: Race, female: boolean, elder: boolean) {
       : elder
         ? { beard: 'long', hat: 'none' }
         : {
-            beard: pick(id, 8, ['fork', 'braid', 'round']),
-            hat: pick(id, 9, ['none', 'cap', 'none']),
+            beard: ownPick(id, 8, ['fork', 'braid', 'round']),
+            hat: ownPick(id, 9, ['none', 'cap', 'none']),
           };
   if (race !== 'human') return { beard: 'none', hat: 'none' };
   return female
-    ? { beard: 'none', hat: pick(id, 5, ['none', 'none', 'scarf', 'band', 'none']) }
+    ? { beard: 'none', hat: ownPick(id, 5, ['none', 'none', 'scarf', 'band', 'none']) }
     : {
-        beard: pick(id, 4, ['none', 'full', 'short', 'tash', 'full']),
-        hat: pick(id, 5, ['none', 'cap', 'none', 'hood', 'none']),
+        beard: ownPick(id, 4, ['none', 'full', 'short', 'tash', 'full']),
+        hat: ownPick(id, 5, ['none', 'cap', 'none', 'hood', 'none']),
       };
 }
 
-export function lookOf(p: PersonView): Look {
+/** What a look is read from: a villager's view, or what is known of the lord's reeve. */
+export type Who = Pick<PersonView, 'id' | 'race' | 'sex' | 'age' | 'trade' | 'look'>;
+
+export function lookOf(p: Who): Look {
   const race = (p.race in SKINS ? p.race : 'human') as Race;
   const { id } = p;
   const years = content.races.find((r) => r.id === race)!;
@@ -116,9 +100,9 @@ export function lookOf(p: PersonView): Look {
     elder,
     hair: p.look.hair,
     hairColour: elder ? OLD_HAIR : p.look.hairColour,
-    cloth: pick(id, 1, CLOTHS),
-    trim: pick(id, 2, TRIMS),
-    skin: pick(id, 3, SKINS[race]),
+    cloth: p.look.dress,
+    trim: ownPick(id, 2, TRIMS),
+    skin: ownPick(id, 3, SKINS[race]),
     beard: child ? 'none' : dress.beard,
     hat: child ? 'none' : dress.hat,
     tool: child ? 'none' : (CARRIES[trade] ?? 'none'),

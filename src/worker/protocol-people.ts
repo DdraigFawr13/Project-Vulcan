@@ -29,7 +29,7 @@ export interface PersonView {
   /** The band's must-have skills (building, cooking) they are able in. */
   able: string[];
   traits: { name: string; description: string }[];
-  look: { hair: string; hairColour: string; clothes: string };
+  look: { hair: string; hairColour: string; dress: string }; // the dress rule: dress.ts
   x: number;
   y: number;
   z: number;

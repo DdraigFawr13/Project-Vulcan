@@ -1,16 +1,8 @@
 // Heads for the band's figures, one table for each people: neck, head, beard, eyes, mouth, hair, hat.
 // In the same 60 by 90 box as body.ts.
-import { isChild, type Look, type Race } from './look.ts';
-import { always, woman, type Part, type Rows } from './parts.ts';
+import { isChild, type Race } from './look.ts';
+import { always, beard, hat, woman, type Part, type Rows } from './parts.ts';
 
-const beard =
-  (...kinds: string[]) =>
-  (l: Look): boolean =>
-    kinds.includes(l.beard);
-const hat =
-  (kind: string) =>
-  (l: Look): boolean =>
-    l.hat === kind;
 const BRAIDED = new Set(['braid', 'long']);
 
 const HUMAN: Rows = [
