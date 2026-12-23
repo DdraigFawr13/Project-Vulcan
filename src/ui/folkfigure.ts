@@ -151,3 +151,27 @@ export function figure(p: PersonView): { canvas: HTMLCanvasElement; head: number
   kept.set(key, canvas);
   return { canvas, head: headTop(look) };
 }
+
+/** A person's face in a ring, cut from their figure: a canvas of `size` CSS px. */
+export function face(p: PersonView, size = 42): HTMLCanvasElement {
+  const { canvas, head } = figure(p);
+  const ratio = canvas.width / FIGURE.w;
+  const small = document.createElement('canvas');
+  small.className = 'face';
+  small.setAttribute('aria-hidden', 'true');
+  [small.width, small.height] = [size * ratio, size * ratio];
+  small.style.setProperty('--size', `${size}px`);
+  // From just over the hair to the shoulders; a child's head is as big as a grown one's.
+  const cut = 58;
+  small
+    .getContext('2d')
+    ?.drawImage(
+      canvas,
+      ((FIGURE.w - cut) / 2) * ratio,
+      (head - 5) * ratio,
+      cut * ratio,
+      cut * ratio,
+      ...([0, 0, small.width, small.height] as const),
+    );
+  return small;
+}

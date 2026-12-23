@@ -7,13 +7,12 @@ import { el } from './dom.ts';
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The Defences row's lines under its stepper `level`. */
+/** What the Defences row's name unfolds. */
 export function defenceRows(
   view: BuildView['defence'],
-  level: HTMLElement,
   focus: (x: number, y: number) => void,
 ): HTMLElement[] {
-  const rows = [level];
+  const rows: HTMLElement[] = [];
   for (const w of view.works) {
     const line = el('p', { 'data-testid': 'build-defence-work' });
     line.append(el('b', {}, cap(w.name)), w.state === 'built' ? ': standing. ' : ': planned. ');

@@ -1,10 +1,12 @@
-// The Work sheet (P2.5): what matters more to each person, and the colony's day. On a phone one
-// person at a time with a 1 to 4 stepper per kind of work; on a desktop the whole band as a grid.
+// People by work (P2.5, 8U Slice 4): what matters more to each person, and the colony's day. On a
+// phone one kind of work at a time (bywork.ts); on a desktop the whole band as a grid; and one
+// person's own priorities, a stepper each, for the Work tab of their page.
 // Priorities are weighed, not obeyed (V-015): a person may decline, and the sheet shows the line
 // that says why. A change is a lever for the next tick, applied at once while paused, and shown
 // as sent until the snapshot carries it. Everything shown comes from the snapshot (GAME-02).
 import { content } from '../content/index.ts';
 import type { HoursView, PersonView, WalkerView } from '../worker/index.ts';
+import { ByWork, first, jobNotes } from './bywork.ts';
 import { el } from './dom.ts';
 import { dayStrip } from './daystrip.ts';
 import { LEVELS, stepper, WORDS } from './stepper.ts';
@@ -14,6 +16,8 @@ export type Day = HoursView;
 
 export interface WorkActions {
   setPriority(person: number, job: string, level: number): void;
+  /** Opens a person's page. */
+  person(p: PersonView): void;
   /** The colony's day shows the law; this opens the Laws sheet. */
   openLaws(): void;
   /** The sheet changed on its own (another person shown, a lever sent): draw it again. */
@@ -22,23 +26,25 @@ export interface WorkActions {
 
 type Job = WalkerView['work'][number];
 
-/** What colonists make first, from the first role's wants in content: "beds first, then a table,
- * chairs, a chest, a shelf". */
-function makesNote(): string {
-  const kinds = content.buildings.rooms.wants[0]?.kinds ?? [];
-  const word = (k: (typeof kinds)[number]) => (k.per === 'sleeper' ? `${k.kind}s` : `a ${k.kind}`);
-  const [head, ...rest] = kinds;
-  return head
-    ? `Colonists make what a room lacks: ${word(head)} first, then ${rest.map(word).join(', ')}.`
-    : '';
-}
+/** Who has a place in the work: here, or away on a trip. */
+const WORKS = new Set(['alive', 'away']);
 
 const wide = () => matchMedia('(min-width: 641px)').matches;
-const first = (p: PersonView) => p.name.split(' ')[0]!;
 
 export class WorkSheet {
-  /** The person shown on a phone, by index into the band. */
-  private index = 0;
+  /** One kind of work at a time on a phone. */
+  private readonly byWork = new ByWork({
+    level: (p, job) => this.pending.get(`${p.id}:${job.job}`) ?? job.level,
+    send: (p, jobs, level) => {
+      for (const job of jobs) this.send(p, job, level);
+      this.actions.refresh();
+    },
+    declined: (row, p, job) => {
+      if (job.declined && !this.pending.has(`${p.id}:${job.job}`)) this.declined(row, p, job);
+    },
+    person: (p) => this.actions.person(p),
+    refresh: () => this.actions.refresh(),
+  });
   /** Levers sent and not yet seen in a snapshot, shown as sent meanwhile. */
   private readonly pending = new Map<string, number>();
   /** Headings folded open (V-071): the first begins open, the rest folded. */
@@ -63,7 +69,7 @@ export class WorkSheet {
     const work = walkers.map((w) => [w.work, w.skills.map((s) => s.level)]);
     const open = [...this.unfolded];
     return JSON.stringify([
-      this.index,
+      this.byWork.key(),
       work,
       day,
       setting,
@@ -74,27 +80,21 @@ export class WorkSheet {
     ]);
   }
 
-  /** The whole sheet: the band's priorities and the colony's day. */
+  /** The whole page: everyone's priorities and the colony's day. */
   rows(
     people: readonly PersonView[],
     walkers: readonly WalkerView[],
     day: Day,
     setting: string,
   ): HTMLElement[] {
+    // Those who can be given work: not a stranger on the green, nor the dead.
+    const folk = people.filter((p) => WORKS.has(p.status));
+    const every = visibleJobs(walkers.find((w) => w.id === folk[0]?.id)?.work ?? [], this.shaft);
     return [
-      ...(wide() ? this.grid(people, walkers) : this.one(people, walkers)),
-      ...(walkers[0]?.work.some((j) => j.job === content.buildings.furniture.job)
-        ? [el('p', { class: 'aside' }, makesNote())]
-        : []),
-      ...(walkers[0]?.work.some((j) => j.job === content.flock.job)
-        ? [el('p', { class: 'aside', 'data-testid': 'watch-note' }, content.flock.watchNote)]
-        : []),
+      ...(wide()
+        ? [...this.grid(folk, walkers), ...jobNotes(every)]
+        : this.byWork.rows(folk, walkers, every)),
       el('p', { class: 'aside' }, 'Other kinds of work join this list when the band can do them.'),
-      el(
-        'p',
-        { class: 'aside', 'data-testid': 'care-note' },
-        content.health.words['workNote'] ?? '',
-      ),
       ...this.dayRows(day, setting, () => this.actions.openLaws()),
     ];
   }
@@ -163,40 +163,6 @@ export class WorkSheet {
       }),
     );
     return row;
-  }
-
-  private one(people: readonly PersonView[], walkers: readonly WalkerView[]) {
-    const p = people[Math.min(this.index, people.length - 1)];
-    if (!p) return [el('p', {}, 'No one has arrived yet.')];
-    const step = (by: 1 | -1) => {
-      const b = el(
-        'button',
-        {
-          type: 'button',
-          'aria-label': by < 0 ? 'Previous person' : 'Next person',
-          'data-testid': by < 0 ? 'work-prev' : 'work-next',
-        },
-        by < 0 ? '◀' : '▶',
-      );
-      b.addEventListener('click', () => {
-        this.index = (this.index + by + people.length) % people.length;
-        this.actions.refresh();
-      });
-      return b;
-    };
-    const who = el('div', { class: 'who' }, p.home ? `${p.name} of ${p.home}` : p.name);
-    who.append(
-      el('small', {}, `${this.index + 1} of ${people.length} · trade: ${p.trade.toLowerCase()}`),
-    );
-    const pager = el('div', { class: 'pager' });
-    pager.append(step(-1), who, step(1));
-    return [
-      pager,
-      ...this.personRows(
-        p,
-        walkers.find((x) => x.id === p.id),
-      ),
-    ];
   }
 
   private jobRow(p: PersonView, w: WalkerView, job: Job): HTMLElement {

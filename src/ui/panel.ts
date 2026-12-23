@@ -14,8 +14,9 @@ import type {
 import { el } from './dom.ts';
 import { giftMark } from './giftmarks.ts';
 import { regionRows } from './regionmap.ts';
-import { drawStock } from './stock.ts';
+import { StockSheet } from './stock.ts';
 import { testMode } from './testmode.ts';
+import { threadHeld } from './thread.ts';
 import { animalRows } from './animalsheet.ts';
 import { saveRows } from './savesheet.ts';
 import { tileRows, tileTitle } from './tilepanel.ts';
@@ -121,8 +122,7 @@ export class Panel {
   private readonly actions: PanelActions;
   /** Test mode: the test tools and developer rows (the tile's chunk and version). */
   private readonly debug: boolean;
-  /** The Stock sheet's last view, so it is redrawn only when it changes. */
-  private stock = '';
+  private readonly goods: StockSheet;
   private leftovers: LeftoversView = { items: [], game: 0, fish: 0 };
   private latest: readonly StockView[] = [];
   /** The Ledger's open tab, its lines and the list under its tabs. */
@@ -133,6 +133,7 @@ export class Panel {
   constructor(parent: HTMLElement, actions: PanelActions, debug = false) {
     this.actions = actions;
     this.debug = debug;
+    this.goods = new StockSheet((good, level) => actions.setStock(good, level));
     const close = el('button', { type: 'button', 'aria-label': 'Close panel' }, '✕');
     close.addEventListener('click', () => actions.close());
     const head = el('div', { class: 'panel-head' });
@@ -196,20 +197,17 @@ export class Panel {
     this.body.replaceChildren(...regionRows(region, site, detail));
   }
 
-  /** The Stock sheet (P2.4): how much of each good the colony keeps, a level button for each. */
+  /** The Goods page (P2.4): how much of each good the colony keeps. */
   showStock(): void {
     this.open('stock', 'Stores');
-    this.stock = '';
+    this.goods.begin();
     this.setStock(this.latest);
   }
 
-  /** Each snapshot's stock; an open Stock sheet is redrawn only when a level has changed, and
-   * the counts hauling moves are filled in place. */
+  /** Each snapshot's stock, into an open Goods page. */
   setStock(stock: readonly StockView[], leftovers = this.leftovers): void {
     [this.latest, this.leftovers] = [stock, leftovers];
-    if (this.shown !== 'stock') return;
-    const set = (good: string, level: string) => this.actions.setStock(good, level);
-    this.stock = drawStock(this.body, this.stock, stock, leftovers, set);
+    if (this.shown === 'stock' && !threadHeld()) this.goods.draw(this.body, stock, leftovers);
   }
 
   /** A sheet drawn elsewhere (the person, Work and Alerts sheets): its title and its rows. */

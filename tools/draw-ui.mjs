@@ -1,7 +1,8 @@
 // Draws the Firelit cloth pieces (docs/UI_STYLE.md, V-397): the weave, a clear sheet of light and
 // dark threads laid over any dye, so one image makes every cloth; the stitches that sew a patch
-// down, plain and lit; the woven band along a page's edge; and the knot on a bar's thread; and the
-// book, bell and map sewn on the map's round buttons. Each is
+// down, plain and lit; the woven band along a page's edge; the knot on a bar's thread; the cord a
+// lever's knob slides on, and the knob; the book, bell and map sewn on the map's round buttons;
+// and a picture of each good (ui-goods.mjs). Each is
 // its own small PNG because CSS tiles them or cuts them into nine for borders. art/src/ui/ is the
 // source and public/art/ui/ the copy the page loads. Drawn at 2 art px to 1 CSS px, baked here so
 // a phone never weaves cloth while playing. Deterministic.
@@ -11,6 +12,7 @@ import { isMain, root } from './lib.mjs';
 import { createImage, encodePng } from './png.mjs';
 import { readPalette } from './draw-tiles-base.mjs';
 import { noise } from './draw-nature.mjs';
+import { GOODS } from './ui-goods.mjs';
 
 const WHITE = [255, 255, 255];
 const BLACK = [0, 0, 0];
@@ -145,7 +147,13 @@ function within(rings, x, y) {
  * run one way; clear outside them. The three on the map's round buttons (8U Slice 3). */
 function sewn(patches, hem, size = 60) {
   const s = canvas(size, size);
-  const cut = patches.map(([d, dye]) => [outline(d), dye]);
+  const cut = patches.map(([d, dye]) => {
+    const rings = outline(d);
+    const [xs, ys] = [0, 1].map((a) => rings.flat().map((at) => at[a]));
+    // Nothing of a patch, hem and all, lies further out than this.
+    const box = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    return [rings, dye, box];
+  });
   const fine = 3;
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
@@ -154,7 +162,8 @@ function sewn(patches, hem, size = 60) {
         const at = (n, part) => ((n + (part + 0.5) / fine) * 100) / size;
         const [px, py] = [at(x, k % fine), at(y, Math.floor(k / fine))];
         let c;
-        for (const [rings, dye] of cut) {
+        for (const [rings, dye, [left, right, top, foot]] of cut) {
+          if (px < left - 2 || px > right + 2 || py < top - 2 || py > foot + 2) continue;
           const { inside, near } = within(rings, px, py);
           if (inside)
             c = near < 2.2 ? hem : dye.map((v) => v * (0.86 + noise(56, x, y >> 1) * 0.14));
@@ -219,6 +228,36 @@ function knot(bead, ring) {
   return s.image;
 }
 
+/** The cord a lever's knob slides along (8U Slice 4): laid threads with a frayed dark edge, one
+ * repeat of it. */
+function cord(dye, hem) {
+  const s = canvas(48, 20);
+  for (let y = 0; y < 20; y++)
+    for (let x = 0; x < 48; x++) {
+      const edge = Math.min(y, 19 - y);
+      if (edge < 2 && noise(57, x >> 2, y) < 0.3) continue;
+      const lay = 0.82 + noise(58, (x + (y >> 1) * 13) >> 4, y >> 1) * 0.36;
+      s.put(x, y, edge < 2 ? hem : dye.map((v) => Math.min(255, Math.round(v * lay))));
+    }
+  return s.image;
+}
+
+/** The knob: an ember bead wound with slanting thread, ringed in cream. */
+function knob(bead, ring, hem) {
+  const size = 60;
+  const s = canvas(size, size);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x - 29.5, y - 29.5);
+      if (d > 30) continue;
+      const wound = 0.84 + noise(59, (x + y) >> 2, Math.abs(y - 29.5) < 9 ? 1 : 0) * 0.3;
+      const c =
+        d > 28 ? hem : d > 24.5 ? ring : bead.map((v) => Math.min(255, Math.round(v * wound)));
+      s.put(x, y, c, d > 29 ? 255 * (30 - d) : 255);
+    }
+  return s.image;
+}
+
 export function drawUi(p = readPalette()) {
   return {
     'ui.weave': weave(),
@@ -226,6 +265,18 @@ export function drawUi(p = readPalette()) {
     'ui.stitch.on': stitches(p['cloth seam lit'], p['cloth night']),
     'ui.band': band([p['cloth indigo'], p['cloth ember'], p['cloth weld'], p['cloth cream']]),
     'ui.knot': knot(p['cloth red'], p['cloth cream']),
+    'ui.cord': cord(p['cloth thread'], p['cloth night']),
+    'ui.knob': knob(p['cloth ember'], p['cloth cream'], p['cloth night']),
+    ...Object.fromEntries(
+      Object.entries(GOODS).map(([k, cut]) => [
+        `ui.good-${k}`,
+        sewn(
+          cut.map(([d, dye]) => [d, p[dye]]),
+          p['cloth night'],
+          72,
+        ),
+      ]),
+    ),
     ...Object.fromEntries(
       Object.entries(roundels(p)).map(([k, cut]) => [`ui.${k}`, sewn(cut, p['cloth night'])]),
     ),

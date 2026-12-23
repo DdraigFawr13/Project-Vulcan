@@ -1,5 +1,5 @@
 // The play screens wired together: the band and the news (play.ts) and every sheet. Levers go out as
-// commands for the next tick; Show on an alert moves the camera to a place, never a person (V-015).
+// commands for the next tick; Show on an alert moves the camera to a place, never a person.
 import type {
   AsksView,
   BuildView,
@@ -30,6 +30,7 @@ import { Pins } from './pins.ts';
 import { Play } from './play.ts';
 import { Recaps } from './recaps.ts';
 import { testModeOn } from './testmode.ts';
+import { threadHeld } from './thread.ts';
 import { TownSheet } from './townsheet.ts';
 import { WorkSheet, type Day } from './work.ts';
 
@@ -112,6 +113,7 @@ export class Sheets {
       deps.send({ type: 'command', tick: deps.tick() + 1, kind, data });
     this.work = new WorkSheet({
       setPriority: (person, job, level) => command('setPriority', { person, job, level }),
+      person: (p) => this.showPerson(p),
       openLaws: () => (this.open('laws'), deps.opened()),
       refresh: () => this.refresh(),
     });
@@ -342,7 +344,7 @@ export class Sheets {
   /** Redraws an open Work sheet when what it shows has changed (or `open`s it). */
   private refresh(open = false): void {
     const { panel } = this.deps;
-    if (!open && panel.kind !== 'work') {
+    if (!open && (panel.kind !== 'work' || threadHeld())) {
       // A person's Work tab answers its own steppers at once.
       if (panel.kind === 'person') this.person.setWalkers(this.walkers);
       return;
@@ -384,7 +386,7 @@ export class Sheets {
   /** Redraws an open Build sheet when what it shows has changed (or `open`s it). */
   private refreshBuild(open = false): void {
     const view = this.buildView;
-    if (!view || (!open && this.deps.panel.kind !== 'build')) return;
+    if (!view || (!open && (this.deps.panel.kind !== 'build' || threadHeld()))) return;
     const key = this.build.key(view);
     if (key === this.buildKey) return;
     this.buildKey = key;

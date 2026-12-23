@@ -1,0 +1,206 @@
+/* Firelit cloth: what the menu's pages share (8U Slice 4, docs/FIRELIT_CLOTH.md): a lever's thread
+   and knob, a row with a picture or a face, a name that unfolds and its thread, and the words that
+   choose a kind of work. Tokens only (tokens.css). */
+
+/* The thread: a cord with a bead for each setting; the knob stands at the one in force. */
+.thread {
+  position: relative;
+  display: flex;
+  width: 188px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.thread::before {
+  content: '';
+  position: absolute;
+  left: calc(50% / var(--beads) - 12px);
+  right: calc(50% / var(--beads) - 12px);
+  top: 17px;
+  height: 10px;
+  background: var(--cord) 0 0 / 24px 10px repeat-x;
+}
+#hud .thread button.bead {
+  position: relative;
+  flex: 1 1 0;
+  min-width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: radial-gradient(
+    circle at 50% 22px,
+    var(--cream) 5px,
+    var(--night) 6px 7px,
+    transparent 8px
+  );
+  transform: none;
+}
+.thread .bead small {
+  position: absolute;
+  inset: 34px 0 auto;
+  font: 400 12px/12px var(--text);
+  color: var(--cream-soft);
+  text-shadow: none;
+}
+.thread .knob {
+  position: absolute;
+  top: 7px;
+  left: calc((var(--bead) + 0.5) * 100% / var(--beads) - 15px);
+  width: 30px;
+  height: 30px;
+  background: var(--knob) 0 0 / 30px;
+  pointer-events: none;
+  transition: left 120ms;
+}
+.thread.held .knob {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread .knob {
+    transition: none;
+  }
+}
+/* The words over a column of threads. */
+.threadtop {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.threadtop .aside {
+  flex: 1;
+}
+.heads {
+  flex: none;
+  display: flex;
+  width: 188px;
+}
+.heads span {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  font: 400 14px/1.2 var(--text);
+  color: var(--cream-soft);
+}
+
+/* A row: its name with a line under it, then its thread; what the name unfolds goes below. */
+.trow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 188px;
+  column-gap: 8px;
+  align-items: center;
+  min-height: 50px;
+}
+.trow.good {
+  grid-template-columns: 42px minmax(0, 1fr) 188px;
+}
+#hud .trow button.tname {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 2px 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  text-align: left;
+}
+.tname b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 700 18px/1.1 var(--display);
+}
+.tname small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 400 14px/1.15 var(--text);
+  color: var(--cream-soft);
+  text-shadow: none;
+}
+.tname small.look,
+.good.short .tname small {
+  color: var(--ember-text);
+}
+.trow > :is(.tmore, .note, .chain) {
+  grid-column: 1 / -1;
+}
+.trow > .note {
+  color: var(--ember-text);
+}
+.tmore:not([hidden]) {
+  margin: 0 0 8px;
+  padding: 2px 0 4px 10px;
+  border-left: 2px dashed var(--seam);
+}
+.tmore p {
+  margin: 4px 0;
+}
+.goodpic {
+  width: 42px;
+  height: 42px;
+  background:
+    var(--picture) center / 36px no-repeat,
+    var(--woven),
+    var(--dye-5);
+}
+/* A face in a ring of thread. */
+#hud canvas.face {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border: 3px double var(--seam);
+  border-radius: 50%;
+  background: var(--dye-2);
+  image-rendering: auto;
+}
+#hud .folkrow button.tname {
+  display: grid;
+  grid-template: auto auto / 42px minmax(0, 1fr);
+  align-content: center;
+  justify-content: stretch;
+  gap: 0 8px;
+}
+.folkrow .face {
+  grid-row: 1 / 3;
+}
+.folkrow b {
+  align-self: end;
+}
+
+/* The words that choose a kind of work: one row that slides, then what the trade holds. */
+.jobwords {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-bottom: 2px dashed var(--seam);
+}
+#hud :is(.jobwords, .jobunder) button {
+  flex: none;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 10px;
+  border: 0;
+  border-image: none;
+  background: none;
+  color: var(--cream-soft);
+  font: 700 18px/1 var(--display);
+  text-shadow: none;
+}
+#hud .jobunder button {
+  font-size: 16px;
+}
+#hud :is(.jobwords, .jobunder) button[aria-pressed='true'] {
+  background: var(--woven), var(--main);
+  color: var(--cream-on);
+}
+.jobunder {
+  display: flex;
+  flex-wrap: wrap;
+}

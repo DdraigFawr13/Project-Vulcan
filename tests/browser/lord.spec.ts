@@ -96,15 +96,13 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   await panel.getByTestId('lord-who').getByRole('button', { name: 'why?' }).click();
   await expect(panel.getByTestId('chain').first()).toBeVisible();
   expect(await phoneRules(page)).toEqual([]);
-  // Stock: the tithe block comes first, with what is owed, in the barn and set apart.
+  // Stores: the tithe follows the goods, with what is owed, in the barn and set apart.
   await page.keyboard.press('Escape');
   await openSheet(page, 'stock');
   const tithe = panel.getByTestId('stock-tithe');
   await expect(tithe).toContainText('The tithe');
-  await expect(panel.locator('[data-testid^="stock-"]').first()).toHaveAttribute(
-    'data-testid',
-    'stock-tithe',
-  );
+  await expect(panel.locator('[data-testid="stock-tithe"] ~ .good')).toHaveCount(0);
+  await expect(panel.locator('.good ~ [data-testid="stock-tithe"]')).toHaveCount(1);
   await expect(tithe.getByTestId('tithe-took')).toContainText(/took|has taken nothing yet/);
   await expect(tithe).toContainText('Owed for the next harvest home');
   await expect(tithe.getByTestId('tithe-barn')).toContainText('In the barn for her now:');

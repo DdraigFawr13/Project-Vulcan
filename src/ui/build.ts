@@ -1,15 +1,28 @@
-// The Build sheet (P3.7): what the colony needs built. The player sets how much it wants houses
-// (the Work sheet's 1 to 4 stepper) and may send the current plan back once; the colony chooses
+// The Building page of Stores (P3.7, 8U Slice 4): what the colony needs built, a row and a thread for
+// each kind, its plans under its name. The player sets what comes first and may send the current plan back once; the colony chooses
 // where a house goes, how big and why (V-049), so nothing here picks a tile or a person. Levers
 // apply at once while paused and show as sent until the snapshot carries them. Everything shown
 // comes from the worker's `BuildView` (GAME-02).
 import { content } from '../content/index.ts';
 import type { BuildRow, BuildView } from '../worker/index.ts';
 import { el } from './dom.ts';
-import { stepper, WORDS } from './stepper.ts';
-import { fieldLine, laidAll, laidWords, planLine, wayLine, type BuildKind } from './buildlines.ts';
+import { WORDS } from './stepper.ts';
+import { foldName } from './stock.ts';
+import { thread, threadTop } from './thread.ts';
+import { backRow, fieldLine, planLine, type BuildKind } from './buildlines.ts';
+import {
+  defenceNow,
+  feltOr,
+  fieldsNow,
+  housesNow,
+  NO_GROUND,
+  stands,
+  waysNow,
+  type Standing,
+} from './buildnow.ts';
 import { defenceRows } from './defencerows.ts';
 import { underRow } from './feltrows.ts';
+import { lanePlans, roadPlans } from './waylines.ts';
 import { workRows } from './workrow.ts';
 
 type SiteKind = 'pasture' | 'tavern' | 'school' | 'hall';
@@ -29,6 +42,8 @@ export class BuildSheet {
   private readonly levels = new Map<BuildKind, number>();
   /** The site rows (pasture, tavern) whose plan is being sent back. */
   private readonly backSites = new Set<BuildKind>();
+  /** The rows whose plans are unfolded. */
+  private readonly open = new Set<string>();
   private backSmithy = false;
   private backBurial = false;
   private backWork = false;
@@ -54,19 +69,35 @@ export class BuildSheet {
     ]);
   }
 
-  /** A kind's priority row: the Work sheet's own stepper, sent as `setBuild`; `level` is the
-   * snapshot's, shown until a level sent for the kind arrives. */
-  private levelRow(kind: BuildKind, name: string, level: number): HTMLElement {
+  /** A kind's thread, first to last, sent as `setBuild`; `level` is the snapshot's, shown until a
+   * level sent for the kind arrives. */
+  private lever(kind: BuildKind, name: string, level: number): HTMLElement {
     const shown = this.levels.get(kind) ?? level;
-    const row = el('div', { class: 'prio', 'data-testid': `build-${kind}s` });
-    row.append(
-      el('span', { class: 'job' }, name),
-      stepper(shown, WORDS[shown - 1] ?? '', name, (next) => {
-        this.levels.set(kind, next);
-        this.actions.setBuild(kind, next);
-        this.actions.refresh();
-      }),
-    );
+    const stops = WORDS.map((w) => ({ name: `${name}: ${w}` }));
+    return thread(name, stops, shown - 1, (i) => {
+      this.levels.set(kind, i + 1);
+      this.actions.setBuild(kind, i + 1);
+      this.actions.refresh();
+    });
+  }
+
+  /** One kind's row: its name with how it stands in a line (ember where it needs a look) and its
+   * thread, if it has a lever; the name unfolds its plans. */
+  private row(
+    kind: BuildKind | 'burial',
+    name: string,
+    level: number | undefined,
+    plans: readonly HTMLElement[],
+    now: Standing,
+  ): HTMLElement {
+    const row = el('div', { class: 'trow', 'data-testid': `build-${kind}s` });
+    const more = el('div', { class: 'tmore' });
+    more.append(...plans);
+    const fold = foldName(name, this.open, kind, more);
+    fold.append(el('small', now.look ? { class: 'look' } : {}, now.say));
+    row.append(fold);
+    if (level !== undefined && kind !== 'burial') row.append(this.lever(kind, name, level));
+    row.append(more);
     return row;
   }
 
@@ -74,8 +105,7 @@ export class BuildSheet {
   private workRows(view: BuildView): HTMLElement[] {
     const w = view.work;
     if (!w) return [];
-    return workRows(w, {
-      level: this.levelRow('work', content.works.row.name, w.want.level),
+    const plans = workRows(w, {
       sending: this.backWork,
       sendBack: (id) => {
         this.backWork = true;
@@ -84,12 +114,12 @@ export class BuildSheet {
       },
       focus: (x, y) => this.actions.focus(x, y),
     });
+    return [this.row('work', content.works.row.name, w.want.level, plans, { say: w.words })];
   }
 
-  /** The Fields row, the need in tiles of crops and each field with its reason. */
+  /** The Fields row: the need in tiles of crops and each field with its reason. */
   private fieldRows(view: BuildView): HTMLElement[] {
     const rows: HTMLElement[] = [
-      this.levelRow('field', 'Fields', view.fieldWant.level),
       el('p', { 'data-testid': 'build-field-need' }, `Need: ${view.fieldNeed}.`),
     ];
     if (view.noField)
@@ -106,124 +136,84 @@ export class BuildSheet {
       rows.push(el('p', { class: 'aside' }, `Why here: ${f.why}.`));
       if (f.back) {
         const sending = this.backFields.has(f.id);
-        const button = el(
-          'button',
-          { type: 'button', 'data-testid': 'send-back-field' },
-          sending ? 'Sending back…' : 'Send back',
+        rows.push(
+          backRow('send-back-field', sending, () => {
+            this.backFields.add(f.id);
+            this.actions.sendBack('field', f.id);
+            this.actions.refresh();
+          }),
         );
-        button.disabled = sending;
-        button.addEventListener('click', () => {
-          this.backFields.add(f.id);
-          this.actions.sendBack('field', f.id);
-          this.actions.refresh();
-        });
-        const row = el('div', { class: 'row' });
-        row.append(button);
-        rows.push(row);
       } else if (f.sent) rows.push(el('p', { class: 'muted' }, 'sent back once'));
     }
     if (!view.fields.length && !view.noField)
       rows.push(el('p', { class: 'muted' }, 'No field is planned.'));
-    return rows;
+    return [this.row('field', 'Fields', view.fieldWant.level, rows, fieldsNow(view))];
   }
 
   rows(view: BuildView): HTMLElement[] {
-    const houses = this.levelRow('house', 'Houses', view.want.level);
-    const homes = view.houses.filter((h) => !h.inn);
-    const open = homes.filter((h) => h.state === 'plan');
-    const rows: HTMLElement[] = [
+    return [
+      threadTop('What to build first', WORDS),
+      ...this.workRows(view),
+      ...this.fieldRows(view),
+      ...this.siteRows('pasture', content.flock.pasture.name, view.pasture, view),
+      ...this.houseRows(view),
+      ...(view.smithy ? this.smithyRows(view.smithy) : []),
+      ...(view.burial ? this.burialRows(view.burial) : []),
+      // The hall (6D Slice 4, once the town is a village), the tavern (6B Bundle 5) and the
+      // schoolroom (Bundle 6, V-189).
+      ...this.siteRows('hall', content.town.hall.name, view.hall, view),
+      ...this.siteRows('tavern', content.tavern.build.name, view.tavern, view),
+      ...this.siteRows('school', content.teach.school.build.name, view.school, view),
+      ...this.wayRows(view),
+      ...this.marketRows(view),
+      this.defence(view.defence),
       el(
         'p',
         { class: 'aside' },
-        'What the colony needs built. Colonists choose where it goes and how big, and say why.',
+        'Tap a name for its plans. Colonists choose where it goes and how big, and say why. A plan can be sent back once; they then choose another site.',
       ),
-      ...this.workRows(view),
-      ...this.fieldRows(view),
-      ...(view.pasture
-        ? this.siteRows(
-            'pasture',
-            content.flock.pasture.name,
-            view.pasture.want.level,
-            view.pasture,
-          )
-        : []),
-      ...(view.pasture ? underRow(view, 'pasture') : []),
-      houses,
+    ];
+  }
+
+  /** The Houses row: the need, whose want of a home the plans meet and who comes next (P5.14), each
+   * plan with why, then the homes that stand. */
+  private houseRows(view: BuildView): HTMLElement[] {
+    const homes = view.houses.filter((h) => !h.inn);
+    const open = homes.filter((h) => h.state === 'plan');
+    const rows: HTMLElement[] = [
       el('p', { 'data-testid': 'build-need' }, `Need: ${view.need}.`),
-      // Homes of their own (P5.14): whose want the plans meet, and who comes next.
       ...(view.homes
         ? [el('p', { 'data-testid': 'build-homes' }, `Homes: ${view.homes.need}`)]
         : []),
     ];
-    if (view.noGround)
-      rows.push(
-        el('p', { class: 'problem', role: 'alert' }, 'No ground near the green fits a house'),
-      );
+    if (view.noGround) rows.push(el('p', { class: 'problem', role: 'alert' }, NO_GROUND));
     if (!open.length && !view.noGround)
       rows.push(el('p', { class: 'muted' }, 'None planned yet. People house themselves in time.'));
     for (const h of open) rows.push(...this.plan(h));
-    for (const h of homes.filter((h) => h.state === 'built')) {
-      rows.push(planLine(h));
-    }
+    rows.push(...homes.filter((h) => h.state === 'built').map(planLine));
     if (view.homes?.next) rows.push(el('p', { class: 'aside' }, view.homes.next));
     if (view.homes) rows.push(el('p', { class: 'aside' }, view.homes.note));
     rows.push(...underRow(view, 'house'));
-    if (view.smithy) rows.push(...this.smithyRows(view.smithy));
-    if (view.burial) rows.push(...this.burialRows(view.burial));
-    rows.push(...this.hallRows(view), ...this.roadRows(view.roads), ...underRow(view, 'road'));
-    rows.push(...this.laneRows(view), ...this.marketRows(view), ...this.defence(view.defence));
-    rows.push(
-      el(
-        'p',
-        { class: 'aside' },
-        'A plan can be sent back once; colonists then choose another site.',
-      ),
-    );
-    return rows;
+    return [this.row('house', 'Houses', view.want.level, rows, housesNow(view, open.length))];
   }
 
   /** The Defences row (P8 Slice 3 part 2). */
-  private defence(view: BuildView['defence']): HTMLElement[] {
-    const level = this.levelRow('defence', content.fight.defence.row.name, view.want.level);
-    return defenceRows(view, level, (x, y) => this.actions.focus(x, y));
+  private defence(view: BuildView['defence']): HTMLElement {
+    const plans = defenceRows(view, (x, y) => this.actions.focus(x, y));
+    const { name } = content.fight.defence.row;
+    return this.row('defence', name, view.want.level, plans, defenceNow(view));
   }
 
-  /** The Roads row (P5.10): its level, the most worn way not yet laid, the stone a stretch
-   * takes, the stretch being laid with why, the High Street (6D) and the latest laid. No Send
-   * back: a road only follows feet (Morgan, 2026-10-25). No tile (V-041). */
-  private roadRows(view: BuildView['roads']): HTMLElement[] {
-    const rows = [this.levelRow('road', 'Roads', view.want.level)];
-    const need = view.worn ? `Most worn way not yet laid: ${view.worn}. ` : '';
-    rows.push(el('p', { 'data-testid': 'build-road-need' }, `${need}${view.stone}`));
-    const roads = view.roads.filter((r) => !r.kind);
-    for (const r of roads.filter((r) => r.state === 'plan'))
-      rows.push(
-        wayLine('Road', r, `Laying, ${r.done} of ${r.tiles} tiles.`),
-        el('p', { class: 'aside' }, `Why here: ${r.why}.`),
-      );
-    for (const r of view.roads.filter((r) => r.kind === 'high'))
-      rows.push(wayLine('High Street', r, laidWords(r), r.line));
-    const laid = roads.filter((r) => r.state === 'built');
-    for (const r of laid.slice(-2)) rows.push(wayLine('Road', r, 'Laid.'));
-    if (laid.length > 2) rows.push(el('p', { class: 'muted' }, laidAll(laid, 'stretches')));
-    if (!view.roads.length) rows.push(el('p', { class: 'muted' }, 'No road is planned.'));
-    return rows;
-  }
-
-  /** The Lanes row (6D Slice 4), from the first lane planned: its level, the stone a lane takes
-   * and each lane with the line that planned it. No Send back (Slice 1 answer). */
-  private laneRows(view: BuildView): HTMLElement[] {
-    if (!view.lanes) return [];
-    const rows = [
-      this.levelRow('lane', content.town.lane.name, view.lanes.want.level),
-      el('p', { 'data-testid': 'build-lane-need' }, view.lanes.stone),
-    ];
-    const lanes = view.roads.roads.filter((r) => r.kind === 'lane');
-    const laid = lanes.filter((r) => r.state === 'built');
-    for (const r of [...lanes.filter((r) => r.state !== 'built'), ...laid.slice(-2)])
-      rows.push(wayLine('Lane', r, laidWords(r), r.line));
-    if (laid.length > 2) rows.push(el('p', { class: 'muted' }, laidAll(laid, 'lanes')));
-    return rows;
+  /** The Roads row and, from the first lane planned, the Lanes row (6D Slice 4). */
+  private wayRows(view: BuildView): HTMLElement[] {
+    const { roads, lanes } = view;
+    const laid = waysNow(roads.roads.filter((r) => !r.kind));
+    const now = feltOr(view, 'road', laid);
+    const rows = [this.row('road', 'Roads', roads.want.level, roadPlans(view), now)];
+    if (!lanes) return rows;
+    const say = waysNow(roads.roads.filter((r) => r.kind === 'lane'));
+    const { name } = content.town.lane;
+    return [...rows, this.row('lane', name, lanes.want.level, lanePlans(view, lanes), { say })];
   }
 
   /** A sited work's row (the Pasture row while wild sheep or goats live in the valley or a
@@ -232,33 +222,40 @@ export class BuildSheet {
   private siteRows(
     kind: SiteKind,
     name: string,
-    shown: number,
-    view: NonNullable<BuildView['pasture']>,
+    view: BuildView['pasture'],
+    all: BuildView,
   ): HTMLElement[] {
+    if (!view) return [];
     const rows = [
-      this.levelRow(kind, name, shown),
       el('p', { 'data-testid': `build-${kind}-need` }, `Need: ${view.need}.`),
+      ...this.sitePlan(kind, name, view.plan),
+      ...underRow(all, kind),
     ];
-    const plan = view.plan;
-    if (!plan) return rows;
+    const now = feltOr(all, kind, view.plan?.words ?? view.need.split('. ')[0]!);
+    return [this.row(kind, name, view.want.level, rows, now)];
+  }
+
+  /** A sited work's plan: where and why, and Send back while nothing of it is built. */
+  private sitePlan(
+    kind: SiteKind,
+    name: string,
+    plan: NonNullable<BuildView['pasture']>['plan'],
+  ): HTMLElement[] {
+    if (!plan) return [];
+    const rows: HTMLElement[] = [];
     const line = el('p', { 'data-testid': `build-${kind}` });
     line.append(el('b', {}, name), `, ${plan.words}`);
     rows.push(line, el('p', { class: 'aside' }, `Why here: ${plan.why}.`));
     if (plan.back) {
       const sending = this.backSites.has(kind);
-      const button = el(
-        'button',
-        { type: 'button', 'data-testid': `send-back-${kind}` },
-        sending ? 'Sending back…' : 'Send back',
+      rows.push(
+        backRow(`send-back-${kind}`, sending, () => {
+          this.backSites.add(kind);
+          // The tavern and the schoolroom are house plans: they go back as one.
+          this.actions.sendBack(kind === 'pasture' ? kind : 'house', plan.id);
+          this.actions.refresh();
+        }),
       );
-      button.disabled = sending;
-      button.addEventListener('click', () => {
-        this.backSites.add(kind);
-        // The tavern and the schoolroom are house plans: they go back as one.
-        this.actions.sendBack(kind === 'pasture' ? kind : 'house', plan.id);
-        this.actions.refresh();
-      });
-      rows.push(el('div', { class: 'row' }, button));
     } else if (plan.sent) rows.push(el('p', { class: 'muted' }, 'sent back once'));
     return rows;
   }
@@ -266,30 +263,29 @@ export class BuildSheet {
   /** The Smithy row (it appears with the first ingot in the store): its level, and the plan with
    * why the colony put it there and Send back while nothing is built. No tile, no person. */
   private smithyRows(view: NonNullable<BuildView['smithy']>): HTMLElement[] {
-    const rows = [this.levelRow('smithy', 'Smithy', view.want.level)];
-    const plan = view.plan;
-    if (!plan) return [...rows, el('p', { class: 'muted' }, 'No smithy is planned.')];
+    const now = {
+      say: view.plan ? `${stands(view.plan.state)} ${view.plan.where}` : 'none planned',
+    };
+    return [this.row('smithy', 'Smithy', view.want.level, this.smithyPlan(view.plan), now)];
+  }
+
+  private smithyPlan(plan: NonNullable<BuildView['smithy']>['plan']): HTMLElement[] {
+    if (!plan) return [el('p', { class: 'muted' }, 'No smithy is planned.')];
+    const rows: HTMLElement[] = [];
     const line = el('p', { 'data-testid': 'build-smithy' });
     line.append(
       el('b', {}, 'Smithy'),
-      `, ${plan.state === 'built' ? 'built' : 'planned'} ${plan.where}. Why here: ${plan.why}.`,
+      `, ${stands(plan.state)} ${plan.where}. Why here: ${plan.why}.`,
     );
     rows.push(line);
     if (plan.back) {
-      const button = el(
-        'button',
-        { type: 'button', 'data-testid': 'send-back-smithy' },
-        this.backSmithy ? 'Sending back…' : 'Send back',
+      rows.push(
+        backRow('send-back-smithy', this.backSmithy, () => {
+          this.backSmithy = true;
+          this.actions.sendBack('smithy', plan.id);
+          this.actions.refresh();
+        }),
       );
-      button.disabled = this.backSmithy;
-      button.addEventListener('click', () => {
-        this.backSmithy = true;
-        this.actions.sendBack('smithy', plan.id);
-        this.actions.refresh();
-      });
-      const row = el('div', { class: 'row' });
-      row.append(button);
-      rows.push(row);
     } else if (plan.sent) rows.push(el('p', { class: 'muted' }, 'sent back once'));
     else if (plan.state === 'plan')
       rows.push(el('p', { class: 'muted' }, 'Building has begun: it stays.'));
@@ -304,25 +300,19 @@ export class BuildSheet {
       el('b', {}, 'Burial ground'),
       `, ${view.w} by ${view.h} tiles, ${view.dir} of the green. Why here: ${view.why}.`,
     );
-    const rows = [line];
+    const rows: HTMLElement[] = [line];
     if (view.back) {
-      const button = el(
-        'button',
-        { type: 'button', 'data-testid': 'send-back-burial' },
-        this.backBurial ? 'Sending back…' : 'Send back',
+      rows.push(
+        backRow('send-back-burial', this.backBurial, () => {
+          this.backBurial = true;
+          this.actions.sendBack('burial', view.id);
+          this.actions.refresh();
+        }),
       );
-      button.disabled = this.backBurial;
-      button.addEventListener('click', () => {
-        this.backBurial = true;
-        this.actions.sendBack('burial', view.id);
-        this.actions.refresh();
-      });
-      const row = el('div', { class: 'row' });
-      row.append(button);
-      rows.push(row);
     } else if (view.sent) rows.push(el('p', { class: 'muted' }, 'sent back once'));
     else rows.push(el('p', { class: 'muted' }, 'A grave is dug: it stays.'));
-    return rows;
+    const say = `${view.w} by ${view.h} tiles, ${view.dir} of the green`;
+    return [this.row('burial', 'Burial ground', undefined, rows, { say })];
   }
 
   /** A plan's line, why the colony chose the site, and Send back (or that it was sent back). */
@@ -330,36 +320,16 @@ export class BuildSheet {
     const out = [planLine(h), el('p', { class: 'aside' }, `Chosen: ${h.why}.`)];
     if (h.back) {
       const sending = this.back.has(h.id);
-      const button = el(
-        'button',
-        { type: 'button', 'data-testid': 'send-back' },
-        sending ? 'Sending back…' : 'Send back',
+      out.push(
+        backRow('send-back', sending, () => {
+          this.back.add(h.id);
+          this.actions.sendBack('house', h.id);
+          this.actions.refresh();
+        }),
       );
-      button.disabled = sending;
-      button.addEventListener('click', () => {
-        this.back.add(h.id);
-        this.actions.sendBack('house', h.id);
-        this.actions.refresh();
-      });
-      const row = el('div', { class: 'row' });
-      row.append(button);
-      out.push(row);
     } else if (h.sent) out.push(el('p', { class: 'muted' }, 'sent back once'));
     else out.push(el('p', { class: 'muted' }, 'Building has begun: it stays.'));
     return out;
-  }
-
-  /** The Hall row (6D Slice 4, once the town is a village), the Tavern row (6B Bundle 5) and the
-   * Schoolroom row (Bundle 6, V-189), the same shape. */
-  private hallRows(view: BuildView): HTMLElement[] {
-    const site = (kind: SiteKind, name: string, row: BuildView['tavern'] | undefined) =>
-      row ? this.siteRows(kind, name, row.want.level, row) : [];
-    return [
-      ...site('hall', content.town.hall.name, view.hall),
-      ...(view.hall ? underRow(view, 'hall') : []),
-      ...site('tavern', content.tavern.build.name, view.tavern),
-      ...site('school', content.teach.school.build.name, view.school),
-    ];
   }
 
   /** The Market row (6D Slice 6's lever, from the market right): its level, what is paved, then
@@ -368,7 +338,8 @@ export class BuildSheet {
     const m = view.market;
     if (!m) return [];
     const need = el('p', { 'data-testid': 'build-market-need' }, `Need: ${m.need}.`);
-    return [this.levelRow('market', m.name, m.want.level), need, ...underRow(view, 'market')];
+    const now = feltOr(view, 'market', m.need);
+    return [this.row('market', m.name, m.want.level, [need, ...underRow(view, 'market')], now)];
   }
 
   /** Drops levers the snapshot now shows. */

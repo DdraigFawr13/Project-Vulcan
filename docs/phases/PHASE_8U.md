@@ -11,7 +11,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 - [x] Slice 1, the cloth on every screen (UI), 2026-12-22 (V-400). The 8P playtest no longer comes first: Morgan, 2026-12-22, "continue without the play test and just go with recommended"
 - [x] Slice 2, what isn't drawn yet: round `questions-8u-s2-1`, answered 2026-12-22, every recommendation (V-398)
 - [x] Slice 3, the main screen (UI): part 1, the band, news, pins and "!" (V-404); part 2, the top line, menu, map buttons and valley's page (V-405), 2026-12-23
-- [ ] Slice 4, People, Stores, Moot and Laws (UI)
+- [ ] Slice 4, People, Stores, Moot and Laws (UI): part 1, Stores and By work (V-407), 2026-12-23
 - [ ] Slice 5, one person and the book (UI)
 - [ ] Slice 6, tapped things, cards and wide screens (UI)
 - [ ] Slice 7, light, night, snow and fire on the map (UI)
@@ -49,7 +49,7 @@ Sizes are estimates. A slice over 1,200 lines splits (VR-58). Each merges with t
 
 New tokens, two faces (Almendra, Gentium Book Plus), cloth, seams, buttons and tabs baked to images by a script, on every screen in today's layout and sizes. UI_STYLE rewritten. Try: the whole game in the new look. Done when: no old token or art piece is left in `src/ui`; text contrast is 4.5 to 1 on every cloth; the new images total at most 150 KB; the map's frame time on a production build is within 10% of main's at 18 people; every browser spec passes with only looks changed.
 
-- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/UI_STYLE.md`; `src/ui/MODULE.md`; `src/ui/tokens.css`; `src/ui/cloth.css`; `tools/draw-ui.mjs`
+- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/UI_STYLE.md`; `src/ui/MODULE.md`; `src/ui/tokens.css`; `src/ui/cloth.css`
 
 ### Slice 2: what isn't drawn yet
 

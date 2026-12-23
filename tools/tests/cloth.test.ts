@@ -7,6 +7,7 @@ import { root, walk } from '../lib.mjs';
 import { decodePng } from '../png.mjs';
 // @ts-expect-error the art tools are plain JavaScript
 import { drawUi } from '../draw-ui.mjs';
+import { content } from '../../src/content/index.ts';
 
 // Firelit cloth (docs/UI_STYLE.md, V-397): text reads at 4.5 to 1 on every cloth it is written on,
 // measured on the baked weave's lightest thread; the sheets take every colour from tokens.css; the
@@ -102,7 +103,7 @@ describe('Firelit cloth', () => {
       for (const [, name] of text.matchAll(/var\((--[\w-]+)/g))
         if (
           !css.includes(`${name}:`) &&
-          !/^--(depth|bar-h|foot-h|head|picture|wade|bank)$/.test(name!)
+          !/^--(depth|bar-h|foot-h|head|picture|wade|bank|beads?|size)$/.test(name!)
         )
           bad.push(`${path.basename(file)}: ${name} is no token`);
       if (path.basename(file) === 'tokens.css') continue;
@@ -116,6 +117,11 @@ describe('Firelit cloth', () => {
           if (!rule.trim().startsWith('.rmap')) bad.push(`${path.basename(file)}: ${rule.trim()}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  it('sews a picture for every good the stores keep', () => {
+    const drawn = Object.keys(drawUi()).filter((k) => k.startsWith('ui.good-'));
+    expect(drawn.sort()).toEqual(content.work.stock.map((s) => `ui.good-${s.good}`).sort());
   });
 
   it('loads the pieces the script draws, 150 KB at most', () => {
