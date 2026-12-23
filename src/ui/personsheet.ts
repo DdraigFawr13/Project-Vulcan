@@ -2,7 +2,7 @@
 // towards the next level, and new ways under Trade, V-221), Work (their priorities, as on the Work sheet) and Ledger (the lines
 // about them). It shows what the snapshot says; nothing here decides a rule (GAME-02).
 import type { LedgerLine, PersonView, StrangerView, WalkerView } from '../worker/index.ts';
-import { el, kvList } from './dom.ts';
+import { el, kvList, whyButton } from './dom.ts';
 import type { Panel } from './panel.ts';
 import { fillBlood, healthBody, healthKey } from './healthtab.ts';
 import { fillNeed, needRow, skillRows, whoLine } from './person.ts';
@@ -16,11 +16,7 @@ function strangerRows(s: StrangerView): HTMLElement[] {
   const rows = s.rows.map((r) => {
     const row = el('div', { class: 'prow' });
     const text = el('span', {}, r.text);
-    if (r.why)
-      text.append(
-        ' ',
-        el('button', { type: 'button', class: 'why', 'data-why': String(r.why) }, 'why?'),
-      );
+    if (r.why) text.append(' ', whyButton(r.why));
     row.append(el('b', {}, r.name), text);
     return row;
   });
@@ -55,6 +51,8 @@ const TABS: readonly [PersonTab, string][] = [
 ];
 
 export interface PersonSources {
+  /** Their pin button (pins.ts), by the name. */
+  pin(p: PersonView): HTMLElement[];
   /** The open person's Work tab rows, from the Work sheet. */
   work(p: PersonView, w: WalkerView | undefined): HTMLElement[];
   /** The ledger lines the page holds, oldest first. */
@@ -71,8 +69,7 @@ export interface PersonSources {
 function kinRow(k: NonNullable<WalkerView['kin']>[number]): HTMLElement {
   const row = el('p', { 'data-testid': 'kin' });
   row.append(el('b', {}, k.band), `: ${k.text} `);
-  if (k.why)
-    row.append(el('button', { type: 'button', class: 'why', 'data-why': String(k.why) }, 'why?'));
+  if (k.why) row.append(whyButton(k.why));
   return row;
 }
 
@@ -161,16 +158,13 @@ export class PersonSheet {
       law.append(
         el('b', {}, `Work hours: ${w.law.answer}.`),
         ` ${w.law.text} `,
-        el('button', { type: 'button', class: 'why', 'data-why': String(w.law.why) }, 'why?'),
+        whyButton(w.law.why),
       );
     }
     const home = el('p', { 'data-testid': 'home' });
     if (w.home) {
       home.append(el('b', {}, 'Home'), `: ${w.home.text} `);
-      if (w.home.why !== undefined)
-        home.append(
-          el('button', { type: 'button', class: 'why', 'data-why': String(w.home.why) }, 'why?'),
-        );
+      if (w.home.why !== undefined) home.append(whyButton(w.home.why));
     }
     this.extra.replaceChildren(
       ...(w.kin ?? []).map((k) => kinRow(k)),
@@ -196,10 +190,7 @@ export class PersonSheet {
       text.append(el('b', {}, r.text), el('br'), el('small', { class: 'aside' }, r.detail));
       const row = el('div', { class: 'prow wear', 'data-testid': 'wearing-row' });
       row.append(el('b', { class: 'slot' }, r.slot), text);
-      if (r.why !== undefined)
-        row.append(
-          el('button', { type: 'button', class: 'why', 'data-why': String(r.why) }, 'why?'),
-        );
+      if (r.why !== undefined) row.append(whyButton(r.why));
       return row;
     });
   }
@@ -237,10 +228,7 @@ export class PersonSheet {
     if (now.why !== undefined) this.now.dataset['line'] = String(now.why);
     else delete this.now.dataset['line'];
     const text = el('p', {}, `${now.text} `);
-    if (now.why !== undefined)
-      text.append(
-        el('button', { type: 'button', class: 'why', 'data-why': String(now.why) }, 'why?'),
-      );
+    if (now.why !== undefined) text.append(whyButton(now.why));
     this.now.append(el('small', {}, 'Doing now'), text);
   }
 
@@ -271,7 +259,7 @@ export class PersonSheet {
     const p = this.p!;
     const w = this.walker();
     if (p.taken) {
-      this.panel.showView('person', p.name, takenRows(p.taken));
+      this.panel.showView('person', p.name, takenRows(p.taken), this.sources.pin(p));
       return;
     }
     this.strangerShown = !!w?.stranger;
@@ -295,13 +283,12 @@ export class PersonSheet {
     this.thought.dataset['shown'] = '-';
     this.darkLine.dataset['shown'] = '-';
     const name = p.byname ? `${p.name} “${p.byname}”` : p.name;
-    this.panel.showView('person', p.home ? `${name} of ${p.home}` : name, [
-      this.now,
-      this.thought,
-      this.darkLine,
-      tabs,
-      ...this.body(p, w),
-    ]);
+    this.panel.showView(
+      'person',
+      p.home ? `${name} of ${p.home}` : name,
+      [this.now, this.thought, this.darkLine, tabs, ...this.body(p, w)],
+      this.sources.pin(p),
+    );
     this.fillNow();
     if (this.tab === 'needs') this.fillNeeds();
     if (this.tab === 'health') fillBlood(this.blood, w?.health);
@@ -352,10 +339,7 @@ export class PersonSheet {
       const text = el('span', {}, 'Came with the band ');
       // Archived lines are not held here; their "why?" may end at "older record", so it stays.
       const line = this.sources.lines().find((l) => l.id === p.arrived);
-      if (line?.why !== false)
-        text.append(
-          el('button', { type: 'button', class: 'why', 'data-why': String(p.arrived) }, 'why?'),
-        );
+      if (line?.why !== false) text.append(whyButton(p.arrived));
       arrived.append(text);
       return [...lines.map((l) => this.panel.lineRow(l)), arrived];
     }

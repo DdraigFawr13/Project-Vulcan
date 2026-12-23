@@ -33,6 +33,9 @@ function showing(world: WorldState, p: EntityRow) {
   return r && def ? { r, def } : undefined;
 }
 
+/** Whether an illness shows on `p`. */
+export const illShows = (world: WorldState, p: EntityRow): boolean => !!showing(world, p);
+
 /** The state sentence of someone showing an illness, or ''. */
 export function sickState(world: WorldState, p: EntityRow, say: Say): string {
   const s = showing(world, p);

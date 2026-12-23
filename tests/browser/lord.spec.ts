@@ -30,7 +30,7 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   const panel = page.getByTestId('panel');
   const game = page.getByTestId('game');
   // Before he is named, Stock has no tithe and Laws no Lord law.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-stock').click();
   await expect(panel.getByTestId('stock-food')).toBeVisible();
   await expect(panel.getByTestId('stock-tithe')).toHaveCount(0);
@@ -72,7 +72,7 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   await shot(page, 'reeve');
   await page.keyboard.press('Escape');
   // Laws: the Lord law, who he is, and his favour with all five steps marked and said.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-laws').click();
   await expect(panel.locator('.lawfold[data-law="lord"]')).toContainText('Loyal');
   await panel.getByRole('button', { name: 'Show the lord law' }).click();
@@ -100,7 +100,7 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   expect(await phoneRules(page)).toEqual([]);
   // Stock: the tithe block comes first, with what is owed, in the barn and set apart.
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-stock').click();
   const tithe = panel.getByTestId('stock-tithe');
   await expect(tithe).toContainText('The tithe');

@@ -1,152 +1,16 @@
-/* Firelit cloth (docs/UI_STYLE.md), P2.5 to P2.7: the portrait strip and alert line under the
-   bar, the person sheet's tabs, the Work sheet and the Alerts sheet. Tokens only (tokens.css). */
+/* Firelit cloth (docs/UI_STYLE.md), P2.5 to P2.7: the person sheet's tabs and the Work sheet.
+   The band and the news are in cloth-band.css. Tokens only (tokens.css). */
 
-/* The sheet starts under the bar, which grows by the strip and the alert line. */
+/* The sheet starts under the bar and ends at the foot of the screen, over the band's end. */
 @media (min-width: 641px) {
   .panel {
     top: var(--bar-h, 64px);
-    max-height: calc(100% - var(--bar-h, 64px) - 290px);
+    max-height: calc(100% - var(--bar-h, 64px));
   }
-}
-
-/* The portrait strip: a face per person on cloth, ringed by their mood. */
-.strip {
-  flex: 1 0 100%;
-  display: flex;
-  gap: 2px;
-  min-width: 0; /* else the faces' full row sets the strip's least width */
-  max-width: 480px;
-}
-/* A large colony's faces scroll sideways rather than squeezing each to a sliver and its name to a
-   letter (Morgan, 2026-11-23, 17 colonists). The padding, taken back by the margin, keeps the
-   hurt badge and the ember ring inside the scroll box. */
-.facerow {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  touch-action: pan-x;
-  padding-top: 4px;
-  margin-top: -4px;
-}
-.facerow::-webkit-scrollbar {
-  display: none;
-}
-/* More faces past the edge: the last one fades out, so the row reads as one that scrolls. */
-.facerow.more {
-  mask-image: linear-gradient(to right, var(--cream) calc(100% - 32px), transparent);
-}
-#hud button.pslot {
-  flex: 1 0 var(--slot-w);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  min-width: var(--slot-w);
-  min-height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-image: none;
-  background: none;
-}
-.pslot .face {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 3px solid var(--mood-ok);
-  background: var(--woven), var(--button);
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0 0 2px var(--night);
-}
-/* The ring is the face's frame: the arrival card's .portrait border would widen the canvas to
-   46 px inside a 40 px ring and push the head off centre (Morgan, Phase 3 playtest). */
-.pslot .face canvas {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  image-rendering: pixelated;
-}
-.pslot.low .face {
-  border-color: var(--mood-low);
-}
-.pslot.bad .face {
-  border-color: var(--mood-bad);
-}
-.pslot.sel .face {
-  box-shadow:
-    0 0 0 2px var(--night),
-    0 0 0 4px var(--ember-text);
-}
-/* A need under its line (V-391): a dark tag over the face's foot, amber once it is an alert. */
-.pslot .ntag {
-  position: absolute;
-  top: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0 3px;
-  font: 700 11px/13px var(--text);
-  color: var(--cream);
-  background: var(--plum-deep);
-  border: 1px solid var(--seam);
-  white-space: nowrap;
-  pointer-events: none;
-}
-.pslot .ntag.alert {
-  background: var(--mood-low);
-  color: var(--night);
-}
-.pslot .ntag[hidden] {
-  display: none;
-}
-.pslot .pname {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font: 700 14px/1 var(--display);
-  color: var(--cream);
-  text-shadow: 0 1px 2px var(--night);
-}
-
-/* The alert line: the newest notable line, with the count not yet read. */
-#hud button.alertplate {
-  flex: 1 0 100%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 480px;
-  padding: 0 4px 0 2px;
-  border-width: 8px;
-  border-image: var(--stitch) 20 / 8px round;
-  color: var(--cream);
-  font: 400 16px/1.2 var(--text);
-  text-align: left;
-}
-#hud button.alertplate[hidden] {
-  display: none;
-}
-.alertplate .txt {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.alertplate .count {
-  box-sizing: border-box;
-  min-width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 13px;
-  background: var(--bang-ground);
-  color: var(--bang);
-  font: 700 14px/1 var(--text);
-  text-shadow: none;
-  border: 2px solid var(--bang);
+  /* The map's buttons step aside for it. */
+  #hud:has(.panel:not([hidden])) :is(.zoom, .mapbtns) {
+    right: calc(min(380px, 40vw) + 8px);
+  }
 }
 
 /* Sheets. */
@@ -458,78 +322,6 @@ table.grid th small {
   display: block;
 }
 
-/* Hurt and dead on the strip (P5.6, P5.8): a red "+" badge on the hurt; the dead greyed, with a "†". */
-#hud button.pslot {
-  position: relative;
-}
-#hud button.pslot[hidden] {
-  display: none;
-}
-.pslot .hbadge {
-  position: absolute;
-  top: -2px;
-  right: calc(50% - 26px);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--bang);
-  border: 1px solid var(--bang-ground);
-  color: var(--bang-ground);
-  font: 700 13px/14px var(--text);
-  text-align: center;
-}
-.pslot .hbadge[hidden] {
-  display: none;
-}
-.pslot.dead .hbadge {
-  background: var(--night);
-}
-.pslot.dead .face canvas {
-  filter: grayscale(1) brightness(0.7);
-}
-.pslot.dead .face {
-  border-color: var(--plain-thread);
-}
-
-/* Taken by the Fair Folk (P7 Slice 9, V-364 q4): a greyed face with the word over its foot, so
-   it never reads as grey alone (a mood or a death). */
-.pslot.taken .face canvas {
-  filter: grayscale(1) brightness(0.8);
-}
-.pslot.taken .face {
-  border-color: var(--plain-thread);
-  position: relative;
-}
-.pslot .ptaken {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--night);
-  color: var(--cream);
-  font: 11px/13px var(--text);
-  text-align: center;
-}
-
-/* A dark path on the strip (6E Slice 5): a small dark diamond on cream, hollow while secret, filled once
-   known; top left, so it never covers the hurt badge. Not red: it is a mark, not an alarm. */
-.pslot .darkmark {
-  position: absolute;
-  top: 0;
-  left: calc(50% - 25px);
-  width: 11px;
-  height: 11px;
-  transform: rotate(45deg);
-  background: var(--cream);
-  border: 2px solid var(--night);
-  box-shadow: 0 0 0 1px var(--cream);
-}
-.pslot .darkmark.known {
-  background: var(--night);
-}
-.pslot .darkmark[hidden] {
-  display: none;
-}
 /* Its name on the person sheet: a cream outline, dashed while secret, solid once known. */
 .darktag {
   display: inline-block;
@@ -642,16 +434,6 @@ table.grid th small {
 .hurtrow select,
 .hurtrow button {
   min-height: 44px;
-}
-
-/* The Names button at the strip's end (Morgan, 2026-10-25): a patch like the bar's, lit while
-   the names show. */
-/* A whole width, so the faces beside it scroll all the way to the last one's edge. */
-#hud button.namesbtn {
-  flex: 0 0 72px;
-  align-self: flex-start;
-  height: var(--tap);
-  padding: 0 2px;
 }
 
 /* Memories and thoughts (P6.2, V-154): the Thinking line under Doing now, in the reading face;
@@ -779,59 +561,4 @@ table.grid th small {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.pslot .gface {
-  position: absolute;
-  top: 34px;
-  right: calc(50% - 27px);
-  width: 18px;
-  height: 18px;
-  fill: var(--night);
-  stroke: var(--gilt-leaf);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-.pslot .gface.known {
-  fill: var(--gilt-leaf);
-  stroke: var(--night);
-  stroke-width: 3.2;
-  paint-order: stroke;
-}
-.pslot .gface.s-air {
-  fill: none;
-  stroke: var(--gilt-leaf);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-.pslot .gface .pupil {
-  fill: var(--gilt-leaf);
-  stroke: none;
-}
-.pslot .gface.known .pupil {
-  fill: var(--night);
-}
-.pslot .gface.known.s-air {
-  stroke-width: 3.4;
-}
-
-/* The alert line and, at its right end, the bell (P8 Slice 3, V-378 q2): always there, ember
- * while it rings. */
-#hud .alertrow {
-  flex: 1 0 100%;
-  /* Narrower than its longest line, so a long alert cuts short and Bell stays on screen. */
-  min-width: 0;
-  display: flex;
-  gap: 6px;
-  max-width: 540px;
-}
-#hud .alertrow button.alertplate {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-#hud button.bellplate {
-  flex: 0 0 56px;
-  min-width: 48px;
-  min-height: 44px;
-  margin-left: auto;
 }

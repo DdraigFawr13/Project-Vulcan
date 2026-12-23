@@ -1,6 +1,6 @@
-// Finding people on the map (Morgan, 2026-10-25): a face on the strip moves the camera to that
+// Finding people on the map (Morgan, 2026-10-25): a figure in the band moves the camera to that
 // person, on their level, clear of the sheet; the person whose sheet is open wears a ring on the
-// map; the strip's names button rings and names everyone. The view only: nothing here selects,
+// map; the Names button rings and names everyone. The view only: nothing here selects,
 // orders or moves anyone (V-015, V-041).
 import type { Renderer } from '../render/index.ts';
 import type { Panel } from './panel.ts';

@@ -11,6 +11,7 @@ import {
 } from '../worker/index.ts';
 import { showArrival } from './arrival.ts';
 import { finding } from './finding.ts';
+import { keepClear } from './insets.ts';
 import { gameKey } from './keys.ts';
 import { Hud, type PanelButton } from './hud.ts';
 import { Orders } from './orders.ts';
@@ -86,11 +87,6 @@ const hud = new Hud(
   },
   debug,
 );
-// The bar wraps on a phone and holds the strip: keep the camera and a desktop sheet clear of it.
-new ResizeObserver(() => {
-  renderer.setTopInset(hud.bar.offsetHeight);
-  hudRoot.style.setProperty('--bar-h', `${hud.bar.offsetHeight}px`);
-}).observe(hud.bar);
 const panel = new Panel(
   hudRoot,
   {
@@ -121,7 +117,7 @@ const stops = new Stops(panel, (settings, pauseWords) => {
   hud.time.pauseKinds(pauseWords);
 });
 const sheets = new Sheets({
-  bar: hud.bar,
+  root: hudRoot,
   panel,
   send,
   tick: () => worldTick,
@@ -138,6 +134,7 @@ const sheets = new Sheets({
   asks: (waiting) => hud.showAsks(waiting),
   ...finding(renderer, panel, (z) => setLevel(z, true)),
 });
+keepClear(renderer, hudRoot, hud.bar);
 stops.more = () => sheets.recapRows();
 const picker = new Picker(hudRoot, {
   settle: (chosen) => {
@@ -203,7 +200,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       people = message.people;
       green = message.green;
       arriving = message.from === 'seed' && message.fresh && people.length > 0;
-      sheets.setPeople(people);
+      sheets.setPeople(people, message.seed);
       // A loaded world starts paused, like a new one.
       pace.reset();
       hud.time.reset();

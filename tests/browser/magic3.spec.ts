@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { clickMap, phoneRules, settle } from './helpers';
 
 // P7 Slice 9 part 2 (V-364 defaults), in its own spec at 390 px, paused. Test mode lays a finished
 // stone circle at the tapped tile and a called rain ("Show the magic"): the tile's page names the
@@ -11,9 +11,7 @@ test('a stone circle on its tile page and a called rain, while paused', async ({
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'anvil', 1);
   const panel = page.getByTestId('panel');
-  const canvas = page.getByTestId('game').locator('canvas');
-  const box = (await canvas.boundingBox())!;
-  await canvas.click({ position: { x: box.width / 2 - 60, y: box.height / 2 - 120 } });
+  await clickMap(page, -60, -224);
   await panel.getByRole('button', { name: 'Show the magic' }).click();
 
   await expect(panel.getByTestId('magic-head')).toHaveText('the Stone Circle');

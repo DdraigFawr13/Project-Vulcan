@@ -26,6 +26,7 @@ import {
 import { createPace, jump, jumpDone, setSpeed, SKIP_MS, ticksDue } from './pace.ts';
 import { cutJump, runTicks, type Clock } from './clock.ts';
 import { alertsSim, landing, landingsOf, stopSettings } from './stops.ts';
+import { bandFeed } from './bandview.ts';
 import { cardView } from './cardview.ts';
 import { changedChunks } from './chunksent.ts';
 import { recapFeed } from './recaps.ts';
@@ -80,6 +81,8 @@ let sent: number[][] = [];
 let sentBuild = '';
 /** Everyone goes out again when someone comes, stays or leaves (P5.9). */
 const peopleSent = peopleFeed();
+/** The band's order goes out when it changes; the pins are the page's (8U Slice 3). */
+const bandSent = bandFeed();
 /** The animals go out only when one has moved. */
 const animals = animalFeed();
 /** Surface chunks go out again as known land grows; the flags only when they change (6W S6). */
@@ -164,6 +167,9 @@ function snapshot(w: WorldState): void {
   }
   const chunks = changedChunks(w, sent, knownSent.grown(w.map, w.tick));
   const finds = findsSent.next(w);
+  const walkers = withLying(w, walkersOf(w));
+  const needy = new Set(walkers.flatMap((p) => (p.needsYou ? [p.id] : [])));
+  const band = bandSent.next(w, needy, alertsSim(sim, clock.stops).notable);
   const [reeve, tithe, fight] = [reeveView(w), titheView(w), fightView(w)];
   post(
     {
@@ -187,7 +193,8 @@ function snapshot(w: WorldState): void {
       weather: weatherOf(w),
       aura: w.map.auraSpots.map(({ school, x, y, z, strength }) => ({ school, x, y, z, strength })),
       timing: timing.view,
-      walkers: withLying(w, walkersOf(w)),
+      walkers,
+      ...(band && { band }),
       ...(moved && { animals: moved }),
       ...(finds && { finds }),
       ...(reeve && { reeve }),
@@ -216,6 +223,7 @@ function adopt(w: WorldState, from: 'seed' | 'save'): void {
   sent = [];
   sentBuild = '';
   peopleSent.next(w);
+  bandSent.reset();
   animals.reset();
   knownSent.reset();
   findsSent.reset();
@@ -302,6 +310,9 @@ const CONTROLS: { [K in Control['type']]: (m: Extract<Control, { type: K }>) => 
   },
   setRecaps(m) {
     clock.recaps = { season: m.recaps.season === true, year: m.recaps.year === true };
+  },
+  setPins(m) {
+    bandSent.pin(m.people);
   },
   lookAgain() {
     // Only on arrival and only once: the same seed made again with the band's second choice.

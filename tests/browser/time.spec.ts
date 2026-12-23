@@ -85,7 +85,7 @@ test('What stops play has a row per kind, opens from the tray and ⋯, and is ke
   expect(JSON.parse(kept ?? '{}')).toMatchObject({ death: 'pause', attack: 'note' });
   expect(await phoneRules(page)).toEqual([]);
   await page.getByRole('button', { name: 'Close panel' }).click();
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-stops').click();
   await expect(panel).toContainText('What stops play');
   // The tray's note follows the sheet: deaths now end a jump early.

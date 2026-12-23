@@ -1,6 +1,6 @@
 // Thought bubbles over the map (P6.2, V-154): the person whose sheet is open has their thought
 // over their head while it is open; anyone else's shows for SHOW_MS when their thought changes,
-// at most OTHERS at once. Bubbles show only at 1x or closer, never under the bar or on top of
+// at most OTHERS at once. Bubbles show only at 1x or closer, never under the bar or the band, or on top of
 // another bubble: one that would meet the bar sits below the head, one that would cover another
 // is left out. Cream on night cloth (cloth-play.css `.bubble`), never a button (V-041):
 // view state only, and the words are the worker's.
@@ -26,7 +26,7 @@ const meets = (a: Box, b: Box): boolean =>
 
 export class Bubbles {
   private selected: number | undefined;
-  private topInset = 0;
+  private insets = { top: 0, bottom: 0 };
   private clock = 0;
   private readonly thoughts = new Map<number, string>();
   /** Until when (on `clock`) a changed thought shows, by person. */
@@ -51,8 +51,8 @@ export class Bubbles {
     this.selected = id;
   }
 
-  setTopInset(px: number): void {
-    this.topInset = px;
+  setInsets(top: number, bottom: number): void {
+    this.insets = { top, bottom };
   }
 
   /** Each snapshot: a thought that changed (after the first one seen) shows for a while. */
@@ -103,7 +103,10 @@ export class Bubbles {
         top: y + HEAD * cam.zoom,
         bottom: y + HEAD * cam.zoom + h,
       };
-      const fits = (r: Box) => r.top >= this.topInset && !placed.some((p) => meets(p, r));
+      const fits = (r: Box) =>
+        r.top >= this.insets.top &&
+        r.bottom <= this.layer.clientHeight - this.insets.bottom &&
+        !placed.some((p) => meets(p, r));
       const spot = fits(above) ? above : fits(below) ? below : undefined;
       if (!spot) {
         b.remove();

@@ -75,6 +75,23 @@ export async function settle(
   await expect(page.locator('.pslot').first()).toBeVisible();
 }
 
+/** The part of the map the page leaves clear, between the bar and the band under it, in page px;
+ * `middle` is where the camera centres. */
+export const clearMap = (page: Page) =>
+  page.evaluate(() => {
+    const edge = (name: string) =>
+      parseFloat(document.getElementById('hud')!.style.getPropertyValue(name));
+    const [top, bottom] = [edge('--bar-h'), innerHeight - edge('--foot-h')];
+    const middle = { x: innerWidth / 2, y: (top + bottom) / 2 };
+    return { top, bottom, height: bottom - top, middle };
+  });
+
+/** A click on the map, `dx` and `dy` px from the middle of its clear part. */
+export async function clickMap(page: Page, dx: number, dy: number) {
+  const { middle } = await clearMap(page);
+  await page.mouse.click(middle.x + dx, middle.y + dy);
+}
+
 /** Next event once: runs to the next notable line set to Pause or Slow (with `settle`'s Slow, any
  * notable line) and waits until it has stopped there, paused. */
 export async function skipOnce(page: Page) {

@@ -10,7 +10,7 @@ test('the Build sheet has a Tavern row that waits for the harvest home', async (
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'smoke', 2);
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-build').click();
   const panel = page.getByTestId('panel');
   const need = panel.getByTestId('build-tavern-need');

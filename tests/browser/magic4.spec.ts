@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { clickMap, phoneRules, settle } from './helpers';
 
 // P7 Slice 9 part 3 (V-364 q2, q5), in the alone lane (it jumps a month so a house stands), at
 // 390 px, paused. Test mode's "Show the magic" wards the first house and lays a raised ox by its
@@ -20,17 +20,15 @@ test('a ward mark and a raised beast by a door, on the map, while paused', async
   });
   await page.keyboard.press('Escape');
   const panel = page.getByTestId('panel');
-  const canvas = game.locator('canvas');
-  const box = (await canvas.boundingBox())!;
   const show = panel.getByRole('button', { name: 'Show the magic' });
   // Free ground for the order: the first tap whose page offers the test tools.
   for (const [dx, dy] of [
-    [-150, -160],
-    [150, -160],
-    [-150, 100],
-    [150, 100],
+    [-150, -224],
+    [150, -224],
+    [-150, 0],
+    [150, 0],
   ] as const) {
-    await canvas.click({ position: { x: box.width / 2 + dx, y: box.height / 2 + dy } });
+    await clickMap(page, dx, dy);
     if (await show.isVisible({ timeout: 1000 }).catch(() => false)) break;
     await page.keyboard.press('Escape');
   }

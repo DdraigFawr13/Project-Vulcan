@@ -80,6 +80,12 @@ interface Shown extends Dressed {
   abed: boolean;
 }
 
+/** The way a step faces: along its longer side. */
+function headingOf(dx: number, dy: number): Facing {
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'e' : 'w';
+  return dy > 0 ? 's' : 'n';
+}
+
 /** A person's lying state from the snapshot (P5.6, P5.8): down, dead, buried or asleep (and in
  * what), and carried. */
 interface Lying {
@@ -334,8 +340,7 @@ export class PeopleSprites {
         this.work?.draw(s, seen, { facing, bob: 0 });
         continue;
       }
-      const facing: Facing =
-        Math.abs(d.dx) > Math.abs(d.dy) ? (d.dx > 0 ? 'e' : 'w') : d.dy > 0 ? 's' : 'n';
+      const facing = headingOf(d.dx, d.dy);
       if (d.dx) s.side = d.dx > 0 ? 'e' : 'w';
       s.walked += delta;
       const { frame, bob } = stepOf(s);

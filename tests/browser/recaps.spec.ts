@@ -63,7 +63,7 @@ test('the Ledger has a Chronicle tab listing every recap', async () => {
 });
 
 test('What stops play has the two recap switches, kept on the device', async () => {
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-stops').click();
   await expect(page.getByTestId('recaps-season-off')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('recaps-season-on').click();
@@ -80,7 +80,7 @@ test('What stops play has the two recap switches, kept on the device', async () 
 test('the switches hold in a new game on the same device', async () => {
   const other = await page.context().newPage();
   await settle(other, 'smoke', 1, true, 'note', {}, true);
-  await other.getByRole('button', { name: 'More' }).click();
+  await other.getByRole('button', { name: /^More/ }).click();
   await other.getByTestId('open-stops').click();
   await expect(other.getByTestId('recaps-season-on')).toHaveAttribute('aria-pressed', 'true');
   await expect(other.getByTestId('recaps-year-off')).toHaveAttribute('aria-pressed', 'true');

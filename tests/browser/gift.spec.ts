@@ -34,7 +34,7 @@ test('a secret Gifted shows to the player alone, and the Laws page does not name
   expect(await phoneRules(page)).toEqual([]);
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-laws').click();
   await panel.getByRole('button', { name: 'Show the strange ways law' }).click();
   await expect(panel).toContainText('The Gifted the valley knows of');

@@ -37,7 +37,7 @@ test('the market page opens from the town page; a strain shows on the Build shee
   const felt = panel.getByTestId('build-felt');
   for (let n = 0; n < 6; n += 1) {
     await monthOnce(page);
-    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: /^More/ }).click();
     await page.getByTestId('open-build').click();
     if (await felt.count()) break;
     await page.keyboard.press('Escape');

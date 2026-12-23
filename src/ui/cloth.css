@@ -141,7 +141,7 @@ body,
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
-    z-index: 1; /* above the strip's badged faces (P5.6, P5.8) */
+    z-index: 1;
     flex-direction: column;
     min-width: 168px;
     padding: 4px;
@@ -159,7 +159,7 @@ body,
 
 /* Level, zoom and the debug line: small cloth patches on the map. */
 .debug {
-  bottom: max(8px, env(safe-area-inset-bottom));
+  bottom: calc(var(--foot-h, 0px) + 8px);
   padding: 6px 10px;
   background: var(--shade);
   border: 2px solid var(--night);
@@ -167,7 +167,7 @@ body,
 /* The tile under the pointer, on a slip of cloth. */
 .readout {
   left: 8px;
-  bottom: max(8px, env(safe-area-inset-bottom));
+  bottom: calc(var(--foot-h, 0px) + 44px);
   padding: 2px 6px;
   font: 400 15px/1.2 var(--text);
 }
@@ -175,14 +175,13 @@ body,
   font-family: var(--display);
 }
 .debug {
-  right: 8px;
-  z-index: 2;
+  left: 8px;
   font: 700 13px/1.2 var(--text);
   color: var(--cream-soft);
 }
 .zoom {
   right: 8px;
-  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 44px);
+  bottom: calc(var(--foot-h, 0px) + 60px);
   flex-direction: column;
   gap: 2px;
 }
@@ -287,7 +286,7 @@ body,
     max-height: var(--sheet);
   }
   /* The sheet covers the zoom buttons' corner; pinch still zooms while it is open. */
-  #hud:has(.panel:not([hidden])) :is(.zoom, .readout, .debug) {
+  #hud:has(.panel:not([hidden])) :is(.zoom, .readout, .debug, .mapbtns) {
     display: none;
   }
 }
