@@ -88,7 +88,7 @@ Measured on main `0dbaa56`, one 672-day run each, no input after day 1, starting
 - Pace: harsh laws will leave valleys emptier (Smoke 2 ended at 4 people and Tallow 1 at 3 already). That is allowed; check the ledger still has stories.
 - Every new history shifts long runs: tests that pin a stranger's day need their example found again, not loosened.
 
-## Build (V-402)
+## Build (V-403)
 
 - **Who comes (band):** `notice.ts` throws every pair's die each day at `strangers.draw.hour` on the stream `notice`, whether or not anyone may come, and the first pair to hit sets out (`come.ts`). The month's odds stay in `odds.ts`. `abroad.ts` keeps the table `heard`: each law as the neighbours last heard it, updated once a change has stood `notice.word` days. Rows of `strangers.json` `notice.laws` say, for some settings of a law, how many percent it makes of everyone (`all`) and of a reason (`who`), a reason it `opens`, and the words that draw and keep away. A valley with no neighbours keeps its monthly draw by the road (`strangers.ts` `drawRoad`).
 - **Kept away:** a pair whose die would have hit with no laws at all, and did not only because of one that puts its reason off, gives the season's one `people.keptAway` line, citing that law.
