@@ -1,5 +1,5 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
-import { chooseSpeed, stopsAll } from './helpers';
+import { chooseSpeed, mapDrawn, stopsAll } from './helpers';
 
 // A bug that reached Morgan (VR-23), Phase 3 playtest: "I got the zoom and pan stuck somehow and
 // couldn't select any tiles or move except zooming in and out." A finger lifted from a line the
@@ -53,10 +53,11 @@ test('pan and tile taps keep working after a pinch and after a lift off a redraw
     await touch(cdp, 'touchStart', [[x, y, f]]);
     await touch(cdp, 'touchEnd', []);
   };
-  const drag = async (x: number, y: number, by: number) => {
+  const drag = async (x: number, y: number, dx: number, dy: number) => {
     const f = id++;
     await touch(cdp, 'touchStart', [[x, y, f]]);
-    for (let k = 1; k <= 10; k++) await touch(cdp, 'touchMove', [[x - k * by, y - k * by, f]]);
+    for (let k = 1; k <= 10; k++)
+      await touch(cdp, 'touchMove', [[x + (k * dx) / 10, y + (k * dy) / 10, f]]);
     await touch(cdp, 'touchEnd', []);
   };
   const sheet = page.locator('.panel');
@@ -100,20 +101,33 @@ test('pan and tile taps keep working after a pinch and after a lift off a redraw
   await expect(sheet).toBeHidden();
   await page.getByTestId('speed-0').tap(); // it runs at 1×
 
-  // One finger still pans: the tile under the same spot moves on by the drag, and a tap selects it.
-  await tap(...at);
-  await expect(sheet).toBeVisible();
-  const before = await tileShown(page);
-  await page.getByRole('button', { name: 'Close panel' }).tap();
-  await drag(...at, 12);
-  await tap(...at);
-  await expect(sheet).toBeVisible();
-  const after = await tileShown(page);
+  /** Taps the map there and reads the tile it selects, then closes the tile's sheet. */
+  const tileAt = async (x: number, y: number) => {
+    await mapDrawn(page);
+    await tap(x, y);
+    await expect(sheet).toBeVisible();
+    const tile = await tileShown(page);
+    await page.getByRole('button', { name: 'Close panel' }).tap();
+    await expect(sheet).toBeHidden();
+    return tile;
+  };
+
+  // One finger still pans, and a tap selects a tile. A pan carries the tile under the finger to
+  // where the finger lifts; a drag read as a pinch zooms about a point between the finger and the
+  // stuck one, so that tile ends elsewhere. The tile's shift at one spot is not enough: the clock
+  // sits up and left, on the drag's own line, and there the zoom shifts it up and left as a pan
+  // does (this passed without the fix until 2026-12-23). So a second drag goes across that line.
+  const before = await tileAt(...at);
+  await drag(...at, -120, -120);
+  expect(await tileAt(at[0] - 120, at[1] - 120), 'the tile dragged up and left').toEqual(before);
+  const after = await tileAt(...at);
   // 120 screen px up and left at the same zoom: the same few tiles on each axis, give or take the
-  // part tile either side. A drag read as a pinch zooms instead, about a point off to one side.
+  // part tile either side.
   const moved = [after[0] - before[0], after[1] - before[1]];
   expect(moved.every((d) => d > 0) && Math.abs(moved[0]! - moved[1]!) <= 1, `moved ${moved}`).toBe(
     true,
   );
+  await drag(...at, 120, -120);
+  expect(await tileAt(at[0] + 120, at[1] - 120), 'the tile dragged up and right').toEqual(after);
   await context.close();
 });
