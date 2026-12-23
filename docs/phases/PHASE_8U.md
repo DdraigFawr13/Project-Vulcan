@@ -15,7 +15,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 - [x] Slice 5, one person and the book (UI): one person (V-409); the book (V-410), 2026-12-23
 - [x] Slice 6, tapped things, cards and wide screens (UI): part 1, tapped things and cards (V-411); part 2, wide and start screens (V-412), 2026-12-23
 - [ ] Slice 7, light, night, snow and fire on the map (UI)
-- [ ] Slice 8, map people (design round, then UI in two parts)
+- [ ] Slice 8, map people: round `questions-8u-s8-1`, 2026-12-23, recommendations taken, open for changes (V-413); then UI in two parts
 - [ ] Review
 
 ## What stays
@@ -89,9 +89,9 @@ Day shade, light that stays in its room, bright snow, flames that start small an
 
 ### Slice 8: map people
 
-First a design round: all seven peoples walking, working, carrying, hurt and asleep, drawn from the parts table, beside today's. Then two builds: standing and walking; work and the rest. Done when: in a crowd of 18, no two people on screen share dress, hair and hat; every job motion still shows.
+Designed: `docs/MAP_PEOPLE.md`. Two builds: standing and walking; work and the rest. Done when: in a crowd of 18, no two people on screen share dress, hair and hat; every job motion still shows.
 
-- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/ART_DIRECTION.md`; `src/render/MODULE.md`; `src/render/people.ts`; `src/render/at-work.ts`
+- Reading list: `docs/MAP_PEOPLE.md`; `src/render/MODULE.md`; `src/render/people.ts`; `src/render/at-work.ts`
 
 ### Review
 
