@@ -14,6 +14,7 @@ import {
   toolWaits,
   type EntityRow,
   type WorldState,
+  underAge,
 } from '../engine/index.ts';
 import { lowestNeed, needsYou } from './bandview.ts';
 import { coatOf, wearingRows } from './clothesview.ts';
@@ -80,7 +81,7 @@ export function peopleOf(world: WorldState): PersonView[] {
             const def = content.traits.find((d) => d.id === t['trait']);
             return { name: def?.name ?? String(t['trait']), description: def?.description ?? '' };
           }),
-        ...orientationOf(p),
+        ...orientationOf(world, p),
       ],
       look: {
         hair: p['hair'] as string,
@@ -97,10 +98,11 @@ export function peopleOf(world: WorldState): PersonView[] {
   });
 }
 
-/** Whom they are drawn to (P6.1), shown as a trait once the family system has drawn it. */
-function orientationOf(p: EntityRow): { name: string; description: string }[] {
+/** Whom they are drawn to (P6.1), shown as a trait once the family system has drawn it and they
+ * are old enough to court (V-401). */
+function orientationOf(world: WorldState, p: EntityRow): { name: string; description: string }[] {
   const def = content.family.orientations.find((o) => o.id === p['orientation']);
-  if (!def) return [];
+  if (!def || underAge(world, content, p)) return [];
   return [{ name: (p['sex'] === 'f' && def.woman) || def.name, description: def.description }];
 }
 
@@ -114,7 +116,7 @@ export function peopleFeed() {
         // Everyone is a year older, and a child a little taller (8U Slice 3).
         clockAt(world.tick, content.calendar).year,
         (world.entities['person'] ?? []).map((p) => [
-          ...[p.id, p['status'], p['orientation']],
+          ...[p.id, p['status'], p['orientation'], underAge(world, content, p)],
           takenRow(world, p)?.id ?? 0,
         ]),
       ]);

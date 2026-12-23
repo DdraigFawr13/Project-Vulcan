@@ -29,7 +29,7 @@ export function mourning(world: WorldState, content: EngineContent, p: EntityRow
   );
 }
 
-/** Whether `p` is free to court: unwed, grown and not mourning a spouse. */
+/** Whether `p` is free to court: unwed, of courting age and not mourning a spouse. */
 const free = (world: WorldState, content: EngineContent, p: EntityRow): boolean =>
   unwed(world, content, p) && !mourning(world, content, p);
 
@@ -44,7 +44,7 @@ function match(content: EngineContent, p: EntityRow, q: EntityRow): boolean {
   return drawnTo(content, p, q) && drawnTo(content, q, p);
 }
 
-/** Whether two may court: both free (unwed, grown, not mourning a spouse) and a match. */
+/** Whether two may court: both free (unwed, of courting age, not mourning a spouse) and a match. */
 export const mayCourt = (
   world: WorldState,
   content: EngineContent,

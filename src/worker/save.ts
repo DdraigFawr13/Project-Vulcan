@@ -1,6 +1,6 @@
 // The save record and its check. The worker builds a save from the running world and checks one
 // before it replaces the running world, so a refused save never touches the game in progress.
-import { type Schemas, tablesProblem, type WorldState } from '../engine/index.ts';
+import { type Schemas, tablesProblem, unpairYoung, type WorldState } from '../engine/index.ts';
 import { fitsContent, isObject, stateShaped, type SaveContent } from './savecheck.ts';
 
 /** Raised when a save's format version changes; older saves need not load before launch. */
@@ -108,5 +108,6 @@ export function checkSave(
   mendMade(world);
   const tablesWrong = tablesProblem(world, tables);
   if (tablesWrong) throw new Error(`The save is damaged: ${tablesWrong}.`);
+  unpairYoung(world, content);
   return world;
 }
