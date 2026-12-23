@@ -73,8 +73,11 @@ export class HomesPage {
     this.person = person;
   }
 
-  setPeople(people: readonly PersonView[]): void {
+  /** The people changed; in the same valley (`keep`) the homes opened stay open. */
+  setPeople(people: readonly PersonView[], keep = false): void {
     this.people = people;
+    this.key = ''; // drawn again: a face, or who a tap opens, may be new
+    if (!keep) this.unfolded.clear();
   }
 
   snapshot(walkers: readonly WalkerView[], homes: readonly HomeView[] | undefined): void {
@@ -93,8 +96,9 @@ export class HomesPage {
       return h.id < 0 ? 1e6 - h.id : at < 0 ? 1e5 : at;
     };
     all.sort((a, b) => place(a) - place(b));
+    // What is unfolded is left out: a tap has already shown it.
     const said = all.map((h) => [h.id, h.name, h.people.map((id) => [id, this.word(id)])]);
-    const key = JSON.stringify([said, [...this.unfolded]]);
+    const key = JSON.stringify(said);
     if (!open && key === this.key) return false;
     this.key = key;
     panel.showView('people', 'People', this.rows(all));

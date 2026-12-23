@@ -35,6 +35,12 @@ export interface LawActions {
 
 /** The law whose page lists the homes set out under it (content `town.law.id`). */
 const TOWN_WAYS = content.town.law.id;
+/** What a faction against a law is doing, on the law's line. */
+const FACTION_SAYS = {
+  open: 'ask for a change and wait for your answer',
+  stood: 'still want it changed',
+  ignored: 'still want it changed',
+};
 
 /** What each setting of law `id` asks, from content: its sentence, or its hours. */
 function asks(id: string, setting: string, customary: HoursView): string {
@@ -107,6 +113,8 @@ export class LawSheet {
   private safeSent: number | undefined;
   /** The law whose page is up, if any; else the list. */
   private open: string | undefined;
+  /** How far down the list was when a law was opened from it. */
+  private listAt = 0;
   private readonly standing = new StandingLine();
   /** The latest homes set out under the Town ways law (6D Slice 4), from the snapshot. */
   homes: LedgerLine[] = [];
@@ -145,6 +153,7 @@ export class LawSheet {
   /** Opens law `id`'s page, or the list. */
   turn(id?: string): void {
     this.open = id;
+    this.listAt = 0;
   }
 
   /** The page's name: the law's, or the list's. */
@@ -158,9 +167,13 @@ export class LawSheet {
     return law ? this.page(view, law) : this.list(view);
   }
 
-  private go(id: string | undefined): void {
+  /** From the list to a law, or back to where the list was. */
+  private go(id: string | undefined, from: HTMLElement): void {
+    const page = from.closest<HTMLElement>('[data-testid="panel"]');
+    if (id) this.listAt = page?.scrollTop ?? 0;
     this.open = id;
     this.actions.refresh();
+    if (!id && page) page.scrollTop = this.listAt;
   }
 
   /** Every law on a line: those people answer on dyed cloth, then the rest two abreast, each in
@@ -191,7 +204,7 @@ export class LawSheet {
     const against = view.colony.factions.filter((f) => f.law === l.id);
     const said = [
       l.answers.length ? tally(l.answers) : '',
-      ...against.map((f) => `${f.name} (${f.count}) ask for a change`),
+      ...against.map((f) => `${f.name} (${f.count}) ${FACTION_SAYS[f.state]}`),
     ].filter(Boolean);
     const b = el('button', {
       type: 'button',
@@ -208,7 +221,7 @@ export class LawSheet {
     if (said.length) b.append(el('small', {}, said.join(' · ')));
     if (against.some((f) => f.state === 'open'))
       b.append(el('span', { class: 'bang', 'aria-hidden': 'true' }, '!'));
-    b.addEventListener('click', () => this.go(l.id));
+    b.addEventListener('click', () => this.go(l.id, b));
     return b;
   }
 
@@ -218,7 +231,7 @@ export class LawSheet {
     const on = this.pending.get(l.id) ?? l.setting;
     const back = el('button', { type: 'button', class: 'back', 'data-testid': 'all-laws' });
     back.append('‹ All laws');
-    back.addEventListener('click', () => this.go(undefined));
+    back.addEventListener('click', () => this.go(undefined, back));
     const since = el('p', { class: 'lawset', 'data-line': String(l.why) });
     since.append(`${l.since} `, why(l.why));
     // The setting's own sentence stands beside it already.

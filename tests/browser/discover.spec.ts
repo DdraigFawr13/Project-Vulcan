@@ -45,6 +45,7 @@ test("the Skills tab shows a puzzle's hints with why?, and the Laws sheet the co
   const panel = page.getByTestId('panel');
   const options = panel.getByRole('group', { name: 'New Ways law' }).getByRole('button');
   await expect(options).toHaveText(['Old ways only', 'Allowed', 'Encouraged']);
+  await expect(options.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(panel).toContainText('Ways the colony knows');
   expect(await phoneRules(page)).toEqual([]);
   // Their Skills tab: "New ways" under Trade, the puzzle, and each hint with a why? that opens the

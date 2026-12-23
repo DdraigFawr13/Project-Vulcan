@@ -219,6 +219,16 @@ test('the Building page and the Laws page are levels and laws, 44 px each', asyn
   await p.getByTestId('all-laws').click();
   await expect(line('rations')).toContainText(/obey|grumble|refuse/);
   expect(await phoneRules(page)).toEqual([]);
+  // Back from a law, the list stands where it was left (on a short screen, where it scrolls).
+  await page.setViewportSize({ width: 390, height: 520 });
+  await p.locator('.lawfold').last().scrollIntoViewIfNeeded();
+  const down = await p.evaluate((e) => e.scrollTop);
+  expect(down).toBeGreaterThan(0);
+  await p.locator('.lawfold').last().click();
+  await expect(p.getByTestId('all-laws')).toBeInViewport();
+  await p.getByTestId('all-laws').click();
+  expect(await p.evaluate((e) => e.scrollTop)).toBe(down);
+  await page.setViewportSize({ width: 390, height: 844 });
   // Back to the custom, so the later tests' valley runs at full plates: nobody answers it.
   await openLaw(page, 'rations');
   await rations.getByRole('button', { name: 'Full plates' }).click();
