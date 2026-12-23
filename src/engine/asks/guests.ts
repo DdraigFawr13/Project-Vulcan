@@ -3,8 +3,8 @@
 // stay in the hall as one of the colony, eating and working, and those who spoke against them gain
 // `guests.against`; at the season's end they tell of their village (a line a puzzler may take a
 // seen hint from, discover reads.ts) and the colony talks them over again (band verdict.ts). Let
-// pass or unanswered, they walk on home. One fleeing a feud asks it as their village's ask, and
-// its regard moves as a village's does. A wandering master's ask (masters.ts) is settled here too.
+// pass or unanswered, they walk on home. One fleeing a feud asks it as their village's ask when a
+// village may ask (calls.ts), and its regard moves as a village's does. A wandering master's ask (masters.ts) is settled here too.
 import { clockAt, TICKS_PER_DAY, type EntityRow, type SimEvent } from '../core/index.ts';
 import { admit, namesOf, sendBack } from '../band/index.ts';
 import { alive, people } from '../entity/index.ts';
@@ -12,8 +12,9 @@ import { liveAsks } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { addAsk, settleAsk } from './asks.ts';
+import { bedCall } from './calls.ts';
 import { masterIn, masterTaught } from './masters.ts';
-import { moveRegard } from './villages.ts';
+import { BED, moveRegard, owe } from './villages.ts';
 import { isWitch, witchGoes, witchKept, witchTaught } from './witch.ts';
 
 const FEUD = 'feud';
@@ -52,8 +53,9 @@ export function guestsAsk(ctx: SystemContext, last: number): number {
     const away = turnedAway(ctx, p);
     if (!away) continue;
     const group = groupOf(ctx, p);
-    const feud = p['reason'] === FEUD;
-    const what = feud ? g.feud : g.what;
+    const fled = p['reason'] === FEUD;
+    const feud = fled && bedCall(ctx, p['home'] as string);
+    const what = fled ? g.feud : g.what;
     for (const q of group) Object.assign(q, { guest: -1, waits: -2, path: [] });
     const line = ctx.emit('guest.asked', {
       causes: [away.id],
@@ -64,6 +66,7 @@ export function guestsAsk(ctx: SystemContext, last: number): number {
     addAsk(ctx, {
       ...{ source: feud ? 'neighbour' : 'guest', asker: namesOf(group), what, count: 1 },
       ...{ cite: away.id, line, due, of: String(p.id), good: 'guest' },
+      kind: feud ? BED : '',
     });
     return seasonOf(ctx);
   }
@@ -113,6 +116,7 @@ function feudRegard(
   if (a['source'] !== 'neighbour' || !place) return;
   const r = ctx.content.asks.regard;
   moveRegard(ctx, place, r[how], line, r.words[how].replace('{what}', a['what'] as string));
+  owe(ctx, place, a, how, line);
 }
 
 /** Let pass or unanswered: the ask passes and they walk on home. */

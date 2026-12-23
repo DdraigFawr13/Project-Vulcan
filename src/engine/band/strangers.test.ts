@@ -2,7 +2,7 @@
 // colony with newcomers ends with each household in its own home, the first house the hall. The
 // band's word stands when it agrees; a split goes by the Strangers law, which everyone answers.
 // The content is tuned so this happens in weeks, not a year: homes wanted at once, the first
-// stranger on 3 Thawmonth, always a couple, the band's leaning set by `weigh`.
+// stranger on the first day, always a couple, the band's leaning set by `weigh`.
 import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import {
@@ -35,8 +35,10 @@ const tuned = (weigh: Partial<typeof s.weigh>) => ({
     ...s,
     home: { ...s.home, after: 0 },
     couple: 100,
-    // The first comes at once (V-331: by the month's odds, here certain, with no hall to wait for).
-    draw: { ...s.draw, base: 100, food: [{ days: 0, rate: 100 }], first: { hall: false } },
+    // The first comes at once (V-399: the day's dice, here certain, with no hall to wait for), and
+    // nobody else within the month.
+    notice: { ...s.notice, gap: 28 },
+    draw: { ...s.draw, base: 100_000, food: [{ days: 0, rate: 100 }], first: { hall: false } },
     weigh: { ...s.weigh, ...weigh },
   },
 });

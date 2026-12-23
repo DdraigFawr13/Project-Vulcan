@@ -50,6 +50,8 @@ export const STREAMS = [
   'cunning',
   'danger',
   'cards',
+  'notice',
+  'calls',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 
@@ -107,8 +109,7 @@ export interface Command {
 
 export interface WorldState {
   seed: string;
-  /** The last tick processed. One tick is one game minute. */
-  tick: number;
+  tick: number; // the last processed; one tick is one game minute
   rng: Record<string, RngState>;
   nextEventId: number;
   nextCommandSeq: number;
@@ -118,8 +119,7 @@ export interface WorldState {
   pending: Command[];
   /** The ledger's recent days in full, oldest first; older days are sealed into segments. */
   log: SimEvent[];
-  /** Older lines still cited by the world, by rising id (sealed days keep no other trace here):
-   * stubs, or whole lines where a held memory, belief or tale still needs their words. */
+  /** Older lines still cited, by rising id: stubs, or whole where a memory, belief or tale needs it. */
   stubs: Array<Stub | SimEvent>;
   /** The sealed days, oldest first, as archive keys: the save names its archive, never holds it. */
   segments: SegmentRef[];

@@ -12,6 +12,7 @@ import { pronouns } from '../health/index.ts';
 import { answerNow, settingOf } from '../law/index.ts';
 import { addMemory, seedPerson } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { NOTHING } from './row.ts';
 import { edgeSpot } from './edge.ts';
 import { walkTo } from './walk.ts';
 import { stanceOf, type Stance } from './welcome.ts';
@@ -107,6 +108,8 @@ export function bringGoods(ctx: SystemContext, group: readonly EntityRow[], line
   const { world, content } = ctx;
   const g = content.strangers.goods;
   const lead = group[0]!;
+  // A village refused in need sends its people with nothing (V-399).
+  if (lead['brings'] === NOTHING) return;
   const brought = g.trades[lead['trade'] as string];
   const item = brought && content.items.find((i) => i.id === brought.item);
   if (!brought || !item) return;

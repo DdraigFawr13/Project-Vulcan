@@ -117,7 +117,7 @@
       "body": "{name} of {place} asks for {what}.",
       "plates": [
         { "id": "take", "lever": "ask", "name": "Take it up", "cost": "It is set apart for them. {place} will think better of us, and may send a gift." },
-        { "id": "none", "name": "Say nothing", "cost": "It passes on its day. {place} will think less of us." }
+        { "id": "none", "name": "Say nothing", "cost": "It passes on its day. {place} will think less of us. Refused in real need, its people may come to our gate." }
       ]
     },
     {

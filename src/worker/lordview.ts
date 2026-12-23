@@ -105,7 +105,7 @@ export function lordView(world: WorldState): LordView | undefined {
 export function regionDetail(world: WorldState): RegionDetail & { regard: RegardView[] } {
   const lord = namedLord(world);
   const regard = (world.entities['regard'] ?? []).map((r) => {
-    const gift = r['gift'] ? ' A gift waits for their next stranger.' : '';
+    const gift = r['owes'] && r['how'] === 'done' ? ' They mean to send something back.' : '';
     return {
       place: r['place'] as string,
       regard: r['regard'] as number,

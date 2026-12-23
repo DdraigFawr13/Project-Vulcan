@@ -11,7 +11,34 @@ export interface StrangerKindDef {
   need: boolean;
 }
 
+/** What a law's settings say abroad (Phase 8P Slice 4): percents on how many come (`all`) and on
+ * some reasons (`who`), a reason they open, and the words for whom they draw or put off. */
+export interface NoticeLawDef {
+  law: string;
+  settings: readonly string[];
+  all?: number;
+  who?: Readonly<Record<string, number>>;
+  opens?: string;
+  draws?: string;
+  keeps?: string;
+}
+
+/** Who hears of the valley, day by day (schemas-strangers.ts says each number). */
+export interface NoticeDef {
+  record: number;
+  wander: number;
+  alone: number;
+  opened: number;
+  near: number;
+  cold: number;
+  word: number;
+  gap: number;
+  rest: number;
+  laws: readonly NoticeLawDef[];
+}
+
 export interface StrangersDef {
+  notice: NoticeDef;
   /** The `kinds` reason of a traveller from a market day (6D Slice 6). */
   market: string;
   /** The `kinds` reason of kin following a newcomer family (6U Slice 6). */
