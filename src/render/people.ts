@@ -6,6 +6,7 @@
 import Phaser from 'phaser';
 import type { CoatView, PersonView, WalkerView } from '../worker/index.ts';
 import type { Spot } from './finder.ts';
+import { layAsleep, sleepPose } from './asleep.ts';
 import { AtWork, type Dressed, type Seen } from './at-work.ts';
 import { CoatTextures, watchCoatTrial } from './coats.ts';
 import { bodyStem, sideFrame, variantCounts } from './look.ts';
@@ -75,11 +76,15 @@ interface Shown extends Dressed {
   off: { x: number; y: number };
   /** The sprite's corner from its tile's corner (liftOf). */
   lift: { x: number; y: number };
+  /** Drawn lying asleep now (asleep.ts). */
+  abed: boolean;
 }
 
-/** A person's lying state from the snapshot (P5.6, P5.8): down, dead or buried, and carried. */
+/** A person's lying state from the snapshot (P5.6, P5.8): down, dead, buried or asleep (and in
+ * what), and carried. */
 interface Lying {
   lying: WalkerView['lying'];
+  bed: WalkerView['bed'];
   carried: boolean;
 }
 
@@ -142,8 +147,8 @@ export class PeopleSprites {
       this.dress(w);
       glintOn(this.scene, this.shown.get(w.id)?.box, w.cast);
       const was = this.lying.get(w.id);
-      const now = { lying: w.lying, carried: !!w.carried };
-      if (was && was.lying === now.lying && was.carried === now.carried) continue;
+      const now = { lying: w.lying, bed: w.bed, carried: !!w.carried };
+      if (was && JSON.stringify(was) === JSON.stringify(now)) continue;
       if (!was && !now.lying) continue;
       this.lying.set(w.id, now);
       const s = this.shown.get(w.id);
@@ -249,6 +254,7 @@ export class PeopleSprites {
         steps: stepsOf(this.scene.textures.get(PEOPLE), stem),
         off: { x: 0, y: 0 },
         lift,
+        abed: false,
       };
       this.shown.set(p.id, s);
       if (s.coats) this.pose(s, 's', 0);
@@ -259,10 +265,12 @@ export class PeopleSprites {
 
   /** Lying people (P5.6, P5.8): the stacked body, clothes and hair turn 90 degrees about the tile's
    * middle; the dead go grey, the buried and those away are not drawn, and a carried person lies over their
-   * carrier a few pixels off. A picture choice only. */
+   * carrier a few pixels off. Sleepers stand here: `glide` lays them down once they have walked to
+   * bed on screen. A picture choice only. */
   private restyle(s: Shown): void {
     const st = this.lying.get(s.view.id);
-    const lying = st?.lying;
+    const lying = st?.lying === 'asleep' ? undefined : st?.lying;
+    s.abed = false;
     s.off = st?.carried ? CARRIED : { x: 0, y: 0 };
     if (lying) this.work?.clear(s);
     s.box.setVisible(!hidden(lying)).setDepth(st?.carried ? 8.2 : lying ? 7.9 : 8);
@@ -274,6 +282,7 @@ export class PeopleSprites {
     ];
     for (const [img, tint] of tints) {
       if (!img) continue;
+      img.setCrop().setScale(1);
       if (lying)
         img
           .setOrigin(0.5)
@@ -286,6 +295,24 @@ export class PeopleSprites {
     }
   }
 
+  /** Lays a sleeper down where they are, once (asleep.ts); true while they lie. The screen runs
+   * behind the world, so someone still walking to bed there is drawn walking. */
+  private sleeps(s: Shown, moving: boolean): boolean {
+    const st = this.lying.get(s.view.id);
+    if (st?.lying !== 'asleep' || moving) {
+      if (s.abed) this.restyle(s);
+      return false;
+    }
+    if (s.abed) return true;
+    this.work?.clear(s);
+    this.pose(s, 's', 0);
+    layAsleep(s.images, sleepPose(st.bed, s.box.scaleX, s.lift));
+    s.box.setDepth(7.9);
+    s.walked = 0;
+    s.abed = true;
+    return true;
+  }
+
   /** Each frame: draw everyone where the screen's clock finds them on their trail, facing the way
    * they go and stepping their frames while they move. */
   private glide(delta: number): void {
@@ -295,7 +322,9 @@ export class PeopleSprites {
       const d = this.trails.at(s.view.id, now);
       const [x, y] = d ? [d.x - s.view.z * 1000, d.y] : [s.view.x, s.view.y];
       s.box.setPosition(x * TILE + s.lift.x + s.off.x, y * TILE + s.lift.y + s.off.y);
-      if (this.lying.get(s.view.id)?.lying) continue;
+      if (this.sleeps(s, !!d?.moving)) continue;
+      const lying = this.lying.get(s.view.id)?.lying;
+      if (lying && lying !== 'asleep') continue;
       const seen = this.seen.get(s.view.id);
       if (!d?.moving) {
         // At work they face the side they came from, so the stroke lands on the work (V-194).
@@ -318,9 +347,10 @@ export class PeopleSprites {
   }
 
   /** The first person on the level on screen standing at work with `motion` (any motion when
-   * none is named; `load` finds someone carrying one), for the browser check. */
+   * none is named; `load` finds someone carrying one, `asleep` a sleeper), for the browser check. */
   working(motion?: string): Spot | undefined {
     const hit = [...this.shown.values()].find((s) => {
+      if (motion === 'asleep') return s.box.visible && s.abed;
       if (motion === 'load') return s.box.visible && !!s.load?.visible;
       const act = this.seen.get(s.id)?.act;
       return s.box.visible && !!act && (!motion || act.motion === motion);
