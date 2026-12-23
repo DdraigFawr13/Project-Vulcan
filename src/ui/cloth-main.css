@@ -356,9 +356,10 @@
     bottom: var(--foot-h, 0px);
   }
 }
-/* A stopped jump's card and a decision wait behind a page, and are there when it closes. */
+/* A stopped jump's card waits behind a page, and is there when it closes. A page folds the
+   decision card itself, so one that is open was opened over the page. */
 @media (max-width: 999px) {
-  #hud:has(.panel:not([hidden])) :is(.over .tray, .decision:not(.folded)) {
+  #hud:has(.panel:not([hidden])) .over .tray {
     display: none;
   }
 }
