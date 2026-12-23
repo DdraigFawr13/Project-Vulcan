@@ -26,4 +26,4 @@ Phaser scenes, tilemap layers, sprites and camera. Reads worker snapshots, never
 - **Camera:** drag, wheel, pinch, WASD, arrows, +/− (1.5× glides), 3× to the fitted map clear of the page (`setInsets`) or ¼×; below ½× the overview, a tap glides in to 1× (VR-37); a fitted view stays fitted; bounded by the map.
 - **State owned:** view state.
 - **Rules:** may import Phaser, worker protocol types and content art names.
-- **Tests:** `asleep.test.ts`, `piles.test.ts`, `tile-window.test.ts`, `overview-colours.test.ts`, `trail.test.ts`, `work-math.test.ts`, `progress-math.test.ts`; the rest, the browser tests.
+- **Tests:** `asleep.test.ts`, `piles.test.ts`, `folkpictures.test.ts`, `tile-window.test.ts`, `overview-colours.test.ts`, `trail.test.ts`, `work-math.test.ts`, `progress-math.test.ts`; browser tests.

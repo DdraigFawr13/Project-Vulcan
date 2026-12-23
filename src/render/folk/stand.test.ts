@@ -59,10 +59,16 @@ describe('stand', () => {
 
   it('moves their legs at each step of a walk', () => {
     const l = lookOf(who({ sex: 'm' }));
-    for (const facing of SIDES) {
-      const steps = [0, 1, 2, 3].map((step) => stand(l, { facing, step }));
-      steps.forEach((p, i) => expect(same(p, steps[(i + 1) % 4]!), `${facing} ${i}`).toBe(false));
-    }
+    // Across a stride, so the body is as high in both: only what is under the hem tells.
+    const feet = (p: Stood) => p.pixels.slice((SHEET.y - 6 - p.y) * p.w * 4).join();
+    for (const facing of SIDES)
+      for (const [step, across] of [
+        [0, 2],
+        [1, 3],
+      ] as const)
+        expect(feet(stand(l, { facing, step })), `${facing} ${step}`).not.toBe(
+          feet(stand(l, { facing, step: across })),
+        );
   });
 
   it('shuts a sleeper’s eyes, and makes every head in a bed as big', () => {

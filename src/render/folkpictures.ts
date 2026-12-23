@@ -10,6 +10,8 @@ import { SHEET, stand, type Look, type Stance, type Stood } from './folk/index.t
 const BUDGET = { again: 3, first: 12 };
 /** Pictures kept for each person: every way they walk, in and out of a coat. */
 const KEPT = 40;
+/** Numbers every picture made, whoever makes it: textures are named in one list. */
+let made = 0;
 /** Where the ground between someone's feet is on their tile. */
 export const GROUND = { x: 16, y: 31 } as const;
 
@@ -30,7 +32,6 @@ export class FolkPictures {
   private readonly people = new Map<number, Map<string, Kept>>();
   private readonly on = new Map<Phaser.GameObjects.Image, Kept>();
   private spent = 0;
-  private made = 0;
   private readonly scene: Phaser.Scene;
 
   constructor(scene: Phaser.Scene) {
@@ -112,7 +113,7 @@ export class FolkPictures {
   }
 
   private make({ pixels, x, y, w, h, hand }: Stood): Kept | undefined {
-    const key = `folk.${(this.made += 1)}`;
+    const key = `folk.${(made += 1)}`;
     const canvas = this.scene.textures.createCanvas(key, w, h);
     if (!canvas) return undefined;
     canvas.context.putImageData(new ImageData(pixels, w, h), 0, 0);

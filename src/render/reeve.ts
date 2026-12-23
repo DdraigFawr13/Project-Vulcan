@@ -46,6 +46,8 @@ export class ReeveSprite {
   private body: Phaser.GameObjects.Image | undefined;
   private cart: Phaser.GameObjects.Image | undefined;
   private lord: Phaser.GameObjects.Image | undefined;
+  /** How tall he is drawn, hat and all. */
+  private tall = TILE;
   private pos = { x: 0, y: 0 };
   private facing: Facing = 's';
   private walked = 0;
@@ -96,9 +98,10 @@ export class ReeveSprite {
     return (tx === x && ty === y) || (tx + b.x === x && ty + b.y === y) || lord;
   }
 
-  /** Where he is drawn now, in map px: his tile's corner. */
-  standing(): { x: number; y: number } | undefined {
-    return this.body?.visible ? { x: this.pos.x * TILE, y: this.pos.y * TILE } : undefined;
+  /** Where he is drawn now, in map px: a tile wide, from his crown to his feet. */
+  standing(): { x: number; y: number; h: number } | undefined {
+    if (!this.body?.visible) return undefined;
+    return { x: this.pos.x * TILE, y: this.pos.y * TILE + GROUND.y - this.tall, h: this.tall };
   }
 
   /** The middle of his tile in map px, for the browser check to tap; none when not drawn. */
@@ -137,10 +140,11 @@ export class ReeveSprite {
       at = { x: 0, y: 0 },
     ) => {
       const stance = { facing: this.facing, step: stepAt(this.walked), coat: who.coat };
-      pictures.show(image, manOf(view.race, who), stance, true);
+      const drawn = pictures.show(image, manOf(view.race, who), stance, true);
       image
         .setPosition((x + at.x) * TILE + GROUND.x, (y + at.y) * TILE + GROUND.y)
-        .setVisible(shown);
+        .setVisible(shown && !!drawn);
+      if (image === body && drawn) this.tall = drawn.tall;
     };
     place(body, REEVE);
     if (lord) place(lord, LORD, BESIDE[this.facing]);

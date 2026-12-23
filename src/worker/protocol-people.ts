@@ -135,12 +135,12 @@ export interface WalkerView {
   }[];
   /** Lying on the ground (P5.6, P5.8): `down` (hurt), `dead` (unburied), `buried` or `away` (out
    * of the valley, P6.5), neither drawn; `asleep` once they have got to bed;
-   * `carried` when someone carries them, so they are drawn over the carrier. */
+   * `carried` the id of who carries them, so they are drawn over the carrier. */
   lying?: 'down' | 'dead' | 'buried' | 'away' | 'asleep';
   /** What someone asleep lies in, by where its pillow is: `v` north (a bedroll too), `h` west;
    * none on bare ground. */
   bed?: 'v' | 'h';
-  carried?: true;
+  carried?: number;
   /** The tools they hold, each with its hours left (V-088); owned like a bed, no lever. */
   tools: { id: number; kind: string; text: string }[];
   /** The old things they keep (P7 Slice 9), under Tools; none for one who keeps none. */

@@ -58,7 +58,7 @@ interface Shown extends Dressed {
 interface Lying {
   lying: WalkerView['lying'];
   bed: WalkerView['bed'];
-  carried: boolean;
+  carried: number | undefined;
 }
 
 export class PeopleSprites {
@@ -120,7 +120,7 @@ export class PeopleSprites {
       const s = this.shown.get(w.id);
       if (s) glintOn(this.scene, s.box, w.cast, s.tall);
       const was = this.lying.get(w.id);
-      const now = { lying: w.lying, bed: w.bed, carried: !!w.carried };
+      const now = { lying: w.lying, bed: w.bed, carried: w.carried };
       if (was && JSON.stringify(was) === JSON.stringify(now)) continue;
       if (!was && !now.lying) continue;
       this.lying.set(w.id, now);
@@ -133,8 +133,8 @@ export class PeopleSprites {
   tryCoat(coat: CoatView | undefined): number {
     this.tried = coat;
     const all = [...this.shown.values()];
-    for (const s of all) this.pose(s, true);
-    return coat ? all.length : 0;
+    const drawn = all.filter((s) => this.pose(s, true));
+    return coat ? drawn.length : 0;
   }
 
   setLevel(z: number): void {
@@ -144,7 +144,9 @@ export class PeopleSprites {
 
   /** Whoever is drawn at a point of the map, the nearest first; else who stands on its tile. */
   at(px: number, py: number): PersonView | undefined {
+    // Of two as near, the later is drawn over the other.
     const under = [...this.shown.values()]
+      .reverse()
       .filter((s) => s.box.visible && s.body.getBounds().contains(px, py))
       .sort((a, b) => b.box.depth - a.box.depth)[0];
     if (under) return under.view;
@@ -252,7 +254,8 @@ export class PeopleSprites {
         .map(({ s, at }) => ({ id: s.id, tile: `${at.x},${at.y}` })),
     );
     for (const { s, d, at, moving } of all) {
-      this.stand(s, at, piles.get(s.id), delta);
+      // Someone carried goes where their carrier does.
+      this.stand(s, at, piles.get(this.lying.get(s.id)?.carried ?? s.id), delta);
       s.near =
         !far &&
         inSpan(s.box.x, TILE, view.x - SPARE, view.x + view.w + SPARE) &&
@@ -283,7 +286,11 @@ export class PeopleSprites {
   private act(s: Shown, d: { dx: number; dy: number } | undefined, delta: number): void {
     const work = this.stage?.work;
     const lying = this.lying.get(s.id)?.lying;
-    if (this.sleeps(s, !!d) || isDown(lying)) return this.pose(s);
+    if (this.sleeps(s, !!d) || isDown(lying)) {
+      s.walked = 0;
+      this.pose(s);
+      return;
+    }
     const seen = this.seen.get(s.id);
     if (!d) {
       // At work they face the side they came from, so the stroke lands on the work (V-194).
@@ -327,9 +334,10 @@ export class PeopleSprites {
     return this.stage?.work.bits ?? 0;
   }
 
-  /** Draws someone as they are now, if anyone can see them (or `now` in any case). */
-  private pose(s: Shown, now = false): void {
-    if (!now && !s.near) return;
+  /** Draws someone as they are now, if anyone can see them (or `now` in any case); whether they
+   * are drawn at all. */
+  private pose(s: Shown, now = false): boolean {
+    if (!now && !s.near) return false;
     const st = this.lying.get(s.id);
     const lying = s.abed ? (st?.bed ? 'bed' : 'asleep') : isDown(st?.lying) ? 'down' : undefined;
     const kept = this.stage?.pictures.show(
@@ -343,14 +351,15 @@ export class PeopleSprites {
       },
       now,
     );
-    if (!kept) return;
+    if (!kept) return false;
     if (lying) {
       const lie = lieAt(s.abed ? (st?.bed ?? 'west') : 'east', kept.tall);
       s.body.setAngle(lie.angle).setPosition(lie.x, lie.y);
       if (lie.rows) s.body.setCrop(0, 0, kept.w, lie.rows);
-      return;
+      return true;
     }
     if (!s.walked) s.tall = kept.tall;
     s.hold = kept.hand;
+    return true;
   }
 }

@@ -170,7 +170,7 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const flags = new FlagLayer(game, scene);
   const placeOf = (what: { animal: number } | 'reeve'): Box | undefined => {
     const at = what === 'reeve' ? reeve.standing() : wild.standing(what.animal);
-    return at && { ...at, w: TILE, h: TILE };
+    return at && { w: TILE, h: TILE, ...at };
   };
   const tapped = new TapMark(game, scene, placeOf, () => scene.window.far);
   scene.window.layers.push(wear, flood, canopy, wild, ...light.layers);
