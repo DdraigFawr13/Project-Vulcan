@@ -1,7 +1,8 @@
-// A person in words (P2.1): the arrival screen's cards and the person panel share these pieces.
+// A person in words (P2.1): the arrival screen's rows and the person panel share these pieces.
 // Everything shown comes from the worker's `PersonView`; nothing here decides a rule.
 import type { NeedView, PersonView } from '../worker/index.ts';
 import { el, whyButton } from './dom.ts';
+import { bigFace } from './persontop.ts';
 
 /** What being able in a must-have skill is called on a card; other skills say "good at". */
 const ABLE: Readonly<Record<string, string>> = { building: 'can build', cooking: 'can cook' };
@@ -11,8 +12,7 @@ export const they = (p: PersonView) =>
     ? { they: 'he', them: 'him', their: 'his', Their: 'His' }
     : { they: 'she', them: 'her', their: 'her', Their: 'Her' };
 
-export const ableWord = (id: string, name: string): string =>
-  ABLE[id] ?? `good at ${name.toLowerCase()}`;
+const ableWord = (id: string, name: string): string => ABLE[id] ?? `good at ${name.toLowerCase()}`;
 
 /** "Elf · Gwyllion · 36 · from Hyddog", with the distance when `far`. */
 export function whoLine(p: PersonView, far = false): string {
@@ -38,22 +38,34 @@ function skillRows(skills: PersonView['skills']): HTMLElement {
   return grid;
 }
 
-/** The arrival screen's card for one person. */
-export function personCard(p: PersonView, sprite: HTMLCanvasElement): HTMLElement {
-  const card = el('div', { class: 'pcard', 'data-person': String(p.id) });
-  const name = el('div', { class: 'pname' }, p.name);
+const KEY = 'On each bar, the red tick is as far as that skill can grow.';
+
+/** The arrival screen's row for one person: their face, what they do best and are like, and what the
+ * band needs that they can do; a tap opens where they are from and how good they are. */
+export function personCard(p: PersonView): HTMLElement {
+  const card = el('details', { class: 'pcard', 'data-person': String(p.id) });
+  const text = el('span');
+  const best = p.best.map((s) => s.name).join(', ');
+  text.append(
+    el('div', { class: 'pname' }, p.name),
+    el('div', { class: 'pbest' }, best.charAt(0) + best.slice(1).toLowerCase()),
+    el('div', { class: 'ptraits' }, [p.age, ...p.traits.map((t) => t.name)].join(', ')),
+  );
+  const can = el('span', { class: 'can' });
   for (const id of p.able) {
     const skill = p.skills.find((s) => s.id === id);
-    name.append(el('span', { class: 'badge' }, ableWord(id, skill?.name ?? id)));
+    can.append(el('span', {}, ableWord(id, skill?.name ?? id)));
   }
-  const text = el('div');
-  text.append(
-    name,
-    el('div', { class: 'pwho' }, whoLine(p)),
+  can.append(el('i', {}, 'more'));
+  const row = el('summary');
+  row.append(bigFace(p, undefined, 52), text, can);
+  const more = el('div', { class: 'pmore' });
+  more.append(
+    el('div', { class: 'pwho' }, whoLine(p, true)),
     skillRows(p.best),
-    el('div', { class: 'ptraits' }, p.traits.map((t) => t.name).join(', ')),
+    el('p', { class: 'key' }, KEY),
   );
-  card.append(sprite, text);
+  card.append(row, more);
   return card;
 }
 

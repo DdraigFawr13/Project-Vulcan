@@ -7,12 +7,16 @@ import { giftFace } from './band.ts';
 import { el, whyButton } from './dom.ts';
 import { face } from './folkfigure.ts';
 
+/** Whether they are dead or taken, and so stand grey. */
+export const isLost = (p: PersonView, w: WalkerView | undefined): boolean =>
+  !!p.taken || w?.health?.badge === 'dead' || !!w?.health?.buried;
+
 /** Their face, `size` px across, in a stitched ring, each mark in its corner: a dark path top left
  * (hollow while secret), "†" top right, "+" for the hurt bottom left, the gift bottom right. */
 export function bigFace(p: PersonView, w: WalkerView | undefined, size: number): HTMLElement {
   const ring = el('span', { class: 'bigface', 'data-testid': 'big-face' });
   const badge = w?.health?.badge;
-  const lost = !!p.taken || badge === 'dead' || !!w?.health?.buried;
+  const lost = isLost(p, w);
   ring.classList.toggle('lost', lost);
   ring.append(face(p, size));
   const mark = (cls: string, text = '') => ring.append(el('span', { class: cls }, text));

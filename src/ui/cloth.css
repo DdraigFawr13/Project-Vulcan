@@ -152,15 +152,16 @@ body,
   gap: 12px;
   padding: 24px;
   text-align: center;
-  background: var(--night);
-  color: var(--cream-soft);
+  background: var(--woven), var(--plum);
+  color: var(--cream);
   font: 400 16px/1.4 var(--text);
 }
 .screen b {
-  font: 700 22px/1.2 var(--display);
+  display: block;
+  font: 700 26px/1.2 var(--display);
   color: var(--cream);
 }
-.screen span {
+.screen .words {
   max-width: 320px;
 }
 

@@ -6,8 +6,17 @@
 // Stay here (6T fix A): they open only if the jump lands, and otherwise wait in the Chronicle.
 // The two switches are kept on this device, and go to the worker as a clock setting (V-041).
 // Shows; decides nothing (GAME-02).
-import type { JumpEndView, RecapSettings, RecapView, Speed, ToWorker } from '../worker/index.ts';
+import type {
+  JumpEndView,
+  LedgerLine,
+  PersonView,
+  RecapSettings,
+  RecapView,
+  Speed,
+  ToWorker,
+} from '../worker/index.ts';
 import { el } from './dom.ts';
+import { figure } from './folkfigure.ts';
 import type { Panel } from './panel.ts';
 import { stopRow } from './stops.ts';
 import { threadTop } from './thread.ts';
@@ -17,6 +26,10 @@ const ABOUT =
   'On, the turn of a season or a year pauses the game and opens its recap. Off, it goes straight to the Chronicle.';
 /** The dyes of the Chronicle's cards, in turn. */
 const DYES = 6;
+const FRIEZE = 5;
+
+/** "Spring, year 1": the page of the chronicle it is. */
+const when = (r: RecapView): string => r.kicker.replace('The chronicle · ', '');
 
 /** The switches on this device: both on unless the player turned one off. */
 export function loadRecaps(): RecapSettings {
@@ -83,6 +96,10 @@ export interface RecapDeps {
   speed(speed: Speed): void;
   /** A page opened from here: the bar presses `kind`'s button, or none. */
   opened(kind?: string): void;
+  /** The first person a line is about, gone or not. */
+  whose(line: LedgerLine): PersonView | undefined;
+  /** Whether they are dead, taken or away, and so stand grey. */
+  lost(p: PersonView): boolean;
 }
 
 export class Recaps {
@@ -134,7 +151,7 @@ export class Recaps {
    * the Chronicle with Back to the Chronicle. */
   show(r: RecapView, resume?: Speed): void {
     const { panel } = this.deps;
-    const rows: HTMLElement[] = [el('h3', { class: 'recaptitle' }, r.title)];
+    const rows: HTMLElement[] = this.frieze(r);
     for (const s of r.sections) {
       if (s.head) rows.push(el('h4', {}, s.head));
       const p = el('p', { 'data-section': s.id }, s.sentences.map((t) => t.text).join(' '));
@@ -171,8 +188,23 @@ export class Recaps {
         this.button('Carry on', 'recap-carry', resume, true),
       );
     }
-    panel.showView('recap', r.kicker, [...rows, foot]);
+    panel.showView('recap', r.title, [...rows, foot], { sub: when(r) });
     this.deps.opened();
+  }
+
+  /** Up to five of the people its lines tell of, standing on the green over the words. */
+  private frieze(r: RecapView): HTMLElement[] {
+    const told = r.sections.flatMap((s) => s.sentences.flatMap((t) => t.lines));
+    const people = [...new Set(told.map(this.deps.whose))].filter((p) => !!p).slice(0, FRIEZE);
+    if (!people.length) return [];
+    const row = el('div', { class: 'frieze', 'aria-hidden': 'true' });
+    // Not the band's own canvases, which it keeps in place: the bigger ones of the Health tab.
+    for (const p of people) {
+      const stand = el('span', { class: this.deps.lost(p) ? 'lost' : '' });
+      stand.append(figure(p, 1.5).canvas);
+      row.append(stand);
+    }
+    return [row];
   }
 
   private button(label: string, id: string, resume: Speed, keep: boolean): HTMLButtonElement {
@@ -194,7 +226,7 @@ export class Recaps {
     const cards = this.all.map((r, i) => {
       const b = el('button', { type: 'button', class: 'annal', 'data-testid': 'chronicle-entry' });
       b.style.setProperty('--dye', `var(--dye-${(i % DYES) + 1})`);
-      b.append(el('small', {}, r.kicker.replace('The chronicle · ', '')), el('b', {}, r.title));
+      b.append(el('small', {}, when(r)), el('b', {}, r.title));
       b.addEventListener('click', () => this.show(r));
       return b;
     });

@@ -38,6 +38,7 @@
 }
 .vhead {
   display: flex;
+  gap: 8px;
   align-items: center;
   max-width: 100%;
 }
@@ -49,7 +50,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 700 25px/1.05 var(--display);
+  font: 700 23px/1.2 var(--display);
 }
 .clock {
   font: 400 15px/18px var(--text);
@@ -389,9 +390,15 @@
 }
 /* Room enough: the page takes the whole right side, and all the rest moves over. */
 @media (min-width: 1000px) {
+  /* Its woven band runs down its side, along the map. */
   #hud .panel {
     top: 0;
     bottom: 0;
+    padding-left: 16px;
+    background:
+      var(--band-side) 0 0 / 9px 16px repeat-y border-box,
+      var(--woven),
+      var(--plum);
   }
   #hud:has(.panel:not([hidden])) :is(.bar, .lower, .over) {
     right: 400px;

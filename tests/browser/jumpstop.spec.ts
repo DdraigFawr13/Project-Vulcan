@@ -63,9 +63,7 @@ test('Jump on lands on the first day of summer and opens the spring recap', asyn
   await expect(page.getByTestId('panel')).toHaveAttribute('data-kind', 'recap', {
     timeout: 60_000,
   });
-  await expect(page.getByTestId('panel').locator('h2')).toHaveText(
-    'The chronicle · Spring, year 1',
-  );
+  await expect(page.getByTestId('panel').getByTestId('subline')).toHaveText('Spring, year 1');
   await expect(page.getByTestId('clock')).toContainText('Highsun');
 });
 

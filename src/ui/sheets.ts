@@ -20,7 +20,7 @@ import { HomesPage } from './homes.ts';
 import { petitionsOpen } from './standingrows.ts';
 import { PersonSheet } from './personsheet.ts';
 import { Alerts } from './alerts.ts';
-import { bigFace } from './persontop.ts';
+import { bigFace, isLost } from './persontop.ts';
 import { Pins } from './pins.ts';
 import { Play } from './play.ts';
 import { Recaps } from './recaps.ts';
@@ -162,6 +162,11 @@ export class Sheets {
       send: deps.send,
       speed: deps.speed,
       opened: () => this.turned(),
+      whose: this.whose,
+      lost: (p) => {
+        const walker = this.walkers.find((w) => w.id === p.id);
+        return !walker || isLost(p, walker);
+      },
     });
     const alerts = new Alerts({
       panel: deps.panel,

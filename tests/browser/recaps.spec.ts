@@ -29,8 +29,10 @@ test.afterAll(() => page.context().close());
 test('a season jump lands on the recap, whose "why?" shows the lines it tells', async () => {
   await jump('season');
   await recapOpen();
-  await expect(panel().locator('h2')).toHaveText('The chronicle · Spring, year 1');
-  await expect(panel().locator('.recaptitle')).not.toBeEmpty();
+  await expect(panel().getByTestId('subline')).toHaveText('Spring, year 1');
+  await expect(panel().locator('h2')).not.toBeEmpty();
+  // Those it tells of stand over its words.
+  await expect(panel().locator('.frieze canvas').first()).toBeVisible();
   await expect(panel()).toContainText('Who came');
   expect(await phoneRules(page)).toEqual([]);
   await page.getByTestId('recap-why').first().click();
