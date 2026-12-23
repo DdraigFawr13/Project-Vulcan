@@ -119,8 +119,17 @@ export const clearMap = (page: Page) =>
     return { top, bottom, height: bottom - top, middle };
   });
 
+/** Waits until the map has drawn its view. It reads a touch by the view it last drew, so one sent
+ * in the same frame as a Show or a drag lands on the tile that was there before (sheets.spec.ts
+ * did, once the tests ran untraced and so faster). */
+export const mapDrawn = (page: Page) =>
+  page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+
 /** A click on the map, `dx` and `dy` px from the middle of its clear part. */
 export async function clickMap(page: Page, dx: number, dy: number) {
+  await mapDrawn(page);
   const { middle } = await clearMap(page);
   await page.mouse.click(middle.x + dx, middle.y + dy);
 }
