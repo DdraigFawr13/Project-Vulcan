@@ -49,6 +49,8 @@ interface Shown extends Dressed {
   walked: number;
   /** Where a carried person lies from their carrier's tile, in pixels. */
   off: { x: number; y: number };
+  /** How tall they are drawn upright. */
+  up: number;
   /** How far aside they stand on a tile others share. */
   aside: { x: number; y: number };
   /** Drawn lying asleep now (asleep.ts). */
@@ -197,10 +199,11 @@ export class PeopleSprites {
       const box = scene.add.container(p.x * TILE, p.y * TILE, [body]);
       stage.layer.add(box);
       const look = lookOf(p);
+      const tall = TALL * heightOf(look);
       const { facing = 's', side = p.id % 2 ? 'w' : 'e' } = were.get(p.id) ?? {};
       const s: Shown = {
         ...{ id: p.id, view: p, look, box, body, walked: 0, abed: false, near: true },
-        ...{ tall: TALL * heightOf(look), hold: { x: 0, y: 0 } },
+        ...{ tall, up: tall, hold: { x: 0, y: 0 }, mirrored: false },
         ...{ facing, side },
         ...{ off: { x: 0, y: 0 }, aside: { x: 0, y: 0 } },
       };
@@ -367,8 +370,11 @@ export class PeopleSprites {
       if (lie.rows) s.body.setCrop(0, 0, kept.w, lie.rows);
       return true;
     }
-    if (!s.walked) s.tall = kept.tall;
-    s.hold = kept.hand;
+    // Upright they are as tall as their picture; a walk's bob, or the kneeling they rose from, does
+    // not count.
+    if (!s.walked && !doing.kneel) s.up = kept.tall;
+    s.tall = doing.kneel ? kept.tall : s.up;
+    [s.hold, s.mirrored] = [kept.hand, s.body.flipX];
     return true;
   }
 }

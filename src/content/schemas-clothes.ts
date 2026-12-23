@@ -14,8 +14,8 @@ export const CLOTHES_SCHEMAS = {
     slots: list(obj({ id, name: text })),
     // Each garment: its slot, degrees it adds outdoors, hours of wear it starts with (plain), what
     // the tailor makes it from and the minutes it takes at the tailor's skill. An outer garment's
-    // `art` names the coat drawing a villager wears outdoors in the cold
-    // (`person.<race>.v<n>.<art>.<facing>.<frame>`, Seen at Work Part 3, V-190).
+    // `art` names the coat drawn over a villager's dress outdoors in the cold
+    // (src/render/folk/coat.ts, V-190).
     garments: list(
       obj({
         item: ref('items'),

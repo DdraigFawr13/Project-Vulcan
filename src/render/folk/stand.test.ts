@@ -31,6 +31,16 @@ function count(p: Stood, hex: string): number {
   return n;
 }
 
+const GREEN = '#20e020';
+/** Whether green skin, in any shade, shows where the picture says the hand is, or beside it: a beard
+ * may hang over a part of the hand. */
+function bareAt(p: Stood): boolean {
+  const at = ((Math.floor(p.hand.y) - p.y) * p.w + Math.floor(p.hand.x) - p.x) * 4;
+  return [at - 4, at, at + 4].some(
+    (i) => p.pixels[i + 1]! > 60 + Math.max(p.pixels[i]!, p.pixels[i + 2]!),
+  );
+}
+
 describe('stand', () => {
   it('draws everyone from every side, clear of the sheet’s edges and as tall as they are', () => {
     for (const l of everyone)
@@ -104,6 +114,9 @@ describe('stand', () => {
         expect(p.x > 0 && p.y > 0 && p.x + p.w < SHEET.w && p.y + p.h < SHEET.h, name).toBe(true);
       }
       expect(high.hand.y, name).toBeLessThan(low.hand.y);
+      const green = { ...l, skin: GREEN };
+      for (const arm of [50, 100, 150])
+        expect(bareAt(stand(green, { facing: 'e', arm })), `${name} ${arm}`).toBe(true);
       expect(kneeling.y, name).toBeGreaterThan(low.y + 1);
       expect(same(load, at({})), name).toBe(false);
     }
@@ -118,9 +131,12 @@ describe('stand', () => {
       for (const facing of SIDES) {
         const seen = (shows: 'blood' | 'bandage') =>
           stand(l, { facing, wounds: [{ part, shows }] });
-        // Their far arm and leg are hidden from the side.
-        if (facing === 'e' && part.startsWith('left')) continue;
         const name = `${part} ${facing}`;
+        // From the side their left arm and leg are behind them: no hurt of theirs shows on the near.
+        if (facing === 'e' && part.startsWith('left')) {
+          expect(count(seen('bandage'), linen), name).toBe(0);
+          continue;
+        }
         expect(count(seen('blood'), blood), name).toBeGreaterThan(0);
         expect(count(seen('blood'), linen), name).toBe(0);
         expect(count(seen('bandage'), linen), name).toBeGreaterThan(1);

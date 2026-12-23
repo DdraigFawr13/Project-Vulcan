@@ -55,7 +55,8 @@ export function legsOf(l: Look, v: Stance, at: Placing): { legs: Laid[]; hurts: 
   const hurts: Laid[] = [];
   const one = (part: string, x: number, ahead: number, lift: number, dim = ''): Laid[] => {
     const [fx, fy] = [x + ahead, feet - lift];
-    const hurt = hurtOn(v, part);
+    // The far leg's is behind the near one.
+    const hurt = dim ? undefined : hurtOn(v, part);
     if (hurt)
       hurts.push(
         ...bound(hurt, `M${fx - 5.5} ${fy - 13}h11v6h-11Z`, `M${fx - 2} ${fy - 12}h5v4h-5Z`, at),

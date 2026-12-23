@@ -38,6 +38,8 @@ export interface Dressed {
    * facing east. */
   tall: number;
   hold: { x: number; y: number };
+  /** Whether the picture of them that shows is mirrored, and the hand with it. */
+  mirrored: boolean;
   hand?: Phaser.GameObjects.Container | undefined;
   tool?: Phaser.GameObjects.Image | undefined;
   load?: Phaser.GameObjects.Image | undefined;
@@ -131,7 +133,7 @@ export class AtWork {
     if (d.tool.frame.name !== frame) d.tool.setFrame(frame);
     const g = this.gripOf(frame)!;
     const k = TOOL_SIZE / Math.max(g.box.w, g.box.h);
-    const sign = facing === 'w' ? -1 : 1;
+    const sign = d.mirrored ? -1 : 1;
     d.tool
       .setOrigin(g.grip.x / d.tool.width, g.grip.y / d.tool.height)
       .setScale(k)
