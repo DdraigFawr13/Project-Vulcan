@@ -4,7 +4,7 @@
    "You decided" with Think again and Go on. It scrolls inside the screen on a short phone. Folded, it
    is one line in the bar's own flow, so the page and the map stay clear of it. */
 .tray.decision {
-  max-height: calc(100dvh - var(--bar-h, 64px) - 16px);
+  max-height: calc(100dvh - var(--bar-h, 64px) - var(--menu-h) - 16px);
   overflow-y: auto;
 }
 .tray.decision.folded {

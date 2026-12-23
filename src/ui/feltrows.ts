@@ -43,7 +43,7 @@ export function underRow(view: BuildView, row: string): HTMLElement[] {
       el(
         'p',
         { class: 'muted' },
-        'Nothing is felt yet: a strain shows here, under the row that answers it, once it is half way to its mark.',
+        'Nobody is putting up with much yet. When they do, it says so under the row that would mend it.',
       ),
     );
   return out;

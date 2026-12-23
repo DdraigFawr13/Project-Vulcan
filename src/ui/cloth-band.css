@@ -7,8 +7,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: 6px max(0px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom))
-    max(0px, env(safe-area-inset-left));
+  padding: 6px max(0px, env(safe-area-inset-right)) 0 max(0px, env(safe-area-inset-left));
   background:
     var(--band) 0 0 / 16px 9px repeat-x border-box,
     var(--woven),
@@ -16,18 +15,6 @@
   border-top: 9px solid transparent;
   box-shadow: 0 -2px 8px var(--shade);
 }
-/* Names and Bell sit on the map, over the band's right end. */
-.mapbtns {
-  position: absolute;
-  right: 8px;
-  bottom: calc(100% + 17px);
-  display: flex;
-  gap: 6px;
-}
-#hud .mapbtns button {
-  min-width: 60px;
-}
-
 /* A place for each person: their sewn figure on the green, their name on a thread of mood. */
 .folk {
   display: flex;
@@ -311,7 +298,7 @@
   font-weight: 700;
 }
 /* A running jump's line takes its place. */
-#hud:has(.bar.jumping) .news {
+#hud:has(.jumpline:not([hidden])) .news {
   /* its room is kept, so the map stays put */
   visibility: hidden;
 }

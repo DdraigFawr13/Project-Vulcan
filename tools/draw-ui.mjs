@@ -1,6 +1,7 @@
 // Draws the Firelit cloth pieces (docs/UI_STYLE.md, V-397): the weave, a clear sheet of light and
 // dark threads laid over any dye, so one image makes every cloth; the stitches that sew a patch
-// down, plain and lit; the woven band along a page's edge; and the knot on a bar's thread. Each is
+// down, plain and lit; the woven band along a page's edge; and the knot on a bar's thread; and the
+// book, bell and map sewn on the map's round buttons. Each is
 // its own small PNG because CSS tiles them or cuts them into nine for borders. art/src/ui/ is the
 // source and public/art/ui/ the copy the page loads. Drawn at 2 art px to 1 CSS px, baked here so
 // a phone never weaves cloth while playing. Deterministic.
@@ -102,6 +103,111 @@ function band([ground, diamond, line, eye]) {
   return s.image;
 }
 
+/** An SVG path's outline as rings of points: M, L, C and Z, in absolute numbers. */
+function outline(d) {
+  const rings = [];
+  let at = [0, 0];
+  for (const [, op, rest] of d.matchAll(/([MLCZ])([^MLCZ]*)/g)) {
+    const n = (rest.match(/-?[\d.]+/g) ?? []).map(Number);
+    if (op === 'M') rings.push([(at = [n[0], n[1]])]);
+    for (let i = op === 'M' ? 2 : 0; op !== 'C' && op !== 'Z' && i < n.length; i += 2)
+      rings.at(-1).push((at = [n[i], n[i + 1]]));
+    for (let i = 0; op === 'C' && i < n.length; i += 6) {
+      const [from, p] = [at, n.slice(i, i + 6)];
+      for (let k = 1; k <= 12; k++) {
+        const [t, u] = [k / 12, 1 - k / 12];
+        const on = (a) =>
+          u ** 3 * from[a] + 3 * u * u * t * p[a] + 3 * u * t * t * p[2 + a] + t ** 3 * p[4 + a];
+        rings.at(-1).push([on(0), on(1)]);
+      }
+      at = [p[4], p[5]];
+    }
+  }
+  return rings;
+}
+
+/** Whether (x, y) lies in the rings (even-odd), and how far it is from their nearest edge. */
+function within(rings, x, y) {
+  let [inside, near] = [false, Infinity];
+  for (const ring of rings)
+    ring.forEach(([ax, ay], i) => {
+      const [bx, by] = ring[(i + 1) % ring.length];
+      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+      const long = (bx - ax) ** 2 + (by - ay) ** 2;
+      const t =
+        long && Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long));
+      near = Math.min(near, Math.hypot(ax + t * (bx - ax) - x, ay + t * (by - ay) - y));
+    });
+  return { inside, near };
+}
+
+/** A picture sewn from cut patches on a 100 by 100 pattern, each with a dark hem, as threads that
+ * run one way; clear outside them. The three on the map's round buttons (8U Slice 3). */
+function sewn(patches, hem, size = 60) {
+  const s = canvas(size, size);
+  const cut = patches.map(([d, dye]) => [outline(d), dye]);
+  const fine = 3;
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const sum = [0, 0, 0, 0];
+      for (let k = 0; k < fine * fine; k++) {
+        const at = (n, part) => ((n + (part + 0.5) / fine) * 100) / size;
+        const [px, py] = [at(x, k % fine), at(y, Math.floor(k / fine))];
+        let c;
+        for (const [rings, dye] of cut) {
+          const { inside, near } = within(rings, px, py);
+          if (inside)
+            c = near < 2.2 ? hem : dye.map((v) => v * (0.86 + noise(56, x, y >> 1) * 0.14));
+          else if (near < 1.6) c = hem;
+        }
+        if (c) c.concat(1).forEach((v, i) => (sum[i] += v));
+      }
+      const n = sum[3];
+      if (n)
+        s.put(
+          x,
+          y,
+          sum.slice(0, 3).map((v) => Math.round(v / n)),
+          (255 * n) / fine ** 2,
+        );
+    }
+  return s.image;
+}
+
+/** The book, the bell and the map, cut as drawn for Slice 2's round. */
+function roundels(p) {
+  const [cream, wood, ember] = [p['cloth cream'], p['cloth wood'], p['cloth ember']];
+  const text = (x, y, by) =>
+    `M${x} ${y}C${x + 10} ${y - 3} ${x + 18} ${y - 2} ${x + 26} ${y + 3 * by}L${x + 26} ${y + 5 + 3 * by}C${x + 18} ${y + 3} ${x + 10} ${y + 2} ${x} ${y + 5}Z`;
+  return {
+    book: [
+      [
+        'M6 22C22 14 40 16 50 26C60 16 78 14 94 22L94 82C78 74 60 76 50 86C40 76 22 74 6 82Z',
+        cream,
+      ],
+      ['M47 26L53 26 53 84 47 84Z', wood],
+      ...[34, 50].flatMap((y) => [
+        [text(15, y, 1), ember],
+        [text(59, y, 0), ember],
+      ]),
+    ],
+    bell: [
+      ['M41 82C41 94 59 94 59 82Z', wood],
+      [
+        'M50 6C54 6 57 9 57 14C74 18 78 36 80 58C82 68 88 72 92 78L8 78C12 72 18 68 20 58C22 36 26 18 43 14C43 9 46 6 50 6Z',
+        p['cloth weld'],
+      ],
+      ['M12 70L88 70 92 78 8 78Z', ember],
+    ],
+    map: [
+      ['M6 24L34 12 34 78 6 90Z', cream],
+      ['M34 12L66 24 66 90 34 78Z', p['cloth moss']],
+      ['M66 24L94 12 94 78 66 90Z', cream],
+      ['M20 70L34 52 50 60 64 40 80 44 78 50 66 48 52 68 36 60 24 76Z', ember],
+    ],
+  };
+}
+
 /** The knot: a red bead ringed in cream, soft at its edge. */
 function knot(bead, ring) {
   const s = canvas(24, 24);
@@ -120,6 +226,9 @@ export function drawUi(p = readPalette()) {
     'ui.stitch.on': stitches(p['cloth seam lit'], p['cloth night']),
     'ui.band': band([p['cloth indigo'], p['cloth ember'], p['cloth weld'], p['cloth cream']]),
     'ui.knot': knot(p['cloth red'], p['cloth cream']),
+    ...Object.fromEntries(
+      Object.entries(roundels(p)).map(([k, cut]) => [`ui.${k}`, sewn(cut, p['cloth night'])]),
+    ),
   };
 }
 

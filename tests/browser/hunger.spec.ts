@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { alertText, setStop, settle, skipOnce } from './helpers';
+import { alertText, openSheet, setStop, settle, skipOnce } from './helpers';
 import life from '../../src/content/data/life.json' with { type: 'json' };
 
 // Any need's thought line (life.json `needs[].thoughts`), as the sheet shows it in quotes.
@@ -29,8 +29,7 @@ test('a hungry colonist\'s Food "why?" names the line that ate the last of the f
   const quiet = { mood: 'note', works: 'note', world: 'note' } as const;
   await settle(page, 'smoke', 2, true, 'slow', quiet);
   const panel = page.getByTestId('panel');
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-stock').click();
+  await openSheet(page, 'stock');
   await panel.getByTestId('stock-food').getByRole('button', { name: /^None/ }).click();
   await expect(panel.getByTestId('stock-food')).toContainText('none wanted');
   // Only the Food row's "why?" (VR-63): the "Doing now" line (P2.9) and another low need, such as

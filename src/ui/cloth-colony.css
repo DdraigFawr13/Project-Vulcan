@@ -129,12 +129,6 @@
 #hud button.more {
   position: relative;
 }
-#hud button.more .askcount {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  margin: 0;
-}
 .askhead .askn {
   display: inline-grid;
   place-items: center;
@@ -180,11 +174,6 @@
 
 /* 6D Slice 4: the town's stage by the clock, in cream, and the town page's
    way up: a mark, the stage's name and when, and what it meant or waits on. */
-#hud button.stageword {
-  font-style: normal;
-  color: var(--cream);
-  margin-left: 0;
-}
 .stg {
   display: grid;
   grid-template-columns: 28px 1fr;
@@ -267,10 +256,6 @@
 /* The river (6F Slice 8, V-306): the plate between the speeds and Ledger takes the cloth of
    every bar button (ember while its sheet is open, like Ledger); the weather words by the clock are
    a word that opens the same sheet, in the clock line's own colour. */
-#hud button.moodword.skyword {
-  color: inherit;
-  font-weight: 400;
-}
 .rstrip {
   display: flex;
   align-items: flex-end;

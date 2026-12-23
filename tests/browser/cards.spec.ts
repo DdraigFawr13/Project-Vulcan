@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { phoneRules, settle, tick } from './helpers';
+import { openSheet, pause, phoneRules, settle, tick } from './helpers';
 
 // The decision card at 390 px (8P Slice 2, V-390, V-392), in its own spec and the alone lane (its
 // first card is weeks into the year): Next event stops on the card, which sits in the stop card's
@@ -54,8 +54,12 @@ test('why? answers on the card; ✕ or a page folds it to a line that keeps the 
   // Space on the line opens it, and does not run time.
   await line.press(' ');
   await expect(page.getByTestId('card-title')).toHaveText(title);
-  // The Alerts open clear of the card, and a choice made is kept through the fold.
+  // A page of the menu folds the card, and the choice made is kept; folded, the news under it
+  // opens the Alerts (the card lies over the band, V-398).
   await card().locator('button.cardplate').first().click();
+  await page.getByTestId('menu-laws').click();
+  await expect(line).toContainText('You decided');
+  await page.keyboard.press('Escape');
   await page.getByTestId('alert').click();
   await expect(line).toContainText('You decided');
   const panel = (await page.getByTestId('panel').boundingBox())!;
@@ -83,8 +87,8 @@ test('a choice is made while paused, taken back, and sent when time runs', async
   await page.getByTestId('card-on').click();
   await expect(card()).toBeHidden();
   await expect.poll(() => tick(page)).toBeGreaterThan(at);
-  await page.getByTestId('speed-0').click();
-  await page.getByTestId('open-ledger').click();
+  await pause(page);
+  await openSheet(page, 'ledger');
   await expect(page.getByTestId('panel')).toContainText(`you chose "${name}"`, {
     timeout: 15_000,
   });

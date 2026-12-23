@@ -313,7 +313,7 @@ export class PersonSheet {
         ...personWayRows(w?.ways),
         skillRows(skills, true),
         practice,
-        el('p', { class: 'aside' }, 'Skills rise with use, up to the mark each person can reach.'),
+        el('p', { class: 'aside' }, 'Skills rise with use, as far as the red tick on each bar.'),
         ...p.traits.map((t) => {
           const row = el('div', { class: 'prow' });
           row.append(el('b', {}, t.name), el('span', {}, t.description));

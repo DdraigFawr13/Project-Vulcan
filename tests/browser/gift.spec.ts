@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseSpeed, phoneRules, settle, tick } from './helpers';
+import { chooseSpeed, openSheet, pause, phoneRules, settle, tick } from './helpers';
 
 // P7 Slice 5 (V-338), in its own spec so the smoke keeps its time, at 390 px, paused in the first
 // hours in Tallow, whose founders bring a Gifted: her face carries the gilt school mark, hollow while
@@ -18,7 +18,7 @@ test('a secret Gifted shows to the player alone, and the Laws page does not name
   const marked = page.locator('.pslot:has(svg.gface)');
   await chooseSpeed(page, 6);
   await expect(marked).toHaveCount(1, { timeout: 30_000 });
-  await page.getByTestId('speed-0').click();
+  await pause(page);
   await expect(marked.locator('svg.gface')).not.toHaveClass(/known/);
   await expect(marked).toHaveAttribute('aria-label', /Gifted \(secret\)/);
   await marked.click();
@@ -35,8 +35,7 @@ test('a secret Gifted shows to the player alone, and the Laws page does not name
   expect(await phoneRules(page)).toEqual([]);
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-laws').click();
+  await openSheet(page, 'laws');
   await panel.getByRole('button', { name: 'Show the strange ways law' }).click();
   await expect(panel).toContainText('The Gifted the valley knows of');
   await expect(panel.getByTestId('gifted-row')).toHaveCount(0);

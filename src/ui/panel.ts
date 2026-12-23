@@ -38,13 +38,29 @@ export type PanelKind =
   | 'animal'
   | 'alerts'
   | 'dawn'
-  | 'mood'
   | 'town'
   | 'hall'
   | 'market'
   | 'river'
   | 'stops'
   | 'recap';
+
+/** A tapped thing or place keeps the map in view: a low sheet of at most 40% on a phone. Every
+ * other page is tall there (8U Slice 3, FIRELIT_CLOTH q1 and q2). */
+const LOW = new Set<PanelKind>(['tile', 'item', 'animal', 'hall', 'market']);
+
+/** Pages that share a menu word, as tabs under its title (until 8U Slice 4). */
+export type TabPage = 'stock' | 'build' | 'work' | 'people';
+const PAGES: readonly (readonly [TabPage, string])[][] = [
+  [
+    ['stock', 'Goods'],
+    ['build', 'Building'],
+  ],
+  [
+    ['work', 'By work'],
+    ['people', 'Everyone'],
+  ],
+];
 
 type LedgerTab = 'lines' | 'chronicle' | 'trips';
 const TRIP_LINE = /^land\.|^work\.tookUpScouting(Beyond)?$/;
@@ -81,6 +97,8 @@ export interface PanelActions {
   showAt(x: number, y: number): void;
   /** Follows the tile's stairs or shaft to level `z` and inspects the same spot there. */
   go(tile: TileView, z: number): void;
+  /** Another page of the same menu word (a tab under the title). */
+  page(kind: TabPage): void;
   close(): void;
   /** A page opened over the map (not a recap or the dawn page, which open by themselves). */
   opened(): void;
@@ -97,6 +115,8 @@ export class Panel {
   private readonly title = el('h2');
   /** What stands by the title: a person's pin (8U Slice 3). */
   private readonly beside = el('span', { class: 'beside' });
+  /** The tabs of a word with two pages, under the title. */
+  private readonly pages = el('div', { class: 'tabs pages', hidden: '' });
   private readonly body = el('div', { class: 'panel-body' });
   private readonly actions: PanelActions;
   /** Test mode: the test tools and developer rows (the tile's chunk and version). */
@@ -117,20 +137,27 @@ export class Panel {
     close.addEventListener('click', () => actions.close());
     const head = el('div', { class: 'panel-head' });
     head.append(this.title, this.beside, close);
-    this.root.append(head, this.body);
+    this.root.append(head, this.pages, this.body);
     this.root.addEventListener('click', (e) => this.onClick(e));
     parent.append(this.root);
   }
 
-  /** Which view is open, if any. */
-  /** Screen px the sheet covers at the bottom of the view: a phone's sheet, else 0. */
-  below(): number {
-    const r = this.root.getBoundingClientRect();
-    return !this.root.hidden && r.bottom >= innerHeight - 2 && r.width > innerWidth * 0.8
-      ? innerHeight - r.top
-      : 0;
+  /** Whether the sheet spans the screen, as on a phone; a wide screen docks it beside the map. */
+  private spans(): boolean {
+    return !this.root.hidden && this.root.offsetWidth > innerWidth * 0.8;
   }
 
+  /** A tall page hides the map (a phone's): a Show on it closes it first. */
+  covers(): boolean {
+    return this.spans() && !LOW.has(this.shown!);
+  }
+
+  /** Screen px a low sheet covers from the bottom of the view, on a phone; else 0. */
+  below(): number {
+    return this.spans() && !this.covers() ? innerHeight - this.root.getBoundingClientRect().top : 0;
+  }
+
+  /** Which view is open, if any. */
   get kind(): PanelKind | undefined {
     return this.shown;
   }
@@ -171,7 +198,7 @@ export class Panel {
 
   /** The Stock sheet (P2.4): how much of each good the colony keeps, a level button for each. */
   showStock(): void {
-    this.open('stock', 'Stock');
+    this.open('stock', 'Stores');
     this.stock = '';
     this.setStock(this.latest);
   }
@@ -293,12 +320,28 @@ export class Panel {
     const top = this.root.hidden || this.shown !== kind || this.title.textContent !== title;
     this.shown = kind;
     this.root.dataset['kind'] = kind;
+    this.root.classList.toggle('low', LOW.has(kind));
+    this.drawPages(kind);
     this.title.textContent = title;
     this.beside.replaceChildren();
     this.root.hidden = false;
     if (top) this.root.scrollTop = 0;
     // The Alerts are drawn only when asked for, so a tap on them counts though they are open.
     if ((top || kind === 'alerts') && kind !== 'recap' && kind !== 'dawn') this.actions.opened();
+  }
+
+  /** The tabs of the menu word this page is under, when it has two pages. */
+  private drawPages(kind: PanelKind): void {
+    const set = PAGES.find((p) => p.some(([k]) => k === kind));
+    this.pages.hidden = !set;
+    if (!set) return;
+    const tabs = set.map(([k, label]) => {
+      const attrs = { type: 'button', 'aria-pressed': String(k === kind) };
+      const b = el('button', { ...attrs, 'data-testid': `open-${k}` }, label);
+      b.addEventListener('click', () => k !== kind && this.actions.page(k));
+      return b;
+    });
+    this.pages.replaceChildren(...tabs);
   }
 
   /** A ledger line: its number, when, its text, the choice it came of, and "why?" if it has causes. */

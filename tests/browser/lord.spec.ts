@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { phoneRules, settle, skipOnce, tick } from './helpers';
+import { openSheet, phoneRules, settle, skipOnce, tick } from './helpers';
 
 // 6C Slice 4 (V-237): the lord on screen, at 390 px. On smoke's first valley the reeve first names
 // the lord on day 144 (engine run, the second harvest home); month jumps reach day 140, then Next
@@ -30,8 +30,7 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   const panel = page.getByTestId('panel');
   const game = page.getByTestId('game');
   // Before he is named, Stock has no tithe and Laws no Lord law.
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-stock').click();
+  await openSheet(page, 'stock');
   await expect(panel.getByTestId('stock-food')).toBeVisible();
   await expect(panel.getByTestId('stock-tithe')).toHaveCount(0);
   await page.keyboard.press('Escape');
@@ -72,8 +71,7 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   await shot(page, 'reeve');
   await page.keyboard.press('Escape');
   // Laws: the Lord law, who he is, and his favour with all five steps marked and said.
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-laws').click();
+  await openSheet(page, 'laws');
   await expect(panel.locator('.lawfold[data-law="lord"]')).toContainText('Loyal');
   await panel.getByRole('button', { name: 'Show the lord law' }).click();
   await expect(panel.getByTestId('lord-who')).toContainText(
@@ -100,8 +98,7 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   expect(await phoneRules(page)).toEqual([]);
   // Stock: the tithe block comes first, with what is owed, in the barn and set apart.
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-stock').click();
+  await openSheet(page, 'stock');
   const tithe = panel.getByTestId('stock-tithe');
   await expect(tithe).toContainText('The tithe');
   await expect(panel.locator('[data-testid^="stock-"]').first()).toHaveAttribute(

@@ -93,14 +93,18 @@ test('pan and tile taps keep working after a pinch and after a lift off a redraw
       page.evaluate(() => !document.contains((window as unknown as { held: Element }).held)),
     )
     .toBe(true);
+  // It slides before it lifts, or it would tap the top line's button, which opens the valley's page.
+  for (const by of [15, 30, 45]) await touch(cdp, 'touchMove', [[clock[0]! + by, clock[1]!, held]]);
   await touch(cdp, 'touchEnd', []);
-  await page.getByTestId('speed-0').tap();
+  await page.waitForTimeout(200);
+  await expect(sheet).toBeHidden();
+  await page.getByTestId('speed-0').tap(); // it runs at 1×
 
   // One finger still pans: the tile under the same spot moves on by the drag, and a tap selects it.
   await tap(...at);
   await expect(sheet).toBeVisible();
   const before = await tileShown(page);
-  await page.locator('.panel-head button').first().tap();
+  await page.getByRole('button', { name: 'Close panel' }).tap();
   await drag(...at, 12);
   await tap(...at);
   await expect(sheet).toBeVisible();

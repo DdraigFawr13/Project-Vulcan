@@ -100,7 +100,10 @@ describe('Firelit cloth', () => {
     for (const file of walk(ui, (f: string) => /\.css$/.test(f))) {
       const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       for (const [, name] of text.matchAll(/var\((--[\w-]+)/g))
-        if (!css.includes(`${name}:`) && !/^--(depth|bar-h|foot-h|head|wade|bank)$/.test(name!))
+        if (
+          !css.includes(`${name}:`) &&
+          !/^--(depth|bar-h|foot-h|head|picture|wade|bank)$/.test(name!)
+        )
           bad.push(`${path.basename(file)}: ${name} is no token`);
       if (path.basename(file) === 'tokens.css') continue;
       // The region map's own drawing keeps its colours until Phase 8U Slice 5.

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle, skipOnce } from './helpers';
+import { openSheet, phoneRules, settle, skipOnce } from './helpers';
 
 // 6B Bundle 4 (P6.8, V-187), in its own spec so the smoke keeps its time: from the first hour
 // everyone holds their home people's faith, shown on the Memories tab with what it holds sacred;
@@ -20,8 +20,7 @@ test('a person holds a faith, and the Feasts law lists its feast days', async ({
   await expect(faith).toContainText(/sacred; abhors/);
   expect(await phoneRules(page)).toEqual([]);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-laws').click();
+  await openSheet(page, 'laws');
   await expect(panel.locator('.lawfold[data-law="feasts"]')).toContainText('Customary');
   await panel.getByRole('button', { name: 'Show the feasts law' }).click();
   const options = panel.getByRole('group', { name: 'Feasts law' }).getByRole('button');

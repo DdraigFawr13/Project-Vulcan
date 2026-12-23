@@ -1,5 +1,5 @@
-// The player's clock in the bar (Phase 6T, V-191): ❚❚, the speed plate ("3× ▾") with its list of
-// six speeds, ▸▸ with the Jump ahead tray (Next event, a month, a season, a year, each naming where
+// The player's clock in the bar (Phase 6T, V-191): ❚❚, the speed ("3×") with its list of
+// six speeds, » with the Jump ahead tray (Next event, a month, a season, a year, each naming where
 // it lands) and, while a jump runs, the jump line: where it lands, a progress bar and Stop. A jump
 // that stops early on a Pause line leaves a card with that line, Jump on and Stay here (6T fix A).
 // Shows what the worker says (landings, progress, how a jump ended); decides nothing (GAME-02).
@@ -20,7 +20,7 @@ export interface TimeActions extends Pick<DecisionActions, 'command' | 'why'> {
   jump(span: JumpSpan): void;
   /** The tray's "Change what stops play". */
   stops(): void;
-  /** The speed list or the tray opened: the ⋯ menu folds. */
+  /** The speed list or the tray opened: the map's lists fold. */
   opened(): void;
   /** Stay here, on the card of a jump that stopped early. */
   stay(): void;
@@ -41,7 +41,7 @@ const plate = (attrs: Record<string, string>, text: string): HTMLButtonElement =
   el('button', { type: 'button', ...attrs }, text);
 
 export class TimeBar {
-  /** ❚❚, the speed plate and ▸▸, for the bar. */
+  /** ❚❚, the speed and », round, for the bar. */
   readonly group = el('div', { class: 'speeds', role: 'group', 'aria-label': 'Speed' });
   /** The Jump ahead tray, under the bar. */
   readonly tray = el('div', { class: 'tray', 'data-testid': 'jump-tray', hidden: '' });
@@ -60,7 +60,7 @@ export class TimeBar {
   private readonly pause = plate({ 'aria-label': 'Pause', 'data-testid': 'speed-0' }, '❚❚');
   private readonly plate = plate(
     { class: 'speedplate', 'aria-expanded': 'false', 'data-testid': 'speed-plate' },
-    '1× ▾',
+    '1×',
   );
   private readonly list = el('div', { class: 'speedlist', 'data-testid': 'speed-list' });
   private readonly items = new Map<Speed, HTMLButtonElement>();
@@ -71,7 +71,7 @@ export class TimeBar {
       'aria-pressed': 'false',
       'data-testid': 'jump-open',
     },
-    '▸▸▾',
+    '»',
   );
   private readonly lands = new Map<JumpSpan, HTMLElement>();
   private readonly note = el('span');
@@ -87,7 +87,11 @@ export class TimeBar {
     const { command, why } = actions;
     const goOn = () => this.goOn();
     this.decision = new DecisionCard({ command, why, goOn, folded: (f) => this.uncover(f) });
-    this.pause.addEventListener('click', () => actions.setSpeed(0));
+    // Lit, it starts time again (blind playtest, item 8), as Space does.
+    this.pause.addEventListener('click', () => {
+      const lit = this.pause.getAttribute('aria-pressed') === 'true';
+      actions.setSpeed(lit ? this.shown : 0);
+    });
     this.plate.addEventListener('click', () => this.fold(this.list.hidden ? 'list' : undefined));
     this.open.addEventListener('click', () => this.fold(this.tray.hidden ? 'tray' : undefined));
     for (const speed of SPEEDS) {
@@ -164,11 +168,6 @@ export class TimeBar {
     const about = el('p', { class: 'aside' });
     about.append(this.note, ' ', change);
     this.tray.append(head, grid, about);
-  }
-
-  /** The bar's elements under the jump line: the stop card and the decision card. */
-  get cards(): HTMLElement[] {
-    return [this.card, this.decision.root];
   }
 
   /** A jump sets out; an open decision card's choice (or its Say nothing) goes first. */
@@ -251,7 +250,7 @@ export class TimeBar {
     if (speed !== 0) this.shown = speed;
     this.pause.setAttribute('aria-pressed', String(!skipping && speed === 0));
     this.plate.setAttribute('aria-pressed', String(!skipping && speed !== 0));
-    this.plate.textContent = `${this.shown}× ▾`;
+    this.plate.textContent = `${this.shown}×`;
     this.plate.setAttribute('aria-label', `Speed ${this.shown}×, choose a speed`);
     for (const [k, b] of this.items) b.setAttribute('aria-pressed', String(k === this.shown));
     this.open.setAttribute('aria-pressed', String(skipping || !this.tray.hidden));

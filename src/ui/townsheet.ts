@@ -1,11 +1,9 @@
-// The words by the clock and the pages they open (6D Slice 4, V-244): the mood page (P6.6), the
-// town page (the stage word: when each stage was reached, what the next waits on, the hall in
-// brief) and the hall's page (a tap on the hall, or Show the hall: its room and the last moot);
-// since 6D Slice 8 the market page (a tap on a waiting cart or the market cross, or Show the
-// market: the carts, what comes next and the lord's market right).
-// View only: Show the hall moves the camera, never a person (V-015, V-041). Every word is the
-// worker's `TownView` or `MoodView` (GAME-02). Since 6F Slice 8 the River sheet (riversheet.ts),
-// opened by the weather words or the river plate.
+// The valley's page (8U Slice 3), opened by the menu's Valley, the top line or the mood word: the
+// mood and what moves it (P6.6), the town's way, what it is known for, the way up through the
+// stages (6D Slice 4, V-244), then doors to the river (6F Slice 8), the hall (its room and the last
+// moot; also a tap on the hall) and the market (6D Slice 8: the carts, what comes next and the
+// lord's market right; also a tap on a waiting cart or the market cross). View only: a door moves
+// the camera at most, never a person (V-015, V-041). Every word is the worker's (GAME-02).
 import type { LedgerLine, MoodView, RiverView, TileView, TownView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { moodRows } from './moodsheet.ts';
@@ -17,11 +15,13 @@ export interface TownDeps {
   panel: Panel;
   /** Centres a surface tile clear of the sheet (the view only). */
   focus(x: number, y: number): void;
-  /** A page opened: no person ringed; the bar shows `kind` pressed, if any. */
-  opened(kind?: string): void;
+  /** A page opened: no person ringed; the menu lights its word. */
+  opened(): void;
+  /** The valley's name until the town has one of its own. */
+  place(): string;
 }
 
-type Page = 'mood' | 'town' | 'hall' | 'market' | 'river';
+type Page = 'town' | 'hall' | 'market' | 'river';
 
 /** What the River sheet shows, less the map's flood line. */
 const riverShown = (river: RiverView | undefined) => river && { ...river, floodLine: undefined };
@@ -35,7 +35,7 @@ const LEAN_MARK = { known: '●', failing: '◐', open: '○', gone: '×' } as c
 /** The Known for block (6U Slice 8, V-290 q1): each lean known, failing, open or gone. */
 function knownRows(view: TownView): HTMLElement[] {
   const k = view.known;
-  const rows: HTMLElement[] = [el('p', { class: 'aside' }, k.aside), el('h4', {}, 'Known for')];
+  const rows: HTMLElement[] = [el('h4', {}, 'Known for'), el('p', { class: 'aside' }, k.aside)];
   if (!k.leans.length)
     rows.push(el('p', { class: 'muted' }, 'The land has opened nothing to be known for yet.'));
   for (const l of k.leans) {
@@ -77,6 +77,9 @@ export class TownSheet {
   private town: TownView | undefined;
   private river: RiverView | undefined;
   private key = '';
+  /** The mood's block, redrawn on its own: it moves more often than the rest of the page. */
+  private readonly moodBox = el('div', { class: 'moodbox' });
+  private moodKey = '';
   private readonly deps: TownDeps;
   constructor(deps: TownDeps) {
     this.deps = deps;
@@ -88,15 +91,15 @@ export class TownSheet {
     this.town = town;
     this.river = river;
     const kind = this.deps.panel.kind;
-    if (kind === 'mood' || kind === 'town' || kind === 'hall' || kind === 'market') this.draw(kind);
+    if (kind === 'town' || kind === 'hall' || kind === 'market') this.draw(kind);
     if (kind === 'river') this.draw(kind);
   }
 
-  /** Opens a page: the mood word's, the stage word's, or the hall's. */
+  /** Opens a page: the valley's, or one behind its doors. */
   open(page: Page): void {
     this.key = '';
     this.draw(page);
-    this.deps.opened(page === 'hall' || page === 'market' ? undefined : page);
+    this.deps.opened();
   }
 
   /** A tap on the map came back as this tile: the hall's tiles open the hall page instead, and a
@@ -116,18 +119,17 @@ export class TownSheet {
 
   private draw(page: Page): void {
     const { panel } = this.deps;
-    const shown =
-      page === 'mood' ? this.mood : page === 'river' ? riverShown(this.river) : this.town;
-    const key = JSON.stringify([page, shown]);
+    if (page === 'town') this.drawMood();
+    const key = JSON.stringify([page, ...this.drawnFrom(page)]);
     if (key === this.key) return;
     this.key = key;
-    if (page === 'mood' && this.mood)
-      panel.showView('mood', "The colony's mood", moodRows(this.mood));
-    else if (page === 'town' && this.town)
-      panel.showView('town', this.town.known.name ?? this.town.word, [
-        ...wayRows(this.town),
-        ...knownRows(this.town),
-        ...this.townRows(this.town),
+    const { town } = this;
+    if (page === 'town' && town)
+      panel.showView('town', town.known.name ?? this.deps.place(), [
+        this.moodBox,
+        ...wayRows(town),
+        ...knownRows(town),
+        ...this.townRows(town),
       ]);
     else if (page === 'hall' && this.town)
       panel.showView('hall', 'The hall', this.hallRows(this.town));
@@ -137,17 +139,32 @@ export class TownSheet {
       panel.showView('river', 'The river', riverRows(this.river, this.row));
   }
 
+  /** What a page draws from, so that news of anything else leaves its open "why?" alone. */
+  private drawnFrom(page: Page): unknown[] {
+    if (page === 'river') return [riverShown(this.river)];
+    if (page === 'hall') return [this.town?.hall, this.town?.noHall];
+    if (page === 'market') return [this.town?.market];
+    return [this.town, this.river?.rows[0]];
+  }
+
+  private drawMood(): void {
+    const key = JSON.stringify(this.mood);
+    if (!this.mood || key === this.moodKey) return;
+    this.moodKey = key;
+    this.moodBox.replaceChildren(...moodRows(this.mood));
+  }
+
   private row = (line: LedgerLine): HTMLElement => this.deps.panel.lineRow(line);
 
   private townRows(view: TownView): HTMLElement[] {
     const rows: HTMLElement[] = [
+      el('h4', {}, 'The way up'),
       el(
         'p',
         { class: 'aside' },
-        'What the camp has grown into, and what it waits on to grow again. A stage builds nothing itself: it opens new wants on the Build sheet, and the colonists choose where they go.',
+        'What the camp has grown into, and what it waits on to grow again. A stage builds nothing itself: it opens new wants under Stores, Building, and the colonists choose where they go.',
       ),
       ...(view.line ? [this.row(view.line)] : []),
-      el('h4', {}, 'The way up'),
     ];
     for (const s of view.stages) {
       const body = el('div');
@@ -156,39 +173,30 @@ export class TownSheet {
       row.append(el('span', { class: 'mk', 'aria-hidden': 'true' }, MARK[s.state]), body);
       rows.push(row);
     }
-    rows.push(el('h4', {}, 'The hall'));
-    const hall = view.hall;
-    if (!hall)
-      return [...rows, el('p', { class: 'muted' }, view.noHall ?? ''), ...this.marketLine(view)];
-    rows.push(el('p', {}, `${hall.summary}${hall.plan ? ` ${hall.plan}` : ''}`));
-    const moot = el('p', { 'data-testid': 'town-moot' });
-    if (hall.last)
-      moot.append(`Last moot, ${hall.last.day}: `, el('b', {}, `${hall.last.sum}.`), ' ');
-    moot.append(`Next: ${hall.next}.`);
-    const show = el('button', { type: 'button', 'data-testid': 'show-hall' }, 'Show the hall');
-    show.addEventListener('click', () => {
-      this.open('hall');
-      this.deps.focus(hall.at.x, hall.at.y);
-    });
-    return [...rows, moot, el('div', { class: 'row' }, show), ...this.marketLine(view)];
+    return [...rows, el('h4', {}, 'Go and see'), this.doors(view)];
   }
 
-  /** The town page's market line and Show the market (opens its page; moves the view only). */
-  private marketLine(view: TownView): HTMLElement[] {
-    const m = view.market;
-    const n = m.carts.length;
-    const p = el(
-      'p',
-      { 'data-testid': 'town-market' },
-      `${n === 1 ? 'One cart' : `${n || 'No'} carts`} this year. ${m.right}`,
-    );
-    const show = el('button', { type: 'button', 'data-testid': 'show-market' }, 'Show the market');
-    show.addEventListener('click', () => {
-      this.open('market');
-      const spot = m.spots[0] ?? m.cross;
-      if (spot) this.deps.focus(spot.x, spot.y);
-    });
-    return [el('h4', {}, 'The market'), p, el('div', { class: 'row' }, show)];
+  /** A door to each place's page: its name over a word on how it stands. */
+  private doors(view: TownView): HTMLElement {
+    const { hall, market } = view;
+    const n = market.carts.length;
+    const box = el('div', { class: 'doors' });
+    const spot = market.spots[0] ?? market.cross;
+    const now = this.river?.rows[0]?.[1] ?? '';
+    for (const [page, name, says, at] of [
+      ['river', 'The river', now, undefined],
+      ['hall', 'The hall', hall?.summary ?? view.noHall ?? '', hall?.at],
+      ['market', 'The market', `${n === 1 ? 'One cart' : `${n || 'No'} carts`} this year`, spot],
+    ] as const) {
+      const b = el('button', { type: 'button', class: page, 'data-testid': `show-${page}` });
+      b.append(el('b', {}, name), el('small', {}, says));
+      b.addEventListener('click', () => {
+        this.open(page);
+        if (at) this.deps.focus(at.x, at.y);
+      });
+      box.append(b);
+    }
+    return box;
   }
 
   private hallRows(view: TownView): HTMLElement[] {

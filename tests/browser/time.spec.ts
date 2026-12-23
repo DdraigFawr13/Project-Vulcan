@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { phoneRules, settle, tick } from './helpers';
+import { openSheet, phoneRules, settle, tick } from './helpers';
 
 // The player's clock at 390 px (Phase 6T slice 1, V-191): the speed list and keys 1 to 6, the Jump
 // ahead tray with where each jump lands, a month jump landing on the first day at 00:00, a year
@@ -26,15 +26,15 @@ test('the speed list sets 1× to 6×, and keys 1 to 6 set them too', async () =>
   expect(await phoneRules(page)).toEqual([]);
   await page.getByTestId('speed-5').click();
   await expect(page.getByTestId('speed-list')).toBeHidden();
-  await expect(plate()).toHaveText('5× ▾');
+  await expect(plate()).toHaveText('5×');
   await expect(plate()).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('2');
-  await expect(plate()).toHaveText('2× ▾');
+  await expect(plate()).toHaveText('2×');
   await page.keyboard.press('6');
-  await expect(plate()).toHaveText('6× ▾');
+  await expect(plate()).toHaveText('6×');
   await page.keyboard.press('Space');
   await paused();
-  await expect(plate()).toHaveText('6× ▾'); // paused, it names the speed Space resumes to
+  await expect(plate()).toHaveText('6×'); // paused, it names the speed Space resumes to
 });
 
 test('the tray names where each jump lands, and a month lands on its first day at 00:00', async () => {
@@ -49,7 +49,7 @@ test('the tray names where each jump lands, and a month lands on its first day a
   await expect(page.getByTestId('jump-line')).toContainText('Jumping to 1 Seedmonth');
   await paused();
   await expect(page.getByTestId('jump-line')).toBeHidden();
-  await expect(page.getByTestId('clock')).toContainText('00:00 · Day 1 of Seedmonth, Year 1');
+  await expect(page.getByTestId('clock')).toContainText('1 Seedmonth, Year 1 · 00:00');
 });
 
 test('a year jump shows its progress, and Stop leaves the game paused', async () => {
@@ -71,7 +71,7 @@ test('a year jump shows its progress, and Stop leaves the game paused', async ()
   expect(await tick(page)).toBe(at);
 });
 
-test('What stops play has a row per kind, opens from the tray and ⋯, and is kept', async () => {
+test('What stops play has a row per kind, opens from the tray and the book, and is kept', async () => {
   await page.getByTestId('jump-open').click();
   await page.getByTestId('tray-stops').click();
   const panel = page.getByTestId('panel');
@@ -85,8 +85,7 @@ test('What stops play has a row per kind, opens from the tray and ⋯, and is ke
   expect(JSON.parse(kept ?? '{}')).toMatchObject({ death: 'pause', attack: 'note' });
   expect(await phoneRules(page)).toEqual([]);
   await page.getByRole('button', { name: 'Close panel' }).click();
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-stops').click();
+  await openSheet(page, 'stops');
   await expect(panel).toContainText('What stops play');
   // The tray's note follows the sheet: deaths now end a jump early.
   await page.getByTestId('jump-open').click();

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { settle, skipOnce } from './helpers';
+import { openSheet, settle, skipOnce } from './helpers';
 
 // The blind playtest's notes F4, F7 and F8 (docs/playtest/2026-12-22-1736-desktop/repro/, V-402),
 // in the tester's own valley: Long days, set on the first morning while the clock is paused.
@@ -7,8 +7,7 @@ test("a new law's reactions are true, and why? ends in the player's order", asyn
   test.setTimeout(90_000);
   const panel = page.getByTestId('panel');
   await settle(page, 'wren-beck', 3, true, 'quiet', { quarrel: 'slow' });
-  await page.getByRole('button', { name: 'More' }).click();
-  await page.getByTestId('open-laws').click();
+  await openSheet(page, 'laws');
   await page.locator('.lawfold[data-law="work-hours"] .fold').click();
   await page.getByRole('button', { name: 'Long days', exact: true }).click();
   await expect(panel.getByText(/\d grumble/).first()).toBeVisible();

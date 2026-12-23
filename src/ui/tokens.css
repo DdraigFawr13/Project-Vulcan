@@ -72,7 +72,9 @@
   /* Blood left where a fight was (P8 Slice 3 part 4, V-378 q1). */
   --blood: #6e1410;
 
-  /* Phone rules: tap targets and the bottom sheet's share of the screen. */
+  /* Phone rules: tap targets, the room a phone keeps for itself at the foot, and the menu's height
+     with its woven strip above that room. */
   --tap: 44px;
-  --sheet: 39vh;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --menu-h: calc(61px + var(--safe-bottom));
 }

@@ -3,14 +3,11 @@
 .speedholder {
   position: relative;
 }
-#hud button.speedplate {
-  min-width: 58px;
-}
 /* The six speeds drop under the plate, one 44 px patch each, on a slip of cloth. */
 .speedlist {
   position: absolute;
   top: calc(100% + 8px);
-  left: -14px;
+  left: -13px;
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -90,17 +87,13 @@
 }
 
 .jumpline {
-  flex: 1 0 100%;
-  order: 2;
   display: flex;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  max-width: 480px;
-  padding: 4px 4px 4px 10px;
-  background: var(--woven), var(--button);
-  border: 8px solid transparent;
-  border-image: var(--stitch) 20 / 8px round;
+  height: 52px;
+  padding: 0 8px 0 12px;
+  background: var(--woven), var(--plum);
 }
 .jumpline .words {
   flex: 1;
@@ -180,14 +173,7 @@
    headings, the lines each paragraph tells under its "why?", and Turn off recaps and Carry on
    pinned at its foot (mock-up picture 3). */
 .panel[data-kind='recap'] {
-  width: min(520px, 50vw);
-  max-height: calc(100% - var(--bar-h, 64px) - 16px);
-}
-@media (max-width: 640px) {
-  .panel[data-kind='recap'] {
-    width: auto;
-    max-height: calc(100% - var(--bar-h, 64px));
-  }
+  z-index: 2;
 }
 .panel[data-kind='recap'] h2 {
   font: 700 13px/1.3 var(--text);

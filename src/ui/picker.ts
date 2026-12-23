@@ -40,6 +40,10 @@ const BIOME: Readonly<Record<string, Rgb>> = {
   alpine: [206, 206, 206],
 };
 
+/** What the cards' figures mean (the blind playtest's desktop note F1). */
+const KEY =
+  'The figures are a whole year’s average warmth and all its rain. Aura is magic lying in the land: a child born near it is likelier to have the gift.';
+
 function thumbnail(v: ValleyPreview): HTMLCanvasElement {
   const { width, height, tiles, biomes, trees, snow } = v.thumb;
   const canvas = el('canvas', { class: 'vthumb', 'aria-hidden': 'true' });
@@ -126,7 +130,8 @@ export class Picker {
       if (input.value.trim()) this.actions.roll(input.value.trim());
     });
     const side = el('div', { class: 'side' });
-    side.append(cards, foot);
+    const key = el('p', { class: 'key', 'data-testid': 'valley-key' }, KEY);
+    side.append(cards, key, foot);
     const main = el('div', { class: 'main' });
     main.append(map, raceLegend(offer.region), this.note);
     const body = el('div', { class: 'body' });
@@ -166,7 +171,7 @@ export class Picker {
       el(
         'div',
         { class: 'mut' },
-        `${p.temperature} °C · ${p.rainfall} mm${v.river ? ` · ${v.river} nearby` : ''}`,
+        `${p.temperature} °C · ${p.rainfall} mm rain${v.river ? ` · ${v.river} nearby` : ''}`,
       ),
       el('div', {}, p.biomes.join(', ')),
       el(

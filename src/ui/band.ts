@@ -17,8 +17,6 @@ const CROWD = 6;
 export interface BandActions {
   person(p: PersonView): void;
   more(): void;
-  /** The Work sheet, from the list behind "N more". */
-  work(): void;
 }
 
 const mark = (cls: string, text = ''): HTMLElement =>
@@ -118,11 +116,9 @@ export class Band {
       row.addEventListener('click', () => this.actions.person(p));
       return row;
     });
-    const work = el('button', { type: 'button' }, 'Who does what work');
-    work.addEventListener('click', () => this.actions.work());
     return {
       key: JSON.stringify(all.map((r) => [r.p.id, r.word, r.needs])),
-      rows: [work, ...rows],
+      rows,
     };
   }
 

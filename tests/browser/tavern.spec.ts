@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { openSheet, phoneRules, settle } from './helpers';
 
 // 6B Bundle 5 (V-188), in its own spec so the smoke keeps its time: the Build sheet has a Tavern
 // row from the first hour, its level a lever like the rest, waiting for the first harvest home.
@@ -10,8 +10,7 @@ test('the Build sheet has a Tavern row that waits for the harvest home', async (
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'smoke', 2);
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-build').click();
+  await openSheet(page, 'build');
   const panel = page.getByTestId('panel');
   const need = panel.getByTestId('build-tavern-need');
   await need.scrollIntoViewIfNeeded();

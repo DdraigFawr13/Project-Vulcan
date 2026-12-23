@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { alertText, phoneRules, settle, tick } from './helpers';
+import { alertText, openSheet, phoneRules, settle, tick } from './helpers';
 
 // P8 Slice 3 (V-378), in its own spec: at 390 px and paused, the Bell over the band's right end
 // rings with one tap (ember, a "Bell rung" alert) and stands down with a second; the
@@ -23,8 +23,7 @@ test('the bell and the Militia law work while paused at 390 px', async ({ page }
   // Still paused: the levers moved no clock beyond the tick each applies on.
   expect((await tick(page)) - at).toBeLessThanOrEqual(2);
 
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-laws').click();
+  await openSheet(page, 'laws');
   const panel = page.getByTestId('panel');
   const order = await panel
     .locator('.lawfold')
@@ -56,8 +55,7 @@ test('the Defences row on the Build sheet works while paused at 390 px', async (
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'smoke', 2);
   const at = await tick(page);
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-build').click();
+  await openSheet(page, 'build');
   const panel = page.getByTestId('panel');
   const row = panel.getByTestId('build-defences');
   await row.scrollIntoViewIfNeeded();

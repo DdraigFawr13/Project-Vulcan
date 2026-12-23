@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickMap, phoneRules, settle } from './helpers';
+import { clickMap, openSheet, phoneRules, settle } from './helpers';
 
 // 6E Slice 8 (V-329), in its own spec at 390 px, paused. Real marks and town paths are rare, so
 // test mode makes one of each (the build's screen check, a V-329 default): Make it the hard town
@@ -16,14 +16,11 @@ test('the town way, the marks on the land and the dead law row, all while paused
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'anvil', 1);
   const panel = page.getByTestId('panel');
-  const stage = page.getByTestId('stage');
   const map = page.locator('#game');
   // Open grass north of the green; the row of marks goes east from it.
   const tapMid = () => clickMap(page, -60, -224);
   await tapMid();
   await panel.getByRole('button', { name: 'Make it the hard town' }).click();
-  await expect(stage).toHaveText('Hard town');
-  await expect(stage.locator('..')).not.toContainText('surface');
   await tapMid();
   await panel.getByRole('button', { name: 'Raise every mark' }).click();
   await expect(map).toHaveAttribute(
@@ -38,14 +35,13 @@ test('the town way, the marks on the land and the dead law row, all while paused
   await expect(panel).toContainText('a warning to all');
   await page.keyboard.press('Escape');
 
-  await stage.click();
+  await openSheet(page, 'town');
   await expect(panel.getByTestId('town-way')).toContainText('The hard town, since Day');
   expect(await phoneRules(page)).toEqual([]);
   await page.screenshot({ path: 'test-results/town-way.png' });
   await page.keyboard.press('Escape');
 
-  await page.getByText('⋯').click();
-  await page.getByTestId('open-laws').click();
+  await openSheet(page, 'laws');
   const dead = panel.locator('[data-law=dead]');
   await expect(dead).toBeVisible();
   await dead.scrollIntoViewIfNeeded();

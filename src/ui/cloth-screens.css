@@ -274,6 +274,11 @@
   background: var(--on);
   border: 0;
 }
+.picker .key {
+  margin: 8px 0 0;
+  font: italic 400 15px/1.35 var(--text);
+  color: var(--cream-soft);
+}
 .picker .foot {
   display: flex;
   gap: 8px;

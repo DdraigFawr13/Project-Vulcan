@@ -1,18 +1,6 @@
 /* Firelit cloth (docs/UI_STYLE.md), P2.5 to P2.7: the person sheet's tabs and the Work sheet.
    The band and the news are in cloth-band.css. Tokens only (tokens.css). */
 
-/* The sheet starts under the bar and ends at the foot of the screen, over the band's end. */
-@media (min-width: 641px) {
-  .panel {
-    top: var(--bar-h, 64px);
-    max-height: calc(100% - var(--bar-h, 64px));
-  }
-  /* The map's buttons step aside for it. */
-  #hud:has(.panel:not([hidden])) :is(.zoom, .mapbtns) {
-    right: calc(min(380px, 40vw) + 8px);
-  }
-}
-
 /* Sheets. */
 .aside {
   margin: 0;

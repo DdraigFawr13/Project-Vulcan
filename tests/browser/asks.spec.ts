@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle, tick } from './helpers';
+import { openSheet, phoneRules, settle, tick } from './helpers';
 
 // The Asks sheet at 390 px (6C Slice 4, V-237). Every stop kind is on Note but Asks, which keeps
 // its default Pause: a season jump stops at the first ask (on anvil's first valley, two dreams ask
 // about day 85 in the browser; which ask comes first is read from the sheet, not pinned). With the
-// game paused, the red count shows on ⋯ and on Asks; Take up puts the ask in the work at second
+// game paused, the red count shows on Moot; Take up puts the ask in the work at second
 // and the stepper moves it to first, each applied while paused and naming nobody (V-041).
 test('an ask stops the jump, and is taken up and given a priority while paused', async ({
   page,
@@ -26,12 +26,10 @@ test('an ask stops the jump, and is taken up and given a priority while paused',
   await expect(stopped).toBeVisible();
   await page.getByTestId('jump-stay').click();
   await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
-  const more = page.getByRole('button', { name: /^More/ });
-  await expect(more.getByTestId('asks-badge')).toHaveText(/^[1-9]$/);
+  const moot = page.getByTestId('menu-moot');
+  await expect(moot.getByTestId('asks-badge')).toHaveText(/^[1-9]$/);
   const at = await tick(page);
-  await more.click();
-  await expect(page.getByTestId('open-asks').getByTestId('asks-badge')).toBeVisible();
-  await page.getByTestId('open-asks').click();
+  await moot.click();
   const panel = page.getByTestId('panel');
   await expect(panel.getByTestId('asks-waiting')).toBeVisible();
   const card = panel.locator('.ask[data-state="open"]').first();
@@ -56,7 +54,7 @@ test('an ask stops the jump, and is taken up and given a priority while paused',
   await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
   // The ledger has the colony's answers, naming no one.
   await page.keyboard.press('Escape');
-  await page.getByTestId('open-ledger').click();
+  await openSheet(page, 'ledger');
   await expect(panel).toContainText('The colony now takes up the ask of');
   expect(errors).toEqual([]);
 });
