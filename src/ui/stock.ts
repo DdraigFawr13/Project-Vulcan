@@ -1,66 +1,168 @@
-// The Stock sheet (P2.4): the colony's standing order for how much of each good to keep. The
-// player picks a level; who fells and hauls is the colonists' own choice (V-015). Shows what the
+// The Goods page of Stores (P2.4, 8U Slice 4): the colony's standing order for how much of each good
+// to keep, a thread each, what runs short first. The player picks a level; who fells and hauls is the colonists' own choice (V-015). Shows what the
 // worker hands it; it computes no game rule (GAME-02).
 import { content } from '../content/index.ts';
 import type { FlockPlate, LeftoversView, StockView } from '../worker/index.ts';
 import { el } from './dom.ts';
+import { thread, threadTop } from './thread.ts';
 import { fillTithe, titheBlock } from './tithe.ts';
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** One block per good: what the colony has and wants, and a button per level. */
-export function stockRows(
-  stock: readonly StockView[],
-  set: (good: string, level: string) => void,
-  leftovers: LeftoversView,
-): HTMLElement[] {
-  const rows = stock.map((s) => {
-    const block = el('div', { 'data-testid': `stock-${s.good}` });
-    const levels = el('div', { class: 'row', role: 'group', 'aria-label': `${cap(s.name)} kept` });
-    for (const l of s.levels) {
-      const on = l.id === s.level;
-      const button = el(
-        'button',
-        { type: 'button', 'aria-pressed': String(on), ...(on && { class: 'solid' }) },
-        `${cap(l.id)}${l.count ? ` (${l.count})` : ''}`,
-      );
-      button.addEventListener('click', () => set(s.good, l.id));
-      levels.append(button);
-    }
-    const head = el('p');
-    head.append(el('b', {}, cap(s.name)), `: ${haveLine(s)}`);
-    block.append(head, levels);
-    if (s.status) block.append(el('p', { class: 'aside', 'data-status': '' }, s.status));
-    if (s.note) block.append(el('p', { class: 'aside', 'data-note': '' }, s.note));
-    if (s.kept) block.append(el('p', { class: 'aside', 'data-kept': '' }, s.kept));
-    // The food plate names the game and fish that count towards it (Bundle 2).
-    if (s.good === 'food') {
-      const aside = el('p', { class: 'aside', 'data-testid': 'food-mix' });
-      block.append(aside);
-      foodMix(aside, leftovers);
-    }
-    // The clothes plate lists the spares by slot and what is held to make more (Bundle 5).
-    if (s.clothes) block.append(fillClothes(el('div', { 'data-clothes': '' }), s.clothes));
-    // Foraging's good says when the bushes bear (P2.9, V-040), from content.
-    const { good, months } = content.work.forage;
-    if (s.good === good && months.length)
-      block.append(
-        el(
-          'p',
-          { class: 'aside' },
-          `Berries grow back from ${months[0]} to ${months.at(-1)}, and not in the cold months.`,
-        ),
-      );
+/** Whether the store holds less than the colony wants of it. */
+const short = (s: StockView): boolean => s.have < s.want;
+const count = (n: number): string => n.toLocaleString('en');
+
+/** "0 of 12, short", "52 of 50" or "62, none wanted". */
+const haveLine = (s: StockView): string =>
+  s.want
+    ? `${count(s.have)} of ${count(s.want)}${short(s) ? ', short' : ''}`
+    : `${count(s.have)}, none wanted`;
+
+/** The goods in the page's order: what runs short first, the emptiest first; then content's own. */
+export function shortFirst(stock: readonly StockView[]): string[] {
+  const share = (s: StockView) => (short(s) ? s.have / s.want : 1);
+  return [...stock].sort((a, b) => share(a) - share(b)).map((s) => s.good);
+}
+
+/** The Goods page: what it shows is redrawn only when a level or a fold changes, and the counts
+ * are filled in place meanwhile, so nothing slips out from under a thumb. */
+export class StockSheet {
+  /** The goods' order, taken as the page opens and held while it stays open. */
+  private order: string[] = [];
+  /** The goods whose notes are unfolded. */
+  private readonly open = new Set<string>();
+  /** What the page showed when it was last drawn. */
+  private drawn = '';
+  private readonly set: (good: string, level: string) => void;
+
+  constructor(set: (good: string, level: string) => void) {
+    this.set = set;
+  }
+
+  /** The page opens: the order is taken anew at the next draw. */
+  begin(): void {
+    [this.order, this.drawn] = [[], ''];
+  }
+
+  draw(body: HTMLElement, stock: readonly StockView[], leftovers: LeftoversView): void {
+    if (!this.order.length) this.order = shortFirst(stock);
+    const key = JSON.stringify([
+      // A note that comes or goes is drawn; one whose words change is filled in place.
+      stock.map((s) => [
+        ...[s.good, s.level, s.want, s.levels],
+        ...[!!s.status, !!s.note, !!s.kept, !!s.clothes, !!s.have],
+      ]),
+      !!leftovers.flock,
+      !!leftovers.tithe,
+      leftovers.tools,
+    ]);
+    if (key === this.drawn) return fillStock(body, stock, leftovers);
+    this.drawn = key;
+    body.replaceChildren(...this.rows(stock, leftovers));
+  }
+
+  /** What is out of tools, the goods, then the tithe, the flock, the tools and the leftovers. */
+  private rows(stock: readonly StockView[], leftovers: LeftoversView): HTMLElement[] {
+    const goods = this.order.flatMap((g) => stock.filter((s) => s.good === g));
+    return [
+      ...(leftovers.tools?.none ?? []).map((w) =>
+        el('p', { class: 'aside warn', 'data-testid': 'tool-none' }, w),
+      ),
+      threadTop(
+        'What runs short comes first',
+        (stock[0]?.levels ?? []).map((l) => l.id),
+      ),
+      ...goods.map((s) => this.good(s, leftovers)),
+      el(
+        'p',
+        { class: 'aside' },
+        'How much the colony keeps in its stores. Whoever is free and able does the work. Tap a name for more about it.',
+      ),
+      ...(leftovers.tithe ? [titheBlock(leftovers.tithe)] : []),
+      ...(leftovers.flock ? [flockBlock(leftovers.flock)] : []),
+      ...(leftovers.tools?.broke ? [toolsBlock(leftovers.tools.broke)] : []),
+      leftoverBlock(leftovers),
+    ];
+  }
+
+  /** One good: its sewn picture, its name with what is kept of what is wanted, and its thread. The
+   * name unfolds what the good is for and where it lies. */
+  private good(s: StockView, leftovers: LeftoversView): HTMLElement {
+    const block = el('div', { class: 'trow good', 'data-testid': `stock-${s.good}` });
+    const picture = el('span', { class: 'goodpic', 'aria-hidden': 'true' });
+    picture.style.setProperty('--picture', `url('/art/ui/good-${s.good}.png')`);
+    const more = el('div', { class: 'tmore' });
+    more.append(...notesOf(s, leftovers));
+    const name = foldName(cap(s.name), this.open, s.good, more);
+    name.append(el('small', { 'data-have': '' }, haveLine(s)));
+    const levels = s.levels.map((l) => ({
+      name: `${cap(l.id)}${l.count ? ` (${l.count})` : ''}`,
+      ...(l.count && { under: count(l.count) }),
+    }));
+    const on = s.levels.findIndex((l) => l.id === s.level);
+    block.append(
+      picture,
+      name,
+      thread(`${cap(s.name)} kept`, levels, on, (i) => this.set(s.good, s.levels[i]!.id)),
+      more,
+    );
+    block.classList.toggle('short', short(s));
     return block;
+  }
+}
+
+/** A row's name as a button that unfolds `more` under the row; `open` holds what is unfolded. */
+export function foldName(
+  name: string,
+  open: Set<string>,
+  id: string,
+  more: HTMLElement,
+): HTMLButtonElement {
+  const b = el('button', { type: 'button', class: 'tname' }, el('b', {}, name));
+  const show = () => {
+    more.hidden = !open.has(id);
+    b.setAttribute('aria-expanded', String(open.has(id)));
+  };
+  b.addEventListener('click', () => {
+    if (!open.delete(id)) open.add(id);
+    show();
   });
-  return [
-    ...(leftovers.tithe ? [titheBlock(leftovers.tithe)] : []),
-    el('p', {}, 'How much the colony keeps in its stores. Whoever is free and able does the work.'),
-    ...rows,
-    ...(leftovers.tools ? [toolsBlock(leftovers.tools)] : []),
-    ...(leftovers.flock ? [flockBlock(leftovers.flock)] : []),
-    leftoverBlock(leftovers),
-  ];
+  show();
+  return b;
+}
+
+/** What a good's name unfolds: what it waits on, what it is for, where it lies and what goes into it. */
+function notesOf(s: StockView, leftovers: LeftoversView): HTMLElement[] {
+  const rows: HTMLElement[] = [];
+  if (s.status) rows.push(el('p', { class: 'aside', 'data-status': '' }, s.status));
+  if (s.note) rows.push(el('p', { class: 'aside', 'data-note': '' }, s.note));
+  if (s.kept) rows.push(el('p', { class: 'aside', 'data-kept': '' }, s.kept));
+  // Food names the game and fish that count towards it (Bundle 2).
+  if (s.good === 'food') {
+    const aside = el('p', { class: 'aside', 'data-testid': 'food-mix' });
+    foodMix(aside, leftovers);
+    rows.push(aside);
+  }
+  // Clothes list the spares by slot and what is held to make more (Bundle 5).
+  if (s.clothes) {
+    const box = el('div', { 'data-clothes': '' });
+    fillClothes(box, s.clothes);
+    rows.push(box);
+  }
+  // Foraging's good says when the bushes bear (P2.9, V-040), from content.
+  const { good, months } = content.work.forage;
+  if (s.good === good && months.length)
+    rows.push(
+      el(
+        'p',
+        { class: 'aside' },
+        `Berries grow back from ${months[0]} to ${months.at(-1)}, and not in the cold months.`,
+      ),
+    );
+  if (!rows.length)
+    rows.push(el('p', { class: 'aside' }, s.have ? 'None is put away yet.' : 'There is none yet.'));
+  return rows;
 }
 
 /** "Game 72 and fish 9 count as food...", hidden while the colony has neither. */
@@ -71,7 +173,7 @@ function foodMix(aside: HTMLElement, l: LeftoversView): void {
 }
 
 /** The flock plate (Bundle 3): head by kind word and the hay in the rick, read-only. The levers
- * are the Pasture and Herding rows, not this sheet. */
+ * are Pasture under Building and Herding under People, not this page. */
 function flockBlock(plate: FlockPlate): HTMLElement {
   const block = el('div', { class: 'kept', 'data-testid': 'stock-flock' });
   block.append(el('h3', {}, 'The flock'), fillFlock(el('div', { 'data-flock': '' }), plate));
@@ -79,7 +181,7 @@ function flockBlock(plate: FlockPlate): HTMLElement {
     el(
       'p',
       { class: 'aside' },
-      'The herders keep only what the hay can feed. Nothing to set here: the Pasture row and the Herding row are the levers.',
+      'The herders keep only what the hay can feed. Nothing to set here: the levers are Pasture, under Building, and Herding, under People by work.',
     ),
   );
   return block;
@@ -158,54 +260,30 @@ function fillPlates(body: HTMLElement, leftovers: LeftoversView): void {
 }
 
 /** Each snapshot: the counts change in place, so a level button never slips out from under a tap. */
-export function fillStock(
-  body: HTMLElement,
-  stock: readonly StockView[],
-  leftovers: LeftoversView,
-): void {
+function fillStock(body: HTMLElement, stock: readonly StockView[], leftovers: LeftoversView): void {
   fillPlates(body, leftovers);
   for (const s of stock) {
-    const head = body.querySelector(`[data-testid="stock-${s.good}"] > p`);
-    if (head?.lastChild) head.lastChild.textContent = `: ${haveLine(s)}`;
-    // The metal line moves as the work does.
-    const clothes = body.querySelector(`[data-testid="stock-${s.good}"] > [data-clothes]`);
+    const block = body.querySelector(`[data-testid="stock-${s.good}"]`);
+    if (!block) continue;
+    block.classList.toggle('short', short(s));
+    const fill = (what: string, text: string | undefined) => {
+      const at = block.querySelector(`[data-${what}]`);
+      if (at && text && at.textContent !== text) at.textContent = text;
+    };
+    fill('have', haveLine(s));
+    // What a metal waits on moves as the work does, and an ore count or a store as folk haul.
+    fill('status', s.status);
+    fill('note', s.note);
+    fill('kept', s.kept);
+    const clothes = block.querySelector('[data-clothes]');
     if (clothes && s.clothes) fillClothes(clothes, s.clothes);
-    const status = body.querySelector(`[data-testid="stock-${s.good}"] > [data-status]`);
-    if (status && s.status && status.textContent !== s.status) status.textContent = s.status;
-    // An ore count in a plate's note moves as miners haul.
-    const note = body.querySelector(`[data-testid="stock-${s.good}"] > [data-note]`);
-    if (note && s.note && note.textContent !== s.note) note.textContent = s.note;
   }
 }
 
-const haveLine = (s: StockView): string =>
-  s.want ? `${s.have} of ${s.want} wanted` : `${s.have} kept, none wanted`;
-
-/** Draws the sheet anew when a level changed since `drawn` (its last key), else fills the counts
- * in place; returns the new key. */
-export function drawStock(
-  body: HTMLElement,
-  drawn: string,
-  stock: readonly StockView[],
-  leftovers: LeftoversView,
-  set: (good: string, level: string) => void,
-): string {
-  const key = JSON.stringify([
-    stock.map((s) => [s.good, s.level, s.want, s.levels]),
-    !!leftovers.flock,
-    !!leftovers.tithe,
-  ]);
-  if (key === drawn) fillStock(body, stock, leftovers);
-  else body.replaceChildren(...stockRows(stock, set, leftovers));
-  return key;
-}
-
-/** Tools (V-391): what broke this season, and a warning per needed kind with none left; a broken
- * tool is no alert now, so this is where it shows. */
-function toolsBlock(tools: NonNullable<LeftoversView['tools']>): HTMLElement {
-  const block = el('div', { 'data-testid': 'stock-tools' });
-  block.append(el('p', {}, el('b', {}, 'Tools')));
-  if (tools.broke) block.append(el('p', { class: 'aside' }, tools.broke));
-  for (const w of tools.none) block.append(el('p', { class: 'aside warn' }, w));
+/** Tools (V-391): what broke this season; a broken tool is no alert now, so this is where it shows.
+ * A needed kind with none left is said at the top of the page. */
+function toolsBlock(broke: string): HTMLElement {
+  const block = el('div', { class: 'kept', 'data-testid': 'stock-tools' });
+  block.append(el('h3', {}, 'Tools'), el('p', { class: 'aside' }, broke));
   return block;
 }

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 // Shared by the browser specs, so a browser lesson is applied once (audit 2026-11-18 F12).
 
@@ -150,16 +150,30 @@ export async function skipOnce(page: Page) {
   });
 }
 
-/** Each button's smallest side (px) in the sheet's row for `job`, found and measured in one page
- * call (VR-73): the game runs while the Work sheet is open, and a snapshot that redraws it between
- * finding a button and measuring it leaves a detached button with no box (0,0 in CI on PR #101). */
-export const buttonSides = (page: Page, job: string) =>
+/** Unfolds a row of the Stores pages by its name, which shows its notes and plans. */
+export async function unfold(row: Locator) {
+  const name = row.locator('.tname').first();
+  if ((await name.getAttribute('aria-expanded')) !== 'true') await name.click();
+  await expect(name).toHaveAttribute('aria-expanded', 'true');
+}
+
+/** Chooses a kind of work on People by work: its word, then the one under it. */
+export async function chooseWork(page: Page, word: string, job?: string) {
+  const panel = page.getByTestId('panel');
+  await panel.locator(`.jobwords [data-heading="${word}"]`).click();
+  if (job) await panel.locator(`.jobunder [data-job="${job}"]`).click();
+}
+
+/** Each bead's smallest side (px) on the page shown, found and measured in one page call (VR-73):
+ * the game runs while the page is open, and a snapshot that redraws it between finding a button and
+ * measuring it leaves a detached button with no box (0,0 in CI on PR #101). */
+export const beadSides = (page: Page) =>
   page.evaluate(
     (selector) =>
       [...document.querySelectorAll(selector)].map((b) =>
         Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height),
       ),
-    `[data-testid="panel"] .prio[data-job="${job}"] button`,
+    '[data-testid="panel"] .thread .bead',
   );
 
 /** What breaks the phone rules on the screen as shown: tap targets under 44 px, text under 11 px,

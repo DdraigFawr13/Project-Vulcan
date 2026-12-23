@@ -58,6 +58,8 @@
   --stitch-on: url('/art/ui/stitch.on.png');
   --band: url('/art/ui/band.png');
   --knot: url('/art/ui/knot.png');
+  --cord: url('/art/ui/cord.png');
+  --knob: url('/art/ui/knob.png');
 
   /* The map's own marks (src/render): the look of the valley stays as it was until Slice 7. */
   --map-ember: #c8743a;

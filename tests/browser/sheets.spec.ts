@@ -1,12 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
-  buttonSides,
+  beadSides,
+  chooseWork,
   clearMap,
   clickMap,
   openSheet,
   phoneRules,
   settle,
   skipOnce,
+  unfold,
 } from './helpers';
 
 // The phone sheets on one settled valley (smoke/2, test mode on), one page for the whole file
@@ -49,41 +51,45 @@ test('the person sheet shows what they wear', async () => {
   expect(await phoneRules(page)).toEqual([]);
 });
 
-test('the Stock sheet has a plate for each good, and a level is a ledger line', async () => {
+test('the Goods page has a row for each good, and a level is a ledger line', async () => {
   await more('stock');
   const p = panel();
   // P2.4: asking for plenty of wood is a ledger line, with no order to anyone.
-  await expect(p.getByTestId('stock-logs')).toContainText('of 50 wanted');
-  await p.getByTestId('stock-logs').getByRole('button', { name: 'Plenty (200)' }).click();
-  await expect(p.getByTestId('stock-logs')).toContainText('of 200 wanted');
-  const firewood = p.getByTestId('stock-firewood');
-  await expect(firewood).toContainText(/^Firewood: \d+ of 20 wanted/);
-  await expect(firewood.getByRole('button', { name: 'Plenty (60)' })).toBeVisible();
+  const good = (id: string) => p.getByTestId(`stock-${id}`);
+  const kept = (id: string) => good(id).locator('[data-have]');
+  await expect(kept('logs')).toHaveText(/^\d+ of 50/);
+  await good('logs').getByRole('button', { name: 'Plenty (200)' }).click();
+  await expect(kept('logs')).toHaveText(/^\d+ of 200/);
+  await expect(good('firewood')).toContainText('Firewood');
+  await expect(kept('firewood')).toHaveText(/^\d+ of 20/);
+  await expect(good('firewood').getByRole('button', { name: 'Plenty (60)' })).toBeVisible();
   for (const plate of ['Iron ingots', 'Copper ingots', 'Tin ingots', 'Bronze ingots'])
     await expect(p).toContainText(plate);
-  await expect(p.getByTestId('stock-iron-ingot')).toContainText(/ iron ore in the store\./);
-  await expect(p.getByTestId('stock-stone')).toContainText('comes up as stone.');
+  // A name unfolds what the good waits on, where it lies and what goes into it.
+  await expect(good('iron-ingot').getByText(/ iron ore in the store\./)).toBeHidden();
+  for (const id of ['iron-ingot', 'stone', 'clothes', 'candles', 'flour', 'herbs'])
+    await unfold(good(id));
+  await expect(good('iron-ingot').getByText(/ iron ore in the store\./)).toBeVisible();
+  await expect(good('stone')).toContainText('comes up as stone.');
   await expect(p).not.toContainText('join this sheet when quarrying');
-  await expect(p.getByTestId('stock-seed')).toContainText(/^Seed: \d+ of 100 wanted/);
-  await expect(
-    p.getByTestId('stock-seed').getByRole('button', { name: 'Plenty (200)' }),
-  ).toBeVisible();
-  // 5B Bundle 5: the Clothes plate lists the spares and what is held to make more.
-  const clothes = p.getByTestId('stock-clothes');
-  await expect(clothes).toContainText(/^Clothes: \d+ of \d+ wanted/);
+  await expect(kept('seed')).toHaveText(/^\d+ of 100/);
+  await expect(good('seed').getByRole('button', { name: 'Plenty (200)' })).toBeVisible();
+  // 5B Bundle 5: Clothes lists the spares and what is held to make more.
+  const clothes = good('clothes');
+  await expect(kept('clothes')).toHaveText(/^\d+ of \d+/);
   await expect(clothes.getByRole('button', { name: 'Some (3)' })).toBeVisible();
   for (const kind of ['everyday', 'outer'])
     await expect(clothes.locator('[data-clothes]')).toContainText(kind);
   await expect(clothes.locator('[data-clothes]')).toContainText(/to make them: .*flax/);
-  // P5.13: the Candles plate, three levels and a stores line.
-  const candles = p.getByTestId('stock-candles');
-  await expect(candles).toContainText(/^Candles: \d+ of \d+ wanted/);
+  // P5.13: Candles, three levels and a stores line.
+  const candles = good('candles');
+  await expect(kept('candles')).toHaveText(/^\d+ of \d+/);
   await expect(candles).toContainText('in store');
   await expect(candles).toContainText('To make more:');
-  await expect(candles.getByRole('button')).toHaveCount(3);
-  // 5B Bundle 4 and 5A Bundle 6: Flour and Herbs plates (the gathering is the colonists' own).
-  await expect(p.getByTestId('stock-flour')).toContainText(/flour/i);
-  await expect(p.getByTestId('stock-herbs')).toContainText(/herbs/i);
+  await expect(candles.locator('.bead')).toHaveCount(3);
+  // 5B Bundle 4 and 5A Bundle 6: Flour and Herbs (the gathering is the colonists' own).
+  await expect(good('flour')).toContainText(/flour/i);
+  await expect(good('herbs')).toContainText(/herbs/i);
   for (const plate of ['stock-clothes', 'stock-candles']) {
     await p.getByTestId(plate).scrollIntoViewIfNeeded();
     expect(await phoneRules(page)).toEqual([]);
@@ -92,7 +98,7 @@ test('the Stock sheet has a plate for each good, and a level is a ledger line', 
   await expect(p).toContainText('The colony now wants plenty of wood.');
 });
 
-test('the Work sheet: the day strip, headings that fold, and steppers that are ledger lines', async () => {
+test('People by work: the day strip, a word for each trade, and threads that are ledger lines', async () => {
   await more('work');
   const p = panel();
   await expect(p).toContainText("The colony's day");
@@ -102,38 +108,43 @@ test('the Work sheet: the day strip, headings that fold, and steppers that are l
   await expect(p.locator('.legend')).toContainText('work in daylight');
   await expect(p.locator('.day')).toHaveAttribute('aria-label', /daylight \d\d:\d\d to \d\d:\d\d/);
   await expect(p.locator('.day i')).toHaveCount(96);
-  // 5B Bundle 4: the Mill heading.
-  await expect(p.locator('[data-heading="Mill"]').first()).toContainText('Milling, Baking');
-  // Bundle 2 (V-071): a folded heading's stepper sets every row under it, one priority each.
-  const land = p.locator('.prio.head[data-heading="Land"]');
-  await expect(p.locator('.prio[data-job="farm"]')).toBeHidden();
-  await land.getByRole('button', { name: /^Land, every row, for .+: raise$/ }).click();
-  await land.locator('.fold').click();
-  for (const job of ['farm', 'forage'])
-    await expect(p.locator(`.prio[data-job="${job}"] .val`)).toContainText('2');
-  await p.locator('.prio.head[data-heading="Wood"] .fold').click();
-  const carpentry = p.locator('.prio[data-job="carpentry"]');
-  await expect(carpentry).toContainText(/crafting \d+, can reach \d+/);
-  // A heading over one row (Food, Care) is a label with no stepper or fold.
-  await expect(p.locator('.prio.head[data-heading="Food"] button')).toHaveCount(0);
-  await expect(p.locator('.prio.head[data-heading="Care"] button')).toHaveCount(0);
-  await expect(p.getByTestId('care-note')).toContainText('Binding a bleeding wound');
-  for (const [job, name] of [
-    ['farm', 'Farming'],
-    ['cook', 'Cooking'],
-    ['heal', 'Healing'],
-    ['tend', 'Tending'],
-  ] as const)
-    await expect(p.locator(`.prio[data-job="${job}"]`)).toContainText(name);
-  await expect(p.locator('.prio[data-job="tend"]')).toContainText('no skill needed');
-  for (const job of ['carpentry', 'tend']) {
-    const sides = await buttonSides(page, job);
-    expect(sides.length).toBeGreaterThan(0);
-    expect(
-      sides.every((n) => n >= 44),
-      `${job} ${sides}`,
-    ).toBe(true);
+  // 5B Bundle 4: Mill is one word, with its kinds of work under it.
+  await chooseWork(page, 'Mill');
+  await expect(p.locator('.jobunder button')).toHaveText(['All', 'Milling', 'Baking']);
+  // Bundle 2 (V-071): "All" sets every kind of work under a trade, one priority each.
+  await chooseWork(page, 'Land');
+  const row = p.locator('.folkrow').first();
+  const who = await row.getAttribute('data-person');
+  await row.getByRole('button', { name: /^Land for .+: second$/ }).click();
+  for (const job of ['farm', 'forage']) {
+    await chooseWork(page, 'Land', job);
+    await expect(
+      p.locator(`.folkrow[data-person="${who}"]`).getByRole('button', { name: /: second$/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
   }
+  await expect(p.locator('.jobunder [data-job="farm"]')).toHaveText('Farming');
+  // Everyone is listed, the best at it first, and a name says how far they can go.
+  await chooseWork(page, 'Wood', 'carpentry');
+  await expect(p.locator('.folkrow')).toHaveCount(5);
+  await expect(p.locator('.folkrow .tname').first()).toHaveAttribute(
+    'aria-label',
+    /, crafting \d+, can reach \d+$/,
+  );
+  const skills = await p.locator('.folkrow small').allInnerTexts();
+  const levels = skills.map((t) => Number(/\d+$/.exec(t)![0]));
+  expect(levels).toEqual([...levels].sort((a, b) => b - a));
+  // A kind of work standing alone (Food, Care) has no words under it.
+  await chooseWork(page, 'Food');
+  await expect(p.locator('.jobunder')).toHaveCount(0);
+  await expect(p.locator('.folkrow').first()).toContainText(/cooking \d+/);
+  await chooseWork(page, 'Care');
+  await expect(p.locator('.jobunder')).toHaveCount(0);
+  await expect(p.getByTestId('care-note')).toContainText('Binding a bleeding wound');
+  await chooseWork(page, 'Tending');
+  await expect(p.locator('.folkrow').first()).toContainText('no skill needed');
+  const sides = await beadSides(page);
+  expect(sides).toHaveLength(5 * 4);
+  expect(Math.min(...sides)).toBeGreaterThanOrEqual(44);
   expect(await phoneRules(page)).toEqual([]);
   // Scrolled to its foot, the sheet keeps its title and ✕ in view.
   await p.evaluate((el) => (el.scrollTop = el.scrollHeight));
@@ -141,24 +152,30 @@ test('the Work sheet: the day strip, headings that fold, and steppers that are l
   const close = (await p.getByRole('button', { name: 'Close panel' }).boundingBox())!;
   expect(close.y).toBeGreaterThanOrEqual(sheet.y);
   expect(close.y + close.height).toBeLessThanOrEqual(sheet.y + sheet.height);
-  await p.getByRole('button', { name: /^Hauling for .+: raise$/ }).click();
+  await chooseWork(page, 'Hauling');
+  await p
+    .getByRole('button', { name: /^Hauling for .+: second$/ })
+    .first()
+    .click();
   await openSheet(page, 'ledger');
   await expect(p).toContainText(/ now puts hauling second\./);
 });
 
-test('the Build sheet and the Laws page are levels and laws, 44 px each', async () => {
+test('the Building page and the Laws page are levels and laws, 44 px each', async () => {
   await more('build');
   const p = panel();
   const fields = p.getByTestId('build-fields');
   await expect(fields).toContainText('Fields');
+  for (const kind of ['fields', 'houses', 'pastures']) await unfold(p.getByTestId(`build-${kind}`));
   await expect(p.getByTestId('build-field-need')).toContainText('tiles of crops');
   const houses = p.getByTestId('build-houses');
   await expect(houses).toContainText('Houses');
   await expect(p.getByTestId('build-need')).toContainText('Need:');
   await expect(p.getByTestId('build-pasture-need')).toContainText('Need:');
-  await expect(houses).toContainText('first');
-  await houses.getByRole('button', { name: 'Houses: lower' }).click();
-  await expect(houses).toContainText('second');
+  const at = (level: string) => houses.getByRole('button', { name: `Houses: ${level}` });
+  await expect(at('first')).toHaveAttribute('aria-pressed', 'true');
+  await at('second').click();
+  await expect(at('second')).toHaveAttribute('aria-pressed', 'true');
   expect(await phoneRules(page)).toEqual([]);
   // P5.9, P6.5: the Laws page folds every law to one line, one open at a time. The Strangers law
   // is Those in need from the start (V-117); it names no stranger and admits no one. 6B adds
@@ -278,13 +295,13 @@ test('days on, a pasture is laid out with its reason, Herding joins Work, and Ye
   // Skip stops on every notable line; the pasture's plan comes on day 10 or so on this seed.
   const planned = panel().getByTestId('build-pasture');
   for (let skips = 0; skips < 30 && !(await planned.count()); skips++) await skipOnce(page);
+  await unfold(panel().getByTestId('build-pastures'));
   await expect(planned).toContainText(/pasture/i);
   await expect(panel().getByTestId('send-back-pasture')).toBeVisible();
   // 5A Bundle 3 and 6: with the flock come the Herding row under Land and its watch note.
   await more('work');
-  const fold = panel().getByRole('button', { name: '▸ Land' });
-  if (await fold.count()) await fold.click();
-  await expect(panel().locator('.prio[data-job="herd"]')).toBeVisible();
+  await chooseWork(page, 'Land', 'herd');
+  await expect(panel().locator('.folkrow').first()).toContainText(/\d/);
   await expect(panel().getByTestId('watch-note')).toContainText('Herding also keeps watch');
   // P2.9: the sheet says what they are doing; the book → Yesterday opens the dawn page.
   await page.keyboard.press('Escape');

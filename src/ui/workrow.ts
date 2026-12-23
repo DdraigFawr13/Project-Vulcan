@@ -1,5 +1,5 @@
 // The great work's Build sheet row (6U Slice 8, V-290 q6), first on the sheet once the moot has
-// chosen one: the Big work stepper (raise or lower, never off), its name and state, the three
+// chosen one, what its name unfolds: its name and state, the three
 // stages with parts laid, what it waits for, the moot's choice and why here with why?, Show the
 // site (moves the view only), Send back once while nothing is laid, and an Untouched note and bar
 // marked at the warning and the end. Words only from the worker's `GreatWorkRow` (GAME-02); no
@@ -10,8 +10,6 @@ import { el } from './dom.ts';
 type Work = NonNullable<BuildView['work']>;
 
 export interface WorkRowDeps {
-  /** The Big work stepper row, as every Build row's. */
-  level: HTMLElement;
   /** Send back sent and not yet seen. */
   sending: boolean;
   sendBack(id: number): void;
@@ -84,7 +82,6 @@ export function workRows(w: Work, deps: WorkRowDeps): HTMLElement[] {
   const head = el('p', { 'data-testid': 'build-work-great' }, el('b', {}, w.name));
   head.append(w.words.slice(w.name.length));
   return [
-    deps.level,
     head,
     ...stageRows(w),
     ...(w.waits ? [el('p', { 'data-testid': 'work-waits' }, w.waits)] : []),

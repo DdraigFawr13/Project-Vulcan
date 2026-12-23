@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openSheet, phoneRules, settle, tick } from './helpers';
+import { openSheet, phoneRules, settle, tick, unfold } from './helpers';
 
 // 6D Slice 8 part 1 (V-260), in its own spec, at 390 px and paused: the town page's Show the
 // market opens the market page; month jumps until a strain is half way to its mark (smoke's first
@@ -41,6 +41,13 @@ test('the market page opens from the town page; a strain shows on the Build shee
     if (await felt.count()) break;
     await page.keyboard.press('Escape');
   }
+  // The row says it in ember; its name unfolds the count and the bar.
+  await unfold(
+    panel
+      .locator('.trow')
+      .filter({ has: page.getByTestId('build-felt') })
+      .first(),
+  );
   await felt.first().scrollIntoViewIfNeeded();
   // Any strain's note: its count and the mark its work comes from (every `town.json` mark ends
   // "from {line}"; smoke's first was beasts' "wanted from", and thatched roofs' "wider gap from"

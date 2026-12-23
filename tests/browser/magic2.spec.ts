@@ -16,11 +16,15 @@ test('the kept torc, the enchanted tool and one taken by the Fair Folk, all whil
   const panel = page.getByTestId('panel');
   await clickMap(page, -60, -224);
   await panel.getByRole('button', { name: 'Show the magic' }).click();
-  await page.keyboard.press('Escape');
 
   const taken = page.getByTestId('taken-face');
   await expect(taken).toHaveCount(1);
-  await taken.click();
+  // The tool's answer draws the tile's page again, on a slow machine after it was closed, so it is
+  // closed until the band under it is reached.
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await taken.click({ timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
   await expect(panel).toContainText('Taken by the Fair Folk at the deep lake');
   await expect(panel).toContainText('Kin to keep watch'.toLowerCase());
   expect(await phoneRules(page)).toEqual([]);

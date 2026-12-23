@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clearMap, clickMap, openSheet, phoneRules, settle } from './helpers';
+import { chooseWork, clearMap, clickMap, openSheet, phoneRules, settle } from './helpers';
 
 // 6W Slice 6 (V-213) on a phone: land nobody has seen draws faded at both zooms and its page says
 // only "not yet seen"; the Ledger has a Trips tab; the Scouting row says nobody is out, and its
@@ -48,17 +48,17 @@ test('unseen land is faded and not yet seen; Trips tab and the Scouting row', as
   expect(await phoneRules(page)).toEqual([]);
   await shot(page, 'known-trips');
 
-  // Paused since arrival: the Scouting row says nobody is out and its stepper still works.
+  // Paused since arrival: Scouting says nobody is out and its threads still work.
   await openSheet(page, 'work');
-  const scout = panel.locator('.prio[data-job="scout"]');
-  // The heading that holds Scouting may be open already (the sheet keeps what was unfolded).
-  const wild = panel.locator('button.fold[data-heading="Wild"]');
-  if ((await wild.getAttribute('aria-expanded')) !== 'true') await wild.click();
-  await expect(scout).toBeVisible();
-  await expect(scout.getByTestId('scouting-about')).toHaveText('nobody out; no trip yet');
-  const before = await scout.locator('.val').innerText();
-  await scout.getByRole('button', { name: /: raise$/ }).click();
-  await expect(scout.locator('.val')).not.toHaveText(before);
+  await chooseWork(page, 'Wild', 'scout');
+  await expect(panel.getByTestId('scouting-about')).toHaveText('nobody out; no trip yet');
+  const bead = panel
+    .locator('.folkrow')
+    .first()
+    .getByRole('button', { name: /: first$/ });
+  await expect(bead).toHaveAttribute('aria-pressed', 'false');
+  await bead.click();
+  await expect(bead).toHaveAttribute('aria-pressed', 'true');
   await shot(page, 'known-scouting');
   expect(errors).toEqual([]);
 });

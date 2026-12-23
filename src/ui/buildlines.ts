@@ -1,4 +1,4 @@
-// Lines of the Build sheet (P3.7, P5.10, 6D): a house plan, a field, a road or lane, in the
+// Lines of the Build sheet (P3.7, P5.10, 6D): a house plan, a field, Send back, in the
 // worker's words. Split from build.ts (6D Slice 8) to keep files under 400 lines.
 import type { BuildRow, BuildView } from '../worker/index.ts';
 import { el } from './dom.ts';
@@ -35,23 +35,11 @@ export function fieldLine(f: BuildView['fields'][number]): HTMLElement {
   return p;
 }
 
-type Way = BuildView['roads']['roads'][number];
-
-/** "Laying, 3 of 9 tiles." or "Laid." */
-export const laidWords = (r: Way): string =>
-  r.state === 'built' ? 'Laid.' : `Laying, ${r.done} of ${r.tiles} tiles.`;
-
-/** "5 stretches laid in all, 31 tiles." */
-export const laidAll = (laid: readonly Way[], what: string): string =>
-  `${laid.length} ${what} laid in all, ${laid.reduce((n, r) => n + r.tiles, 0)} tiles.`;
-
-/** "Road, 4 tiles: the cottage to the pasture. Laid." with why? to the line that planned it; a
- * lane runs off the way it leaves ("off the road from the green to the well, to ..."). */
-export function wayLine(what: string, r: Way, words: string, line?: number): HTMLElement {
-  const p = el('p', { 'data-testid': `build-${what === 'Road' ? 'road' : 'way'}` });
-  const where = r.kind === 'lane' ? `off ${r.from}, to ${r.to}` : `${r.from} to ${r.to}`;
-  p.append(`${what}, ${r.tiles} tiles: `, el('b', {}, where), `. ${words}`);
-  if (line)
-    p.append(' ', el('button', { type: 'button', class: 'why', 'data-why': String(line) }, 'why?'));
-  return p;
+/** Send back, on a row of its own; `sending` until the snapshot shows it gone. */
+export function backRow(test: string, sending: boolean, back: () => void): HTMLElement {
+  const label = sending ? 'Sending back…' : 'Send back';
+  const button = el('button', { type: 'button', 'data-testid': test }, label);
+  button.disabled = sending;
+  button.addEventListener('click', back);
+  return el('div', { class: 'row' }, button);
 }

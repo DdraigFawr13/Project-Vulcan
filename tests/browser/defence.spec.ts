@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { alertText, openSheet, phoneRules, settle, tick } from './helpers';
+import { alertText, openSheet, phoneRules, settle, tick, unfold } from './helpers';
 
 // P8 Slice 3 (V-378), in its own spec: at 390 px and paused, the Bell over the band's right end
 // rings with one tap (ember, a "Bell rung" alert) and stands down with a second; the
@@ -60,13 +60,14 @@ test('the Defences row on the Build sheet works while paused at 390 px', async (
   const row = panel.getByTestId('build-defences');
   await row.scrollIntoViewIfNeeded();
   await expect(row).toContainText('Defences');
+  await unfold(row);
   await expect(panel.getByTestId('build-defence-next')).toContainText('No militia');
-  const raise = row.getByRole('button', { name: 'Defences: raise' });
-  const box = (await raise.boundingBox())!;
+  const bead = (at: string) => row.getByRole('button', { name: `Defences: ${at}` });
+  const box = (await bead('second').boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(42);
-  await expect(row.locator('.val')).toContainText(String(3));
-  await raise.click();
-  await expect(row.locator('.val')).toContainText(String(2));
+  await expect(bead('third')).toHaveAttribute('aria-pressed', 'true');
+  await bead('second').click();
+  await expect(bead('second')).toHaveAttribute('aria-pressed', 'true');
   expect((await tick(page)) - at).toBeLessThanOrEqual(2);
   expect(await phoneRules(page)).toEqual([]);
   expect(errors).toEqual([]);
