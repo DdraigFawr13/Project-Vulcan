@@ -1,9 +1,9 @@
 // What a person looks like in cloth (8U Slice 3, docs/FIRELIT_CLOTH.md "Faces and figures"): their
 // people, age, hair and trade as the worker sends them, and the dress, hat, beard and skin their own
-// number picks, so the same person always looks the same. The parts in folkbody.ts and folkheads.ts
+// number picks, so the same person always looks the same. The parts in body.ts and heads.ts
 // read it; nothing here is a game rule and nothing is kept.
-import { content } from '../content/index.ts';
-import type { PersonView } from '../worker/index.ts';
+import { content } from '../../content/index.ts';
+import type { PersonView } from '../../worker/index.ts';
 
 export type Race = 'human' | 'elf' | 'dwarf' | 'orc' | 'giant' | 'halfling' | 'goblin';
 export type Tool =
@@ -139,3 +139,23 @@ const HEIGHT: Readonly<Record<Race, number>> = {
 /** Their height beside a grown human's: a child grows a little each year. */
 export const heightOf = (l: Look): number =>
   HEIGHT[l.race] * (isChild(l) ? 0.62 + 0.34 * l.grown : 1);
+
+/** How broad each people's body is, and how big their head, beside a human's. */
+const BREADTH: Partial<Record<Race, number>> = {
+  orc: 1.26,
+  giant: 1.26,
+  elf: 0.88,
+  goblin: 0.86,
+  halfling: 1.02,
+};
+const HEAD: Partial<Record<Race, number>> = {
+  giant: 0.86,
+  goblin: 1.2,
+  halfling: 1.16,
+  elf: 0.96,
+  orc: 0.98,
+};
+export const breadthOf = (l: Look): number => BREADTH[l.race] ?? 1;
+export const headOf = (l: Look): number => HEAD[l.race] ?? 1;
+/** Where the feet stand in the 60 by 90 box. */
+export const feetOf = (l: Look): number => (l.race === 'dwarf' ? 83 : 88);

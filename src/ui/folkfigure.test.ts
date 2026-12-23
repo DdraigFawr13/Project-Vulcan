@@ -2,10 +2,9 @@
 // knows, and the same person always looks the same.
 import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
+import { dyesOf, heightOf, isChild, lookOf, SKINS } from '../render/folk/index.ts';
 import type { PersonView } from '../worker/index.ts';
 import { FIGURE, figureOf, headTop } from './folkfigure.ts';
-import { heightOf, isChild, lookOf, SKINS } from './folklook.ts';
-import { dyesOf } from './folkparts.ts';
 
 const person = (over: Partial<PersonView>): PersonView =>
   ({

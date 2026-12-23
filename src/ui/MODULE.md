@@ -1,6 +1,6 @@
 # ui
 
-The page entry, panels, inspector, ledger browser and controls. Sends commands to the worker and shows snapshots and events.
+The page entry, panels, inspector, ledger browser and controls. Sends commands and shows snapshots and events.
 
 - **Public API:** none; `src/ui/main.ts` is the entry `index.html` loads.
 - **Files:** `main.ts` (wiring), `picker.ts` and `regionmap.ts` (P1.5), `hud.ts` (the top line, weather, mood, readout, screens), `menu.ts` (five words), `maptools.ts` (book, bell, map; levels, zoom), `hiddentab.ts`, `panel.ts` (a page or low sheet: `tilepanel.ts`, the book's pages in `ledgerpage.ts`, `dawn.ts`, `regionsheet.ts`, `stops.ts` and `savesheet.ts`; `tappages.ts`, an item, animal or the reeve), `saves.ts` (saving, loading, autosave, export download, the ledger's newest 200 lines), `title.ts`, `arrival.ts`, `person.ts` (P2.1), `dom.ts`, `version.ts` (the build's version); `sheets.ts`, `play.ts`, `personsheet.ts` and `work.ts` and `stepper.ts` (P2.5 to P2.7, below), `build.ts` (P3.7), `thread.ts` (a lever's cord and knob), `homes.ts` (By home), `laws.ts` with `answers.ts` (the list, answered laws first; a law's own page) and `daystrip.ts` (shared with By work), `piecerows.ts` (P3.4), `standingrows.ts`, `moodsheet.ts` and `cloth-colony.css` (P6.6: standing and the elder above the laws, petitions at the Moot; the mood word opens the valley's page).

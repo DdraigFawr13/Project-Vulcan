@@ -1,8 +1,8 @@
 // Bodies, dress and tools for the band's figures, in a 60 by 90 box with the feet at 88 (a dwarf's
 // box is lower: feet at 83). Everyone but the dwarves shares one body, made broader or slighter in
 // figure.ts.
-import type { Look } from './folklook.ts';
-import { always, woman, type Part, type Rows } from './folkparts.ts';
+import type { Look } from './look.ts';
+import { always, woman, type Part, type Rows } from './parts.ts';
 
 const carries =
   (tool: Look['tool']) =>

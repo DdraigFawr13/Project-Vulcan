@@ -1,6 +1,6 @@
 # crafts
 
-Building and the workshop trades (P3, P5, 5B, 6B): building, carpentry, hearths, cooking, milling, the larder, the loom, charcoal, metal, bees, candles and brewing; rows of `people/jobtable.ts`.
+Building and the workshop trades: building, carpentry, hearths, cooking, milling, the larder, the loom, charcoal, metal, bees, candles and brewing; rows of `people/jobtable.ts`.
 
 - **Public API:** `index.ts`: `LARDER_JOBS`, `MILL_JOBS`, `HEARTHS`, `TRADE_JOBS`, `arming`, `banks`, `beekeeping`, `building`, `burning`, `chandling`, `clayWanted`, `coldHearth`, `coldPick`, `cooking`, `furnishing`, `hearthFirst`, `markUsed`, `reachableStacks`, `smelting`, `smithing`, `stackOf`, `stationing`, `takeUpArmouring`, `takeUpBeekeeping`, `takeUpBuilding`, `takeUpCarpentry`, `takeUpFletching`, `takeUpChandling`, `takeUpChange`, `takeUpCharcoal`, `takeUpCooking`, `takeUpHearth`, `takeUpSmelting`, `takeUpSmithing`, `takeUpStation`, `takeUpTending`, `tendForWarmth`, `tendInEvening`, `tendRule`, `tending`.
 - **Building (P3.1, V-041):** `build.ts`: a free person able for the `buildings.job` takes up the nearest free plan, fetches its material, brings it, builds it from beside the tile, or takes a part down that was ordered down; the `plan` field holds the plan's id.

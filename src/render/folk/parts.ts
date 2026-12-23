@@ -1,6 +1,6 @@
 // The shape of a drawn person's parts: a path, the dye it is sewn in, which way the thread runs, and
 // whether it goes without an outline. Dyes are names, settled per person by `dyesOf`.
-import type { Look } from './folklook.ts';
+import type { Look } from './look.ts';
 
 export type Part = readonly [path: string, dye: string, thread: number, flat?: true];
 
