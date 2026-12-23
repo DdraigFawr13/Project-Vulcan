@@ -1,6 +1,25 @@
 {
 "home":{"after":84,"toward":2,"work":{"farming":"field","mining":"shaft","stoneworking":"shaft","smithing":"smithy"}},
 "draw":{"base":30,"food":[{"days":120,"rate":100},{"days":60,"rate":60},{"days":0,"rate":20}],"noBed":50,"name":10,"winter":30,"eat":4,"hour":7,"first":{"hall":true},"fame":{"song":3,"byname":2,"most":24,"charter":6,"words":"word of its charter"}},
+"notice":{
+"record":3,"wander":1,"alone":3,"opened":3,"near":60,"cold":50,"word":28,"gap":7,"rest":84,
+"laws":[
+{"law":"strangers","settings":["open"],"all":125,"draws":"the gate stands open here"},
+{"law":"strangers","settings":["closed"],"all":50,"who":{"hunger":50,"sickness":50},"keeps":"the closed gate"},
+{"law":"rations","settings":["short"],"who":{"hunger":50},"keeps":"the short rations"},
+{"law":"rations","settings":["hunger"],"who":{"hunger":20},"keeps":"the hunger rations"},
+{"law":"punishment","settings":["stocks","flog","brand","away"],"who":{"feud":150,"wander":50},"opens":"wrongs","draws":"wrongs are answered here","keeps":"hard punishments"},
+{"law":"work-hours","settings":["long"],"who":{"wander":50},"opens":"work","draws":"there is steady work here","keeps":"the long days"},
+{"law":"new-ways","settings":["old"],"opens":"old","draws":"the old ways are kept here"},
+{"law":"new-ways","settings":["encouraged"],"opens":"new","draws":"new ways are tried here"},
+{"law":"feasts","settings":["few"],"who":{"wander":50},"keeps":"the few feasts"},
+{"law":"feasts","settings":["many"],"who":{"wander":200},"opens":"table","draws":"feasts are many here"},
+{"law":"sickness","settings":["sickhouse"],"who":{"sickness":150},"draws":"the sick are given a house here"},
+{"law":"sickness","settings":["away"],"who":{"sickness":25},"keeps":"the sick being sent away"},
+{"law":"lord","settings":["defiant"],"who":{"move":150},"opens":"free","draws":"no lord is bowed to here"},
+{"law":"lord","settings":["loyal"],"who":{"war":150},"draws":"a lord stands behind this valley"},
+{"law":"militia","settings":["willing","able"],"who":{"war":150,"feud":150},"draws":"spears stand guard here"}
+]},
 "way":{"days":[4,12],"kind":"hamlet","words":"the songs sung"},
 "couple":33,
 "animal":20,
@@ -29,6 +48,12 @@
 {"id":"move","name":"a people on the move","words":"is on the move","need":false},
 {"id":"kin","name":"kin","words":"has kin who settled here, and has come after them","need":false},
 {"id":"wander","name":"wandering","words":"is quiet","need":false},
+{"id":"wrongs","name":"wrongs answered","words":"has some who want wrongs answered","need":false},
+{"id":"work","name":"steady work","words":"has some who want steady work","need":false},
+{"id":"old","name":"the old ways","words":"has some who keep the old ways","need":false},
+{"id":"new","name":"a new way to try","words":"has some with a new way to try","need":false},
+{"id":"table","name":"the feasts","words":"has some who heard of the table","need":false},
+{"id":"free","name":"bowing to no lord","words":"has some who bow to no lord","need":false},
 {"id":"song","name":"the songs","words":"has heard the songs sung of this valley","need":false},
 {"id":"charter","name":"the charter","words":"has heard of the valley's charter","need":false},
 {"id":"market","name":"the market","words":"sends its carts to the market on the green","need":false},{"id":"net-maker","name":"the fish","words":"has heard of the valley's fish: a net-maker, come to work them","need":false},{"id":"dyer","name":"the wool","words":"has heard of the valley's wool: a dyer, come to work it","need":false},{"id":"carpenter","name":"the timber","words":"has heard of the valley's timber: a carpenter, come to work it","need":false},{"id":"mason","name":"the stone","words":"has heard of the valley's stone: a mason, come to work it","need":false},{"id":"smith","name":"the ore","words":"has heard of the valley's ore: a smith, come to work it","need":false},{"id":"trapper","name":"the furs","words":"has heard of the valley's furs: a trapper, come to work the woods","need":false},{"id":"salter","name":"the salt","words":"has heard of the valley's salt: a salter, come to work it","need":false}

@@ -27,6 +27,8 @@ export interface NewAsk {
   due: number;
   /** Whose it is among its kind: a village's name, a creed's row id. */
   of?: string;
+  /** What kind of ask it is, for a village's (asks.json `village` id). */
+  kind?: string;
 }
 
 /** What content ask `def` wants, now: its tool or goods, quality, and how many (a `share` in 100
@@ -53,6 +55,7 @@ export function addAsk(ctx: SystemContext, a: NewAsk): EntityRow {
     ...{ quality: a.quality ?? '', count: a.count, got: 0, held: '', cite: a.cite, line: a.line },
     ...{ due: a.due, state: 'open', level: 0, answer: 0, going: [], settled: 0, made: 0 },
     ...{ of: a.of ?? '', pieces: [], tried: 0 },
+    ...{ kind: a.kind ?? '', at: ctx.world.tick },
   });
   return ctx.world.entities['ask']!.find((r) => r.id === id)!;
 }

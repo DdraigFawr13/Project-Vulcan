@@ -235,11 +235,11 @@ export function homesRow(
 /** "lets them stay", "lets in someone fleeing hunger, sickness, a feud or a war", "sends them away". */
 function letsWords(lets: readonly string[] | undefined): string {
   const kinds = content.strangers.kinds;
-  const lets_ = lets ?? [];
-  if (!lets_.length) return 'sends them away';
-  if (kinds.every((k) => lets_.includes(k.id))) return 'lets them stay';
-  const names = kinds.filter((k) => lets_.includes(k.id)).map((k) => k.name);
-  return `lets in someone fleeing ${names.slice(0, -1).join(', ')}${names.length > 1 ? ' or ' : ''}${names.at(-1)}`;
+  if (!lets?.length) return 'sends them away';
+  if (kinds.every((k) => lets.includes(k.id))) return 'lets them stay';
+  const names = kinds.filter((k) => k.need && lets.includes(k.id)).map((k) => k.name);
+  const more = kinds.some((k) => !k.need && lets.includes(k.id)) ? ', and most others' : '';
+  return `lets in someone fleeing ${names.slice(0, -1).join(', ')}${names.length > 1 ? ' or ' : ''}${names.at(-1)}${more}`;
 }
 
 /** The band's word on a stranger, from its line's data. */

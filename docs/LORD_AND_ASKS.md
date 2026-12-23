@@ -87,6 +87,7 @@ Form https://claude.ai/artifact/81Mo2DKThLjVRREKTm6Yk6, every recommendation. Pi
 
 Form https://claude.ai/artifact/RHuQLTHnr7pqrCYrjjoxKQ, every recommendation. Measured on main 59cbaef: five years on anvil/1, smoke/1, ledger-1/1, three on tallow/1 (6 to 22 people), default levers, no tithe or asks; the asks are estimated over the runs (source, runs and model: project files `vulcan/p6c-s3-mockup/`).
 
+- **Superseded in part (V-399):** when a village asks, for what, its gift and what a refusal brings are now as `docs/WORLD_NOTICES.md` says.
 - **Pace (q1):** each asker its moment: the lord one at each tithe visit, due at the next; a village when a stranger from there comes with its trouble (its `strangers.reasons` kind), one a village a year, due in 84 days; a turned-away stranger may ask to be a guest, one a season; the shrine's priest once a year at harvest home; a dream (ambition) 56 days unfulfilled. Estimated 24 or 25 asks in five years on anvil, smoke and ledger-1, guests the biggest share.
 - **The lord's ask (q2):** by temper, entries in `asks.json`: bold a fine blade for his hall; cruel the same due by midwinter; greedy two good metal things over the tithe; cautious a twentieth of the year's food; pious twenty candles; learned a book. A blade (2 ingots) is a new `tools.json` kind made only for asks.
 - **Favour (q3):** done +6, let pass −4, taken up and late −6 (cruel doubles both costs), each a favour cause for three years, settled at his next visit. Estimated with full tithes: smoke 80 in year 4, 86 in year 5; ledger-1 75; anvil 69.

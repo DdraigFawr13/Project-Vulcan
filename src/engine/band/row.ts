@@ -15,13 +15,17 @@ export const ATTRIBUTES = [
   'charisma',
 ];
 
+/** `brings` of one who comes with nothing (a village refused in need, V-399). */
+export const NOTHING = 'nothing';
+
 export const NEWCOMER_FIELDS = {
   /** Who they came with as a couple (P5.9), sharing a home; 0 for none. */
   partner: 'entity',
   /** The line they came to the green under, for a newcomer; 0 for the band. */
   stranger: 'event',
   /** A stranger's reason kind (strangers.json `kinds`), the line that sent them (the record's,
-   * else the draw's) and the flock species they lead in, if any. */
+   * else the draw's) and the flock species they lead in, if any (or
+   * `NOTHING`). */
   reason: 'text',
   sent: 'event',
   brings: 'text',

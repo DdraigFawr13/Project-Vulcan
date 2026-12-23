@@ -50,6 +50,7 @@ const line = (w: World, type: string, actors: number[] = []) =>
     actors,
     data: {
       name: 'x',
+      asker: 'x',
       where: 'here',
       cause: '',
       house: 'x',
@@ -77,6 +78,24 @@ describe('the storyteller', () => {
     const plain = createWorld(sim, 'anvil');
     at(plain, sim, S.quietYear + 10);
     expect(threatsDue(plain)).toEqual([]);
+  });
+
+  it('draws one from a village refused twice in need, citing the refusal, never from once', () => {
+    const drawn = (refused: number) => {
+      const sim = createSim(sure);
+      const w = createWorld(sim, 'glen/1');
+      expect(hostileOf('glen/1', content)).toEqual([]);
+      const refusal = line(w, 'ask.unanswered');
+      addEntity(w, 'regard', {
+        ...{ place: 'Yesunordu', regard: 30, line: refusal, owes: 0, how: '', what: '', why: '' },
+        ...{ comes: 0, refused, refusal, cold: 0 },
+      });
+      at(w, sim, S.quietYear);
+      return { refusal, threat: threatsDue(w, 'raid')[0] };
+    };
+    expect(drawn(content.asks.visit.raid - 1).threat).toBeUndefined();
+    const { refusal, threat } = drawn(content.asks.visit.raid);
+    expect(threat!['line']).toBe(refusal);
   });
 
   it('names the temper once on the settling line', () => {

@@ -55,6 +55,11 @@ const MENDS: Readonly<Record<string, Readonly<Record<string, number | string | n
   camp: { deeds: '' },
   skycall: { blamed: 0, eased: 0 },
   taken: { done: 0 },
+  // Phase 8P Slice 4 (V-399): a village's ask's kind and tick, and the second visit it is owed.
+  ask: { kind: '', at: 0 },
+  regard: {
+    ...{ owes: 0, how: '', what: '', why: '', comes: 0, refused: 0, refusal: 0, cold: 0 },
+  },
 };
 
 /** Gives old rows the fields in `MENDS` they lack; the mended world plays on as it would have. */

@@ -92,6 +92,12 @@ function lordCosts(world: WorldState): string {
   );
 }
 
+/** What a village does when ask `a` is let pass: in real need its people come, else it is cold. */
+const refusedCost = (a: EntityRow): string =>
+  content.asks.village.find((d) => d.id === a['kind'])?.need
+    ? 'its people come to the gate in need; refused twice, it may raid'
+    : 'it asks nothing for a year';
+
 /** What answering brings or costs, by who asks. */
 function costsOf(world: WorldState, a: EntityRow): string {
   const r = content.asks.regard;
@@ -101,12 +107,15 @@ function costsOf(world: WorldState, a: EntityRow): string {
       return lordCosts(world);
     case 'neighbour': {
       if (yesNo(a))
-        return `Done: their village's regard ${signed(r.done)}. Let pass: ${signed(r.passed)}.`;
+        return (
+          `Done: their village's regard ${signed(r.done)}. Let pass: ${signed(r.passed)}, and more ` +
+          `of its people may come to the gate.`
+        );
       const row = (world.entities['regard'] ?? []).find((g) => g['place'] === a['of']);
       const now = (row?.['regard'] as number | undefined) ?? r.start;
       return (
-        `Done: ${name}'s regard for the colony ${signed(r.done)}, from ${now}, and their next ` +
-        `stranger brings a gift. Let pass: ${signed(r.passed)}. Taken up and late: ${signed(r.late)}.`
+        `Done: ${name}'s regard for the colony ${signed(r.done)}, from ${now}, and someone ` +
+        `comes back with thanks. Let pass: ${signed(r.passed)}, and ${refusedCost(a)}. Taken up and late: ${signed(r.late)}.`
       );
     }
     case 'faith':

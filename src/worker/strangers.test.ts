@@ -1,10 +1,10 @@
 // P5.9, P5.14 on the page's side: the words the screens show for homes, the hall and a stranger,
 // worked from a real run of anvil's first valley. The content is tuned as the engine's strangers
 // test tunes it, so this takes weeks, not half a year: homes wanted at once, the first stranger
-// certain on the first month's day after the hall stands (V-331), always a couple.
+// certain on the first morning after the hall stands (V-331, V-399), always a couple.
 import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
-import { clockAt, createSim, createWorld, hallOf, step } from '../engine/index.ts';
+import { createSim, createWorld, hallOf, step } from '../engine/index.ts';
 import { buildView } from './build.ts';
 import { peopleOf, walkersOf } from './people.ts';
 import { homeOf, homeRows, homesRow, strangerOf, strangersLawView } from './strangers.ts';
@@ -16,8 +16,9 @@ const tuned = {
     ...s,
     home: { ...s.home, after: 0 },
     couple: 100,
-    // The month's odds certain; the first still waits for the hall (V-331).
-    draw: { ...s.draw, base: 100, food: [{ days: 0, rate: 100 }] },
+    // The day's dice certain, once a month; the first still waits for the hall (V-331).
+    notice: { ...s.notice, gap: 28 },
+    draw: { ...s.draw, base: 100_000, food: [{ days: 0, rate: 100 }] },
   },
 };
 const sim = createSim(tuned);
@@ -45,19 +46,14 @@ function toVerdict(seed: string) {
   const waiting = people(w).find((p) => homeOf(w, p)?.why);
   expect(homeOf(w, waiting!)!.text).toMatch(/wanted a home of (his|her) own since 1 Thawmonth/);
   // Everyone has moved out of the first cottage, which is the hall.
-  for (let d = 0; d < 30 && !hallOf(w); d += 1) step(w, sim, DAY);
+  for (let h = 0; h < 30 * 24 && !hallOf(w); h += 1) step(w, sim, 60);
   const hall = hallOf(w)!;
   const rows = homeRows(w, hall, line).rows!.map((r) => r.name);
   expect(rows).toEqual(['Role', 'Beds', 'Feasts', 'Mourning']);
   expect(buildView(w).houses.find((h) => h.id === hall.id)?.name).toBe('hall');
-  // A stranger at the green: a page of their own and no face in the strip's list. An hour at a
-  // time to the next month's first morning, then a minute at a time: the band may answer within
-  // the hour they arrive, and the page is read while they wait.
-  const dawn = () => {
-    const c = clockAt(w.tick, sim.content.calendar);
-    return c.day === 1 && c.hour === sim.content.strangers.draw.hour;
-  };
-  for (let h = 0; h < 30 * 24 && !dawn(); h += 1) step(w, sim, 60);
+  // A stranger at the green: a page of their own and no face in the strip's list. A minute at
+  // a time from the hall: the band may answer within the hour they arrive, and the page is read
+  // while they wait.
   let st;
   for (let m = 0; m < 3 * DAY && !st; m += 1) {
     step(w, sim, 1);
