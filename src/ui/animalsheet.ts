@@ -13,11 +13,7 @@ export function animalRows(
     row.append(el('b', {}, key), el('span', {}, value));
     return row;
   });
-  return [
-    el('p', { class: 'pwho', 'data-testid': 'animal-who' }, page.who),
-    ...rows,
-    ...page.lines.map((line) => lineRow(line)),
-  ];
+  return [...rows, ...page.lines.map((line) => lineRow(line))];
 }
 
 /** Shown when the animal tapped has gone (killed, or lost to the snow) before the page came. */

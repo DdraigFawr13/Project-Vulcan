@@ -19,6 +19,7 @@ import {
   type WorldState,
   itemName,
 } from '../engine/index.ts';
+import { frameOf } from './goods.ts';
 import type { LedgerLine } from './protocol.ts';
 import type { ItemStep, ItemView } from './protocol-goods.ts';
 import { clockView } from './views.ts';
@@ -194,6 +195,7 @@ export function itemView(
   return {
     id,
     name: cap(nameOf(item)) + (!tool && count > 1 ? ` × ${count}` : ''),
+    frame: frameOf(item['kind'] as string, ''),
     facts: tool
       ? toolFacts(world, item)
       : [['kept', item['holder'] ? 'carried' : `${count} in the store`]],

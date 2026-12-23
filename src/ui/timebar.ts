@@ -9,13 +9,14 @@ import {
   type JumpEndView,
   type JumpSpan,
   type JumpView,
+  type LedgerLine,
   type LandingsView,
   type Speed,
 } from '../worker/index.ts';
 import { DecisionCard, type DecisionActions } from './decision.ts';
 import { el } from './dom.ts';
 
-export interface TimeActions extends Pick<DecisionActions, 'command' | 'why'> {
+export interface TimeActions extends Pick<DecisionActions, 'command' | 'why' | 'about' | 'face'> {
   setSpeed(speed: Speed): void;
   jump(span: JumpSpan): void;
   /** The tray's "Change what stops play". */
@@ -55,6 +56,8 @@ export class TimeBar {
   private again: JumpSpan = 'next';
   /** A jump stopped early and its card has not been answered (it may sit under a decision card). */
   private stopped = false;
+  /** The line whose "why?" was tapped on the stop card, until its answer comes. */
+  private asked: number | undefined;
   /** Shown only while a jump runs, in place of the alert line. */
   readonly line = el('div', { class: 'jumpline', 'data-testid': 'jump-line', hidden: '' });
   private readonly pause = plate({ 'aria-label': 'Pause', 'data-testid': 'speed-0' }, '❚❚');
@@ -75,7 +78,9 @@ export class TimeBar {
   );
   private readonly lands = new Map<JumpSpan, HTMLElement>();
   private readonly note = el('span');
-  private readonly to = el('span', { class: 'to' });
+  private readonly to = el('b', { class: 'to' });
+  /** The season or year it lands in, by the bar. */
+  private readonly into = el('span', { class: 'into' });
   private readonly track = el('span', { class: 'track' });
   private readonly fill = el('span', { class: 'fill' });
   /** The speed the plate names: the running one, or the last one while paused. */
@@ -84,9 +89,8 @@ export class TimeBar {
 
   constructor(actions: TimeActions) {
     this.actions = actions;
-    const { command, why } = actions;
     const goOn = () => this.goOn();
-    this.decision = new DecisionCard({ command, why, goOn, folded: (f) => this.uncover(f) });
+    this.decision = new DecisionCard({ ...actions, goOn, folded: (f) => this.uncover(f) });
     // Lit, it starts time again (blind playtest, item 8), as Space does.
     this.pause.addEventListener('click', () => {
       const lit = this.pause.getAttribute('aria-pressed') === 'true';
@@ -119,7 +123,9 @@ export class TimeBar {
     stop.addEventListener('click', () => actions.setSpeed(0));
     this.track.append(this.fill);
     const words = el('span', { class: 'words' });
-    words.append(this.to, this.track);
+    const under = el('span', { class: 'under' });
+    under.append(this.into, this.track);
+    words.append(this.to, under);
     this.line.append(words, stop);
     this.drawCard();
   }
@@ -143,6 +149,22 @@ export class TimeBar {
     this.card.append(el('h2', {}, 'The jump stopped'), this.cardLine, acts);
   }
 
+  /** The line that stopped the jump, with its "why?", which opens the reasons under it. */
+  private drawStop(line: LedgerLine): void {
+    const shown = () => this.card.querySelector(':scope > .chain');
+    shown()?.remove();
+    this.cardLine.textContent = `${line.text} `;
+    if (!line.why) return;
+    const why = plate({ class: 'why', 'data-testid': 'stop-why' }, 'why?');
+    why.addEventListener('click', () => {
+      const open = shown();
+      this.asked = open ? undefined : line.id;
+      if (open) open.remove();
+      else this.actions.why(line.id);
+    });
+    this.cardLine.append(why);
+  }
+
   private drawTray(): void {
     const close = plate({ 'aria-label': 'Close' }, '✕');
     close.addEventListener('click', () => this.fold());
@@ -152,7 +174,10 @@ export class TimeBar {
     for (const [span, name] of SPANS) {
       const land = el('small', {}, span === 'next' ? 'whatever comes first' : '');
       this.lands.set(span, land);
-      const b = plate({ class: 'jump', 'data-testid': `jump-${span}` }, '');
+      const b = plate(
+        { class: span === 'next' ? 'jump go' : 'jump', 'data-testid': `jump-${span}` },
+        '',
+      );
       b.append(el('b', {}, name), land);
       b.addEventListener('click', () => {
         this.fold();
@@ -197,9 +222,12 @@ export class TimeBar {
     this.card.hidden = !folded || !this.stopped;
   }
 
-  /** A "why?" was answered: the decision card shows the chain if it asked. */
+  /** A "why?" was answered: the card that asked shows the chain. */
   causes({ id }: { id: number }, chain: () => HTMLElement): void {
     this.decision.causes(id, chain);
+    if (this.asked !== id) return;
+    this.asked = undefined;
+    this.cardLine.after(chain());
   }
 
   /** A world began or loaded: no stop card from the last one. */
@@ -237,7 +265,7 @@ export class TimeBar {
     const { speed, skipping, jump, jumpEnd, landings } = s;
     if (jumpEnd?.line && !jumpEnd.landed) {
       this.again = jumpEnd.span;
-      this.cardLine.textContent = jumpEnd.line.text;
+      this.drawStop(jumpEnd.line);
       this.cardTo.textContent = `to ${jumpEnd.to}`;
       this.card.hidden = false;
       this.stopped = true;
@@ -257,9 +285,14 @@ export class TimeBar {
     for (const span of ['month', 'season', 'year'] as const)
       this.lands.get(span)!.textContent = `to ${landings[span]}`;
     this.line.hidden = !skipping;
-    if (!jump) return;
-    this.to.textContent =
-      jump.span === 'next' ? 'Running to the next event' : `Jumping to ${jump.to}`;
+    if (jump) this.drawJump(jump);
+  }
+
+  /** Where a jump is going, the season or year it lands in, and how far it has come. */
+  private drawJump(jump: JumpView): void {
+    const [day, into = ''] = jump.to.split(', ');
+    this.to.textContent = jump.span === 'next' ? 'Running to the next event' : `Jumping to ${day}`;
+    this.into.textContent = jump.span === 'next' ? '' : into;
     this.track.hidden = jump.done === undefined;
     this.fill.style.width = `${Math.round((jump.done ?? 0) * 100)}%`;
   }

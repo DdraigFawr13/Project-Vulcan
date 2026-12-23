@@ -48,7 +48,7 @@ test('an animal drawn on the map opens its herd page at 390 px', async ({ page }
   const box = (await game.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + x!, box.y + y!);
   const panel = page.getByTestId('panel');
-  await expect(panel.getByTestId('animal-who')).toContainText('A herd of');
+  await expect(panel.getByTestId('subline')).toContainText('A herd of');
   await expect(panel.getByTestId('animal-row').first()).toContainText('Herd');
   const sheet = (await panel.boundingBox())!;
   expect(sheet.height).toBeLessThanOrEqual(844 * 0.4 + 1);

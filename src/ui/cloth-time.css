@@ -3,7 +3,7 @@
 .speedholder {
   position: relative;
 }
-/* The six speeds drop under the plate, one 44 px patch each, on a slip of cloth. */
+/* The six speeds drop under the plate, a row each between seams, on a slip of cloth. */
 .speedlist {
   position: absolute;
   top: calc(100% + 8px);
@@ -11,15 +11,24 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 4px;
   min-width: 72px;
-  padding: 4px;
   border: 10px solid transparent;
   border-image: var(--stitch) 20 / 10px round;
   background: var(--woven), var(--plum);
 }
 #hud .speedlist button {
   width: 100%;
+  border: 0;
+  border-bottom: 1px dashed var(--seam);
+  border-image: none;
+  background: none;
+  font: 700 18px/1 var(--display);
+}
+#hud .speedlist button:last-child {
+  border-bottom: 0;
+}
+#hud .speedlist button:is([aria-pressed='true'], :active) {
+  background: var(--woven), var(--on);
 }
 
 /* The tray hangs from the bar across its width, over the strip and the map. */
@@ -52,20 +61,27 @@
   gap: 8px;
   margin: 6px 0;
 }
+/* Jump ahead: a strip each, how far at its left and where it lands at its right. */
+.jumps:has(> .jump) {
+  grid-template-columns: 1fr;
+}
 #hud button.jump {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 64px;
-  padding: 4px;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 4px;
+}
+#hud button.jump.go {
+  border-image-source: var(--stitch-on);
+  background-color: var(--main);
 }
 #hud button.jump b {
-  font: 700 17px/1 var(--display);
+  font: 700 19px/1 var(--display);
 }
 #hud button.jump small {
-  font: italic 400 14px/1.2 var(--text);
+  font: 400 16px/1.2 var(--text);
   text-shadow: none;
 }
 .tray .aside {
@@ -103,13 +119,27 @@
   gap: 4px;
 }
 .jumpline .to {
-  font: 400 16px/1.2 var(--text);
+  font: 700 18px/1.1 var(--display);
   color: var(--cream);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The season or year it lands in, before the bar. */
+.jumpline .under {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.jumpline .into {
+  font: 400 15px/1.1 var(--text);
+  color: var(--cream-soft);
+}
+.jumpline .into:empty {
+  display: none;
+}
 .jumpline .track {
+  flex: 1;
   display: block;
   height: 8px;
   background: var(--track);
@@ -176,15 +206,24 @@
   color: var(--cream-on);
 }
 
-/* A jump that stopped early (6T fix A): the tray's card with the line that stopped it, then
+/* A jump that stopped early (6T fix A): the tray's card with the line that stopped it, its
+   "why?", then
    Stay here and Jump on (where it lands under the words), each a full-height plate. */
 .stopcard .stopline {
   margin: 6px 0 2px;
   font: 400 16px/1.3 var(--text);
   color: var(--cream);
 }
-#hud .stopcard button {
+.stopcard .chain {
+  max-height: 24vh;
+  overflow-y: auto;
+}
+.stopcard .jumps {
+  grid-template-columns: 3fr 4fr;
+}
+#hud .stopcard .jumps button {
   min-height: 56px;
+  font-size: 18px;
 }
 #hud .stopcard button.jumpon {
   display: flex;

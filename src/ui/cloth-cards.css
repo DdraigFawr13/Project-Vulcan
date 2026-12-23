@@ -1,11 +1,34 @@
-/* The decision card (8P Slice 2, approved mock-up): the tray's card in the stop card's
-   place, a small kicker over a large title, what is known with its "why?", then a full-width patch
-   per choice, its name in the display face over one italic line of likely cost. Once chosen,
-   "You decided" with Think again and Go on. It scrolls inside the screen on a short phone. Folded, it
-   is one line in the bar's own flow, so the page and the map stay clear of it. */
+/* The decision card (8P Slice 2, drawn anew in 8U Slice 6): plum cloth from its woven band to the
+   menu, over the news and the faces. The face of whoever it is about, a kicker over a large title,
+   what is known with its "why?", then a dyed strip per choice: its sewn picture, its name over its
+   likely cost. Once chosen, the patch chosen with Think again and Go on. It scrolls inside the
+   screen on a short phone. Folded, it is one line in the bar's own flow, so the page and the map
+   stay clear of it. */
 .tray.decision {
   max-height: calc(100dvh - var(--bar-h, 64px) - var(--menu-h) - 16px);
   overflow-y: auto;
+}
+.tray.decision:not(.folded) {
+  box-sizing: border-box;
+  padding: 17px 14px 6px;
+  border: 0;
+  border-image: none;
+  background:
+    var(--band) 0 0 / 16px 9px repeat-x,
+    var(--woven),
+    var(--plum);
+  box-shadow: 0 0 10px var(--shade);
+}
+@media (max-width: 640px) {
+  .tray.decision:not(.folded) {
+    left: 0;
+    right: 0;
+    max-width: none;
+  }
+  /* The card takes the foot of the screen, so the map's round buttons step aside. */
+  #hud:has(.decision:not([hidden], .folded)) :is(.mapbtns, .levels, .readout, .debug) {
+    display: none;
+  }
 }
 .tray.decision.folded {
   position: static;
@@ -37,8 +60,15 @@
 }
 .decision .cardhead {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.decision .cardnames {
+  flex: 1;
+  min-width: 0;
+}
+.decision .cardclose {
+  flex: none;
 }
 /* A long chain scrolls in its own place, so the choices stay in reach. */
 .decision .chain {
@@ -47,35 +77,63 @@
   overflow-y: auto;
 }
 .decision .kicker {
-  font: 700 13px/1.3 var(--text);
-  color: var(--cream-soft);
+  font: italic 400 16px/1.2 var(--text);
+  color: var(--ember-text);
 }
 .decision p {
-  margin: 4px 0 8px;
+  margin: 8px 0;
   font: 400 16px/1.3 var(--text);
   color: var(--cream);
 }
 #hud .decision button.cardplate {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 4px;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   min-height: 66px;
   margin: 0 0 8px;
-  padding: 6px 10px;
+  padding: 2px 4px;
+  background-color: var(--dye);
   text-align: left;
 }
-#hud .decision button.cardplate b {
-  font: 700 18px/1.1 var(--display);
+#hud .decision button.cardplate:active {
+  background-color: var(--on);
 }
-#hud .decision button.cardplate small {
-  font: italic 400 15px/1.25 var(--text);
+/* A choice's sewn picture; by "You decided" it stands on the choice's own dye. */
+.choicepic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--picture) center / contain no-repeat;
+}
+.cardhead .choicepic {
+  width: 62px;
+  height: 62px;
+  background:
+    var(--picture) center / 44px no-repeat,
+    var(--woven),
+    var(--dye);
+}
+.choicewords {
+  flex: 1;
+  min-width: 0;
+}
+.choicewords b {
+  display: block;
+  font: 700 19px/1.15 var(--display);
+}
+.choicewords small {
+  display: block;
+  margin-top: 2px;
+  font: 400 15px/1.2 var(--text);
   text-shadow: none;
+}
+.decision .cost {
+  margin: 0 0 14px 74px;
 }
 #hud .decision .jumps button {
   min-height: 56px;
+  font-size: 18px;
 }
 #hud .decision .jumps button.go {
   border-image-source: var(--stitch-on);

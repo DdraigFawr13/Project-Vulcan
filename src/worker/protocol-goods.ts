@@ -99,6 +99,8 @@ export interface ItemView {
   id: number;
   /** "Fine iron axe", "Bronze ingots". */
   name: string;
+  /** Its picture on the `items` sheet. */
+  frame: string;
   /** Key, words and, for a fact a line holds the cause of, that line for why? (P7 Slice 9). */
   facts: ([string, string] | [string, string, number])[];
   steps: ItemStep[];

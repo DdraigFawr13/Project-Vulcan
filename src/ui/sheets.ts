@@ -5,31 +5,26 @@ import type {
   BuildView,
   FromWorker,
   LawView,
-  AnimalPage,
-  ReevePage,
-  ItemView,
   LedgerLine,
   PersonView,
   Speed,
   ToWorker,
   WalkerView,
 } from '../worker/index.ts';
-import { animalRows, goneRows } from './animalsheet.ts';
 import { AsksSheet } from './askssheet.ts';
-import { reeveGone, reeveRows } from './reevesheet.ts';
 import { BuildSheet } from './build.ts';
-import { itemRows } from './itemsheet.ts';
 import { Dawn } from './dawn.ts';
-import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
 import { LawSheet } from './laws.ts';
 import { HomesPage } from './homes.ts';
 import { petitionsOpen } from './standingrows.ts';
 import { PersonSheet } from './personsheet.ts';
 import { Alerts } from './alerts.ts';
+import { bigFace } from './persontop.ts';
 import { Pins } from './pins.ts';
 import { Play } from './play.ts';
 import { Recaps } from './recaps.ts';
+import { TapPages } from './tappages.ts';
 import { testModeOn } from './testmode.ts';
 import { threadHeld } from './thread.ts';
 import { TownSheet } from './townsheet.ts';
@@ -84,12 +79,10 @@ export class Sheets {
   private lawKey = '';
   private asksView: AsksView | undefined;
   private readonly asks: AsksSheet;
-  /** The item page open: its id, what it shows (as JSON) and whether a fresh copy is asked for. */
-  private itemOpen: { id: number; key: string; asked: boolean } | undefined;
   /** A world just began or loaded; its first batch of lines is not news. */
   private loaded = false;
   /** The person whose sheet is open. */
-  private selected: number | undefined;
+  selected: number | undefined;
   private readonly play: Play;
   private readonly work: WorkSheet;
   private readonly build: BuildSheet;
@@ -104,6 +97,8 @@ export class Sheets {
   });
   /** The mood, town and hall pages, opened by the words by the clock (6D Slice 4). */
   readonly town: TownSheet;
+  /** The pages of an item, an animal and the reeve. */
+  readonly tapped: TapPages;
   private readonly homes = new HomesPage((p) => this.showPerson(p));
 
   /** Person `id`, gone or not. */
@@ -136,7 +131,7 @@ export class Sheets {
     });
     this.town = new TownSheet({
       ...deps,
-      opened: () => (this.select(undefined), deps.opened()),
+      opened: () => this.turned(),
     });
     this.laws = new LawSheet({
       lineRow: (line) => deps.panel.lineRow(line),
@@ -156,17 +151,22 @@ export class Sheets {
         sicken: (person: number, ill: string) => command('sicken', { person, ill }),
       }),
     });
+    this.tapped = new TapPages({
+      ...deps,
+      open: (id) => this.openItem(id),
+      opened: () => this.turned(),
+    });
     this.dawn = new Dawn(deps.panel, deps.lines, (l) => this.whose(l), deps.opened);
     this.recaps = new Recaps({
       panel: deps.panel,
       send: deps.send,
       speed: deps.speed,
-      opened: () => (this.select(undefined), deps.opened()),
+      opened: () => this.turned(),
     });
     const alerts = new Alerts({
       panel: deps.panel,
       show: (x, y, z) => deps.show(x, y, z),
-      opened: () => (this.select(undefined), deps.opened()),
+      opened: () => this.turned(),
       why: (id) => deps.send({ type: 'why', id }),
     });
     this.play = new Play(deps.root, alerts, deps.menu, {
@@ -204,57 +204,28 @@ export class Sheets {
     this.deps.opened();
   }
 
-  /** Asks for an item's page; `showItem` draws the answer. */
+  /** Asks for an item's page. */
   openItem(id: number): void {
     this.deps.send({ type: 'item', id });
   }
 
-  showItem(item: ItemView | undefined): void {
-    const { panel } = this.deps;
-    if (!item) {
-      this.itemOpen = undefined;
-      return panel.showView('item', 'Item', [el('p', { class: 'muted' }, 'It is gone.')]);
-    }
-    const key = JSON.stringify(item);
-    const open = this.itemOpen;
-    const refresh = open?.asked;
-    if (open) open.asked = false;
-    if (refresh && panel.kind !== 'item') return; // another sheet came up meanwhile
-    // A refresh with nothing new leaves the page (and any chain opened on it) alone.
-    if (open?.id === item.id && open.key === key && panel.kind === 'item') return;
-    this.itemOpen = { id: item.id, key, asked: false };
-    const rows = itemRows(item, {
-      lineRow: (line, prefix) => panel.lineRow(line, prefix),
-      look: (x, y, z) => this.deps.show(x, y, z, true),
-    });
-    panel.showView('item', item.name, rows);
-    this.select(undefined);
-    this.deps.opened();
-  }
-
-  /** The herd or pack page of a tapped animal (Bundle 2); view only. */
-  showAnimal(page: AnimalPage | undefined): void {
-    const row = (line: LedgerLine) => this.deps.panel.lineRow(line);
-    this.viewOnly(page?.title ?? 'Animal', page ? animalRows(page, row) : goneRows());
-  }
-
-  /** The lord's reeve, tapped on the map (6C Slice 4); view only. */
-  showReeve(page: ReevePage | undefined): void {
-    const row = (line: LedgerLine) => this.deps.panel.lineRow(line);
-    this.viewOnly(page?.title ?? 'The reeve', page ? reeveRows(page, row) : reeveGone());
-  }
-
-  private viewOnly(title: string, rows: HTMLElement[]): void {
-    this.deps.panel.showView('animal', title, rows);
-    this.select(undefined);
-    this.deps.opened();
+  /** The face of person `id`, with the marks it wears in the band (a decision card's). */
+  face(id: number): HTMLElement | undefined {
+    const p = this.known(id);
+    return (
+      p &&
+      bigFace(
+        p,
+        this.walkers.find((w) => w.id === id),
+        64,
+      )
+    );
   }
 
   /** People by home, behind the menu's word and the band's "N more". */
   private showHomes(open = false): void {
     if (!this.homes.draw(this.deps.panel, open) || !open) return;
-    this.select(undefined);
-    this.deps.opened();
+    this.turned();
   }
 
   /** A page of the menu's words, the top line's or the book's Yesterday. */
@@ -298,13 +269,18 @@ export class Sheets {
     this.selected = id;
   }
 
+  /** A page that is no one's opened. */
+  private turned(): void {
+    this.select(undefined);
+    this.deps.opened();
+  }
+
   /** The panel closed. */
   closed(): void {
     this.select(undefined);
   }
 
   snapshot(message: Extract<FromWorker, { type: 'snapshot' }>): void {
-    const { panel } = this.deps;
     const { walkers, day, law } = message;
     if (message.people) this.updatePeople(message.people);
     this.walkers = walkers;
@@ -329,12 +305,7 @@ export class Sheets {
     this.refreshLaws();
     this.town.snapshot(law.colony.mood, message.town, message.river);
     this.refreshAsks();
-    // The item page redraws from each snapshot (its wear and holder move), one ask in flight.
-    const item = this.itemOpen;
-    if (item && panel.kind === 'item' && !item.asked) {
-      item.asked = true;
-      this.openItem(item.id);
-    }
+    this.tapped.snapshot();
   }
 
   lines(batch: readonly LedgerLine[]): void {

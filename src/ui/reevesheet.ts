@@ -16,11 +16,7 @@ export function reeveRows(
     row.append(el('b', {}, r.name), text);
     return row;
   });
-  return [
-    el('p', { class: 'pwho', 'data-testid': 'reeve-who' }, page.who),
-    ...rows,
-    ...page.lines.map((line) => lineRow(line)),
-  ];
+  return [...rows, ...page.lines.map((line) => lineRow(line))];
 }
 
 /** Shown when the reeve has gone (left the valley) before the page came. */

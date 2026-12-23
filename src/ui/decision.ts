@@ -1,6 +1,7 @@
 // The decision card (Phase 8P Slice 2, V-390, approved as drawn): cloth in the stop card's place
-// while play is paused on an open card. A kicker, the title, what is known, then a full-width
-// patch per choice with its name and one italic line of likely cost. A choice is held here
+// while play is paused on an open card. The face of whoever it is about (ringed on the map above),
+// a kicker, the title, what is known, then a full-width dyed strip per choice with its sewn
+// picture, its name and its likely cost (8U Slice 6). A choice is held here
 // until time runs again (Think again undoes it); then the page sends `chooseCard` and the plate's
 // lever, a command the game already has, naming the card. ✕, or opening a page, folds the card to one
 // line in the bar that opens it again, its choice kept (V-406); running time without a choice is Say
@@ -16,11 +17,38 @@ export interface DecisionActions {
   goOn(): void;
   /** Asks for the causes of a line; the answer comes to `causes`. */
   why(id: number): void;
+  /** Finds the person a card is about on the map, clear of the `below` px it covers, and rings them;
+   * undefined takes the ring off. */
+  about(id: number | undefined, below?: number): void;
+  /** Their face, with the marks it wears in the band. */
+  face(id: number): HTMLElement | undefined;
   /** The player folded the card to its line, or opened it again. */
   folded(folded: boolean): void;
 }
 
 type Plate = CardView['plates'][number];
+
+/** The dyes of the choices, in order; Say nothing is always the blue. */
+const DYES = [7, 2, 4, 6] as const;
+const NOTHING = 3;
+
+/** The sewn picture of a choice: the good it stocks, or what its lever is. */
+function pictureOf({ command }: Plate): string {
+  if (!command) return 'choice-none';
+  const { kind, data } = command;
+  if (kind === 'setStock') return `good-${data['good'] as string}`;
+  if (kind === 'setLaw') return data['law'] === 'sickness' ? 'choice-bed' : 'choice-law';
+  if (kind === 'letStand') return 'choice-law';
+  if (kind === 'setBuild') return 'choice-build';
+  return kind === 'hearSecret' ? 'bell' : 'choice-ask';
+}
+
+function patchOf(picture: string, dye?: string): HTMLElement {
+  const patch = el('span', { class: 'choicepic', 'aria-hidden': 'true' });
+  patch.style.setProperty('--picture', `url('/art/ui/${picture}.png')`);
+  if (dye) patch.style.setProperty('--dye', dye);
+  return patch;
+}
 
 export class DecisionCard {
   readonly root = el('div', { class: 'tray decision', 'data-testid': 'decision', hidden: '' });
@@ -33,6 +61,8 @@ export class DecisionCard {
   private foldedId = -1;
   /** "why?" was tapped and its answer is awaited; then the chain it opened. */
   private asked = false;
+  /** The person ringed on the map for this card. */
+  private pointed: number | undefined;
   private chain: HTMLElement | undefined;
   private readonly actions: DecisionActions;
 
@@ -46,8 +76,10 @@ export class DecisionCard {
     if (card?.id !== this.card?.id) this.forget();
     const changed = JSON.stringify(card) !== JSON.stringify(this.card);
     this.card = card;
+    const was = this.open;
     this.root.hidden = !card || !paused;
     if (changed && card) this.draw();
+    if (this.open !== was || (changed && this.open)) this.point();
   }
 
   /** A world began or loaded: nothing answered yet. */
@@ -57,6 +89,7 @@ export class DecisionCard {
     this.card = undefined;
     this.forget();
     this.root.hidden = true;
+    this.point();
   }
 
   private forget(): void {
@@ -79,6 +112,17 @@ export class DecisionCard {
     if (!this.card || this.root.hidden || on === this.isFolded) return;
     this.foldedId = on ? this.card.id : -1;
     this.draw();
+    this.point();
+  }
+
+  /** The person it is about, found and ringed on the map over the card while it is open. */
+  private point(): void {
+    const id = this.open ? this.card?.about : undefined;
+    if (id === this.pointed) return;
+    this.pointed = id;
+    const box = this.root.getBoundingClientRect();
+    const spans = box.width > innerWidth * 0.8;
+    this.actions.about(id, spans ? innerHeight - box.top : 0);
   }
 
   /** The causes of line `id` came: shown on the card if its "why?" asked for them. */
@@ -98,6 +142,7 @@ export class DecisionCard {
     const plate = this.chosen ?? card.plates.find((p) => !p.command);
     this.answered.add(card.id);
     this.root.hidden = true;
+    this.point();
     if (!plate) return;
     // The choice first, then its lever naming the card, so what the lever changes cites the
     // choice (Slice 3, V-395).
@@ -106,9 +151,25 @@ export class DecisionCard {
       this.actions.command(plate.command.kind, { ...plate.command.data, card: card.id });
   }
 
+  private dye(p: Plate): string {
+    const at = this.card!.plates.indexOf(p);
+    return `var(--dye-${p.command ? DYES[at % DYES.length]! : NOTHING})`;
+  }
+
+  /** By the title: the choice made on its own dye, else the face of whoever the card is about, else
+   * the bell that calls the colony. */
+  private badge({ about }: CardView, chosen: Plate | undefined): HTMLElement {
+    if (chosen) return patchOf(pictureOf(chosen), this.dye(chosen));
+    const face = about && this.actions.face(about);
+    return face || patchOf('bell', `var(--dye-${NOTHING})`);
+  }
+
   private plate(p: Plate): HTMLButtonElement {
     const b = el('button', { type: 'button', class: 'cardplate', 'data-testid': `plate-${p.id}` });
-    b.append(el('b', {}, p.name), el('small', {}, p.cost));
+    b.style.setProperty('--dye', this.dye(p));
+    const words = el('span', { class: 'choicewords' });
+    words.append(el('b', {}, p.name), el('small', {}, p.cost));
+    b.append(patchOf(pictureOf(p)), words);
     b.addEventListener('click', () => {
       this.chosen = p;
       this.draw();
@@ -149,8 +210,11 @@ export class DecisionCard {
       this.fold();
       this.actions.folded(true);
     });
+    const title = p ? el('h2', {}, p.name) : el('h2', { 'data-testid': 'card-title' }, card.title);
+    const names = el('div', { class: 'cardnames' });
+    names.append(el('div', { class: 'kicker' }, p ? 'You decided' : card.kicker), title);
     const head = el('div', { class: 'cardhead' });
-    head.append(el('div', { class: 'kicker' }, p ? 'You decided' : card.kicker), close);
+    head.append(this.badge(card, p), names, close);
     if (p) {
       const back = el('button', { type: 'button', 'data-testid': 'card-back' }, 'Think again');
       back.addEventListener('click', () => {
@@ -161,7 +225,7 @@ export class DecisionCard {
       on.addEventListener('click', () => this.actions.goOn());
       const acts = el('div', { class: 'jumps' });
       acts.append(back, on);
-      this.root.replaceChildren(head, el('h2', {}, p.name), el('p', {}, p.cost), acts);
+      this.root.replaceChildren(head, el('p', { class: 'cost' }, p.cost), acts);
       return;
     }
     const known = el('p', {}, card.body ? `${card.body} ` : '');
@@ -179,7 +243,6 @@ export class DecisionCard {
     known.append(why);
     this.root.replaceChildren(
       head,
-      el('h2', { 'data-testid': 'card-title' }, card.title),
       known,
       ...(this.chain ? [this.chain] : []),
       ...card.plates.map((x) => this.plate(x)),

@@ -36,10 +36,14 @@ export interface HallView {
   houses: number[];
   /** Its door, for Show the hall (the view only). */
   at: { x: number; y: number };
+  /** Its walls and all within, in tiles: what the page outlines and shows. */
+  box: { x: number; y: number; w: number; h: number };
   /** "The cottage south-west of the green is the hall: 8 places." */
   summary: string;
   /** The aside under the page's title. */
   sub: string;
+  /** "The moot meets here every 7 days, at 19:00." */
+  page: string;
   holds: string;
   /** "8 tiles inside: 8 places". */
   room: string;

@@ -40,6 +40,7 @@ type Line = (e: SimEvent | Stub) => LedgerLine;
 
 const cap = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const two = (n: number): string => String(n).padStart(2, '0');
 const nameOf = (world: WorldState, id: number): string =>
   (personOf(world, id)?.['name'] as string | undefined) ?? '';
 
@@ -126,7 +127,9 @@ function hallView(world: WorldState, line: Line): HallView | undefined {
   const what = `${sizeOf(content, hall).name} ${dirFrom(green, rectOf(hall))} of the green`;
   const places = hallTiles(world, content).length;
   const since = tickOf(world, hall['hall'] as number);
-  const sub = `The ${what}, the colony's hall${since === undefined ? '' : ` since ${dayWords(since, true)}`}. ${def.page}`;
+  const { every, hour } = content.colony.moot;
+  const page = def.page.replace('{every}', String(every)).replace('{hour}', two(hour));
+  const sub = `The ${what}, the colony's hall${since === undefined ? '' : ` since ${dayWords(since, true)}`}`;
   const next = nextMoot(world, content);
   const fresh = newHallOf(world);
   const plan =
@@ -143,11 +146,13 @@ function hallView(world: WorldState, line: Line): HallView | undefined {
       .filter((h) => h.id === hall.id || h['of'] === hall.id)
       .map((h) => h.id),
     at: { x: door % width, y: Math.floor(door / width) },
+    box: rectOf(hall),
     summary: `The ${what} is the hall: ${plural(places, 'place')}.`,
     sub,
+    page,
     holds: def.holds,
     room: `${plural(places, 'tile')} inside, a place on each`,
-    next: `${dayWords(next * TICKS_PER_DAY)}, at ${String(content.colony.moot.hour).padStart(2, '0')}:00`,
+    next: `${dayWords(next * TICKS_PER_DAY)}, at ${two(hour)}:00`,
     ...(plan && { plan }),
     ...(last && { last: mootView(world, last, line) }),
   };

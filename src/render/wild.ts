@@ -134,6 +134,12 @@ export class WildSprites {
     return undefined;
   }
 
+  /** Where animal `id` is drawn now, in map px: its tile's corner. */
+  standing(id: number): { x: number; y: number } | undefined {
+    const image = this.animals.get(id)?.image;
+    return image?.visible ? { x: image.x, y: image.y } : undefined;
+  }
+
   /** Every animal drawn now, at the middle of its sprite's tile in map px (the fight's marks). */
   spots(): { id: number; x: number; y: number }[] {
     return [...this.animals.values()]

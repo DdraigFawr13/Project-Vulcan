@@ -56,7 +56,7 @@ test('a year jump shows its progress, and Stop leaves the game paused', async ()
   await page.getByTestId('jump-open').click();
   await page.getByTestId('jump-year').click();
   const line = page.getByTestId('jump-line');
-  await expect(line).toContainText('Jumping to 1 Thawmonth, Year 2');
+  await expect(line).toContainText(/Jumping to 1 Thawmonth.*Year 2/);
   await expect(page.getByTestId('alert')).toBeHidden(); // the jump line takes the alert line's place
   const fill = () =>
     page.evaluate(() => document.querySelector<HTMLElement>('.jumpline .fill')!.offsetWidth);

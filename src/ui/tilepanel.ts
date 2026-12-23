@@ -6,7 +6,6 @@ import { el, kvList } from './dom.ts';
 import { keptRows, magicRows } from './keptrows.ts';
 import { landFacts } from './landrows.ts';
 import type { PanelActions } from './panel.ts';
-import { placeHead, placeTitle } from './placerows.ts';
 import { shaftBack, shaftTitle } from './shaftrows.ts';
 import { testTools } from './testtools.ts';
 import { standingFacts, standingLines } from './tilerows.ts';
@@ -20,21 +19,58 @@ export interface TileDeps {
   lineRow(line: LedgerLine, prefix?: string): HTMLElement;
 }
 
-/** The inspector's title: the works, place, field, store or shaft here, else the tile. */
-export function tileTitle(tile: TileView): string {
-  const where = tile.z === 0 ? '' : ` · ${tile.z} level${tile.z > 1 ? 's' : ''} down`;
-  // A found place (6W Slice 6): "A wood · tile 170, 102".
-  if (tile.find) return `${tile.find.title} · tile ${tile.x}, ${tile.y}`;
-  // A mark on the land (6E Slice 8): "The gibbet".
-  if (tile.landMark) return tile.landMark.title;
+const cap = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
+/** "a bed", "an anvil". */
+const one = (name: string): string => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
+
+/** The page's name and the soft line under it: the thing tapped by its own name, then what and
+ * where it is; bare ground is its tile. */
+export function tileNames(tile: TileView): { title: string; sub: string } {
+  const down = tile.z ? `, ${tile.z} level${tile.z > 1 ? 's' : ''} down` : '';
+  const where = `Tile ${tile.x}, ${tile.y}`;
   return (
-    tile.works?.name ??
-    (placeTitle(tile) || undefined) ??
-    tile.field?.name ??
-    tile.store?.name ??
-    (shaftTitle(tile) || `Tile ${tile.x}, ${tile.y}${where}`)
+    placeNames(tile) ??
+    thingNames(tile, (title, what) => ({
+      title,
+      sub: what ? `${what} · ${where.toLowerCase()}${down}` : `${where}${down}`,
+    })) ?? { title: where, sub: `${cap(tile.ground)}${down}` }
   );
 }
+
+type Names = { title: string; sub: string };
+type At = (title: string, what?: string) => Names;
+
+/** A place of work, a store or a grave has its own soft line; a grave goes by who lies there. */
+function placeNames({ place, find, landMark, works }: TileView): Names | undefined {
+  if (!place || find || landMark || works) return undefined;
+  if (!place.who) return { title: place.name, sub: place.sub };
+  return { title: place.who, sub: `A ${place.name.toLowerCase()} · ${lower(place.sub)}` };
+}
+
+/** Whatever else stands, lies or is planned here. */
+function thingNames(tile: TileView, at: At): Names | undefined {
+  const { piece, room, house, plan } = tile;
+  // A found place (6W Slice 6), a mark on the land (6E Slice 8), a works.
+  const named = tile.find?.title ?? tile.landMark?.title ?? tile.works?.name;
+  if (named) return at(named);
+  if (house?.sick && room) return at(house.sick);
+  if (tile.field) return at(tile.field.name);
+  // A bed goes by the home it stands in.
+  if (piece) {
+    const name = cap(one(piece.name));
+    return piece.owner && room ? at(cap(room.name), name) : at(name, room && `In ${room.name}`);
+  }
+  if (tile.store) return at(tile.store.name);
+  const shaft = shaftTitle(tile);
+  if (shaft) return at(shaft);
+  return plan && planNames(plan.name, (room ?? house)?.name, at);
+}
+
+/** What is planned here, by the whole it belongs to. */
+const planNames = (plan: string, whole: string | undefined, at: At): Names =>
+  at(cap(whole ?? plan), whole && cap(plan));
+
+const lower = (words: string): string => words.charAt(0).toLowerCase() + words.slice(1);
 
 /** The tile's record, its ways up and down, and the test levers. `notice` is what became of the
  * last dig order here: a line saying it waits for time to run, or the ledger line refusing it. */
@@ -47,7 +83,6 @@ export function tileRows(
   const { actions } = deps;
   const facts = kvList(factsOf(tile, deps.debug));
   const rows = [
-    ...placeHead(tile),
     facts,
     ...magicRows(tile.magic),
     ...keptRows(tile.store?.kept, 'Kept in the store'),
@@ -139,7 +174,8 @@ const markLine = ({ dark, landMark }: TileView): [LedgerLine, string][] => [
   ...(landMark?.line ? [[landMark.line, 'Mark · '] as [LedgerLine, string]] : []),
 ];
 
-/** The notice, then the lines behind what is here, and the line that last changed the tile. */
+/** The notice, then the lines behind what is here and the line that last changed the tile, the
+ * newest first. */
 function linesOf(
   tile: TileView,
   notice: string | LedgerLine | undefined,
@@ -148,18 +184,22 @@ function linesOf(
   const rows: HTMLElement[] = [];
   if (typeof notice === 'string') rows.push(el('p', { class: 'note' }, notice));
   else if (notice) rows.push(lineRow(notice, 'Not done · '));
-  if (tile.find?.line) rows.push(lineRow(tile.find.line, 'Found · '));
-  for (const [line, label] of [...markLine(tile), ...standingLines(tile)])
-    rows.push(lineRow(line, label));
-  for (const g of tile.goods ?? []) if (g.made) rows.push(lineRow(g.made, 'Made by · '));
-  if (tile.store?.made) rows.push(lineRow(tile.store.made, 'Store · '));
-  if (tile.store?.built) rows.push(lineRow(tile.store.built, 'Built · '));
+  const { store, find, changedBy } = tile;
   // Unseen land (6W Slice 6) says only that: no line changed it that anyone knows of.
-  if (tile.piece || tile.works || tile.place || tile.unseen) return rows;
-  rows.push(
-    tile.changedBy
-      ? lineRow(tile.changedBy, 'Last changed · ')
-      : el('p', { class: 'muted' }, 'The line that last changed it is gone.'),
-  );
+  const bare = !(tile.piece || tile.works || tile.place || tile.unseen);
+  const lines: [LedgerLine | undefined, string][] = [
+    [find?.line, 'Found · '],
+    ...markLine(tile),
+    ...standingLines(tile),
+    ...(tile.goods ?? []).map((g): [LedgerLine | undefined, string] => [g.made, 'Made by · ']),
+    [store?.made, 'Store · '],
+    [store?.built, 'Built · '],
+    [bare ? changedBy : undefined, 'Last changed · '],
+  ];
+  const known = lines.filter((l): l is [LedgerLine, string] => !!l[0]);
+  known.sort((a, b) => b[0].id - a[0].id);
+  rows.push(...known.map(([line, label]) => lineRow(line, label)));
+  if (bare && !changedBy)
+    rows.push(el('p', { class: 'muted' }, 'The line that last changed it is gone.'));
   return rows;
 }

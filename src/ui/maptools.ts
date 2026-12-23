@@ -98,7 +98,9 @@ export class MapTools {
       this.levels.hidden = true;
       actions.surface();
     });
-    this.levels.append(this.up, this.label, this.down, close);
+    const slip = el('div', { class: 'slip' });
+    slip.append(this.up, this.label, this.down);
+    this.levels.append(slip, close);
     this.zoom.append(
       plain('Zoom in', '+', () => actions.zoom(1)),
       plain('Zoom out', '−', () => actions.zoom(-1)),

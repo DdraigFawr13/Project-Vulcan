@@ -250,6 +250,30 @@
   flex-direction: column;
   gap: 4px;
 }
+/* ▲, how deep, ▼ on a slip of cloth; ✕ under it, round. */
+.levels {
+  align-items: center;
+}
+.levels .slip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 10px solid transparent;
+  border-image: var(--stitch) 20 / 10px round;
+  background: var(--woven), var(--plum);
+}
+#hud .levels .slip button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#hud .levels .slip button:active {
+  background: var(--woven), var(--on);
+}
 .levels .level {
   min-width: 44px;
   padding: 4px 0;
@@ -283,7 +307,7 @@
   position: static;
   box-sizing: border-box;
   width: calc(100% - 16px);
-  margin: 0 auto 8px;
+  margin: 0 auto;
 }
 
 /* The decision card opens there too; folded, it is a line of the top line's own (cloth-cards.css). */
@@ -293,7 +317,7 @@
 .bar .tray.decision:not(.folded) {
   position: fixed;
   top: auto;
-  bottom: calc(var(--menu-h) + 8px);
+  bottom: var(--menu-h);
 }
 
 /* A page: tall on a phone, from under the top line to the menu; a tapped thing is a low sheet. */
@@ -373,7 +397,7 @@
     right: 400px;
   }
   #hud:has(.panel:not([hidden])) .decision:not(.folded) {
-    right: 408px;
+    right: 400px;
   }
 }
 

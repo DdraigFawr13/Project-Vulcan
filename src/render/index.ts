@@ -41,9 +41,11 @@ import { CanopyLayer } from './canopy.ts';
 import { FlagLayer } from './flags.ts';
 import { TrailClock } from './trail.ts';
 import { thumbnailOf } from './thumbnail.ts';
+import { TapMark, type Box, type Tapped } from './tapped.ts';
 import { TILE, ValleyScene, type Hover } from './scene.ts';
 
 export type { Hover } from './scene.ts';
+export type { Tapped } from './tapped.ts';
 export { bodyStem, variantCounts } from './look.ts';
 
 export interface Renderer {
@@ -97,8 +99,10 @@ export interface Renderer {
   setGoods(goods: GoodsView, sky: { speed: Speed; skipping: boolean; clock: ClockView }): void;
   /** Draws the green and the names of planned houses (P3.7). */
   setBuild(view: BuildView): void;
-  /** Marks the inspected tile, or clears the mark. */
-  mark(tile: { x: number; y: number } | undefined): void;
+  /** Outlines what was tapped in stitches, or clears the outline. */
+  mark(what: Tapped | undefined): void;
+  /** A small picture of what was tapped as it stands on the map, or of an item by its frame. */
+  picture(of: Tapped | { frame: string }): HTMLCanvasElement | undefined;
   /** A small picture of the current view as a JPEG data URL, for the save list; '' if none. */
   thumbnail(): Promise<string>;
   /** Frames per second Phaser measured, for the debug readout. */
@@ -156,6 +160,11 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const flood = new FloodLayer(scene);
   const canopy = new CanopyLayer(scene);
   const flags = new FlagLayer(game, scene);
+  const standing = (what: { animal: number } | 'reeve'): Box | undefined => {
+    const at = what === 'reeve' ? reeve.standing() : wild.standing(what.animal);
+    return at && { ...at, w: TILE, h: TILE };
+  };
+  const tapped = new TapMark(game, scene, standing, () => scene.window.far);
   scene.window.layers.push(wear, flood, canopy, wild);
   scene.spots = () => people.spots();
   const finder = new Finder(game, scene, () => people.spots());
@@ -164,7 +173,7 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   return {
     ...{ game, scene, parent, clock, people, goods, build, fields, shafts, burial, furniture },
     ...{ green, marks, dark, light, bars, wild, reeve, wear, canopy, flags, finder, bubbles },
-    ...{ flood, land, fight },
+    ...{ flood, land, fight, tapped },
   };
 }
 
@@ -297,7 +306,8 @@ function viewHandle(l: Layers) {
     },
     focus: (x: number, y: number, below: number) =>
       scene.controls?.focus((x + 0.5) * TILE, (y + 0.5) * TILE, below),
-    mark: (tile: { x: number; y: number } | undefined) => scene.mark(tile),
+    mark: (what: Tapped | undefined) => l.tapped.set(what),
+    picture: (of: Tapped | { frame: string }) => l.tapped.picture(of),
     thumbnail: () => thumbnailOf(game),
     fps: () => game.loop.actualFps,
     destroy: () => game.destroy(true),

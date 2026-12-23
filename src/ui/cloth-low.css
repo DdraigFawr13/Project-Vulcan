@@ -1,0 +1,76 @@
+/* Firelit cloth: a tapped thing's low sheet (8U Slice 6, docs/FIRELIT_CLOTH.md): its picture sewn
+   on at the left, its name and a soft line, key and value in two columns, then its lines, newest
+   first, each running on from its bold date. Tokens only (tokens.css). */
+.panel.low .panel-head {
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 0;
+}
+.panel.low h2 {
+  font-size: 25px;
+}
+/* The picture of the thing, as it stands on the map, stitched round. */
+.patch {
+  flex: none;
+  position: relative;
+  width: 72px;
+  height: 72px;
+  background: var(--woven), var(--dye-5);
+}
+.patch canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.patch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--seam);
+  box-shadow: 0 0 0 1px var(--night);
+}
+
+.panel.low :is(.kv dt, .prow.animal b) {
+  font: 700 15px/1.3 var(--display);
+  color: var(--cream);
+}
+.panel.low .kv dt::first-letter {
+  text-transform: uppercase;
+}
+.panel.low .kv {
+  grid-template-columns: minmax(72px, auto) 1fr;
+}
+.panel.low .prow.animal {
+  align-items: baseline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+.panel.low .prow.animal b {
+  flex-basis: 84px;
+}
+.panel.low .prow.animal span {
+  padding: 0;
+  font: 400 16px/1.4 var(--text);
+}
+.panel.low .panel-body {
+  gap: 4px;
+}
+
+/* A line of its own runs on from its date; a chain opened under it keeps the ledger's form. */
+.panel.low .panel-body > .line {
+  display: block;
+  border-top: 0;
+  padding-top: 4px;
+}
+.panel.low .panel-body > .line > .no {
+  display: none;
+}
+.panel.low .panel-body > .line > .when {
+  margin-right: 5px;
+  font: 700 16px/1.4 var(--text);
+  color: var(--cream);
+}
+.panel.low .panel-body > .line > .when .long {
+  display: none;
+}
