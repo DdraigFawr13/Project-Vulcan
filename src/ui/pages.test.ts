@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { BuildView, StockView } from '../worker/index.ts';
+import type { BuildView, PersonView, StockView, WalkerView } from '../worker/index.ts';
 import { feltOr, fieldsNow, housesNow, waysNow, workNow } from './buildnow.ts';
+import { households } from './homes.ts';
 import { shortFirst } from './stock.ts';
 
-// The Stores pages (8U Slice 4): what runs short comes first, and a folded row on Building never
-// hides what needs the player.
+// The People and Stores pages (8U Slice 4): homes with someone who needs the player come first, what
+// runs short comes first, and a folded row on Building never hides what needs the player.
 
 const good = (name: string, have: number, want: number) =>
   ({ good: name, name, have, want }) as StockView;
@@ -62,5 +63,39 @@ describe('a Building row says how it stands', () => {
     expect(ways()).toBe('none laid yet');
     expect(ways('built', 'built')).toBe('2 stretches, 18 tiles laid');
     expect(ways('built', 'plan')).toBe('laying, 3 of 9 tiles');
+  });
+});
+
+describe('People by home', () => {
+  const who = (id: number, over: object = {}) =>
+    ({ id, name: `P${id}`, status: 'alive', ...over }) as unknown as PersonView;
+  const people = [
+    ...[1, 2, 3, 4, 5].map((id) => who(id)),
+    who(6, { taken: true }),
+    who(7, { status: 'dead' }),
+    who(8, { status: 'stranger' }),
+    who(9, { status: 'buried' }),
+    who(10, { status: 'outlaw' }),
+  ];
+  const walkers = new Map<number, WalkerView>([
+    [3, { id: 3, needsYou: 'Starving' } as WalkerView],
+    [7, { id: 7, health: { badge: 'dead' } } as unknown as WalkerView],
+  ]);
+  const homes = [
+    { id: 11, name: 'The hall', people: [1, 7] },
+    { id: 12, name: "P2's home", people: [2, 3] },
+    { id: 13, name: "P9's home", people: [9] },
+  ];
+
+  it('puts homes with someone who needs you first, then the rest, and leaves no one out', () => {
+    const all = households(homes, people, walkers);
+    expect(all.map((h) => [h.name, h.people, h.needs])).toEqual([
+      ["P2's home", [2, 3], 1],
+      ['The hall', [1], 0],
+      ['No home yet', [4, 5], 0],
+      ['Not yet buried', [7], 0],
+      ['Outlawed', [10], 0],
+      ['Taken by the Fair Folk', [6], 0],
+    ]);
   });
 });

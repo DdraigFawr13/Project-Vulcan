@@ -171,7 +171,7 @@ export function tripsView(w: WorldState, lineOf: LineOf): TripsView {
     goods.length < 2 ? goods.join('') : `${goods.slice(0, -1).join(', ')} or ${goods.at(-1)}`;
   const head = out
     ? `${outWords(w, out)}.`
-    : `Nobody is out. A scout goes when the ${either} the colony has and knows of falls under its stock level. Scouting is a row on each person's Work sheet.`;
+    : `Nobody is out. A scout goes when the ${either} the colony has and knows of falls under its stock level. Scouting is under People, By work, Wild.`;
   return {
     head,
     trips: trips.map((t, k) => tripView(w, t, lines[k] ?? [], starts[k], lineOf)),

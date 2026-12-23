@@ -75,7 +75,17 @@ export async function openSheet(page: Page, sheet: string) {
     return tab.click();
   }
   if (!(await tab.isVisible())) await page.getByTestId(`menu-${word}`).click();
-  if (sheet === 'build' || sheet === 'people') await tab.click();
+  if (sheet === 'build' || sheet === 'work') await tab.click();
+}
+
+/** Opens a law's own page from the Laws word (8U Slice 4), by its name in lower case, from the list
+ * or from another law. */
+export async function openLaw(page: Page, law: string) {
+  const list = page.getByTestId('all-laws');
+  if (await list.isVisible()) await list.click();
+  else if (!(await page.locator('.lawfold').first().isVisible())) await openSheet(page, 'laws');
+  await page.getByRole('button', { name: `Show the ${law} law` }).click();
+  await expect(list).toBeVisible();
 }
 
 /** Pauses, if the game runs: a tap on the lit pause plays on. */

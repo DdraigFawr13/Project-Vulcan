@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickMap, openSheet, phoneRules, settle } from './helpers';
+import { clickMap, openLaw, openSheet, phoneRules, settle } from './helpers';
 
 // 6E Slice 8 (V-329), in its own spec at 390 px, paused. Real marks and town paths are rare, so
 // test mode makes one of each (the build's screen check, a V-329 default): Make it the hard town
@@ -45,7 +45,7 @@ test('the town way, the marks on the land and the dead law row, all while paused
   const dead = panel.locator('[data-law=dead]');
   await expect(dead).toBeVisible();
   await dead.scrollIntoViewIfNeeded();
-  await dead.getByRole('button', { name: 'Show the dead law' }).click();
+  await openLaw(page, 'dead');
   await expect(panel.getByTestId('dead-tally')).toContainText('Under a cairn');
   expect(await phoneRules(page)).toEqual([]);
   await page.screenshot({ path: 'test-results/dead-law.png' });

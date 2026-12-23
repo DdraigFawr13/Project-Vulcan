@@ -20,6 +20,7 @@ export type * from './protocol-wild.ts';
 // Small words and sums the page shares with the engine, from its pure core only.
 export { list, roughDistance } from '../engine/core/index.ts';
 export { SAVE_VERSION } from './save.ts';
+export { plural } from './words.ts';
 export type { SaveFile } from './save.ts';
 
 /** Starts the simulation worker, told first whether the page is in test mode: it refuses the test

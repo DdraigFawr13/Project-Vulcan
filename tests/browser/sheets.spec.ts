@@ -4,6 +4,7 @@ import {
   chooseWork,
   clearMap,
   clickMap,
+  openLaw,
   openSheet,
   phoneRules,
   settle,
@@ -177,7 +178,7 @@ test('the Building page and the Laws page are levels and laws, 44 px each', asyn
   await at('second').click();
   await expect(at('second')).toHaveAttribute('aria-pressed', 'true');
   expect(await phoneRules(page)).toEqual([]);
-  // P5.9, P6.5: the Laws page folds every law to one line, one open at a time. The Strangers law
+  // P5.9, P6.5: the Laws page has a line for every law, each opening a page of its own. The Strangers law
   // is Those in need from the start (V-117); it names no stranger and admits no one. 6B adds
   // the Hearths law, Steady by custom, the Feasts law (faith.spec.ts opens it) and the
   // Apprentices law (V-189), 6C the New Ways law (discover.spec.ts opens it) and 6D the Town
@@ -185,12 +186,15 @@ test('the Building page and the Laws page are levels and laws, 44 px each', asyn
   // law's row (V-263), and the dead law's row (V-344), and P8 the Militia law (V-384).
   await more('laws');
   await expect(p.locator('.lawfold')).toHaveCount(14);
-  await expect(p.locator('.lawfold[data-law="killing"]')).toContainText('Blood price');
-  await expect(p.locator('.lawfold[data-law="dead"]')).toHaveCount(1);
-  await expect(p.locator('.lawfold[data-law="town-ways"]')).toHaveCount(1);
-  await expect(p.locator('.lawfold[data-law="hearths"]')).toContainText('Steady');
+  const line = (law: string) => p.locator(`.lawfold[data-law="${law}"]`);
+  await expect(line('killing')).toContainText('Blood price');
+  await expect(line('dead')).toHaveCount(1);
+  await expect(line('town-ways')).toHaveCount(1);
+  await expect(line('hearths')).toContainText('Steady');
   await expect(p.getByRole('group', { name: 'Work hours law' })).toHaveCount(0);
-  await p.getByRole('button', { name: 'Show the strangers law' }).click();
+  expect(await phoneRules(page)).toEqual([]);
+  await openLaw(page, 'strangers');
+  await expect(p.locator('h2')).toHaveText('Strangers');
   const strangers = p.getByRole('group', { name: 'Strangers law' }).getByRole('button');
   await expect(strangers).toHaveText(['Open door', 'Those in need', 'Closed']);
   await expect(strangers.nth(1)).toHaveAttribute('aria-pressed', 'true');
@@ -198,26 +202,39 @@ test('the Building page and the Laws page are levels and laws, 44 px each', asyn
   await strangers.nth(2).click();
   await expect(strangers.nth(2)).toHaveAttribute('aria-pressed', 'true');
   await expect(p).toContainText('Set to Closed on');
-  await p.getByRole('button', { name: 'Show the work hours law' }).click();
+  await expect(p.getByTestId('law-came')).toBeVisible(); // what came of it (V-395)
+  await openLaw(page, 'work hours');
   await expect(p.getByRole('group', { name: 'Strangers law' })).toHaveCount(0);
   const hours = p.getByRole('group', { name: 'Work hours law' }).getByRole('button');
   expect(await hours.count()).toBeGreaterThanOrEqual(3);
+  await expect(p).toContainText('Work from 08:00 to 16:00; in winter 09:00 to 15:00.');
   expect(await phoneRules(page)).toEqual([]);
-  // P6.5: Short rations is answered by everyone, and the fold line carries the tally.
-  await p.getByRole('button', { name: 'Show the rations law' }).click();
-  await p
-    .getByRole('group', { name: 'Rations law' })
-    .getByRole('button', { name: 'Short rations' })
-    .click();
-  await expect(p.locator('.lawfold[data-law="rations"]')).toContainText(/obey|grumble|refuse/);
+  // P6.5: Short rations is answered by everyone, and the law's line carries the tally.
+  const rations = p.getByRole('group', { name: 'Rations law' });
+  await openLaw(page, 'rations');
+  await rations.getByRole('button', { name: 'Short rations' }).click();
+  await expect(p).toContainText("The band's answers");
   await expect(p).toContainText('days for everyone at full plates');
   expect(await phoneRules(page)).toEqual([]);
+  await p.getByTestId('all-laws').click();
+  await expect(line('rations')).toContainText(/obey|grumble|refuse/);
+  expect(await phoneRules(page)).toEqual([]);
+  // Back from a law, the list stands where it was left (on a short screen, where it scrolls).
+  await page.setViewportSize({ width: 390, height: 520 });
+  await p.locator('.lawfold').last().scrollIntoViewIfNeeded();
+  const down = await p.evaluate((e) => e.scrollTop);
+  expect(down).toBeGreaterThan(0);
+  await p.locator('.lawfold').last().click();
+  await expect(p.getByTestId('all-laws')).toBeInViewport();
+  await p.getByTestId('all-laws').click();
+  expect(await p.evaluate((e) => e.scrollTop)).toBe(down);
+  await page.setViewportSize({ width: 390, height: 844 });
   // Back to the custom, so the later tests' valley runs at full plates: nobody answers it.
-  await p
-    .getByRole('group', { name: 'Rations law' })
-    .getByRole('button', { name: 'Full plates' })
-    .click();
-  await expect(p.locator('.lawfold[data-law="rations"]')).not.toContainText(/obey|grumble|refuse/);
+  await openLaw(page, 'rations');
+  await rations.getByRole('button', { name: 'Full plates' }).click();
+  await p.getByTestId('all-laws').click();
+  await expect(line('rations')).toContainText('Full plates');
+  await expect(line('rations')).not.toContainText(/obey|grumble|refuse/);
   await openSheet(page, 'ledger');
   await expect(p).toContainText(/ now puts Houses second\./);
 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openSheet, phoneRules, settle } from './helpers';
+import { openLaw, openSheet, phoneRules, settle } from './helpers';
 
 // 6D Slice 4 (V-244, V-254), in its own spec so the smoke keeps its time, at 390 px: the menu's
 // Valley opens the town page (each stage, its date or what it waits on); the Town ways law,
@@ -24,7 +24,7 @@ test('Valley opens the town page, and Town ways is set while paused', async ({ p
   await openSheet(page, 'laws');
   const folds = await panel.locator('.lawfold').evaluateAll((l) => l.map((e) => e.dataset.law));
   expect(folds.indexOf('town-ways')).toBe(folds.indexOf('strangers') + 1);
-  await panel.getByRole('button', { name: 'Show the town ways law' }).click();
+  await openLaw(page, 'town ways');
   const square = panel
     .getByRole('group', { name: 'Town ways law' })
     .getByRole('button', { name: 'From the square' });

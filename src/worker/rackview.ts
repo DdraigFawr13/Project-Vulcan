@@ -17,6 +17,6 @@ export function rackNote(world: WorldState): string {
     .map((f) => rackWhere(world, content, f))
     .filter((w, n, all) => w && all.indexOf(w) === n);
   if (!where.length)
-    return 'No rack stands yet: the Defences row asks one once a Militia law stands and a level here is above None.';
+    return 'No rack stands yet: Defences, under Building, asks for one once a Militia law stands and a level here is above None.';
   return `Racks stand ${where.join(' and ')}.`;
 }

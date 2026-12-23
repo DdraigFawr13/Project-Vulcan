@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openSheet, phoneRules, settle } from './helpers';
+import { openLaw, phoneRules, settle } from './helpers';
 
 // New ways on screen (6C Slice 6, V-221), at 390 px. On glen's first valley someone puzzles over
 // a new way and gets a first hint within the first months (days 51, 75 and 83 in the engine run
@@ -10,9 +10,7 @@ import { openSheet, phoneRules, settle } from './helpers';
 // pinned. The jumps run months of game, so this runs in the `alone` lane (playwright.config.ts).
 const puzzledNote = async (page: Page): Promise<string> => {
   const panel = page.getByTestId('panel');
-  await openSheet(page, 'laws');
-  const fold = panel.getByRole('button', { name: 'Show the new ways law' });
-  if (await fold.count()) await fold.click();
+  await openLaw(page, 'new ways');
   return (await panel.getByTestId('puzzled').locator('.r').textContent()) ?? '';
 };
 
@@ -45,9 +43,9 @@ test("the Skills tab shows a puzzle's hints with why?, and the Laws sheet the co
   // The New Ways law, under Apprentices: its settings, then the ways known and being puzzled over.
   await puzzledNote(page);
   const panel = page.getByTestId('panel');
-  await expect(panel.locator('.lawfold[data-law="new-ways"]')).toContainText('Allowed');
   const options = panel.getByRole('group', { name: 'New Ways law' }).getByRole('button');
   await expect(options).toHaveText(['Old ways only', 'Allowed', 'Encouraged']);
+  await expect(options.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(panel).toContainText('Ways the colony knows');
   expect(await phoneRules(page)).toEqual([]);
   // Their Skills tab: "New ways" under Trade, the puzzle, and each hint with a why? that opens the

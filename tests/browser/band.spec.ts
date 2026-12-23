@@ -94,9 +94,16 @@ for (const [count, needy] of [
     await page.screenshot({ path: `test-results/band-${count}-wide.png` });
     await more(page).click();
     await expect(page.getByTestId('panel').locator('h2')).toHaveText('People');
-    // Everyone is a tap away, those who need you first.
-    await expect(page.getByTestId('everyone')).toHaveCount(count);
-    await expect(page.locator('.everyone.needs')).toHaveCount(needy);
-    await page.getByTestId('everyone').last().click();
+    await expect(page.getByTestId('homes-count')).toContainText(`${count} people`);
+    await expect(page.getByTestId('homes-count')).toContainText(`${needy} need`);
+    // Up to 24 every face shows; above it a line a home (here "No home yet") opens in place.
+    const line = page.locator('.homeline > button');
+    if (count > 24) {
+      await line.first().click();
+      await expect(line.first()).toBeFocused(); // no redraw under the tap
+    } else await expect(line).toHaveCount(0);
+    await expect(page.locator('.hface:visible')).toHaveCount(count);
+    await expect(page.locator('.hface.needs')).toHaveCount(needy);
+    await page.locator('.hface').last().click();
     await expect(page.getByTestId('panel').getByTestId('pin')).toBeVisible();
   });

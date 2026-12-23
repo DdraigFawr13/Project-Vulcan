@@ -24,6 +24,8 @@ import { Dawn } from './dawn.ts';
 import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
 import { LawSheet } from './laws.ts';
+import { HomesPage } from './homes.ts';
+import { petitionsOpen } from './standingrows.ts';
 import { PersonSheet } from './personsheet.ts';
 import { Alerts } from './alerts.ts';
 import { Pins } from './pins.ts';
@@ -77,7 +79,6 @@ export class Sheets {
   private walkers: readonly WalkerView[] = [];
   private day: Day = { workFrom: 6, workTo: 18, sleepFrom: 22, dawn: 6, dusk: 18 };
   private workKey = '';
-  private everyoneKey = '';
   private buildView: BuildView | undefined;
   private buildKey = '';
   private lawView: LawView | undefined;
@@ -104,6 +105,7 @@ export class Sheets {
   });
   /** The mood, town and hall pages, opened by the words by the clock (6D Slice 4). */
   readonly town: TownSheet;
+  private readonly homes = new HomesPage((p) => this.showPerson(p));
 
   private readonly deps: SheetDeps;
 
@@ -114,7 +116,7 @@ export class Sheets {
     this.work = new WorkSheet({
       setPriority: (person, job, level) => command('setPriority', { person, job, level }),
       person: (p) => this.showPerson(p),
-      openLaws: () => (this.open('laws'), deps.opened()),
+      openLaws: () => this.openLaw(this.lawView?.id),
       refresh: () => this.refresh(),
     });
     this.build = new BuildSheet({
@@ -124,7 +126,11 @@ export class Sheets {
       focus: (x, y) => deps.focus(x, y),
       refresh: () => this.refreshBuild(),
     });
-    this.asks = new AsksSheet(command);
+    this.asks = new AsksSheet(command, {
+      setLaw: (law, setting) => command('setLaw', { law, setting }),
+      letStand: (faction) => command('letStand', { faction }),
+      law: (id) => this.openLaw(id),
+    });
     this.town = new TownSheet({
       ...deps,
       opened: () => (this.select(undefined), deps.opened()),
@@ -133,7 +139,6 @@ export class Sheets {
       lineRow: (line) => deps.panel.lineRow(line),
       setLaw: (law, setting) => command('setLaw', { law, setting }),
       setSafe: (house) => command('setSafe', { house }),
-      letStand: (faction) => command('letStand', { faction }),
       refresh: () => this.refreshLaws(),
     });
     this.person = new PersonSheet(deps.panel, {
@@ -162,7 +167,7 @@ export class Sheets {
     });
     this.play = new Play(deps.root, alerts, deps.menu, {
       person: (p) => (this.showPerson(p), deps.find(p.id)),
-      more: () => this.showEveryone(true),
+      more: () => this.showHomes(true),
     });
   }
 
@@ -174,6 +179,7 @@ export class Sheets {
     this.recaps.reset();
     this.deps.drawPeople(this.people);
     this.play.setPeople(people);
+    this.homes.setPeople(people);
     this.pins.open(valley, people);
   }
 
@@ -182,6 +188,7 @@ export class Sheets {
     this.people = here(people);
     this.deps.drawPeople(this.people);
     this.play.setPeople(people, true);
+    this.homes.setPeople(people, true);
     this.pins.people(people);
     // An open page of one taken by the Fair Folk follows them home.
     const now = people.find((p) => p.id === this.person.id);
@@ -240,14 +247,9 @@ export class Sheets {
     this.deps.opened();
   }
 
-  /** Everyone, behind the band's "N more" and the People page's tab (until 8U Slice 4). */
-  private showEveryone(open = false): void {
-    const { panel } = this.deps;
-    if (!open && panel.kind !== 'people') return;
-    const { key, rows } = this.play.band.list();
-    if (!open && key === this.everyoneKey) return;
-    this.everyoneKey = key;
-    panel.showView('people', 'People', rows);
+  /** People by home, behind the menu's word and the band's "N more". */
+  private showHomes(open = false): void {
+    if (!this.homes.draw(this.deps.panel, open) || !open) return;
     this.select(undefined);
     this.deps.opened();
   }
@@ -255,22 +257,20 @@ export class Sheets {
   /** A page of the menu's words, the top line's or the book's Yesterday. */
   open(kind: 'asks' | 'work' | 'people' | 'build' | 'laws' | 'dawn' | 'town' | 'river'): void {
     if (kind === 'asks') return this.refreshAsks(true);
-    if (kind === 'people') return this.showEveryone(true);
+    if (kind === 'people') return this.showHomes(true);
     if (kind === 'town' || kind === 'river') return this.town.open(kind);
-    if (kind === 'work') {
-      this.workKey = '';
-      return this.refresh(true);
-    }
-    if (kind === 'build') {
-      this.buildKey = '';
-      return this.refreshBuild(true);
-    }
-    if (kind === 'laws') {
-      this.lawKey = '';
-      return this.refreshLaws(true);
-    }
+    if (kind === 'work') return this.refresh(true);
+    if (kind === 'build') return this.refreshBuild(true);
+    if (kind === 'laws') return (this.laws.turn(), this.refreshLaws(true));
     this.dawn.show();
     this.select(undefined);
+  }
+
+  /** One law's own page, from another page. */
+  private openLaw(id: string | undefined): void {
+    this.laws.turn(id);
+    this.refreshLaws(true);
+    this.deps.opened();
   }
 
   /** The Ledger's Chronicle tab (V-191). */
@@ -309,13 +309,14 @@ export class Sheets {
     this.lawView = law;
     this.laws.homes = message.town.homes;
     this.asksView = message.asks;
-    this.deps.asks(message.asks.waiting);
+    this.deps.asks(message.asks.waiting + petitionsOpen(law.colony));
     // A recap opening at a season's turn holds the dawn page back that night (V-191).
     this.recaps.snapshot(message);
     const food = message.stock.find((s) => s.good === content.work.forage.good)?.have;
     this.dawn.snapshot(message.yesterday, food, message.speed === 1 && !message.skipping);
     this.play.snapshot(walkers, message.band);
-    this.showEveryone();
+    this.homes.snapshot(walkers, message.homes);
+    this.showHomes();
     // Settled here, not only by the Work sheet: a person's Work tab shows the same pending levers.
     this.work.settle(walkers);
     this.work.setShaft(message.mining);
@@ -350,7 +351,7 @@ export class Sheets {
       return;
     }
     const key = this.work.key(this.walkers, this.day, this.settingName());
-    if (key === this.workKey) return;
+    if (!open && key === this.workKey) return;
     this.workKey = key;
     panel.showView(
       'work',
@@ -371,16 +372,17 @@ export class Sheets {
     const view = this.lawView;
     if (!view || (!open && this.deps.panel.kind !== 'laws')) return;
     const key = this.laws.key(view);
-    if (key === this.lawKey) return;
+    if (!open && key === this.lawKey) return;
     this.lawKey = key;
-    this.deps.panel.showView('laws', 'Laws', this.laws.rows(view));
+    this.deps.panel.showView('laws', this.laws.title(view), this.laws.rows(view));
     this.select(undefined);
   }
 
   /** Redraws an open Asks sheet when what it shows has changed (or `open`s it). Its levers go
    * out as commands for the next tick, applied at once while paused. */
   private refreshAsks(open = false): void {
-    if (this.asks.draw(this.deps.panel, this.asksView, open)) this.select(undefined);
+    if (this.asks.draw(this.deps.panel, this.asksView, this.lawView?.colony, open))
+      this.select(undefined);
   }
 
   /** Redraws an open Build sheet when what it shows has changed (or `open`s it). */
@@ -388,7 +390,7 @@ export class Sheets {
     const view = this.buildView;
     if (!view || (!open && (this.deps.panel.kind !== 'build' || threadHeld()))) return;
     const key = this.build.key(view);
-    if (key === this.buildKey) return;
+    if (!open && key === this.buildKey) return;
     this.buildKey = key;
     this.deps.panel.showView('build', 'Stores', this.build.rows(view));
     this.select(undefined);

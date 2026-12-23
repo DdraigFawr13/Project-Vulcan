@@ -76,7 +76,7 @@
 #hud :is(.pslot, .bandmore).needs {
   background: var(--woven), var(--main);
 }
-.folk .bang {
+#hud .bang {
   position: absolute;
   top: 2px;
   right: 3px;
@@ -91,7 +91,7 @@
   text-align: center;
   text-shadow: none;
 }
-.pslot.dead .bang {
+#hud .pslot.dead .bang {
   background: var(--night);
   border-color: var(--plain-thread);
   color: var(--cream);
@@ -329,23 +329,4 @@
   background: var(--cream);
   color: var(--night);
   text-shadow: none;
-}
-
-/* Everyone, behind "N more": a row each, the word on the right, ember where they need you. */
-#hud button.everyone {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0 10px;
-  border: 0;
-  border-bottom: 1px solid var(--hair);
-  border-image: none;
-  background: none;
-}
-#hud button.everyone.needs {
-  background: var(--woven), var(--main);
-}
-.everyone span {
-  font: 400 15px/1 var(--text);
 }

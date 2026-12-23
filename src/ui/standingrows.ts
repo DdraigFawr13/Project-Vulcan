@@ -1,13 +1,15 @@
-// The Laws sheet's head (P6.6, V-158, V-159): the colony's standing with its causes, the elder,
-// and each faction's petition. A petition is answered only through the law: its first button sets
-// the setting it asks for (`setLaw`), its second lets the law stand (`letStand`). Neither names a
-// person; everything shown is the worker's `ColonyView` (GAME-02).
+// The colony's standing and elder at the head of the Laws page, and each faction's petition on the
+// Moot (P6.6, V-158, V-159; 8U Slice 4). A petition is answered only through the law: its first
+// button sets the setting it asks for (`setLaw`), its second lets the law stand (`letStand`). Neither
+// names a person; everything shown is the worker's `ColonyView` (GAME-02).
 import type { ColonyView, FactionView } from '../worker/index.ts';
 import { el } from './dom.ts';
 
-export interface StandingActions {
+export interface PetitionActions {
   setLaw(law: string, setting: string): void;
   letStand(faction: number): void;
+  /** Opens the law's page. */
+  law(id: string): void;
 }
 
 export const why = (line: number): HTMLElement =>
@@ -15,13 +17,31 @@ export const why = (line: number): HTMLElement =>
 
 export const signed = (n: number): string => (n > 0 ? `+${n}` : `−${-n}`);
 
-/** Standing as a number, a word and a bar, then its causes, biggest first. */
-function standing(view: ColonyView): HTMLElement[] {
-  const head = el('div', { class: 'standing', 'data-testid': 'standing' });
-  head.append(
-    el('h3', {}, 'Standing'),
-    el('span', { class: 'sword' }, `${view.standing} · ${view.word}`),
-  );
+/** Standing in a line, which opens over its bar and causes. */
+export class StandingLine {
+  open = false;
+
+  rows(view: ColonyView, refresh: () => void): HTMLElement[] {
+    const b = el('button', {
+      type: 'button',
+      class: 'standing',
+      'data-testid': 'standing',
+      'aria-expanded': String(this.open),
+    });
+    b.append(
+      el('b', {}, 'Standing'),
+      el('span', { class: 'sword' }, `${view.standing} · ${view.word} ${this.open ? '▾' : '▸'}`),
+    );
+    b.addEventListener('click', () => {
+      this.open = !this.open;
+      refresh();
+    });
+    return this.open ? [b, ...causes(view)] : [b];
+  }
+}
+
+/** How far the colony trusts its laws: a bar, then its causes, biggest first. */
+function causes(view: ColonyView): HTMLElement[] {
   const bar = el('div', {
     class: 'sbar',
     role: 'img',
@@ -29,7 +49,6 @@ function standing(view: ColonyView): HTMLElement[] {
   });
   bar.append(el('span', { style: `width:${view.standing}%` }));
   const rows: HTMLElement[] = [
-    head,
     bar,
     el(
       'p',
@@ -47,7 +66,7 @@ function standing(view: ColonyView): HTMLElement[] {
   return rows;
 }
 
-function elder(view: ColonyView): HTMLElement[] {
+export function elder(view: ColonyView): HTMLElement[] {
   if (!view.elder)
     return [
       el('p', { class: 'elder muted' }, 'No elder yet: nobody is trusted well above the rest.'),
@@ -57,32 +76,38 @@ function elder(view: ColonyView): HTMLElement[] {
   return [p];
 }
 
-function petition(f: FactionView, actions: StandingActions): HTMLElement {
+/** Who a faction is and what it asks, with why?; then where the petition stands. */
+export function factionSays(f: FactionView): HTMLElement {
   const box = el('div', { class: 'petition', 'data-faction': String(f.id) });
   const said = el('p', {});
   said.append(el('b', {}, f.name), ` (${f.count}: ${f.members}). ${f.ask} `, why(f.why));
   box.append(said, el('p', { class: 'aside' }, f.note));
-  if (f.state !== 'open') return box;
+  return box;
+}
+
+function petition(f: FactionView, actions: PetitionActions): HTMLElement {
+  const box = factionSays(f);
   const row = el('div', { class: 'row', role: 'group', 'aria-label': `Answer ${f.name}` });
-  const give = el('button', { type: 'button', 'data-give': f.asks }, `Make it ${f.asksName}`);
-  give.addEventListener('click', () => actions.setLaw(f.law, f.asks));
-  const stand = el('button', { type: 'button', 'data-stand': String(f.id) }, 'Let it stand');
-  stand.addEventListener('click', () => actions.letStand(f.id));
-  row.append(give, stand);
+  if (f.state === 'open') {
+    const give = el('button', { type: 'button', 'data-give': f.asks }, `Make it ${f.asksName}`);
+    give.addEventListener('click', () => actions.setLaw(f.law, f.asks));
+    const stand = el('button', { type: 'button', 'data-stand': String(f.id) }, 'Let it stand');
+    stand.addEventListener('click', () => actions.letStand(f.id));
+    row.append(give, stand);
+  }
+  const see = el('button', { type: 'button', 'data-see': f.law }, 'See the law');
+  see.addEventListener('click', () => actions.law(f.law));
+  row.append(see);
   box.append(row);
   return box;
 }
 
-/** Standing, the elder, then the petitions, open ones first. */
-export function colonyRows(view: ColonyView, actions: StandingActions): HTMLElement[] {
-  const factions = [...view.factions].sort(
-    (a, b) => Number(b.state === 'open') - Number(a.state === 'open'),
-  );
-  return [
-    ...standing(view),
-    ...elder(view),
-    ...(factions.length
-      ? [el('h4', {}, 'Petitions'), ...factions.map((f) => petition(f, actions))]
-      : []),
-  ];
-}
+/** How many petitions wait for an answer. */
+export const petitionsOpen = (view: ColonyView): number =>
+  view.factions.filter((f) => f.state === 'open').length;
+
+/** The petitions, open ones first. */
+export const petitionRows = (view: ColonyView, actions: PetitionActions): HTMLElement[] =>
+  [...view.factions]
+    .sort((a, b) => Number(b.state === 'open') - Number(a.state === 'open'))
+    .map((f) => petition(f, actions));

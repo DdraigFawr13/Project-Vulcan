@@ -74,7 +74,7 @@ Mock-up: Engine (beliefs about casters by culture, the Strange ways law with the
 Taste board for how magic looks (VR-56), then a screen mock-up: the gift on the person sheet (player only, marked secret until seen), spell lines, the Gift on the Laws sheet. Done when: each reads at 390 px with taps at 44 px or more (V-077); nothing on screen recomputes a rule; a secret Gifted shows to the player only, and the Laws page names a Gifted only once known (V-338).
 
 - Waits for: Slice 4.
-- Reading list: `docs/UI_STYLE.md`; `docs/MAGIC.md`; `docs/MAGIC_SCREENS.md`; `src/ui/personsheet.ts`; `src/ui/laws.ts`
+- Reading list: `docs/UI_STYLE.md`; `docs/MAGIC.md`; `docs/MAGIC_SCREENS.md`; `src/ui/personsheet.ts`
 
 ### Slice 6: the still, the ward-carver, enchanting, the bargain-witch
 

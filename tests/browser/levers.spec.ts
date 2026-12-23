@@ -19,7 +19,11 @@ const overhear = (page: Page) =>
       constructor(url: string | URL, options?: WorkerOptions) {
         super(url, options);
         this.addEventListener('message', (e) => {
-          if (e.data.type === 'snapshot') Object.assign(heard.last, e.data);
+          if (e.data.type !== 'snapshot') return;
+          // A first day has nowhere to run to, so the safe place's lever is given a hall.
+          for (const law of e.data.law?.ruled ?? [])
+            if (law.bell) law.bell.places = [{ id: 77, name: 'hall', holds: 9 }];
+          Object.assign(heard.last, e.data);
         });
       }
       override postMessage(message: { type: string } & Heard['commands'][number]) {
@@ -138,4 +142,30 @@ test('every lever is on the new pages and sends its command', async ({ page }) =
   const last = await panel.locator('.folkrow').last().getAttribute('data-person');
   expect(await sent(page)).toEqual(jobs.map((j) => `setPriority ${last} ${j} 3`).sort());
   await expect(cord.locator('.bead').nth(2)).toHaveAttribute('aria-pressed', 'true');
+
+  // The laws: every setting of every law but the one in force, and the safe place's own lever. The
+  // Moot's levers need an ask or a petition waiting: asks.spec.ts and colony.spec.ts press those.
+  await openSheet(page, 'laws');
+  const laws = await snapshot(page, (s) => {
+    type Law = { id: string; setting: string; settings: { id: string }[] };
+    const v = s['law'] as Law & { strangers: Law; ruled: Law[] };
+    return [v, v.strangers, ...v.ruled].map(({ id, setting, settings }) => ({
+      id,
+      set: settings.filter((x) => x.id !== setting).map((x) => `setLaw ${id} ${x.id}`),
+    }));
+  });
+  for (const law of laws) {
+    await panel.locator(`.lawfold[data-law="${law.id}"]`).click();
+    await panel.evaluate((p) => {
+      const all = () => [...p.querySelectorAll<HTMLElement>('.settings button')];
+      const off = all().map((b) => b.getAttribute('aria-pressed') !== 'true');
+      off.forEach((o, i) => o && all()[i]!.click());
+    });
+    expect(await sent(page)).toEqual(law.set.sort());
+    if (law.id === 'militia') {
+      await panel.getByRole('button', { name: 'The hall' }).click();
+      expect(await sent(page)).toEqual(['setSafe 77']);
+    }
+    await page.getByTestId('all-laws').click();
+  }
 });

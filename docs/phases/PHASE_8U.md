@@ -11,7 +11,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 - [x] Slice 1, the cloth on every screen (UI), 2026-12-22 (V-400). The 8P playtest no longer comes first: Morgan, 2026-12-22, "continue without the play test and just go with recommended"
 - [x] Slice 2, what isn't drawn yet: round `questions-8u-s2-1`, answered 2026-12-22, every recommendation (V-398)
 - [x] Slice 3, the main screen (UI): part 1, the band, news, pins and "!" (V-404); part 2, the top line, menu, map buttons and valley's page (V-405), 2026-12-23
-- [ ] Slice 4, People, Stores, Moot and Laws (UI): part 1, Stores and By work (V-407), 2026-12-23
+- [x] Slice 4, People, Stores, Moot and Laws (UI): part 1, Stores and By work (V-407); part 2, By home, Moot, Laws (V-408), 2026-12-23
 - [ ] Slice 5, one person and the book (UI)
 - [ ] Slice 6, tapped things, cards and wide screens (UI)
 - [ ] Slice 7, light, night, snow and fire on the map (UI)

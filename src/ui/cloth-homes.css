@@ -1,0 +1,241 @@
+/* Firelit cloth: People by home, the list of laws and a law's own page (8U Slice 4,
+   docs/FIRELIT_CLOTH.md). Tokens only (tokens.css). */
+
+/* A home is a cloth in one of the dyes, as wide as its faces, four of them abreast. */
+.homes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+}
+.home {
+  box-sizing: border-box;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(var(--faces), minmax(0, 1fr));
+  width: calc(var(--faces) * 25% - 4px);
+  margin-right: 4px;
+  background: var(--woven), var(--dye);
+  outline: 2px dashed var(--seam);
+  outline-offset: -4px;
+}
+.home[hidden] {
+  display: none;
+}
+.home h3 {
+  grid-column: 1 / -1;
+  margin: 8px 8px 0;
+  font-size: 15px;
+}
+#hud button.hface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 7px 2px;
+  border: 0;
+  border-image: none;
+  background: none;
+  text-shadow: none;
+}
+#hud button.hface.needs {
+  background: var(--woven), var(--main);
+}
+.hface b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 15px/1.15 var(--display);
+}
+.hface small {
+  font: 400 13px/1 var(--text);
+  color: var(--cream-on);
+}
+.hface.lost canvas {
+  filter: grayscale(1) brightness(0.75);
+}
+
+/* In a big village a home is one line, with a few faces overlapping at its end. */
+.homeline {
+  margin: 0 0 6px;
+}
+#hud .homeline > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 40px 4px 12px;
+  border: 0;
+  border-image: none;
+  background: var(--woven), var(--dye);
+  outline: 2px dashed var(--seam);
+  outline-offset: -4px;
+  text-align: left;
+}
+#hud .homeline.needs > button {
+  background: var(--woven), var(--main);
+}
+.homeline > button b {
+  flex: 1;
+  font: 700 17px/1.1 var(--display);
+}
+.homeline .few {
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+}
+#hud .few canvas.face {
+  margin-left: -10px;
+  border-width: 2px;
+  border-style: solid;
+}
+.few small {
+  margin-left: 4px;
+  font: 400 14px/1 var(--text);
+}
+#hud .homeline .bang {
+  top: 12px;
+  right: 9px;
+}
+.homeline .home {
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  background: none;
+  outline: 0;
+  border-left: 2px dashed var(--seam);
+}
+
+/* Standing opens over its bar and causes. */
+#hud button.standing {
+  width: 100%;
+  min-height: var(--tap);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: none;
+}
+.standing b {
+  font: 700 18px/1 var(--display);
+}
+
+/* The laws: those people answer on dyed cloth, the rest two abreast. */
+#hud button.lawfold {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  text-align: left;
+  text-shadow: none;
+}
+#hud button.lawfold.heard {
+  margin: 0 0 8px;
+  padding: 9px 12px;
+  background: var(--woven), var(--dye);
+  outline: 2px dashed var(--seam);
+  outline-offset: -4px;
+}
+.lawfold b {
+  font: 700 18px/1.15 var(--display);
+}
+.lawfold span:not(.bang) {
+  font: 700 16px/1.2 var(--display);
+  color: var(--ember-text);
+}
+.lawfold small {
+  grid-column: 1 / -1;
+  font: 400 14px/1.25 var(--text);
+  color: var(--cream);
+}
+#hud .lawfold .bang {
+  top: -6px;
+  right: -2px;
+}
+.quietlaws {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  padding-top: 6px;
+  border-top: 2px dashed var(--seam);
+}
+#hud .quietlaws button.lawfold {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A law's settings down a thread: a bead each, the knob at the one in force. */
+.settings {
+  position: relative;
+  margin: 8px 0;
+}
+.setting:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: 26px auto -18px 13px;
+  border-left: 4px solid var(--plain-thread);
+}
+.setting {
+  position: relative;
+  min-height: var(--tap);
+  padding-left: 38px;
+  cursor: pointer;
+}
+.setting::before {
+  content: '';
+  z-index: 1;
+  position: absolute;
+  top: 15px;
+  left: 8px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--night);
+  border-radius: 7px;
+  background: var(--cream);
+}
+.setting.on::before {
+  top: 7px;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: var(--knob) 0 0 / 30px;
+}
+#hud .setting button {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  color: var(--cream);
+  font: 700 18px/1 var(--display);
+  text-align: left;
+  text-shadow: none;
+}
+#hud .setting.on button {
+  color: var(--ember-text);
+}
+.setting p {
+  margin: -8px 0 8px;
+  color: var(--cream-soft);
+}
+#hud .panel-body > button.back {
+  justify-self: start;
+  width: auto;
+  padding: 0 16px;
+  margin: 4px 0;
+}

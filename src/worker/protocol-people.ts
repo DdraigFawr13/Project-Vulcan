@@ -1,6 +1,13 @@
 // The wire shapes of a person's needs and of where everyone stands (P2.2 onward), split from protocol.ts.
 import type { AnswerView } from './protocol-law.ts';
 
+/** A house people sleep in (8U Slice 4): its name and they, longest in the valley first. */
+export interface HomeView {
+  id: number;
+  name: string;
+  people: number[];
+}
+
 /** A person as the page shows them (P2.1): words from content, numbers from their rows. */
 export interface PersonView {
   id: number;
