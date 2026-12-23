@@ -21,6 +21,7 @@ import {
   type Stub,
   type WorldState,
   WATER,
+  seasonal,
   weatherWords,
   itemName,
 } from '../engine/index.ts';
@@ -71,7 +72,16 @@ export function weatherOf(w: WorldState): WeatherView {
   const call = skyCallsOn(w, today(w)).findLast((c) => c['kind'] !== 'shower');
   // A called rain or wind names its caller (P7 S9, V-364).
   const by = call ? `, called by ${personName(w, call['caller'] as number, 'a Gifted')}` : '';
-  return { words: `${words}${by}`, temperature };
+  const falling = snowfall(state['kind'] ?? 0, temperature);
+  return { words: `${words}${by}`, temperature, ...(falling && { falling }) };
+}
+
+/** Whether a weather kind's words at `temperature` are its snow: the coldest of a wet kind's (8U
+ * Slice 7), a blizzard's for harsh weather. */
+export function snowfall(kind: number, temperature: number): 1 | 2 | undefined {
+  const def = seasonal(content, kind);
+  if (def.wet < 0.5 || temperature >= def.words[0]!.below) return undefined;
+  return def.weather === 'harsh' ? 2 : 1;
 }
 
 /** The inspector's temperature, ice and aura rows for surface tile `i` (aura on any level). */

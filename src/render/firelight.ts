@@ -1,182 +1,211 @@
-// Night and firelight (P3.6; Morgan's taste-board pick: "warmth shows as firelight at night"). The
-// surface dims after dusk to a deep blue-grey, and each lit fire is a soft warm pool of light on
-// it, as wide as the fire's reach (its room's tiles indoors, else its radius; roofs are never
-// drawn, so the pool simply lies over the room), dimmer when banked. A room with a candle burning
-// (P5.13; "the room glows") gets one paler, bone-warm soft-edged pool over its floor. One image per
-// lit fire or room, rebuilt only when the set changes; the dusk and dawn only move the alphas. The
-// night comes on from 45 minutes before the day's dusk to 45 after, and goes from 45 before first
-// light to 45 after; both hours are the snapshot clock's (`dawn`, `dusk`), which move with the
-// months. Pictures only: where and how far come from the snapshot, the hour from its clock.
+// Night and firelight (P3.6, redrawn in 8U Slice 7): the surface turns deep blue after dusk, and
+// each fire and candlelit room is warm in it. The light is one picture multiplied over the window
+// near the camera, in dithered steps two art pixels wide, so a room's light stays in its room and
+// spills only from its doors (light-math.ts); a second, soft one adds an ember glow. Both are drawn
+// again only when a fire, a wall or the window changes; dusk and dawn only move their strength.
+// Open fires throw sparks. Pictures only: where and how far come from the snapshot.
 import Phaser from 'phaser';
 import type { ClockView, GoodsView } from '../worker/index.ts';
-import { tokenColour } from './tokens.ts';
+import { TILE } from './frames.ts';
+import {
+  lightOn,
+  nightOf,
+  roomAround,
+  roomInBox,
+  stepped,
+  TEXELS,
+  type Light,
+} from './light-math.ts';
+import { edgeAt } from './skytint.ts';
+import { noise, type Surface } from './surface.ts';
+import type { Area } from './tile-window.ts';
+import { WindowPicture } from './window-picture.ts';
 
-const TILE = 32;
-const GLOW = 'firelight.glow';
-// Over the people (8), under the green's labels (9) and the bars (9.5).
+// Over the people (8) and falling snow, under the green's labels (9) and the bars (9.5).
 const SHADE_DEPTH = 8.5;
 const GLOW_DEPTH = 8.6;
-/** How dark the night gets (0 to 1 alpha), and the hours dusk and dawn run between. */
-const NIGHT_ALPHA = 0.6;
-const RAMP = 0.75;
-/** A candlelit room's pool against a fire's, the box's overshoot, and the texture's soft edge. */
-const ROOM_ALPHA = 0.4;
-const ROOM_SPREAD = 1.2;
-const ROOM_EDGE = 0.12;
-const ROOM = 'firelight.room';
-/** A banked fire's glow against a burning one's, and the flicker's size and speed. */
+/** The night's colour, and full firelight's, both multiplied over the map. */
+const NIGHT = [42, 49, 86] as const;
+const WARM = [255, 188, 114] as const;
+const EMBER = '#ff7a20';
+/** The ember glow's strength at night and by day, its size on the picture, and its shimmer. */
+const GLOW = { night: 0.2, day: 0.2, texels: 4, shimmer: 0.12 };
+/** A hearth's least reach in tiles, a candle's, and how far past its warmth an open fire shows. */
+const HEARTH = { reach: 6.5, strength: 0.95 };
+const CANDLE = { reach: 3.8, strength: 0.72 };
+const OPEN = { reach: 1.5, strength: 1 };
 const BANKED = 0.4;
-const FLICKER = 0.07;
-
-/** How far into night the clock is, 0 (day) to 1 (dark), easing through dusk and dawn. */
-export function nightOf(clock: Pick<ClockView, 'hour' | 'minute' | 'dawn' | 'dusk'>): number {
-  const h = clock.hour + clock.minute / 60;
-  const ramp = (a: number, b: number) => Phaser.Math.Clamp((h - a) / (b - a), 0, 1);
-  const t =
-    h >= 12
-      ? ramp(clock.dusk - RAMP, clock.dusk + RAMP)
-      : 1 - ramp(clock.dawn - RAMP, clock.dawn + RAMP);
-  return t * t * (3 - 2 * t);
-}
+/** How dark the view's edges go at night. */
+const CORNERS = 0.5;
+/** Sparks over an open fire at night: how many, how high in map px, and how long each lives. */
+const SPARKS = { count: 12, rise: 64, life: 1700 };
 
 export class Firelight {
   private fires: GoodsView['fires'] = [];
   private lit: GoodsView['lit'] = [];
-  private pools: {
-    image: Phaser.GameObjects.Image;
-    banked: boolean;
-    phase: number;
-    room?: boolean;
-  }[] = [];
-  private shade: Phaser.GameObjects.Graphics | undefined;
-  private key = '';
+  private burning: Light[] = [];
+  private open: { x: number; y: number }[] = [];
   private night = 0;
-  private size = { width: 0, height: 0 };
+  private area: Area = { x: 0, y: 0, w: 0, h: 0 };
   private z = 0;
-  private live = false;
-
+  private near = true;
+  private key = '';
+  private view = '';
+  private readonly shade: WindowPicture;
+  private readonly glow: WindowPicture;
+  private sparks: Phaser.GameObjects.Graphics | undefined;
   private readonly scene: Phaser.Scene;
+  private readonly surface: Surface;
 
-  constructor(game: Phaser.Game, scene: Phaser.Scene) {
-    this.scene = scene;
+  constructor(game: Phaser.Game, scene: Phaser.Scene, surface: Surface) {
+    [this.scene, this.surface] = [scene, surface];
+    this.shade = new WindowPicture(scene, 'firelight.shade', { scale: TEXELS, side: 4 }, (image) =>
+      image.setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(SHADE_DEPTH),
+    );
+    this.glow = new WindowPicture(
+      scene,
+      'firelight.glow',
+      { scale: GLOW.texels, side: 2 },
+      (image) => {
+        image.setBlendMode(Phaser.BlendModes.ADD).setDepth(GLOW_DEPTH);
+        image.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+      },
+    );
     game.events.once(Phaser.Core.Events.READY, () =>
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
-        this.live = true;
-        this.glowTexture();
-        scene.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => this.flicker(time));
-        this.draw();
+        this.sparks = scene.add.graphics().setDepth(GLOW_DEPTH);
+        scene.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => this.update(time));
       }),
     );
   }
 
-  setMapSize(width: number, height: number): void {
-    this.size = { width, height };
-    this.shade?.destroy();
-    this.shade = undefined;
-    this.draw();
+  set(fires: GoodsView['fires'], lit: GoodsView['lit'], clock: ClockView): void {
+    [this.fires, this.lit, this.night] = [fires, lit, nightOf(clock)];
   }
 
-  set(fires: GoodsView['fires'], lit: GoodsView['lit'], clock: ClockView): void {
-    this.fires = fires;
-    this.lit = lit;
-    this.night = nightOf(clock);
-    this.draw();
+  /** The light of a house on fire (housefire.ts), as lights in the open. */
+  setBurning(lights: Light[]): void {
+    this.burning = lights;
   }
 
   setLevel(z: number): void {
     this.z = z;
-    this.draw();
   }
 
-  /** A white disc that fades to nothing at its edge, tinted per use. */
-  private glowTexture(): void {
-    if (this.scene.textures.exists(GLOW)) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 128;
-    const g = canvas.getContext('2d')!;
-    const fade = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    fade.addColorStop(0, 'rgba(255,255,255,0.9)');
-    fade.addColorStop(0.35, 'rgba(255,255,255,0.5)');
-    fade.addColorStop(0.7, 'rgba(255,255,255,0.15)');
-    fade.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = fade;
-    g.fillRect(0, 0, 128, 128);
-    this.scene.textures.addCanvas(GLOW, canvas);
-    this.roomTexture();
+  place(area: Area): void {
+    this.area = area;
   }
 
-  /** A white square whose edge fades out softly, for a lit room's pool. */
-  private roomTexture(): void {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 64;
-    const g = canvas.getContext('2d')!;
-    const data = g.createImageData(64, 64);
-    for (let y = 0; y < 64; y += 1)
-      for (let x = 0; x < 64; x += 1) {
-        const edge = Math.min(x + 0.5, 63.5 - x, y + 0.5, 63.5 - y) / 64;
-        const t = Phaser.Math.Clamp(edge / ROOM_EDGE, 0, 1);
-        data.data.set([255, 255, 255, Math.round(255 * t * t * (3 - 2 * t))], (y * 64 + x) * 4);
-      }
-    g.putImageData(data, 0, 0);
-    this.scene.textures.addCanvas(ROOM, canvas);
+  show(on: boolean): void {
+    this.near = on;
+  }
+
+  /** Each frame: draws the light again if anything it depends on changed, then sets its strength. */
+  private update(time: number): void {
+    // Night is an above-ground sky: below there is nothing to draw, nor on the overview.
+    const on = this.z === 0 && this.near && this.surface.ready;
+    const any = this.fires.length + this.lit.length + this.burning.length > 0;
+    if (on && (this.night > 0 || any)) this.draw();
+    const shimmer = 1 + GLOW.shimmer * Math.sin(time / 230) * Math.sin(time / 97);
+    const glow = GLOW.day + (GLOW.night - GLOW.day) * this.night;
+    this.shade.look(on && this.night > 0, this.night);
+    if (on && this.night > 0) this.closeIn();
+    this.glow.look(on && any, glow * shimmer);
+    this.drawSparks(on && this.night > 0, time);
+  }
+
+  /** The night closes in at the view's corners, round a point a little above its middle. */
+  private closeIn(): void {
+    const { x, y, width, height } = this.scene.cameras.main.worldView;
+    const view = `${x} ${y} ${width} ${height} ${this.key}`;
+    if (view === this.view) return;
+    this.view = view;
+    this.shade.shade((px, py) => {
+      const dark = edgeAt((px - x) / width, (py - y) / height);
+      const v = Math.round(255 * (1 - CORNERS * dark));
+      return (v << 16) | (v << 8) | v;
+    });
   }
 
   private draw(): void {
-    if (!this.live) return;
-    const surface = this.z === 0;
-    if (!this.shade && this.size.width) {
-      this.shade = this.scene.add
-        .graphics()
-        .fillStyle(0x242832)
-        .fillRect(0, 0, this.size.width * TILE, this.size.height * TILE)
-        .setDepth(SHADE_DEPTH);
-    }
-    // Night is an above-ground sky: underground and by day there is nothing to draw.
-    this.shade?.setVisible(surface && this.night > 0).setAlpha(this.night * NIGHT_ALPHA);
-    const key = JSON.stringify([surface, this.fires, this.lit]);
-    if (key !== this.key) {
-      this.key = key;
-      for (const p of this.pools) p.image.destroy();
-      this.pools = [];
-      const tint = tokenColour('--map-ember', '#c8743a');
-      if (surface)
-        for (const f of this.fires)
-          this.pools.push({
-            image: this.scene.add
-              .image((f.x + 0.5) * TILE, (f.y + 0.5) * TILE, GLOW)
-              .setDisplaySize(f.radius * 2 * TILE, f.radius * 2 * TILE)
-              .setTint(tint)
-              .setBlendMode(Phaser.BlendModes.ADD)
-              .setDepth(GLOW_DEPTH),
-            banked: f.banked,
-            phase: f.x * 1.7 + f.y * 2.9,
-          });
-      // A candlelit room's pool: paler (the bone token) and flat, over the floor's bounding box.
-      const pale = tokenColour('--map-bone', '#efe2c2');
-      if (surface)
-        for (const r of this.lit)
-          this.pools.push({
-            image: this.scene.add
-              .image((r.x + r.w / 2) * TILE, (r.y + r.h / 2) * TILE, ROOM)
-              .setDisplaySize(r.w * TILE * ROOM_SPREAD, r.h * TILE * ROOM_SPREAD)
-              .setTint(pale)
-              .setBlendMode(Phaser.BlendModes.ADD)
-              .setDepth(GLOW_DEPTH),
-            banked: false,
-            phase: r.x * 1.7 + r.y * 2.9,
-            room: true,
-          });
-    }
-    this.flicker(this.scene.time.now);
+    const { area, surface } = this;
+    const key = JSON.stringify([area, surface.version, this.fires, this.lit, this.burning]);
+    if (key === this.key) return;
+    this.key = key;
+    const { grid } = surface;
+    const lights = this.lights();
+    this.open = lights.filter((l) => !l.room && !this.burning.includes(l));
+    const lit = [...lightOn(lights, grid)].map(
+      ([i, texels]) =>
+        [(i % grid.width) - area.x, Math.floor(i / grid.width) - area.y, texels] as const,
+    );
+    this.shade.draw(area, (g, mark) => {
+      for (let i = 0; i < area.w * area.h; i += 1) mark(i % area.w, Math.floor(i / area.w));
+      g.fillStyle = `rgb(${NIGHT.join()})`;
+      g.fillRect(0, 0, area.w * TEXELS, area.h * TEXELS);
+      const data = g.createImageData(TEXELS, TEXELS);
+      for (const [x, y, texels] of lit) {
+        texels.forEach((light, k) => {
+          const v = stepped(light, k % TEXELS, Math.floor(k / TEXELS));
+          for (let c = 0; c < 3; c += 1)
+            data.data[k * 4 + c] = NIGHT[c]! + (WARM[c]! - NIGHT[c]!) * v;
+          data.data[k * 4 + 3] = 255;
+        });
+        g.putImageData(data, x * TEXELS, y * TEXELS);
+      }
+    });
+    const { texels: size } = GLOW;
+    const each = TEXELS / size;
+    this.glow.draw(area, (g, mark) => {
+      g.fillStyle = EMBER;
+      for (const [x, y, texels] of lit) {
+        mark(x, y);
+        for (let k = 0; k < size * size; k += 1) {
+          const [cx, cy] = [k % size, Math.floor(k / size)];
+          g.globalAlpha = Math.min(1, texels[(cy + 0.5) * each * TEXELS + (cx + 0.5) * each]!);
+          g.fillRect(x * size + cx, y * size + cy, 1, 1);
+        }
+      }
+      g.globalAlpha = 1;
+    });
   }
 
-  /** Each pool's alpha: the night's strength, dimmer banked, with a slow shimmer. */
-  private flicker(time: number): void {
-    for (const p of this.pools) {
-      const shimmer = 1 + FLICKER * Math.sin(time / 230 + p.phase) * Math.sin(time / 97 + p.phase);
-      p.image
-        .setVisible(this.night > 0)
-        .setAlpha(this.night * (p.banked ? BANKED : p.room ? ROOM_ALPHA : 1) * shimmer);
-    }
+  /** Every fire, candlelit room and burning house as a light. */
+  private lights(): Light[] {
+    const { grid } = this.surface;
+    const fires = this.fires.map((f): Light => {
+      const room = roomAround(grid, f.x, f.y);
+      const strength = (room ? HEARTH : OPEN).strength * (f.banked ? BANKED : 1);
+      const reach = room ? Math.max(HEARTH.reach, f.radius) : f.radius * OPEN.reach;
+      return { x: f.x + 0.5, y: f.y + 0.5, reach, strength, room };
+    });
+    const candles = this.lit.flatMap((box): Light[] => {
+      const room = roomInBox(grid, box);
+      const reach = Math.max(CANDLE.reach, Math.hypot(box.w, box.h) * 0.75);
+      const { strength } = CANDLE;
+      return room ? [{ x: box.x + box.w / 2, y: box.y + box.h / 2, reach, strength, room }] : [];
+    });
+    return [...fires, ...candles, ...this.burning];
+  }
+
+  /** Sparks rising off each fire in the open. */
+  private drawSparks(on: boolean, time: number): void {
+    const g = this.sparks?.clear();
+    if (!g || !on) return;
+    for (const f of this.open)
+      for (let i = 0; i < SPARKS.count; i += 1) {
+        const at = time / SPARKS.life + noise(i, f.x);
+        const age = at % 1;
+        const turn = Math.floor(at);
+        const x = (noise(i, turn) - 0.5) * 26 + Math.sin(age * 6 + i) * 4;
+        g.fillStyle(i % 3 ? 0xffb066 : 0xffe3a0, this.night * (1 - age));
+        const size = i % 4 ? 1.5 : 2.5;
+        g.fillRect(
+          f.x * TILE + x,
+          f.y * TILE - age * SPARKS.rise * (0.5 + noise(turn, i)),
+          size,
+          size,
+        );
+      }
   }
 }

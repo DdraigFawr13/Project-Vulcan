@@ -16,9 +16,11 @@ import {
   type ReeveView,
   type Speed,
   type WalkerView,
+  type WeatherView,
 } from '../worker/index.ts';
 import { BuildSprites } from './build.ts';
-import { Firelight } from './firelight.ts';
+import { pageHex } from './fade.ts';
+import { Lighting } from './lighting.ts';
 import { FurnitureSprites } from './furniture.ts';
 import { FieldSprites } from './fields.ts';
 import { BurialSprites } from './burial.ts';
@@ -46,6 +48,14 @@ import { TILE, ValleyScene, type Hover } from './scene.ts';
 
 export type { Hover } from './scene.ts';
 export type { Tapped } from './tapped.ts';
+
+/** The snapshot's speed, hour and weather, for what the goods' lights and bars look like. */
+interface Sky {
+  speed: Speed;
+  skipping: boolean;
+  clock: ClockView;
+  weather: WeatherView;
+}
 
 export interface Renderer {
   /** Sizes the map and opens the view on tile `on` (the band's green), or the middle without it. */
@@ -95,7 +105,7 @@ export interface Renderer {
   /** Draws the store, the items lying about and test marks (P2.4), the plans (P3.1) and the
    * furniture (P3.4); at night the firelight (P3.6), and the progress bars, which glide at the
    * snapshot's speed (a skip counts as the fastest). */
-  setGoods(goods: GoodsView, sky: { speed: Speed; skipping: boolean; clock: ClockView }): void;
+  setGoods(goods: GoodsView, sky: Sky): void;
   /** Draws the green and the names of planned houses (P3.7). */
   setBuild(view: BuildView): void;
   /** Outlines what was tapped in stitches, or clears the outline. */
@@ -122,7 +132,7 @@ export function startRenderer(
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
-    backgroundColor: '#1c1a17',
+    backgroundColor: pageHex(),
     pixelArt: true,
     scale: { mode: Phaser.Scale.RESIZE, width: parent.clientWidth, height: parent.clientHeight },
     // The page owns Space and the number keys (speed); Phaser only reads the pan keys.
@@ -151,7 +161,8 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const marks = new TownMarks(game, scene, parent);
   const dark = new DarkMarks(game, scene, parent);
   const land = new LandMarks(game, scene, parent);
-  const light = new Firelight(game, scene);
+  const standing = () => [...people.spots().filter((s) => !s.flat), ...wild.spots()];
+  const light = new Lighting(game, scene, standing);
   const bars = new WorkBars(game, scene);
   const wild = new WildSprites(game, scene, clock);
   const reeve = new ReeveSprite(game, scene, clock);
@@ -159,12 +170,12 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const flood = new FloodLayer(scene);
   const canopy = new CanopyLayer(scene);
   const flags = new FlagLayer(game, scene);
-  const standing = (what: { animal: number } | 'reeve'): Box | undefined => {
+  const placeOf = (what: { animal: number } | 'reeve'): Box | undefined => {
     const at = what === 'reeve' ? reeve.standing() : wild.standing(what.animal);
     return at && { ...at, w: TILE, h: TILE };
   };
-  const tapped = new TapMark(game, scene, standing, () => scene.window.far);
-  scene.window.layers.push(wear, flood, canopy, wild);
+  const tapped = new TapMark(game, scene, placeOf, () => scene.window.far);
+  scene.window.layers.push(wear, flood, canopy, wild, ...light.layers);
   scene.spots = () => people.spots();
   const finder = new Finder(game, scene, () => people.spots());
   const fight = new FightMarks(game, scene, parent, { people, animals: wild });
@@ -274,6 +285,7 @@ function viewHandle(l: Layers) {
       flood.applyChunks(chunks);
       flood.setLine(floodLine);
       canopy.applyChunks(chunks);
+      light.touch();
     },
     setAura: (spots: readonly AuraView[]) => scene.setAura(spots),
     zoomStep: (direction: 1 | -1) => scene.zoomStep(direction),
@@ -358,7 +370,7 @@ function peopleHandle(l: Layers) {
 /** The goods, plans, buildings and fires each snapshot carries. */
 function goodsHandle(l: Layers) {
   return {
-    setGoods: (view: GoodsView, sky: { speed: Speed; skipping: boolean; clock: ClockView }) => {
+    setGoods: (view: GoodsView, sky: Sky) => {
       l.goods.set(view);
       l.build.setPlans(view.plans, view.lanes, view.ruins);
       l.fields.set(view.fields, view.landworks);
@@ -366,7 +378,7 @@ function goodsHandle(l: Layers) {
       l.shafts.set(view.shafts);
       l.burial.set(view);
       l.furniture.set(view.furniture);
-      l.light.set(view.fires, view.lit, sky.clock);
+      l.light.set(view, sky);
       l.bars.set(view.work, sky.skipping ? 3 : sky.speed);
       l.wild.setMiddens(view.middens);
     },

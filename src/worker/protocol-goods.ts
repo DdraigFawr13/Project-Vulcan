@@ -23,6 +23,8 @@ export interface GoodsView {
   furniture: (Spot3 & { art: string; facing: string; plan: boolean })[];
   /** Lit fires (P3.6) for the night's firelight: the glow's reach in tiles, dimmer when banked. */
   fires: (Spot3 & { radius: number; banked: boolean })[];
+  /** Houses on fire, walls included, and how hot each burns now, over 0 to 1 (8U Slice 7). */
+  burning: { x: number; y: number; w: number; h: number; heat: number }[];
   /** Rooms with a candle burning this minute (P5.13): the box round their tiles, for the glow. */
   lit: { x: number; y: number; w: number; h: number }[];
   /** Plans, parts and pieces someone is working now (P3.6): minutes done of the total, for the

@@ -27,6 +27,8 @@ export interface Spot {
   name: string;
   x: number;
   y: number;
+  /** Lying down: asleep, hurt or dead. */
+  flat?: boolean;
 }
 
 const colour = (hex: string): number => Phaser.Display.Color.HexStringToColor(hex).color;

@@ -21,6 +21,7 @@ export class GoodsSprites {
     furniture: [],
     fires: [],
     lit: [],
+    burning: [],
     skeps: [],
     work: [],
     fields: [],

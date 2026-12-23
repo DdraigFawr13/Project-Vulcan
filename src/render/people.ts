@@ -211,6 +211,7 @@ export class PeopleSprites {
       .map((s) => ({
         id: s.view.id,
         name: s.view.name,
+        flat: !!this.lying.get(s.view.id)?.lying,
         x: s.box.x - s.lift.x - s.off.x + TILE / 2,
         y: s.box.y - s.lift.y - s.off.y + TILE / 2,
       }));
