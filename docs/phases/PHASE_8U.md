@@ -13,7 +13,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 - [x] Slice 3, the main screen (UI): part 1, the band, news, pins and "!" (V-404); part 2, the top line, menu, map buttons and valley's page (V-405), 2026-12-23
 - [x] Slice 4, People, Stores, Moot and Laws (UI): part 1, Stores and By work (V-407); part 2, By home, Moot, Laws (V-408), 2026-12-23
 - [x] Slice 5, one person and the book (UI): one person (V-409); the book (V-410), 2026-12-23
-- [ ] Slice 6, tapped things, cards and wide screens (UI): part 1, tapped things and cards (V-411), 2026-12-23
+- [x] Slice 6, tapped things, cards and wide screens (UI): part 1, tapped things and cards (V-411); part 2, wide and start screens (V-412), 2026-12-23
 - [ ] Slice 7, light, night, snow and fire on the map (UI)
 - [ ] Slice 8, map people (design round, then UI in two parts)
 - [ ] Review
@@ -79,7 +79,7 @@ Ties, Needs, Memory, Health, Skills and Work, with the pin; Yesterday (with "Wha
 
 As Slice 2's answers say. Done when: each kind of tap opens its sheet; a card's choices fit 390 px and work while paused; at 1280 px the map and a page show side by side.
 
-- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/UI_STYLE.md`; `src/ui/panel.ts`; `src/ui/cloth-main.css`; `src/ui/title.ts` (part 2)
+- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/UI_STYLE.md`; `src/ui/panel.ts`; `src/ui/cloth-main.css`; `src/ui/title.ts`
 
 ### Slice 7: light on the map
 

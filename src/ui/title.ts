@@ -1,6 +1,6 @@
-// The title screen (P2.1, taste board pick 3A): over the last valley, dimmed, Continue names the
-// valley and the date and is one tap; New game opens the region map. With no save, or one that
-// fails its check, only New game shows, over a plain dark screen, with the reason.
+// The title screen (P2.1, drawn anew in 8U Slice 6): cloth hung under the last valley. Continue is
+// one tap, and the line under the buttons names the valley and the date it opens; New game opens the region map. With no save, or one that
+// fails its check, only New game shows, on plain cloth, with the reason.
 import { el } from './dom.ts';
 
 /** Why Continue is missing when the newest save is refused. */
@@ -23,16 +23,20 @@ export class Title {
   private readonly note = el('p', { class: 'tnote' });
 
   constructor(parent: HTMLElement, actions: TitleActions) {
-    this.go.append('Continue', el('small', {}, 'Opening your last game'));
+    this.go.textContent = 'Continue';
+    this.note.textContent = 'Opening your last game';
     this.go.addEventListener('click', () => actions.continue());
     this.fresh.addEventListener('click', () => actions.newGame());
-    this.root.append(
+    const page = el('div', { class: 'hung' });
+    page.append(
       el('div', { class: 'logo' }, 'Project Vulcan'),
       el('div', { class: 'wt' }, 'working title'),
+      el('div', { class: 'rule', 'aria-hidden': 'true' }),
       this.go,
       this.fresh,
       this.note,
     );
+    this.root.append(page);
     parent.append(this.root);
   }
 
@@ -46,7 +50,7 @@ export class Title {
   /** The save is in: Continue names its valley and date. */
   ready(place: string, date: string): void {
     this.go.disabled = false;
-    this.go.replaceChildren('Continue', el('small', {}, `${place} · ${date}`));
+    this.note.textContent = `Continue opens ${place} · ${date}`;
   }
 
   /** Nothing to continue: New game only; `reason` says why a save could not be. */

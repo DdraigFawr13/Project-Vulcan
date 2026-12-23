@@ -296,12 +296,25 @@ function knob(bead, ring, hem) {
   return s.image;
 }
 
+/** A picture on its side: the woven band down a wide screen's page. */
+function turned(image) {
+  const s = canvas(image.height, image.width);
+  for (let y = 0; y < image.height; y++)
+    for (let x = 0; x < image.width; x++) {
+      const at = (y * image.width + x) * 4;
+      s.put(y, x, [...image.data.subarray(at, at + 3)]);
+    }
+  return s.image;
+}
+
 export function drawUi(p = readPalette()) {
+  const woven = band([p['cloth indigo'], p['cloth ember'], p['cloth weld'], p['cloth cream']]);
   return {
     'ui.weave': weave(),
     'ui.stitch': stitches(p['cloth seam'], p['cloth night']),
     'ui.stitch.on': stitches(p['cloth seam lit'], p['cloth night']),
-    'ui.band': band([p['cloth indigo'], p['cloth ember'], p['cloth weld'], p['cloth cream']]),
+    'ui.band': woven,
+    'ui.band-side': turned(woven),
     'ui.knot': knot(p['cloth red'], p['cloth cream']),
     'ui.cord': cord(p['cloth thread'], p['cloth night']),
     'ui.knob': knob(p['cloth ember'], p['cloth cream'], p['cloth night']),

@@ -147,42 +147,38 @@ export class Picker {
     const on = id === this.selected;
     const climate =
       content.terrain.generator.climates.find((c) => c.id === v.climate)?.name ?? v.climate;
-    const card = el('article', { class: `vcard${on ? ' on' : ''}`, 'data-card': String(id) });
-    const head = el('div', { class: 'vhead' });
-    head.append(el('span', { class: 'badge' }, String(id)), el('b', {}, v.name));
+    const badge = el('span', { class: 'badge' }, String(id));
+    const wet = `${p.temperature} °C · ${p.rainfall} mm of rain a year`;
+    if (!on) {
+      const strip = el('button', { type: 'button', class: 'vcard', 'data-card': String(id) });
+      const words = el('span');
+      words.append(el('b', {}, v.name), el('small', {}, wet));
+      strip.append(badge, words, thumbnail(p));
+      strip.addEventListener('click', () => this.select(id));
+      return strip;
+    }
+    const card = el('article', { class: 'vcard on', 'data-card': String(id) });
     const near = el('ul');
     for (const n of v.near)
       near.append(el('li', {}, `${n.name}, ${n.culture} ${n.kind}, ${n.days} days ${n.dir}`));
-    const button = el(
-      'button',
-      { type: 'button', class: on ? 'settle' : 'ghost' },
-      on ? 'Settle here' : 'Look',
-    );
+    const button = el('button', { type: 'button', class: 'settle' }, 'Settle here');
     button.addEventListener('click', () => {
-      if (!on) return this.select(id);
       // The valley takes a few seconds to make: say so, and take no second tap.
       button.textContent = 'Settling…';
       button.disabled = true;
       this.actions.settle(id);
     });
-    card.append(
+    const facts = el('div', { class: 'facts' });
+    facts.append(
       thumbnail(p),
-      head,
+      el('b', {}, v.name),
+      el('div', {}, `${wet}${v.river ? ` · ${v.river} nearby` : ''}`),
+      el('div', {}, `${p.biomes.join(', ')} · ${p.lakes} lakes, ${p.springs} springs`),
       el('div', { class: 'mut' }, `${v.range ? `Under ${v.range} · ` : ''}${climate}`),
-      el(
-        'div',
-        { class: 'mut' },
-        `${p.temperature} °C · ${p.rainfall} mm rain${v.river ? ` · ${v.river} nearby` : ''}`,
-      ),
-      el('div', {}, p.biomes.join(', ')),
-      el(
-        'div',
-        { class: 'mut' },
-        `${p.lakes} lakes · ${p.springs} springs${p.aura.length ? ` · aura: ${p.aura.join(', ')}` : ''}`,
-      ),
+      ...(p.aura.length ? [el('div', { class: 'mut' }, `Aura: ${p.aura.join(', ')}`)] : []),
       near,
-      button,
     );
+    card.append(badge, facts, button);
     return card;
   }
 }

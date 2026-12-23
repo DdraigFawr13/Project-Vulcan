@@ -46,7 +46,6 @@ import { TILE, ValleyScene, type Hover } from './scene.ts';
 
 export type { Hover } from './scene.ts';
 export type { Tapped } from './tapped.ts';
-export { bodyStem, variantCounts } from './look.ts';
 
 export interface Renderer {
   /** Sizes the map and opens the view on tile `on` (the band's green), or the middle without it. */

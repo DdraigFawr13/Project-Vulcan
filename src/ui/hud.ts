@@ -247,15 +247,25 @@ export class Hud {
 
   /** The engine stopped; `kept` names the day the rescue save holds, once it is written. */
   showError(message: string, kept?: string): void {
+    const words = "Something broke in the valley's own reckoning, not in anything you did.";
     const rescue = kept ? ` Your game up to ${kept} is kept as a rescue save in Saves.` : '';
-    this.showScreen('The simulation stopped', `${message}${rescue}`, ['Reload', 'reload']);
+    this.showScreen('The simulation stopped', `${words}${rescue}`, ['Reload', 'reload'], message);
   }
 
-  /** A screen over the game; the optional button reloads the page or just closes the screen. */
-  showScreen(title: string, detail: string, button?: [string, 'reload' | 'dismiss']): void {
-    this.screen.replaceChildren(el('b', {}, title), el('span', {}, detail));
-    if (button)
-      this.screen.append(el('button', { type: 'button', 'data-action': button[1] }, button[0]));
+  /** A screen over the game; the optional button reloads the page or just closes the screen; `bug`
+   * is what a bug report needs, on a stopped simulation, with the valley in sight above. */
+  showScreen(
+    title: string,
+    detail: string,
+    button?: [string, 'reload' | 'dismiss'],
+    bug?: string,
+  ): void {
+    const page = el('div', { class: bug ? 'hung' : 'words' });
+    page.append(el('b', {}, title), el('p', {}, detail));
+    if (bug) page.append(el('p', { class: 'bug' }, `For a bug report: ${bug}`));
+    if (button) page.append(el('button', { type: 'button', 'data-action': button[1] }, button[0]));
+    this.screen.classList.toggle('stopped', !!bug);
+    this.screen.replaceChildren(page);
     this.screen.hidden = false;
   }
 }

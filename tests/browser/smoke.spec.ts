@@ -36,11 +36,11 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   await picker.getByRole('button', { name: 'Settle here' }).click();
   await expect(picker).toBeHidden();
   await expect(page).toHaveURL(/seed=smoke&site=2/);
-  // The band: five cards, who can build and who can cook, then Arrive opens the paused valley.
+  // The band: five rows, who can build and who can cook, then Arrive opens the paused valley.
   const arrival = page.getByTestId('arrival');
   await expect(arrival.locator('.pcard')).toHaveCount(5);
-  await expect(arrival).toContainText('Can build:');
-  await expect(arrival).toContainText('Can cook:');
+  await expect(arrival).toContainText('can build');
+  await expect(arrival).toContainText('can cook');
   await page.getByTestId('arrive').click();
   await expect(arrival).toHaveCount(0);
   await expect(page.getByTestId('game').locator('canvas')).toBeVisible();
@@ -195,7 +195,10 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   await page.goto('/');
   const resume = page.getByRole('button', { name: /Continue/ });
   // Any day of Year 1: how far the valley ran depends on the machine's speed.
-  await expect(resume).toContainText(/\w · Day \d+ of \w+, Year 1/, { timeout: 20_000 });
+  await expect(page.getByTestId('title')).toContainText(
+    /Continue opens \w.* · Day \d+ of \w+, Year 1/,
+    { timeout: 20_000 },
+  );
   await resume.click();
   await expect.poll(() => tick(page)).toBeGreaterThan(paused);
   expect(errors).toEqual([]);
