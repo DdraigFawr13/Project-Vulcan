@@ -91,12 +91,14 @@
   text-align: center;
   text-shadow: none;
 }
-#hud .pslot.dead .bang {
+#hud .pslot.dead .bang,
+#hud .bang.dead {
   background: var(--night);
   border-color: var(--plain-thread);
   color: var(--cream);
 }
 .sewn.lost,
+.lost > canvas,
 .pslot:is(.dead, .taken) .sewn {
   filter: grayscale(1) brightness(0.75);
 }
@@ -114,7 +116,7 @@
 }
 /* A dark path (6E Slice 5): a diamond, hollow while secret, filled once known. Not red: it is a
    mark, not an alarm. */
-.pslot .darkmark {
+:is(.pslot, .bigface) .darkmark {
   position: absolute;
   top: 6px;
   left: 8px;
@@ -125,11 +127,11 @@
   border: 2px solid var(--night);
   box-shadow: 0 0 0 1px var(--cream);
 }
-.pslot .darkmark.known {
+:is(.pslot, .bigface) .darkmark.known {
   background: var(--night);
 }
 /* Hurt or ill (P5.6): a red "+" at the lower left. */
-.pslot .hbadge {
+:is(.pslot, .bigface) .hbadge {
   position: absolute;
   bottom: 28px;
   left: 3px;
@@ -144,7 +146,7 @@
   text-align: center;
 }
 /* The Gifted (P7 Slice 5): the school's gilt mark at the lower right. */
-.pslot .gface {
+:is(.pslot, .bigface) .gface {
   position: absolute;
   bottom: 28px;
   right: 3px;
@@ -156,30 +158,30 @@
   stroke-linejoin: round;
   pointer-events: none;
 }
-.pslot .gface.known {
+:is(.pslot, .bigface) .gface.known {
   fill: var(--gilt-leaf);
   stroke: var(--night);
   stroke-width: 3.2;
   paint-order: stroke;
 }
-.pslot .gface.s-air {
+:is(.pslot, .bigface) .gface.s-air {
   fill: none;
   stroke: var(--gilt-leaf);
   stroke-width: 2.4;
   stroke-linecap: round;
 }
-.pslot .gface .pupil {
+:is(.pslot, .bigface) .gface .pupil {
   fill: var(--gilt-leaf);
   stroke: none;
 }
-.pslot .gface.known .pupil {
+:is(.pslot, .bigface) .gface.known .pupil {
   fill: var(--night);
 }
-.pslot .gface.known.s-air {
+:is(.pslot, .bigface) .gface.known.s-air {
   stroke-width: 3.4;
 }
 /* A need under its line (V-391), and "taken" (P7 Slice 9), over the feet. */
-.pslot :is(.ntag, .ptaken) {
+:is(.pslot, .bigface) :is(.ntag, .ptaken) {
   position: absolute;
   bottom: 27px;
   left: 50%;
@@ -317,16 +319,36 @@
   font-size: 15px;
 }
 
-/* The pin by the name on a person's page. */
+/* The pin and Show by the name on a person's page: a pin with a cream head, on ember once in. */
 #hud .panel-head button.pin {
-  margin-left: auto;
-  margin-right: 8px;
-  padding: 0 10px;
-  border-radius: 22px;
-  font: 700 15px/1 var(--display);
+  position: relative;
+  margin-right: 6px;
+  font: 700 14px/1 var(--display);
+}
+.pin[data-testid='pin']::before,
+.pin[data-testid='pin']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+}
+.pin[data-testid='pin']::before {
+  top: 21px;
+  height: 14px;
+  margin-left: -1px;
+  border-left: 3px solid var(--seam);
+}
+.pin[data-testid='pin']::after {
+  top: 9px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
 }
 #hud .panel-head button.pin[aria-pressed='true'] {
+  background: var(--on);
+}
+.pin[aria-pressed='true']::after {
   background: var(--cream);
-  color: var(--night);
-  text-shadow: none;
 }

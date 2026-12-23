@@ -26,12 +26,13 @@ test('the kept torc, the enchanted tool and one taken by the Fair Folk, all whil
     await taken.click({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
   await expect(panel).toContainText('Taken by the Fair Folk at the deep lake');
-  await expect(panel).toContainText('Kin to keep watch'.toLowerCase());
+  await expect(panel).toContainText('Kin to keep watch');
   expect(await phoneRules(page)).toEqual([]);
   await page.screenshot({ path: 'test-results/magic-taken.png' });
   await page.keyboard.press('Escape');
 
   await page.locator('.pslot').first().click();
+  await panel.locator('[data-tab="needs"]').click();
   const kept = panel.getByTestId('kept-thing');
   await expect(kept).toContainText('Found out on the land');
   await expect(kept).toContainText('Charisma 2 greater');

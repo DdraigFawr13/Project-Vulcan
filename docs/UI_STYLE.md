@@ -67,7 +67,7 @@ Drawn by `tools/draw-ui.mjs` at 2 art pixels to 1 CSS pixel, baked to small imag
 
 ## Ledger lines and "why?"
 
-- A ledger line has the entry number in ember text in a left column, the time in italic `cream-soft` above, and the sentence in `cream` below.
+- Ledger lines hang on a cord under their day: a face or a bead, the hour, the sentence. In a chain a line has its entry number in ember text at the left and its time in italic `cream-soft` above.
 - An open "why?" chain steps each cause in one notch under the line it explains, joined by a thin thread. It ends in an italic "older record" when the cause has been archived.
 - "why?" is offered only where the chain says more than the world's beginning (LESSONS 2026-10-17). Players never see raw type ids.
 

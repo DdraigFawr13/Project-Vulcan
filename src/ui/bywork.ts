@@ -23,7 +23,7 @@ export interface ByWorkDeps {
   refresh(): void;
 }
 
-export const first = (p: PersonView): string => p.name.split(' ')[0]!;
+export const first = (p: { name: string }): string => p.name.split(' ')[0]!;
 
 /** What colonists make first, from the first role's wants in content: "beds first, then a table,
  * chairs, a chest, a shelf". */

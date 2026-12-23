@@ -201,6 +201,7 @@ export function healthOf(world: WorldState, p: EntityRow): HealthView | undefine
         status: statusOf(world, p, w),
         cause: say('cause', { what, time: stamp(world, w['at'] as number) }),
         why: w['line'] as number,
+        part: w['part'] as string,
       };
     }),
     marks: scars.map((m) => {

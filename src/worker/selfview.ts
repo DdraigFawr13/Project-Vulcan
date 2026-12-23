@@ -15,7 +15,6 @@ import {
 } from '../engine/index.ts';
 import type { SelfView } from './protocol-people.ts';
 import { faithSelf } from './faithview.ts';
-import { teachSelf } from './teachview.ts';
 import { ambitionRows, spareRows } from './lifeview.ts';
 
 const upper = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -67,7 +66,6 @@ export function selfView(world: WorldState, p: EntityRow): { self: SelfView } {
   const spare = spareRows(world, p);
   const defiance = defianceOf(world, p);
   const faith = faithSelf(world, p);
-  const teaching = teachSelf(world, p);
   const calling = callingView(world, p);
   return {
     self: {
@@ -76,7 +74,6 @@ export function selfView(world: WorldState, p: EntityRow): { self: SelfView } {
       ...(spare ? { spare } : {}),
       ...(defiance ? { defiance } : {}),
       ...(faith ? { faith } : {}),
-      ...(teaching ? { teaching } : {}),
       ...(calling ? { calling } : {}),
     },
   };

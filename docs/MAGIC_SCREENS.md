@@ -18,7 +18,7 @@ Round `questions-p7-s5-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **q2 Where the gift sits:** at the top of the Skills tab, with the dark paths' Secret or Known tag; Doing now names the work of the gift.
 - **q3 Portrait mark:** every Gifted or stronger, secret or known: the school mark at the face's lower right, hollow while secret, filled once known.
 - **q4 The Strange ways page lists** only the Gifted the valley knows of, with how many fear them or think well of them and any naming at the moot; a secret Gifted shows only on their own sheet.
-- **q5 Spent:** the gift section stays, saying the gift is gone and what it was; the portrait mark is taken off; the burnt-out story stays on the Memories tab.
+- **q5 Spent:** the gift section stays, saying the gift is gone and what it was; the portrait mark is taken off; the burnt-out story stays on the Memory tab.
 
 ## Defaults (the round's veto list; blank means each stands)
 

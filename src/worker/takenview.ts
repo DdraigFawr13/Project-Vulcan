@@ -48,7 +48,11 @@ export function takenView(world: WorldState, p: EntityRow): TakenView | undefine
   const pro = pronouns(p);
   const kin = alive(world).filter((q) => grown(world, content, q) && kinOf(world, q, p.id));
   const rule = `With grown kin living ${pro.they} ${pro.they === 'they' ? 'come' : 'comes'} home; with none, ${f.never} in 100 never do.`;
+  const of = content.calendar.monthNames.length;
+  const [from, back] = [t['at'] as number, t['back'] as number];
+  const gone = Math.floor(((world.tick - from) * of) / (back - from));
   return {
+    months: [Math.min(of, gone), of],
     rows: [
       {
         name: 'Status',

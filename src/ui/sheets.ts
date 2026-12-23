@@ -142,6 +142,7 @@ export class Sheets {
       refresh: () => this.refreshLaws(),
     });
     this.person = new PersonSheet(deps.panel, {
+      folk: this.homes,
       work: (p, w) => this.work.personRows(p, w),
       lines: deps.lines,
       item: (id) => this.openItem(id),
@@ -190,9 +191,7 @@ export class Sheets {
     this.play.setPeople(people, true);
     this.homes.setPeople(people, true);
     this.pins.people(people);
-    // An open page of one taken by the Fair Folk follows them home.
-    const now = people.find((p) => p.id === this.person.id);
-    if (now && this.person.shown?.taken && !now.taken) this.person.show(now);
+    this.person.people(people);
   }
 
   showPerson(p: PersonView): void {

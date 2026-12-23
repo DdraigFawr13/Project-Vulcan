@@ -1,46 +1,34 @@
-// The person sheet's Health tab (P5.6, P5.8): a six-part body figure, the state in words, the Blood bar
-// with its faint line, the wounds and lasting marks, each with "why?"; and, in test mode only,
-// the Hurt and Make sick tools (V-041). The Illness box (P5.7) shows a bout's course day by day. Indirect control (V-015, V-041): nothing here orders the hurt or the dead
-// about. The words are the worker's (`HealthView`), the page only shows them (GAME-02).
+// The Health page of one person (P5.6, P5.8, 8U Slice 5): their sewn figure with a cross on each
+// hurt part and a cord to what is said of it, the Blood thread with its faint line, lasting marks,
+// each with "why?"; and, in test mode only, the Hurt and Make sick tools (V-041). The Illness box
+// (P5.7) shows a bout's course day by day. Nothing here orders the hurt about (V-015, V-041). The words are the worker's (`HealthView`), the page only shows them (GAME-02).
 import { content } from '../content/index.ts';
 import type { HealthView, LedgerLine, PersonView } from '../worker/index.ts';
-import { el } from './dom.ts';
+import { cords } from './cords.ts';
+import { el, whyButton } from './dom.ts';
+import { figure, partAt } from './folkfigure.ts';
+import { sewnLine } from './ledgerlines.ts';
+import { needRow } from './person.ts';
 
-const SVG = 'http://www.w3.org/2000/svg';
-const PARTS: Readonly<Record<string, [number, number, number, number, number?]>> = {
-  // x, y, width, height, corner (the head is a circle). Facing us, their left is our right.
-  head: [30, 4, 24, 24, 12],
-  body: [24, 32, 36, 52, 6],
-  'left-arm': [63, 34, 13, 44, 5],
-  'right-arm': [8, 34, 13, 44, 5],
-  'left-leg': [43, 88, 15, 56, 5],
-  'right-leg': [26, 88, 15, 56, 5],
-};
-
-/** The figure: each part filled by its status (red bleeding, amber healing, hatched lasting). */
-function figure(parts: HealthView['parts'] | undefined): SVGSVGElement {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', '0 0 84 148');
-  svg.setAttribute('class', 'figure');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('data-testid', 'figure');
+/** The figure as sewn in the band, half as big again, with a stitched mark on each part that is hurt:
+ * a red cross bleeding, an ember one healing, two cream stitches where a mark is left for life. */
+function sewnFigure(p: PersonView, parts: HealthView['parts'] | undefined): HTMLElement {
+  const box = el('div', { class: 'figure', role: 'img', 'data-testid': 'figure' });
   const status = (id: string) => parts?.find((q) => q.id === id)?.status ?? 'none';
-  svg.setAttribute(
-    'aria-label',
-    content.health.parts.map((q) => `${q.name}: ${status(q.id)}`).join(', '),
-  );
-  svg.innerHTML =
-    '<defs><pattern id="vlc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch" width="5" height="5"/><rect class="hatch" width="2" height="5"/></pattern></defs>';
+  const said = content.health.parts.map((q) => `${q.name}: ${status(q.id)}`).join(', ');
+  box.setAttribute('aria-label', said);
+  const { canvas } = figure(p, 1.5);
+  box.append(canvas);
   for (const part of content.health.parts) {
-    const [x, y, w, h, r = 4] = PARTS[part.id] ?? [0, 0, 0, 0];
-    const rect = document.createElementNS(SVG, 'rect');
-    for (const [k, v] of Object.entries({ x, y, width: w, height: h, rx: r, ry: r }))
-      rect.setAttribute(k, String(v));
-    rect.setAttribute('class', `part ${status(part.id)}`);
-    rect.setAttribute('data-part', part.id);
-    svg.append(rect);
+    const now = status(part.id);
+    if (now === 'none') continue;
+    const mark = el('span', { class: `part ${now}`, 'data-part': part.id });
+    const [x, y] = partAt(p, part.id);
+    mark.style.left = `${x * 100}%`;
+    mark.style.top = `${y * 100}%`;
+    box.append(mark);
   }
-  return svg;
+  return box;
 }
 
 const legend = (): HTMLElement => {
@@ -50,12 +38,11 @@ const legend = (): HTMLElement => {
   return row;
 };
 
-/** The Blood row: name, bar with the faint line, the word. Filled in place by `fillBlood`. */
+/** The Blood row: name, thread with the faint line, the word. Filled in place by `fillBlood`. */
 function bloodRow(): HTMLElement {
-  const row = el('div', { class: 'skills numbers need', 'data-testid': 'blood' });
-  const bar = el('span', { class: 'sbar', role: 'img' });
-  bar.append(el('i'), el('b'));
-  row.append(el('span', {}, 'Blood'), bar, el('span', { class: 'n' }));
+  const row = needRow();
+  row.dataset['testid'] = 'blood';
+  row.firstElementChild!.textContent = 'Blood';
   return row;
 }
 
@@ -77,76 +64,78 @@ export function fillBlood(row: HTMLElement | undefined, h: HealthView | undefine
 export const healthKey = (h: HealthView | undefined): string =>
   JSON.stringify(h && { ...h, blood: { word: h.blood.word, low: h.blood.low } });
 
-const whyButton = (id: number): HTMLElement =>
-  el('button', { type: 'button', class: 'why', 'data-why': String(id) }, 'why?');
-
 export interface HealthSources {
   /** The ledger lines the page holds, to show the death line itself. */
   lines(): readonly LedgerLine[];
-  lineRow(line: LedgerLine): HTMLElement;
   /** Test mode only: a wound given by hand (the `hurt` command). */
   hurt?(person: number, part: string, severity: string): void;
   /** Test mode only: an illness given by hand (the `sicken` command). */
   sicken?(person: number, ill: string): void;
 }
 
-/** The tab's rows for `p`; `h` is none for someone never hurt. */
+/** What is said of a wound or a mark: its name, how it stands, and the cause with its "why?". */
+function said(title: string, now: string, cause: string, why: number, testid = ''): HTMLElement {
+  const box = el('div', { class: 'wound', 'data-line': String(why) });
+  if (testid) box.dataset['testid'] = testid;
+  const p = el('p', { class: 'aside' }, `${cause} `);
+  p.append(whyButton(why));
+  box.append(el('b', {}, title), el('p', {}, now), p);
+  return box;
+}
+
+/** The figure with a cord from each hurt part to its wound; the chains open under both. */
+function hurts(p: PersonView, h: HealthView | undefined): HTMLElement {
+  const web = el('div', { class: 'hurts', 'data-chains': '' });
+  const figureBox = sewnFigure(p, h?.parts);
+  const list = el('div', { class: 'wounds' });
+  const wounds = (h?.wounds ?? []).map((w) => {
+    const box = said(w.title, w.status, w.cause, w.why, 'wound');
+    // The chain opens across the page, not in the narrow column.
+    delete box.dataset['line'];
+    box.firstElementChild!.prepend(el('i', { class: 'knot' }));
+    return { box, part: w.part };
+  });
+  if (!wounds.length) list.append(el('p', { class: 'muted' }, 'No open wounds.'), legend());
+  else list.append(...wounds.map((w) => w.box), legend());
+  web.append(figureBox, list);
+  cords(
+    web,
+    wounds.flatMap(({ box, part }) => {
+      const from = figureBox.querySelector(`[data-part="${part}"]`);
+      return from ? [{ from, to: box.querySelector('.knot')!, kind: 'hurt' }] : [];
+    }),
+  );
+  return web;
+}
+
+/** The state in words, which stands beside the face. */
+export const healthState = (h: HealthView | undefined): HTMLElement =>
+  el(
+    'p',
+    { class: 'hstate', 'data-testid': 'health-state' },
+    h?.text ?? content.health.words['well'] ?? '',
+  );
+
+/** The page's rows for `p`; `h` is none for someone never hurt. */
 export function healthBody(
   p: PersonView,
   h: HealthView | undefined,
   src: HealthSources,
 ): HTMLElement[] {
-  const top = el('div', { class: 'hhead' });
-  const side = el('div');
-  side.append(
-    el(
-      'p',
-      { class: 'hstate', 'data-testid': 'health-state' },
-      h?.text ?? content.health.words['well'] ?? '',
-    ),
-    legend(),
-  );
-  top.append(figure(h?.parts), side);
-  const out: HTMLElement[] = [top];
   const dead = h?.badge === 'dead' || h?.buried;
-  if (!dead) {
-    out.push(
-      bloodRow(),
-      el('p', { class: 'aside' }, 'The red tick is the warning line: under it they faint.'),
-    );
-  }
+  const out: HTMLElement[] = [];
   const death = h?.death && src.lines().find((l) => l.id === h.death);
-  if (death) out.push(src.lineRow(death));
-  else if (h?.death)
-    out.push(
-      el(
-        'p',
-        {},
-        el('button', { type: 'button', class: 'why', 'data-why': String(h.death) }, 'why?'),
-      ),
-    );
+  if (death) out.push(sewnLine(death, undefined));
+  else if (h?.death) out.push(el('p', {}, whyButton(h.death)));
   if (h?.illness || h?.pastIll) out.push(el('h3', {}, 'Illness'));
   if (h?.illness) out.push(illnessBox(h.illness));
   if (h?.pastIll) out.push(el('p', { class: 'muted' }, h.pastIll));
-  out.push(el('h3', {}, 'Wounds'));
-  if (!h?.wounds.length) out.push(el('p', { class: 'muted' }, 'No open wounds.'));
-  for (const w of h?.wounds ?? []) {
-    const box = el('div', { class: 'wound', 'data-testid': 'wound', 'data-line': String(w.why) });
-    const cause = el('p', { class: 'aside' }, `${w.cause} `);
-    cause.append(whyButton(w.why));
-    box.append(el('b', {}, w.title), el('p', {}, w.status), cause);
-    out.push(box);
-  }
+  out.push(hurts(p, h));
+  if (!dead) out.push(bloodRow(), el('p', { class: 'aside' }, 'Before the red knot they faint.'));
   out.push(el('h3', {}, 'Lasting marks'));
   if (!h?.marks.length)
     out.push(el('p', { class: 'muted' }, h?.hint ? `None yet. ${h.hint}` : 'None.'));
-  for (const m of h?.marks ?? []) {
-    const box = el('div', { class: 'wound', 'data-line': String(m.why) });
-    const story = el('p', { class: 'aside' }, `${m.story} `);
-    story.append(whyButton(m.why));
-    box.append(el('b', {}, m.title), el('p', {}, m.effect), story);
-    out.push(box);
-  }
+  for (const m of h?.marks ?? []) out.push(said(m.title, m.effect, m.story, m.why));
   if (src.hurt && !dead) out.push(hurtTool(p, src.hurt, src.sicken));
   return out;
 }

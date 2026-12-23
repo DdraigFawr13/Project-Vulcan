@@ -1,10 +1,16 @@
 // A person in words (P2.1): the arrival screen's cards and the person panel share these pieces.
 // Everything shown comes from the worker's `PersonView`; nothing here decides a rule.
 import type { NeedView, PersonView } from '../worker/index.ts';
-import { el } from './dom.ts';
+import { el, whyButton } from './dom.ts';
 
 /** What being able in a must-have skill is called on a card; other skills say "good at". */
 const ABLE: Readonly<Record<string, string>> = { building: 'can build', cooking: 'can cook' };
+/** The words for a person: she, her, her or he, him, his. */
+export const they = (p: PersonView) =>
+  p.sex === 'm'
+    ? { they: 'he', them: 'him', their: 'his', Their: 'His' }
+    : { they: 'she', them: 'her', their: 'her', Their: 'Her' };
+
 export const ableWord = (id: string, name: string): string =>
   ABLE[id] ?? `good at ${name.toLowerCase()}`;
 
@@ -14,9 +20,9 @@ export function whoLine(p: PersonView, far = false): string {
   return `${p.raceName} · ${p.cultureName} · ${p.age}${from}`;
 }
 
-/** Skill rows: the name, a bar filled to the level with a tick at the potential, and the level. */
-export function skillRows(skills: PersonView['skills'], numbers = false): HTMLElement {
-  const grid = el('div', { class: numbers ? 'skills numbers' : 'skills' });
+/** Skill rows: the name, and a bar filled to the level with a tick at the potential. */
+function skillRows(skills: PersonView['skills']): HTMLElement {
+  const grid = el('div', { class: 'skills' });
   for (const s of skills) {
     const bar = el('span', {
       class: 'sbar',
@@ -28,7 +34,6 @@ export function skillRows(skills: PersonView['skills'], numbers = false): HTMLEl
       el('b', { style: `left:${s.potential * 5}%` }),
     );
     grid.append(el('span', {}, s.name), bar);
-    if (numbers) grid.append(el('span', { class: 'n' }, String(s.level)));
   }
   return grid;
 }
@@ -56,7 +61,7 @@ export function personCard(p: PersonView, sprite: HTMLCanvasElement): HTMLElemen
  * and "why?" while it is under the line. Built once, then filled in place by `fillNeed`, so a
  * chain of causes opened under it stays open as the numbers move. */
 export function needRow(): HTMLElement {
-  const row = el('div', { class: 'skills numbers need', 'data-line': '0' });
+  const row = el('div', { class: 'need', 'data-line': '0' });
   const bar = el('span', { class: 'sbar', role: 'img' });
   bar.append(el('i'), el('b'));
   const word = el('span', { class: 'n' });
@@ -79,7 +84,6 @@ export function fillNeed(row: HTMLElement, n: NeedView): void {
   const shown = n.low ? `${n.word}|${n.why}` : n.word;
   if (word!.dataset['shown'] === shown) return;
   word!.dataset['shown'] = shown;
-  word!.textContent = `${n.word} `;
-  if (n.low)
-    word!.append(el('button', { type: 'button', class: 'why', 'data-why': String(n.why) }, 'why?'));
+  word!.textContent = n.low ? `${n.word} ! ` : n.word;
+  if (n.low) word!.append(whyButton(n.why));
 }
