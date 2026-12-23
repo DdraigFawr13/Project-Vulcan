@@ -64,8 +64,9 @@ export interface HealthView {
   text: string;
   /** Blood as a per cent, the warning line (they faint under it) and the word for it. */
   blood: { share: number; line: number; word: string; low: boolean };
-  /** The six parts: bleeding, healing, lasting or none. */
-  parts: { id: string; name: string; status: string }[];
+  /** The six parts: bleeding, healing, lasting or none; and what shows of a wound that bled: blood
+   * until it is bound (V-416). */
+  parts: { id: string; name: string; status: string; shows?: 'blood' | 'bandage' }[];
   /** Open wounds (the dead's closed ones), each with the line it was taken on for "why?". */
   wounds: { title: string; status: string; cause: string; why: number; part: string }[];
   marks: { title: string; effect: string; story: string; why: number }[];

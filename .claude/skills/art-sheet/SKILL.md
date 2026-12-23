@@ -11,7 +11,7 @@ Every frame the game draws has a name, and content refers to art only by that na
 
 - Read the slice's art row in `docs/ART.md` (add one in the same PR if the slice has none) and the content entries that name art.
 - Write the full frame list with the naming pattern `<category>.<name>[.<variant>][.<facing>][.<frame>]`, for example `furn.well`, `animal.boar.e.1`, `build.wall-daub.5`. Copy names from content, never from memory (WS-06).
-- Note each frame's size (32 px a tile; buildings and props as ART.md says) and which sheet it joins (`tiles-base`, `tiles-world`, `sprites-nature`, `sprites-people`, `sprites-wild`, `items`, `buildings`, `ui`).
+- Note each frame's size (32 px a tile; buildings and props as ART.md says) and which sheet it joins (`tiles-base`, `tiles-world`, `sprites-nature`, `sprites-wild`, `items`, `buildings`, `ui`).
 
 ## 2. Script-drawn stand-ins first
 

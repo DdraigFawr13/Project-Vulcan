@@ -1,10 +1,11 @@
 // Seen at work (V-190, V-194): the tool in a person's hand, the load in their arms and the drawn
-// motion of the work they stand at, laid into their sprite's container. The worker says what
-// (`WalkerView.act`, `held`, `load`); this only draws it: the tool turns about the hand, the body
-// leans, dips or crouches, and bits fly at each strike (specks.ts). Strokes keep a steady real-time
+// motion of the work they stand at. The worker says what (`WalkerView.act`, `held`, `load`); this only
+// draws it: `stance` says how their arms and body are (folk/stand.ts draws them so), the tool turns
+// about the hand, and bits fly at each strike (specks.ts). Strokes keep a steady real-time
 // pace at every game speed and stop while paused. A picture choice only, never game state.
 import Phaser from 'phaser';
 import type { WalkerView } from '../worker/index.ts';
+import type { Stance } from './folk/index.ts';
 import { GROUND } from './folkpictures.ts';
 import type { Facing } from './gait.ts';
 import { ITEMS } from './sheets.ts';
@@ -12,14 +13,13 @@ import { Specks } from './specks.ts';
 import {
   BEATS,
   BEHIND,
-  CARRY_ANGLE,
+  CARRY,
   crossed,
   gripOf,
   poseAt,
   strikeAt,
   TOOL_SIZE,
   type Grip,
-  type Pose,
 } from './work-math.ts';
 
 /** What a person is seen doing this snapshot. */
@@ -34,11 +34,12 @@ export interface Dressed {
   id: number;
   /** Their tile: what they hold is laid in it with them. */
   box: Phaser.GameObjects.Container;
-  body: Phaser.GameObjects.Image;
-  /** How many map px tall they stand, and where their hand hangs from the ground between their
-   * feet, facing east. */
+  /** How many map px tall they stand, and where their hand is from the ground between their feet,
+   * facing east. */
   tall: number;
   hold: { x: number; y: number };
+  /** Whether the picture of them that shows is mirrored, and the hand with it. */
+  mirrored: boolean;
   hand?: Phaser.GameObjects.Container | undefined;
   tool?: Phaser.GameObjects.Image | undefined;
   load?: Phaser.GameObjects.Image | undefined;
@@ -73,27 +74,39 @@ export class AtWork {
     return this.specks.count;
   }
 
-  /** Draws a person's tool, load and pose; `working` when they stand at the work of `seen.act`. */
+  /** Where in the stroke of their work they are now, each at their own time; none at no work. */
+  private phaseOf(id: number, act: Seen['act']): number | undefined {
+    return act && (this.time / BEATS[act.motion].period + ((id * 0.37) % 1)) % 1;
+  }
+
+  /** How their arms and body are now: round a load, at the stroke of the work they stand at, or
+   * with a tool before them on the way to it. */
+  stance(id: number, seen: Seen | undefined): Partial<Stance> {
+    if (seen?.load) return { hug: true };
+    const phase = this.phaseOf(id, seen?.act);
+    if (phase === undefined) return seen?.held ? { arm: CARRY.arm } : {};
+    const { arm, lean, kneel } = poseAt(seen!.act!.motion, phase);
+    return { arm, lean, kneel };
+  }
+
+  /** Draws a person's tool, load and the bits of their work; `act` only when they stand at it. */
   draw(d: Dressed, seen: Seen | undefined, facing: Facing): void {
     const act = seen?.act;
-    const phase = act ? (this.time / BEATS[act.motion].period + ((d.id * 0.37) % 1)) % 1 : 0;
-    const pose: Pose = act ? poseAt(act.motion, phase) : { dx: 0, dy: 0, squash: 0 };
-    const sign = facing === 'w' ? -1 : 1;
-    d.body
-      .setScale(1, (32 - pose.squash) / 32)
-      .setPosition(GROUND.x + pose.dx * sign, GROUND.y + pose.dy);
-    this.hold(d, seen, facing, pose);
+    const phase = this.phaseOf(d.id, act);
+    const angle = act ? poseAt(act.motion, phase!).angle : CARRY.angle;
+    this.hold(d, seen, facing, angle);
     this.carry(d, seen?.load, facing);
     if (act?.effect && d.phase !== undefined)
       for (const mark of BEATS[act.motion].strikes)
-        if (crossed(d.phase, phase, mark)) {
+        if (crossed(d.phase, phase!, mark)) {
+          const sign = facing === 'w' ? -1 : 1;
           const at = strikeAt(act.motion, d.hold, d.tall);
           const [x, y] = [d.box.x + GROUND.x + sign * at.x, d.box.y + GROUND.y + at.y];
           // Bits fly back towards the worker from a tool, ahead of them otherwise.
           const dir = BEATS[act.motion].angles ? -sign : sign;
           this.specks.throw(act.effect, x, y, dir, at.up);
         }
-    d.phase = act ? phase : undefined;
+    d.phase = phase;
   }
 
   /** Drops what at-work added to a sprite (before it is destroyed or restyled lying). */
@@ -102,11 +115,10 @@ export class AtWork {
     d.load?.destroy();
     d.hand = d.tool = d.load = undefined;
     d.phase = undefined;
-    d.body.setScale(1);
   }
 
   /** The held tool: turned about the hand while working, carried upright while walking to work. */
-  private hold(d: Dressed, seen: Seen | undefined, facing: Facing, pose: Pose): void {
+  private hold(d: Dressed, seen: Seen | undefined, facing: Facing, angle: number): void {
     const frame = seen?.held;
     const grip = frame && this.gripOf(frame);
     if (!frame || !grip || seen?.load) {
@@ -121,18 +133,17 @@ export class AtWork {
     if (d.tool.frame.name !== frame) d.tool.setFrame(frame);
     const g = this.gripOf(frame)!;
     const k = TOOL_SIZE / Math.max(g.box.w, g.box.h);
-    const tool = pose.tool ?? { angle: CARRY_ANGLE, x: 0, y: 0 };
-    const sign = facing === 'w' ? -1 : 1;
+    const sign = d.mirrored ? -1 : 1;
     d.tool
       .setOrigin(g.grip.x / d.tool.width, g.grip.y / d.tool.height)
       .setScale(k)
-      .setAngle(tool.angle - g.head);
+      .setAngle(angle - g.head);
     d.hand
       .setVisible(true)
-      .setPosition(GROUND.x + sign * (d.hold.x + tool.x), GROUND.y + d.hold.y + tool.y)
+      .setPosition(GROUND.x + sign * d.hold.x, GROUND.y + d.hold.y)
       .setScale(sign, 1);
     // Behind the head on the lift, and behind the body when they walk away.
-    const behind = facing === 'n' || tool.angle < BEHIND;
+    const behind = facing === 'n' || angle < BEHIND;
     if (behind) d.box.sendToBack(d.hand);
     else d.box.bringToTop(d.hand);
   }

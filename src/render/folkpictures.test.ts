@@ -69,13 +69,36 @@ describe('FolkPictures', () => {
     const pictures = new FolkPictures(scene);
     const [held, moving] = [imageOf(), imageOf()];
     pictures.show(held.as, look(1), { facing: 's' }, true);
-    for (let grown = 0; grown < 60; grown += 1)
+    for (let grown = 0; grown < 90; grown += 1)
       pictures.show(moving.as, { ...look(1), grown }, { facing: 'n' }, true);
-    expect(names.size).toBeLessThanOrEqual(40);
+    expect(names.size).toBeLessThanOrEqual(60);
     expect(names.has(held.image.key) && names.has(moving.image.key)).toBe(true);
     pictures.drop(held.as);
     pictures.drop(moving.as);
     pictures.keep(new Set());
     expect(names.size).toBe(0);
+  });
+
+  it('keeps a hurt on their own side when the picture is mirrored', () => {
+    const { scene, names } = sceneOf();
+    const pictures = new FolkPictures(scene);
+    const { as } = imageOf();
+    const hurt = (facing: 'e' | 'w', part: string) =>
+      pictures.show(as, look(1), { facing, wounds: [{ part, shows: 'blood' }] }, true)!.key;
+    // Facing west we see their left arm where facing east we see the right.
+    expect(hurt('w', 'left-arm')).toBe(hurt('e', 'right-arm'));
+    expect(hurt('w', 'right-arm')).not.toBe(hurt('e', 'right-arm'));
+    expect(names.size).toBe(2);
+  });
+
+  it('keeps the picture while a coat only wears', () => {
+    const { scene, names } = sceneOf();
+    const pictures = new FolkPictures(scene);
+    const { as } = imageOf();
+    for (const left of [50, 49, 48]) {
+      const coat = { art: 'cloak', look: 'plain', left } as const;
+      pictures.show(as, look(1), { facing: 's', coat }, true);
+    }
+    expect(names.size).toBe(1);
   });
 });

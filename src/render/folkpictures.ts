@@ -1,19 +1,24 @@
 // The pictures of the people on the map (8U Slice 8), drawn by code the first time someone is seen
-// a way (folk/stand.ts) and kept as small textures of their own: one a person, facing, step and
-// coat. Drawing one takes under a millisecond on a desktop and more on a phone, so a crowd's first
+// a way (folk/stand.ts) and kept as small textures of their own: one a person and way. Drawing one takes under a millisecond on a desktop and more on a phone, so a crowd's first
 // ones are spread over frames; until theirs is made, someone keeps the picture they had.
 import type Phaser from 'phaser';
-import { SHEET, stand, type Look, type Stance, type Stood } from './folk/index.ts';
+import { SHEET, stand, type Look, type Stance, type Stood, type Wound } from './folk/index.ts';
 
 /** Milliseconds a frame may spend drawing people another way, and people nobody can see yet for want
  * of any picture; one is always drawn. */
 const BUDGET = { again: 3, first: 12 };
-/** Pictures kept for each person: every way they walk, in and out of a coat. */
-const KEPT = 40;
+/** Pictures kept for each person: every way they walk and work, in and out of a coat. */
+const KEPT = 60;
 /** Numbers every picture made, whoever makes it: textures are named in one list. */
 let made = 0;
 /** Where the ground between someone's feet is on their tile. */
 export const GROUND = { x: 16, y: 31 } as const;
+
+/** A hurt on the other side of them, for the picture that is mirrored. */
+const mirrored = (w: Wound): Wound => ({
+  ...w,
+  part: w.part.replace(/left|right/, (side) => (side === 'left' ? 'right' : 'left')),
+});
 
 export interface Kept {
   key: string;
@@ -53,7 +58,11 @@ export class FolkPictures {
     now = false,
   ): Kept | undefined {
     const west = v.facing === 'w';
-    const seen: Stance = { ...v, facing: v.facing === 'w' ? 'e' : v.facing };
+    const seen: Stance = {
+      ...v,
+      facing: v.facing === 'w' ? 'e' : v.facing,
+      wounds: west ? v.wounds?.map(mirrored) : v.wounds,
+    };
     const was = this.on.get(image);
     const kept = this.of(look, seen, now ? Infinity : was ? BUDGET.again : BUDGET.first);
     if (!kept) return was;
@@ -86,9 +95,10 @@ export class FolkPictures {
   }
 
   private of(look: Look, v: Stance, budget: number): Kept | undefined {
-    const { coat } = v;
-    // Their look is part of it: a year older or in another trade, they are drawn again.
-    const way = [v.facing, v.step, v.lying, coat?.art, coat?.look, ...Object.values(look)].join();
+    const { coat, ...rest } = v;
+    // Their look is part of it: a year older or in another trade, they are drawn again; not so with
+    // what else a coat carries, as the hours it has left.
+    const way = JSON.stringify([rest, coat?.art, coat?.look, look]);
     let own = this.people.get(look.id);
     if (!own) this.people.set(look.id, (own = new Map()));
     const have = own.get(way);

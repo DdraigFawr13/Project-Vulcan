@@ -35,6 +35,16 @@ describe('health view', () => {
     expect(h.text).toMatch(/^Hurt( and bleeding)?\. /);
     expect(['bleeding', 'healing']).toContain(h.parts.find((q) => q.id === 'left-leg')!.status);
     expect(h.parts.find((q) => q.id === 'head')!.status).toBe('none');
+    // Blood shows until it is bound; a bruise shows nothing.
+    const leg = () => walkersOf(w).find((x) => x.id === id)!.health!.parts[4]!;
+    const wound = w.entities['wound']!.find((r) => r['person'] === id)!;
+    wound['bound'] = 0;
+    expect(leg()).toMatchObject({ id: 'left-leg', shows: 'blood' });
+    wound['bound'] = 1;
+    expect(leg().shows).toBe('bandage');
+    wound['severity'] = 'light';
+    expect(leg().shows).toBeUndefined();
+    wound['severity'] = 'deep';
     expect(h.wounds[0]!.title).toBe('Cut left leg · deep');
     expect(h.wounds[0]!.status).toMatch(/^Bleeding slowly|^Bound roughly/);
     expect(h.blood).toMatchObject({ share: 100, line: 40 });

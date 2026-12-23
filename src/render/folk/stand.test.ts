@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import { heightOf, lookOf, type Who } from './look.ts';
 import { SHEET } from './picture.ts';
-import { stand, type Stood } from './stand.ts';
+import { stand, type Stance, type Stood } from './stand.ts';
 
 const DRESS = '#3f6d86';
 const who = (over: Partial<Who> = {}): Who => ({
@@ -29,6 +29,16 @@ function count(p: Stood, hex: string): number {
   for (let i = 0; i < p.pixels.length; i += 4)
     if (p.pixels[i] === r && p.pixels[i + 1] === g && p.pixels[i + 2] === b) n += 1;
   return n;
+}
+
+const GREEN = '#20e020';
+/** Whether green skin, in any shade, shows where the picture says the hand is, or beside it: a beard
+ * may hang over a part of the hand. */
+function bareAt(p: Stood): boolean {
+  const at = ((Math.floor(p.hand.y) - p.y) * p.w + Math.floor(p.hand.x) - p.x) * 4;
+  return [at - 4, at, at + 4].some(
+    (i) => p.pixels[i + 1]! > 60 + Math.max(p.pixels[i]!, p.pixels[i + 2]!),
+  );
 }
 
 describe('stand', () => {
@@ -88,5 +98,63 @@ describe('stand', () => {
       tall.push(SHEET.y - stand(l, { facing: 's', lying: 'bed' }).y);
     }
     expect(Math.max(...tall)).toBeLessThan(45);
+  });
+
+  it('works, carries and kneels on the sheet, with the hand where the arm is', () => {
+    for (const l of everyone) {
+      const at = (over: Partial<Stance>) => stand(l, { facing: 'e', ...over });
+      const [low, high, load, kneeling] = [
+        at({ arm: 50, lean: 3 }),
+        at({ arm: 150, lean: -1.5 }),
+        at({ hug: true }),
+        at({ kneel: true, arm: 60, lean: 1.5 }),
+      ];
+      const name = `${l.race} ${l.grown}`;
+      for (const p of [low, high, load, kneeling]) {
+        expect(p.x > 0 && p.y > 0 && p.x + p.w < SHEET.w && p.y + p.h < SHEET.h, name).toBe(true);
+      }
+      expect(high.hand.y, name).toBeLessThan(low.hand.y);
+      const green = { ...l, skin: GREEN };
+      for (const arm of [50, 100, 150])
+        expect(bareAt(stand(green, { facing: 'e', arm })), `${name} ${arm}`).toBe(true);
+      expect(kneeling.y, name).toBeGreaterThan(low.y + 1);
+      expect(same(load, at({})), name).toBe(false);
+    }
+  });
+
+  it('shows blood until a hurt is bound, then linen, on the side of them it is', () => {
+    const l = lookOf(
+      who({ sex: 'm', look: { hair: 'short', hairColour: '#5a3d28', dress: DRESS } }),
+    );
+    const [blood, linen] = ['#a5260f', '#f4ead2'];
+    for (const { id: part } of content.health.parts)
+      for (const facing of SIDES) {
+        const seen = (shows: 'blood' | 'bandage') =>
+          stand(l, { facing, wounds: [{ part, shows }] });
+        const name = `${part} ${facing}`;
+        // From the side their left arm and leg are behind them: no hurt of theirs shows on the near.
+        if (facing === 'e' && part.startsWith('left')) {
+          expect(count(seen('bandage'), linen), name).toBe(0);
+          continue;
+        }
+        expect(count(seen('blood'), blood), name).toBeGreaterThan(0);
+        expect(count(seen('blood'), linen), name).toBe(0);
+        expect(count(seen('bandage'), linen), name).toBeGreaterThan(1);
+      }
+    const middle = (facing: 's' | 'n') => {
+      const p = stand(l, { facing, wounds: [{ part: 'left-arm', shows: 'bandage' }] });
+      const at = Array.from({ length: p.pixels.length / 4 }, (_, i) => i).filter(
+        (i) => p.pixels[i * 4] === 0xf4 && p.pixels[i * 4 + 1] === 0xea,
+      );
+      return p.x + (at[0]! % p.w) - SHEET.x;
+    };
+    expect(middle('s')).toBeGreaterThan(0);
+    expect(middle('n')).toBeLessThan(0);
+  });
+
+  it('draws the dead without colour', () => {
+    const { pixels } = stand(lookOf(who()), { facing: 's', lying: 'dead' });
+    for (let i = 0; i < pixels.length; i += 4)
+      expect(pixels[i] === pixels[i + 1] && pixels[i] === pixels[i + 2]).toBe(true);
   });
 });

@@ -9,7 +9,7 @@ What the people on the map become, for the two builds of `docs/phases/PHASE_8U.m
 - **Coats** hang open so the dress shows, in the cloak, leather and hide of V-190; ragged ones dull, fine ones edged in gold.
 - **One spot, many people:** drawn side by side. The picture alone moves; the engine, a tap's tile and the finder's `placeOf` keep the real tile, and `personAt` finds whoever is drawn under the finger.
 - **Heights** are the band's (`heightOf`): dwarves, halflings and goblins come out smaller than today. Children start small and grow every year.
-- **Hurt:** blood on the part until it is bound, then a bandage. The dead are grey. Sleepers shut their eyes and take their hats off.
+- **Hurt:** blood on the part until it is bound, then a bandage; a bruise or a graze, which nobody binds, shows nothing (V-416). The dead are grey. Sleepers shut their eyes and take their hats off.
 
 ## The dress rule
 
@@ -31,14 +31,14 @@ The worker settles it, because the page's list drops the gone and would settle i
 ## What the build needs to know
 
 - **Layers.** `render` may not import `ui` (`npm run boundaries`), so the parts table lives in `src/render/folk/` since part 1, and `ui` reads it there.
-- **Bound or not.** A walker's `health.parts` says `bleeding` or `healing`. `healing` also covers a wound nobody has bound, so the worker must add which it is.
+- **Bound or not.** A walker's `health.parts` says `bleeding` or `healing`, which also covers a wound nobody has bound; its `shows` says blood or bandage.
 - **Speed.** A drawing took 5 to 9 ms in headless Chromium, unoptimised. Draw on demand, keep it, and spread a crowd's first drawings over frames. Kept pictures are per person, facing, step, coat and wound, so drop them when any of those change or the person is gone. Frame time as in Slice 1: within 10% of main's at 18 people. Never tried on a real phone.
-- **Old sheet.** Once nothing reads `sprites-people` (the reeve, strangers and thumbnails included), it goes: 1,461 frames, 223 KB of picture and 554 KB of frame list.
+- **Old sheet.** `sprites-people` is gone from the game (V-416): 1,461 frames, 223 KB of picture and 554 KB of frame list. The drawings paid for stay in `art/final/sprites-people`, unused.
 - **Stays:** trails, specks, the "!", finder rings, thought bubbles, overview dots.
 
 ## Two builds
 
-1. **Standing and walking:** the table's move, the worker's dress rule, facings, steps, coats, children, side by side, and the reeve. Until part 2, someone working stands in the new figure and holds the tool or load at its hand.
+1. **Standing and walking:** the table's move, the worker's dress rule, facings, steps, coats, children, side by side, and the reeve.
 2. **Work and the rest:** arms, kneeling, loads in arms, wounds, the dead and sleepers; then the old sheet goes.
 
 ## Known weak spots

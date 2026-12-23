@@ -64,6 +64,14 @@ function span(hours: number): string {
 
 const bleeding = (w: EntityRow): boolean => (w['bleed'] as number) > 0 || !!w['mortal'];
 
+/** What shows on a part with these wounds: blood while any that bled is unbound, then the bandage;
+ * nothing for a bruise or a graze. */
+function shownOf(wounds: readonly EntityRow[]): 'blood' | 'bandage' | undefined {
+  const bled = wounds.filter((w) => severityOf(content, w).bleed > 0);
+  if (!bled.length) return undefined;
+  return bled.some((w) => !w['bound']) ? 'blood' : 'bandage';
+}
+
 /** A wound's care and healing in words. */
 function statusOf(world: WorldState, p: EntityRow, w: EntityRow): string {
   const bound = w['bound'] as number;
@@ -160,7 +168,11 @@ export function healthOf(world: WorldState, p: EntityRow): HealthView | undefine
         ? 'bleeding'
         : '';
     const lasting = scars.some((m) => m['part'] === part.id);
-    return { id: part.id, name: part.name, status: state || (lasting ? 'lasting' : 'none') };
+    const shows = shownOf(here);
+    return {
+      ...{ id: part.id, name: part.name, status: state || (lasting ? 'lasting' : 'none') },
+      ...(shows && { shows }),
+    };
   });
   const losing = open.some(bleeding);
   const line = Math.round((content.health.blood.faint * 100) / full);
