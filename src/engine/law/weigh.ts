@@ -20,6 +20,9 @@ export interface Weighed {
   against: string[];
   /** The lines behind the memories that weighed. */
   cites: number[];
+  /** The part of `cites` that weighed for keeping it, and the part against. */
+  citesFor: number[];
+  citesAgainst: number[];
   /** The memories that weighed, as `id:line` joined, to see when one is added. */
   mems: string;
 }
@@ -29,7 +32,8 @@ interface Tally {
   will: number;
   pro: string[];
   con: string[];
-  cites: number[];
+  proCites: number[];
+  conCites: number[];
   mems: string[];
 }
 
@@ -39,7 +43,7 @@ function add(t: Tally, by: number, word: string, key?: string, cite?: number): v
   if (by > 0) t.pro.push(word);
   else if (by < 0) t.con.push(word);
   if (key) t.mems.push(key);
-  if (cite) t.cites.push(cite);
+  if (cite) (by < 0 ? t.conCites : t.proCites).push(cite);
 }
 
 /** P6.4: the roles they see themselves in, and an ambition not yet reached. */
@@ -78,6 +82,23 @@ function magicPart(
   add(t, s.magic[magic] ?? 0, content.laws.words.magic?.[magic] ?? magic);
 }
 
+/** The word for a mood's part, worst first, and how many points make it a strong one. */
+const SPIRITS = ['in poor spirits', 'in low spirits', 'in good spirits', 'in high spirits'];
+const STRONG = 10;
+
+const spiritsWord = (by: number): string =>
+  SPIRITS[by >= STRONG ? 3 : by > 0 ? 2 : by > -STRONG ? 1 : 0]!;
+
+/** How reasons `now` stand in spirits against reasons `before`: above 0 better, below 0 worse. */
+export function spiritsMoved(before: readonly string[], now: readonly string[]): number {
+  const rank = (words: readonly string[]) => {
+    const i = SPIRITS.findIndex((w) => words.includes(w));
+    // No word is a mood that weighed nothing: between low and good.
+    return i < 0 ? 1.5 : i;
+  };
+  return rank(now) - rank(before);
+}
+
 /** Mood, low needs (but those the setting expects), traits and held memories. */
 function heldParts(
   t: Tally,
@@ -89,7 +110,7 @@ function heldParts(
   const { answer: dial } = content.laws;
   const mood = (moodOf(world, person)?.['value'] as number | undefined) ?? content.life.scale / 2;
   const byMood = Math.round((mood - content.life.scale / 2) / dial.moodPer);
-  add(t, byMood, byMood > 0 ? 'in good spirits' : 'in low spirits');
+  add(t, byMood, spiritsWord(byMood));
   for (const need of dial.needs) {
     if (!needOf(world, person, need)?.['low'] || s.expects?.includes(need)) continue;
     const def = content.life.needs.find((n) => n.id === need);
@@ -135,7 +156,10 @@ export function weigh(
   opts: { alone?: boolean } = {},
 ): Weighed {
   const { answer: dial } = content.laws;
-  const t: Tally = { will: dial.start - s.ask, pro: [], con: [], cites: [], mems: [] };
+  const t: Tally = {
+    ...{ will: dial.start - s.ask, pro: [], con: [], mems: [] },
+    ...{ proCites: [], conCites: [] },
+  };
   // P6.6: the elder's answer for their friends and a faction's for its members, first so the
   // line names them (`alone` leaves both out: how the person weighs it by themself); then their
   // roles and ambition; the colony's standing after the rest.
@@ -156,7 +180,9 @@ export function weigh(
     answer,
     for: t.pro,
     against: t.con,
-    cites: t.cites,
+    cites: [...t.proCites, ...t.conCites],
+    citesFor: t.proCites,
+    citesAgainst: t.conCites,
     mems: t.mems.sort().join(','),
   };
 }
