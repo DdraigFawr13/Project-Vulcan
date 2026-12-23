@@ -261,6 +261,14 @@
       { "event": "colony.petition", "weight": 5, "many": "{Count} petitions were made: {list}.", "item": "{faction} on the {law}" },
       { "event": "colony.disbanded", "weight": 3, "many": "{Count} factions broke up: {list}.", "item": "{faction}" },
       { "event": "colony.mootProtest", "weight": 5, "title": "the moot met in protest against the {law}", "many": "{Count} moots met in protest: {list}.", "item": "against the {law}" }
+    ] },
+    { "id": "aims", "max": 3, "lines": [
+      { "event": "promise.made", "weight": 6 },
+      { "event": "promise.broken", "weight": 9, "title": "the promise to {asker} was broken" },
+      { "event": "promise.carried", "weight": 4 },
+      { "event": "promise.alone", "weight": 4 },
+      { "event": "aim.met", "weight": 5, "title": "the valley met its aim" },
+      { "event": "aim.missed", "weight": 3 }
     ] }
   ],
   "still": "{name} is still the one the others listen to.",
@@ -301,6 +309,8 @@
     "kicker": "The chronicle · {Season}, year {year}",
     "kickerYear": "The chronicle · Year {year}",
     "heads": { "decided": "What you decided", "coming": "Still coming of earlier choices",
+      "promised": "What we promised",
+      "aims": "What we set out to do",
       "turn": "What turned",
       "left": "It left",
       "came": "Who came",

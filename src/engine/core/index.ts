@@ -37,6 +37,7 @@ export * from './annals.ts';
 export * from './self.ts';
 export * from './colony.ts';
 export * from './story.ts';
+export * from './purpose.ts';
 export * from './family.ts';
 export * from './worship.ts';
 export * from './teach.ts';

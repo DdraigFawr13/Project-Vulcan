@@ -65,6 +65,7 @@ import wild from './data/wild.json';
 import fight from './data/fight.json';
 import storyteller from './data/storyteller.json';
 import cards from './data/cards.json';
+import purpose from './data/purpose.json';
 import work from './data/work.json';
 import worship from './data/worship.json';
 import type { Infer } from './schema';
@@ -145,6 +146,7 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
   fight,
   storyteller,
   cards,
+  purpose,
   work,
   worship,
 };

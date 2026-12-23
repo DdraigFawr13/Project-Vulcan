@@ -3,11 +3,11 @@
 // brings its gift (`gifts`, by its kind). Refused in real need, one or two of its grown-ups come to
 // the gate with nothing, never a child alone, and are judged at the green as any stranger (band
 // come.ts). Refused something small, it passes by with a cold word. Each line cites the ask's.
-import { barnSpot } from '../build/index.ts';
+import { askSpot } from '../build/index.ts';
 import type { EntityRow, HelpDef } from '../core/index.ts';
 import { come, edgeSpot, nameFrom, roadClear } from '../band/index.ts';
 import { alive } from '../entity/index.ts';
-import { foodDays, layItem, restOf } from '../goods/index.ts';
+import { foodDays, layItem } from '../goods/index.ts';
 import { boutOf } from '../health/index.ts';
 import { neighboursOf, type Neighbour } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -59,7 +59,7 @@ function comesBack(ctx: SystemContext, row: EntityRow, n: Neighbour | undefined)
         },
       })
     : ctx.emit('ask.gift', { causes, data: { name, place, what: `${goods.count} ${item}` } });
-  const at = barnSpot(world) ?? restOf(world, content);
+  const at = askSpot(world, content);
   layItem(world, { kind: goods.kind, count: goods.count, ...at, made });
 }
 

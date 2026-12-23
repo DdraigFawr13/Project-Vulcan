@@ -5,7 +5,7 @@ export { talkersOf, trustOf } from './elder.ts';
 export { chairCool } from './chair.ts';
 export { cameTo, mootTonight, mootsOf } from './tables.ts';
 export { nextMoot } from './moot.ts';
-export { addCause, hardTimes } from './standing.ts';
+export { addCause, easeCause, hardTimes } from './standing.ts';
 export {
   causesOf,
   COLONY_TABLES,

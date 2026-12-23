@@ -11,6 +11,7 @@ import {
   type Stub,
   type WorldState,
 } from '../core/index.ts';
+import { judgedLine } from '../purpose/index.ts';
 import { choicesOf, newestSince, type Choice } from '../card/index.ts';
 import { recordOf, renderEvent, templatesOf, type Templates } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -103,4 +104,12 @@ export function decidedYear(world: WorldState, content: EngineContent, year: num
   return choicesOf(world, content)
     .filter((c) => clockAt(c.at, content.calendar).year === year)
     .map((c) => sentenceOf(world, content, c, 'decided'));
+}
+
+/** The promise's judgement, written as the year turned (purpose `judge.ts`, V-418). */
+export function promisedYear(world: WorldState, content: EngineContent): Sentence[] {
+  const e = judgedLine(world);
+  if (!e || e.tick !== world.tick) return [];
+  const text = wordsOfLine(world, content, e.id);
+  return [{ section: 'promised', text, lines: [e.id], weight: 0 }];
 }

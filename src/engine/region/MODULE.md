@@ -1,6 +1,8 @@
 # region
 
-The region around the valley (P1.5's screen; since P1.6 a window of the seed's Story Generator world, DECISIONS V-031): its named neighbours and the three valleys on offer.
+The region around the valley (V-031): its named neighbours and the three valleys on offer.
+
+Since P1.6 a window of the seed's Story Generator world.
 
 - **Public API:** `index.ts`: `neighboursOf(seed, content)` (`record.ts`, P5.9: each valley neighbour's reasons to leave from its last `strangers.years` years, by `strangers.reasons` kind, with the record's line), `hostileOf`, `temperOf` (V-380 q1), `makeRegion(seed, content, withRaster = false)` (pure; the player's seed without a valley number), `siteOf(seed)` (`<seed>/<n>` gives the region seed and valley `n`; a plain seed gives undefined), `valleyOf(seed, content)` (the region and the valley a world seed settles), `lordOf(seed, content)` (6C: the valley's lord, `lord.ts`; lord MODULE.md), `namesOf(content, culture)` (a people's names, the package's where Vulcan has none), `regionSystem`, and the types `Region`, `RegionCell`, `RegionRange`, `RegionSite`, `RegionValley`, `RegionNeighbour`. `Neighbour.kind` is the neighbour site's world kind (hamlet, village, town, city, fortress, hold, mine, temple, port).
 - **The world:** `story.ts` is the adapter to the `story-generator` package (pinned to one commit in package.json): the package's content with Vulcan's races and cultures laid over its own (its ids kept, its old race ids read as Vulcan's through `region.json` `world.races`), checked by the package's own validator, then `generateWorld` at `world.size` cells and `world.years` of history. The last four worlds are kept per content object, so the picker, the valleys and the Region panel make each seed's world once (about 1.5 s). `story-generator.d.ts` types only the part read; tsconfig `paths` points the package's imports there, so its own source is checked by its own CI.

@@ -45,6 +45,7 @@ export {
   inHomeStore,
   inStore,
   raiseStock,
+  setStock,
   slotFor,
   stacksByTile,
   type StacksByTile,
