@@ -102,7 +102,7 @@ export interface Renderer {
   /** Outlines what was tapped in stitches, or clears the outline. */
   mark(what: Tapped | undefined): void;
   /** A small picture of what was tapped as it stands on the map, or of an item by its frame. */
-  picture(of: Tapped | { frame: string }): HTMLCanvasElement;
+  picture(of: Tapped | { frame: string }): HTMLCanvasElement | undefined;
   /** A small picture of the current view as a JPEG data URL, for the save list; '' if none. */
   thumbnail(): Promise<string>;
   /** Frames per second Phaser measured, for the debug readout. */

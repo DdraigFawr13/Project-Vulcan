@@ -79,7 +79,7 @@ Ties, Needs, Memory, Health, Skills and Work, with the pin; Yesterday (with "Wha
 
 As Slice 2's answers say. Done when: each kind of tap opens its sheet; a card's choices fit 390 px and work while paused; at 1280 px the map and a page show side by side.
 
-- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/UI_STYLE.md`; `docs/DECISION_CARDS.md`; `src/ui/panel.ts`; `src/ui/timebar.ts`
+- Reading list: `docs/FIRELIT_CLOTH.md`; `docs/UI_STYLE.md`; `src/ui/panel.ts`; `src/ui/cloth-main.css`; `src/ui/title.ts` (part 2)
 
 ### Slice 7: light on the map
 

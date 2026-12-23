@@ -82,7 +82,7 @@ export class Sheets {
   /** A world just began or loaded; its first batch of lines is not news. */
   private loaded = false;
   /** The person whose sheet is open. */
-  private selected: number | undefined;
+  selected: number | undefined;
   private readonly play: Play;
   private readonly work: WorkSheet;
   private readonly build: BuildSheet;

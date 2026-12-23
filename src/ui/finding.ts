@@ -12,8 +12,9 @@ export function finding(
   panel: Panel,
   level: (z: number) => void,
 ): Pick<SheetDeps, 'find' | 'follow' | 'focus' | 'showOn'> & {
-  /** Whom a decision card is about: found over the card and ringed; none takes the ring off. */
-  about(id: number | undefined, below?: number): void;
+  /** Whom a decision card is about: found over the card and ringed. With none, or one not on the
+   * map, the ring goes back to `open`, whose page is open, if any. */
+  about(id: number | undefined, below: number | undefined, open: number | undefined): void;
 } {
   const find = (id: number, below = panel.below()): void => {
     const at = renderer.placeOf(id);
@@ -24,7 +25,10 @@ export function finding(
   };
   return {
     find: (id) => find(id),
-    about: (id, below) => (id === undefined ? renderer.follow(undefined) : find(id, below)),
+    about: (id, below, open) => {
+      if (id !== undefined && renderer.placeOf(id)) find(id, below);
+      else renderer.follow(open);
+    },
     showOn: (p: PersonView) => {
       // On a wide screen the map is in view beside the page; the buried and the taken are not on it.
       if (innerWidth > 640 || !renderer.placeOf(p.id)) return [];

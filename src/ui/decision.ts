@@ -43,9 +43,10 @@ function pictureOf({ command }: Plate): string {
   return kind === 'hearSecret' ? 'bell' : 'choice-ask';
 }
 
-function patchOf(p: Plate): HTMLElement {
+function patchOf(picture: string, dye?: string): HTMLElement {
   const patch = el('span', { class: 'choicepic', 'aria-hidden': 'true' });
-  patch.style.setProperty('--picture', `url('/art/ui/${pictureOf(p)}.png')`);
+  patch.style.setProperty('--picture', `url('/art/ui/${picture}.png')`);
+  if (dye) patch.style.setProperty('--dye', dye);
   return patch;
 }
 
@@ -155,11 +156,12 @@ export class DecisionCard {
     return `var(--dye-${p.command ? DYES[at % DYES.length]! : NOTHING})`;
   }
 
-  /** The chosen patch, on its own dye. */
-  private sewn(p: Plate): HTMLElement {
-    const patch = patchOf(p);
-    patch.style.setProperty('--dye', this.dye(p));
-    return patch;
+  /** By the title: the choice made on its own dye, else the face of whoever the card is about, else
+   * the bell that calls the colony. */
+  private badge({ about }: CardView, chosen: Plate | undefined): HTMLElement {
+    if (chosen) return patchOf(pictureOf(chosen), this.dye(chosen));
+    const face = about && this.actions.face(about);
+    return face || patchOf('bell', `var(--dye-${NOTHING})`);
   }
 
   private plate(p: Plate): HTMLButtonElement {
@@ -167,7 +169,7 @@ export class DecisionCard {
     b.style.setProperty('--dye', this.dye(p));
     const words = el('span', { class: 'choicewords' });
     words.append(el('b', {}, p.name), el('small', {}, p.cost));
-    b.append(patchOf(p), words);
+    b.append(patchOf(pictureOf(p)), words);
     b.addEventListener('click', () => {
       this.chosen = p;
       this.draw();
@@ -212,8 +214,7 @@ export class DecisionCard {
     const names = el('div', { class: 'cardnames' });
     names.append(el('div', { class: 'kicker' }, p ? 'You decided' : card.kicker), title);
     const head = el('div', { class: 'cardhead' });
-    const face = p ? this.sewn(p) : card.about && this.actions.face(card.about);
-    head.append(...(face ? [face] : []), names, close);
+    head.append(this.badge(card, p), names, close);
     if (p) {
       const back = el('button', { type: 'button', 'data-testid': 'card-back' }, 'Think again');
       back.addEventListener('click', () => {

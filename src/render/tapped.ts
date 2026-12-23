@@ -95,8 +95,9 @@ export class TapMark {
   }
 
   /** The thing's picture, for its page: an item's by its frame, else as it stands on the map now
-   * and again once the next frame is drawn (the view may have just moved there). */
-  picture(of: Tapped | { frame: string }): HTMLCanvasElement {
+   * and again once the next frame is drawn (the view may have just moved there); none from so far out
+   * that the map draws no tiles. */
+  picture(of: Tapped | { frame: string }): HTMLCanvasElement | undefined {
     const canvas = document.createElement('canvas');
     [canvas.width, canvas.height] = [SIDE, SIDE];
     canvas.className = 'thing';
@@ -107,6 +108,7 @@ export class TapMark {
         fit(canvas, TILE, TILE, (ctx) => stamp(ctx, frame, 0, 0, NO_TINT));
       return canvas;
     }
+    if (this.far()) return undefined;
     const paint = (): void => {
       const box = this.boxOf(of);
       if (box) paintBox(canvas, this.scene, box);

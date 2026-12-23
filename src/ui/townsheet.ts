@@ -77,6 +77,8 @@ export class TownSheet {
   private town: TownView | undefined;
   private river: RiverView | undefined;
   private key = '';
+  /** The cart or cross tapped, for the market page's picture; none when a door opened it. */
+  private stall: { x: number; y: number } | undefined;
   /** The mood's block, redrawn on its own: it moves more often than the rest of the page. */
   private readonly moodBox = el('div', { class: 'moodbox' });
   private moodKey = '';
@@ -108,6 +110,7 @@ export class TownSheet {
     const m = this.town?.market;
     const at = (p: { x: number; y: number }) => p.x === tile.x && p.y === tile.y;
     if (tile.z === 0 && m && (m.spots.some(at) || (m.cross && at(m.cross)))) {
+      this.stall = { x: tile.x, y: tile.y };
       this.open('market');
       return true;
     }
@@ -139,7 +142,7 @@ export class TownSheet {
     else if (page === 'market' && this.town)
       panel.showView('market', 'The market', marketRows(this.town.market, this.row), {
         sub: this.town.market.sub,
-        of: this.town.market.spots[0] ?? this.town.market.cross,
+        of: this.stall ?? this.town.market.spots[0] ?? this.town.market.cross,
       });
     else if (page === 'river' && this.river)
       panel.showView('river', 'The river', riverRows(this.river, this.row));
@@ -197,6 +200,7 @@ export class TownSheet {
       const b = el('button', { type: 'button', class: page, 'data-testid': `show-${page}` });
       b.append(el('b', {}, name), el('small', {}, says));
       b.addEventListener('click', () => {
+        this.stall = undefined;
         this.open(page);
         if (at) this.deps.focus(at.x, at.y);
       });

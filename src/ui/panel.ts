@@ -120,6 +120,8 @@ function whenSpan(c: ClockView, prefix: string): HTMLElement {
 
 export class Panel {
   private shown: PanelKind | undefined;
+  /** What the sheet shows, to tell a new one from one redrawn in place. */
+  private about = '';
   /** The "why?" just tapped and where its chain goes, until the worker answers. */
   private asked: { id: number; at: HTMLElement } | undefined;
   private readonly root = el('aside', { class: 'panel', 'data-testid': 'panel', hidden: '' });
@@ -199,9 +201,10 @@ export class Panel {
         { sub: tile.pasture.who, of: { x: tile.x, y: tile.y } },
       );
     const { title, sub } = tileNames(tile);
-    this.open('tile', title);
+    const of = { x: tile.x, y: tile.y };
+    this.open('tile', title, of);
     this.sub.textContent = sub;
-    this.drawPicture({ x: tile.x, y: tile.y });
+    this.drawPicture(of);
     const deps = {
       actions: this.actions,
       debug: this.debug,
@@ -230,11 +233,12 @@ export class Panel {
     rows: readonly HTMLElement[],
     { beside = [], sub = '', foot, of }: PageParts = {},
   ): void {
-    this.open(kind, title);
+    this.open(kind, title, of);
     this.beside.replaceChildren(...beside);
     this.sub.textContent = sub;
     if (foot) this.drawFoot(foot);
-    if (of) this.drawPicture(of);
+    // Redrawn in place, a page keeps its picture: the view may have moved off the thing since.
+    if (of && !this.picture.firstChild) this.drawPicture(of);
     this.body.replaceChildren(...rows);
   }
 
@@ -280,10 +284,13 @@ export class Panel {
     this.showView('saves', 'Saves', rows, { sub: 'Kept on this device.' });
   }
 
-  private open(kind: PanelKind, title: string): void {
+  private open(kind: PanelKind, title: string, of?: PageParts['of']): void {
     // A new sheet starts at its top; one redrawn in place keeps its place. A hidden sheet cannot
     // scroll, so it is shown first.
-    const top = this.root.hidden || this.shown !== kind || this.title.textContent !== title;
+    // Two things can share a name (two beds), so what it is about counts too.
+    const about = JSON.stringify([kind, title, of]);
+    const top = this.root.hidden || this.about !== about;
+    this.about = about;
     this.shown = kind;
     this.root.dataset['kind'] = kind;
     this.root.classList.toggle('low', LOW.has(kind));
@@ -291,7 +298,9 @@ export class Panel {
     this.title.textContent = title;
     this.beside.replaceChildren();
     this.sub.textContent = '';
-    if (top) this.drawPicture(undefined);
+    // An item's page leaves the outline of the tile it was opened from.
+    if (top && kind === 'item') this.picture.replaceChildren();
+    else if (top) this.drawPicture(undefined);
     this.drawFoot(this.bookFoot(kind));
     this.root.hidden = false;
     if (top) this.root.scrollTop = 0;
