@@ -19,10 +19,15 @@ export interface FindView {
 /** One trip: who went for what and how it stands, then its lines, oldest first; a camp's or a
  * find's line says where, for its Show button (the camera only). */
 export interface TripView {
-  /** "Edwin, for wood · home". */
+  /** Who went. */
+  who: number;
+  /** "Edwin, for wood". */
   title: string;
   /** "Out 25 hours, 1 night camped · told of a wood". */
   sub: string;
+  /** Still under way; or home with something found or told of. */
+  out?: true;
+  found?: true;
   lines: (LedgerLine & { at?: { x: number; y: number } })[];
 }
 

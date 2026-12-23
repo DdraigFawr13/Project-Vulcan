@@ -14,7 +14,6 @@ import type {
   ToWorker,
   WalkerView,
 } from '../worker/index.ts';
-import { content } from '../content/index.ts';
 import { animalRows, goneRows } from './animalsheet.ts';
 import { AsksSheet } from './askssheet.ts';
 import { reeveGone, reeveRows } from './reevesheet.ts';
@@ -107,6 +106,10 @@ export class Sheets {
   readonly town: TownSheet;
   private readonly homes = new HomesPage((p) => this.showPerson(p));
 
+  /** Person `id`, gone or not. */
+  readonly known = (id: number) => this.homes.everyone.find((p) => p.id === id);
+  /** The first person a line is about, whose face it wears. */
+  readonly whose = (line: LedgerLine) => line.actors?.map(this.known).find((p) => p);
   private readonly deps: SheetDeps;
 
   constructor(deps: SheetDeps) {
@@ -153,7 +156,7 @@ export class Sheets {
         sicken: (person: number, ill: string) => command('sicken', { person, ill }),
       }),
     });
-    this.dawn = new Dawn(deps.panel, deps.lines, deps.opened);
+    this.dawn = new Dawn(deps.panel, deps.lines, (l) => this.whose(l), deps.opened);
     this.recaps = new Recaps({
       panel: deps.panel,
       send: deps.send,
@@ -178,6 +181,7 @@ export class Sheets {
     this.loaded = true;
     this.dawn.reset();
     this.recaps.reset();
+    this.deps.panel.ledger.reset();
     this.deps.drawPeople(this.people);
     this.play.setPeople(people);
     this.homes.setPeople(people);
@@ -283,8 +287,8 @@ export class Sheets {
   }
 
   /** The recap switches, for the What stops play sheet. */
-  recapRows(): HTMLElement[] {
-    return this.recaps.rows();
+  recapRows(again: (bead: string) => void): HTMLElement[] {
+    return this.recaps.rows(again);
   }
 
   /** The band lights and the map rings the person whose sheet is open; a newly opened one pulses. */
@@ -311,8 +315,7 @@ export class Sheets {
     this.deps.asks(message.asks.waiting + petitionsOpen(law.colony));
     // A recap opening at a season's turn holds the dawn page back that night (V-191).
     this.recaps.snapshot(message);
-    const food = message.stock.find((s) => s.good === content.work.forage.good)?.have;
-    this.dawn.snapshot(message.yesterday, food, message.speed === 1 && !message.skipping);
+    this.dawn.snapshot(message.yesterday, message.speed === 1 && !message.skipping);
     this.play.snapshot(walkers, message.band);
     this.homes.snapshot(walkers, message.homes);
     this.showHomes();

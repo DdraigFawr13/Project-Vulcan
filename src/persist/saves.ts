@@ -24,6 +24,9 @@ export interface SaveMeta {
   rescue?: string;
   /** A small picture of the map as a data URL; empty when the renderer could not make one. */
   thumbnail: string;
+  /** The valley's name and how many lived there; none on a save from before 8U Slice 5. */
+  place?: string;
+  people?: number;
 }
 
 export interface SaveStore {

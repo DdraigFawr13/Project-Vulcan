@@ -326,7 +326,7 @@ test('days on, a pasture is laid out with its reason, Herding joins Work, and Ye
   await page.locator('.pslot').first().click();
   await expect(panel().getByTestId('doing-now')).toContainText('Doing now');
   await more('dawn');
-  await expect(panel().getByTestId('dawn-tally')).toContainText('Logs felled');
+  await expect(panel().getByTestId('dawn-tally')).toContainText('logs felled');
   expect(await phoneRules(page)).toEqual([]);
   await panel().getByRole('button', { name: 'Carry on' }).click();
   await expect(panel()).toBeHidden();

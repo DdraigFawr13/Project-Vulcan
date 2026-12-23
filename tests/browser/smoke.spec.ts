@@ -90,13 +90,15 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   await openSheet(page, 'saves');
   await panel.getByRole('button', { name: 'Save now' }).click();
   // Beside the autosave, which holds the standby copies written every 5 s of play.
-  const saved = panel.getByTestId('save').filter({ hasNotText: 'AUTO' });
+  const saved = panel.getByTestId('save').filter({ hasNotText: 'saved by itself' });
   await expect(saved).toHaveCount(1);
-  await expect(saved).toContainText('smoke/2 · Day 1 of Thawmonth, Year 1');
+  await expect(saved).toContainText('Day 1 of Thawmonth, Year 1');
+  await expect(saved).toContainText(/, \d+ people/);
+  await expect(saved).toContainText('Seed smoke/2');
   // The Saves page carries the test mode switch, shown on since the URL has `?debug`.
   await expect(panel.getByTestId('test-switch')).toHaveAttribute('aria-pressed', 'true');
   const download = page.waitForEvent('download');
-  await panel.getByRole('button', { name: 'Export ledger' }).click();
+  await panel.getByRole('button', { name: 'Export the ledger' }).click();
   const file = await download;
   // Gzipped NDJSON since P2.0: the archived days and the recent ones, joined as gzip members.
   expect(file.suggestedFilename()).toBe(`smoke-2-tick-${paused}.ndjson.gz`);

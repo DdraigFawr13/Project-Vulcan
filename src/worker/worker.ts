@@ -19,7 +19,6 @@ import {
   submitCommand,
   SYSTEMS,
   TEST_TOOLS,
-  yesterdayOf,
   type SimEvent,
   type Stub,
   type WorldState,
@@ -47,6 +46,7 @@ import { peopleFeed, peopleOf, walkersOf } from './people.ts';
 import { withLying } from './places.ts';
 import { sunOf } from './lampview.ts';
 import { clockView, greenOf, weatherOf } from './views.ts';
+import { dawnView } from './dawnview.ts';
 import { regionDetail } from './lordview.ts';
 import { reeveView, titheView } from './reeveview.ts';
 import { animalFeed, fightView, leftoversView } from './wild.ts';
@@ -156,7 +156,7 @@ const line = (e: SimEvent | Stub): LedgerLine =>
   lineOf(world, alertsSim(sim, clock.stops, held), e);
 
 function snapshot(w: WorldState): void {
-  const yesterday = yesterdayOf(w, content);
+  const yesterday = dawnView(w);
   // The Build view goes out only when it changes, like the chunks.
   const now = buildView(w, line);
   const key = JSON.stringify(now);

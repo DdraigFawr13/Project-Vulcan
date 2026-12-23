@@ -3,15 +3,7 @@
 // Below ground puts over the map; and + and − on a wide screen. All but the bell move the view or
 // open a page; the bell is a colony lever, never an order to one person (V-015, V-041).
 import { el } from './dom.ts';
-
-export type BookPage = 'dawn' | 'ledger' | 'region' | 'stops' | 'saves';
-const BOOK: readonly [BookPage, string][] = [
-  ['dawn', 'Yesterday'],
-  ['ledger', 'Ledger'],
-  ['region', 'Region'],
-  ['stops', 'Stops'],
-  ['saves', 'Saves'],
-];
+import { BOOK, type BookPage } from './foot.ts';
 
 export interface MapActions {
   /** Opens a page of the book. */

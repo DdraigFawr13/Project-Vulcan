@@ -256,14 +256,19 @@ export interface TileView {
 }
 
 /** Yesterday's tally (P2.9): the date, logs felled, items carried into the store, berries
- * picked and food eaten. */
+ * picked and food eaten; and the store now: its food, the days that lasts everyone at full plates,
+ * and, with none left, the line where the last was eaten. */
 export interface YesterdayView {
   day: number;
   month: string;
+  year: number;
   felled: number;
   hauled: number;
   picked: number;
   eaten: number;
+  food: number;
+  days: number;
+  why?: number;
 }
 
 export type FromWorker =
@@ -350,7 +355,16 @@ export type FromWorker =
     }
   /** New ledger lines in log order, posted just before the snapshot that follows them. */
   | { type: 'events'; batch: LedgerLine[] }
-  | { type: 'saved'; auto: boolean; standby?: boolean; save: SaveFile; clock: ClockView }
+  | {
+      type: 'saved';
+      auto: boolean;
+      standby?: boolean;
+      save: SaveFile;
+      clock: ClockView;
+      /** For the save's card: the valley's name and how many live there. */
+      place: string;
+      people: number;
+    }
   /** The save failed its check before anything was replaced; `reason` is shown to the player. */
   /** `old`: the save is from another format or other content, not damaged. */
   | { type: 'loadRefused'; reason: string; old: boolean }

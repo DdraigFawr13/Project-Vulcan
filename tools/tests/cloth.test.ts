@@ -107,14 +107,13 @@ describe('Firelit cloth', () => {
         )
           bad.push(`${path.basename(file)}: ${name} is no token`);
       if (path.basename(file) === 'tokens.css') continue;
-      // The region map's own drawing keeps its colours until Phase 8U Slice 5.
       for (const [rule] of text.matchAll(/[^{}]+\{[^{}]*\}/g))
         if (
           /#[0-9a-f]{3,8}\b(?=[^{}]*\})|rgba?\(|\bserif\b|system-ui|monospace|gentium|almendra/i.test(
             rule.slice(rule.indexOf('{')),
           )
         )
-          if (!rule.trim().startsWith('.rmap')) bad.push(`${path.basename(file)}: ${rule.trim()}`);
+          bad.push(`${path.basename(file)}: ${rule.trim()}`);
     }
     expect(bad).toEqual([]);
   });

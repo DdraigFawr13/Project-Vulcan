@@ -45,9 +45,9 @@ test('the top line, the menu, the book and the map reach every page in the taps 
   await reach(['menu-stores'], 'Stores');
   await reach(['menu-stores', 'open-build'], 'Stores');
   await reach(['menu-moot'], 'The moot');
-  await reach(['book', 'open-dawn'], /Yesterday|night/i);
-  await reach(['book', 'open-ledger'], 'Ledger');
-  await reach(['book', 'open-region'], 'Region');
+  await reach(['book', 'open-dawn'], 'Yesterday');
+  await reach(['book', 'open-ledger'], 'The ledger');
+  await reach(['book', 'open-region'], 'The region');
   await reach(['book', 'open-stops'], 'What stops play');
   await reach(['book', 'open-saves'], 'Saves');
   await reach(['jump-open', 'tray-stops'], 'What stops play');

@@ -5,7 +5,8 @@ import { content } from '../content/index.ts';
 import type { FromWorker, ValleyPreview } from '../worker/index.ts';
 import { diceButton } from './dice.ts';
 import { el } from './dom.ts';
-import { raceLegend, regionMap, siteWords } from './regionmap.ts';
+import { raceLegend, regionMap } from './regionmap.ts';
+import { siteWords } from './regionsheet.ts';
 
 type Offer = Extract<FromWorker, { type: 'picker' }>;
 type Rgb = readonly [number, number, number];

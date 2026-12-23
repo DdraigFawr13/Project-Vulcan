@@ -23,6 +23,7 @@ import { Picker } from './picker.ts';
 import { Saves } from './saves.ts';
 import { Sheets } from './sheets.ts';
 import { SpeedState } from './speed.ts';
+import { showRegion } from './regionsheet.ts';
 import { Stops } from './stops.ts';
 import { OLD_SAVE, refusedNote, Title } from './title.ts';
 
@@ -112,6 +113,8 @@ const panel = new Panel(
     chronicle: () => sheets.chronicle(),
     trips: () => send({ type: 'trips' }),
     showAt: (x, y) => find.focus(x, y),
+    person: (id) => sheets.known(id),
+    whose: (line) => sheets.whose(line),
     page: (kind) => openPanel(kind),
     close: () => closePanel(),
     opened: () => hud.time.decision.fold(),
@@ -144,7 +147,7 @@ const sheets = new Sheets({
   ...find,
 });
 keepClear(renderer, hudRoot, hud.bar);
-stops.more = () => sheets.recapRows();
+stops.more = (again) => sheets.recapRows(again);
 const picker = new Picker(hudRoot, {
   settle: (chosen) => {
     // A reload comes straight back to this valley; New game or a new seed opens the picker again.
@@ -179,7 +182,7 @@ function setLevel(z: number, keep = false): void {
 function openPanel(kind: PanelButton): void {
   hud.fold();
   renderer.mark(undefined);
-  if (kind === 'ledger') panel.showLedger(saves.ledger);
+  if (kind === 'ledger') panel.ledger.show(saves.ledger);
   else if (kind === 'region') send({ type: 'region' });
   else if (kind === 'stock') panel.showStock();
   else if (kind === 'stops') stops.show();
@@ -275,18 +278,12 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
     } else if (message.type === 'item') sheets.showItem(message.item);
     else if (message.type === 'animalPage') sheets.showAnimal(message.page);
     else if (message.type === 'reevePage') sheets.showReeve(message.page);
-    else if (message.type === 'trips') panel.showTrips(message.trips);
+    else if (message.type === 'trips') panel.ledger.showTrips(message.trips);
     else if (message.type === 'picker') {
       hud.hideScreen();
       picker.show(message);
-    } else if (message.type === 'region') {
-      if (message.region) panel.showRegion(message.region, message.site, message);
-      else
-        panel.showNote(
-          'Region',
-          'This world began from a plain seed, before regions, so it has no region map.',
-        );
-    } else if (message.type === 'causes') hud.time.causes(message, panel.showCauses(message));
+    } else if (message.type === 'region') showRegion(panel, message);
+    else if (message.type === 'causes') hud.time.causes(message, panel.showCauses(message));
     else if (message.type === 'loadRefused' && !ready) {
       // The save no longer loads: the title offers New game alone and says why; a reload begins afresh.
       saves.loading = false;

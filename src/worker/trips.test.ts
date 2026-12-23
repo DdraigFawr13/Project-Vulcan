@@ -77,7 +77,7 @@ describe('the known map on screen', () => {
     expect(scoutingWords(w)).toMatch(
       new RegExp(`^${name} is out for wood, due home \\d\\d:\\d\\d, Day`),
     );
-    expect(tripsView(w, line(w)).trips[0]).toMatchObject({ title: `${name}, for wood · out` });
+    expect(tripsView(w, line(w)).trips[0]).toMatchObject({ title: `${name}, for wood`, out: true });
 
     w.tick += 600; // the clock only: a real step would end this written trip
     const camp = emit(w, sim.templates, 'land.camped', {
@@ -110,7 +110,7 @@ describe('the known map on screen', () => {
     expect(view.head).toMatch(/^Nobody is out\. A scout goes when the wood, stone or food/);
     const [t] = view.trips;
     expect(t).toMatchObject({
-      title: `${name}, for wood · home`,
+      title: `${name}, for wood`,
       sub: 'Out 20 hours, 1 night camped · told of a wood',
     });
     expect(t!.lines.map((l) => [l.id, l.at])).toEqual([
@@ -194,7 +194,7 @@ describe('the known map on screen', () => {
     expect(page.line?.id).toBe(found);
 
     const [t] = tripsView(w, line(w)).trips;
-    expect(t).toMatchObject({ title: `${name}, to see what lies beyond · home` });
+    expect(t).toMatchObject({ title: `${name}, to see what lies beyond`, found: true });
     expect(t!.sub).toMatch(/· found a spring$/);
     expect(t!.lines.map((l) => [l.id, l.at])).toEqual([
       [setOut, undefined],

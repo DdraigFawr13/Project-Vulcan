@@ -1,5 +1,5 @@
 /* Firelit cloth tokens (docs/UI_STYLE.md, V-397): every colour, face and art piece the screens use.
-   No other stylesheet writes a hex value or a font name, but for the region map's drawing (`.rmap`). tools/tests/cloth.test.ts measures each
+   No other stylesheet writes a hex value or a font name. tools/tests/cloth.test.ts measures each
    text colour on each cloth under its lightest thread. */
 :root {
   /* Cloths: plum is the ground of every page and the bar. The seven dyes tell things apart and

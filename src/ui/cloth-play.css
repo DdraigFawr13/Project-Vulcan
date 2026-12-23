@@ -142,34 +142,6 @@ table.grid td {
   vertical-align: middle;
 }
 
-/* The dawn page (P2.9): yesterday's figures in a column, Carry on, and the dawn switch. */
-.tally {
-  margin: 0;
-  display: grid;
-  gap: 2px;
-}
-.tally div {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--hair);
-}
-.tally dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-.dawnfoot {
-  justify-content: space-between;
-  align-items: center;
-}
-#hud .dawnfoot button.link {
-  background: none;
-  border: 0;
-  border-image: none;
-  color: var(--cream);
-  font: 400 15px/1 var(--text);
-  text-decoration: underline;
-  text-shadow: none;
-}
 .panel .empty {
   font-style: italic;
 }
