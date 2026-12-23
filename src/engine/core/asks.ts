@@ -17,6 +17,32 @@ export interface LordAskDef extends GoodAskDef {
   due: 'visit' | 'midwinter';
 }
 
+/** What a village asks for because of its `record` (a strangers.json kind), its site `kinds`, the
+ * season (`months`) or what the valley is known for (`leans`, a want by lean kind). */
+export interface VillageAskDef extends Partial<GoodAskDef> {
+  id: string;
+  record?: string;
+  kinds?: readonly string[];
+  months?: readonly number[];
+  leans?: Readonly<Record<string, GoodAskDef>>;
+  words?: string;
+  /** A real need: refused, its trouble comes to the gate. */
+  need?: boolean;
+  /** Anyone can gather it; else the valley must hold some or have the workplace `at`. */
+  raw?: boolean;
+  at?: string;
+  /** Its short name in what is told of it afterwards (else `what`). */
+  said?: string;
+}
+
+/** Help a village sends back in need: what it had `heard`, and the goods. */
+export interface HelpDef {
+  heard: string;
+  what: string;
+  kind: string;
+  count: number;
+}
+
 export interface AsksDef {
   from: number;
   midwinter: { month: number; day: number };
@@ -36,8 +62,19 @@ export interface AsksDef {
     comes: string;
     words: { done: string; passed: string; late: string };
   };
-  /** A village's ask by the trouble its stranger carries (strangers.json kinds). */
-  village: Readonly<Record<string, GoodAskDef>>;
+  /** When villages ask, and how often (schemas-asks.ts says each number). */
+  calls: Readonly<Record<'yearly' | 'gap' | 'again' | 'most' | 'record' | 'fetch', number>>;
+  /** What villages ask for, and because of what. */
+  village: readonly VillageAskDef[];
+  /** The second visit after a village's ask is settled. */
+  visit: {
+    days: readonly number[];
+    cold: number;
+    raid: number;
+    raided: string;
+    food: HelpDef & { days: number };
+    sick: HelpDef;
+  };
   /** The gift a village sends back for an ask done, by its kind (`else` for any other). */
   gifts: Readonly<Record<string, { kind: string; count: number }>>;
   /** The shrine's yearly ask by its faith's first sacred tag, and the faithful's memories. */

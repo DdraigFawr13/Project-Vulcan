@@ -45,7 +45,20 @@ function readLines(ctx: SystemContext): void {
 function causeOf(world: WorldState, content: EngineContent, cause: string) {
   if (cause !== 'neighbour') return [];
   const settled = (tableOf(world, 'colony')[0]?.['settled'] as number) ?? 0;
-  return settled ? hostileOf(world.seed, content).map((h) => ({ ...h, settled })) : [];
+  if (!settled) return [];
+  const hostile = hostileOf(world.seed, content).map((h) => ({ ...h, settled }));
+  // A village refused in need often enough (the asks' `regard` rows, read as data, V-399).
+  const { raid, raided } = content.asks.visit;
+  const refused = tableOf(world, 'regard')
+    .filter((r) => (r['refused'] as number) >= raid)
+    .map((r) => {
+      const neighbour = r['place'] as string;
+      const line = raided
+        .replace('{place}', neighbour)
+        .replace('{count}', String(r['refused'] as number));
+      return { neighbour, kind: 'refused', line, settled: r['refusal'] as number };
+    });
+  return [...hostile, ...refused];
 }
 
 /** Rolls the day's odds; on a hit, one kind by weight among those whose cause stands. */

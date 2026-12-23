@@ -31,6 +31,7 @@
       { "event": "ask.late", "weight": 3, "title": "the ask of {asker} for {what} was not ready" },
       { "event": "ask.bookTaken", "weight": 4, "title": "{book} went to {asker}" },
       { "event": "neighbour.asked", "weight": 3, "title": "{place} asked for {what}" },
+      { "event": "neighbour.helped", "weight": 5, "title": "{place} sent {what}" },
       { "event": "faith.asked", "weight": 2, "title": "the {title} asked for {what}" },
       { "event": "guest.asked", "weight": 2, "title": "{names} asked to stay a season" },
       { "event": "dream.asked", "weight": 2, "title": "{name} asked the colony to back a dream" },
