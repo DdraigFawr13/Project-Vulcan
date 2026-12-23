@@ -4,26 +4,22 @@
 // camera just before each frame; whether a picture is shown at all stays with whoever made it.
 import Phaser from 'phaser';
 import { TILE } from './frames.ts';
+import { inSpan, viewOf } from './view.ts';
 
 /** Map px kept past the view's edges, for pictures that sway or stand off their tile. */
 const SPARE = TILE * 2;
 
-/** Whether a picture `size` px across at `at` can touch the span from `from` to `to`; its origin
- * may lie anywhere in it. */
-const inSpan = (at: number, size: number, from: number, to: number): boolean =>
-  at + size >= from && at - size <= to;
-
 export function cullEachFrame(scene: Phaser.Scene): void {
   scene.events.on(Phaser.Scenes.Events.PRE_RENDER, () => {
     const cam = scene.cameras.main;
-    const [halfW, halfH] = [cam.width / cam.zoom / 2 + SPARE, cam.height / cam.zoom / 2 + SPARE];
-    const [x, y] = [cam.scrollX + cam.width / 2, cam.scrollY + cam.height / 2];
+    const { x, y, w, h } = viewOf(cam);
     for (const one of scene.children.list) {
       if (!(one instanceof Phaser.GameObjects.Image) || !one.visible) continue;
       // A turned picture reaches no further than its two sides laid end to end.
       const size = one.displayWidth + one.displayHeight;
       const seen =
-        inSpan(one.x, size, x - halfW, x + halfW) && inSpan(one.y, size, y - halfH, y + halfH);
+        inSpan(one.x, size, x - SPARE, x + w + SPARE) &&
+        inSpan(one.y, size, y - SPARE, y + h + SPARE);
       if (seen) one.cameraFilter &= ~cam.id;
       else one.cameraFilter |= cam.id;
     }

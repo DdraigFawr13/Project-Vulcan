@@ -18,13 +18,14 @@ const MOST = 400;
 const STEPS = 7;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-/** What stands on a tile for light: nothing, a wall or a door. */
-export const [CLEAR, WALL, DOOR] = [0, 1, 2];
+/** What stands on a tile for light: nothing, a wall, a door or bare rock, which walls the rooms cut
+ * in it (6F Slice 6). */
+export const [CLEAR, WALL, DOOR, ROCK] = [0, 1, 2, 3];
 
 export interface Grid {
   width: number;
   height: number;
-  /** CLEAR, WALL or DOOR for tile index `i`. */
+  /** CLEAR, WALL, DOOR or ROCK for tile index `i`. */
   at(i: number): number;
 }
 
@@ -61,10 +62,16 @@ export function nightOf(clock: {
   return t * t * (3 - 2 * t);
 }
 
-/** The room tile (x, y) lies in, or undefined on a wall, a door or open ground. */
-export function roomAround(grid: Grid, x: number, y: number): Room | undefined {
+/** The room tile (x, y) lies in, or undefined on a wall, a door or open ground. `seen` gathers the
+ * tiles walked, all of them the open if it is no room. */
+export function roomAround(
+  grid: Grid,
+  x: number,
+  y: number,
+  seen = new Set<number>(),
+): Room | undefined {
   const { width, height } = grid;
-  const tiles = new Set<number>();
+  const tiles = seen;
   const doors = new Set<number>();
   const next = [[x, y] as const];
   while (next.length) {
@@ -100,6 +107,14 @@ export function roomInBox(
       if (Math.max(...xs) - x0 + 1 === box.w && Math.max(...ys) - y0 + 1 === box.h) return room;
     }
   return undefined;
+}
+
+/** The box itself as a room, for one whose walls let light by (hurdles) and so close nothing in. */
+export function boxRoom(grid: Grid, box: { x: number; y: number; w: number; h: number }): Room {
+  const tiles = new Set<number>();
+  for (let y = box.y; y < box.y + box.h; y += 1)
+    for (let x = box.x; x < box.x + box.w; x += 1) tiles.add(y * grid.width + x);
+  return { tiles, doors: [] };
 }
 
 /** How far (px, py) is from the nearest tile of `room` round tile (x, y), the longer way. */
@@ -141,8 +156,9 @@ export function lightOn(lights: readonly Light[], grid: Grid): Map<number, Float
     const i = y * grid.width + x;
     const known = rooms.get(i);
     if (known !== undefined) return known;
-    const room = roomAround(grid, x, y);
-    for (const t of room?.tiles ?? [i]) rooms.set(t, !!room);
+    const walked = new Set<number>();
+    const room = roomAround(grid, x, y, walked);
+    for (const t of [i, ...walked]) rooms.set(t, !!room);
     return !!room;
   };
   for (const l of lights) {

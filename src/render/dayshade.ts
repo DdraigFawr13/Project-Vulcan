@@ -5,7 +5,7 @@
 import Phaser from 'phaser';
 import type { ClockView, WeatherView } from '../worker/index.ts';
 import { TILE } from './frames.ts';
-import { CLEAR, nightOf } from './light-math.ts';
+import { DOOR, nightOf, WALL } from './light-math.ts';
 import { SkyTint } from './skytint.ts';
 import { Snowfall } from './snowfall.ts';
 import type { Surface } from './surface.ts';
@@ -23,6 +23,7 @@ const SHADOW = { ground: 0x231040, snow: 0x2a3a80, alpha: 0.4, snowAlpha: 0.34, 
 export class DayShade {
   private night = 0;
   private falling = 0;
+  private daylight = 0;
   private z = 0;
   private near = true;
   private key = '';
@@ -50,7 +51,8 @@ export class DayShade {
     game.events.once(Phaser.Core.Events.READY, () =>
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
         this.make();
-        scene.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => this.update(time));
+        scene.events.on(Phaser.Scenes.Events.UPDATE, () => this.update());
+        scene.events.on(Phaser.Scenes.Events.PRE_RENDER, () => this.cover());
       }),
     );
   }
@@ -77,7 +79,14 @@ export class DayShade {
     this.snow = new Snowfall(scene);
   }
 
-  private update(time: number): void {
+  /** What is laid over the view, once the camera has moved for this frame. */
+  private cover(): void {
+    this.sky?.update(this.surface.snowy ? 'snow' : 'ground', this.daylight);
+    const on = this.z === 0 && this.near && this.surface.ready;
+    this.snow?.update(on ? this.falling : 0, this.scene.time.now);
+  }
+
+  private update(): void {
     this.surface.update();
     const on = this.z === 0 && this.near && this.surface.ready;
     const day = on ? 1 - this.night : 0;
@@ -86,8 +95,7 @@ export class DayShade {
     const [tint, alpha] = snowy ? [SHADOW.snow, SHADOW.snowAlpha] : [SHADOW.ground, SHADOW.alpha];
     this.shadows.look(day > 0, day * alpha, tint);
     this.drawFeet(day * SHADOW.foot);
-    this.sky?.update(snowy ? 'snow' : 'ground', day);
-    this.snow?.update(on ? this.falling : 0, time);
+    this.daylight = day;
   }
 
   private drawFeet(alpha: number): void {
@@ -121,7 +129,10 @@ export class DayShade {
     const { grid } = surface;
     const tree = treePicture();
     const walls: [number, number, number, number][] = [];
-    const joins = (x: number, y: number) => grid.at(y * grid.width + x) !== CLEAR;
+    const joins = (x: number, y: number) => {
+      const kind = grid.at(y * grid.width + x);
+      return kind === WALL || kind === DOOR;
+    };
     for (let y = Math.max(0, area.y); y < Math.min(area.y + area.h, grid.height); y += 1)
       for (let x = Math.max(0, area.x); x < Math.min(area.x + area.w, grid.width); x += 1) {
         const [px, py] = [(x - area.x) * TEXELS, (y - area.y) * TEXELS];

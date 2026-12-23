@@ -6,11 +6,13 @@
 // Open fires throw sparks. Pictures only: where and how far come from the snapshot.
 import Phaser from 'phaser';
 import type { ClockView, GoodsView } from '../worker/index.ts';
+import { viewOf } from './view.ts';
 import { TILE } from './frames.ts';
 import {
   lightOn,
   nightOf,
   roomAround,
+  boxRoom,
   roomInBox,
   stepped,
   TEXELS,
@@ -38,7 +40,7 @@ const BANKED = 0.4;
 /** How dark the view's edges go at night. */
 const CORNERS = 0.5;
 /** Sparks over an open fire at night: how many, how high in map px, and how long each lives. */
-const SPARKS = { count: 12, rise: 64, life: 1700 };
+const SPARKS = { count: 16, rise: 64, life: 1700 };
 
 export class Firelight {
   private fires: GoodsView['fires'] = [];
@@ -75,6 +77,7 @@ export class Firelight {
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
         this.sparks = scene.add.graphics().setDepth(GLOW_DEPTH);
         scene.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => this.update(time));
+        scene.events.on(Phaser.Scenes.Events.PRE_RENDER, () => this.closeIn());
       }),
     );
   }
@@ -109,14 +112,14 @@ export class Firelight {
     const shimmer = 1 + GLOW.shimmer * Math.sin(time / 230) * Math.sin(time / 97);
     const glow = GLOW.day + (GLOW.night - GLOW.day) * this.night;
     this.shade.look(on && this.night > 0, this.night);
-    if (on && this.night > 0) this.closeIn();
     this.glow.look(on && any, glow * shimmer);
     this.drawSparks(on && this.night > 0, time);
   }
 
   /** The night closes in at the view's corners, round a point a little above its middle. */
   private closeIn(): void {
-    const { x, y, width, height } = this.scene.cameras.main.worldView;
+    if (this.z !== 0 || !this.near || this.night <= 0) return;
+    const { x, y, w: width, h: height } = viewOf(this.scene.cameras.main);
     const view = `${x} ${y} ${width} ${height} ${this.key}`;
     if (view === this.view) return;
     this.view = view;
@@ -179,11 +182,11 @@ export class Firelight {
       const reach = room ? Math.max(HEARTH.reach, f.radius) : f.radius * OPEN.reach;
       return { x: f.x + 0.5, y: f.y + 0.5, reach, strength, room };
     });
-    const candles = this.lit.flatMap((box): Light[] => {
-      const room = roomInBox(grid, box);
+    const candles = this.lit.map((box): Light => {
+      const room = roomInBox(grid, box) ?? boxRoom(grid, box);
       const reach = Math.max(CANDLE.reach, Math.hypot(box.w, box.h) * 0.75);
       const { strength } = CANDLE;
-      return room ? [{ x: box.x + box.w / 2, y: box.y + box.h / 2, reach, strength, room }] : [];
+      return { x: box.x + box.w / 2, y: box.y + box.h / 2, reach, strength, room };
     });
     return [...fires, ...candles, ...this.burning];
   }
@@ -198,8 +201,8 @@ export class Firelight {
         const age = at % 1;
         const turn = Math.floor(at);
         const x = (noise(i, turn) - 0.5) * 26 + Math.sin(age * 6 + i) * 4;
-        g.fillStyle(i % 3 ? 0xffb066 : 0xffe3a0, this.night * (1 - age));
-        const size = i % 4 ? 1.5 : 2.5;
+        g.fillStyle(i % 3 ? 0xff5a14 : 0xfff0b0, this.night * (1 - age * age));
+        const size = i % 4 ? 2 : 3.5;
         g.fillRect(
           f.x * TILE + x,
           f.y * TILE - age * SPARKS.rise * (0.5 + noise(turn, i)),

@@ -158,13 +158,15 @@ function burn(g: CanvasRenderingContext2D, fire: Fire, frame: number): void {
     const height = (FLAME.low + noise(k, frame >> 1) * FLAME.high) * size;
     flame(g, x, y, height, FLAME.wide * (0.5 + 0.5 * size), frame + k * 5);
   }
-  for (let i = 0; i < 70 * heat; i += 1) {
+  for (let i = 0; i < 95 * heat; i += 1) {
     const at = frame / 14 + noise(i, 7);
     const [age, turn] = [at % 1, Math.floor(at)];
     g.fillStyle = i % 3 ? '#ffb066' : '#ffe9b0';
     g.globalAlpha = 1 - age * 0.7;
     const x = noise(i, turn) * w + age * 44;
-    g.fillRect(Math.round(x), Math.round(h * 0.5 - age * (h * 0.5 + 80) * noise(turn, i)), 1, 1);
+    const y = h * 0.5 - age * (h * 0.5 + 80) * noise(turn, i);
+    const size = i % 4 ? 1 : 2;
+    g.fillRect(Math.round(x), Math.round(y), size, size);
   }
   g.globalAlpha = 1;
 }
@@ -174,7 +176,7 @@ function smoke(g: CanvasRenderingContext2D, w: number, i: number, frame: number)
   const [age, turn] = [at % 1, Math.floor(at)];
   const [x, y] = [noise(i, turn) * w + age * 46, 4 - age * 74];
   const r = Math.round(3 + age * 9);
-  g.fillStyle = `rgba(${60 - age * 20},${48 - age * 14},${62 - age * 8},${0.24 * (1 - age) + 0.02})`;
+  g.fillStyle = `rgba(${60 - age * 20},${48 - age * 14},${62 - age * 8},${0.42 * (1 - age) + 0.03})`;
   for (let j = -r; j < r; j += 1) {
     const half = Math.round(Math.sqrt(r * r - j * j));
     g.fillRect(Math.round(x) - half, Math.round(y) + j, half * 2, 1);

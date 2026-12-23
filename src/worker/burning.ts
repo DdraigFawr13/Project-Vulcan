@@ -21,6 +21,7 @@ export function heatAt(age: number): number {
 /** The houses whose thatch is burning now. */
 export function burningHouses(world: WorldState): GoodsView['burning'] {
   const out: GoodsView['burning'] = [];
+  const taken = new Set<number>();
   for (let k = world.log.length - 1; k >= 0; k -= 1) {
     const line = world.log[k]!;
     const heat = heatAt(world.tick - line.tick);
@@ -29,8 +30,12 @@ export function burningHouses(world: WorldState): GoodsView['burning'] {
     const called = housesOf(world).filter(
       (h) => h['state'] === 'built' && houseCalled({ world, content }, h) === line.data['house'],
     );
-    const house = called.find((h) => h['roof'] === '') ?? called[0];
-    if (house) out.push({ ...rectOf(house), heat });
+    // Two struck houses can share a name: each line takes one no later line has taken.
+    const left = called.filter((h) => !taken.has(h.id));
+    const house = left.find((h) => h['roof'] === '') ?? left[0];
+    if (!house) continue;
+    taken.add(house.id);
+    out.push({ ...rectOf(house), heat });
   }
   return out;
 }

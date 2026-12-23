@@ -1,9 +1,9 @@
-// What stands on the surface, as the light and the shadows need it (8U Slice 7): walls, doors and
-// trees near the camera, read from the scene's level arrays. `version` moves only when one of them
+// What stands on the surface, as the light and the shadows need it (8U Slice 7): walls, doors, rock
+// and trees near the camera, read from the scene's level arrays. `version` moves only when one of them
 // in the window changed, so the pictures drawn from it are not redrawn for snow or prints.
 import { content } from '../content/index.ts';
 import type { LevelArrays } from './chunk-store.ts';
-import { CLEAR, DOOR, WALL, type Grid } from './light-math.ts';
+import { CLEAR, DOOR, ROCK, WALL, type Grid } from './light-math.ts';
 import type { Area, WindowLayer } from './tile-window.ts';
 
 /** Hurdles are low and open: light passes them and they throw no shadow worth drawing. */
@@ -23,13 +23,17 @@ export class Surface implements WindowLayer {
   readonly grid: Grid = {
     width: 0,
     height: 0,
-    at: (i) => this.kinds[this.level()?.built[i] ?? 0]!,
+    at: (i) => {
+      const level = this.level();
+      return level ? this.kindAt(level, i) : CLEAR!;
+    },
   };
   private digest = 0;
   private stale = false;
   /** CLEAR, WALL or DOOR by the chunks' `built` byte, and whether a feature byte is a tree. */
   private readonly kinds: number[];
   private readonly trees: boolean[];
+  private readonly rock = content.terrain.kinds.map((k) => !!k.stone);
   private readonly level: () => LevelArrays | undefined;
 
   constructor(level: () => LevelArrays | undefined) {
@@ -65,6 +69,11 @@ export class Surface implements WindowLayer {
     return this.trees[this.level()?.things[i] ?? 0]!;
   }
 
+  private kindAt(level: LevelArrays, i: number): number {
+    const part = level.built[i]!;
+    return part || !this.rock[level.ground[i]!] ? this.kinds[part]! : ROCK!;
+  }
+
   /** Once a frame, before the light and the shadows: looks again if chunks came. */
   update(): void {
     const level = this.level();
@@ -75,7 +84,7 @@ export class Surface implements WindowLayer {
     for (let y = area.y; y < Math.min(area.y + area.h, grid.height); y += 1)
       for (let x = area.x; x < Math.min(area.x + area.w, grid.width); x += 1) {
         const i = y * grid.width + x;
-        const here = this.kinds[level.built[i]!]! + (this.treeAt(i) ? 4 : 0);
+        const here = this.kindAt(level, i) + (this.treeAt(i) ? 4 : 0);
         digest = (Math.imul(digest, 31) + here) | 0;
         snow += level.snowLie[i]!;
       }

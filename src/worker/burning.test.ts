@@ -54,6 +54,15 @@ describe('burningHouses', () => {
   it('takes the roofless one of two nobody owns', () => {
     expect(burningHouses(village(HOUSES[0]!, 30)).map((b) => b.x)).toEqual([10]);
   });
+  it('takes two houses of one name for two strikes', () => {
+    const world = village(HOUSES[0]!, 30);
+    world.log.push({ ...world.log[1]!, tick: 1010 });
+    expect(
+      burningHouses(world)
+        .map((b) => b.x)
+        .sort((a, b) => a - b),
+    ).toEqual([0, 10]);
+  });
   it('is out after its time', () => {
     expect(burningHouses(village(HOUSES[2]!, 80))).toEqual([]);
   });

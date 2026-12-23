@@ -2,6 +2,7 @@
 // screen and their place over the map as it pans. Small flecks and not a screen-wide picture,
 // which costs far more to blend. The strength comes from the weather's words in the snapshot.
 import Phaser from 'phaser';
+import { viewOf } from './view.ts';
 import { noise } from './surface.ts';
 
 const SNOW_DEPTH = 8.45;
@@ -52,7 +53,8 @@ export class Snowfall {
     const cam = this.scene.cameras.main;
     const [w, h] = [cam.width + CELL * 2, cam.height + CELL * 2];
     const count = Math.min(MOST, Math.round((w * h * fall.thick) / 100));
-    flecks.setPosition(cam.worldView.x, cam.worldView.y).setScale(1 / cam.zoom);
+    const { x: left, y: top } = viewOf(cam);
+    flecks.setPosition(left, top).setScale(1 / cam.zoom);
     while (flecks.children.list.length < count) {
       const k = flecks.children.list.length;
       flecks.create(0, 0, 0).setAlpha(0.6 + noise(k, 3) * 0.4);

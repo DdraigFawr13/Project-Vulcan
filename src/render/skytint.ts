@@ -2,6 +2,7 @@
 // it and darker at the edges. A sheet of plain coloured squares and not a picture, which costs
 // about four times as much to blend over the whole screen.
 import type Phaser from 'phaser';
+import { viewOf } from './view.ts';
 
 const SKY_DEPTH = 8.55;
 /** Squares across and down; each blends its corners' colours. */
@@ -68,10 +69,12 @@ export class SkyTint {
 
   /** Each frame: laid over exactly what the camera shows, `strength` 0 to 1. */
   update(name: SkyName, strength: number): void {
-    const { width, height, zoom, worldView } = this.scene.cameras.main;
+    const cam = this.scene.cameras.main;
+    const { width, height, zoom } = cam;
     this.sheet.setVisible(strength > 0).setAlpha(strength);
     if (strength <= 0) return;
-    this.sheet.setPosition(worldView.x, worldView.y).setScale(1 / zoom);
+    const { x: left, y: top } = viewOf(cam);
+    this.sheet.setPosition(left, top).setScale(1 / zoom);
     const key = `${name} ${width} ${height}`;
     if (key === this.key) return;
     this.key = key;
