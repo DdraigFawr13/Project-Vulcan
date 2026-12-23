@@ -50,3 +50,9 @@ export function defenceNow(view: BuildView['defence']): Standing {
   const built = view.works.filter((w) => w.state === 'built').length;
   return { say: view.next || (built ? `${built} standing` : 'none asked for yet') };
 }
+
+/** How the great work stands; one left untouched as long as its warning says so first. */
+export function workNow(w: NonNullable<BuildView['work']>): Standing {
+  const left = w.untouched;
+  return left && left.days >= left.warn ? { say: left.text, look: true } : { say: w.words };
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildView, StockView } from '../worker/index.ts';
-import { feltOr, fieldsNow, housesNow, waysNow } from './buildnow.ts';
+import { feltOr, fieldsNow, housesNow, waysNow, workNow } from './buildnow.ts';
 import { shortFirst } from './stock.ts';
 
 // The Stores pages (8U Slice 4): what runs short comes first, and a folded row on Building never
@@ -38,6 +38,16 @@ describe('a Building row says how it stands', () => {
   it('says when no ground or soil fits', () => {
     expect(housesNow(view({ noGround: true }), 0).look).toBe(true);
     expect(fieldsNow(view({ noField: true })).look).toBe(true);
+  });
+
+  it('warns of a great work left untouched once its warning is due', () => {
+    const work = (days: number) =>
+      workNow({
+        words: 'The body is rising.',
+        untouched: { days, warn: 10, abandon: 30, text: 'Nothing laid for days.' },
+      } as never);
+    expect(work(9)).toEqual({ say: 'The body is rising.' });
+    expect(work(10)).toEqual({ say: 'Nothing laid for days.', look: true });
   });
 
   it('counts fields, plans and ways', () => {

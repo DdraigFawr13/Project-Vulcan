@@ -18,6 +18,7 @@ import {
   NO_GROUND,
   stands,
   waysNow,
+  workNow,
   type Standing,
 } from './buildnow.ts';
 import { defenceRows } from './defencerows.ts';
@@ -114,7 +115,7 @@ export class BuildSheet {
       },
       focus: (x, y) => this.actions.focus(x, y),
     });
-    return [this.row('work', content.works.row.name, w.want.level, plans, { say: w.words })];
+    return [this.row('work', content.works.row.name, w.want.level, plans, workNow(w))];
   }
 
   /** The Fields row: the need in tiles of crops and each field with its reason. */

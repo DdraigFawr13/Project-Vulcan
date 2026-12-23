@@ -48,7 +48,11 @@ export class StockSheet {
   draw(body: HTMLElement, stock: readonly StockView[], leftovers: LeftoversView): void {
     if (!this.order.length) this.order = shortFirst(stock);
     const key = JSON.stringify([
-      stock.map((s) => [s.good, s.level, s.want, s.levels]),
+      // A note that comes or goes is drawn; one whose words change is filled in place.
+      stock.map((s) => [
+        ...[s.good, s.level, s.want, s.levels],
+        ...[!!s.status, !!s.note, !!s.kept, !!s.clothes, !!s.have],
+      ]),
       !!leftovers.flock,
       !!leftovers.tithe,
       leftovers.tools,
@@ -156,7 +160,8 @@ function notesOf(s: StockView, leftovers: LeftoversView): HTMLElement[] {
         `Berries grow back from ${months[0]} to ${months.at(-1)}, and not in the cold months.`,
       ),
     );
-  if (!rows.length) rows.push(el('p', { class: 'aside' }, 'None is in the stores.'));
+  if (!rows.length)
+    rows.push(el('p', { class: 'aside' }, s.have ? 'None is put away yet.' : 'There is none yet.'));
   return rows;
 }
 

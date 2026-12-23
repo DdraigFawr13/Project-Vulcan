@@ -10,9 +10,10 @@ export interface Stop {
   under?: string;
 }
 
-/** A finger is on a thread: nothing is redrawn under it until it lifts. */
-let held = false;
-export const threadHeld = (): boolean => held;
+/** The thread a finger is on: nothing is redrawn under it until it lifts. One whose page was closed
+ * under the finger never hears it lift, so it no longer counts. */
+let held: HTMLElement | undefined;
+export const threadHeld = (): boolean => !!held?.isConnected;
 
 /** How far a finger moves (px) before a tap is a slide. */
 const SLIDE = 10;
@@ -57,11 +58,11 @@ function slide(
     return Math.min(beads - 1, Math.max(0, ((x - r.left) / r.width) * beads - 0.5));
   };
   const end = () => {
-    [from, sliding, held] = [undefined, false, false];
+    [from, sliding, held] = [undefined, false, undefined];
     box.classList.remove('held');
   };
   box.addEventListener('pointerdown', (e) => {
-    [from, held] = [e.clientX, true];
+    if (e.button === 0) [from, held] = [e.clientX, box];
   });
   box.addEventListener('pointermove', (e) => {
     if (from === undefined || (!sliding && Math.abs(e.clientX - from) < SLIDE)) return;

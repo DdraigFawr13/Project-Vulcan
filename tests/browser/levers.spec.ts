@@ -40,12 +40,12 @@ const pressAll = (page: Page) =>
     start.forEach((on, i) => on || beads()[i]!.click());
   });
 
-/** What was sent since the last call, each as "kind a b", sorted. */
+/** What was sent since the last call, each as "kind a b", sorted; a repeat counts. */
 const sent = (page: Page) =>
   page.evaluate(() => {
     const { heard } = window as unknown as { heard: Heard };
     const all = heard.commands.splice(0).map((c) => [c.kind, ...Object.values(c.data)].join(' '));
-    return [...new Set(all)].sort();
+    return all.sort();
   });
 
 const snapshot = <T>(page: Page, read: (s: Record<string, unknown>) => T) =>
@@ -135,6 +135,7 @@ test('every lever is on the new pages and sends its command', async ({ page }) =
   await page.mouse.move(x(2) + 6, box.y + 22, { steps: 4 });
   expect(await sent(page)).toEqual([]);
   await page.mouse.up();
-  expect((await sent(page)).every((c) => c.endsWith(' 3'))).toBe(true);
+  const last = await panel.locator('.folkrow').last().getAttribute('data-person');
+  expect(await sent(page)).toEqual(jobs.map((j) => `setPriority ${last} ${j} 3`).sort());
   await expect(cord.locator('.bead').nth(2)).toHaveAttribute('aria-pressed', 'true');
 });
