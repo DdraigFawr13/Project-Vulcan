@@ -3,7 +3,7 @@
    per choice, its name in the display face over one italic line of likely cost. Once chosen,
    "You decided" with Think again and Go on. It scrolls inside the screen on a short phone. */
 .tray.decision {
-  max-height: calc(100dvh - var(--bar-h, 64px) - 16px);
+  max-height: calc(100dvh - var(--bar-h, 64px) - var(--menu-h) - 16px);
   overflow-y: auto;
 }
 .decision .cardhead {

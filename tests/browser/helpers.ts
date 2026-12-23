@@ -52,6 +52,39 @@ export async function chooseSpeed(page: Page, speed: number, how: 'click' | 'tap
   await page.getByTestId(`speed-${speed}`)[how]();
 }
 
+/** The menu word each page sits under; the others are in the book. */
+const WORD: Record<string, string> = {
+  town: 'valley',
+  work: 'people',
+  people: 'people',
+  laws: 'laws',
+  stock: 'stores',
+  build: 'stores',
+  asks: 'moot',
+};
+
+/** Opens a page as a player would (8U Slice 3): a menu word and, where the word holds two, its tab;
+ * or the book on the map and a line of its list, closing a phone's page first, as it covers the
+ * book. */
+export async function openSheet(page: Page, sheet: string) {
+  const word = WORD[sheet];
+  const tab = page.getByTestId(`open-${sheet}`);
+  if (!word) {
+    if (!(await page.getByTestId('book').isVisible())) await page.keyboard.press('Escape');
+    await page.getByTestId('book').click();
+    return tab.click();
+  }
+  if (!(await tab.isVisible())) await page.getByTestId(`menu-${word}`).click();
+  if (sheet === 'build' || sheet === 'people') await tab.click();
+}
+
+/** Pauses, if the game runs: a tap on the lit pause plays on. */
+export async function pause(page: Page) {
+  const button = page.getByTestId('speed-0');
+  if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+}
+
 /** Opens `/?seed=<seed>` at 390 x 844, settles valley `site` and arrives, paused on Day 1. Every
  * stop kind but those in `except` is set to `stops` (Slow unless named: Next event stops at every
  * notable line). */

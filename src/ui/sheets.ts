@@ -41,28 +41,31 @@ const here = (people: readonly PersonView[]): readonly PersonView[] =>
 export interface SheetDeps {
   /** The HUD; the band and the news stand at its foot. */
   root: HTMLElement;
+  /** The menu's five words, under the news. */
+  menu: HTMLElement;
   panel: Panel;
   send(message: ToWorker): void;
   /** The tick of the last snapshot; levers are asked for the tick after it. */
   tick(): number;
+  /** The valley's name until it has one of its own. */
+  place(): string;
   /** The ledger lines the page holds, oldest first. */
   lines(): readonly LedgerLine[];
   /** Moves the camera to a place (and its level) and marks it; `keep` leaves the sheet open. */
   show(x: number, y: number, z: number, keep?: boolean): void;
-  /** A sheet opened from the band, the news or another sheet: the bar shows no panel
-   * button pressed, or only `kind`'s. */
-  opened(kind?: string): void;
+  /** A page opened from the band, the news or another page: the menu lights its word. */
+  opened(): void;
   /** Draws everyone on the map: as the world begins or loads, and when someone comes or goes. */
   drawPeople(people: readonly PersonView[]): void;
   /** The camera finds a person (and their level); the view only, never an order (V-015). */
   find(id: number): void;
+  /** Show, by the name on a tall page: finds them, if they have a place on the map. */
+  showOn(p: PersonView): HTMLElement[];
   /** Rings the person whose sheet is open on the map, pulsing once if `pulse`; or no one. */
   follow(id: number | undefined, pulse: boolean): void;
-  /** Rings and names everyone on the map, or stops. */
-  names(on: boolean): void;
   /** Sets the speed, as the bar does: a recap's Carry on (V-191). */
   speed(speed: Speed): void;
-  /** The red count of asks waiting (6C Slice 4), for Asks and ⋯. */
+  /** The red count of asks waiting (6C Slice 4), for Moot. */
   asks(waiting: number): void;
   /** Centres a surface tile clear of the sheet (the view only). */
   focus(x: number, y: number): void;
@@ -109,10 +112,7 @@ export class Sheets {
       deps.send({ type: 'command', tick: deps.tick() + 1, kind, data });
     this.work = new WorkSheet({
       setPriority: (person, job, level) => command('setPriority', { person, job, level }),
-      openLaws: () => {
-        this.open('laws');
-        deps.opened('laws');
-      },
+      openLaws: () => (this.open('laws'), deps.opened()),
       refresh: () => this.refresh(),
     });
     this.build = new BuildSheet({
@@ -125,7 +125,7 @@ export class Sheets {
     this.asks = new AsksSheet(command);
     this.town = new TownSheet({
       ...deps,
-      opened: (kind) => (this.select(undefined), deps.opened(kind)),
+      opened: () => (this.select(undefined), deps.opened()),
     });
     this.laws = new LawSheet({
       lineRow: (line) => deps.panel.lineRow(line),
@@ -138,22 +138,19 @@ export class Sheets {
       work: (p, w) => this.work.personRows(p, w),
       lines: deps.lines,
       item: (id) => this.openItem(id),
-      pin: this.pins.button,
+      pin: (p) => [...deps.showOn(p), ...this.pins.button(p)],
       ...(testModeOn(new URLSearchParams(location.search)) && {
         hurt: (person: number, part: string, severity: string) =>
           command('hurt', { person, part, severity }),
         sicken: (person: number, ill: string) => command('sicken', { person, ill }),
       }),
     });
-    this.dawn = new Dawn(deps.panel, deps.lines);
+    this.dawn = new Dawn(deps.panel, deps.lines, deps.opened);
     this.recaps = new Recaps({
       panel: deps.panel,
       send: deps.send,
       speed: deps.speed,
-      opened: (kind) => {
-        this.select(undefined);
-        deps.opened(kind);
-      },
+      opened: () => (this.select(undefined), deps.opened()),
     });
     const alerts = new Alerts({
       panel: deps.panel,
@@ -161,12 +158,9 @@ export class Sheets {
       opened: () => (this.select(undefined), deps.opened()),
       why: (id) => deps.send({ type: 'why', id }),
     });
-    this.play = new Play(deps.root, alerts, {
+    this.play = new Play(deps.root, alerts, deps.menu, {
       person: (p) => (this.showPerson(p), deps.find(p.id)),
       more: () => this.showEveryone(true),
-      work: () => (this.open('work'), deps.opened('work')),
-      names: (on) => deps.names(on),
-      bell: (on) => command('ringBell', { on: on ? 1 : 0 }),
     });
   }
 
@@ -244,7 +238,7 @@ export class Sheets {
     this.deps.opened();
   }
 
-  /** Everyone, behind the band's "N more" (until 8U Slice 4's People page), with Work a tap on. */
+  /** Everyone, behind the band's "N more" and the People page's tab (until 8U Slice 4). */
   private showEveryone(open = false): void {
     const { panel } = this.deps;
     if (!open && panel.kind !== 'people') return;
@@ -256,10 +250,11 @@ export class Sheets {
     this.deps.opened();
   }
 
-  /** ⋯ → Asks, Work, Build, Laws or Yesterday (the dawn page at any time), or the mood word. */
-  open(kind: 'asks' | 'work' | 'build' | 'laws' | 'dawn' | 'mood' | 'town' | 'river'): void {
+  /** A page of the menu's words, the top line's or the book's Yesterday. */
+  open(kind: 'asks' | 'work' | 'people' | 'build' | 'laws' | 'dawn' | 'town' | 'river'): void {
     if (kind === 'asks') return this.refreshAsks(true);
-    if (kind === 'mood' || kind === 'town' || kind === 'river') return this.town.open(kind);
+    if (kind === 'people') return this.showEveryone(true);
+    if (kind === 'town' || kind === 'river') return this.town.open(kind);
     if (kind === 'work') {
       this.workKey = '';
       return this.refresh(true);
@@ -319,7 +314,6 @@ export class Sheets {
     this.dawn.snapshot(message.yesterday, food, message.speed === 1 && !message.skipping);
     this.play.snapshot(walkers, message.band);
     this.showEveryone();
-    this.play.setBell(law.bell);
     // Settled here, not only by the Work sheet: a person's Work tab shows the same pending levers.
     this.work.settle(walkers);
     this.work.setShaft(message.mining);
@@ -358,7 +352,7 @@ export class Sheets {
     this.workKey = key;
     panel.showView(
       'work',
-      'Work',
+      'People',
       this.work.rows(this.people, this.walkers, this.day, this.settingName()),
     );
     this.select(undefined);
@@ -394,7 +388,7 @@ export class Sheets {
     const key = this.build.key(view);
     if (key === this.buildKey) return;
     this.buildKey = key;
-    this.deps.panel.showView('build', 'Build', this.build.rows(view));
+    this.deps.panel.showView('build', 'Stores', this.build.rows(view));
     this.select(undefined);
   }
 }

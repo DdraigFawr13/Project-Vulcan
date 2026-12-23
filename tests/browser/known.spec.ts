@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clearMap, clickMap, phoneRules, settle } from './helpers';
+import { clearMap, clickMap, openSheet, phoneRules, settle } from './helpers';
 
 // 6W Slice 6 (V-213) on a phone: land nobody has seen draws faded at both zooms and its page says
 // only "not yet seen"; the Ledger has a Trips tab; the Scouting row says nobody is out, and its
@@ -41,7 +41,7 @@ test('unseen land is faded and not yet seen; Trips tab and the Scouting row', as
   await expect(panel).not.toContainText('Last changed');
   await panel.getByRole('button', { name: 'Close panel' }).click();
 
-  await page.getByRole('button', { name: 'Ledger' }).click();
+  await openSheet(page, 'ledger');
   await panel.getByTestId('ledger-trips').click();
   await expect(panel.getByTestId('trips-head')).toContainText('Nobody is out.');
   await expect(panel.getByTestId('ledger-trips')).toHaveAttribute('aria-pressed', 'true');
@@ -49,8 +49,7 @@ test('unseen land is faded and not yet seen; Trips tab and the Scouting row', as
   await shot(page, 'known-trips');
 
   // Paused since arrival: the Scouting row says nobody is out and its stepper still works.
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-work').click();
+  await openSheet(page, 'work');
   const scout = panel.locator('.prio[data-job="scout"]');
   // The heading that holds Scouting may be open already (the sheet keeps what was unfolded).
   const wild = panel.locator('button.fold[data-heading="Wild"]');

@@ -12,10 +12,11 @@ test('the river plate and the River sheet, all while paused', async ({ page }) =
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'smoke', 2);
   const panel = page.getByTestId('panel');
+  const sky = page.getByTestId('sky');
   const plate = page.getByTestId('river-plate');
 
   await expect(plate).toBeHidden();
-  await page.getByTestId('sky').click();
+  await sky.click();
   await expect(panel.locator('h2')).toHaveText('The river');
   await expect(panel.getByTestId('river-days').locator('i')).toHaveCount(30);
   await expect(panel).toContainText('none yet in this valley');
@@ -26,13 +27,13 @@ test('the river plate and the River sheet, all while paused', async ({ page }) =
   await clickMap(page, 60, -44);
   await panel.getByRole('button', { name: 'Raise the river' }).click();
   await expect(plate).toHaveText('Flood');
-  await plate.click();
-  await expect(plate).toHaveAttribute('aria-pressed', 'true');
+  await sky.click();
+  await expect(sky).toHaveAttribute('aria-pressed', 'true');
   await expect(panel).toContainText('over its banks');
   await expect(panel).toContainText('The newest river line');
   expect(await phoneRules(page)).toEqual([]);
   await page.screenshot({ path: 'test-results/river-sheet.png' });
   await page.keyboard.press('Escape');
-  await expect(plate).toHaveAttribute('aria-pressed', 'false');
+  await expect(sky).toHaveAttribute('aria-pressed', 'false');
   expect(errors).toEqual([]);
 });

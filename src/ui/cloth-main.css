@@ -1,0 +1,417 @@
+/* Firelit cloth: the main screen (8U Slice 3, docs/FIRELIT_CLOTH.md): the top line and the round
+   time buttons, the menu's five words, the map's round buttons with their lists, level and zoom,
+   what stands over the news, and where a page sits. Tokens only (tokens.css). */
+
+/* The top line lies on the map, on a shade that fades out; the map takes the taps between. */
+.bar {
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px
+    max(12px, env(safe-area-inset-left));
+  background: linear-gradient(var(--night), var(--shade) 60%, transparent);
+  pointer-events: none;
+}
+.bar > * {
+  pointer-events: auto;
+}
+.topline {
+  flex: 1;
+  min-width: 0;
+}
+#hud button.valleyname {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  text-align: left;
+}
+.vhead {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
+.vhead .testbadge {
+  flex: none;
+}
+.vname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 25px/1.05 var(--display);
+}
+.clock {
+  font: 400 15px/18px var(--text);
+  color: var(--cream);
+  white-space: nowrap;
+}
+/* One line: how deep, the weather (it shortens first) and the mood. Its buttons hang below the
+   words, over the fading shade, so a thumb finds them. */
+.skyline {
+  display: flex;
+  align-items: flex-start;
+  height: 20px;
+  font: 400 15px/20px var(--text);
+  text-shadow: 0 1px 2px var(--night);
+  white-space: nowrap;
+}
+.skyline .where::after {
+  content: ' ·\a0';
+  white-space: pre;
+}
+#hud .skyline button.moodword {
+  display: block;
+  min-height: var(--tap);
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 24px;
+  font: 400 15px/20px var(--text);
+  text-shadow: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#hud .skyline button.skyword {
+  flex: 0 1 auto;
+  min-width: var(--tap);
+  color: var(--cream);
+}
+#hud .skyline button:not(.skyword) {
+  flex: none;
+  min-width: var(--tap);
+  text-align: left;
+}
+#hud .skyline button:not(.skyword)::before {
+  content: '\a0·\a0';
+  color: var(--cream);
+}
+#hud .skyline button.skyword[aria-pressed='true'] {
+  background: none;
+  color: var(--ember-text);
+}
+/* Spate, Flood or Storm, behind a red "!". */
+.riverplate {
+  font-weight: 700;
+}
+.riverplate::before {
+  content: '!';
+  display: inline-block;
+  width: 16px;
+  margin-right: 4px;
+  border-radius: 8px;
+  background: var(--bang-ground);
+  color: var(--bang);
+  font: 700 14px/16px var(--text);
+  text-align: center;
+  text-shadow: none;
+}
+.riverplate::after {
+  content: ' · ';
+  font-weight: 400;
+}
+
+/* Round wooden buttons: the time, the levels and the zoom. */
+#hud :is(.bar .speeds > button, .bar .speedholder > button, button.round) {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  padding: 0;
+  border: 2px solid var(--seam);
+  border-image: none;
+  border-radius: 50%;
+  font: 700 16px/1 var(--text);
+  box-shadow: 0 2px 6px var(--shade);
+}
+#hud .bar .speeds > button:last-child {
+  font-size: 24px;
+}
+#hud .bar .speeds {
+  gap: 6px;
+}
+/* A narrow phone: the longest date still ends short of the pause. */
+@media (max-width: 379px) {
+  .clock {
+    font-size: 14px;
+  }
+  #hud .bar .speeds {
+    gap: 2px;
+  }
+  #hud :is(.bar .speeds > button, .bar .speedholder > button) {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+}
+
+/* The menu: five words on plum, the open one a patch of ember cloth, a woven strip at its foot. */
+.menuwords {
+  display: flex;
+  box-sizing: border-box;
+  height: var(--menu-h);
+  padding-bottom: calc(9px + var(--safe-bottom));
+  border-top: 2px dashed var(--seam);
+  background: var(--band) 0 calc(100% - var(--safe-bottom)) / 16px 9px repeat-x;
+}
+#hud .menuwords button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 2px;
+  border: 0;
+  border-image: none;
+  background: none;
+  font: 700 18px/1 var(--display);
+  white-space: nowrap;
+}
+#hud .menuwords button:is([aria-pressed='true'], .here, :active) {
+  background: var(--woven), var(--on);
+}
+#hud .menuwords .askcount {
+  margin-left: 4px;
+}
+
+/* The map's round buttons: a sewn picture on plum, stitched round. */
+.mapbtns {
+  right: max(8px, env(safe-area-inset-right));
+  bottom: calc(var(--foot-h, 0px) + 8px);
+  gap: 6px;
+}
+#hud button.roundel {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px dashed var(--seam);
+  border-image: none;
+  border-radius: 50%;
+  background:
+    var(--picture) center / 28px no-repeat,
+    var(--woven),
+    var(--plum-deep);
+  box-shadow: 0 2px 6px var(--shade);
+}
+#hud button.roundel:is([aria-pressed='true'], [aria-expanded='true'], :active) {
+  background:
+    var(--picture) center / 28px no-repeat,
+    var(--woven),
+    var(--on);
+}
+.roundel.book {
+  --picture: url('/art/ui/book.png');
+}
+.roundel.bell {
+  --picture: url('/art/ui/bell.png');
+}
+.roundel.map {
+  --picture: url('/art/ui/map.png');
+}
+.maplist {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  min-width: 184px;
+  border: 10px solid transparent;
+  border-image: var(--stitch) 20 / 10px round;
+  background: var(--woven), var(--plum);
+}
+#hud .maplist button {
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px dashed var(--seam);
+  border-image: none;
+  background: none;
+  font: 700 18px/1.1 var(--display);
+  text-align: left;
+}
+#hud .maplist button:last-child {
+  border-bottom: 0;
+}
+#hud .maplist button:is([aria-pressed='true'], :active) {
+  background: var(--woven), var(--on);
+}
+
+/* ▲ level ▼ over the map while the player looks below ground; + and − on a wide screen only. */
+.levels,
+.zoom {
+  left: max(8px, env(safe-area-inset-left));
+  bottom: calc(var(--foot-h, 0px) + 8px);
+  flex-direction: column;
+  gap: 4px;
+}
+.levels .level {
+  min-width: 44px;
+  padding: 4px 0;
+  text-align: center;
+  font: 700 16px/1 var(--text);
+  text-shadow: 0 1px 2px var(--night);
+}
+.zoom {
+  display: none;
+}
+
+/* The tile readout and test mode's line step aside for them. */
+#hud:has(.levels:not([hidden])) :is(.readout, .debug) {
+  left: 64px;
+}
+
+/* Over the news and the map, above the menu: the running jump and the time cards. */
+.over {
+  left: 0;
+  right: 0;
+  bottom: var(--menu-h);
+  z-index: 2;
+  flex-direction: column;
+  align-items: stretch;
+  pointer-events: none;
+}
+.over > * {
+  pointer-events: auto;
+}
+.over .tray {
+  position: static;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  margin: 0 auto 8px;
+}
+
+/* A page: tall on a phone, from under the top line to the menu; a tapped thing is a low sheet. */
+.panel {
+  top: var(--bar-h, 64px);
+  right: 0;
+  bottom: var(--menu-h);
+}
+/* The jump line, with its Stop, stays in sight under a page. */
+#hud:has(.jumpline:not([hidden])) .panel {
+  bottom: calc(var(--menu-h) + 52px);
+}
+#hud .panel .pages button {
+  font-size: 18px;
+}
+.panel .pages {
+  position: sticky;
+  top: 44px;
+  z-index: 1;
+  background: var(--woven), var(--plum);
+}
+@media (max-width: 640px) {
+  .panel {
+    left: 0;
+  }
+  .panel.low {
+    top: auto;
+    max-height: 40%;
+  }
+  #hud:has(.panel:not([hidden])) :is(.levels, .readout, .debug, .mapbtns) {
+    display: none;
+  }
+}
+@media (min-width: 641px) {
+  .panel {
+    width: min(400px, 46vw);
+  }
+  .zoom {
+    display: flex;
+  }
+  .debug,
+  .readout {
+    left: 72px;
+  }
+  #hud:has(.levels:not([hidden])) :is(.readout, .debug) {
+    left: 128px;
+  }
+  .levels {
+    left: 72px;
+    bottom: calc(var(--foot-h, 0px) + 48px);
+  }
+  /* The map's buttons step aside for a page. */
+  #hud:has(.panel:not([hidden])) .mapbtns {
+    right: calc(min(400px, 46vw) + 8px);
+  }
+}
+/* A tablet's width: the page stops above the news and the band. */
+@media (min-width: 641px) and (max-width: 999px) {
+  #hud .panel {
+    bottom: var(--foot-h, 0px);
+  }
+}
+/* A stopped jump's card and a decision wait behind a page, and are there when it closes. */
+@media (max-width: 999px) {
+  #hud:has(.panel:not([hidden])) .over .tray {
+    display: none;
+  }
+}
+/* Room enough: the page takes the whole right side, and all the rest moves over. */
+@media (min-width: 1000px) {
+  #hud .panel {
+    top: 0;
+    bottom: 0;
+  }
+  #hud:has(.panel:not([hidden])) :is(.bar, .lower, .over) {
+    right: 400px;
+  }
+}
+
+/* A page's title, then its round buttons in one row. */
+#hud .panel-head button {
+  flex: none;
+}
+.panel-head h2 {
+  flex: 1;
+  min-width: 0;
+}
+.beside {
+  flex: none;
+  display: flex;
+}
+.panel-body > h4 {
+  margin: 8px 0 0;
+}
+
+/* The valley's page: the mood first, and doors to the river, the hall and the market at its foot. */
+.moodbox {
+  display: grid;
+  gap: 8px;
+}
+.doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#hud .doors button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 2px 6px;
+  text-align: left;
+}
+#hud .doors button.river {
+  background-color: var(--dye-3);
+}
+#hud .doors button.hall {
+  background-color: var(--dye-1);
+}
+#hud .doors button.market {
+  background-color: var(--dye-4);
+}
+.doors b {
+  font: 700 18px/1.1 var(--display);
+}
+.doors small {
+  font: 400 14px/1.25 var(--text);
+  text-shadow: none;
+}

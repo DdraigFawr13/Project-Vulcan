@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseSpeed, settle } from './helpers';
+import { chooseSpeed, pause, settle } from './helpers';
 
 // Phase 5A Bundle 2 on a phone: the valley has animals on its map, and a tap on one opens its
 // herd page, a sheet that names the herd, keeps to 40% of the screen and closes with a 44 px ✕.
@@ -30,7 +30,7 @@ test('an animal drawn on the map opens its herd page at 390 px', async ({ page }
   for (let tries = 0; tries < 5 && !still; tries += 1) {
     await chooseSpeed(page, 3);
     await expect.poll(look, { timeout: 30_000 }).not.toBeNull();
-    await page.getByTestId('speed-0').click();
+    await pause(page);
     let last: string | null = null;
     let state = 'moving';
     await expect

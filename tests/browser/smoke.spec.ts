@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickMap, chooseSpeed, phoneRules, stopsAll, tick } from './helpers';
+import { chooseSpeed, clickMap, openSheet, pause, phoneRules, stopsAll, tick } from './helpers';
 
 // The one browser smoke (RULES.md VR-23): the bare link shows the title, a seed opens the site
 // picker, a valley is settled, the band's arrival screen names who can build and cook, the game
@@ -44,9 +44,7 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   await page.getByTestId('arrive').click();
   await expect(arrival).toHaveCount(0);
   await expect(page.getByTestId('game').locator('canvas')).toBeVisible();
-  await expect(page.getByTestId('clock')).toContainText('06:00 · Day 1 of Thawmonth, Year 1');
-  // The build's version stamp sits in the bar (phase.PR, or dev outside a PR merge).
-  await expect(page.getByTestId('version')).toHaveText(/^v\d+\.(\d+|dev)$/);
+  await expect(page.getByTestId('clock')).toContainText('1 Thawmonth, Year 1 · 06:00');
   await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
 
   // Paused at the start, 3x moves the clock, and Space stops it dead: one snapshot may still be on
@@ -77,19 +75,19 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   // The centre is the camp, so the tile may also list goods with their own "why?".
   const changed = panel.locator('[data-line]', { hasText: 'Last changed' });
   await expect(changed.getByRole('button', { name: 'why?' })).toHaveCount(0);
-  await page.getByTestId('open-ledger').click();
+  await openSheet(page, 'ledger');
   const spring = panel.locator('[data-line]', { hasText: 'Spring came to the valley.' });
   await spring.getByRole('button', { name: 'why?' }).click();
   await expect(spring.getByTestId('chain')).toContainText('Thawmonth began.');
   await expect(spring.getByTestId('chain')).toContainText('A new world began from seed "smoke/2".');
   await expect(panel).toContainText('The band chose');
   // The Region panel shows the region again with the settled valley only.
-  await page.getByTestId('open-region').click();
+  await openSheet(page, 'region');
   await expect(panel.getByTestId('valley-2')).toBeVisible();
   await expect(panel.getByTestId('valley-1')).toHaveCount(0);
 
   // Save, export, reload the page, load: the clock picks up at the saved tick and keeps going.
-  await page.getByTestId('open-saves').click();
+  await openSheet(page, 'saves');
   await panel.getByRole('button', { name: 'Save now' }).click();
   // Beside the autosave, which holds the standby copies written every 5 s of play.
   const saved = panel.getByTestId('save').filter({ hasNotText: 'AUTO' });
@@ -114,7 +112,7 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   // picker does (about 3 s here): hence the picker's wait.
   await expect.poll(() => tick(page), { timeout: 20_000 }).toBe(paused);
   await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('open-saves').click();
+  await openSheet(page, 'saves');
   await panel.getByRole('button', { name: 'Load' }).first().click();
   await expect.poll(() => tick(page)).toBe(paused);
   await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
@@ -145,14 +143,9 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   // buttons). The bar says test mode is on.
   await page.setViewportSize({ width: 390, height: 844 });
   // Firelit cloth on a phone (UI_STYLE.md): every tap target 40 px or more, every text 11 px or
-  // more, nothing wider than the screen, and Region and Saves folded under ⋯.
+  // more, nothing wider than the screen (the menu, the book and the map: mainscreen.spec.ts).
   expect(await phoneRules(page)).toEqual([]);
-  await expect(page.getByTestId('open-saves')).toBeHidden();
-  await page.getByRole('button', { name: /^More/ }).click();
-  await expect(page.getByTestId('open-saves')).toBeVisible();
-  expect(await phoneRules(page)).toEqual([]);
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('speed-0').click();
+  await pause(page);
   await expect(page.getByTestId('test-badge')).toBeVisible();
   // A plan placed with the test tools (P3.1) shows on the sheet at once while paused, with its
   // material and builder; taken down before anything was brought, it is dropped.
@@ -186,7 +179,7 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   // the page's last snapshot lags the worker, and a standby taken in that gap came back 5 ticks
   // past it in CI.
   await expect.poll(copies, { timeout: 20_000 }).toBeGreaterThan(copiesBefore);
-  await page.getByTestId('speed-0').click();
+  await pause(page);
   await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
   let before = -1;
   await expect.poll(async () => before === (before = await tick(page))).toBe(true);

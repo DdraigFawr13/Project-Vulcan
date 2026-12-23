@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseSpeed, settle, tick } from './helpers';
+import { chooseSpeed, openSheet, pause, settle, tick } from './helpers';
 
 // A loaded save plays on without a freeze (2026-11-25): the strangers' hour (07:00) asks for the
 // valley's neighbours, which come from the seed's Story Generator world. A reload starts a fresh
@@ -19,8 +19,8 @@ test('a reloaded save reaches the strangers’ hour without freezing', async ({ 
   // At 1x (ten minutes a second), so the pause lands well before 07:00.
   await chooseSpeed(page, 1);
   await expect.poll(() => tick(page)).toBeGreaterThan(start + 5);
-  await page.getByTestId('speed-0').click();
-  await page.getByTestId('open-saves').click();
+  await pause(page);
+  await openSheet(page, 'saves');
   await page.getByTestId('panel').getByRole('button', { name: 'Save now' }).click();
   await expect(page.getByTestId('save').filter({ hasNotText: 'AUTO' })).toHaveCount(1);
   const saved = await tick(page);

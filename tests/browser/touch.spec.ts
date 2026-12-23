@@ -94,13 +94,13 @@ test('pan and tile taps keep working after a pinch and after a lift off a redraw
     )
     .toBe(true);
   await touch(cdp, 'touchEnd', []);
-  await page.getByTestId('speed-0').tap();
+  await page.getByTestId('speed-0').tap(); // it runs at 1×
 
   // One finger still pans: the tile under the same spot moves on by the drag, and a tap selects it.
   await tap(...at);
   await expect(sheet).toBeVisible();
   const before = await tileShown(page);
-  await page.locator('.panel-head button').first().tap();
+  await page.getByRole('button', { name: 'Close panel' }).tap();
   await drag(...at, 12);
   await tap(...at);
   await expect(sheet).toBeVisible();

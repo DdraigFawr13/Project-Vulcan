@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { openSheet, phoneRules, settle } from './helpers';
 
 // New ways on screen (6C Slice 6, V-221), at 390 px. On smoke's third valley someone puzzles over
 // a new way and gets a first hint within the first seven months (day 182 in the engine run after
@@ -10,8 +10,7 @@ import { phoneRules, settle } from './helpers';
 // pinned. The jumps run months of game, so this runs in the `alone` lane (playwright.config.ts).
 const puzzledNote = async (page: Page): Promise<string> => {
   const panel = page.getByTestId('panel');
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-laws').click();
+  await openSheet(page, 'laws');
   const fold = panel.getByRole('button', { name: 'Show the new ways law' });
   if (await fold.count()) await fold.click();
   return (await panel.getByTestId('puzzled').locator('.r').textContent()) ?? '';

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { phoneRules, settle } from './helpers';
 
-// 6U Slice 8 (V-290, V-302), in its own spec at 390 px, paused on Day 1: the stage word opens the
+// 6U Slice 8 (V-290, V-302), in its own spec at 390 px, paused on Day 1: the menu's Valley opens the
 // town page with its Known for block; a grown-up's Memories tab shows Spare time (nothing last
 // season yet); What stops play has Turning points and great works, Pause by default, set while
 // paused. What the rows say once leans, ambitions and turning points exist is the worker's tests
@@ -15,8 +15,8 @@ test('Known for, Spare time and the turning points stop kind, all while paused',
   await settle(page, 'smoke', 2, true, 'slow', { turns: 'pause' });
   const panel = page.getByTestId('panel');
 
-  await page.getByTestId('stage').click();
-  await expect(panel.locator('h4').first()).toHaveText('Known for');
+  await page.getByTestId('menu-valley').click();
+  await expect(panel.locator('h4', { hasText: 'Known for' })).toBeVisible();
   await expect(panel).toContainText('down the road');
   expect(await phoneRules(page)).toEqual([]);
   await page.keyboard.press('Escape');

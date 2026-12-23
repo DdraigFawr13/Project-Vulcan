@@ -34,7 +34,7 @@ export interface AskCardView {
 }
 
 /** The Asks sheet: waiting for an answer, taken up, let pass till their day, and the last three
- * settled lines (the rest are in the Ledger). `waiting` is the red count on Asks and ⋯. */
+ * settled lines (the rest are in the Ledger). `waiting` is the red count on the menu's Moot. */
 export interface AsksView {
   waiting: number;
   open: AskCardView[];

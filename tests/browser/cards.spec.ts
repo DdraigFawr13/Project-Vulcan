@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { phoneRules, settle, tick } from './helpers';
+import { openSheet, pause, phoneRules, settle, tick } from './helpers';
 
 // The decision card at 390 px (8P Slice 2, V-390, V-392), in its own spec and the alone lane (its
 // first card is weeks into the year): Next event stops on the card, which sits in the stop card's
@@ -50,8 +50,8 @@ test('a choice is made while paused, taken back, and sent when time runs', async
   await page.getByTestId('card-on').click();
   await expect(card()).toBeHidden();
   await expect.poll(() => tick(page)).toBeGreaterThan(at);
-  await page.getByTestId('speed-0').click();
-  await page.getByTestId('open-ledger').click();
+  await pause(page);
+  await openSheet(page, 'ledger');
   await expect(page.getByTestId('panel')).toContainText(`you chose "${name}"`, {
     timeout: 15_000,
   });

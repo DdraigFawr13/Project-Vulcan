@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { buttonSides, clearMap, clickMap, phoneRules, settle, skipOnce } from './helpers';
+import {
+  buttonSides,
+  clearMap,
+  clickMap,
+  openSheet,
+  phoneRules,
+  settle,
+  skipOnce,
+} from './helpers';
 
 // The phone sheets on one settled valley (smoke/2, test mode on), one page for the whole file
 // (audit 2026-11-18 F2): each check used to settle its own world, about 5 s of boot apiece. The
@@ -11,11 +19,7 @@ test.describe.configure({ mode: 'serial', timeout: 90_000 });
 let page: Page;
 const errors: string[] = [];
 const panel = () => page.getByTestId('panel');
-const more = (sheet: string) =>
-  page
-    .getByRole('button', { name: /^More/ })
-    .click()
-    .then(() => page.getByTestId(`open-${sheet}`).click());
+const more = (sheet: string) => openSheet(page, sheet);
 
 test.beforeAll(async ({ browser }) => {
   page = await browser.newPage();
@@ -84,7 +88,7 @@ test('the Stock sheet has a plate for each good, and a level is a ledger line', 
     await p.getByTestId(plate).scrollIntoViewIfNeeded();
     expect(await phoneRules(page)).toEqual([]);
   }
-  await page.getByTestId('open-ledger').click();
+  await openSheet(page, 'ledger');
   await expect(p).toContainText('The colony now wants plenty of wood.');
 });
 
@@ -138,7 +142,7 @@ test('the Work sheet: the day strip, headings that fold, and steppers that are l
   expect(close.y).toBeGreaterThanOrEqual(sheet.y);
   expect(close.y + close.height).toBeLessThanOrEqual(sheet.y + sheet.height);
   await p.getByRole('button', { name: /^Hauling for .+: raise$/ }).click();
-  await page.getByTestId('open-ledger').click();
+  await openSheet(page, 'ledger');
   await expect(p).toContainText(/ now puts hauling second\./);
 });
 
@@ -197,7 +201,7 @@ test('the Build sheet and the Laws page are levels and laws, 44 px each', async 
     .getByRole('button', { name: 'Full plates' })
     .click();
   await expect(p.locator('.lawfold[data-law="rations"]')).not.toContainText(/obey|grumble|refuse/);
-  await page.getByTestId('open-ledger').click();
+  await openSheet(page, 'ledger');
   await expect(p).toContainText(/ now puts Houses second\./);
 });
 
@@ -264,7 +268,7 @@ test('wanting iron plans a shaft or adit the alert shows, and the plan can be se
   await expect(p).toContainText('A plan can be sent back once');
   await p.getByTestId('send-back-shaft').click();
   await expect(p.getByTestId('send-back-shaft')).toBeHidden();
-  await page.getByTestId('open-ledger').click();
+  await openSheet(page, 'ledger');
   await expect(p).toContainText('The shaft plan for iron was sent back');
 });
 
@@ -282,7 +286,7 @@ test('days on, a pasture is laid out with its reason, Herding joins Work, and Ye
   if (await fold.count()) await fold.click();
   await expect(panel().locator('.prio[data-job="herd"]')).toBeVisible();
   await expect(panel().getByTestId('watch-note')).toContainText('Herding also keeps watch');
-  // P2.9: the sheet says what they are doing; ⋯ → Yesterday opens the dawn page.
+  // P2.9: the sheet says what they are doing; the book → Yesterday opens the dawn page.
   await page.keyboard.press('Escape');
   await page.locator('.pslot').first().click();
   await expect(panel().getByTestId('doing-now')).toContainText('Doing now');
@@ -295,24 +299,29 @@ test('days on, a pasture is laid out with its reason, Herding joins Work, and Ye
 
 test('a face finds its person on the map, and the names button toggles', async () => {
   // Zoomed all the way out, a face opens their sheet and brings the camera to them, clear of the
-  // bar and the sheet (Morgan, 2026-10-25). A view aid only (V-015).
+  // bar and the band (Morgan, 2026-10-25). A view aid only (V-015).
   for (let i = 0; i < 6; i += 1) await page.keyboard.press('-');
   await page.locator('.pslot').nth(2).click();
   await expect(panel()).toBeVisible();
+  // A tall page hides the map, so its Show closes it and finds them.
+  await page.getByTestId('show-person').click();
+  await expect(panel()).toBeHidden();
   const game = page.locator('#game');
   await expect(game).toHaveAttribute('data-found', /\d+,\d+/);
   const [x, y] = (await game.getAttribute('data-found'))!.split(',').map(Number);
-  const { top } = await clearMap(page);
-  const sheet = (await panel().boundingBox())!;
+  const { top, bottom } = await clearMap(page);
   expect(x).toBeGreaterThan(390 * 0.3);
   expect(x).toBeLessThan(390 * 0.7);
   expect(y).toBeGreaterThan(top);
-  expect(y).toBeLessThan(sheet.y);
-  await page.keyboard.press('Escape');
+  expect(y).toBeLessThan(bottom);
   const names = page.getByTestId('names');
+  await page.getByTestId('map-tools').click();
   await names.click();
+  await expect(names).toBeHidden(); // a choice folds the list
+  await page.getByTestId('map-tools').click();
   await expect(names).toHaveAttribute('aria-pressed', 'true');
   await names.click();
+  await page.getByTestId('map-tools').click();
   await expect(names).toHaveAttribute('aria-pressed', 'false');
   expect(await phoneRules(page)).toEqual([]);
 });

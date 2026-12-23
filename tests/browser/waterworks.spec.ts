@@ -11,7 +11,6 @@ test('works on the land draw joined and page while paused', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'smoke', 2);
   const panel = page.getByTestId('panel');
-  await page.getByTestId('speed-0').click();
   // The view opens at 1x: one tile is 32 px. Three bare tiles in a row, looked for row by row in the
   // clear map between the bar and the page (offsets from its middle).
   const step = 32;

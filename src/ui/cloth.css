@@ -1,6 +1,5 @@
 /* Firelit cloth (docs/UI_STYLE.md): dyed cloth on plum cloth, sewn down with a seam.
-   The play screen: the bar, buttons, the ⋯ menu, level and zoom, screens, the sheet, the ledger
-   and saves. Title, picker and arrival are in cloth-screens.css. Colours and faces come only from
+   Buttons, screens, the sheet, the ledger and saves. The main screen is in cloth-main.css. Title, picker and arrival are in cloth-screens.css. Colours and faces come only from
    tokens.css. */
 html,
 body,
@@ -67,102 +66,26 @@ body,
   font-size: 13px;
 }
 
-/* The bar: plum cloth along the top, ending in the woven band. */
-.bar {
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 2px
-    max(8px, env(safe-area-inset-left));
-  justify-content: space-between;
-  flex-wrap: wrap;
-  row-gap: 4px;
-  background:
-    var(--band) 0 100% / 16px 9px repeat-x border-box,
-    var(--woven),
-    var(--plum);
-  border-bottom: 9px solid transparent;
-  box-shadow: 0 2px 8px var(--shade);
-}
-.clock {
-  font: 400 16px/1.25 var(--text);
-  color: var(--cream);
-  text-shadow: 0 1px 2px var(--night);
-  min-width: 0;
-}
-.clock .time {
-  font: 700 17px/1 var(--text);
-}
-.clock small {
-  display: block;
-  font: italic 400 13px/1.3 var(--text);
-  color: var(--cream-soft);
-  text-shadow: none;
-}
-.status,
 .speeds {
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-.status {
-  position: relative;
-  margin-left: auto;
 }
 #hud button.word {
   padding: 0 6px;
 }
-/* The ⋯ menu: on a desktop its buttons sit in the bar; on a phone they fold under ⋯. */
-#hud button.more {
-  display: none;
-}
-.menu {
-  display: flex;
-  gap: 4px;
-}
-@media (max-width: 640px) {
-  .bar .clock {
-    flex: 1 0 100%;
-  }
-  .status {
-    flex: 1 0 100%;
-    justify-content: space-between;
-  }
-  /* The river's plate joins this row in a spate: its words leave room for ⋯. */
-  #hud .speeds > button.word {
-    padding: 0 3px;
-  }
-  #hud button.more {
-    display: block;
-    font-size: 16px;
-  }
-  .menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 1;
-    flex-direction: column;
-    min-width: 168px;
-    padding: 4px;
-    border: 10px solid transparent;
-    border-image: var(--stitch) 20 / 10px round;
-    background: var(--woven), var(--plum);
-  }
-  .menu:not(.open) {
-    display: none;
-  }
-  #hud .menu button {
-    width: 100%;
-  }
-}
 
-/* Level, zoom and the debug line: small cloth patches on the map. */
+/* The debug line, on the map. */
 .debug {
   bottom: calc(var(--foot-h, 0px) + 8px);
   padding: 6px 10px;
   background: var(--shade);
   border: 2px solid var(--night);
+  /* Test mode's line is long: it ends short of the map's round buttons, and takes no tap. */
+  max-width: calc(100% - 200px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
 }
 /* The tile under the pointer, on a slip of cloth. */
 .readout {
@@ -179,26 +102,6 @@ body,
   font: 700 13px/1.2 var(--text);
   color: var(--cream-soft);
 }
-.zoom {
-  right: 8px;
-  bottom: calc(var(--foot-h, 0px) + 60px);
-  flex-direction: column;
-  gap: 2px;
-}
-.zoom button {
-  font-size: 16px !important;
-}
-.zoom .level {
-  min-width: var(--tap);
-  padding: 4px 0;
-  text-align: center;
-  font: 700 13px/1 var(--text);
-  color: var(--cream);
-  background: var(--shade);
-  border: 2px solid var(--night);
-  box-sizing: border-box;
-}
-
 /* A level nobody has reached: dark, with a note in the middle. */
 .unreached {
   position: fixed;
@@ -263,11 +166,6 @@ body,
 
 .panel {
   position: fixed;
-  top: 64px;
-  right: 0;
-  /* Leaves the level and zoom plates (and the debug line) uncovered below it. */
-  max-height: calc(100% - 64px - 290px);
-  width: min(380px, 40vw);
   z-index: 1;
   overflow-y: auto;
   box-sizing: border-box;
@@ -276,19 +174,6 @@ body,
   display: grid;
   align-content: start;
   gap: 8px;
-}
-@media (max-width: 640px) {
-  .panel {
-    top: auto;
-    left: 0;
-    bottom: 0;
-    width: auto;
-    max-height: var(--sheet);
-  }
-  /* The sheet covers the zoom buttons' corner; pinch still zooms while it is open. */
-  #hud:has(.panel:not([hidden])) :is(.zoom, .readout, .debug, .mapbtns) {
-    display: none;
-  }
 }
 .panel-head {
   /* The title and ✕ stay in view while the page under them scrolls (Morgan's playtest). */
@@ -476,14 +361,4 @@ body,
   padding: 2px 4px;
   margin-left: 6px;
   vertical-align: 2px;
-}
-/* The build's version at the end of the clock's second line: quiet, read-only (the Saves sheet
-   gives the full build). */
-.clock .version {
-  float: right;
-  margin-left: 8px;
-  font: 700 12px/1.6 var(--text);
-  font-style: normal;
-  color: var(--cream-soft);
-  opacity: 0.8;
 }

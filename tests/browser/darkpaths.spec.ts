@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle, tick } from './helpers';
+import { openSheet, phoneRules, settle, tick } from './helpers';
 
 // 6E Slice 5 (V-263), in its own spec so the smoke keeps its time, at 390 px and paused, on Day 1:
 // the Strange ways law has its row after Killing and is set at once while paused; the
@@ -21,8 +21,7 @@ test('the Strange ways row is set while paused, and the moot laws show their hea
   await expect(panel.getByTestId('dark-line')).toBeHidden();
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByTestId('open-laws').click();
+  await openSheet(page, 'laws');
   const order = await panel
     .locator('.lawfold')
     .evaluateAll((f) => f.map((x) => (x as HTMLElement).dataset['law']));

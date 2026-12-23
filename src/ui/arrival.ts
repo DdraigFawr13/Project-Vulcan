@@ -33,6 +33,8 @@ export function showArrival(
   );
   const cards = el('div', { class: 'cards' });
   for (const p of people) cards.append(personCard(p, portrait(p)));
+  const key = 'On each bar, the red tick is as far as that skill can grow.';
+  head.append(el('p', { class: 'key', 'data-testid': 'skill-key' }, key));
   const more = el('div', { class: 'more', 'aria-hidden': 'true' });
   more.append(el('span', {}, `Scroll for all ${people.length} ▾`));
   // The hint goes once the last card is in view.

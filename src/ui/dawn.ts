@@ -1,6 +1,6 @@
 // The dawn page (P2.9): each morning, yesterday in numbers, from the worker's tally, and who
 // declined what, from the ledger. It opens by itself only at 1×, with no other sheet up, so a
-// fast run is never interrupted; ⋯ → Yesterday opens it at any time. Shows; decides nothing.
+// fast run is never interrupted; the book → Yesterday opens it at any time. Shows; decides nothing.
 import type { LedgerLine, YesterdayView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
@@ -23,9 +23,13 @@ export class Dawn {
   private readonly panel: Panel;
   private readonly lines: () => readonly LedgerLine[];
 
-  constructor(panel: Panel, lines: () => readonly LedgerLine[]) {
+  /** The page opened by itself: the menu and the book follow. */
+  private readonly opened: () => void;
+
+  constructor(panel: Panel, lines: () => readonly LedgerLine[], opened: () => void) {
     this.panel = panel;
     this.lines = lines;
+    this.opened = opened;
   }
 
   /** A world began or loaded: its first morning is not shown. */
@@ -44,7 +48,9 @@ export class Dawn {
     }
     if (key === this.seen) return;
     this.seen = key;
-    if (key && slow && this.panel.kind === undefined && shownAtDawn()) this.show();
+    if (!key || !slow || this.panel.kind !== undefined || !shownAtDawn()) return;
+    this.show();
+    this.opened();
   }
 
   show(): void {

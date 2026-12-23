@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { alertText, phoneRules, settle, skipOnce } from './helpers';
+import { alertText, openSheet, phoneRules, settle, skipOnce } from './helpers';
 
 // P6.6 (V-158, V-159, V-146), in its own spec so the smoke keeps its time: Hunger rations set on
 // Day 1 makes the band's grievance shared at once (anvil, smoke and tallow all form a faction by
@@ -15,8 +15,7 @@ test('a faction petitions on the Laws sheet, and the mood word opens its causes'
   await settle(page, 'smoke', 2);
   const panel = page.getByTestId('panel');
   const laws = async () => {
-    await page.getByRole('button', { name: /^More/ }).click();
-    await page.getByTestId('open-laws').click();
+    await openSheet(page, 'laws');
   };
   await laws();
   await expect(panel.getByTestId('standing')).toContainText('50 · Steady');

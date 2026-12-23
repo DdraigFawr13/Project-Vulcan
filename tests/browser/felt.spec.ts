@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { phoneRules, settle, tick } from './helpers';
+import { openSheet, phoneRules, settle, tick } from './helpers';
 
 // 6D Slice 8 part 1 (V-260), in its own spec, at 390 px and paused: the town page's Show the
 // market opens the market page; month jumps until a strain is half way to its mark (smoke's first
@@ -27,7 +27,7 @@ test('the market page opens from the town page; a strain shows on the Build shee
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'smoke', 1, true, 'note');
   const panel = page.getByTestId('panel');
-  await page.getByTestId('stage').click();
+  await page.getByTestId('menu-valley').click();
   await panel.getByTestId('show-market').click();
   await expect(panel.getByTestId('market-row').first()).toContainText('Not granted yet');
   await expect(panel).toContainText('Carts this year');
@@ -37,8 +37,7 @@ test('the market page opens from the town page; a strain shows on the Build shee
   const felt = panel.getByTestId('build-felt');
   for (let n = 0; n < 6; n += 1) {
     await monthOnce(page);
-    await page.getByRole('button', { name: /^More/ }).click();
-    await page.getByTestId('open-build').click();
+    await openSheet(page, 'build');
     if (await felt.count()) break;
     await page.keyboard.press('Escape');
   }

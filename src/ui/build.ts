@@ -160,7 +160,7 @@ export class BuildSheet {
         el('p', { class: 'problem', role: 'alert' }, 'No ground near the green fits a house'),
       );
     if (!open.length && !view.noGround)
-      rows.push(el('p', { class: 'muted' }, 'Nothing is planned.'));
+      rows.push(el('p', { class: 'muted' }, 'None planned yet. People house themselves in time.'));
     for (const h of open) rows.push(...this.plan(h));
     for (const h of homes.filter((h) => h.state === 'built')) {
       rows.push(planLine(h));

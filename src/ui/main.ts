@@ -11,6 +11,7 @@ import {
 } from '../worker/index.ts';
 import { showArrival } from './arrival.ts';
 import { finding } from './finding.ts';
+import { HiddenTab } from './hiddentab.ts';
 import { keepClear } from './insets.ts';
 import { gameKey } from './keys.ts';
 import { Hud, type PanelButton } from './hud.ts';
@@ -36,8 +37,7 @@ const worker = spawnSimWorker(debug);
 const send = (message: ToWorker): void => worker.postMessage(message);
 let ready = false;
 /** The level on screen (0 the surface), how many lie below, and which of them are reached. */
-let level = 0;
-let depth = 0;
+let [level, depth] = [0, 0];
 let reached: boolean[] = [];
 let worldTick = 0;
 let [waiting, stopped, frame] = [false, false, 0];
@@ -48,7 +48,8 @@ let covering = true;
 /** The running world's valley and people, and whether the band has just arrived (P2.1). */
 let place = '';
 let people: readonly PersonView[] = [];
-let green: { text: string; again: boolean } | undefined; // where the cart stopped (arrival)
+let green: Extract<FromWorker, { type: 'ready' }>['green']; // where the cart stopped (arrival)
+let spot: { x: number; y: number } | undefined; // the green, for the map's list
 let arriving = false;
 /** The title screen while it is up (P2.1), waiting for a loaded save's first snapshot. */
 let title: Title | undefined;
@@ -80,6 +81,10 @@ const hud = new Hud(
     why: (id) => send({ type: 'why', id }),
     zoom: (direction) => renderer.zoomStep(direction),
     level: (direction) => setLevel(level + direction),
+    surface: () => setLevel(0),
+    names: (on) => renderer.showNames(on),
+    green: () => (setLevel(0), spot && renderer.lookAt(spot.x, spot.y)),
+    closePanel: () => closePanel(),
     reload: () => location.reload(),
     togglePanel: (kind) => (panel.kind === kind ? closePanel() : openPanel(kind)),
     dismissed: () => saves.dismissed(),
@@ -107,7 +112,8 @@ const panel = new Panel(
     newGame: (next) => roll(next),
     chronicle: () => sheets.chronicle(),
     trips: () => send({ type: 'trips' }),
-    showAt: (x, y) => void (setLevel(0, true), renderer.focus(x, y, panel.below())),
+    showAt: (x, y) => find.focus(x, y),
+    page: (kind) => openPanel(kind),
     close: () => closePanel(),
   },
   debug,
@@ -116,11 +122,14 @@ const stops = new Stops(panel, (settings, pauseWords) => {
   send({ type: 'setStops', stops: settings });
   hud.time.pauseKinds(pauseWords);
 });
+const find = finding(renderer, panel, (z) => setLevel(z, true));
 const sheets = new Sheets({
   root: hudRoot,
+  menu: hud.menu.root,
   panel,
   send,
   tick: () => worldTick,
+  place: () => place,
   lines: () => saves.ledger,
   show: (x, y, z, keep) => {
     if (!keep) closePanel();
@@ -128,11 +137,11 @@ const sheets = new Sheets({
     renderer.lookAt(x, y);
     renderer.mark({ x, y });
   },
-  opened: (kind) => hud.showPanel(kind),
+  opened: () => (hud.fold(), hud.showPanel(panel.kind)),
   drawPeople: (list) => renderer.setPeople(list),
   speed: setSpeed,
-  asks: (waiting) => hud.showAsks(waiting),
-  ...finding(renderer, panel, (z) => setLevel(z, true)),
+  asks: (waiting) => hud.menu.asks(waiting),
+  ...find,
 });
 keepClear(renderer, hudRoot, hud.bar);
 stops.more = () => sheets.recapRows();
@@ -168,6 +177,7 @@ function setLevel(z: number, keep = false): void {
 }
 
 function openPanel(kind: PanelButton): void {
+  hud.fold();
   renderer.mark(undefined);
   if (kind === 'ledger') panel.showLedger(saves.ledger);
   else if (kind === 'region') send({ type: 'region' });
@@ -192,8 +202,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       renderer.setMapSize(message.width, message.height, message.green);
       ready = true;
       depth = message.depth;
-      reached = [];
-      level = 0;
+      [reached, level] = [[], 0];
       orders.clear();
       hud.showLevel(0, depth, []);
       place = message.place;
@@ -203,13 +212,12 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       sheets.setPeople(people, message.seed);
       // A loaded world starts paused, like a new one.
       pace.reset();
-      hud.time.reset();
+      hud.reset();
       if (message.from === 'save') {
         closePanel();
         saves.loaded();
         covering = true;
-        // A loaded world starts paused even if the tab was hidden while it loaded.
-        if (hiddenAt !== undefined) hiddenAt = 0;
+        hidden.loaded();
       }
     } else if (message.type === 'snapshot') {
       waiting = false;
@@ -226,13 +234,15 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       pace.snapshot(message);
       sheets.snapshot(message);
       renderer.setGoods(message.goods, message);
-      if (message.build) renderer.setBuild(message.build);
+      if (message.build) ((spot = message.build.green), renderer.setBuild(message.build));
       panel.setStock(message.stock, message.leftovers);
       renderer.setAura(message.aura);
       hud.showLevel(level, depth, reached);
       hud.fps = Math.round(renderer.fps());
       if (debug) hud.showTiming(message.timing);
-      hud.showClock({ ...message, mood: message.law.colony.mood, colony: message.law.colony });
+      const { mood, charter } = message.law.colony;
+      hud.showClock({ ...message, mood, name: charter?.name ?? place });
+      hud.map.setBell(message.law.bell.ringing);
       saves.seen(message.tick);
       const date = `Day ${message.clock.day} of ${message.clock.monthName}, Year ${message.clock.year}`;
       if (title && titleWaits) {
@@ -259,7 +269,8 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
         if (!sheets.town.inspected(message.tile))
           panel.showTile(message.tile, depth, orders.noticeFor(message.tile));
         renderer.mark(message.tile);
-        hud.showPanel(undefined);
+        hud.fold();
+        hud.showPanel(panel.kind);
       }
     } else if (message.type === 'item') sheets.showItem(message.item);
     else if (message.type === 'animalPage') sheets.showAnimal(message.page);
@@ -324,27 +335,19 @@ function lookAgain(): void {
 }
 const onKey = (e: KeyboardEvent): void =>
   gameKey(e, hudRoot!, {
-    close: () => (hud.time.fold(), closePanel()),
+    close: () => (hud.fold(), closePanel()),
     pause: pace.toggle,
     speed: setSpeed,
     zoom: (direction) => renderer.zoomStep(direction),
     level: (d) => (debug || reached[level + d - 1] || level + d === 0) && setLevel(level + d),
   });
 
-// A hidden tab pauses, so no game time passes unseen, and resumes at its speed when shown again.
-let hiddenAt: typeof pace.speed | undefined;
-function onVisibility(): void {
-  if (document.hidden && hiddenAt === undefined) {
-    // The standby copies are written as they come; ask for a fresh autosave too, which lands if
-    // the tab is only switched away.
-    saves.autosave();
-    hiddenAt = pace.speed;
-    if (pace.speed !== 0 || pace.skipping) send({ type: 'setSpeed', speed: 0 });
-  } else if (!document.hidden && hiddenAt !== undefined) {
-    if (!stopped && hiddenAt !== 0) send({ type: 'setSpeed', speed: hiddenAt });
-    hiddenAt = undefined;
-  }
-}
+const hidden = new HiddenTab(
+  pace,
+  send,
+  () => saves.autosave(),
+  () => !stopped,
+);
 
 // A page kept in the back-forward cache keeps its worker; only a real unload stops it.
 const onPageHide = (e: PageTransitionEvent): void => {
@@ -353,12 +356,12 @@ const onPageHide = (e: PageTransitionEvent): void => {
 
 addEventListener('keydown', onKey);
 addEventListener('pagehide', onPageHide);
-document.addEventListener('visibilitychange', onVisibility);
+document.addEventListener('visibilitychange', hidden.changed);
 import.meta.hot?.dispose(() => {
   stop();
   removeEventListener('keydown', onKey);
   removeEventListener('pagehide', onPageHide);
-  document.removeEventListener('visibilitychange', onVisibility);
+  document.removeEventListener('visibilitychange', hidden.changed);
   renderer.destroy();
 });
 

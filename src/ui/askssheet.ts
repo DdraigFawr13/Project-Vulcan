@@ -1,4 +1,4 @@
-// The Asks sheet (6C Slice 4, V-237), first under ⋯: who wants something of the colony and what
+// The Asks sheet (6C Slice 4, V-237), the menu's Moot: who wants something of the colony and what
 // answering brings or costs. The colony answers as a colony (V-041): Take up puts an ask into the
 // work at second, the Work sheet's 1 to 4 stepper then moves it, and Let pass lets it go; a guest's
 // ask is yes or no. Nothing here names who works it. Every word is the worker's `AsksView`.
@@ -109,7 +109,7 @@ export class AsksSheet {
     this.key = key;
     panel.showView(
       'asks',
-      'Asks',
+      'The moot',
       asksRows(view, {
         take: (ask, level) => this.send('takeAsk', { ask, level }),
         pass: (ask) => this.send('passAsk', { ask }),
