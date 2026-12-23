@@ -39,6 +39,7 @@ import { clothesPlate } from './clothesview.ts';
 import { fieldFrames } from './fields.ts';
 import { landWorks } from './landworks.ts';
 import { pastureFrames } from './flock.ts';
+import { burningHouses } from './burning.ts';
 import { fireGoods, workBars } from './fires.ts';
 import { jobBars } from './jobbars.ts';
 import { metalStatus } from './metalstatus.ts';
@@ -103,6 +104,7 @@ export function goodsOf(world: WorldState): GoodsView {
     ],
     fires: fireGoods(world),
     lit: litGoods(world),
+    burning: burningHouses(world),
     work: [...workBars(world), ...jobBars(world)],
     fields: [...fieldFrames(world), ...pastureFrames(world)],
     landworks: landWorks(world),

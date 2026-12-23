@@ -73,6 +73,8 @@ export interface WeatherView {
   words: string;
   /** Degrees C on the valley floor. */
   temperature: number;
+  /** The words say snow: 1 falling, 2 a blizzard; for the flecks over the map. */
+  falling?: 1 | 2;
 }
 
 /** A strong aura spot, for the map's glow: its school id and where it lies. */

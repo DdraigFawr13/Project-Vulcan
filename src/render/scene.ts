@@ -11,6 +11,7 @@ import { storeChunk, type LevelArrays } from './chunk-store.ts';
 import { frameIndex, groundFrame, TILE, variantOf } from './frames.ts';
 import { BUILDINGS, ITEMS, PEOPLE, WILD } from './sheets.ts';
 import type { Spot } from './finder.ts';
+import { cullEachFrame } from './cull.ts';
 import { Backdrop, FADE } from './fade.ts';
 import { HoverMark, tileUnder } from './hover.ts';
 import { Overview } from './overview.ts';
@@ -90,6 +91,7 @@ export class ValleyScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.backdrop = new Backdrop(this);
     for (const sheet of [...GROUND_SHEETS, NATURE, PEOPLE, ITEMS, BUILDINGS, WILD])
       this.load.atlas(sheet, `art/${sheet}.png`, `art/${sheet}.json`);
   }
@@ -103,7 +105,7 @@ export class ValleyScene extends Phaser.Scene {
     this.snowFrame = ground(`${content.terrain.generator.rock.snowArt}.1`);
     const { fogArt } = content.terrain.generator.underground;
     this.dark = ground(`${fogArt}.1`);
-    this.backdrop = new Backdrop(this);
+    cullEachFrame(this);
     this.iceFrame = ground('tile.ice.1');
     this.featureFrames = content.features.map((f) => nature(f.art));
     const { kinds } = content.terrain;
@@ -225,6 +227,11 @@ export class ValleyScene extends Phaser.Scene {
     tiles.blank(AURA);
     for (const { x, y, frame, alpha } of glowTiles(this.auraSpots, this.z))
       tiles.put(AURA, this.waterFrame(frame), x, y)?.setAlpha(alpha);
+  }
+
+  /** The surface's arrays, whatever level is on screen, for its light and shadows. */
+  get surface(): LevelArrays | undefined {
+    return this.levels[0];
   }
 
   private show(): void {
