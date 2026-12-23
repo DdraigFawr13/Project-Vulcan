@@ -41,6 +41,9 @@ test('why? answers on the card; ✕ or a page folds it to a line that keeps the 
   const at = await tick(page);
   await card().locator('.why').click();
   await expect(card().getByTestId('chain').locator('.line').first()).toBeVisible();
+  // However long the chain, a choice stays in reach.
+  await expect(card().locator('button.cardplate').first()).toBeInViewport({ ratio: 1 });
+  expect(await phoneRules(page)).toEqual([]);
   await card().locator('.why').click();
   await expect(card().getByTestId('chain')).toHaveCount(0);
   const title = (await page.getByTestId('card-title').textContent())!;
