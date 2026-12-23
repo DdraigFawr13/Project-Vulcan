@@ -15,7 +15,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 - [x] Slice 5, one person and the book (UI): one person (V-409); the book (V-410), 2026-12-23
 - [x] Slice 6, tapped things, cards and wide screens (UI): part 1, tapped things and cards (V-411); part 2, wide and start screens (V-412), 2026-12-23
 - [x] Slice 7, light, night, snow and fire on the map (UI), 2026-12-23 (V-414)
-- [ ] Slice 8, map people: round `questions-8u-s8-1` (V-413), recommendations taken; part 1, standing and walking (V-415), 2026-12-23; then part 2
+- [x] Slice 8, map people: round `questions-8u-s8-1` (V-413), recommendations taken; part 1, standing and walking (V-415); part 2, work and hurts (V-416), 2026-12-23
 - [ ] Review
 
 ## What stays

@@ -8,4 +8,4 @@ export { dyesOf, worn } from './parts.ts';
 export type { Part, Rows } from './parts.ts';
 export { SHEET } from './picture.ts';
 export { stand } from './stand.ts';
-export type { Stance, Stood } from './stand.ts';
+export type { Stance, Stood, Wound } from './stand.ts';

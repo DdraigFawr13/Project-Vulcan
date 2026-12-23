@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import type { CoatView, PersonView, WalkerView } from '../worker/index.ts';
 import { lieAt } from './asleep.ts';
 import { AtWork, type Dressed, type Seen } from './at-work.ts';
-import { heightOf, lookOf, type Look } from './folk/index.ts';
+import { heightOf, lookOf, type Look, type Stance, type Wound } from './folk/index.ts';
 import { FolkPictures, GROUND } from './folkpictures.ts';
 import { headingOf, stepAt, type Facing } from './gait.ts';
 import { glintOn } from './magicsigns.ts';
@@ -19,8 +19,7 @@ import { inSpan, viewOf } from './view.ts';
 const TILE = 32;
 /** Everyone's layer: over the features and the aura glow, under the selection marks. */
 const DEPTH = 8;
-/** The unburied dead are drawn grey (P5.8); a carried person lies a few pixels off their carrier. */
-const GREY = 0x8a8a8a;
+/** A carried person lies a few pixels off their carrier. */
 const CARRIED = { x: 4, y: 7 };
 /** Within the layer the nearer are drawn over the farther: the lying under who stands by them, the
  * carried over their carrier. */
@@ -36,7 +35,12 @@ const hidden = (lying: string | undefined): boolean => lying === 'buried' || lyi
 /** On the ground, hurt or dead: not one of those asleep, who may still be walking to bed. */
 const isDown = (lying: string | undefined): boolean => !!lying && lying !== 'asleep';
 
+/** The hurts of someone that show on the map, as their Health tab has them. */
+const woundsOf = (w: WalkerView): Wound[] =>
+  (w.health?.parts ?? []).flatMap(({ id, shows }) => (shows ? [{ part: id, shows }] : []));
+
 interface Shown extends Dressed {
+  body: Phaser.GameObjects.Image;
   view: PersonView;
   look: Look;
   facing: Facing;
@@ -71,6 +75,8 @@ export class PeopleSprites {
   private tried: CoatView | undefined;
   private z = 0;
   private readonly trails = new Trails();
+  /** The hurts that show on each person. */
+  private readonly wounds = new Map<number, Wound[]>();
   /** What each walker is seen doing (V-194), from the latest snapshot. */
   private readonly seen = new Map<number, Seen>();
   /** Made once the scene is: until then nobody is drawn. */
@@ -113,6 +119,7 @@ export class PeopleSprites {
       this.seen.set(w.id, { act: w.act, held: w.held, load: w.load });
       if (w.coat) this.coat.set(w.id, w.coat);
       else this.coat.delete(w.id);
+      this.wounds.set(w.id, woundsOf(w));
       const p = this.people.find((q) => q.id === w.id);
       if (!p) continue;
       if (p.z !== w.z) level = true;
@@ -133,7 +140,7 @@ export class PeopleSprites {
   tryCoat(coat: CoatView | undefined): number {
     this.tried = coat;
     const all = [...this.shown.values()];
-    const drawn = all.filter((s) => this.pose(s, true));
+    const drawn = all.filter((s) => this.pose(s, {}, true));
     return coat ? drawn.length : 0;
   }
 
@@ -205,7 +212,7 @@ export class PeopleSprites {
     this.glide(0);
   }
 
-  /** How someone lies or stands: the hurt and the dead turned on the ground, the dead grey, the
+  /** How someone lies or stands: the hurt and the dead turned on the ground, the
    * buried and those away not drawn, and a carried person over their carrier a few pixels off
    * (P5.6, P5.8). Sleepers stand here: `glide` lays them down once they have walked to bed. */
   private restyle(s: Shown): void {
@@ -214,8 +221,6 @@ export class PeopleSprites {
     s.off = st?.carried ? CARRIED : { x: 0, y: 0 };
     s.box.setVisible(!hidden(st?.lying));
     s.body.setCrop().setAngle(0).setPosition(GROUND.x, GROUND.y);
-    if (st?.lying === 'dead') s.body.setTint(GREY);
-    else s.body.clearTint();
     if (st?.lying) this.stage?.work.clear(s);
     this.pose(s);
   }
@@ -296,16 +301,17 @@ export class PeopleSprites {
       // At work they face the side they came from, so the stroke lands on the work (V-194).
       if (seen?.act) s.facing = s.side;
       s.walked = 0;
-      this.pose(s);
+      this.pose(s, work?.stance(s.id, seen));
       work?.draw(s, seen, s.facing);
       return;
     }
     s.facing = headingOf(d.dx, d.dy);
     if (d.dx) s.side = d.dx > 0 ? 'e' : 'w';
     s.walked += delta;
-    this.pose(s);
     // The screen runs behind the world: no stroke is drawn until they have walked there.
-    work?.draw(s, seen && { held: seen.held, load: seen.load }, s.facing);
+    const has = seen && { held: seen.held, load: seen.load };
+    this.pose(s, work?.stance(s.id, has));
+    work?.draw(s, has, s.facing);
   }
 
   /** The first person on the level on screen standing at work with `motion` (any motion when
@@ -336,18 +342,21 @@ export class PeopleSprites {
 
   /** Draws someone as they are now, if anyone can see them (or `now` in any case); whether they
    * are drawn at all. */
-  private pose(s: Shown, now = false): boolean {
+  private pose(s: Shown, doing: Partial<Stance> = {}, now = false): boolean {
     if (!now && !s.near) return false;
     const st = this.lying.get(s.id);
-    const lying = s.abed ? (st?.bed ? 'bed' : 'asleep') : isDown(st?.lying) ? 'down' : undefined;
+    const down = st?.lying === 'dead' ? 'dead' : isDown(st?.lying) ? 'down' : undefined;
+    const lying = s.abed ? (st?.bed ? 'bed' : 'asleep') : down;
     const kept = this.stage?.pictures.show(
       s.body,
       s.look,
       {
+        ...doing,
         facing: lying ? 's' : s.facing,
         step: stepAt(s.walked),
         coat: this.tried ?? this.coat.get(s.id),
         lying,
+        wounds: this.wounds.get(s.id),
       },
       now,
     );

@@ -131,16 +131,25 @@ function trim(px: Uint8ClampedArray): Picture {
   return { x: x0, y: y0, w, h, pixels };
 }
 
+/** Takes the colour out of everything: the dead. */
+function drain(px: Uint8ClampedArray): void {
+  for (let k = 0; k < px.length; k += 4)
+    if (px[k + 3])
+      px.fill((px[k]! * 0.3 + px[k + 1]! * 0.5 + px[k + 2]! * 0.2) * 0.75 + 20, k, k + 3);
+}
+
 /** Draws the parts in order, in these dyes; `shadow` is how broad theirs is beside a human's, none
- * for someone lying down. */
+ * for someone lying down; the `dead` are grey. */
 export function paint(
   parts: readonly Laid[],
   dyes: Readonly<Record<string, string>>,
   shadow: number | undefined,
+  dead = false,
 ): Picture {
   const px = new Uint8ClampedArray(W * H * 4);
   for (const part of parts) lay(px, part, dyes);
   outline(px);
+  if (dead) drain(px);
   if (shadow) shade(px, shadow);
   return trim(px);
 }

@@ -10,9 +10,22 @@ describe('work motions', () => {
     expect(swingAngle(0.55, a)).toBe(a.top);
     expect(swingAngle(0.7, a)).toBe(a.hit);
     expect(swingAngle(0.9999, a)).toBeCloseTo(a.rest, 1);
-    // The hand rises as the tool goes up, and the body dips a pixel on the strike.
-    expect(poseAt('swing', 0.55).tool!.y).toBeLessThan(poseAt('swing', 0).tool!.y);
-    expect(poseAt('swing', 0.7).dy).toBe(1);
+    // The arm goes over the head with the tool, and they lean back on the lift, forward on the strike.
+    expect(poseAt('swing', 0.54).arm).toBeGreaterThan(poseAt('swing', 0).arm + 60);
+    expect(poseAt('swing', 0.54).lean).toBeLessThan(0);
+    expect(poseAt('swing', 0.7).lean).toBeGreaterThan(0);
+  });
+
+  it('moves in every motion, in few enough ways to keep a picture of each', () => {
+    for (const motion of Object.keys(BEATS) as (keyof typeof BEATS)[]) {
+      const ways = new Set<string>();
+      for (let p = 0; p < 1; p += 0.01) {
+        const { arm, lean, kneel } = poseAt(motion, p);
+        ways.add(JSON.stringify([arm, lean, kneel]));
+      }
+      expect(ways.size, motion).toBeGreaterThan(1);
+      expect(ways.size, motion).toBeLessThan(25);
+    }
   });
 
   it('sees a strike pass once, across the wrap from one stroke to the next', () => {

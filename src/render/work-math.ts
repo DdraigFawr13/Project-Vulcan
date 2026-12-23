@@ -24,8 +24,9 @@ export const BEATS: Readonly<Record<Motion, Beat>> = {
 
 /** The held tool's longest side, in map px (V-413). */
 export const TOOL_SIZE = 20;
-/** The angle a tool is carried at while walking to work. */
-export const CARRY_ANGLE = -60;
+/** The angle a tool is held at on the way to work, and at work that does not swing it; and how far
+ * forward the arm that holds it on the way is. */
+export const CARRY = { angle: -60, still: -35, arm: 34 } as const;
 /** Past this angle the lifted tool passes behind the head. */
 export const BEHIND = -95;
 
@@ -40,33 +41,37 @@ export function swingAngle(p: number, a: { rest: number; top: number; hit: numbe
   return a.hit + (a.rest - a.hit) * ease((p - 0.8) / 0.2);
 }
 
-/** How the body sits at phase `p`: shifted `dx`, `dy` (east-facing) and pressed down by
- * `squash` rows (a crouch); for tool motions the tool's angle and how far
- * the hand has gone from where it hangs. */
+/** How someone is at phase `p` of a motion, seen from the side: how far forward the near arm is, in
+ * degrees, how far they lean (in the units of folk/stand.ts), whether they kneel, and the angle of
+ * the tool in their hand. */
 export interface Pose {
-  dx: number;
-  dy: number;
-  squash: number;
-  tool?: { angle: number; x: number; y: number };
+  arm: number;
+  lean: number;
+  kneel?: true;
+  angle: number;
 }
+
+/** Arms and leans go in steps, as each way someone is seen is a picture of its own. */
+const ARM = 10;
+const LEAN = 1.5;
+const step = (n: number, by: number): number => Math.round(n / by) * by || 0;
 
 export function poseAt(motion: Motion, p: number): Pose {
   const a = BEATS[motion].angles;
+  const wave = Math.sin(p * 2 * Math.PI);
+  const early = p < 0.5;
+  const pose = (arm: number, lean: number, angle: number = CARRY.still): Pose => ({
+    ...{ arm: step(arm, ARM), lean: step(lean, LEAN), angle },
+  });
   if (a) {
+    // The arm goes with the tool, over the head at the top; the body leans back on the lift and
+    // forward on the strike.
     const angle = swingAngle(p, a);
-    // The body leans back on the lift and forward on the strike, and dips a pixel as it lands.
-    const lean = p < 0.55 ? -1 : p < 0.8 ? 1 : 0;
-    const dy = p > 0.62 && p < 0.8 ? 1 : 0;
-    // The hand rises about 5 px as the tool goes up (Q1 A).
-    const up = Math.max(0, Math.min(1, (a.rest - angle) / (a.rest - a.top)));
-    const x = lean - Math.round(up * 2);
-    const y = dy - Math.round(up * 5);
-    return { dx: lean, dy, squash: 0, tool: { angle, x, y } };
+    return pose(Math.min(150, 70 - angle * 0.55), p < 0.55 ? -1.5 : p < 0.8 ? 3 : 0, angle);
   }
-  if (motion === 'crouch') return { dx: 0, dy: 0, squash: p < 0.5 ? 4 : 5 };
-  if (motion === 'stir')
-    return { dx: Math.round(Math.sin(p * 2 * Math.PI) * 1.4), dy: 0, squash: 0 };
-  return { dx: 0, dy: p < 0.5 ? 0 : 1, squash: 0 };
+  if (motion === 'crouch') return { ...pose(early ? 62 : 42, early ? 0 : 1.5), kneel: true };
+  if (motion === 'stir') return pose(66 + wave * 12, wave * 1.5);
+  return pose(early ? 78 : 58, 0);
 }
 
 /** Whether a stroke's phase passed `mark` going from `a` to `b` (wrapping at 1). */
@@ -74,7 +79,7 @@ export const crossed = (a: number, b: number, mark: number): boolean =>
   a <= b ? a < mark && b >= mark : b >= mark || a < mark;
 
 /** Where bits leave the work, facing east, from the ground between the feet of someone `tall` px
- * high whose hand hangs at `hand`: the struck spot for a tool, the ground before the feet for a
+ * high whose hand is at `hand`: the struck spot for a tool, the ground before the feet for a
  * crouch, the bench or pot before the chest otherwise. */
 export function strikeAt(
   motion: Motion,
