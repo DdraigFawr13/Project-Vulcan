@@ -1,5 +1,6 @@
 // What is on a person's mind (P6.2, V-154): one line from content, chosen in order: the lowest
-// need under its warning line; else a memory new to them (a run begun) in `life.memory.recentHours`;
+// need under its warning line; else a law they grumble at or refuse, answered in
+// `life.memory.recentHours` (V-402); else a memory new to them (a run begun) in as many hours;
 // else their strongest memory (heaviest, then fresh before lingering, then the most mood); else
 // `life.memory.thoughts.none`. Each list holds a few lines and a person's own hash picks one, so
 // two people with the same memory can say it differently. Fixed text, no randomness.
@@ -70,6 +71,42 @@ function memoryThought(world: WorldState, content: EngineContent, p: number, m: 
   return { text: text.charAt(0).toUpperCase() + text.slice(1), why: m['line'] as number };
 }
 
+/** What someone says of a law they have just come to grumble at or refuse, before they have a day
+ * of it to remember; a hash of person and law picks one. */
+const SAYS: Readonly<Record<string, readonly string[]>> = {
+  grumbles: [
+    "{law}? I'll go along with it, but I don't like it.",
+    '{law}. If we must.',
+    'Nobody asked me about {law}.',
+  ],
+  refuses: ["{law}? I'll have no part of it.", '{law}? Not me.', '{law}? They can keep it.'],
+};
+
+/** The newest answer of theirs since `since` that grumbles or refuses, in their own words. */
+function lawThought(
+  world: WorldState,
+  content: EngineContent,
+  person: number,
+  since: number,
+): Thought | undefined {
+  const a = (world.entities['answer'] ?? [])
+    .filter(
+      (r) => r['person'] === person && SAYS[r['answer'] as string] && (r['at'] as number) >= since,
+    )
+    .reduce<EntityRow | undefined>(
+      (n, r) => (!n || (r['at'] as number) > (n['at'] as number) ? r : n),
+      undefined,
+    );
+  const row = a && (world.entities['law'] ?? []).find((r) => r['law'] === a['law']);
+  const def = a && content.laws.laws.find((l) => l.id === a['law']);
+  const s = def?.settings.find((x) => x.id === ((row?.['setting'] as string) ?? def.start));
+  if (!a || !def || !s) return undefined;
+  const text = fill(pick(SAYS[a['answer'] as string]!, person, def.id), {
+    law: s.against ?? s.days,
+  });
+  return { text: text.charAt(0).toUpperCase() + text.slice(1), why: a['line'] as number };
+}
+
 /** What `person` is thinking now. */
 export function thoughtOf(world: WorldState, content: EngineContent, person: number): Thought {
   const needs = (world.entities['need'] ?? []).filter((n) => n['person'] === person && n['low']);
@@ -86,6 +123,10 @@ export function thoughtOf(world: WorldState, content: EngineContent, person: num
   const recent = held
     .filter((m) => (m['since'] as number) >= since)
     .sort((a, b) => (b['since'] as number) - (a['since'] as number));
+  // Anything that has happened to them since they answered comes before the law.
+  const newest = Math.max(since, (recent[0]?.['since'] as number | undefined) ?? 0);
+  const law = lawThought(world, content, person, newest);
+  if (law) return law;
   for (const m of [...recent, ...strongestFirst(world, content, held)]) {
     const t = memoryThought(world, content, person, m);
     if (t) return t;

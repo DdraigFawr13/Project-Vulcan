@@ -15,6 +15,7 @@ import {
   type Stub,
   type WorldState,
 } from '../engine/index.ts';
+import { orderWords } from './orderwords.ts';
 import type { LedgerLine } from './protocol.ts';
 import { clockView, placeWords } from './views.ts';
 
@@ -66,7 +67,7 @@ export function lineOf(
     id: e.id,
     tick: e.tick,
     type: e.type,
-    text: withBynames(world, e, renderEvent(e, sim.templates)),
+    text: orderWords(world, e) ?? withBynames(world, e, renderEvent(e, sim.templates)),
     causes: [...e.causes],
     why: e.causes.some((c) => c !== world?.begunEvent),
     clock,

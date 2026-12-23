@@ -89,7 +89,7 @@ describe('foraging', () => {
       expect(foraging(world)).not.toEqual([]);
       expect(stored).toBeGreaterThan(0);
       const hungry = allLines(world).filter(
-        (e) => e.type === 'need.low' && e.data['word'] === 'hungry',
+        (e) => e.type === 'need.low' && String(e.data['word']).startsWith('hungry'),
       );
       expect(hungry).toEqual([]);
       // 6 to 9 s alone on the 250-tile valley (V-202), over the 15 s default on CI's two cores.

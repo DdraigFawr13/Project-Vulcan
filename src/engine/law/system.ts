@@ -2,8 +2,8 @@
 // is the player's only say; everyone weighs it themselves. Each hour it sees whether a held memory
 // changes an answer, and at the hour a refuser's day differs from the law's, it writes that they
 // kept the customary hours and who saw it, who then remember it (and may lean the same way).
-import { clockAt, type LawSettingDef } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { clockAt, TICKS_PER_HOUR, type LawSettingDef } from '../core/index.ts';
+import { addEntity, alive } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { answerAll, answered, answersOf, LAW_TABLES, reweigh } from './answer.ts';
@@ -44,15 +44,22 @@ export function decree(ctx: SystemContext, law: string, setting: string, cause: 
 }
 
 /** At the hour a refuser's day and the law's part, they keep the customary hours with a line;
- * whoever sees it remembers it. A grumbler's day ends with the memory of it refreshed. */
+ * whoever sees it remembers it. A grumbler ends the day with the memory of it, unless
+ * they came to grumble only once the hours past the custom had begun, or lie hurt (V-402). */
 function partings(ctx: SystemContext, law: string, s: LawSettingDef, hour: number): void {
   const { world, content } = ctx;
   const mine = hoursFor(world, content, s);
   const custom = customaryHours(world, content);
   const people = world.entities['person'] ?? [];
   const parts = mine.workTo > custom.workTo ? custom.workTo : mine.workTo;
+  const began = world.tick - Math.max(0, mine.workTo - custom.workTo) * TICKS_PER_HOUR;
   if (hour === mine.workTo && s.grumbled)
-    for (const a of answersOf(ctx, law).filter((r) => r['answer'] === 'grumbles'))
+    for (const a of answersOf(ctx, law).filter(
+      (r) =>
+        r['answer'] === 'grumbles' &&
+        (r['at'] as number) <= began &&
+        alive(world).some((p) => p.id === r['person'] && p['doing'] !== 'hurt'),
+    ))
       addMemory(ctx, a['person'] as number, s.grumbled, a['line'] as number);
   if (hour !== parts || mine.workTo === custom.workTo) return;
   for (const a of answersOf(ctx, law).filter((r) => r['answer'] === 'refuses')) {

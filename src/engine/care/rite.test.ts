@@ -63,8 +63,15 @@ describe('the dead law', () => {
     expect(against.length, 'smoke holds a faith against burning').toBeGreaterThan(0);
     for (const r of against) {
       const say = setting('burn').faithSay![faithOf(w, r['person'] as number)!]!;
-      const line = answered.find((e) => e.actors.includes(r['person'] as number))!;
-      expect(String(line.data['reasons'])).toContain(say);
+      const row = w.entities['answer']!.find(
+        (a) => a['law'] === LAW && a['person'] === r['person'],
+      )!;
+      expect(row['con']).toContain(say);
+      // The line gives only the reasons for the answer it tells (V-402).
+      const line = answered.find((e) => e.id === row['line'])!;
+      const reasons = String(line.data['reasons']);
+      if (row['answer'] === 'obeys') expect(reasons).not.toContain(say);
+      else expect(reasons).toContain(say);
     }
   });
 
