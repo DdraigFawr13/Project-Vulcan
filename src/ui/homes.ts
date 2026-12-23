@@ -46,7 +46,9 @@ export function households(
   });
   const placed = new Set(housed.flatMap((h) => h.people));
   const rest = colony.filter((p) => !placed.has(p.id));
-  const none = rest.filter((p) => !p.taken && !dead(p.id)).map((p) => p.id);
+  const roofless = rest.filter((p) => !p.taken && !dead(p.id));
+  const none = roofless.filter((p) => p.status !== 'outlaw').map((p) => p.id);
+  const out = roofless.filter((p) => p.status === 'outlaw').map((p) => p.id);
   const lost = rest.filter((p) => !p.taken && dead(p.id)).map((p) => p.id);
   const taken = rest.filter((p) => p.taken).map((p) => p.id);
   return [
@@ -54,6 +56,7 @@ export function households(
     ...housed.filter((h) => !h.needs),
     ...group(-1, 'No home yet', none),
     ...group(-2, 'Not yet buried', lost),
+    ...group(-4, 'Outlawed', out),
     ...group(-3, 'Taken by the Fair Folk', taken),
   ];
 }

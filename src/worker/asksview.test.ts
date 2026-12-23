@@ -47,6 +47,22 @@ describe('the Asks sheet', () => {
     );
   });
 
+  it('names a few who refuse the lord and counts a crowd (8U Slice 4)', () => {
+    const { w, ask } = world();
+    ask({});
+    const says = () => asksView(w, line).open[0]!.work;
+    const refuse = (name: string) =>
+      addEntity(w, 'answer', {
+        person: addEntity(w, 'person', { name, status: 'alive' }),
+        law: content.lord.tithe.law,
+        answer: 'refuses',
+      });
+    ['Asga', 'Vigil', 'Siga', 'Torna'].forEach(refuse);
+    expect(says()).toMatch(/^Lord law: Asga, Vigil, Siga and Torna refuse the Lord law/);
+    refuse('Bjorn');
+    expect(says()).toMatch(/^Lord law: 5 of \d+ refuse the Lord law/);
+  });
+
   it('says a taken book ask comes off the schoolroom shelf (6C review q4)', () => {
     const { w, ask } = world();
     ask({ state: 'taken', level: 2, tool: '', good: 'book', quality: '', what: 'a book' });

@@ -9,6 +9,7 @@ import {
   asksOf,
   keptBooks,
   clockAt,
+  list,
   liveAsks,
   lordRow,
   pronounsOf,
@@ -162,6 +163,9 @@ function progressOf(world: WorldState, a: EntityRow): string {
   return `${head}${a['tool'] ? triesOf(world, a) : ''}`;
 }
 
+/** Above this many who refuse the lord, they are counted, not named. */
+const NAMED = 4;
+
 /** Who works it, and under the Lord law who will not. */
 function workOf(world: WorldState, a: EntityRow): string {
   switch (a['source']) {
@@ -174,7 +178,7 @@ function workOf(world: WorldState, a: EntityRow): string {
         )
         .map((r) => ids.get(r['person'] as number)!);
       const who = refuse.length
-        ? `${refuse.join(' and ')} refuse${refuse.length > 1 ? '' : 's'} the Lord law and will not work ${lordHis(world)} asks. `
+        ? `${refuse.length > NAMED ? `${refuse.length} of ${ids.size}` : list(refuse)} refuse${refuse.length > 1 ? '' : 's'} the Lord law and will not work ${lordHis(world)} asks. `
         : '';
       return `Lord law: ${who}Anyone who grumbles at it works them a quarter slower.`;
     }

@@ -75,6 +75,7 @@ describe('People by home', () => {
     who(7, { status: 'dead' }),
     who(8, { status: 'stranger' }),
     who(9, { status: 'buried' }),
+    who(10, { status: 'outlaw' }),
   ];
   const walkers = new Map<number, WalkerView>([
     [3, { id: 3, needsYou: 'Starving' } as WalkerView],
@@ -93,6 +94,7 @@ describe('People by home', () => {
       ['The hall', [1], 0],
       ['No home yet', [4, 5], 0],
       ['Not yet buried', [7], 0],
+      ['Outlawed', [10], 0],
       ['Taken by the Fair Folk', [6], 0],
     ]);
   });
