@@ -1,14 +1,14 @@
 // The band's answers to a law (P4.8, V-091): worked out for everyone when its setting changes,
 // and again for someone when a memory that weighs on it is added. Obeys keeps the law's hours;
-// grumbles keeps them and remembers it; refuses keeps the customary hours.
+// grumbles keeps them and remembers it once done; refuses keeps the customary hours.
 import { list, TICKS_PER_DAY, type EntityRow, type LawSettingDef } from '../core/index.ts';
 import { addEntity, removeEntity, type Schemas, alive } from '../entity/index.ts';
 import { foldOf } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { lawDef, lawRow } from './hours.ts';
+import { lawDef, lawRow, settingOf } from './hours.ts';
 import { shareOf } from './share.ts';
-import { weigh, type Weighed } from './weigh.ts';
+import { spiritsMoved, weigh, type Weighed } from './weigh.ts';
 
 export const LAW_TABLES: Schemas = {
   /** A law whose setting was changed: its setting id, the line that set it and when. */
@@ -54,6 +54,35 @@ function tellRefused(ctx: SystemContext, s: LawSettingDef, told: Told[]): void {
   });
 }
 
+/** A weighing about to be told; `split` when it settles a split over one stranger. */
+type Answering = Weighed & { split?: true };
+
+/** What an answer line gives as its grounds (V-402): only what weighed its way, for keeping the law
+ * or against it, with the lines behind it; what is new since their last answer (`row`) first. The
+ * other side is on their answer row, which the Laws sheet shows under its own heading. A split's answer
+ * (`answerNow`) gives both: what spoke for a stranger speaks against a law that turned them away. */
+function grounds(w: Answering, row: EntityRow | undefined): { reasons: string; cites: number[] } {
+  if (w.split)
+    return {
+      reasons: [...w.against, ...w.for].slice(0, 3).join(', ') || 'no more to it',
+      cites: w.cites,
+    };
+  const keeps = w.answer === 'obeys';
+  const words = keeps ? w.for : w.against;
+  const cites = keeps ? w.citesFor : w.citesAgainst;
+  const split = (side: string) => ((row?.[side] as string | undefined) ?? '').split('|');
+  const before = split(keeps ? 'pro' : 'con');
+  const fresh = row ? words.filter((r) => !before.includes(r)) : [];
+  // Nothing new on that side: a change of spirits may be what turned them.
+  const moved = row
+    ? spiritsMoved([...split('pro'), ...split('con')], [...w.for, ...w.against])
+    : 0;
+  if (!fresh.length && (keeps ? moved > 0 : moved < 0))
+    fresh.push(`in ${keeps ? 'better' : 'lower'} spirits than before`);
+  const said = [...new Set([...fresh, ...words])].slice(0, 3).join(', ');
+  return { reasons: said || (keeps ? 'no more to it' : 'it asks too much'), cites };
+}
+
 interface Told {
   person: number;
   name: string;
@@ -67,15 +96,15 @@ function record(
   law: string,
   s: LawSettingDef,
   p: EntityRow,
-  w: Weighed,
+  w: Answering,
   causes: number[],
   row: EntityRow | undefined,
   told = (row?.['told'] as string | undefined) ?? '',
 ): Told | undefined {
   const fresh = w.answer === 'refuses' && told !== s.id;
-  const reasons = [...w.against, ...w.for].slice(0, 3).join(', ') || 'no more to it';
+  const { reasons, cites } = grounds(w, row);
   const line = ctx.emit('law.answered', {
-    causes: [...new Set([...causes, ...w.cites])],
+    causes: [...new Set([...causes, ...cites])],
     actors: [p.id],
     data: {
       name: p['name'] as string,
@@ -107,8 +136,22 @@ function record(
       left: shareOf(ctx, s),
       flouted: -1,
     });
-  if (w.answer === 'grumbles' && s.grumbled) addMemory(ctx, p.id, s.grumbled, line);
+  if (w.answer === 'grumbles' && s.grumbled && !lived(s)) addMemory(ctx, p.id, s.grumbled, line);
   return fresh ? { person: p.id, name: p['name'] as string, line } : undefined;
+}
+
+/** Whether `s` asks something of the days to come (hours, a share of food, the lord's share), so a
+ * grumbler has nothing to remember until they have done it (V-402): at the end of a day worked
+ * (system.ts), held back from food (rations.ts), or the share carried (`grudged`). */
+const lived = (s: LawSettingDef): boolean => !!s.hours || !!s.share || s.tithe !== undefined;
+
+/** `person` did what `law` asks: a grumbler remembers it, citing their answer. A law that asks no
+ * share (Defiant) is carried for by choice, so it leaves nothing to remember. */
+export function grudged(ctx: SystemContext, law: string, person: number): void {
+  const s = settingOf(ctx.world, ctx.content, law);
+  const a = answersOf(ctx, law).find((r) => r['person'] === person);
+  if (s.grumbled && s.tithe !== 0 && a?.['answer'] === 'grumbles')
+    addMemory(ctx, person, s.grumbled, a['line'] as number);
 }
 
 /** Whether everyone weighs `s` while it stands: not the law's start (the custom asks nothing), nor
@@ -170,7 +213,7 @@ export function reweigh(ctx: SystemContext, law: string, s: LawSettingDef): void
       .split(',')
       .some((k) => k.startsWith('faction:') && !(row['mems'] as string).split(',').includes(k));
     if (at && ctx.world.tick < at + settle && !joined) continue;
-    if (w.answer !== row['answer']) add(record(ctx, law, s, p, w, [], row));
+    if (w.answer !== row['answer']) add(record(ctx, law, s, p, w, set ? [set] : [], row));
     else row['mems'] = w.mems;
   }
   tellRefused(ctx, s, told);
@@ -192,8 +235,9 @@ export function answerNow(
   const will = w.will + shift.by;
   const answer = will >= dial.obey ? 'obeys' : will >= dial.grumble ? 'grumbles' : 'refuses';
   const join = (a: string[], b: string[]) => [...new Set([...a, ...b])];
-  const moved: Weighed = {
+  const moved: Answering = {
     ...w,
+    split: true,
     will,
     answer,
     for: join(shift.for, w.for),

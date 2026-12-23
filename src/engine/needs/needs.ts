@@ -10,7 +10,8 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import { addEntity, charmHeld, darkActs, inCell, type Schemas } from '../entity/index.ts';
-import { foodGoneLine, itemsAt } from '../goods/index.ts';
+import { itemsAt } from '../goods/index.ts';
+import { hungerOf } from './hunger.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { heatAt } from '../fire/index.ts';
 import { tileTemperature } from '../weather/index.ts';
@@ -216,7 +217,7 @@ function hourOf(
 }
 
 /** What explains a need going low: the weather spell for cold, the room's building for beauty
- * and privacy (P3.5), else its last line. */
+ * and privacy (P3.5), else its last line. Hunger has its own (hunger.ts). */
 function causeOf(ctx: SystemContext, p: EntityRow, row: EntityRow): number {
   const spell = ctx.world.systems['weather']?.['spell'];
   // Houses stand on the surface: someone below one is not in it (phase review).
@@ -225,9 +226,7 @@ function causeOf(ctx: SystemContext, p: EntityRow, row: EntityRow): number {
     if (built > 0) return built;
   }
   if (row['need'] === 'warmth' && spell) return spell;
-  // Hunger after the food ran out cites the line where the last of it was eaten (P2.6).
-  const gone = foodGoneLine(ctx.world);
-  return row['need'] === 'food' && gone > (row['line'] as number) ? gone : (row['line'] as number);
+  return row['line'] as number;
 }
 
 /** The hourly pass: needs move, crossings and mood changes are written. */
@@ -307,10 +306,16 @@ export function crossed(
     const today = Math.floor(ctx.world.tick / TICKS_PER_DAY) + 1;
     const quiet = !!def.quiet && row['noted'] === today;
     if (def.quiet && !quiet) row['noted'] = today;
+    const word = def.lowWord.toLowerCase();
+    const hunger = def.id === 'food' ? hungerOf(ctx, p, row['line'] as number) : undefined;
     row['line'] = ctx.emit('need.low', {
-      causes: [causeOf(ctx, p, row)],
+      causes: [hunger?.line || causeOf(ctx, p, row)],
       actors: [p.id],
-      data: { ...data, word: def.lowWord.toLowerCase(), quiet: quiet ? 'yes' : 'no' },
+      data: {
+        ...data,
+        word: hunger ? `${word}: ${hunger.why}` : word,
+        quiet: quiet ? 'yes' : 'no',
+      },
     });
     row['low'] = 1;
     row['since'] = ctx.world.tick;

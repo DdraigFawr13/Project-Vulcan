@@ -16,6 +16,7 @@ import {
   titheRow,
   titheRows,
 } from '../goods/index.ts';
+import { grudged } from '../law/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { busy, same, spotOf } from './spots.ts';
@@ -106,6 +107,7 @@ export function deliverTithe(ctx: SystemContext, p: EntityRow, load: EntityRow):
   row['barn'] = (row['barn'] as number) + n;
   takeFrom(world, load, n);
   p['job'] = '';
+  grudged(ctx, content.lord.tithe.law, p.id);
   const what = (content.items.find((d) => d.id === kind)?.name ?? kind).toLowerCase();
   const causes = (row['lines'] as number[]).slice(-1);
   if ((row['by'] as number[]).length)

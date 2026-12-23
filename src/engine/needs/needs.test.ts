@@ -95,7 +95,7 @@ describe('needs', () => {
     const p = world.entities['person']![0]!;
     step(world, sim, 24 * 60);
     const hungry = world.log.find((e) => e.type === 'need.low' && e.actors?.includes(p.id))!;
-    expect(hungry.data['word']).toBe('hungry');
+    expect(hungry.data['word']).toBe('hungry: no food is left');
     expect(hungry.causes).toEqual([p['arrived']]);
     // A hard frost: warmth goes low and cites the weather spell in force.
     world.systems['weather']!['temp'] = -20;
