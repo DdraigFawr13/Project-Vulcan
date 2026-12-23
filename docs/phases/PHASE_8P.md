@@ -13,7 +13,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Slice 3, what came of it (UI): built (V-396, `docs/WHAT_CAME_OF_IT.md` "Build"; choices with a result reached by "why?" 82% to 89% on four valleys)
 - [x] Gate dropped by Morgan 2026-12-22: "continue without the play test and just go with recommended" (V-399)
 - [x] Slice 4, a world that notices (engine): built (V-403, `docs/WORLD_NOTICES.md` "Build"; arrivals shared 60%, 67%, 50% against the aim of 50%)
-- [ ] Slice 5, a valley with a purpose (UI)
+- [ ] Slice 5, a valley with a purpose (UI): designed (V-417, `docs/VALLEY_PURPOSE.md`)
 - [ ] Slice 6, someone to follow (UI)
 - [ ] Speed pass (`PHASE_8.md` Slice 12, moved here)
 - [ ] Balance and review
@@ -68,7 +68,7 @@ Strangers may come on any day; laws, the town's way and its name change who come
 
 Arrival ends with a founding promise the player chooses from three drawn from the band; it sets the starting laws and the chronicle judges it each year. Each season the moot offers two or three aims from the valley's real state and the player backs one. A broken promise is remembered. Done when: a new game asks a real choice within 2 minutes of Arrive, and the aim can be read at any time.
 
-- Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/self/MODULE.md`; `src/engine/law/MODULE.md`; `src/engine/annals/MODULE.md`
+- Reading list: `docs/VALLEY_PURPOSE.md`; `docs/UI_STYLE.md`; `src/engine/self/MODULE.md`; `src/engine/law/MODULE.md`; `src/engine/annals/MODULE.md`
 
 ### Slice 6: someone to follow
 
