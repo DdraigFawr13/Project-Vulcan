@@ -148,10 +148,10 @@ test('the game boots, runs, pauses, inspects, saves, reloads, loads and exports'
   // more, nothing wider than the screen, and Region and Saves folded under ⋯.
   expect(await phoneRules(page)).toEqual([]);
   await expect(page.getByTestId('open-saves')).toBeHidden();
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await expect(page.getByTestId('open-saves')).toBeVisible();
   expect(await phoneRules(page)).toEqual([]);
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('speed-0').click();
   await expect(page.getByTestId('test-badge')).toBeVisible();
   // A plan placed with the test tools (P3.1) shows on the sheet at once while paused, with its

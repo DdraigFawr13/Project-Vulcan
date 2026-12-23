@@ -109,6 +109,7 @@
   border-color: var(--plain-thread);
   color: var(--cream);
 }
+.sewn.lost,
 .pslot:is(.dead, .taken) .sewn {
   filter: grayscale(1) brightness(0.75);
 }
@@ -264,12 +265,18 @@
 
 /* The line of news: the newest alert with its hour, over two lines at most, so its height never
    moves the map. */
+.news {
+  display: flex;
+  height: 52px;
+}
 #hud button.alertplate {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 52px;
-  padding: 2px 10px;
+  height: 100%;
+  padding: 2px 4px 2px 10px;
   border: 0;
   border-image: none;
   background: none;
@@ -286,13 +293,15 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.alertplate .newswhy {
+#hud button.newswhy {
   flex: none;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
+  min-width: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-image: none;
+  background: none;
   color: var(--ember-text);
-  font-style: italic;
+  font: italic 400 16px/1 var(--text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -302,7 +311,8 @@
   font-weight: 700;
 }
 /* A running jump's line takes its place. */
-#hud:has(.bar.jumping) .alertplate {
+#hud:has(.bar.jumping) .news {
+  /* its room is kept, so the map stays put */
   visibility: hidden;
 }
 
@@ -332,4 +342,23 @@
   background: var(--cream);
   color: var(--night);
   text-shadow: none;
+}
+
+/* Everyone, behind "N more": a row each, the word on the right, ember where they need you. */
+#hud button.everyone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  border-image: none;
+  background: none;
+}
+#hud button.everyone.needs {
+  background: var(--woven), var(--main);
+}
+.everyone span {
+  font: 400 15px/1 var(--text);
 }

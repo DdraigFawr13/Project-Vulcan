@@ -115,6 +115,12 @@ describe('who needs the player', () => {
       [hurt, 'Down'],
       [hungry, hungryWord],
     ]);
+    // The tag names the need that alerted, not a lower one that has not.
+    Object.assign(needOf(w, hungry!, 'rest')!, { value: 1, low: 1, told: 0 });
+    expect(walkersOf(w).find((x) => x.id === hungry)!.tag).toEqual({
+      word: hungryWord,
+      alert: true,
+    });
     const mood = w.entities['mood']!.find((m) => m['person'] === calmOne)!;
     mood['word'] = calm.life.alerts.miserable;
     expect(flagged(w)).toContainEqual([calmOne, calm.life.alerts.miserable]);

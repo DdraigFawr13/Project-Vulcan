@@ -47,7 +47,7 @@ export class Play {
     const onMap = el('div', { class: 'mapbtns' });
     onMap.append(names, this.bell);
     const lower = el('div', { class: 'hud lower' });
-    lower.append(onMap, this.band.root, alerts.line);
+    lower.append(onMap, this.band.root, alerts.root);
     root.append(lower);
   }
 
@@ -67,7 +67,7 @@ export class Play {
   /** The colony, as the world began or loaded; `keep` holds the alerts when someone came or left. */
   setPeople(people: readonly PersonView[], keep = false): void {
     if (!keep) {
-      this.band.setOrder([]);
+      this.band.reset();
       this.alerts.reset();
     }
     this.band.setPeople(people);

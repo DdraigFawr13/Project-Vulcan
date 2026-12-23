@@ -15,7 +15,7 @@ test('a faction petitions on the Laws sheet, and the mood word opens its causes'
   await settle(page, 'smoke', 2);
   const panel = page.getByTestId('panel');
   const laws = async () => {
-    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: /^More/ }).click();
     await page.getByTestId('open-laws').click();
   };
   await laws();

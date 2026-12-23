@@ -23,7 +23,7 @@ test('the bell and the Militia law work while paused at 390 px', async ({ page }
   // Still paused: the levers moved no clock beyond the tick each applies on.
   expect((await tick(page)) - at).toBeLessThanOrEqual(2);
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-laws').click();
   const panel = page.getByTestId('panel');
   const order = await panel
@@ -56,7 +56,7 @@ test('the Defences row on the Build sheet works while paused at 390 px', async (
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'smoke', 2);
   const at = await tick(page);
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-build').click();
   const panel = page.getByTestId('panel');
   const row = panel.getByTestId('build-defences');

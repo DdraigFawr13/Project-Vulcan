@@ -93,5 +93,10 @@ for (const [count, needy] of [
     await expect(more(page).locator('.pname')).toHaveText(`${count - 9} more`);
     await page.screenshot({ path: `test-results/band-${count}-wide.png` });
     await more(page).click();
-    await expect(page.getByTestId('panel').locator('h2')).toHaveText('Work');
+    await expect(page.getByTestId('panel').locator('h2')).toHaveText('People');
+    // Everyone is a tap away, those who need you first.
+    await expect(page.getByTestId('everyone')).toHaveCount(count);
+    await expect(page.locator('.everyone.needs')).toHaveCount(needy);
+    await page.getByTestId('everyone').last().click();
+    await expect(page.getByTestId('panel').getByTestId('pin')).toBeVisible();
   });

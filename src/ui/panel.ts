@@ -25,6 +25,7 @@ import type { TestOrder } from './testtools.ts';
 export type PanelKind =
   | 'tile'
   | 'person'
+  | 'people'
   | 'ledger'
   | 'saves'
   | 'region'

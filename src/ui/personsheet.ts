@@ -52,7 +52,7 @@ const TABS: readonly [PersonTab, string][] = [
 
 export interface PersonSources {
   /** Their pin button (pins.ts), by the name. */
-  pin(id: number): HTMLElement;
+  pin(p: PersonView): HTMLElement[];
   /** The open person's Work tab rows, from the Work sheet. */
   work(p: PersonView, w: WalkerView | undefined): HTMLElement[];
   /** The ledger lines the page holds, oldest first. */
@@ -259,7 +259,7 @@ export class PersonSheet {
     const p = this.p!;
     const w = this.walker();
     if (p.taken) {
-      this.panel.showView('person', p.name, takenRows(p.taken), [this.sources.pin(p.id)]);
+      this.panel.showView('person', p.name, takenRows(p.taken), this.sources.pin(p));
       return;
     }
     this.strangerShown = !!w?.stranger;
@@ -287,7 +287,7 @@ export class PersonSheet {
       'person',
       p.home ? `${name} of ${p.home}` : name,
       [this.now, this.thought, this.darkLine, tabs, ...this.body(p, w)],
-      [this.sources.pin(p.id)],
+      this.sources.pin(p),
     );
     this.fillNow();
     if (this.tab === 'needs') this.fillNeeds();

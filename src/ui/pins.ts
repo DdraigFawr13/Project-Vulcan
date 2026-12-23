@@ -5,9 +5,9 @@ import type { PersonView } from '../worker/index.ts';
 import { el } from './dom.ts';
 
 const KEY = 'vulcan.pins.';
-/** Still of the valley: at home, set apart while ill, or taken and awaited. */
+/** Still of the valley: at home, away, outlawed, or taken and awaited. */
 const kept = (p: PersonView | undefined): boolean =>
-  !!p && (p.status === 'alive' || p.status === 'away' || p.taken !== undefined);
+  !!p && (['alive', 'away', 'outlaw'].includes(p.status) || p.taken !== undefined);
 
 export class Pins {
   private valley = '';
@@ -39,8 +39,10 @@ export class Pins {
     if (still.length !== this.ids.length) this.set(still);
   }
 
-  /** The pin by the name on a person's page. */
-  button = (id: number): HTMLElement => {
+  /** The pin by the name on a person's page; none for the dead or a stranger. */
+  button = (p: PersonView): HTMLElement[] => {
+    if (!kept(p)) return [];
+    const { id } = p;
     const b = el('button', { type: 'button', class: 'pin', 'data-testid': 'pin' });
     const show = () => {
       const on = this.ids.includes(id);
@@ -52,7 +54,7 @@ export class Pins {
       show();
     });
     show();
-    return b;
+    return [b];
   };
 
   private set(ids: number[]): void {

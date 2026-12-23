@@ -21,7 +21,7 @@ test('the Strange ways row is set while paused, and the moot laws show their hea
   await expect(panel.getByTestId('dark-line')).toBeHidden();
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-laws').click();
   const order = await panel
     .locator('.lawfold')

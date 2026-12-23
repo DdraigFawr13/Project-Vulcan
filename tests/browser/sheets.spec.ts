@@ -13,7 +13,7 @@ const errors: string[] = [];
 const panel = () => page.getByTestId('panel');
 const more = (sheet: string) =>
   page
-    .getByRole('button', { name: 'More' })
+    .getByRole('button', { name: /^More/ })
     .click()
     .then(() => page.getByTestId(`open-${sheet}`).click());
 

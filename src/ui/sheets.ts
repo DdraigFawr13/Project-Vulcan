@@ -1,6 +1,5 @@
-// The P2.5 to P2.7 screens wired together: the band and the news under the map (play.ts), the
-// person sheet, the Work and Build sheets, the Alerts page and the dawn page (P2.9). Levers go out as commands for the next tick;
-// Show on an alert moves the camera to the place, never a person (V-015).
+// The play screens wired together: the band and the news (play.ts) and every sheet. Levers go out as
+// commands for the next tick; Show on an alert moves the camera to a place, never a person (V-015).
 import type {
   AsksView,
   BuildView,
@@ -74,6 +73,7 @@ export class Sheets {
   private walkers: readonly WalkerView[] = [];
   private day: Day = { workFrom: 6, workTo: 18, sleepFrom: 22, dawn: 6, dusk: 18 };
   private workKey = '';
+  private everyoneKey = '';
   private buildView: BuildView | undefined;
   private buildKey = '';
   private lawView: LawView | undefined;
@@ -163,7 +163,8 @@ export class Sheets {
     });
     this.play = new Play(deps.root, alerts, {
       person: (p) => (this.showPerson(p), deps.find(p.id)),
-      more: () => (this.open('work'), deps.opened('work')),
+      more: () => this.showEveryone(true),
+      work: () => (this.open('work'), deps.opened('work')),
       names: (on) => deps.names(on),
       bell: (on) => command('ringBell', { on: on ? 1 : 0 }),
     });
@@ -243,16 +244,26 @@ export class Sheets {
     this.deps.opened();
   }
 
-  showWork(): void {
-    this.workKey = '';
-    this.refresh(true);
+  /** Everyone, behind the band's "N more" (until 8U Slice 4's People page), with Work a tap on. */
+  private showEveryone(open = false): void {
+    const { panel } = this.deps;
+    if (!open && panel.kind !== 'people') return;
+    const { key, rows } = this.play.band.list();
+    if (!open && key === this.everyoneKey) return;
+    this.everyoneKey = key;
+    panel.showView('people', 'People', rows);
+    this.select(undefined);
+    this.deps.opened();
   }
 
   /** ⋯ → Asks, Work, Build, Laws or Yesterday (the dawn page at any time), or the mood word. */
   open(kind: 'asks' | 'work' | 'build' | 'laws' | 'dawn' | 'mood' | 'town' | 'river'): void {
     if (kind === 'asks') return this.refreshAsks(true);
     if (kind === 'mood' || kind === 'town' || kind === 'river') return this.town.open(kind);
-    if (kind === 'work') return this.showWork();
+    if (kind === 'work') {
+      this.workKey = '';
+      return this.refresh(true);
+    }
     if (kind === 'build') {
       this.buildKey = '';
       return this.refreshBuild(true);
@@ -307,6 +318,7 @@ export class Sheets {
     const food = message.stock.find((s) => s.good === content.work.forage.good)?.have;
     this.dawn.snapshot(message.yesterday, food, message.speed === 1 && !message.skipping);
     this.play.snapshot(walkers, message.band);
+    this.showEveryone();
     this.play.setBell(law.bell);
     // Settled here, not only by the Work sheet: a person's Work tab shows the same pending levers.
     this.work.settle(walkers);

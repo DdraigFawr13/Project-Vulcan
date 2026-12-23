@@ -49,7 +49,7 @@ test('unseen land is faded and not yet seen; Trips tab and the Scouting row', as
   await shot(page, 'known-trips');
 
   // Paused since arrival: the Scouting row says nobody is out and its stepper still works.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-work').click();
   const scout = panel.locator('.prio[data-job="scout"]');
   // The heading that holds Scouting may be open already (the sheet keeps what was unfolded).

@@ -19,23 +19,30 @@ export interface AlertDeps {
 }
 
 export class Alerts {
-  readonly line = el('button', {
+  /** The news under the band: the line, a button to the Alerts page, and its "why?" beside it. */
+  readonly root = el('div', { class: 'news', hidden: '' });
+  private readonly line = el('button', {
     type: 'button',
     class: 'alertplate',
     'data-testid': 'alert',
-    hidden: '',
   });
+  private readonly why = el(
+    'button',
+    { type: 'button', class: 'newswhy', 'data-testid': 'alert-why' },
+    'why?',
+  );
   private list: LedgerLine[] = [];
   private unread = 0;
   private readonly deps: AlertDeps;
 
   constructor(deps: AlertDeps) {
     this.deps = deps;
-    this.line.addEventListener('click', (e) => {
-      const why = (e.target as HTMLElement).closest('.newswhy');
-      const top = this.list[0];
+    this.root.append(this.line, this.why);
+    this.line.addEventListener('click', () => this.open());
+    this.why.addEventListener('click', () => {
+      const top = this.list[0]!;
       this.open();
-      if (why && top) deps.why(top.id);
+      deps.why(top.id);
     });
   }
 
@@ -101,14 +108,18 @@ export class Alerts {
 
   private draw(): void {
     const top = this.list[0];
-    this.line.hidden = !top;
+    this.root.hidden = !top;
     if (!top) return;
     const text = el('span', { class: 'txt' });
-    text.append(el('b', {}, `${pad(top.clock.hour)}:${pad(top.clock.minute)}`), ` ${top.text}`);
+    const at = `${pad(top.clock.hour)}:${pad(top.clock.minute)}`;
+    text.append(el('b', {}, at), ` ${top.text}`);
     const others = Math.min(this.unread - 1, 99);
     this.line.replaceChildren(text);
-    if (top.why) this.line.append(el('span', { class: 'newswhy' }, 'why?'));
+    this.why.hidden = !top.why;
     if (others > 0) this.line.append(el('span', { class: 'count' }, `${others} more`));
-    this.line.setAttribute('aria-label', `Alerts: ${top.text}`);
+    this.line.setAttribute(
+      'aria-label',
+      `Alerts: ${top.text} (${at}${others > 0 ? `, ${others} others unread` : ''})`,
+    );
   }
 }

@@ -144,14 +144,15 @@ function restWords(world: WorldState, p: EntityRow): string | undefined {
   return g && g['castDay'] === today && g['uses'] ? content.gift.sheet.restSpells : undefined;
 }
 
-/** The figure's tag (V-391), the lowest lasting need under its line, and why they need the player,
+/** The figure's tag (V-391), the lowest lasting need under its line, one
+ * that has alerted before any other, and why they need the player,
  * if they do (8U Slice 3). */
 function askingOf(
   world: WorldState,
   p: EntityRow,
   health: WalkerView['health'],
 ): Pick<WalkerView, 'tag' | 'needsYou'> {
-  const tag = lowestNeed(world, p);
+  const tag = lowestNeed(world, p, true) ?? lowestNeed(world, p);
   const word = needsYou(world, p, health?.badge);
   return { ...(tag && { tag }), ...(word && { needsYou: word }) };
 }

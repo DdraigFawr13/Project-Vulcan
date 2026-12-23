@@ -9,12 +9,16 @@ import { giftMark } from './giftmarks.ts';
 
 /** Places in the band on a phone and on a wide screen, "N more" among them. */
 const PLACES = { phone: 5, wide: 10 } as const;
+/** On the map or in the ground, but with no place in the band. */
+const OUT = new Set(['stranger', 'buried']);
 /** The rest, crowded small behind "N more". */
 const CROWD = 6;
 
 export interface BandActions {
   person(p: PersonView): void;
   more(): void;
+  /** The Work sheet, from the list behind "N more". */
+  work(): void;
 }
 
 const mark = (cls: string, text = ''): HTMLElement =>
@@ -32,13 +36,17 @@ export class Band {
   private slots = new Map<number, HTMLElement>();
   private people = new Map<number, PersonView>();
   private walkers = new Map<number, WalkerView>();
-  private order: readonly number[] = [];
+  /** The worker's order; undefined until a world's first snapshot. */
+  private order: readonly number[] | undefined;
   private pins: readonly number[] = [];
   private selected: number | undefined;
   /** What is laid out now, so places move only when the layout does. */
   private laid = '';
 
+  private readonly actions: BandActions;
+
   constructor(actions: BandActions) {
+    this.actions = actions;
     this.root.addEventListener('click', (e) => {
       const slot = (e.target as HTMLElement).closest<HTMLElement>('[data-person]');
       const p = this.people.get(Number(slot?.dataset['person']));
@@ -48,8 +56,14 @@ export class Band {
     this.wide.addEventListener('change', () => this.lay());
   }
 
+  /** A world began or loaded: nothing of the last one stays. */
+  reset(): void {
+    this.order = undefined;
+    this.walkers.clear();
+  }
+
   setPeople(people: readonly PersonView[]): void {
-    this.people = new Map(people.filter((p) => p.status !== 'stranger').map((p) => [p.id, p]));
+    this.people = new Map(people.filter((p) => !OUT.has(p.status)).map((p) => [p.id, p]));
     this.slots.clear();
     this.laid = '';
     this.lay();
@@ -80,9 +94,36 @@ export class Band {
 
   /** Everyone with a place, in order; before the first snapshot, as they came. */
   private everyone(): number[] {
-    return this.order.length
-      ? this.order.filter((id) => this.people.has(id))
-      : [...this.people.keys()];
+    return (this.order ?? [...this.people.keys()]).filter((id) => this.people.has(id));
+  }
+
+  private isDead = (id: number): boolean => this.walkers.get(id)?.health?.badge === 'dead';
+
+  /** Everyone by name in the band's order, for the page behind "N more": those who need you with
+   * their word, and a key for what it shows. */
+  list(): { key: string; rows: HTMLElement[] } {
+    const all = this.everyone().map((id) => {
+      const p = this.people.get(id)!;
+      const w = this.walkers.get(id);
+      const word = p.taken ? 'Taken' : this.isDead(id) ? 'Dead' : (w?.needsYou ?? w?.mood.word);
+      return { p, word: word ?? '', needs: !!w?.needsYou };
+    });
+    const rows = all.map(({ p, word, needs }) => {
+      const row = el('button', {
+        type: 'button',
+        class: needs ? 'everyone needs' : 'everyone',
+        'data-testid': 'everyone',
+      });
+      row.append(el('b', {}, p.name), el('span', {}, needs ? `! ${word}` : word));
+      row.addEventListener('click', () => this.actions.person(p));
+      return row;
+    });
+    const work = el('button', { type: 'button' }, 'Who does what work');
+    work.addEventListener('click', () => this.actions.work());
+    return {
+      key: JSON.stringify(all.map((r) => [r.p.id, r.word, r.needs])),
+      rows: [work, ...rows],
+    };
   }
 
   private shown(): number[] {
@@ -96,7 +137,8 @@ export class Band {
     const shown = this.shown();
     const rest = all.slice(shown.length);
     const need = rest.filter((id) => this.walkers.get(id)?.needsYou).length;
-    const key = JSON.stringify([shown, rest.slice(0, CROWD), rest.length, need]);
+    const lost = rest.slice(0, CROWD).map((id) => this.isDead(id));
+    const key = JSON.stringify([shown, rest.slice(0, CROWD), lost, rest.length, need]);
     if (key === this.laid) return;
     this.laid = key;
     const slots = shown.map((id) => this.slots.get(id) ?? this.slot(this.people.get(id)!));
@@ -139,19 +181,21 @@ export class Band {
 
   /** "14 more" over a few of them, small; ember, with how many, when some of them need you. */
   private crowd(rest: readonly number[], need: number): void {
-    const words = need ? `${need} more ${need === 1 ? 'needs' : 'need'} you` : '';
+    const words = need ? `, ${need} of them ${need === 1 ? 'needs' : 'need'} you` : '';
     const stand = el('span', { class: 'stand crowd' });
     for (const id of rest.slice(0, CROWD)) {
-      const { canvas } = figure(this.people.get(id)!);
+      const p = this.people.get(id)!;
+      const { canvas } = figure(p);
       const small = el('canvas', { class: 'sewn', 'aria-hidden': 'true' });
       [small.width, small.height] = [canvas.width / 2, canvas.height / 2];
       small.getContext('2d')?.drawImage(canvas, 0, 0, small.width, small.height);
+      small.classList.toggle('lost', !!p.taken || this.isDead(id));
       stand.append(small);
     }
     this.more.replaceChildren(stand, el('span', { class: 'pname' }, `${rest.length} more`));
     if (need) this.more.append(el('span', { class: 'bang', 'aria-hidden': 'true' }, String(need)));
     this.more.classList.toggle('needs', need > 0);
-    this.more.setAttribute('aria-label', `${rest.length} more people${words && `, ${words}`}`);
+    this.more.setAttribute('aria-label', `The other ${rest.length} people${words}`);
   }
 
   /** What a place shows now, and the same in words for its label. */
@@ -187,7 +231,8 @@ function worn(slot: HTMLElement, w: WalkerView): string[] {
   of('bang').textContent = dead ? '†' : '!';
   of('hbadge').hidden = badge !== 'hurt';
   // The worst of food, rest, warmth and water (V-391): amber once it is an alert.
-  const tag = dead ? undefined : w.tag;
+  // Whoever needs the player shows why in its place.
+  const tag = dead ? undefined : w.needsYou ? { word: w.needsYou, alert: true } : w.tag;
   of('ntag').hidden = !tag;
   of('ntag').textContent = tag?.word ?? '';
   of('ntag').classList.toggle('alert', !!tag?.alert);
