@@ -31,7 +31,7 @@
   {"id": "pots", "kinds": ["temple"], "words": "is a temple", "at": "kiln", "said": "pots", "what": "two pots for its sick-room", "good": "pot", "count": 2},
   {"id": "axe", "kinds": ["village", "hamlet", "town", "city"], "words": "has wood to cut", "at": "forge", "what": "an axe", "tool": "axe", "count": 1},
   {"id": "firewood", "months": [9, 11], "words": "is cold this winter", "raw": true, "said": "firewood", "what": "fifteen firewood for its hearths", "good": "firewood", "count": 15},
-  {"id": "stone", "months": [0, 5], "words": "is mending its walls", "raw": true, "what": "thirty stone", "good": "stone", "count": 30},
+  {"id": "stone", "months": [0, 5], "words": "is mending its walls", "raw": true, "said": "stone", "what": "thirty stone", "good": "stone", "count": 30},
   {"id": "known", "words": "has heard this valley is known for {word}", "raw": true, "leans": {
     "fish": {"what": "fifteen fish, fresh or smoked", "good": "fish|smoked", "count": 15},
     "wool": {"what": "five fleeces", "good": "fleece", "count": 5},

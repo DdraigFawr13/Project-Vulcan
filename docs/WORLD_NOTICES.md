@@ -4,7 +4,7 @@ Detail for Slice 4 of `docs/phases/PHASE_8P.md`. This file holds the mock-up's m
 
 ## Mock-up (2026-12-22)
 
-Round `questions-p8p-s4-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/FD2KqE5dTDCUpU9qVhPhC8. Recommendations taken as answers (Morgan 2026-12-22, "continue without the play test and just go with recommended"); the round stays open for vetoes. Runners and data: project files `vulcan/p8p-s4-mockup/`.
+Round `questions-p8p-s4-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/FD2KqE5dTDCUpU9qVhPhC8. Recommendations taken as answers (Morgan 2026-12-22, "continue without the play test and just go with recommended"); Morgan confirmed them all on 2026-12-22 ("Go with all as recommended") and the round is closed. Runners and data: project files `vulcan/p8p-s4-mockup/`.
 
 Measured on main `0dbaa56`, one 672-day run each, no input after day 1, starting laws and the harsh set of `docs/PLAY_PASS.md`:
 
@@ -106,3 +106,20 @@ Settled while building (small forks, WS-02):
 - Regard and cold move a village's share of the day's chance, not the day's chance itself.
 - The asks begin once the hall stands, as strangers do.
 - Saves from before do not open: the content changed (the existing rule).
+
+Measured on the build, six 672-day runs, no input after day 1 (after the first season; trades aside, as in the table above):
+
+| | Smoke 2 | Tallow 1 | Anvil 1 |
+| --- | --- | --- | --- |
+| Arrivals, starting / harsh | 5 / 7 | 7 / 6 | 7 / 4 |
+| Same day, village and reason in both, of the shorter list | 3 of 5 (60%) | 4 of 6 (67%) | 2 of 4 (50%) |
+| The same without second visits, as the estimate | 2 of 4 (50%) | 3 of 5 (60%) | 1 of 3 (33%) |
+| Village asks, starting / harsh | 4 / 4 | 4 / 4 | 3 / 3 |
+| Lines on who was kept away, starting / harsh | 0 / 3 | 0 / 2 | 0 / 3 |
+| Living at the end, starting / harsh | 7 / 7 | 8 / 5 | 5 / 3 |
+
+- The aim of at most half is met on Anvil 1 and missed on Smoke 2 and Tallow 1. The shorter lists hold 4 to 6, so one arrival moves a share by 17 to 25 points. Nobody answered any ask in these runs, so both sets had the same refusal and the same second visit.
+- No kind of ask came twice in a year, and every arrival line names what drew them.
+- Year-1 decision cards, asks answered: Smoke 2 11, Tallow 1 10, Anvil 1 11 (aim 6 to 12).
+- `npm run same` (two years, starting laws), main `317e217` then this build: living at the end Anvil 1 6 then 5, Smoke 2 15 then 7, Tallow 1 20 then 8, Crow 1 6 then 12; story order match, highest pair, 0.79 then 0.82 (aim 0.6, missed before too); ambitions failed in life 24% then 33%; nothing to do, worst valley, 7% then 5%. Two valleys end at under half their size: fewer came than on main there. Phase 8P's balance step looks at it.
+- None of these valleys has goblin neighbours, so the runs say nothing new of V-401 there.
