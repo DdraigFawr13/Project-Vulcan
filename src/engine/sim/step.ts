@@ -100,6 +100,10 @@ function held(world: WorldState, sim: Sim): Set<number> {
   const tables = Object.fromEntries(
     HELD.flatMap((k) => (sim.tables[k] ? [[k, sim.tables[k]]] : [])),
   );
+  // The lines this season's aims come from, asked "why?" for two weeks (V-418).
+  for (const system of sim.systems)
+    if (system.id === 'purpose')
+      for (const key of system.refs ?? []) ids.add(world.systems[system.id]?.[key] ?? 0);
   citedByEntities(world, tables, ids);
   return ids;
 }

@@ -3,9 +3,9 @@
 // skills), and the heaviest few are asked, each a different founder and a different group of laws.
 // Read from the world, no dice drawn: the same valley is always asked the same.
 import type { EngineContent, EntityRow, PromiseKindDef, WorldState } from '../core/index.ts';
-import { alive, personOf, tableOf } from '../entity/index.ts';
+import { alive, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { customFor, lawDef } from '../law/index.ts';
+import { customFor, lawDef, settingOf } from '../law/index.ts';
 import { neighboursOf } from '../region/index.ts';
 
 /** One founder asking for one promise, and why, in words ("restless by nature"). */
@@ -25,7 +25,8 @@ interface Founder {
   /** The kinds of trouble on their home's record. */
   home: string[];
   values: Readonly<Record<string, number>>;
-  leavesLand: boolean;
+  /** What their people's custom says of each law a promise reads it for. */
+  custom: (law: string) => string;
 }
 
 interface Reason {
@@ -39,7 +40,6 @@ function founderOf(world: WorldState, content: EngineContent, p: EntityRow): Fou
     .map((s) => ({ id: s['skill'] as string, level: s['level'] as number }))
     .sort((a, b) => b.level - a.level);
   const near = neighboursOf(world.seed, content).find((n) => n.name === p['home']);
-  const land = lawDef(content, 'land');
   return {
     p,
     skills,
@@ -48,7 +48,10 @@ function founderOf(world: WorldState, content: EngineContent, p: EntityRow): Fou
       .map((t) => t['trait'] as string),
     home: near?.reasons.map((r) => r.kind) ?? [],
     values: content.cultures.find((c) => c.id === p['culture'])?.values ?? {},
-    leavesLand: !!land && customFor(land, p['culture'] as string).id === 'leave',
+    custom: (law) => {
+      const def = lawDef(content, law);
+      return def ? customFor(def, p['culture'] as string).id : '';
+    },
   };
 }
 
@@ -71,7 +74,9 @@ function byBirth(content: EngineContent, def: PromiseKindDef, f: Founder): Reaso
       out.push({ weight: v.weight, words: w.value[v.value] ?? '' });
     if (v.most !== undefined && n <= v.most) out.push({ weight: v.weight, words: w.loose });
   }
-  if (from.custom && f.leavesLand) out.push({ weight: from.custom, words: w.custom });
+  const { custom } = from;
+  if (custom && f.custom(custom.law) === custom.is)
+    out.push({ weight: custom.weight, words: w.custom });
   return out;
 }
 
@@ -94,6 +99,13 @@ function byTrade(content: EngineContent, def: PromiseKindDef, f: Founder): Reaso
   return out;
 }
 
+/** A law it does not set already stands at what breaks it: nobody asks for what is broken. */
+const stoodAgainst = (world: WorldState, content: EngineContent, def: PromiseKindDef): boolean =>
+  Object.entries(def.breaks).some(
+    ([law, settings]) =>
+      !def.sets.some((s) => s.law === law) && settings.includes(settingOf(world, content, law).id),
+  );
+
 /** The promises the founders ask for, heaviest first. */
 export function askedPromises(world: WorldState, content: EngineContent): Asked[] {
   const { kinds, plates } = content.purpose.promise;
@@ -101,7 +113,7 @@ export function askedPromises(world: WorldState, content: EngineContent): Asked[
   const founders = alive(world)
     .filter((p) => grown(world, content, p))
     .map((p) => founderOf(world, content, p));
-  for (const def of kinds)
+  for (const def of kinds.filter((k) => !stoodAgainst(world, content, k)))
     for (const f of founders) {
       const why = [...byBirth(content, def, f), ...byTrade(content, def, f)]
         .filter((r) => r.weight > 0)
@@ -119,7 +131,3 @@ export function askedPromises(world: WorldState, content: EngineContent): Asked[
       out.push(a);
   return out;
 }
-
-/** The name of person `id`, whoever they are now. */
-export const nameOf = (world: WorldState, id: unknown): string =>
-  (personOf(world, id)?.['name'] as string | undefined) ?? '';

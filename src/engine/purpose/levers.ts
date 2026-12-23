@@ -42,7 +42,7 @@ function move(ctx: SystemContext, lever: Kept, id: string, to: string, cause: nu
   else setStock(ctx, { good: id, level: to }, cause);
 }
 
-/** Moves each lever not there already, citing `cause`; an ask is taken up and stays so. Returns
+/** Moves each lever not there already (nor at one of its `unless`, which ask for more), citing `cause`; an ask is taken up and stays so. Returns
  * those to put back. */
 export function pull(
   ctx: SystemContext,
@@ -51,13 +51,13 @@ export function pull(
   ask = 0,
 ): Moved[] {
   const out: Moved[] = [];
-  for (const { lever, id, to } of levers) {
+  for (const { lever, id, to, unless } of levers) {
     if (lever === 'ask') {
       takeAsk(ctx, { ask, level: Number(to) }, cause);
       continue;
     }
     const was = standsAt(ctx.world, ctx.content, lever, id);
-    if (was === to) continue;
+    if (was === to || unless?.includes(was)) continue;
     move(ctx, lever, id, to, cause);
     out.push({ lever, id, was, to });
   }

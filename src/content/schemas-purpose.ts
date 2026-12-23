@@ -7,7 +7,7 @@
 // its words for none, one and many. `aim`: up to `most` of `kinds` at a season's turn, open `days`,
 // one backed resting `rest` days. A kind is offered in `seasons` (any when left out) by what its
 // `measure` reads (`good`, below `under` or the `target`; `more` per cent on top; `food` days in
-// store), pulls `levers` and lets them go at its end, or at season `keep`; `last` is judged only at
+// store), pulls `levers` (but one standing at its `unless`) and lets them go at its end, or at season `keep`; `last` is judged only at
 // the season's end.
 import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, id, text, texts } from './schema-fields';
@@ -52,7 +52,7 @@ export const PURPOSE_SCHEMAS = {
             top: opt(map(num({ min: 1 }), 'abilities')),
             best: opt(list(obj({ at: count, weight: num({ min: 1 }) }))),
             knows: opt(obj({ skill: ref('abilities'), at: count, weight: num({ min: 1 }) })),
-            custom: opt(num({ min: 1 })),
+            custom: opt(obj({ law: text, is: text, weight: num({ min: 1 }) })),
           }),
         }),
       ),
@@ -68,9 +68,22 @@ export const PURPOSE_SCHEMAS = {
             ...(['store', 'homes', 'stock', 'ask', 'beds'] as const),
             ...(['tavern', 'pupil', 'iron', 'arms'] as const),
           ),
-          ...{ good: opt(text), under: opt(count), target: count, more: opt(count) },
+          ...{
+            good: opt(text),
+            seam: opt(text),
+            under: opt(count),
+            target: count,
+            more: opt(count),
+          },
           ...{ food: opt(count), last: opt(bool()) },
-          levers: list(obj({ lever: oneOf('stock', 'build', 'law', 'ask'), id: text, to: text })),
+          levers: list(
+            obj({
+              lever: oneOf('stock', 'build', 'law', 'ask'),
+              id: text,
+              to: text,
+              unless: opt(texts),
+            }),
+          ),
           art: text,
         }),
       ),

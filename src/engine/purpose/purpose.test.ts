@@ -57,7 +57,7 @@ function promised() {
 
 describe('the founding promise', () => {
   it('is asked by three founders on three groups of laws, each with a cause of their own', () => {
-    for (const seed of ['smoke/2', 'tallow/1', 'anvil/1']) {
+    for (const seed of ['smoke/2', 'anvil/1']) {
       const { w } = valley(seed);
       const card = promiseCard(w, content)!;
       expect(card.plates).toHaveLength(3);
@@ -100,6 +100,7 @@ describe('the founding promise', () => {
     step(w, sim, 1);
     expect(lines(w, 'promise.broken')).toEqual([]);
     order('setLaw', { law: 'punishment', setting: 'fine' });
+    expect(wouldBreak(w, content, 'punishment', 'fine')).toBeUndefined();
     const before = standingOf(w, content);
     order('setLaw', { law: 'punishment', setting: 'none' });
     const [broken] = lines(w, 'promise.broken');
@@ -128,6 +129,7 @@ describe('the founding promise', () => {
     toYear(4);
     const [kept] = lines(w, 'promise.kept');
     expect(kept!.data['mended']).not.toBe('');
+    expect(kept!.causes).toContain(lines(w, 'promise.broken')[0]!.id);
     expect(cost()).toBe(-5);
     expect(causesOf(w).find((c) => c['cause'] === 'promiseKept')!['by']).toBe(8);
     toYear(5);

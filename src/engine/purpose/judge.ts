@@ -4,11 +4,10 @@
 // the holder's memory. The year's recap tells the line (annals `promised.ts`).
 import { addCause, easeCause } from '../colony/index.ts';
 import type { EntityRow, EngineContent, WorldState } from '../core/index.ts';
-import { tableOf } from '../entity/index.ts';
+import { tableOf, personName } from '../entity/index.ts';
 import { lawRow, settingOf } from '../law/index.ts';
 import { softenMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { nameOf } from './draw.ts';
 import { yearStart } from './promise.ts';
 import { fill, promiseDef, promiseRow } from './tables.ts';
 
@@ -46,18 +45,21 @@ export function judgeYear(ctx: SystemContext): void {
   const row = promiseRow(world);
   if (!row) return;
   const def = promiseDef(content, row);
-  const asker = nameOf(world, row['by']);
+  const asker = personName(world, row['by']);
   const began = yearStart(content, world.tick - 1);
   const broken = !!row['broken'] && (row['brokeAt'] as number) >= began;
   const how = broken ? (row['how'] as string) : stillBroken(world, content, row);
   const laws = def.sets.map((s) => lawRow(world, s.law)?.['line'] as number | undefined);
-  const cites = [row['line'], how ? row['broken'] : row['last'], ...(how ? [] : laws)];
+  const mends = !how && !!row['broken'] && !row['healed'];
+  const cites = [
+    ...[row['line'], how || mends ? row['broken'] : 0, how ? 0 : row['last']],
+    ...(how ? [] : laws),
+  ];
   const causes = [...new Set(cites.filter((l): l is number => typeof l === 'number' && l > 0))];
   const data = { asker, promise: def.name };
   if (how) {
     row['judged'] = ctx.emit('promise.unkept', { causes, data: { ...data, how } });
   } else {
-    const mends = !!row['broken'] && !row['healed'];
     if (mends) heal(ctx, row);
     row['judged'] = ctx.emit('promise.kept', {
       causes,

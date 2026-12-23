@@ -9,7 +9,8 @@ export interface PromiseFrom {
   top?: Readonly<Record<string, number>>;
   best?: readonly { at: number; weight: number }[];
   knows?: { skill: string; at: number; weight: number };
-  custom?: number;
+  /** Their people's custom for a law. */
+  custom?: { law: string; is: string; weight: number };
 }
 
 export interface PromiseKindDef {
@@ -32,6 +33,8 @@ export interface AimLever {
   lever: 'stock' | 'build' | 'law' | 'ask';
   id: string;
   to: string;
+  /** Where it stands already at as much or more: left alone. */
+  unless?: readonly string[];
 }
 
 export type AimMeasure =
@@ -50,6 +53,8 @@ export interface AimKindDef {
   keep?: string;
   measure: AimMeasure;
   good?: string;
+  /** The ore whose seam it waits for. */
+  seam?: string;
   under?: number;
   target: number;
   more?: number;

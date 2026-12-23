@@ -51,3 +51,9 @@ export function clockAt(tick: number, calendar: CalendarDef): Clock {
 /** The colony's year now. */
 export const yearNow = (world: WorldState, content: EngineContent): number =>
   clockAt(world.tick, content.calendar).year;
+
+/** "1 Thawmonth". */
+export function dayMonth(calendar: CalendarDef, tick: number): string {
+  const c = clockAt(tick, calendar);
+  return `${c.day} ${calendar.monthNames[c.month] ?? ''}`;
+}

@@ -13,18 +13,15 @@ import {
   type SimEvent,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, alive, kinOf, personOf, tableOf } from '../entity/index.ts';
+import { addEntity, alive, kinOf, personOf, tableOf, personName } from '../entity/index.ts';
 import { bondOf, grown } from '../family/index.ts';
 import { recordOf } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
-import type { SystemContext } from '../sim/index.ts';
+import { refuse, type SystemContext } from '../sim/index.ts';
 import { apprenticesOf, taughtOf } from '../teach/index.ts';
-import { askedPromises, nameOf } from './draw.ts';
+import { askedPromises } from './draw.ts';
 import { pull } from './levers.ts';
 import { fill, promiseDef, promiseRow } from './tables.ts';
-
-const refuse = (ctx: SystemContext, kind: string, reason: string, cause: number): void =>
-  void ctx.emit('command.refused', { causes: [cause], data: { kind, reason } });
 
 /** Whether the valley may still make a promise: none made, in its first days. */
 export const mayPromise = (world: WorldState, content: EngineContent): boolean =>
@@ -73,13 +70,14 @@ function brokenBy(world: WorldState, content: EngineContent, row: EntityRow, e: 
   });
 }
 
-/** A master who died having taught nobody: at `teach.master` or more in a skill, with no pupil. */
+/** A master of the valley's own (no guest) who died having taught nobody: at `teach.master` or more in a skill, with no pupil. */
 function untaught(world: WorldState, content: EngineContent, person: number): boolean {
   const master = tableOf(world, 'skill').some(
     (s) => s['person'] === person && (s['level'] as number) >= content.teach.master,
   );
   return (
     master &&
+    !((personOf(world, person)?.['guest'] as number) > 0) &&
     !taughtOf(world).some((t) => t['teacher'] === person) &&
     !apprenticesOf(world).some((a) => a['master'] === person)
   );
@@ -97,7 +95,7 @@ function breach(world: WorldState, content: EngineContent, row: EntityRow, e: Si
     e.type === 'health.died' &&
     untaught(world, content, e.actors[0] ?? 0)
   )
-    return `${nameOf(world, e.actors[0])} died a master, having taught nobody`;
+    return `${personName(world, e.actors[0])} died a master, having taught nobody`;
   return '';
 }
 
@@ -112,7 +110,7 @@ function breakPromise(ctx: SystemContext, row: EntityRow, e: SimEvent, how: stri
   const { world, content } = ctx;
   const p = content.purpose.promise;
   if (row['broken'] && (row['brokeAt'] as number) >= yearStart(content, e.tick)) return;
-  const asker = nameOf(world, row['by']);
+  const asker = personName(world, row['by']);
   const def = promiseDef(content, row);
   const holder = alive(world).find((q) => q.id === row['holder']);
   const line = ctx.emit('promise.broken', {

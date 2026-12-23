@@ -15,7 +15,7 @@ import {
 import { addEntity, alive, tableOf } from '../entity/index.ts';
 import { asksOf } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
-import type { SystemContext } from '../sim/index.ts';
+import { refuse, type SystemContext } from '../sim/index.ts';
 import { pull, putBack, standsAt, type Moved } from './levers.ts';
 import { readingOf, seasonDays, type Reading, type Taken } from './measures.ts';
 import { aimDef, aimRow, fill, promiseDef, promiseRow } from './tables.ts';
@@ -52,11 +52,13 @@ function crossesPromise(world: WorldState, content: EngineContent, def: AimKindD
   );
 }
 
+/** Taken at a season's turn (`until` less a season), it is offered again a year on. */
 const resting = (world: WorldState, content: EngineContent, def: AimKindDef): boolean =>
   tableOf(world, 'aim').some(
     (a) =>
       a['kind'] === def.id &&
-      world.tick - (a['at'] as number) < content.purpose.aim.rest * TICKS_PER_DAY,
+      world.tick - (a['until'] as number) <
+        (content.purpose.aim.rest - seasonDays(content)) * TICKS_PER_DAY,
   );
 
 /** The aims the valley's state calls for now, heaviest first, one a group. */
@@ -107,6 +109,8 @@ export function offersOf(world: WorldState, content: EngineContent): Offer[] {
   return SLOTS.flatMap((k) => {
     const def = kinds[(state[`aim${k}`] ?? 0) - 1];
     if (!def || crossesPromise(world, content, def)) return [];
+    // One met by itself while it waited is no longer asked; one judged at the season's end stays.
+    if (!def.last && readingOf(world, content, def).met) return [];
     const ask = state[`ask${k}`] ?? 0;
     if (ask && asksOf(world).find((a) => a.id === ask)?.['state'] !== 'open') return [];
     return [
@@ -149,9 +153,6 @@ export const aimName = (world: WorldState, content: EngineContent, row: EntityRo
   aimWords(world, content, aimDef(content, row['kind']).name, {
     ...{ n: row['from'] as number, of: row['of'] as number, ask: row['ask'] as number },
   });
-
-const refuse = (ctx: SystemContext, kind: string, reason: string, cause: number): void =>
-  void ctx.emit('command.refused', { causes: [cause], data: { kind, reason } });
 
 /** The tick season `name` next begins. */
 function nextSeason(world: WorldState, content: EngineContent, name: string): number {

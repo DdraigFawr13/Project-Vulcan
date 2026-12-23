@@ -132,7 +132,8 @@ function ask({ world, content, taken }: Args): Reading {
       );
   if (!a) return { n: 0, of: 1, open: false, met: false, cites: [] };
   return {
-    n: a['got'] as number,
+    // Given, what was set apart has gone.
+    n: (a['state'] === 'done' ? a['count'] : a['got']) as number,
     of: a['count'] as number,
     open: a['state'] === 'open',
     met: a['state'] === 'done',
@@ -181,10 +182,10 @@ function pupil({ world, content, taken }: Args): Reading {
   return { n, of, open, met: n >= of, cites: bonds.slice(-1).map((b) => b['line'] as number) };
 }
 
-/** Iron ore found and none smelted yet. */
+/** Ore of its `seam` found and none smelted yet. */
 function iron(args: Args): Reading {
   const seam = args.world.map.places.find(
-    (p) => p.kind === 'seam' && p.line > 0 && p.what === 'iron',
+    (p) => p.kind === 'seam' && p.line > 0 && p.what === args.def.seam,
   );
   const read = stock(args);
   return { ...read, open: !!seam && !read.n, cites: seam ? [seam.line] : [] };

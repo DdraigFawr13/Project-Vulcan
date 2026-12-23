@@ -1,26 +1,21 @@
 // The promise and the aims as the pages read them (Phase 8P Slice 5, V-418): the card that asks,
 // what a law would break, how the promise stands and the aim taken or on offer.
 import {
-  clockAt,
+  dayMonth,
   TICKS_PER_DAY,
   type EngineContent,
   type SimEvent,
   type WorldState,
 } from '../core/index.ts';
-import { alive } from '../entity/index.ts';
+import { alive, personName } from '../entity/index.ts';
+import { settingOf } from '../law/index.ts';
 import { valleyOf } from '../region/index.ts';
 import { grown } from '../family/index.ts';
 import { aimName, aimWords, nowWords, offersOf } from './aims.ts';
-import { askedPromises, nameOf } from './draw.ts';
+import { askedPromises } from './draw.ts';
 import { stillBroken, tallyWords } from './judge.ts';
 import { mayPromise } from './promise.ts';
 import { aimDef, aimRow, fill, promiseDef, promiseRow } from './tables.ts';
-
-/** "1 Thawmonth". */
-function dateOf(content: EngineContent, tick: number): string {
-  const c = clockAt(tick, content.calendar);
-  return `${c.day} ${content.calendar.monthNames[c.month] ?? ''}`;
-}
 
 export interface PromiseCard {
   kicker: string;
@@ -60,8 +55,8 @@ export function promiseCard(world: WorldState, content: EngineContent): PromiseC
   };
 }
 
-/** Who was promised what, if setting `law` to `setting` now would break it (and it is not broken
- * so already). */
+/** Who was promised what, if setting `law` to `setting` now would break it (it does not stand so
+ * already). */
 export function wouldBreak(
   world: WorldState,
   content: EngineContent,
@@ -72,7 +67,8 @@ export function wouldBreak(
   if (!row) return undefined;
   const def = promiseDef(content, row);
   if (!def.breaks[law]?.includes(setting)) return undefined;
-  return { asker: nameOf(world, row['by']), promise: def.name };
+  if (settingOf(world, content, law).id === setting) return undefined;
+  return { asker: personName(world, row['by']), promise: def.name };
 }
 
 export interface PromiseNow {
@@ -108,13 +104,13 @@ export function promiseNow(world: WorldState, content: EngineContent): PromiseNo
   const lines = [row['line'], row[how ? 'broken' : 'last'], row['judged']] as number[];
   return {
     promise: def.name,
-    asker: nameOf(world, row['by']),
-    ...(row['holder'] !== row['by'] && { holder: nameOf(world, row['holder']) }),
+    asker: personName(world, row['by']),
+    ...(row['holder'] !== row['by'] && { holder: personName(world, row['holder']) }),
     so: how || tallyWords(content, row),
     broken: !!how,
     waits: !!row['waits'],
     if: def.if,
-    judged: dateOf(content, began + year),
+    judged: dayMonth(content.calendar, began + year),
     kept: row['kept'] as number,
     lines: [...new Set(lines)].filter((l) => l > 0),
   };
@@ -160,8 +156,8 @@ export function aimNow(world: WorldState, content: EngineContent): AimNow | unde
     name: aimName(world, content, row),
     why: '',
     now: nowWords(world, content, row),
-    until: dateOf(content, (row['until'] as number) - TICKS_PER_DAY),
-    since: dateOf(content, row['at'] as number),
+    until: dayMonth(content.calendar, (row['until'] as number) - TICKS_PER_DAY),
+    since: dayMonth(content.calendar, row['at'] as number),
     says: def.says,
     back: def.back,
     art: def.art,
