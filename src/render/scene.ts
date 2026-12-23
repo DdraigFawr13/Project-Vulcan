@@ -10,7 +10,7 @@ import { CameraControls } from './camera.ts';
 import { storeChunk, type LevelArrays } from './chunk-store.ts';
 import { frameIndex, groundFrame, TILE, variantOf } from './frames.ts';
 import { BUILDINGS, ITEMS, PEOPLE, WILD } from './sheets.ts';
-import type { Spot } from './finder.ts';
+import type { Spot } from './spot.ts';
 import { cullEachFrame } from './cull.ts';
 import { Backdrop, FADE } from './fade.ts';
 import { HoverMark, tileUnder } from './hover.ts';
@@ -84,6 +84,8 @@ export class ValleyScene extends Phaser.Scene {
   readonly hover = new HoverMark();
   /** A tap or click on a tile that was not the end of a drag or pinch. */
   onSelect: (tile: { x: number; y: number }) => void = () => {};
+  /** Where on the map the last tap fell, in map px. */
+  tap = { x: 0, y: 0 };
 
   constructor() {
     super('valley');
@@ -127,6 +129,7 @@ export class ValleyScene extends Phaser.Scene {
         return this.controls?.glideIn(at.x, at.y);
       }
       const tile = this.ground.length ? tileUnder(p, this.cameras.main, this.size) : undefined;
+      this.tap = p.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
       if (tile) this.onSelect(tile);
     });
     this.overview = new Overview(this, readColours(this.textures, GROUND_SHEETS, NATURE), () =>

@@ -1,10 +1,22 @@
 // The band's figures (8U Slice 3): a person's parts put together for their people and age, then sewn
 // on a canvas in laid thread with a stitched edge. A figure is drawn once for a look and kept.
 import type { PersonView } from '../worker/index.ts';
-import { BODY, DWARF_BODY, TOYS } from './folkbody.ts';
-import { HEADS } from './folkheads.ts';
-import { heightOf, isChild, lookOf, type Look, type Race } from './folklook.ts';
-import { dyesOf, worn, type Part } from './folkparts.ts';
+import {
+  BODY,
+  breadthOf,
+  DWARF_BODY,
+  dyesOf,
+  feetOf,
+  headOf,
+  HEADS,
+  heightOf,
+  isChild,
+  lookOf,
+  TOYS,
+  worn,
+  type Look,
+  type Part,
+} from '../render/folk/index.ts';
 
 /** Parts sewn with one stretch: scaled by `sx`, `sy` about a point, then moved down by `dy`. */
 export interface Piece {
@@ -16,30 +28,12 @@ export interface Piece {
   dy: number;
 }
 
-/** How broad each people's body is, and how big their head, beside a human's. */
-const BREADTH: Partial<Record<Race, number>> = {
-  orc: 1.26,
-  giant: 1.26,
-  elf: 0.88,
-  goblin: 0.86,
-  halfling: 1.02,
-};
-const HEAD: Partial<Record<Race, number>> = {
-  giant: 0.86,
-  goblin: 1.2,
-  halfling: 1.16,
-  elf: 0.96,
-  orc: 0.98,
-};
-/** Where the feet stand in the 60 by 90 box. */
-export const feetOf = (l: Look): number => (l.race === 'dwarf' ? 83 : 88);
-
 /** The figure of `l`: body, then head, then a child's plaything. */
 export function figureOf(l: Look): Piece[] {
   const feet = feetOf(l);
   const body = worn(l.race === 'dwarf' ? DWARF_BODY : BODY, l);
   const head = worn(HEADS[l.race], l);
-  const [wide, big] = [BREADTH[l.race] ?? 1, HEAD[l.race] ?? 1];
+  const [wide, big] = [breadthOf(l), headOf(l)];
   if (!isChild(l))
     return [
       { parts: body, sx: wide, sy: 1, x: 30, y: 0, dy: 0 },

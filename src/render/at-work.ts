@@ -5,6 +5,8 @@
 // pace at every game speed and stop while paused. A picture choice only, never game state.
 import Phaser from 'phaser';
 import type { WalkerView } from '../worker/index.ts';
+import { GROUND } from './folkpictures.ts';
+import type { Facing } from './gait.ts';
 import { ITEMS } from './sheets.ts';
 import { Specks } from './specks.ts';
 import {
@@ -13,7 +15,6 @@ import {
   CARRY_ANGLE,
   crossed,
   gripOf,
-  HAND,
   poseAt,
   strikeAt,
   TOOL_SIZE,
@@ -31,9 +32,13 @@ export interface Seen {
 /** A person's sprite as at-work draws on it (people.ts `Shown`). */
 export interface Dressed {
   id: number;
+  /** Their tile: what they hold is laid in it with them. */
   box: Phaser.GameObjects.Container;
-  /** The body and its overlays, moved together by a pose. */
-  images: Phaser.GameObjects.Image[];
+  body: Phaser.GameObjects.Image;
+  /** How many map px tall they stand, and where their hand hangs from the ground between their
+   * feet, facing east. */
+  tall: number;
+  hold: { x: number; y: number };
   hand?: Phaser.GameObjects.Container | undefined;
   tool?: Phaser.GameObjects.Image | undefined;
   load?: Phaser.GameObjects.Image | undefined;
@@ -41,15 +46,9 @@ export interface Dressed {
   phase?: number | undefined;
 }
 
-/** How a person stands this frame: the way they face, and whether this is a walk frame that
- * lifts them a pixel (frame 2). */
-export interface Stance {
-  facing: 'n' | 'e' | 's' | 'w';
-  bob: number;
-}
-
-/** The size a load's icon is drawn at, in sprite pixels; its middle sits at the stomach (Q4 A). */
-const LOAD = { size: 18, x: 16, y: 20, ahead: 3 };
+/** A load's size in map px; its middle sits at the belly, this share of their height up, and this
+ * far ahead of them seen from the side (V-413). */
+const LOAD = { size: 20, up: 0.5, ahead: 8 };
 
 export class AtWork {
   private readonly specks: Specks;
@@ -75,26 +74,24 @@ export class AtWork {
   }
 
   /** Draws a person's tool, load and pose; `working` when they stand at the work of `seen.act`. */
-  draw(d: Dressed, seen: Seen | undefined, stance: Stance): void {
+  draw(d: Dressed, seen: Seen | undefined, facing: Facing): void {
     const act = seen?.act;
     const phase = act ? (this.time / BEATS[act.motion].period + ((d.id * 0.37) % 1)) % 1 : 0;
     const pose: Pose = act ? poseAt(act.motion, phase) : { dx: 0, dy: 0, squash: 0 };
-    const sign = stance.facing === 'w' ? -1 : 1;
-    for (const img of d.images) {
-      img.setScale(1, (32 - pose.squash) / 32);
-      img.setPosition(pose.dx * sign, pose.dy + pose.squash);
-    }
-    this.hold(d, seen, stance, pose);
-    this.carry(d, seen?.load, stance);
+    const sign = facing === 'w' ? -1 : 1;
+    d.body
+      .setScale(1, (32 - pose.squash) / 32)
+      .setPosition(GROUND.x + pose.dx * sign, GROUND.y + pose.dy);
+    this.hold(d, seen, facing, pose);
+    this.carry(d, seen?.load, facing);
     if (act?.effect && d.phase !== undefined)
       for (const mark of BEATS[act.motion].strikes)
         if (crossed(d.phase, phase, mark)) {
-          const at = strikeAt(act.motion);
-          const scale = d.box.scaleX;
-          const lx = sign > 0 ? at.x : 32 - at.x;
+          const at = strikeAt(act.motion, d.hold, d.tall);
+          const [x, y] = [d.box.x + GROUND.x + sign * at.x, d.box.y + GROUND.y + at.y];
           // Bits fly back towards the worker from a tool, ahead of them otherwise.
           const dir = BEATS[act.motion].angles ? -sign : sign;
-          this.specks.throw(act.effect, d.box.x + lx * scale, d.box.y + at.y * scale, dir, at.up);
+          this.specks.throw(act.effect, x, y, dir, at.up);
         }
     d.phase = act ? phase : undefined;
   }
@@ -105,11 +102,11 @@ export class AtWork {
     d.load?.destroy();
     d.hand = d.tool = d.load = undefined;
     d.phase = undefined;
-    for (const img of d.images) img.setScale(1).setPosition(0, 0);
+    d.body.setScale(1);
   }
 
   /** The held tool: turned about the hand while working, carried upright while walking to work. */
-  private hold(d: Dressed, seen: Seen | undefined, stance: Stance, pose: Pose): void {
+  private hold(d: Dressed, seen: Seen | undefined, facing: Facing, pose: Pose): void {
     const frame = seen?.held;
     const grip = frame && this.gripOf(frame);
     if (!frame || !grip || seen?.load) {
@@ -124,24 +121,24 @@ export class AtWork {
     if (d.tool.frame.name !== frame) d.tool.setFrame(frame);
     const g = this.gripOf(frame)!;
     const k = TOOL_SIZE / Math.max(g.box.w, g.box.h);
-    const tool = pose.tool ?? { angle: CARRY_ANGLE, x: HAND.x, y: HAND.y + stance.bob };
-    const sign = stance.facing === 'w' ? -1 : 1;
+    const tool = pose.tool ?? { angle: CARRY_ANGLE, x: 0, y: 0 };
+    const sign = facing === 'w' ? -1 : 1;
     d.tool
       .setOrigin(g.grip.x / d.tool.width, g.grip.y / d.tool.height)
       .setScale(k)
       .setAngle(tool.angle - g.head);
     d.hand
       .setVisible(true)
-      .setPosition(sign > 0 ? tool.x : 32 - tool.x, tool.y)
+      .setPosition(GROUND.x + sign * (d.hold.x + tool.x), GROUND.y + d.hold.y + tool.y)
       .setScale(sign, 1);
     // Behind the head on the lift, and behind the body when they walk away.
-    const behind = stance.facing === 'n' || tool.angle < BEHIND;
+    const behind = facing === 'n' || tool.angle < BEHIND;
     if (behind) d.box.sendToBack(d.hand);
     else d.box.bringToTop(d.hand);
   }
 
   /** The load at the stomach, ahead of them on the side they face, behind them walking away. */
-  private carry(d: Dressed, frame: string | undefined, stance: Stance): void {
+  private carry(d: Dressed, frame: string | undefined, facing: Facing): void {
     if (!frame || !this.scene.textures.get(ITEMS).has(frame)) {
       d.load?.setVisible(false);
       return;
@@ -151,12 +148,12 @@ export class AtWork {
       d.box.add(d.load);
     }
     if (d.load.frame.name !== frame) d.load.setFrame(frame);
-    const ahead = stance.facing === 'e' ? LOAD.ahead : stance.facing === 'w' ? -LOAD.ahead : 0;
+    const ahead = facing === 'e' ? LOAD.ahead : facing === 'w' ? -LOAD.ahead : 0;
     d.load
       .setVisible(true)
       .setDisplaySize(LOAD.size, LOAD.size)
-      .setPosition(LOAD.x + ahead, LOAD.y + stance.bob);
-    if (stance.facing === 'n') d.box.sendToBack(d.load);
+      .setPosition(GROUND.x + ahead, GROUND.y - LOAD.up * d.tall);
+    if (facing === 'n') d.box.sendToBack(d.load);
     else d.box.bringToTop(d.load);
   }
 

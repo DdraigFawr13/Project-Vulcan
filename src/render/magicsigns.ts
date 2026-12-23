@@ -62,6 +62,7 @@ export function glintOn(
   scene: Phaser.Scene,
   box: Phaser.GameObjects.Container | undefined,
   cast: string | undefined,
+  tall: number,
 ): void {
   if (!box) return;
   const had = box.getByName('glint');
@@ -69,19 +70,23 @@ export function glintOn(
   if (had) return;
   const hex = (n: string, f: string) => Number.parseInt(cssToken(n, f).slice(1), 16);
   const [gilt, ink] = [hex('--gilt-leaf', '#d9a93a'), hex('--map-dark', '#1a110b')];
-  const g = scene.add.graphics().setName('glint');
+  // Beside the crown of someone `tall` map px high.
+  const g = scene.add
+    .graphics()
+    .setName('glint')
+    .setPosition(26, 34 - tall);
   const star = (r: number, c: number) => {
     g.fillStyle(c, 1).beginPath();
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;
       const d = i % 2 ? r / 3 : r;
-      const [x, y] = [24 + Math.sin(a) * d, 2 - Math.cos(a) * d];
+      const [x, y] = [Math.sin(a) * d, -Math.cos(a) * d];
       if (i) g.lineTo(x, y);
       else g.moveTo(x, y);
     }
     g.closePath().fillPath();
   };
-  star(6, ink);
-  star(4.5, gilt);
+  star(7.5, ink);
+  star(5.5, gilt);
   box.add(g);
 }

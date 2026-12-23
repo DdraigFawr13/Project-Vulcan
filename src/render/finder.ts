@@ -5,6 +5,7 @@
 // worker's word, one size at every zoom. All follow the drawn sprites. View state only.
 import Phaser from 'phaser';
 import type { WalkerView } from '../worker/index.ts';
+import { crownOf, type Spot } from './spot.ts';
 import { cssToken } from './tokens.ts';
 
 const TILE = 32;
@@ -17,19 +18,11 @@ const PULSE_MS = 2400;
 const WAVES = 2;
 /** Names stay this many screen px tall at any zoom. */
 const NAME_PX = 14;
+/** And this many map px over the head. */
+const NAME_UP = 5;
 /** The "!": over the names, this many screen px round, its middle this far over the head. */
 const BANG_DEPTH = 9.7;
 const BANG_PX = 10;
-
-/** A person drawn on the level on screen: the middle of their tile, in map px. */
-export interface Spot {
-  id: number;
-  name: string;
-  x: number;
-  y: number;
-  /** Lying down: asleep, hurt or dead. */
-  flat?: boolean;
-}
 
 const colour = (hex: string): number => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -86,7 +79,8 @@ export class Finder {
     const px = 1 / zoom;
     for (const s of this.spots()) {
       if (!this.needs.has(s.id)) continue;
-      const y = s.y - TILE * (this.all ? 1 : 0.7) - (BANG_PX + (this.all ? NAME_PX + 6 : 0)) * px;
+      const y =
+        crownOf(s) + (this.all ? -NAME_UP : 2) - (BANG_PX + (this.all ? NAME_PX + 6 : 0)) * px;
       g.fillStyle(white, 1).fillCircle(s.x, y, BANG_PX * px);
       g.lineStyle(2 * px, red, 1).strokeCircle(s.x, y, BANG_PX * px);
       g.fillStyle(red, 1);
@@ -126,7 +120,7 @@ export class Finder {
       if (this.all) {
         named.add(s.id);
         this.nameOf(s)
-          .setPosition(s.x, s.y - TILE * 1.0)
+          .setPosition(s.x, crownOf(s) - NAME_UP)
           .setScale(1 / zoom);
       }
     }

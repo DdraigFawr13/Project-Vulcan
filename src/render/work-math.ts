@@ -1,6 +1,6 @@
 // Seen at work (V-194): the numbers of the drawn work motions, as approved on the mock-up
-// (https://claude.ai/artifact/QD7htqM6kKxKHNiDKtukx1). Positions are in a person's own sprite
-// pixels (the 32 px frame, before the person's scale), facing east; west is the mirror. A picture
+// (https://claude.ai/artifact/QD7htqM6kKxKHNiDKtukx1). Positions are in map
+// px, facing east; west is the mirror. A picture
 // choice only: what the person does comes from the worker (`WalkerView.act`).
 
 export type Motion = 'swing' | 'dig' | 'crouch' | 'stir' | 'bench';
@@ -22,10 +22,8 @@ export const BEATS: Readonly<Record<Motion, Beat>> = {
   bench: { period: 0.6, strikes: [0.5] },
 };
 
-/** The held tool's longest side: 18 px at 1x on the mock-up (Q3 C), in sprite pixels. */
-export const TOOL_SIZE = 18 / 1.25;
-/** Where the hand holds the tool at rest, facing east. */
-export const HAND = { x: 20, y: 18.4 };
+/** The held tool's longest side, in map px (V-413). */
+export const TOOL_SIZE = 20;
 /** The angle a tool is carried at while walking to work. */
 export const CARRY_ANGLE = -60;
 /** Past this angle the lifted tool passes behind the head. */
@@ -43,7 +41,8 @@ export function swingAngle(p: number, a: { rest: number; top: number; hit: numbe
 }
 
 /** How the body sits at phase `p`: shifted `dx`, `dy` (east-facing) and pressed down by
- * `squash` rows (a crouch); for tool motions the tool's angle and the hand's place. */
+ * `squash` rows (a crouch); for tool motions the tool's angle and how far
+ * the hand has gone from where it hangs. */
 export interface Pose {
   dx: number;
   dy: number;
@@ -60,8 +59,8 @@ export function poseAt(motion: Motion, p: number): Pose {
     const dy = p > 0.62 && p < 0.8 ? 1 : 0;
     // The hand rises about 5 px as the tool goes up (Q1 A).
     const up = Math.max(0, Math.min(1, (a.rest - angle) / (a.rest - a.top)));
-    const x = HAND.x + (lean - Math.round(up * 2)) * 0.8;
-    const y = HAND.y + (dy - Math.round(up * 5)) * 0.8;
+    const x = lean - Math.round(up * 2);
+    const y = dy - Math.round(up * 5);
     return { dx: lean, dy, squash: 0, tool: { angle, x, y } };
   }
   if (motion === 'crouch') return { dx: 0, dy: 0, squash: p < 0.5 ? 4 : 5 };
@@ -74,17 +73,22 @@ export function poseAt(motion: Motion, p: number): Pose {
 export const crossed = (a: number, b: number, mark: number): boolean =>
   a <= b ? a < mark && b >= mark : b >= mark || a < mark;
 
-/** Where bits leave the work, facing east: the struck spot for a tool, the ground before the
- * feet for a crouch, the bench or pot before the chest otherwise. */
-export function strikeAt(motion: Motion): { x: number; y: number; up: number } {
+/** Where bits leave the work, facing east, from the ground between the feet of someone `tall` px
+ * high whose hand hangs at `hand`: the struck spot for a tool, the ground before the feet for a
+ * crouch, the bench or pot before the chest otherwise. */
+export function strikeAt(
+  motion: Motion,
+  hand: { x: number; y: number },
+  tall: number,
+): { x: number; y: number; up: number } {
   const a = BEATS[motion].angles;
   if (a) {
     const r = (a.hit * Math.PI) / 180;
-    return { x: HAND.x + Math.cos(r) * TOOL_SIZE, y: HAND.y + Math.sin(r) * TOOL_SIZE, up: 40 };
+    return { x: hand.x + Math.cos(r) * TOOL_SIZE, y: hand.y + Math.sin(r) * TOOL_SIZE, up: 40 };
   }
-  if (motion === 'crouch') return { x: 26, y: 28, up: 15 };
-  if (motion === 'stir') return { x: 26, y: 14, up: 10 };
-  return { x: 27, y: 19, up: 20 };
+  if (motion === 'crouch') return { x: 12, y: -4, up: 15 };
+  if (motion === 'stir') return { x: 12, y: -0.54 * tall, up: 10 };
+  return { x: 14, y: -0.38 * tall, up: 20 };
 }
 
 /** A tool icon's grip and head (sprite pixels of its frame): the opaque box, the lowest point of

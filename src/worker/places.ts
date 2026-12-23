@@ -86,7 +86,7 @@ export function withLying(world: WorldState, walkers: WalkerView[]): WalkerView[
             ? 'down'
             : '';
     if (!lying) return p && asleep(p) ? { ...w, lying: 'asleep', ...bedUnder(world, p) } : w;
-    return { ...w, lying, ...(body?.['carrier'] ? { carried: true as const } : {}) };
+    return { ...w, lying, ...(body?.['carrier'] ? { carried: body['carrier'] as number } : {}) };
   });
 }
 

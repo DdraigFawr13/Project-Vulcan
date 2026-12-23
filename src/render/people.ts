@@ -1,89 +1,56 @@
-// The people on the map (P2.1): each a body from the `sprites-people` sheet with their clothes and
-// hair laid over it, tinted to the colours drawn for them. Since P2.3 they walk: each snapshot
-// moves them to the tile their row says, and on screen they walk there at the pace they really
-// walked (trail.ts), facing the way they go and stepping through their walk frames, then stand.
-// The walk is a picture choice, never game state.
+// The people on the map (P2.1; drawn by code since 8U Slice 8, docs/MAP_PEOPLE.md): each in the skin,
+// hair, hat and dress of their own face, as tall as their people and their years. Since P2.3 they
+// walk: each snapshot moves them to the tile their row says, and on screen they walk there at the
+// pace they really walked (trail.ts), facing the way they go and stepping, then stand. Those on one
+// tile stand side by side (piles.ts). All of it is a picture choice, never game state.
 import Phaser from 'phaser';
 import type { CoatView, PersonView, WalkerView } from '../worker/index.ts';
-import type { Spot } from './finder.ts';
-import { layAsleep, sleepPose } from './asleep.ts';
+import { lieAt } from './asleep.ts';
 import { AtWork, type Dressed, type Seen } from './at-work.ts';
-import { CoatTextures, watchCoatTrial } from './coats.ts';
-import { bodyStem, sideFrame, variantCounts } from './look.ts';
+import { heightOf, lookOf, type Look } from './folk/index.ts';
+import { FolkPictures, GROUND } from './folkpictures.ts';
+import { headingOf, stepAt, type Facing } from './gait.ts';
 import { glintOn } from './magicsigns.ts';
-import { PEOPLE } from './sheets.ts';
+import { pilesOf } from './piles.ts';
+import { TALL, type Spot } from './spot.ts';
 import { Trails, type TrailClock } from './trail.ts';
+import { inSpan, viewOf } from './view.ts';
 
 const TILE = 32;
-// People are drawn a quarter larger than a tile (V-095): centred across it, feet on its lower
-// edge, so a head may overlap the tile above.
-const SIZE = 1.25;
-/** Giants stand a third taller again (Morgan's look form, 2026-11-20: "everything the right
- * scale / height"); a picture choice only. */
-const TALLER: Readonly<Record<string, number>> = { giant: 4 / 3 };
-/** How many times a tile a person of `race` is drawn. */
-export const scaleOf = (race: string): number => SIZE * (TALLER[race] ?? 1);
-/** Where the sprite's corner sits from its tile's corner, for a person drawn `scale` times a
- * tile: centred across the tile with their feet on its lower edge. */
-export const liftOf = (scale: number) => ({ x: -(TILE * (scale - 1)) / 2, y: -TILE * (scale - 1) });
-/** Milliseconds per walk frame: the drawn two-frame walk, and the whole villagers' PixelLab walks
- * (Morgan's walk form, Q3 A: steady, 140 ms a step). */
-const STRIDE = 160;
-const STEP = 140;
+/** Everyone's layer: over the features and the aura glow, under the selection marks. */
+const DEPTH = 8;
 /** The unburied dead are drawn grey (P5.8); a carried person lies a few pixels off their carrier. */
 const GREY = 0x8a8a8a;
 const CARRIED = { x: 4, y: 7 };
-
-/** How many walk frames follow a body's standing frame on the sheet. */
-const stepsOf = (tex: Phaser.Textures.Texture, stem: string): number => {
-  let n = 1;
-  while (tex.has(`${stem}.s.${n + 1}`)) n++;
-  return n;
-};
-
-/** The walk frame for how far someone has walked, and whether the drawn two-frame walk lifts
- * their held tool a pixel. */
-const stepOf = (s: { walked: number; steps: number }): { frame: number; bob: number } => {
-  const frame = 1 + (Math.floor(s.walked / (s.steps > 2 ? STEP : STRIDE)) % s.steps);
-  return { frame, bob: s.steps === 2 && frame === 2 ? 1 : 0 };
-};
-
-const colour = (hex: string): number => Number.parseInt(hex.slice(1), 16);
+/** Within the layer the nearer are drawn over the farther: the lying under who stands by them, the
+ * carried over their carrier. */
+const [UNDER, OVER] = [-TILE / 2, 1];
+/** Map px past the view's edge where people are still drawn. */
+const SPARE = TILE * 2;
+/** How long someone takes to step aside on a shared tile, in ms. */
+const ASIDE = 120;
 
 /** Not drawn on the map: the buried, and anyone away from the valley (P6.5). */
 const hidden = (lying: string | undefined): boolean => lying === 'buried' || lying === 'away';
 
-type Facing = 'n' | 'e' | 's' | 'w';
+/** On the ground, hurt or dead: not one of those asleep, who may still be walking to bed. */
+const isDown = (lying: string | undefined): boolean => !!lying && lying !== 'asleep';
 
 interface Shown extends Dressed {
   view: PersonView;
-  box: Phaser.GameObjects.Container;
-  body: Phaser.GameObjects.Image;
-  clothes: Phaser.GameObjects.Image;
-  hair: Phaser.GameObjects.Image | undefined;
-  /** The body's frame-name stem (look.ts): the race's body, or one whole villager. */
-  stem: string;
-  /** Whole villagers wear their coat outdoors in the cold (V-190); overlay bodies never do. */
-  coats: boolean;
+  look: Look;
   facing: Facing;
-  frame: number;
   /** The side they last walked towards: they work facing it (V-194). */
   side: 'e' | 'w';
   walked: number;
-  /** How many walk frames the body has after its standing frame 0 (2 drawn, 7 for PixelLab). */
-  steps: number;
   /** Where a carried person lies from their carrier's tile, in pixels. */
   off: { x: number; y: number };
-  /** The sprite's corner from its tile's corner (liftOf). */
-  lift: { x: number; y: number };
+  /** How far aside they stand on a tile others share. */
+  aside: { x: number; y: number };
   /** Drawn lying asleep now (asleep.ts). */
   abed: boolean;
-}
-
-/** The way a step faces: along its longer side. */
-function headingOf(dx: number, dy: number): Facing {
-  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'e' : 'w';
-  return dy > 0 ? 's' : 'n';
+  /** Near enough to the view to be drawn. */
+  near: boolean;
 }
 
 /** A person's lying state from the snapshot (P5.6, P5.8): down, dead, buried or asleep (and in
@@ -91,7 +58,7 @@ function headingOf(dx: number, dy: number): Facing {
 interface Lying {
   lying: WalkerView['lying'];
   bed: WalkerView['bed'];
-  carried: boolean;
+  carried: number | undefined;
 }
 
 export class PeopleSprites {
@@ -100,31 +67,29 @@ export class PeopleSprites {
   private lying = new Map<number, Lying>();
   /** The coat each person wears on the map now (V-190), as the worker last said. */
   private coat = new Map<number, CoatView>();
-  private coats: CoatTextures | undefined;
-  /** One coat everyone is drawn in, for the browser check (coats.ts `vulcan:try-coat`). */
+  /** One coat everyone is drawn in, for the browser check (`vulcan:try-coat`). */
   private tried: CoatView | undefined;
   private z = 0;
-  private live = false;
   private readonly trails = new Trails();
   /** What each walker is seen doing (V-194), from the latest snapshot. */
   private readonly seen = new Map<number, Seen>();
-  private work: AtWork | undefined;
+  /** Made once the scene is: until then nobody is drawn. */
+  private stage:
+    { layer: Phaser.GameObjects.Layer; pictures: FolkPictures; work: AtWork } | undefined;
 
   private readonly scene: Phaser.Scene;
   private readonly clock: TrailClock;
+  /** Whether the view is so far out that the overview draws people as dots instead. */
+  private readonly far: () => boolean;
 
-  constructor(game: Phaser.Game, scene: Phaser.Scene, clock: TrailClock) {
-    this.scene = scene;
-    this.clock = clock;
-    // The scene has no events until the game boots; ones set before it has made its layers are
+  constructor(game: Phaser.Game, scene: Phaser.Scene, clock: TrailClock, far: () => boolean) {
+    [this.scene, this.clock, this.far] = [scene, clock, far];
+    // The scene has no events until the game boots; people set before it has made its layers are
     // drawn once it has.
     game.events.once(Phaser.Core.Events.READY, () =>
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
-        this.live = true;
-        this.coats = new CoatTextures(scene);
-        const parent = game.canvas.parentElement;
-        if (parent) watchCoatTrial(game, parent, this);
-        this.work = new AtWork(scene);
+        const layer = scene.add.layer().setDepth(DEPTH);
+        this.stage = { layer, pictures: new FolkPictures(scene), work: new AtWork(scene) };
         this.draw();
         scene.events.on(Phaser.Scenes.Events.UPDATE, (_: number, delta: number) =>
           this.glide(delta),
@@ -146,44 +111,30 @@ export class PeopleSprites {
       // A change of level is a leap: they appear on the new level's tile at once.
       this.trails.note(w.id, this.clock.latest, w.x + w.z * 1000, w.y);
       this.seen.set(w.id, { act: w.act, held: w.held, load: w.load });
+      if (w.coat) this.coat.set(w.id, w.coat);
+      else this.coat.delete(w.id);
       const p = this.people.find((q) => q.id === w.id);
       if (!p) continue;
       if (p.z !== w.z) level = true;
       [p.x, p.y, p.z] = [w.x, w.y, w.z];
-      this.dress(w);
-      glintOn(this.scene, this.shown.get(w.id)?.box, w.cast);
+      const s = this.shown.get(w.id);
+      if (s) glintOn(this.scene, s.box, w.cast, s.tall);
       const was = this.lying.get(w.id);
-      const now = { lying: w.lying, bed: w.bed, carried: !!w.carried };
+      const now = { lying: w.lying, bed: w.bed, carried: w.carried };
       if (was && JSON.stringify(was) === JSON.stringify(now)) continue;
       if (!was && !now.lying) continue;
       this.lying.set(w.id, now);
-      const s = this.shown.get(w.id);
       if (s) this.restyle(s);
     }
     if (level) this.draw();
   }
 
-  /** A coat put on, taken off or changed in look: the villager is drawn again in it. */
-  private dress(w: WalkerView): void {
-    const was = this.coat.get(w.id);
-    if (JSON.stringify(was) === JSON.stringify(w.coat)) return;
-    if (w.coat) this.coat.set(w.id, w.coat);
-    else this.coat.delete(w.id);
-    const s = this.shown.get(w.id);
-    if (s?.coats) this.pose(s, s.facing, s.frame);
-  }
-
   /** Draws everyone in `coat` (none: as the worker says again); returns how many are drawn in it. */
   tryCoat(coat: CoatView | undefined): number {
     this.tried = coat;
-    let dressed = 0;
-    for (const s of this.shown.values()) {
-      if (!s.coats) continue;
-      this.pose(s, s.facing, s.frame);
-      const frame = s.body.frame.name;
-      if (coat && (s.body.texture.key !== PEOPLE || frame.includes(`.${coat.art}.`))) dressed++;
-    }
-    return dressed;
+    const all = [...this.shown.values()];
+    const drawn = all.filter((s) => this.pose(s, true));
+    return coat ? drawn.length : 0;
   }
 
   setLevel(z: number): void {
@@ -191,8 +142,15 @@ export class PeopleSprites {
     this.draw();
   }
 
-  /** The person standing on a tile of the level on screen, if any. */
-  at(x: number, y: number): PersonView | undefined {
+  /** Whoever is drawn at a point of the map, the nearest first; else who stands on its tile. */
+  at(px: number, py: number): PersonView | undefined {
+    // Of two as near, the later is drawn over the other.
+    const under = [...this.shown.values()]
+      .reverse()
+      .filter((s) => s.box.visible && s.body.getBounds().contains(px, py))
+      .sort((a, b) => b.box.depth - a.box.depth)[0];
+    if (under) return under.view;
+    const [x, y] = [Math.floor(px / TILE), Math.floor(py / TILE)];
     return this.people.find(
       (p) => p.x === x && p.y === y && p.z === this.z && !hidden(this.lying.get(p.id)?.lying),
     );
@@ -204,7 +162,7 @@ export class PeopleSprites {
     return p && !hidden(this.lying.get(id)?.lying) ? { x: p.x, y: p.y, z: p.z } : undefined;
   }
 
-  /** Everyone drawn on the level on screen, at the middle of the tile their sprite is at now. */
+  /** Everyone on the level on screen, where they are drawn now. */
   spots(): Spot[] {
     return [...this.shown.values()]
       .filter((s) => s.box.visible)
@@ -212,144 +170,142 @@ export class PeopleSprites {
         id: s.view.id,
         name: s.view.name,
         flat: !!this.lying.get(s.view.id)?.lying,
-        x: s.box.x - s.lift.x - s.off.x + TILE / 2,
-        y: s.box.y - s.lift.y - s.off.y + TILE / 2,
+        tall: s.tall,
+        x: s.box.x - s.off.x + TILE / 2,
+        y: s.box.y - s.off.y + TILE / 2,
       }));
   }
 
   private draw(): void {
-    if (!this.live || !this.scene.textures.exists(PEOPLE)) return;
-    for (const s of this.shown.values()) s.box.destroy();
-    this.shown.clear();
-    const counts = variantCounts(this.scene.textures.get(PEOPLE).getFrameNames());
+    const { scene, stage } = this;
+    if (!stage) return;
+    const were = this.shown;
+    this.shown = new Map();
+    for (const s of were.values()) {
+      stage.pictures.drop(s.body);
+      s.box.destroy();
+    }
     for (const p of this.people.filter((q) => q.z === this.z)) {
-      const { stem, overlays } = bodyStem(counts, p.race, p.id);
-      const body = this.scene.add.image(0, 0, PEOPLE, `${stem}.s.0`).setOrigin(0);
-      const clothes = this.scene.add
-        .image(0, 0, PEOPLE, `clothes.${p.race}.s.0`)
-        .setOrigin(0)
-        .setTint(colour(p.look.clothes))
-        .setVisible(overlays);
-      const hair =
-        overlays && p.look.hair
-          ? this.scene.add
-              .image(0, 0, PEOPLE, `hair.${p.look.hair}.${p.race}.s`)
-              .setOrigin(0)
-              .setTint(colour(p.look.hairColour))
-          : undefined;
-      // Over the features and the aura glow, under the selection marks.
-      const scale = scaleOf(p.race);
-      const lift = liftOf(scale);
-      const box = this.scene.add
-        .container(0, 0, hair ? [body, clothes, hair] : [body, clothes])
-        .setScale(scale)
-        .setDepth(8);
+      const body = scene.add.image(GROUND.x, GROUND.y, '__DEFAULT').setVisible(false);
+      const box = scene.add.container(p.x * TILE, p.y * TILE, [body]);
+      stage.layer.add(box);
+      const look = lookOf(p);
+      const { facing = 's', side = p.id % 2 ? 'w' : 'e' } = were.get(p.id) ?? {};
       const s: Shown = {
-        id: p.id,
-        images: hair ? [body, clothes, hair] : [body, clothes],
-        view: p,
-        box,
-        body,
-        clothes,
-        hair,
-        stem,
-        coats: !overlays,
-        facing: 's' as Facing,
-        frame: 0,
-        side: p.id % 2 ? 'w' : 'e',
-        walked: 0,
-        steps: stepsOf(this.scene.textures.get(PEOPLE), stem),
-        off: { x: 0, y: 0 },
-        lift,
-        abed: false,
+        ...{ id: p.id, view: p, look, box, body, walked: 0, abed: false, near: true },
+        ...{ tall: TALL * heightOf(look), hold: { x: 0, y: 0 } },
+        ...{ facing, side },
+        ...{ off: { x: 0, y: 0 }, aside: { x: 0, y: 0 } },
       };
       this.shown.set(p.id, s);
-      if (s.coats) this.pose(s, 's', 0);
       this.restyle(s);
-      box.setPosition(p.x * TILE + lift.x + s.off.x, p.y * TILE + lift.y + s.off.y);
     }
+    stage.pictures.keep(new Set(this.people.map((p) => p.id)));
+    // As they stand now, so nobody blinks when the list changes.
+    this.glide(0);
   }
 
-  /** Lying people (P5.6, P5.8): the stacked body, clothes and hair turn 90 degrees about the tile's
-   * middle; the dead go grey, the buried and those away are not drawn, and a carried person lies over their
-   * carrier a few pixels off. Sleepers stand here: `glide` lays them down once they have walked to
-   * bed on screen. A picture choice only. */
+  /** How someone lies or stands: the hurt and the dead turned on the ground, the dead grey, the
+   * buried and those away not drawn, and a carried person over their carrier a few pixels off
+   * (P5.6, P5.8). Sleepers stand here: `glide` lays them down once they have walked to bed. */
   private restyle(s: Shown): void {
     const st = this.lying.get(s.view.id);
-    const lying = st?.lying === 'asleep' ? undefined : st?.lying;
     s.abed = false;
     s.off = st?.carried ? CARRIED : { x: 0, y: 0 };
-    if (lying) this.work?.clear(s);
-    s.box.setVisible(!hidden(lying)).setDepth(st?.carried ? 8.2 : lying ? 7.9 : 8);
-    const dead = lying === 'dead' || lying === 'buried';
-    const tints: [Phaser.GameObjects.Image | undefined, number | undefined][] = [
-      [s.body, undefined],
-      [s.clothes, colour(s.view.look.clothes)],
-      [s.hair, colour(s.view.look.hairColour)],
-    ];
-    for (const [img, tint] of tints) {
-      if (!img) continue;
-      img.setCrop().setScale(1);
-      if (lying)
-        img
-          .setOrigin(0.5)
-          .setPosition(img.width / 2, img.height / 2)
-          .setAngle(90);
-      else img.setOrigin(0).setPosition(0, 0).setAngle(0);
-      if (dead) img.setTint(GREY);
-      else if (tint === undefined) img.clearTint();
-      else img.setTint(tint);
-    }
+    s.box.setVisible(!hidden(st?.lying));
+    s.body.setCrop().setAngle(0).setPosition(GROUND.x, GROUND.y);
+    if (st?.lying === 'dead') s.body.setTint(GREY);
+    else s.body.clearTint();
+    if (st?.lying) this.stage?.work.clear(s);
+    this.pose(s);
   }
 
-  /** Lays a sleeper down where they are, once (asleep.ts); true while they lie. The screen runs
-   * behind the world, so someone still walking to bed there is drawn walking. */
+  /** Lays a sleeper down where they are; true while they lie. The screen runs behind the world, so
+   * someone still walking to bed there is drawn walking. */
   private sleeps(s: Shown, moving: boolean): boolean {
-    const st = this.lying.get(s.view.id);
-    if (st?.lying !== 'asleep' || moving) {
-      if (s.abed) this.restyle(s);
-      return false;
+    const abed = this.lying.get(s.view.id)?.lying === 'asleep' && !moving;
+    if (s.abed && !abed) this.restyle(s);
+    else if (abed && !s.abed) {
+      this.stage?.work.clear(s);
+      [s.abed, s.walked, s.facing] = [true, 0, 's'];
     }
-    if (s.abed) return true;
-    this.work?.clear(s);
-    this.pose(s, 's', 0);
-    layAsleep(s.images, sleepPose(st.bed, s.box.scaleX, s.lift));
-    s.box.setDepth(7.9);
-    s.walked = 0;
-    s.abed = true;
-    return true;
+    return abed;
   }
 
   /** Each frame: draw everyone where the screen's clock finds them on their trail, facing the way
-   * they go and stepping their frames while they move. */
+   * they go and stepping while they move, and those who stand on one tile side by side. */
   private glide(delta: number): void {
-    const now = this.clock.at(this.scene.game.loop.time);
-    this.work?.tick(delta / 1000, this.clock.paused);
-    for (const s of this.shown.values()) {
+    const { stage, clock } = this;
+    if (!stage) return;
+    const far = this.far();
+    stage.layer.setVisible(!far);
+    stage.pictures.frame();
+    stage.work.tick(delta / 1000, clock.paused);
+    const now = clock.at(this.scene.game.loop.time);
+    const view = viewOf(this.scene.cameras.main);
+    const all = [...this.shown.values()].map((s) => {
       const d = this.trails.at(s.view.id, now);
-      const [x, y] = d ? [d.x - s.view.z * 1000, d.y] : [s.view.x, s.view.y];
-      s.box.setPosition(x * TILE + s.lift.x + s.off.x, y * TILE + s.lift.y + s.off.y);
-      if (this.sleeps(s, !!d?.moving)) continue;
-      const lying = this.lying.get(s.view.id)?.lying;
-      if (lying && lying !== 'asleep') continue;
-      const seen = this.seen.get(s.view.id);
-      if (!d?.moving) {
-        // At work they face the side they came from, so the stroke lands on the work (V-194).
-        const facing = seen?.act ? s.side : s.facing;
-        if (s.walked || facing !== s.facing) this.pose(s, facing, 0);
-        s.walked = 0;
-        this.work?.draw(s, seen, { facing, bob: 0 });
-        continue;
-      }
-      const facing = headingOf(d.dx, d.dy);
-      if (d.dx) s.side = d.dx > 0 ? 'e' : 'w';
-      s.walked += delta;
-      const { frame, bob } = stepOf(s);
-      this.pose(s, facing, frame);
-      // The screen runs behind the world: no stroke is drawn until they have walked there.
-      const walking = seen && { held: seen.held, load: seen.load };
-      this.work?.draw(s, walking, { facing, bob });
+      const at = d ? { x: d.x - s.view.z * 1000, y: d.y } : { x: s.view.x, y: s.view.y };
+      return { s, d, at, moving: !!d?.moving };
+    });
+    const piles = pilesOf(
+      all
+        .filter(({ s, moving }) => !moving && !this.lying.get(s.id)?.lying)
+        .map(({ s, at }) => ({ id: s.id, tile: `${at.x},${at.y}` })),
+    );
+    for (const { s, d, at, moving } of all) {
+      // Someone carried goes where their carrier does.
+      this.stand(s, at, piles.get(this.lying.get(s.id)?.carried ?? s.id), delta);
+      s.near =
+        !far &&
+        inSpan(s.box.x, TILE, view.x - SPARE, view.x + view.w + SPARE) &&
+        inSpan(s.box.y, TILE, view.y - SPARE, view.y + view.h + SPARE);
+      this.act(s, moving ? d : undefined, delta);
     }
+  }
+
+  /** Puts someone on their tile, easing aside on one they share. */
+  private stand(
+    s: Shown,
+    at: { x: number; y: number },
+    aside: { x: number; y: number } = { x: 0, y: 0 },
+    delta: number,
+  ): void {
+    // Redrawn (no time passed), they are where they were going.
+    const t = delta ? Math.min(1, delta / ASIDE) : 1;
+    s.aside.x += (aside.x - s.aside.x) * t;
+    s.aside.y += (aside.y - s.aside.y) * t;
+    if (Math.abs(aside.x - s.aside.x) + Math.abs(aside.y - s.aside.y) < 0.5) s.aside = { ...aside };
+    s.box.setPosition(at.x * TILE + s.off.x + s.aside.x, at.y * TILE + s.off.y + s.aside.y);
+    const st = this.lying.get(s.id);
+    const depth = Math.round(s.box.y) + (st?.carried ? OVER : st?.lying ? UNDER : 0);
+    if (s.box.depth !== depth) s.box.setDepth(depth);
+  }
+
+  /** What someone does where they are: lie, stand at work or walk on (`d`). */
+  private act(s: Shown, d: { dx: number; dy: number } | undefined, delta: number): void {
+    const work = this.stage?.work;
+    const lying = this.lying.get(s.id)?.lying;
+    if (this.sleeps(s, !!d) || isDown(lying)) {
+      s.walked = 0;
+      this.pose(s);
+      return;
+    }
+    const seen = this.seen.get(s.id);
+    if (!d) {
+      // At work they face the side they came from, so the stroke lands on the work (V-194).
+      if (seen?.act) s.facing = s.side;
+      s.walked = 0;
+      this.pose(s);
+      work?.draw(s, seen, s.facing);
+      return;
+    }
+    s.facing = headingOf(d.dx, d.dy);
+    if (d.dx) s.side = d.dx > 0 ? 'e' : 'w';
+    s.walked += delta;
+    this.pose(s);
+    // The screen runs behind the world: no stroke is drawn until they have walked there.
+    work?.draw(s, seen && { held: seen.held, load: seen.load }, s.facing);
   }
 
   /** The first person on the level on screen standing at work with `motion` (any motion when
@@ -375,21 +331,35 @@ export class PeopleSprites {
 
   /** How many work bits are in the air (the browser check reads it). */
   get bits(): number {
-    return this.work?.bits ?? 0;
+    return this.stage?.work.bits ?? 0;
   }
 
-  private pose(s: Shown, facing: Facing, frame: number): void {
-    const { race, look } = s.view;
-    s.facing = facing;
-    s.frame = frame;
-    const side = sideFrame(s.stem, facing);
-    const coat = s.coats ? (this.tried ?? this.coat.get(s.view.id)) : undefined;
-    const body = this.coats?.body(s.stem, coat, side.facing, frame);
-    if (!body) s.body.setFrame(`${s.stem}.${side.facing}.${frame}`);
-    else if (body.key !== s.body.texture.key) s.body.setTexture(body.key, body.frame);
-    else if (body.frame) s.body.setFrame(body.frame);
-    s.body.setFlipX(side.flip);
-    if (s.clothes.visible) s.clothes.setFrame(`clothes.${race}.${facing}.${frame}`);
-    s.hair?.setFrame(`hair.${look.hair}.${race}.${facing}`);
+  /** Draws someone as they are now, if anyone can see them (or `now` in any case); whether they
+   * are drawn at all. */
+  private pose(s: Shown, now = false): boolean {
+    if (!now && !s.near) return false;
+    const st = this.lying.get(s.id);
+    const lying = s.abed ? (st?.bed ? 'bed' : 'asleep') : isDown(st?.lying) ? 'down' : undefined;
+    const kept = this.stage?.pictures.show(
+      s.body,
+      s.look,
+      {
+        facing: lying ? 's' : s.facing,
+        step: stepAt(s.walked),
+        coat: this.tried ?? this.coat.get(s.id),
+        lying,
+      },
+      now,
+    );
+    if (!kept) return false;
+    if (lying) {
+      const lie = lieAt(s.abed ? (st?.bed ?? 'west') : 'east', kept.tall);
+      s.body.setAngle(lie.angle).setPosition(lie.x, lie.y);
+      if (lie.rows) s.body.setCrop(0, 0, kept.w, lie.rows);
+      return true;
+    }
+    if (!s.walked) s.tall = kept.tall;
+    s.hold = kept.hand;
+    return true;
   }
 }

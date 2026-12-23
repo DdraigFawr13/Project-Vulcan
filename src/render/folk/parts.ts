@@ -1,13 +1,24 @@
 // The shape of a drawn person's parts: a path, the dye it is sewn in, which way the thread runs, and
 // whether it goes without an outline. Dyes are names, settled per person by `dyesOf`.
-import type { Look } from './folklook.ts';
+import type { Look } from './look.ts';
 
 export type Part = readonly [path: string, dye: string, thread: number, flat?: true];
+
+/** The neck of most peoples, from any side. */
+export const NECK: Part = ['M26 30h9v8h-9Z', 'neck', 0];
 
 /** Parts of the look that ask for them, in the order they are sewn. */
 export type Rows = readonly (readonly [when: (l: Look) => boolean, parts: readonly Part[]])[];
 export const always = (): boolean => true;
 export const woman = (l: Look): boolean => l.female;
+export const beard =
+  (...kinds: string[]) =>
+  (l: Look): boolean =>
+    kinds.includes(l.beard);
+export const hat =
+  (kind: string) =>
+  (l: Look): boolean =>
+    l.hat === kind;
 
 /** The parts of `rows` this look wears. */
 export const worn = (rows: Rows, l: Look): Part[] =>

@@ -6,6 +6,7 @@
 import Phaser from 'phaser';
 import type { FightView } from '../worker/index.ts';
 import { hashAt } from './frames.ts';
+import { crownOf } from './spot.ts';
 import { tokenColour } from './tokens.ts';
 
 const TILE = 32;
@@ -25,6 +26,7 @@ export interface Drawn {
   id: number;
   x: number;
   y: number;
+  tall?: number;
 }
 
 /** Where to draw one in the fight: on its sprite if drawn, else the middle of its tile. */
@@ -121,7 +123,7 @@ export class FightMarks {
     if (foes.length) dashedRing(g, ringOf([...foes, ...stand]), bone, rubric);
     for (const f of foes) foeMark(g, f.x, f.y - TILE * 0.7, rubric, ink);
     const iron = tokenColour('--map-iron', '#5c5e5e');
-    for (const s of stand) standMark(g, s.x, s.y - TILE * 0.75, iron, ink);
+    for (const s of stand) standMark(g, s.x, crownOf(s) - 2, iron, ink);
   }
 
   /** The blood, redrawn only when it changes. */
