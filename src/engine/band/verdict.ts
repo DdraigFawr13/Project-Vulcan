@@ -211,7 +211,9 @@ export function decide(ctx: SystemContext, lead: EntityRow, group: EntityRow[]):
   if (split)
     for (const { q, st } of stances) {
       const by = st.for === stays ? 0 : def.dissent;
-      const answer = answerNow(ctx, def.law, s, q, { by, for: st.pros, against: st.cons }, [line]);
+      // What speaks for letting them in speaks against a law that turned them away (V-406).
+      const [pro, con] = stays ? [st.pros, st.cons] : [st.cons, st.pros];
+      const answer = answerNow(ctx, def.law, s, q, { by, for: pro, against: con }, [line]);
       if (answer !== 'refuses') continue;
       addMemory(ctx, q.id, def.memories.refused, line);
       if (stays || !st.for) continue;

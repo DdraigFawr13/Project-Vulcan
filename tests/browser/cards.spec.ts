@@ -36,6 +36,36 @@ test('Next event stops on a decision card that fits a phone', async () => {
   expect(await phoneRules(page)).toEqual([]);
 });
 
+// The blind playtest's three (V-406, docs/playtest/2026-12-22-1736-desktop F9, F11, F12).
+test('why? answers on the card; ✕ or a page folds it to a line that keeps the choice', async () => {
+  const at = await tick(page);
+  await card().locator('.why').click();
+  await expect(card().getByTestId('chain').locator('.line').first()).toBeVisible();
+  await card().locator('.why').click();
+  await expect(card().getByTestId('chain')).toHaveCount(0);
+  const title = (await page.getByTestId('card-title').textContent())!;
+  await card().locator('.cardclose').click();
+  const line = page.getByTestId('card-open');
+  await expect(line).toContainText(`Still to decide: ${title}`);
+  expect(await phoneRules(page)).toEqual([]);
+  // Space on the line opens it, and does not run time.
+  await line.press(' ');
+  await expect(page.getByTestId('card-title')).toHaveText(title);
+  // The Alerts open clear of the card, and a choice made is kept through the fold.
+  await card().locator('button.cardplate').first().click();
+  await page.getByTestId('alert').click();
+  await expect(line).toContainText('You decided');
+  const panel = (await page.getByTestId('panel').boundingBox())!;
+  const fold = (await line.boundingBox())!;
+  expect(fold.y + fold.height).toBeLessThanOrEqual(panel.y);
+  await line.click();
+  await page.getByTestId('card-back').click();
+  await expect(page.getByTestId('card-title')).toHaveText(title);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('panel')).toBeHidden();
+  expect(await tick(page)).toBe(at);
+});
+
 test('a choice is made while paused, taken back, and sent when time runs', async () => {
   const at = await tick(page);
   const first = card().locator('button.cardplate').first();

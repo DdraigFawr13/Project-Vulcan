@@ -18,6 +18,7 @@ import { addEntity, alive, pathOf, personOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { findEvent } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
+import { meansOf } from './means.ts';
 import { darkDefs, pathsOf, secretOf } from './tables.ts';
 
 const MOST_CAUSES = 3;
@@ -44,12 +45,14 @@ export function open(
 ): number {
   const { world } = ctx;
   const words = m.filter((x) => x.pass && x.word).map((x) => x.word);
+  const means = meansOf(def.id, p);
   const line = ctx.emit('dark.opened', {
     causes: causesOf(ctx, p, m),
     actors: [p.id],
     data: {
       ...{ name: p['name'] as string, path: def.id, sign: def.stages[0]!.sign },
-      ...{ why: list(words), how: HOW[how] ?? '', secret: secretOf(undefined) },
+      ...{ why: list(words), how: HOW[how] ?? '', means },
+      secret: `${means && ` ${means}`}${secretOf(undefined)}`,
     },
   });
   addEntity(world, 'path', {

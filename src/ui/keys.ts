@@ -17,6 +17,8 @@ export function gameKey(e: KeyboardEvent, hudRoot: HTMLElement, act: KeyActions)
   if (e.ctrlKey || e.metaKey || e.altKey || (e.repeat && e.key === ' ')) return;
   // Typing a seed in the save panel is not a game key.
   if ((e.target as HTMLElement).closest?.('input')) return;
+  // On a folded decision card Space opens it: running time would answer it.
+  if (e.key === ' ' && (e.target as HTMLElement).closest?.('.cardfold')) return;
   if (e.key === 'Escape') act.close();
   else if (e.key === ' ') act.pause();
   else if (/^[1-6]$/.test(e.key)) act.speed(Number(e.key) as Speed);
