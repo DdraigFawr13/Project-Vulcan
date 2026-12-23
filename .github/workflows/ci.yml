@@ -1,9 +1,10 @@
 name: CI
 
-# Two parallel jobs, matching Story-Generator's CI:
+# Three parallel jobs:
 #   core:    `npm run check:all` (AI-master drift, format, typecheck, boundaries, size limits,
 #            code map, reading cost, unit tests, build)
-#   browser: the browser tests (tests/browser) against the production build, in Playwright's image
+#   browser: the browser tests (tests/browser) against the production build, in Playwright's image,
+#            one job per lane of playwright.config.ts
 #
 # When it runs (Morgan, 2026-10-17; RULES VR-54): once, when a PR is marked ready for review.
 # Draft PRs never run CI; threads run `npm run check` and the browser smoke locally instead.
@@ -44,9 +45,14 @@ jobs:
   browser:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    # 15, not 10 (6F Slice 8): the job took 9.2 min on #306 and hit 10 on #309 with every test
-    # passing; one more spec tipped it over. Split the job if it nears 15.
+    # Split by lane on 2026-12-23: as one job it took 7.2 to 11.8 min with the same tests, by which
+    # runner it drew.
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every project in playwright.config.ts, or its specs never run here.
+        lane: [chromium, alone]
     # Playwright's own image holds Chromium and its system packages, so nothing is installed per
     # run. A cache could not do this: CI never runs on `main`, and a pull request's cache is seen
     # only by that pull request, so the old Chromium cache missed on every run and its install took
@@ -70,13 +76,16 @@ jobs:
           if (v !== process.env.PLAYWRIGHT_IMAGE_VERSION) {
           console.error('ci.yml runs Playwright image ' + process.env.PLAYWRIGHT_IMAGE_VERSION + ' but @playwright/test is ' + v);
           process.exit(1); }"
-      - run: npm run test:browser -- --forbid-only
-      # A failed test keeps its trace (playwright.config.ts); upload it so the page at the failure
-      # can be seen, since a CI-only failure may not reproduce locally.
+      - run: npm run test:browser -- --forbid-only --project=${{ matrix.lane }} --no-deps
+        env:
+          BROWSER_TRACE: ${{ runner.debug }}
+      # A failed test keeps a screenshot and the page's text, and its trace when the job is re-run
+      # with debug logging (playwright.config.ts); upload them, since a CI-only failure may not
+      # reproduce locally.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-traces
+          name: playwright-${{ matrix.lane }}
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
