@@ -30,6 +30,9 @@ test('Next event stops on a decision card that fits a phone', async () => {
   const plates = card().locator('button.cardplate');
   expect(await plates.count()).toBeGreaterThanOrEqual(2);
   await expect(plates.last().locator('b')).toHaveText('Say nothing');
+  // Every choice shows its sewn picture, and the card the face of whoever it is about, or a patch.
+  await expect(plates.locator('.choicepic')).toHaveCount(await plates.count());
+  await expect(card().locator('.cardhead > :is(.bigface, .choicepic)')).toBeVisible();
   const box = (await card().boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(390);

@@ -11,6 +11,7 @@ import Phaser from 'phaser';
 import { content } from '../content/index.ts';
 import type { ChunkView, GoodsView } from '../worker/index.ts';
 import { BUILDINGS } from './sheets.ts';
+import { PARTS, type Piece } from './tapped.ts';
 
 const TILE = 32;
 // A lane's road: small cobbles set in earth (6D Slice 4 mock-up q3; PixelLab final, V-268 q9).
@@ -212,13 +213,22 @@ export class BuildSprites {
     }
     const rt = this.scene.add.renderTexture(x0 * TILE, y0 * TILE, w * TILE, h * TILE);
     rt.setOrigin(0).setDepth(4).setAlpha(PLAN_ALPHA);
-    for (const g of [...this.ghosts].sort((a, b) => a.depth - b.depth))
+    const parts = [...this.ghosts].sort((a, b) => a.depth - b.depth);
+    for (const g of parts)
       rt.stamp(BUILDINGS, g.frame, (g.x - x0) * TILE, (g.y - y0) * TILE, {
         originX: 0,
         originY: 0,
         ...(g.s.down && { tint: DOWN_TINT }),
       });
     rt.render();
+    // What it was made of, for the picture on a tapped plan's page (tapped.ts).
+    rt.setData(
+      PARTS,
+      parts.map((g): Piece => ({
+        ...{ sheet: BUILDINGS, frame: g.frame, x: g.x * TILE, y: g.y * TILE },
+        ...(g.s.down && { tint: DOWN_TINT }),
+      })),
+    );
     this.shown.push(rt);
   }
 

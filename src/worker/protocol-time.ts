@@ -82,4 +82,6 @@ export interface CardView {
   body: string;
   plates: { id: string; name: string; cost: string; command?: { kind: string; data: EventData } }[];
   line: number;
+  /** The person it is about, for their face on the card. */
+  about?: number;
 }

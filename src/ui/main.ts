@@ -10,7 +10,7 @@ import {
   type ToWorker,
 } from '../worker/index.ts';
 import { showArrival } from './arrival.ts';
-import { finding } from './finding.ts';
+import { finding, tapped } from './finding.ts';
 import { HiddenTab } from './hiddentab.ts';
 import { keepClear } from './insets.ts';
 import { gameKey } from './keys.ts';
@@ -68,7 +68,6 @@ const renderer = startRenderer(parent, {
     if (!person && renderer.reeveAt(tile.x, tile.y)) return send({ type: 'reeve' });
     if (!person) return send({ type: 'inspect', ...tile, z: level });
     sheets.showPerson(person);
-    renderer.mark(tile);
   },
 });
 hudRoot.replaceChildren();
@@ -89,6 +88,8 @@ const hud = new Hud(
     togglePanel: (kind) => (panel.kind === kind ? closePanel() : openPanel(kind)),
     dismissed: () => saves.dismissed(),
     stay: () => sheets.stay(),
+    about: (id, below) => find.about(id, below),
+    face: (id) => sheets.face(id),
   },
   debug,
 );
@@ -117,6 +118,7 @@ const panel = new Panel(
     whose: (line) => sheets.whose(line),
     page: (kind) => openPanel(kind),
     close: () => closePanel(),
+    tapped: (of) => tapped(renderer, of),
     opened: () => hud.time.decision.fold(),
   },
   debug,
@@ -271,13 +273,12 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
         shown = message.tile;
         if (!sheets.town.inspected(message.tile))
           panel.showTile(message.tile, depth, orders.noticeFor(message.tile));
-        renderer.mark(message.tile);
         hud.fold();
         hud.showPanel(panel.kind);
       }
-    } else if (message.type === 'item') sheets.showItem(message.item);
-    else if (message.type === 'animalPage') sheets.showAnimal(message.page);
-    else if (message.type === 'reevePage') sheets.showReeve(message.page);
+    } else if (message.type === 'item') sheets.tapped.showItem(message.item);
+    else if (message.type === 'animalPage') sheets.tapped.showAnimal(message.page);
+    else if (message.type === 'reevePage') sheets.tapped.showReeve(message.page);
     else if (message.type === 'trips') panel.ledger.showTrips(message.trips);
     else if (message.type === 'picker') {
       hud.hideScreen();

@@ -10,5 +10,6 @@ export function cardView(w: WorldState, stops: StopSettings): { card?: CardView 
   if (stops['cards'] !== 'pause' && stops['cards'] !== 'slow') return {};
   const row = openCards(w).at(-1);
   const card = row && cardOf(w, content, row);
-  return card ? { card } : {};
+  const about = row?.['about'] as number | undefined;
+  return card ? { card: { ...card, ...(about && { about }) } } : {};
 }

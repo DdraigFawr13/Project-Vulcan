@@ -1,7 +1,7 @@
 // Finding people on the map (Morgan, 2026-10-25): a figure in the band moves the camera to that
 // person, on their level; the person whose sheet is open wears a ring on the map. The view only: nothing here selects,
 // orders or moves anyone (V-015, V-041).
-import type { Renderer } from '../render/index.ts';
+import type { Renderer, Tapped } from '../render/index.ts';
 import type { PersonView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
@@ -11,16 +11,20 @@ export function finding(
   renderer: Renderer,
   panel: Panel,
   level: (z: number) => void,
-): Pick<SheetDeps, 'find' | 'follow' | 'focus' | 'showOn'> {
-  const find = (id: number): void => {
+): Pick<SheetDeps, 'find' | 'follow' | 'focus' | 'showOn'> & {
+  /** Whom a decision card is about: found over the card and ringed; none takes the ring off. */
+  about(id: number | undefined, below?: number): void;
+} {
+  const find = (id: number, below = panel.below()): void => {
     const at = renderer.placeOf(id);
     if (!at) return;
     level(at.z);
-    renderer.focus(at.x, at.y, panel.below());
+    renderer.focus(at.x, at.y, below);
     renderer.follow(id, true);
   };
   return {
-    find,
+    find: (id) => find(id),
+    about: (id, below) => (id === undefined ? renderer.follow(undefined) : find(id, below)),
     showOn: (p: PersonView) => {
       // On a wide screen the map is in view beside the page; the buried and the taken are not on it.
       if (innerWidth > 640 || !renderer.placeOf(p.id)) return [];
@@ -37,4 +41,14 @@ export function finding(
       renderer.focus(x, y, panel.below());
     },
   };
+}
+
+/** What a low sheet is about: outlined on the map, and its picture for the page. An item's page
+ * has a picture alone; the tile it was opened from keeps its outline. */
+export function tapped(
+  renderer: Renderer,
+  of: Tapped | { frame: string } | undefined,
+): HTMLElement | undefined {
+  if (!of || of === 'reeve' || !('frame' in of)) renderer.mark(of);
+  return of && renderer.picture(of);
 }

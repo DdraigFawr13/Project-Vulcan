@@ -16,16 +16,16 @@ test('works on the land draw joined and page while paused', async ({ page }) => 
   const step = 32;
   // A tap on another tile while a page is open opens that tile's page (two taps close together
   // in time would zoom in, so the page stays open between them).
-  const head = panel.locator('h2');
+  const head = panel.getByTestId('subline'); // where the tile is, or its ground
   const tap = async (at: { x: number; y: number }) => {
-    const was = (await head.count()) ? await head.innerText() : '';
+    const was = (await head.count()) ? await panel.locator('.panel-head').innerText() : '';
     await clickMap(page, at.x, at.y);
-    await expect(head).not.toHaveText(was);
+    await expect(panel.locator('.panel-head')).not.toHaveText(was);
   };
   const bare = async (x: number, y: number) => {
     await tap({ x, y });
     const text = await panel.innerText();
-    return text.startsWith('Tile') && !/on it|lying here|water|planned/.test(text);
+    return text.startsWith('Tile') && !/on it|lying here|water|planned/i.test(text);
   };
   let row = 0;
   for (const dy of [-224, -160, -256, -192, -128, -96]) {

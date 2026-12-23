@@ -88,6 +88,11 @@ export class ReeveSprite {
     return (tx === x && ty === y) || (tx + b.x === x && ty + b.y === y) || lord;
   }
 
+  /** Where he is drawn now, in map px: his tile's corner. */
+  standing(): { x: number; y: number } | undefined {
+    return this.body?.visible ? { x: this.pos.x * TILE, y: this.pos.y * TILE } : undefined;
+  }
+
   /** The middle of his tile in map px, for the browser check to tap; none when not drawn. */
   spot(): { x: number; y: number } | undefined {
     if (!this.body?.visible) return undefined;

@@ -1,5 +1,6 @@
 // A page's tabs along its foot, over the menu's words (8U Slice 5, docs/FIRELIT_CLOTH.md): one
 // person's pages, and the book's. The open one is a patch of ember cloth.
+import type { Tapped } from '../render/index.ts';
 import { el } from './dom.ts';
 
 /** The book's pages, in the order its list and its tabs show them. */
@@ -21,7 +22,9 @@ export interface FootTab {
 /** What a page may have beside its rows: buttons by the title, a line under it, tabs at its foot. */
 export interface PageParts {
   beside?: readonly HTMLElement[];
-  sub?: string;
+  sub?: string | undefined;
+  /** What a low sheet is about: outlined on the map, its picture before the title. */
+  of?: Tapped | { frame: string } | undefined;
   foot?: { tabs: readonly FootTab[]; on: string; pick(id: string): unknown };
 }
 

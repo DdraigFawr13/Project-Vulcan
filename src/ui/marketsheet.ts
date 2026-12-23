@@ -12,7 +12,7 @@ export function marketRows(m: MarketView, row: (line: LedgerLine) => HTMLElement
     r.append(el('b', {}, key), el('span', {}, value));
     return r;
   };
-  const rows = [el('p', { class: 'aside' }, m.sub), fact('Market', m.right)];
+  const rows = [fact('Market', m.right)];
   if (m.rightLine) rows.push(row(m.rightLine));
   rows.push(fact(m.rightLine ? 'Next' : 'Next cart', m.next));
   if (m.lastDay) rows.push(el('h4', {}, 'The last market day'), row(m.lastDay));

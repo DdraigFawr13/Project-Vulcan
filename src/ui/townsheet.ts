@@ -132,9 +132,15 @@ export class TownSheet {
         ...this.townRows(town),
       ]);
     else if (page === 'hall' && this.town)
-      panel.showView('hall', 'The hall', this.hallRows(this.town));
+      panel.showView('hall', 'The hall', this.hallRows(this.town), {
+        sub: this.town.hall?.sub,
+        of: this.town.hall?.box,
+      });
     else if (page === 'market' && this.town)
-      panel.showView('market', 'The market', marketRows(this.town.market, this.row));
+      panel.showView('market', 'The market', marketRows(this.town.market, this.row), {
+        sub: this.town.market.sub,
+        of: this.town.market.spots[0] ?? this.town.market.cross,
+      });
     else if (page === 'river' && this.river)
       panel.showView('river', 'The river', riverRows(this.river, this.row));
   }
@@ -208,10 +214,10 @@ export class TownSheet {
       return row;
     };
     const rows = [
-      el('p', { class: 'aside' }, hall.sub),
       fact('Holds', hall.holds),
       fact('Room', hall.room),
       fact('Next moot', hall.next),
+      el('p', { class: 'aside' }, hall.page),
       ...(hall.plan ? [el('p', {}, hall.plan)] : []),
     ];
     const m = hall.last;

@@ -36,8 +36,6 @@ export class ValleyScene extends Phaser.Scene {
   private overview: Overview | undefined;
   /** Who is drawn on the level on screen, for the overview's dots. */
   spots: () => Spot[] = () => [];
-  /** Marks the tile the inspector is showing. */
-  private marked?: Phaser.GameObjects.Image;
   controls?: CameraControls;
   /** Screen px the page covers at the top and the bottom of the view. */
   private insets: [number, number] = [0, 0];
@@ -114,11 +112,6 @@ export class ValleyScene extends Phaser.Scene {
     const shallow = kinds.find((k) => k.id === content.terrain.generator.water.shallow)!;
     this.shallowFrame = ground(`${shallow.art}.1`);
     this.hover.create(this, SHEET);
-    this.marked = this.add
-      .image(0, 0, SHEET, 'overlay.designate')
-      .setOrigin(0)
-      .setDepth(9)
-      .setVisible(false);
     // The camera's controls listen first, so a release that ends a drag still reads as one here.
     this.controls = new CameraControls(this);
     this.controls.setInsets(...this.insets);
@@ -202,7 +195,6 @@ export class ValleyScene extends Phaser.Scene {
     this.overview?.show(!on);
     this.backdrop?.show(on && this.z === 0);
     this.hover.show(undefined);
-    this.marked?.setAlpha(on ? 1 : 0);
   }
 
   /** Shows level `z` (0 the surface): its tiles if reached, else nothing until they arrive. */
@@ -251,11 +243,6 @@ export class ValleyScene extends Phaser.Scene {
   setInsets(top: number, bottom: number): void {
     this.insets = [top, bottom];
     this.controls?.setInsets(top, bottom);
-  }
-
-  /** Puts the inspector's mark on a tile, or takes it away. */
-  mark(tile: { x: number; y: number } | undefined): void {
-    this.marked?.setVisible(!!tile).setPosition((tile?.x ?? 0) * TILE, (tile?.y ?? 0) * TILE);
   }
 
   private buildMap(): void {

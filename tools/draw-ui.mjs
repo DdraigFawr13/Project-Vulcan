@@ -217,6 +217,44 @@ function roundels(p) {
   };
 }
 
+/** The pictures on a decision card's choices (8U Slice 6): a law's roll, a bed for the sick, a
+ * bundle set apart, a hammer; and for Say nothing a loose curl of cream thread. */
+function choices(p) {
+  const [cream, wood, ember] = [p['cloth cream'], p['cloth wood'], p['cloth ember']];
+  const line = (y) => [`M34 ${y}L68 ${y} 68 ${y + 5} 34 ${y + 5}Z`, wood];
+  return {
+    law: [
+      ['M24 12L78 12 78 82 24 82Z', cream],
+      ['M16 8L84 8 84 20 16 20Z', wood],
+      ['M16 78L84 78 84 90 16 90Z', wood],
+      ...[30, 42, 54].map(line),
+      ['M48 62L62 62 62 74 48 74Z', ember],
+    ],
+    bed: [
+      ['M6 30L14 30 14 84 6 84Z', wood],
+      ['M86 18L94 18 94 84 86 84Z', wood],
+      ['M10 56L90 56 90 72 10 72Z', wood],
+      ['M14 40L70 40 70 60 14 60Z', p['cloth red']],
+      ['M66 36L87 36 87 54 66 54Z', cream],
+    ],
+    ask: [
+      ['M20 40C8 60 10 88 30 92L70 92C90 88 92 60 80 40Z', p['cloth weld']],
+      ['M36 34C30 22 28 14 34 8L50 18 66 8C72 14 70 22 64 34Z', p['cloth weld']],
+      ['M26 32L74 32 74 42 26 42Z', ember],
+    ],
+    build: [
+      ['M44 40L56 40 56 94 44 94Z', wood],
+      ['M18 12L74 12C86 14 90 24 90 34L74 32 74 42 18 42Z', p['floor light']],
+    ],
+    none: [
+      [
+        'M6 52C24 58 44 52 54 40C60 30 52 20 42 24C30 30 32 52 48 62C62 70 78 66 94 58L96 66C78 78 58 80 42 70C22 58 20 26 38 16C56 8 72 24 64 42C54 60 28 68 4 62Z',
+        cream,
+      ],
+    ],
+  };
+}
+
 /** The knot: a red bead ringed in cream, soft at its edge. */
 function knot(bead, ring) {
   const s = canvas(24, 24);
@@ -279,6 +317,12 @@ export function drawUi(p = readPalette()) {
     ),
     ...Object.fromEntries(
       Object.entries(roundels(p)).map(([k, cut]) => [`ui.${k}`, sewn(cut, p['cloth night'])]),
+    ),
+    ...Object.fromEntries(
+      Object.entries(choices(p)).map(([k, cut]) => [
+        `ui.choice-${k}`,
+        sewn(cut, p['cloth night'], 80),
+      ]),
     ),
   };
 }

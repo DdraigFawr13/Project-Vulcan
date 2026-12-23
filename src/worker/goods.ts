@@ -56,7 +56,7 @@ import { millGoods, tileMill } from './mill.ts';
 
 /** Art frame for an item kind: the cart has its own, a laid bedroll its laid frame; a kill lying
  * whole (6D Slice 2) is drawn as game until its own art comes with the screens slice. */
-const frameOf = (kind: string, state: string): string =>
+export const frameOf = (kind: string, state: string): string =>
   kind === content.life.cart.kind
     ? kind
     : kind === content.town.butcher.item

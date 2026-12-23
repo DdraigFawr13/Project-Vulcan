@@ -60,7 +60,7 @@ test('the lord shows on Laws, Stock and the map once his reeve has named him', a
   const [x, y] = last!.split(',').map(Number);
   const box = (await game.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + x!, box.y + y!);
-  await expect(panel.getByTestId('reeve-who')).toContainText(
+  await expect(panel.getByTestId('subline')).toContainText(
     /^.+, reeve to .+\. An? \w+ of the .+, here on the lord's business with his cart\.$/,
   );
   const rows = panel.getByTestId('reeve-row');
