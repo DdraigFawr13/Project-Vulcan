@@ -15,7 +15,7 @@ Ornament never costs readability.
 
 ## Tokens
 
-`src/ui/tokens.css` holds every value; no other sheet writes a colour or a font name (`tools/tests/cloth.test.ts`), but for the region map's drawing until Slice 5.
+`src/ui/tokens.css` holds every value; no other sheet writes a colour or a font name (`tools/tests/cloth.test.ts`).
 
 | Token | Use |
 | --- | --- |

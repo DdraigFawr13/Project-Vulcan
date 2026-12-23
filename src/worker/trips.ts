@@ -110,18 +110,25 @@ function atOf(w: WorldState, e: SimEvent, trip: Find): { x: number; y: number } 
     : undefined;
 }
 
+interface Came {
+  words: string;
+  found?: true;
+}
+
 /** What came of a trip home: lost, what a beyond trip found, the find told of, or no word. */
-function outcomeOf(trip: Find, end: SimEvent | Stub | undefined): string {
-  if (end?.type === 'land.lost') return 'lost with what they saw';
-  if (end && 'data' in end && end.type === 'land.beyond')
-    return `found ${String((end as SimEvent).data['found'])}`;
+function outcomeOf(trip: Find, end: SimEvent | Stub | undefined): Came {
+  if (end?.type === 'land.lost') return { words: 'lost with what they saw' };
+  if (end && 'data' in end && end.type === 'land.beyond') {
+    const what = String((end as SimEvent).data['found']);
+    return { words: `found ${what}`, ...(what !== 'nothing new' && { found: true }) };
+  }
   // A prospecting trip (V-215): the seam told of, or none.
-  if (end?.type === 'land.toldOfSeam') return 'told of a seam';
-  if (end?.type === 'land.noSeam') return 'no seam';
+  if (end?.type === 'land.toldOfSeam') return { words: 'told of a seam', found: true };
+  if (end?.type === 'land.noSeam') return { words: 'no seam' };
   const find = content.work.scout.goods.find((g) => g.good === trip.good)?.find;
   return trip.count >= content.terrain.generator.known.least
-    ? `told of ${find ?? goodName(trip.good)}`
-    : 'no word';
+    ? { words: `told of ${find ?? goodName(trip.good)}`, found: true }
+    : { words: 'no word' };
 }
 
 /** "Out 20 hours, 1 night camped", from the set-out line's tick and the camps among the lines. */
@@ -147,12 +154,13 @@ function tripView(
 ): TripView {
   const out = trip.count === -1;
   const end = out ? undefined : recordOf(w, trip.line);
-  const state = out ? 'out' : end?.type === 'land.lost' ? 'not home' : 'home';
+  const came: Came = out ? { words: 'not home yet' } : outcomeOf(trip, end);
   return {
-    title: `${nameOf(w, trip.who)}, ${forWords(trip.good)} · ${state}`,
-    sub: [spentOf(w, trip, lines, start), out ? '' : outcomeOf(trip, end)]
-      .filter(Boolean)
-      .join(' · '),
+    who: trip.who,
+    title: `${nameOf(w, trip.who)}, ${forWords(trip.good)}`,
+    ...(out && { out }),
+    ...(came.found && { found: true }),
+    sub: [spentOf(w, trip, lines, start), came.words].filter(Boolean).join(' · '),
     lines: lines.map((e) => {
       const at = atOf(w, e, trip);
       return { ...lineOf(e), ...(at && { at }) };

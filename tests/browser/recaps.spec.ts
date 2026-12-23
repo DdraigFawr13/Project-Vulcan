@@ -58,7 +58,7 @@ test('the Ledger has a Chronicle tab listing every recap', async () => {
   await page.getByTestId('recap-back').click();
   await expect(page.getByTestId('ledger-chronicle')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('ledger-lines').click();
-  await expect(panel().locator('.line').first()).toBeVisible();
+  await expect(panel().locator('[data-line]').first()).toBeVisible();
   await page.getByRole('button', { name: 'Close panel' }).click();
 });
 

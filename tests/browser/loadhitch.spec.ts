@@ -22,7 +22,7 @@ test('a reloaded save reaches the strangers’ hour without freezing', async ({ 
   await pause(page);
   await openSheet(page, 'saves');
   await page.getByTestId('panel').getByRole('button', { name: 'Save now' }).click();
-  await expect(page.getByTestId('save').filter({ hasNotText: 'AUTO' })).toHaveCount(1);
+  await expect(page.getByTestId('save').filter({ hasNotText: 'saved by itself' })).toHaveCount(1);
   const saved = await tick(page);
   // Before the hour, so the run after the reload passes it.
   expect(saved).toBeLessThan(start + 60);

@@ -36,7 +36,7 @@ async function running(picture: Promise<string>) {
     seed: 'smoke',
     renderer: { thumbnail: () => picture },
     hud: {},
-    panel: { kind: 'map', addLines: () => {} },
+    panel: { kind: 'map', ledger: { addLines: () => {} } },
     send: (m: unknown) => sent.push(m),
     speed: () => 3,
     setSpeed: () => {},

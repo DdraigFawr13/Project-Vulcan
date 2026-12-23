@@ -2,6 +2,16 @@
 // person's pages, and the book's. The open one is a patch of ember cloth.
 import { el } from './dom.ts';
 
+/** The book's pages, in the order its list and its tabs show them. */
+export type BookPage = 'dawn' | 'ledger' | 'region' | 'stops' | 'saves';
+export const BOOK: readonly (readonly [BookPage, string])[] = [
+  ['dawn', 'Yesterday'],
+  ['ledger', 'Ledger'],
+  ['region', 'Region'],
+  ['stops', 'Stops'],
+  ['saves', 'Saves'],
+];
+
 export interface FootTab {
   id: string;
   label: string;
@@ -12,13 +22,13 @@ export interface FootTab {
 export interface PageParts {
   beside?: readonly HTMLElement[];
   sub?: string;
-  foot?: { tabs: readonly FootTab[]; on: string; pick(id: string): void };
+  foot?: { tabs: readonly FootTab[]; on: string; pick(id: string): unknown };
 }
 
 export function footTabs(
   tabs: readonly FootTab[],
   on: string,
-  pick: (id: string) => void,
+  pick: (id: string) => unknown,
 ): HTMLElement[] {
   return tabs.map(({ id, label, attrs }) => {
     const all = { type: 'button', 'aria-pressed': String(id === on), ...attrs };

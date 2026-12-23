@@ -41,3 +41,11 @@ export function sewnDays(
     return [...head, sewnLine(line, whose(line))];
   });
 }
+
+/** Puts `line` at the top of `list`, under its day's heading, which always names the year. */
+export function addSewn(list: HTMLElement, line: LedgerLine, whose: PersonView | undefined): void {
+  const { day, monthName, year } = line.clock;
+  const on = `${day} ${monthName}, Year ${year}`;
+  if (list.firstElementChild?.textContent !== on) list.prepend(el('h4', { class: 'dayhead' }, on));
+  list.firstElementChild!.after(sewnLine(line, whose));
+}

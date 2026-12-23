@@ -8,6 +8,8 @@ export interface Stop {
   name: string;
   /** A small figure under the bead: what a good's level keeps. */
   under?: string;
+  /** Its test id. */
+  test?: string;
 }
 
 /** The thread a finger is on: nothing is redrawn under it until it lifts. One whose page was closed
@@ -34,6 +36,7 @@ export function thread(
   stops.forEach((s, i) => {
     const b = el('button', { type: 'button', class: 'bead', 'aria-pressed': String(i === on) });
     b.setAttribute('aria-label', s.name);
+    if (s.test) b.dataset['testid'] = s.test;
     if (s.under) b.append(el('small', {}, s.under));
     b.addEventListener('click', () => set(i));
     box.append(b);

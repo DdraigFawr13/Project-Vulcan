@@ -1,10 +1,12 @@
 // The page's questions that only read the world, between ticks: save, export, inspect, item,
 // animal, reeve, why and trips. Each is one row here; none steps the world, writes a line or draws from an RNG
 // stream. With no world (stopped) the worker leaves them unanswered.
-import { contentHash } from '../content/index.ts';
+import { content, contentHash } from '../content/index.ts';
 import {
+  alive,
   recordOf,
   toNdjson,
+  townName,
   whyOf,
   type Cause,
   type SimEvent,
@@ -47,6 +49,8 @@ export const ANSWERS: Answers = {
     ...(m.standby && { standby: true }),
     save: saveOf(world, contentHash),
     clock: clockView(world.tick),
+    place: townName(world, content),
+    people: alive(world).length,
   }),
   export: (world, m) => ({
     type: 'exported',

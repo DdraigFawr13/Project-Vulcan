@@ -9,8 +9,14 @@
 import type { JumpEndView, RecapSettings, RecapView, Speed, ToWorker } from '../worker/index.ts';
 import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
+import { stopRow } from './stops.ts';
+import { threadTop } from './thread.ts';
 
 const KEY = 'vulcan.recaps';
+const ABOUT =
+  'On, the turn of a season or a year pauses the game and opens its recap. Off, it goes straight to the Chronicle.';
+/** The dyes of the Chronicle's cards, in turn. */
+const DYES = 6;
 
 /** The switches on this device: both on unless the player turned one off. */
 export function loadRecaps(): RecapSettings {
@@ -154,7 +160,7 @@ export class Recaps {
         'Back to the Chronicle',
       );
       back.addEventListener('click', () => {
-        panel.showLedger(undefined, 'chronicle');
+        panel.ledger.show(undefined, 'chronicle');
         this.deps.opened('ledger');
       });
       foot.append(back);
@@ -185,50 +191,32 @@ export class Recaps {
       return [
         el('p', { class: 'empty' }, 'No recaps yet. The first is written as the season turns.'),
       ];
-    return [...this.all].reverse().map((r) => {
+    const cards = this.all.map((r, i) => {
       const b = el('button', { type: 'button', class: 'annal', 'data-testid': 'chronicle-entry' });
-      b.append(el('small', {}, r.kicker), el('b', {}, r.title));
+      b.style.setProperty('--dye', `var(--dye-${(i % DYES) + 1})`);
+      b.append(el('small', {}, r.kicker.replace('The chronicle · ', '')), el('b', {}, r.title));
       b.addEventListener('click', () => this.show(r));
       return b;
     });
+    return cards.reverse();
   }
 
-  /** The two switches for the What stops play sheet. */
-  rows(): HTMLElement[] {
-    const head = el('h3', {}, 'Recaps');
-    const about = el(
-      'p',
-      { class: 'aside' },
-      'On, the turn of a season or a year pauses the game and opens its recap. Off, it goes straight to the Chronicle.',
-    );
+  /** The two switches for the What stops play sheet, which `again` draws afresh. */
+  rows(again: (bead: string) => void): HTMLElement[] {
     const row = (kind: keyof RecapSettings, name: string) => {
-      const r = el('div', { class: 'recaprow', 'data-testid': `recaps-${kind}` });
-      r.append(el('div', { class: 'stopwords' }, el('b', {}, name)));
-      const acts = el('div', { class: 'stopacts', role: 'group', 'aria-label': name });
-      for (const [value, label] of [
-        [true, 'On'],
-        [false, 'Off'],
-      ] as const) {
-        const b = el(
-          'button',
-          {
-            type: 'button',
-            'aria-pressed': String(this.on[kind] === value),
-            'data-testid': `recaps-${kind}-${label.toLowerCase()}`,
-          },
-          label,
-        );
-        b.addEventListener('click', () => {
-          this.set({ ...this.on, [kind]: value });
-          for (const other of acts.children)
-            other.setAttribute('aria-pressed', String(other === b));
-        });
-        acts.append(b);
-      }
-      r.append(acts);
-      return r;
+      const beads = ['On', 'Off'].map((b) => ({
+        name: b,
+        test: `recaps-${kind}-${b.toLowerCase()}`,
+      }));
+      return stopRow(`recaps-${kind}`, name, '', beads, this.on[kind] ? 0 : 1, (bead) => {
+        this.set({ ...this.on, [kind]: bead === 0 });
+        again(beads[bead]!.test);
+      });
     };
-    return [head, about, row('season', 'Season recaps'), row('year', 'Year recaps')];
+    const box = el('div', { class: 'recaprows' });
+    box.append(threadTop(ABOUT, ['on', 'off']), row('season', 'Season recaps'));
+    box.append(row('year', 'Year recaps'));
+    return [el('h3', { class: 'seamed' }, 'Recaps'), box];
   }
 
   private set(on: RecapSettings): void {

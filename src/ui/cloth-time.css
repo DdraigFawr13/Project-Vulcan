@@ -128,47 +128,6 @@
   color: var(--cream-on);
 }
 
-/* What stops play: a kind's name and hint above its four plates (V-391); a recap row beside its. */
-.stoprow {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--hair);
-}
-.recaprow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--hair);
-}
-.stopwords {
-  flex: 1;
-  min-width: 0;
-}
-.stopwords b {
-  display: block;
-  font: 700 17px/1.2 var(--display);
-  color: var(--cream);
-}
-.stopwords small {
-  display: block;
-  font: italic 14px/1.25 var(--text);
-  color: var(--cream-soft);
-}
-.stopacts {
-  display: flex;
-  gap: 2px;
-}
-#hud .stopacts button {
-  flex: 1;
-  min-width: 52px;
-  min-height: 44px;
-  font-size: 15px;
-}
-
 /* The recap page (slice 3): a tall page, the kicker small above a large title, ember
    headings, the lines each paragraph tells under its "why?", and Turn off recaps and Carry on
    pinned at its foot (mock-up picture 3). */
@@ -215,32 +174,6 @@
   border-image-source: var(--stitch-on);
   background-color: var(--main);
   color: var(--cream-on);
-}
-
-/* The Ledger's Chronicle tab: a recap a row, its kicker over its title. */
-#hud button.annal {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  padding: 6px 0;
-  border: 0;
-  border-bottom: 1px solid var(--hair);
-  border-image: none;
-  background: none;
-  text-align: left;
-  text-shadow: none;
-  color: var(--cream);
-}
-.annal small {
-  font: 700 13px/1.3 var(--text);
-  color: var(--cream-soft);
-}
-.annal b {
-  font: 700 18px/1.25 var(--display);
-}
-.ledgerlist {
-  display: grid;
-  gap: 8px;
 }
 
 /* A jump that stopped early (6T fix A): the tray's card with the line that stopped it, then

@@ -1,0 +1,220 @@
+/* Firelit cloth: the book's pages (8U Slice 5, docs/FIRELIT_CLOTH.md): Yesterday's numbers, the
+   Ledger's cards and trips, the places of the Region, a thread for what stops play, and a card for
+   each save. The lines down their cord are in cloth-person.css, the threads in cloth-pages.css.
+   Tokens only (tokens.css). */
+
+/* A page's main button, the page wide. */
+#hud .panel button:is(.wide, .solid) {
+  width: 100%;
+  min-height: 50px;
+  font-size: 19px;
+}
+#hud .panel button.solid {
+  border-image-source: var(--stitch-on);
+  background-color: var(--main);
+  color: var(--cream-on);
+}
+
+/* Yesterday: a big number, ember when there is something to tell, beside what it counts. */
+.tally {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.tally div {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+}
+.tally dd {
+  flex: 0 0 88px;
+  margin: 0;
+  text-align: right;
+  font: 700 34px/1.15 var(--display);
+}
+.tally .some dd {
+  color: var(--ember-text);
+}
+.tally dt {
+  flex: 1;
+}
+.dawnfoot {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+#hud .dawnfoot button.link {
+  justify-self: center;
+}
+
+/* The Ledger. */
+.ledgerlist {
+  display: grid;
+}
+#hud button.annal {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 2px 6px 4px;
+  background: var(--woven), var(--dye);
+  color: var(--cream);
+  text-align: left;
+  text-shadow: none;
+}
+.annal small {
+  font: 400 15px/1.25 var(--text);
+  color: var(--cream-soft);
+}
+.annal b {
+  font: 700 21px/1.2 var(--display);
+}
+
+/* Trips: the face of whoever went, lit when they found something. */
+.tripsaid {
+  padding: 4px 0 10px;
+  color: var(--cream-soft);
+}
+.trip {
+  border-top: 2px dashed var(--seam);
+  padding: 4px 0;
+}
+#hud .trip .tripname {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  color: var(--cream);
+  text-align: left;
+  text-shadow: none;
+}
+#hud .tripname canvas.face {
+  border: 4px double var(--plain-thread);
+}
+#hud .trip.found canvas.face {
+  border-color: var(--ember-text);
+}
+.tripname .noface {
+  justify-self: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cream);
+}
+.tripname b {
+  display: block;
+  font: 700 19px/1.2 var(--display);
+}
+.tripname small {
+  display: block;
+  font: 400 15px/1.3 var(--text);
+  color: var(--cream-soft);
+}
+.trip.found small {
+  color: var(--ember-text);
+}
+.triplines:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+
+/* The Region: the places near the valley, each opening to who lives there. */
+.place {
+  border-top: 2px dashed var(--seam);
+  padding: 2px 0 6px;
+}
+#hud .place button.placename {
+  width: 100%;
+  min-height: 50px;
+  padding: 2px 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  color: var(--cream);
+  text-align: left;
+  text-shadow: none;
+}
+.placename b {
+  display: block;
+  font: 700 20px/1.2 var(--display);
+}
+.placename small {
+  display: block;
+  font: 400 16px/1.25 var(--text);
+  color: var(--cream-soft);
+}
+.placesaid {
+  padding-left: 10px;
+  border-left: 2px dashed var(--seam);
+  white-space: pre-line;
+}
+
+/* What stops play: a kind and what it covers beside its thread; the recaps have two beads. */
+.stoprow {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.stoprow .tname small {
+  display: block;
+  margin-top: 1px;
+}
+.recaprows :is(.thread, .heads) {
+  width: 94px;
+}
+.recaprows .trow {
+  grid-template-columns: minmax(0, 1fr) 94px;
+}
+
+/* Saves: a card of dyed cloth for each. */
+.save {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: start;
+  padding: 0;
+  border: 10px solid transparent;
+  border-image: var(--stitch) 20 / 10px round;
+  background: var(--woven), var(--dye-3);
+}
+.thumb {
+  width: 60px;
+  height: 46px;
+  object-fit: cover;
+  border: 2px solid var(--seam);
+  image-rendering: pixelated;
+}
+.save .meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.save .meta b {
+  font: 700 20px/1.2 var(--display);
+}
+.save .meta > span {
+  font: 400 15px/1.3 var(--text);
+  color: var(--cream-soft);
+}
+.save .meta > span:empty {
+  display: none;
+}
+.save > .row {
+  grid-column: 1 / -1;
+}
+#hud .save > .row button {
+  flex: 1;
+}
+#hud .save > .row button:not(.dim) {
+  background-color: var(--dye-2);
+}

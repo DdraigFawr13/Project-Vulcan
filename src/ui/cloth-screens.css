@@ -1,7 +1,6 @@
 /* Firelit cloth (docs/UI_STYLE.md) for the screens before and around play: the title, the site
-   picker and its region map chrome, the arrival and the person rows the arrival and the person
-   sheet share. The region map's own drawing (P1.5) is content and keeps its look; only its frame
-   and labels' chrome are here. Colours and faces come only from tokens.css. */
+   picker, the region map's frame and names (its cloth is sewn in regioncloth.ts), the arrival and
+   the person rows the arrival and the person sheet share. Colours and faces come only from tokens.css. */
 
 /* P2.1: the title and arrival screens cover the game; its bar and buttons hide under them. */
 #hud.covered > :not(.title):not(.arrival) {
@@ -139,50 +138,44 @@
 .picker .side {
   min-width: 0;
 }
-.rmap svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  box-sizing: border-box;
-  border: 2px dashed var(--seam);
-  outline: 2px solid var(--night);
-  background: #2a2a24;
+/* The region sewn: the cloth, then its names and markers. The numbers match the valleys' cards. */
+.rmap {
+  position: relative;
 }
-/* The map's own drawing (P1.5), unchanged until Slice 5: labels, rivers and glyphs. The valley
-   markers match the cards' numbers. */
-.rmap .lab {
-  font:
-    600 8.5px system-ui,
-    sans-serif;
-  fill: #f3ecdc;
-  stroke: #1c1a17;
-  stroke-width: 2px;
+.rmap canvas {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  border: 2px dashed var(--seam);
+  background: var(--night);
+}
+.rmap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rmap :is(.lab, .geo) {
+  font: 700 12px var(--display);
+  fill: var(--cream-on);
+  stroke: var(--night);
+  stroke-width: 3px;
+  stroke-linejoin: round;
   paint-order: stroke;
 }
 .rmap .geo {
-  font:
-    italic 8.5px Georgia,
-    serif;
-  fill: #efe3c8;
-  stroke: #2a261f;
-  stroke-width: 2px;
-  paint-order: stroke;
+  font: italic 400 12px var(--text);
+  fill: var(--cream);
 }
-.rmap .river {
-  fill: #cfe2f2;
+.rmap .own {
+  fill: var(--ember-text);
 }
-.rmap .glyph {
-  stroke: #1c1a17;
-  stroke-width: 0.8;
-  paint-order: stroke;
-}
-.rmap .site,
-.rmap .valley {
+.rmap :is(.site, .valley) {
   cursor: pointer;
   outline: none;
 }
 .rmap .ring {
-  fill: #1c1a17;
+  fill: var(--plum-deep);
   stroke: var(--ember-text);
   stroke-width: 1.6;
 }
@@ -190,9 +183,7 @@
   fill: var(--on);
 }
 .rmap .num {
-  font:
-    700 10px system-ui,
-    sans-serif;
+  font: 700 12px var(--display);
   fill: var(--ember-text);
 }
 .rmap .valley.on .num {

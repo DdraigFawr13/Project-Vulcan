@@ -6,23 +6,21 @@ import type {
   ClockView,
   LedgerLine,
   LeftoversView,
-  RegionView,
+  PersonView,
   StockView,
   TileView,
-  TripsView,
 } from '../worker/index.ts';
 import { chainHost, keepChains } from './chains.ts';
 import { el } from './dom.ts';
-import { footTabs, type PageParts } from './foot.ts';
+import { BOOK, footTabs, type BookPage, type PageParts } from './foot.ts';
 import { giftMark } from './giftmarks.ts';
-import { regionRows } from './regionmap.ts';
+import { LedgerPage } from './ledgerpage.ts';
 import { StockSheet } from './stock.ts';
 import { testMode } from './testmode.ts';
 import { threadHeld } from './thread.ts';
 import { animalRows } from './animalsheet.ts';
 import { saveRows } from './savesheet.ts';
 import { tileRows, tileTitle } from './tilepanel.ts';
-import { tripRows } from './triprows.ts';
 import type { TestOrder } from './testtools.ts';
 
 export type PanelKind =
@@ -65,12 +63,6 @@ const PAGES: readonly (readonly [TabPage, string])[][] = [
   ],
 ];
 
-type LedgerTab = 'lines' | 'chronicle' | 'trips';
-const TRIP_LINE = /^land\.|^work\.tookUpScouting(Beyond)?$/;
-
-/** The ledger panel keeps this many newest lines; the full ledger is in saves and the export. */
-export const LEDGER_LINES = 200;
-
 /** The worker's answer to a "why?". */
 export interface Causes {
   id: number;
@@ -100,8 +92,12 @@ export interface PanelActions {
   showAt(x: number, y: number): void;
   /** Follows the tile's stairs or shaft to level `z` and inspects the same spot there. */
   go(tile: TileView, z: number): void;
-  /** Another page of the same menu word (a tab under the title). */
-  page(kind: TabPage): void;
+  /** Another page of the same menu word (a tab under the title) or of the book (at the foot). */
+  page(kind: TabPage | BookPage): void;
+  /** Person `id`, for their face. */
+  person(id: number): PersonView | undefined;
+  /** Whose face a ledger line wears: the first person it is about. */
+  whose(line: LedgerLine): PersonView | undefined;
   close(): void;
   /** A page opened over the map (not a recap or the dawn page, which open by themselves). */
   opened(): void;
@@ -122,7 +118,7 @@ export class Panel {
   /** The tabs of a word with two pages, under the title. */
   private readonly pages = el('div', { class: 'tabs pages', hidden: '' });
   private readonly body = el('div', { class: 'panel-body' });
-  /** One person's pages, as tabs along the foot (8U Slice 5). */
+  /** One person's pages or the book's, as tabs along the foot (8U Slice 5). */
   private readonly foot = el('nav', { class: 'tabs foot', hidden: '', 'aria-label': 'Pages' });
   private readonly actions: PanelActions;
   /** Test mode: the test tools and developer rows (the tile's chunk and version). */
@@ -130,15 +126,13 @@ export class Panel {
   private readonly goods: StockSheet;
   private leftovers: LeftoversView = { items: [], game: 0, fish: 0 };
   private latest: readonly StockView[] = [];
-  /** The Ledger's open tab, its lines and the list under its tabs. */
-  private ledgerTab: LedgerTab = 'lines';
-  private ledgerLines: readonly LedgerLine[] = [];
-  private readonly ledgerList = el('div', { class: 'ledgerlist' });
+  readonly ledger: LedgerPage;
 
   constructor(parent: HTMLElement, actions: PanelActions, debug = false) {
     this.actions = actions;
     this.debug = debug;
     this.goods = new StockSheet((good, level) => actions.setStock(good, level));
+    this.ledger = new LedgerPage(this, actions);
     const close = el('button', { type: 'button', 'aria-label': 'Close panel' }, '✕');
     close.addEventListener('click', () => actions.close());
     const head = el('div', { class: 'panel-head' });
@@ -198,12 +192,6 @@ export class Panel {
     this.body.replaceChildren(...tileRows(tile, depth, notice, deps));
   }
 
-  /** The region map, read-only, with the settled valley marked; a tapped site shows who lives there. */
-  showRegion(region: RegionView, site: number, detail?: Parameters<typeof regionRows>[2]): void {
-    this.open('region', 'Region');
-    this.body.replaceChildren(...regionRows(region, site, detail));
-  }
-
   /** The Goods page (P2.4): how much of each good the colony keeps. */
   showStock(): void {
     this.open('stock', 'Stores');
@@ -227,8 +215,7 @@ export class Panel {
     this.open(kind, title);
     this.beside.replaceChildren(...beside);
     this.sub.textContent = sub;
-    if (foot) this.foot.replaceChildren(...footTabs(foot.tabs, foot.on, foot.pick));
-    this.foot.hidden = !foot;
+    if (foot) this.drawFoot(foot);
     this.body.replaceChildren(...rows);
   }
 
@@ -240,59 +227,6 @@ export class Panel {
   /** New rows at the top of the open view; the rest, and any chain open on them, stay put. */
   prepend(rows: readonly HTMLElement[]): void {
     this.body.prepend(...rows);
-  }
-
-  /** A panel with a title and one line of text. */
-  showNote(title: string, text: string): void {
-    this.open('region', title);
-    this.body.replaceChildren(el('p', {}, text));
-  }
-
-  /** The Ledger: its lines, newest first, (V-191) its Chronicle of recaps, or (6W Slice 6) its
-   * Trips, filled when the worker answers. */
-  showLedger(lines = this.ledgerLines, tab: LedgerTab = 'lines'): void {
-    this.open('ledger', 'Ledger');
-    [this.ledgerLines, this.ledgerTab] = [lines, tab];
-    const tabs = el('div', { class: 'tabs', role: 'tablist' });
-    for (const [t, label] of [
-      ['lines', 'Lines'],
-      ['chronicle', 'Chronicle'],
-      ['trips', 'Trips'],
-    ] as const) {
-      const b = el(
-        'button',
-        { type: 'button', 'aria-pressed': String(t === tab), 'data-testid': `ledger-${t}` },
-        label,
-      );
-      b.addEventListener('click', () => this.showLedger(this.ledgerLines, t));
-      tabs.append(b);
-    }
-    this.ledgerList.replaceChildren(...(tab === 'chronicle' ? this.actions.chronicle() : []));
-    this.body.replaceChildren(tabs, this.ledgerList);
-    if (tab === 'trips') this.actions.trips();
-    this.addLines(lines);
-  }
-
-  /** Whether the Ledger's Trips tab is open, so new trip lines ask for it again. */
-  get tripsOpen(): boolean {
-    return this.shown === 'ledger' && this.ledgerTab === 'trips';
-  }
-
-  /** The worker's Trips view, into an open Trips tab. */
-  showTrips(view: TripsView): void {
-    if (!this.tripsOpen) return;
-    const show = (x: number, y: number) => this.actions.showAt(x, y);
-    this.ledgerList.replaceChildren(...tripRows(view, (l) => this.lineRow(l), show));
-  }
-
-  /** New lines at the top of an open ledger, keeping the newest `LEDGER_LINES`. */
-  addLines(lines: readonly LedgerLine[]): void {
-    // An open Trips tab asks again when one of its trips gets a line (6W Slice 6).
-    if (this.tripsOpen && lines.some((l) => TRIP_LINE.test(l.type))) this.actions.trips();
-    if (this.shown !== 'ledger' || this.ledgerTab !== 'lines') return;
-    const list = this.ledgerList;
-    for (const line of lines) list.prepend(this.lineRow(line));
-    while (list.childElementCount > LEDGER_LINES) list.lastElementChild!.remove();
   }
 
   /** The causes behind line `id` as a chain of rows, its root marked. */
@@ -323,8 +257,8 @@ export class Panel {
   }
 
   showSaves(seed: string, saves: readonly SaveMeta[], problem = ''): void {
-    this.open('saves', 'Saves');
-    this.body.replaceChildren(...saveRows(seed, saves, problem, this.actions, this.debug));
+    const rows = saveRows(seed, saves, problem, this.actions, this.debug);
+    this.showView('saves', 'Saves', rows, { sub: 'Kept on this device.' });
   }
 
   private open(kind: PanelKind, title: string): void {
@@ -338,11 +272,23 @@ export class Panel {
     this.title.textContent = title;
     this.beside.replaceChildren();
     this.sub.textContent = '';
-    this.foot.hidden = true;
+    this.drawFoot(this.bookFoot(kind));
     this.root.hidden = false;
     if (top) this.root.scrollTop = 0;
     // The Alerts are drawn only when asked for, so a tap on them counts though they are open.
     if ((top || kind === 'alerts') && kind !== 'recap' && kind !== 'dawn') this.actions.opened();
+  }
+
+  /** The book's pages, under each of them. */
+  private bookFoot(kind: PanelKind): PageParts['foot'] {
+    if (!BOOK.some(([k]) => k === kind)) return undefined;
+    const tabs = BOOK.map(([id, label]) => ({ id, label, attrs: { 'data-testid': `book-${id}` } }));
+    return { tabs, on: kind, pick: (id) => id !== kind && this.actions.page(id as BookPage) };
+  }
+
+  private drawFoot(foot: PageParts['foot']): void {
+    this.foot.hidden = !foot;
+    this.foot.replaceChildren(...(foot ? footTabs(foot.tabs, foot.on, foot.pick) : []));
   }
 
   /** The tabs of the menu word this page is under, when it has two pages. */

@@ -5,7 +5,8 @@ import { download, gzip, openSaves, type SaveMeta, type SaveStore } from '../per
 import type { Renderer } from '../render/index.ts';
 import type { FromWorker, LedgerLine, SaveFile, Speed, ToWorker } from '../worker/index.ts';
 import type { Hud } from './hud.ts';
-import { LEDGER_LINES, type Panel } from './panel.ts';
+import { LEDGER_LINES } from './ledgerpage.ts';
+import type { Panel } from './panel.ts';
 
 /** Real time between autosaves while the game runs (ms); hiding the tab also autosaves. A game
  * day at 3x is under 15 s, so a per-day autosave would write the whole world four times a minute. */
@@ -104,7 +105,7 @@ export class Saves {
     const newest = batch.slice(-LEDGER_LINES);
     this.ledger.push(...newest);
     if (this.ledger.length > LEDGER_LINES) this.ledger.splice(0, this.ledger.length - LEDGER_LINES);
-    this.deps.panel.addLines(newest);
+    this.deps.panel.ledger.addLines(newest);
   }
 
   /** Records a snapshot's tick; the first after a start or a load is where the world began. */
@@ -218,6 +219,8 @@ export class Saves {
       savedAt: Date.now(),
       auto: m.auto,
       thumbnail,
+      ...(m.place && { place: m.place }),
+      people: m.people,
     };
   }
 
