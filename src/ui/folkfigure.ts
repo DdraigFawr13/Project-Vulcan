@@ -1,0 +1,153 @@
+// The band's figures (8U Slice 3): a person's parts put together for their people and age, then sewn
+// on a canvas in laid thread with a stitched edge. A figure is drawn once for a look and kept.
+import type { PersonView } from '../worker/index.ts';
+import { BODY, DWARF_BODY, TOYS } from './folkbody.ts';
+import { HEADS } from './folkheads.ts';
+import { heightOf, isChild, lookOf, type Look, type Race } from './folklook.ts';
+import { dyesOf, worn, type Part } from './folkparts.ts';
+
+/** Parts sewn with one stretch: scaled by `sx`, `sy` about a point, then moved down by `dy`. */
+export interface Piece {
+  parts: readonly Part[];
+  sx: number;
+  sy: number;
+  x: number;
+  y: number;
+  dy: number;
+}
+
+/** How broad each people's body is, and how big their head, beside a human's. */
+const BREADTH: Partial<Record<Race, number>> = {
+  orc: 1.26,
+  giant: 1.26,
+  elf: 0.88,
+  goblin: 0.86,
+  halfling: 1.02,
+};
+const HEAD: Partial<Record<Race, number>> = {
+  giant: 0.86,
+  goblin: 1.2,
+  halfling: 1.16,
+  elf: 0.96,
+  orc: 0.98,
+};
+/** Where the feet stand in the 60 by 90 box. */
+export const feetOf = (l: Look): number => (l.race === 'dwarf' ? 83 : 88);
+
+/** The figure of `l`: body, then head, then a child's plaything. */
+export function figureOf(l: Look): Piece[] {
+  const feet = feetOf(l);
+  const body = worn(l.race === 'dwarf' ? DWARF_BODY : BODY, l);
+  const head = worn(HEADS[l.race], l);
+  const [wide, big] = [BREADTH[l.race] ?? 1, HEAD[l.race] ?? 1];
+  if (!isChild(l))
+    return [
+      { parts: body, sx: wide, sy: 1, x: 30, y: 0, dy: 0 },
+      { parts: head, sx: big, sy: big, x: 30, y: 38, dy: 0 },
+    ];
+  // A child's body is short and slight under a big round head.
+  const short = 0.74;
+  const dy = feet - (feet - 36) * short - 36;
+  return [
+    { parts: body, sx: wide * 0.86, sy: short, x: 30, y: feet, dy: 0 },
+    { parts: head, sx: big * 1.24, sy: big * 1.24, x: 30, y: 36, dy },
+    { parts: TOYS[l.id % TOYS.length]!, sx: 1, sy: 1, x: 0, y: 0, dy: 0 },
+  ];
+}
+
+/** The slot's picture in CSS px: its size, the ground line the feet stand on, px per box unit. */
+export const FIGURE = { w: 104, h: 124, ground: 120, scale: 1.18 } as const;
+
+/** Px per box unit for `l`: a giant's head touches the top edge and goes no higher. */
+const scaleOf = (l: Look): number =>
+  Math.min(FIGURE.scale * heightOf(l), (FIGURE.ground - 2) / (feetOf(l) - 4));
+
+/** How far down the picture the top of the head is, in CSS px: short screens show from there. */
+export const headTop = (l: Look): number => {
+  const head = figureOf(l)[1]!;
+  const top = head.y + (4 - head.y) * head.sy + head.dy;
+  return Math.max(0, FIGURE.ground - (feetOf(l) - top) * scaleOf(l));
+};
+
+let threads: HTMLCanvasElement | undefined;
+
+/** Laid thread as light and dark strokes over any dye: one tile, turned to each part's direction. */
+function threadTile(): HTMLCanvasElement {
+  if (threads) return threads;
+  const [w, rows, st, len] = [48, 24, 4, 16];
+  const tile = document.createElement('canvas');
+  [tile.width, tile.height] = [w, rows * st];
+  const g = tile.getContext('2d')!;
+  g.lineWidth = st * 0.86;
+  for (let r = 0; r < rows; r += 1)
+    for (let k = -1; k <= w / len; k += 1) {
+      const n = Math.imul(r * 31 + ((k + 3) % 3) * 7 + 5, 668265263) >>> 0;
+      const shade = ((n >>> 8) % 100) / 100 - 0.5;
+      g.strokeStyle =
+        shade > 0 ? `rgba(255,255,255,${shade * 0.3})` : `rgba(0,0,0,${-shade * 0.3})`;
+      const x = k * len + ((r % 3) * len) / 3;
+      g.beginPath();
+      g.moveTo(x + 1, r * st + st / 2);
+      g.lineTo(x + len - 1, r * st + st / 2);
+      g.stroke();
+      // The gap between two threads.
+      g.fillStyle = 'rgba(0,0,0,0.16)';
+      g.fillRect(x, r * st + st - 0.6, len, 0.6);
+    }
+  threads = tile;
+  return tile;
+}
+
+/** Sews `l` with its feet at (0, 0) of `g`, `k` px a box unit. */
+function sew(g: CanvasRenderingContext2D, l: Look, k: number): void {
+  const dyes = dyesOf(l);
+  const pattern = g.createPattern(threadTile(), 'repeat')!;
+  g.lineJoin = 'round';
+  for (const { parts, sx, sy, x, y, dy } of figureOf(l)) {
+    g.save();
+    g.scale(k, k);
+    g.translate(x - 30, y - feetOf(l) + dy);
+    g.scale(sx, sy);
+    g.translate(-x, -y);
+    for (const [d, dye, thread, flat] of parts) {
+      const path = new Path2D(d);
+      g.fillStyle = dyes[dye]!;
+      g.fill(path);
+      // Threads keep one width on the screen, whatever the part's stretch.
+      pattern.setTransform(new DOMMatrix().rotate(thread).scale(0.42 / k));
+      g.fillStyle = pattern;
+      g.fill(path);
+      if (flat) continue;
+      g.strokeStyle = dyes['dark']!;
+      g.lineWidth = 1.5 / k;
+      g.setLineDash([4.4 / k, 0.9 / k]);
+      g.stroke(path);
+      g.setLineDash([]);
+    }
+    g.restore();
+  }
+}
+
+/** Pictures by what they show, so a figure is sewn once. */
+const kept = new Map<string, HTMLCanvasElement>();
+
+/** The picture of `p` standing in the band, for the screen's own pixels. */
+export function figure(p: PersonView): { canvas: HTMLCanvasElement; head: number } {
+  const look = lookOf(p);
+  const key = JSON.stringify(look);
+  const have = kept.get(key);
+  if (have) return { canvas: have, head: headTop(look) };
+  const ratio = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'sewn';
+  canvas.setAttribute('aria-hidden', 'true');
+  [canvas.width, canvas.height] = [FIGURE.w * ratio, FIGURE.h * ratio];
+  const g = canvas.getContext('2d');
+  if (g) {
+    g.scale(ratio, ratio);
+    g.translate(FIGURE.w / 2, FIGURE.ground);
+    sew(g, look, scaleOf(look));
+  }
+  kept.set(key, canvas);
+  return { canvas, head: headTop(look) };
+}

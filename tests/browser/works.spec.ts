@@ -11,7 +11,7 @@ test('no great work on Day 1, and every kind has its centrepiece', async ({ page
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'anvil', 1);
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-build').click();
   const panel = page.getByTestId('panel');
   await expect(panel.getByTestId('build-houses')).toBeVisible();

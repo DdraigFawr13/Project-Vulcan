@@ -25,6 +25,7 @@ import type { TestOrder } from './testtools.ts';
 export type PanelKind =
   | 'tile'
   | 'person'
+  | 'people'
   | 'ledger'
   | 'saves'
   | 'region'
@@ -77,7 +78,7 @@ export interface PanelActions {
   close(): void;
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
+export const pad = (n: number) => String(n).padStart(2, '0');
 const when = (c: ClockView) => `${pad(c.hour)}:${pad(c.minute)}, Day ${c.day} of ${c.monthName}`;
 
 export class Panel {
@@ -86,6 +87,8 @@ export class Panel {
   private asked: { id: number; at: HTMLElement } | undefined;
   private readonly root = el('aside', { class: 'panel', 'data-testid': 'panel', hidden: '' });
   private readonly title = el('h2');
+  /** What stands by the title: a person's pin (8U Slice 3). */
+  private readonly beside = el('span', { class: 'beside' });
   private readonly body = el('div', { class: 'panel-body' });
   private readonly actions: PanelActions;
   /** Test mode: the test tools and developer rows (the tile's chunk and version). */
@@ -105,7 +108,7 @@ export class Panel {
     const close = el('button', { type: 'button', 'aria-label': 'Close panel' }, '✕');
     close.addEventListener('click', () => actions.close());
     const head = el('div', { class: 'panel-head' });
-    head.append(this.title, close);
+    head.append(this.title, this.beside, close);
     this.root.append(head, this.body);
     this.root.addEventListener('click', (e) => this.onClick(e));
     parent.append(this.root);
@@ -175,9 +178,20 @@ export class Panel {
   }
 
   /** A sheet drawn elsewhere (the person, Work and Alerts sheets): its title and its rows. */
-  showView(kind: PanelKind, title: string, rows: readonly HTMLElement[]): void {
+  showView(
+    kind: PanelKind,
+    title: string,
+    rows: readonly HTMLElement[],
+    beside: readonly HTMLElement[] = [],
+  ): void {
     this.open(kind, title);
+    this.beside.replaceChildren(...beside);
     this.body.replaceChildren(...rows);
+  }
+
+  /** New rows at the top of the open view; the rest, and any chain open on them, stay put. */
+  prepend(rows: readonly HTMLElement[]): void {
+    this.body.prepend(...rows);
   }
 
   /** A panel with a title and one line of text. */
@@ -265,6 +279,7 @@ export class Panel {
     this.shown = kind;
     this.root.dataset['kind'] = kind;
     this.title.textContent = title;
+    this.beside.replaceChildren();
     this.root.hidden = false;
     if (top) this.root.scrollTop = 0;
   }

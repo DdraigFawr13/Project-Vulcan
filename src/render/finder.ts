@@ -1,8 +1,10 @@
 // Finding people (Morgan, 2026-10-25): a view aid, never an order (V-015). The person whose sheet
 // is open wears an ember ring under their feet that walks with them, with a pulse as it goes on; Names rings
-// everyone on the level on screen in ember too and writes their first name over their head. Both
-// follow the drawn sprites, so they glide with them. View state only.
+// everyone on the level on screen in ember too and writes their first name over their head. Whoever
+// needs the player has a "!" over their head (8U Slice 3), the same people as in the band by the
+// worker's word, one size at every zoom. All follow the drawn sprites. View state only.
 import Phaser from 'phaser';
+import type { WalkerView } from '../worker/index.ts';
 import { cssToken } from './tokens.ts';
 
 const TILE = 32;
@@ -15,6 +17,9 @@ const PULSE_MS = 2400;
 const WAVES = 2;
 /** Names stay this many screen px tall at any zoom. */
 const NAME_PX = 14;
+/** The "!": over the names, this many screen px round, its middle this far over the head. */
+const BANG_DEPTH = 9.7;
+const BANG_PX = 10;
 
 /** A person drawn on the level on screen: the middle of their tile, in map px. */
 export interface Spot {
@@ -33,6 +38,8 @@ export class Finder {
   private all = false;
   private rings: Phaser.GameObjects.Graphics | undefined;
   private pulse: Phaser.GameObjects.Graphics | undefined;
+  private bangs: Phaser.GameObjects.Graphics | undefined;
+  private needs = new Set<number>();
   private readonly names = new Map<number, Phaser.GameObjects.Text>();
   private readonly scene: Phaser.Scene;
   private readonly spots: () => Spot[];
@@ -44,6 +51,7 @@ export class Finder {
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
         this.rings = scene.add.graphics().setDepth(RING_DEPTH);
         this.pulse = scene.add.graphics().setDepth(PULSE_DEPTH);
+        this.bangs = scene.add.graphics().setDepth(BANG_DEPTH);
         scene.events.on(Phaser.Scenes.Events.UPDATE, (_: number, delta: number) =>
           this.frame(delta),
         );
@@ -62,6 +70,29 @@ export class Finder {
     this.all = on;
   }
 
+  /** Who needs the player, from each snapshot. */
+  setNeeds(walkers: readonly WalkerView[]): void {
+    this.needs = new Set(walkers.filter((w) => w.needsYou).map((w) => w.id));
+  }
+
+  /** A red "!" in a white round over each who needs the player, and over their name if it shows. */
+  private drawBangs(zoom: number): void {
+    const g = this.bangs?.clear();
+    if (!g || !this.needs.size) return;
+    const red = colour(cssToken('--bang', '#a5260f'));
+    const white = colour(cssToken('--bang-ground', '#fffaf0'));
+    const px = 1 / zoom;
+    for (const s of this.spots()) {
+      if (!this.needs.has(s.id)) continue;
+      const y = s.y - TILE * (this.all ? 1 : 0.7) - (BANG_PX + (this.all ? NAME_PX + 6 : 0)) * px;
+      g.fillStyle(white, 1).fillCircle(s.x, y, BANG_PX * px);
+      g.lineStyle(2 * px, red, 1).strokeCircle(s.x, y, BANG_PX * px);
+      g.fillStyle(red, 1);
+      g.fillRect(s.x - 1.5 * px, y - 6 * px, 3 * px, 7 * px);
+      g.fillRect(s.x - 1.5 * px, y + 3 * px, 3 * px, 3 * px);
+    }
+  }
+
   private frame(delta: number): void {
     const rings = this.rings;
     const pulse = this.pulse;
@@ -70,6 +101,7 @@ export class Finder {
     pulse.clear();
     this.age = Math.min(PULSE_MS, this.age + delta);
     const zoom = this.scene.cameras.main.zoom;
+    this.drawBangs(zoom);
     const ember = colour(cssToken('--map-ember', '#c8743a'));
     const dark = colour(cssToken('--map-dark', '#1a110b'));
     const named = new Set<number>();

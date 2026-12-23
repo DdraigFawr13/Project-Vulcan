@@ -29,7 +29,7 @@ test('a hungry colonist\'s Food "why?" names the line that ate the last of the f
   const quiet = { mood: 'note', works: 'note', world: 'note' } as const;
   await settle(page, 'smoke', 2, true, 'slow', quiet);
   const panel = page.getByTestId('panel');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-stock').click();
   await panel.getByTestId('stock-food').getByRole('button', { name: /^None/ }).click();
   await expect(panel.getByTestId('stock-food')).toContainText('none wanted');
@@ -61,6 +61,7 @@ test('a hungry colonist\'s Food "why?" names the line that ate the last of the f
       await skipOnce(page);
     const who = isHungry.exec(await alertText(page))?.[1] ?? '';
     expect(who).not.toBe('');
+    await page.keyboard.press('Escape'); // an open sheet covers the band
     await page.locator(`.pslot[data-name^="${who}"]`).click();
     await panel.getByRole('button', { name: 'Needs' }).click();
     await hungry.first().click({ timeout: 5000 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { clickMap, phoneRules, settle } from './helpers';
 
 // 6F Slice 8 (V-306), in its own spec at 390 px, paused: the weather words open the River sheet
 // with its 30 days of bars and no plate on the bar while the river is low; test mode's Raise the
@@ -23,9 +23,7 @@ test('the river plate and the River sheet, all while paused', async ({ page }) =
   await page.keyboard.press('Escape');
 
   // Test mode's tool, from any tile: the river rises 2.5 m at once.
-  const canvas = page.getByTestId('game').locator('canvas');
-  const box = (await canvas.boundingBox())!;
-  await canvas.click({ position: { x: box.width / 2 + 60, y: box.height / 2 + 60 } });
+  await clickMap(page, 60, -44);
   await panel.getByRole('button', { name: 'Raise the river' }).click();
   await expect(plate).toHaveText('Flood');
   await plate.click();

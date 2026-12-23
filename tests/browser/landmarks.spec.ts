@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { clickMap, phoneRules, settle } from './helpers';
 
 // 6E Slice 8 (V-329), in its own spec at 390 px, paused. Real marks and town paths are rare, so
 // test mode makes one of each (the build's screen check, a V-329 default): Make it the hard town
@@ -18,15 +18,13 @@ test('the town way, the marks on the land and the dead law row, all while paused
   const panel = page.getByTestId('panel');
   const stage = page.getByTestId('stage');
   const map = page.locator('#game');
-  const canvas = page.getByTestId('game').locator('canvas');
-  const box = (await canvas.boundingBox())!;
   // Open grass north of the green; the row of marks goes east from it.
-  const mid = { x: box.width / 2 - 60, y: box.height / 2 - 120 };
-  await canvas.click({ position: mid });
+  const tapMid = () => clickMap(page, -60, -224);
+  await tapMid();
   await panel.getByRole('button', { name: 'Make it the hard town' }).click();
   await expect(stage).toHaveText('Hard town');
   await expect(stage.locator('..')).not.toContainText('surface');
-  await canvas.click({ position: mid });
+  await tapMid();
   await panel.getByRole('button', { name: 'Raise every mark' }).click();
   await expect(map).toHaveAttribute(
     'data-land-marks',
@@ -35,7 +33,7 @@ test('the town way, the marks on the land and the dead law row, all while paused
   await page.keyboard.press('Escape');
   await page.screenshot({ path: 'test-results/land-marks.png' });
   // The tapped tile now holds the gibbet: its page.
-  await canvas.click({ position: mid });
+  await tapMid();
   await expect(panel.locator('h2')).toHaveText('The gibbet');
   await expect(panel).toContainText('a warning to all');
   await page.keyboard.press('Escape');

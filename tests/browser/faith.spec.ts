@@ -20,7 +20,7 @@ test('a person holds a faith, and the Feasts law lists its feast days', async ({
   await expect(faith).toContainText(/sacred; abhors/);
   expect(await phoneRules(page)).toEqual([]);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-laws').click();
   await expect(panel.locator('.lawfold[data-law="feasts"]')).toContainText('Customary');
   await panel.getByRole('button', { name: 'Show the feasts law' }).click();

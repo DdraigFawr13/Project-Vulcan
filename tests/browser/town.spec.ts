@@ -22,7 +22,7 @@ test('the stage word opens the town page, and Town ways is set while paused', as
   expect(await phoneRules(page)).toEqual([]);
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-laws').click();
   const folds = await panel.locator('.lawfold').evaluateAll((l) => l.map((e) => e.dataset.law));
   expect(folds.indexOf('town-ways')).toBe(folds.indexOf('strangers') + 1);
