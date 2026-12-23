@@ -40,8 +40,11 @@
   align-items: center;
   justify-content: space-between;
 }
+/* A long chain scrolls in its own place, so the choices stay in reach. */
 .decision .chain {
+  max-height: 24vh;
   margin-bottom: 8px;
+  overflow-y: auto;
 }
 .decision .kicker {
   font: 700 13px/1.3 var(--text);
