@@ -31,6 +31,8 @@ export class CameraControls {
   private mapSize = { width: 0, height: 0 };
   /** Screen px along the top covered by the page's bar: the map is fitted and scrolled clear of it. */
   private top = 0;
+  /** Screen px along the bottom covered by the band and the news. */
+  private bottom = 0;
   /** Finger spread and zoom when a pinch began. */
   private pinchBase = 0;
   private pinchZoom = 1;
@@ -106,17 +108,24 @@ export class CameraControls {
     else this.camera.centerOn(width / 2, height / 2);
   }
 
-  /** The bar over the top of the view is `px` tall; refits so no map row hides under it. */
-  setTopInset(px: number): void {
-    if (px === this.top) return;
-    this.top = px;
+  /** The page covers `top` px over the view and `bottom` px under it; refits so no map row hides
+   * there, keeping what was in the middle of the clear part. */
+  setInsets(top: number, bottom: number): void {
+    if (top === this.top && bottom === this.bottom) return;
+    const was = this.bottom - this.top;
+    [this.top, this.bottom] = [top, bottom];
     this.refit();
+    this.camera.scrollY += (bottom - top - was) / 2 / this.zoom;
   }
 
-  /** Centres the view on map point (x, y), in the part of the screen below the bar. */
+  /** Centres the view on map point (x, y), in the clear part of the screen. */
   lookAt(x: number, y: number): void {
     this.target = undefined;
-    this.camera.centerOn(x, y - this.top / 2 / this.zoom);
+    this.centreOn(x, y);
+  }
+
+  private centreOn(x: number, y: number, bottom = this.bottom): void {
+    this.camera.centerOn(x, y + (bottom - this.top) / 2 / this.zoom);
   }
 
   /** Finds a person at map point (x, y): zoomed out past FIND_ZOOM it comes in that far, then
@@ -127,7 +136,7 @@ export class CameraControls {
       this.applyZoom();
     }
     this.target = undefined;
-    this.camera.centerOn(x, y + (below - this.top) / 2 / this.zoom);
+    this.centreOn(x, y, Math.max(below, this.bottom));
   }
 
   /** A tap on the overview: glides in to 1× centred on map point (x, y) below the bar. */
@@ -150,8 +159,7 @@ export class CameraControls {
       // Close enough to land: under half a percent away.
       const done = Math.abs(next - this.target) < this.target * 0.005;
       this.zoomTo(done ? this.target : next, this.camera.width / 2, this.camera.height / 2);
-      if (this.anchor)
-        this.camera.centerOn(this.anchor.x, this.anchor.y - this.top / 2 / this.zoom);
+      if (this.anchor) this.centreOn(this.anchor.x, this.anchor.y);
       if (done) this.target = this.anchor = undefined;
     } else this.anchor = undefined;
     const k = this.keys;
@@ -180,24 +188,24 @@ export class CameraControls {
   }
 
   // A map smaller than the view on a side gets bounds widened evenly on that side, so it sits in
-  // the middle of the screen instead of the top left. The bounds also reach the bar's height above
-  // the map, so the top row can always be scrolled out from under the bar.
+  // the middle of the screen instead of the top left. The bounds also reach the covered
+  // height past the map's top and bottom, so every row can be scrolled clear.
   private applyZoom(view: { width: number; height: number } = this.camera): void {
     const zoom = this.zoom;
     const { width, height } = this.mapSize;
-    const inset = this.top / zoom;
+    const [top, bottom] = [this.top / zoom, this.bottom / zoom];
     const w = Math.max(width, view.width / zoom);
-    const h = Math.max(height + inset, view.height / zoom);
-    this.camera.setBounds((width - w) / 2, (height - inset - h) / 2, w, h).setZoom(zoom);
+    const h = Math.max(height + top + bottom, view.height / zoom);
+    this.camera.setBounds((width - w) / 2, (height + bottom - top - h) / 2, w, h).setZoom(zoom);
   }
 
-  // Works out the farthest zoom (the whole map below the bar), keeping a fitted view fitted
+  // Works out the farthest zoom (the whole map in the clear part), keeping a fitted view fitted
   // across a resize.
   private refit(view: { width: number; height: number } = this.camera): void {
     const { width, height } = this.mapSize;
     if (!width || !height) return;
     const fitted = this.zoom <= this.min * 1.001;
-    const fit = Math.min(view.width / width, (view.height - this.top) / height);
+    const fit = Math.min(view.width / width, (view.height - this.top - this.bottom) / height);
     this.min = Math.min(fit, MIN_ZOOM);
     this.zoom = fitted ? this.min : this.clamp(this.zoom);
     if (this.target !== undefined) this.target = this.clamp(this.target);

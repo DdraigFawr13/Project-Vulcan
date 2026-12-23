@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { clickMap, phoneRules, settle } from './helpers';
 
 // P7 Slice 9 (V-364), in its own spec at 390 px, paused. No Gifted was taught in any measured run,
 // so test mode lays the magic at once ("Show the magic"): the second face greys with "taken" and
@@ -14,9 +14,7 @@ test('the kept torc, the enchanted tool and one taken by the Fair Folk, all whil
   page.on('pageerror', (e) => errors.push(e.message));
   await settle(page, 'anvil', 1);
   const panel = page.getByTestId('panel');
-  const canvas = page.getByTestId('game').locator('canvas');
-  const box = (await canvas.boundingBox())!;
-  await canvas.click({ position: { x: box.width / 2 - 60, y: box.height / 2 - 120 } });
+  await clickMap(page, -60, -224);
   await panel.getByRole('button', { name: 'Show the magic' }).click();
   await page.keyboard.press('Escape');
 

@@ -1,6 +1,38 @@
 // The wire shapes of a person's needs and of where everyone stands (P2.2 onward), split from protocol.ts.
 import type { AnswerView } from './protocol-law.ts';
 
+/** A person as the page shows them (P2.1): words from content, numbers from their rows. */
+export interface PersonView {
+  id: number;
+  name: string;
+  byname?: string; // once a tale gave them one (6B Bundle 5)
+  race: string;
+  raceName: string;
+  cultureName: string;
+  age: number;
+  sex: string; // 'f' or 'm'
+  /** The settlement they came from ('' for a plain seed), how far and which way. */
+  home: string;
+  homeDays: number;
+  homeDir: string;
+  trade: string; // the trade's skill name
+  known: string; // the skill their home is known for, '' if none
+  skills: { id: string; name: string; level: number; potential: number }[];
+  best: PersonView['skills']; // their three best skills, best first
+  /** The band's must-have skills (building, cooking) they are able in. */
+  able: string[];
+  traits: { name: string; description: string }[];
+  look: { hair: string; hairColour: string; clothes: string };
+  x: number;
+  y: number;
+  z: number;
+  arrived: number; // the `people.arrived` line, or a stranger's `people.strangerCame`
+  /** `alive`, `stranger` (at or walking to or from the green, P5.9), `dead` or `gone` (taken). */
+  status: string;
+  /** Taken by the Fair Folk and not yet home or mourned (P7 Slice 9): kept off the map. */
+  taken?: TakenView;
+}
+
 /** One need or the mood as a bar (P2.2): filled to `share` %, the warning line at `line` %. */
 export interface NeedView {
   name: string;
@@ -67,6 +99,9 @@ export interface WalkerView {
   /** The worst of food, rest, warmth and water under its line, for a tag on the face (V-391):
    * `alert` once it has lasted a day or they are sick or hurt. */
   tag?: { word: string; alert: boolean };
+  /** Why they need the player, in a word (8U Slice 3): "Hungry", "Ill", "Miserable"; none when they
+   * don't. The band and the map mark exactly these people "!". */
+  needsYou?: string;
   /** "Sleeping", "Eating", "Taking it easy"... */
   doing: string;
   /** Cast a spell in the last hour (P7 S9): their school, for a gilt glint on the map. */

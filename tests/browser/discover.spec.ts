@@ -10,7 +10,7 @@ import { phoneRules, settle } from './helpers';
 // pinned. The jumps run months of game, so this runs in the `alone` lane (playwright.config.ts).
 const puzzledNote = async (page: Page): Promise<string> => {
   const panel = page.getByTestId('panel');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-laws').click();
   const fold = panel.getByRole('button', { name: 'Show the new ways law' });
   if (await fold.count()) await fold.click();

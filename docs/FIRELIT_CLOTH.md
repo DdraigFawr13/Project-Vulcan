@@ -20,7 +20,7 @@ Round `spec-approval-ui-rework-1`: "Approved, start building", the recommendatio
 
 ## Slice 2's round (2026-12-22)
 
-Round `questions-8u-s2-1`, pictures https://claude.ai/artifact/G5PnQ8AdtEbzr8kGuo8dih. Morgan: "just go with recommended", so the recommendations are taken and the round stays open for vetoes (V-398).
+Round `questions-8u-s2-1`, pictures https://claude.ai/artifact/G5PnQ8AdtEbzr8kGuo8dih. Answered 2026-12-22, every recommendation (V-398).
 
 - **Peoples and children** as drawn: each people has its own outline (ears, tusks, bulk, curls, bare feet). Children have a rounder face, bigger eyes and no beard, and grow each year to full height at their people's grown-up age. Human, dwarf and giant children are told apart by size.
 - **Decision card:** strips one under another, in the cards' own words, over the band and part of the map. The person's face and place on the map stay in view, and so does the menu.

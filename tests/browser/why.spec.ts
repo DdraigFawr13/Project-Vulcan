@@ -16,6 +16,7 @@ test("a new law's reactions are true, and why? ends in the player's order", asyn
   // Nobody has worked a minute of them yet; those who grumble say what they make of it.
   const said: string[] = [];
   for (const face of await page.locator('.pslot').all()) {
+    await page.keyboard.press('Escape'); // an open sheet covers the band
     await face.click();
     const name = (await face.getAttribute('data-name'))!;
     await expect(panel.getByRole('heading', { name })).toBeVisible();
@@ -23,6 +24,8 @@ test("a new law's reactions are true, and why? ends in the player's order", asyn
     said.push(await page.getByTestId('thinking').innerText());
   }
   expect(said.some((s) => /the long days/i.test(s))).toBe(true);
+
+  await page.keyboard.press('Escape');
 
   // Two weeks on, Donnchad's mood has sunk and they refuse: only what weighed against is given.
   const refusing = page.locator('.alertplate', { hasText: 'Refusing the long days: Donnchad' });

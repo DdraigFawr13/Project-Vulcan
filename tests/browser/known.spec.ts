@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { phoneRules, settle } from './helpers';
+import { clearMap, clickMap, phoneRules, settle } from './helpers';
 
 // 6W Slice 6 (V-213) on a phone: land nobody has seen draws faded at both zooms and its page says
 // only "not yet seen"; the Ledger has a Trips tab; the Scouting row says nobody is out, and its
@@ -31,7 +31,8 @@ test('unseen land is faded and not yet seen; Trips tab and the Scouting row', as
   await page.keyboard.up('s');
   await page.waitForTimeout(300);
   await shot(page, 'known-near');
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 120);
+  const { bottom, top } = await clearMap(page);
+  await clickMap(page, 0, (bottom - top) / 2 - 40);
   const panel = page.getByTestId('panel');
   await expect(panel.locator('dl.kv')).toContainText('not yet seen');
   // Nothing more about it: no biome, height or what lies there.
@@ -48,7 +49,7 @@ test('unseen land is faded and not yet seen; Trips tab and the Scouting row', as
   await shot(page, 'known-trips');
 
   // Paused since arrival: the Scouting row says nobody is out and its stepper still works.
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^More/ }).click();
   await page.getByTestId('open-work').click();
   const scout = panel.locator('.prio[data-job="scout"]');
   // The heading that holds Scouting may be open already (the sheet keeps what was unfolded).

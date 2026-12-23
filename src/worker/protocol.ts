@@ -2,7 +2,7 @@
 // Speed and pause are worker settings, not game commands, so they never enter the command log.
 // Saving, exporting and the inspector's questions only read the world: answering them never
 // steps it, writes a ledger line or draws from an RNG stream.
-import type { MagicSection, TakenView, WalkerView } from './protocol-people.ts';
+import type { MagicSection, PersonView, WalkerView } from './protocol-people.ts';
 import type { AsksView } from './protocol-asks.ts';
 import type { Command, EventData } from '../engine/index.ts';
 import type { RegionView, ValleyPreview } from './protocol-region.ts';
@@ -11,7 +11,13 @@ import type { GoodsView, ItemView, StockView, StoreView, WorksView } from './pro
 export type { GoodsView, ItemView, Spot3, StockView } from './protocol-goods.ts';
 import type { HoursView, LawView } from './protocol-law.ts';
 export type { AnswerView, HoursView, LawView, StrangersLawView } from './protocol-law.ts';
-export type { HealthView, NeedView, StrangerView, WalkerView } from './protocol-people.ts';
+export type {
+  HealthView,
+  NeedView,
+  PersonView,
+  StrangerView,
+  WalkerView,
+} from './protocol-people.ts';
 import type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
 import type { AuraView, FindMark, FindView, TripsView, WeatherView } from './protocol-land.ts';
 import type { RegionDetail, ReevePage, ReeveView } from './protocol-lord.ts';
@@ -57,6 +63,7 @@ export type ToWorker =
   | { type: 'setStops'; stops: StopSettings }
   /** Which recaps pause play at a running speed (V-191): the page's device switches. */
   | { type: 'setRecaps'; recaps: RecapSettings }
+  | { type: 'setPins'; people: number[] } // this device's pins, newest first (8U Slice 3)
   /** On arrival, once, before the first tick: the band takes the cart to its second green. */
   | { type: 'lookAgain' }
   /** Jump ahead (V-191): as fast as the device allows, every tick run, then pause. */
@@ -259,37 +266,6 @@ export interface YesterdayView {
   eaten: number;
 }
 
-/** A person as the page shows them (P2.1): words from content, numbers from their rows. */
-export interface PersonView {
-  id: number;
-  name: string;
-  byname?: string; // once a tale gave them one (6B Bundle 5)
-  race: string;
-  raceName: string;
-  cultureName: string;
-  age: number;
-  /** The settlement they came from ('' for a plain seed), how far and which way. */
-  home: string;
-  homeDays: number;
-  homeDir: string;
-  trade: string; // the trade's skill name
-  known: string; // the skill their home is known for, '' if none
-  skills: { id: string; name: string; level: number; potential: number }[];
-  best: PersonView['skills']; // their three best skills, best first
-  /** The band's must-have skills (building, cooking) they are able in. */
-  able: string[];
-  traits: { name: string; description: string }[];
-  look: { hair: string; hairColour: string; clothes: string };
-  x: number;
-  y: number;
-  z: number;
-  arrived: number; // the `people.arrived` line, or a stranger's `people.strangerCame`
-  /** `alive`, `stranger` (at or walking to or from the green, P5.9), `dead` or `gone` (taken). */
-  status: string;
-  /** Taken by the Fair Folk and not yet home or mourned (P7 Slice 9): kept off the map. */
-  taken?: TakenView;
-}
-
 export type FromWorker =
   | {
       type: 'ready';
@@ -346,6 +322,7 @@ export type FromWorker =
       timing: TimingView;
       /** Everyone's place now (P2.3). */
       walkers: WalkerView[];
+      band?: number[]; // everyone's place in the band (bandview.ts), when it changed
       /** The live animals on the surface, only when one has moved since the last snapshot. */
       animals?: AnimalView[];
       /** The lord's reeve while he is in the valley (6C Slice 4); absent when he is not. */

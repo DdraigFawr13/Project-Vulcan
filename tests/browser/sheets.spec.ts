@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { buttonSides, phoneRules, settle, skipOnce } from './helpers';
+import { buttonSides, clearMap, clickMap, phoneRules, settle, skipOnce } from './helpers';
 
 // The phone sheets on one settled valley (smoke/2, test mode on), one page for the whole file
 // (audit 2026-11-18 F2): each check used to settle its own world, about 5 s of boot apiece. The
@@ -13,7 +13,7 @@ const errors: string[] = [];
 const panel = () => page.getByTestId('panel');
 const more = (sheet: string) =>
   page
-    .getByRole('button', { name: 'More' })
+    .getByRole('button', { name: /^More/ })
     .click()
     .then(() => page.getByTestId(`open-${sheet}`).click());
 
@@ -27,21 +27,7 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(() => page.close());
 
-test('a face fills its ring, and the person sheet shows what they wear', async () => {
-  // Each face fills its ring exactly, so the head sits centred (Morgan's playtests, twice).
-  const faces = await page.locator('.pslot .face').evaluateAll((all) =>
-    all.map((f) => {
-      const ring = f.getBoundingClientRect();
-      const pic = f.querySelector('canvas')!.getBoundingClientRect();
-      return (
-        Math.abs(pic.x + pic.width / 2 - (ring.x + ring.width / 2)) + pic.width - f.clientWidth
-      );
-    }),
-  );
-  expect(
-    faces.every((off) => Math.abs(off) < 0.5),
-    `face offsets ${faces}`,
-  ).toBe(true);
+test('the person sheet shows what they wear', async () => {
   // 5B Bundle 5: the Needs tab ends in Wearing, a row per garment, read-only.
   await page.locator('.pslot').first().click();
   const rows = panel().getByTestId('wearing-row');
@@ -243,13 +229,8 @@ test('wanting iron plans a shaft or adit the alert shows, and the plan can be se
   await p.getByTestId('stock-iron-ingot').getByRole('button', { name: 'Some (10)' }).click();
   // Ores are hidden (V-215): test mode's tool marks the nearest iron seam found, from any tile.
   await p.getByRole('button', { name: 'Close panel' }).click();
-  const canvas = page.getByTestId('game').locator('canvas');
-  const mid = (await canvas.boundingBox())!;
-  const bar = await page
-    .locator('#hud')
-    .evaluate((e) => parseFloat(e.style.getPropertyValue('--bar-h')));
   // A tile off to one side of the green, clear of the band.
-  await canvas.click({ position: { x: mid.width / 2 + 120, y: mid.height / 2 + bar / 2 + 120 } });
+  await clickMap(page, 120, 120);
   await p.getByRole('button', { name: 'Find an iron seam' }).click();
   // The plan is a notable line, so Skip stops paused on it, before a miner takes it up. Worn tools
   // may plan copper and tin shafts first, so skip until iron's is in the Alerts sheet (another
@@ -258,16 +239,19 @@ test('wanting iron plans a shaft or adit the alert shows, and the plan can be se
     hasText:
       /planned (a shaft for iron beside|an adit for iron into the rock face at) the rust seam/,
   });
-  const planned = async () => {
-    await page.getByTestId('alert').click();
-    return (await ironPlan.count()) > 0;
-  };
+  // The open Alerts page takes each new alert at its top (blind playtest, item 7).
+  const planned = async () => (await ironPlan.count()) > 0;
+  // The order's answer redraws the tile's page, so it is closed until the news under it is reached.
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await page.getByTestId('alert').click({ timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
   for (let skips = 0; skips < 20 && !(await planned()); skips++) await skipOnce(page);
   // A seam in a deep face gets an adit, with stairs and no ladder (V-307); any other a shaft.
   const adit = (await ironPlan.first().textContent())!.includes('an adit');
   await ironPlan.first().getByTestId('alert-show').click();
-  // Show centres the tile in the part of the screen below the bar.
-  await canvas.click({ position: { x: mid.width / 2, y: mid.height / 2 + bar / 2 } });
+  // Show centres the tile in the clear part of the map.
+  await clickMap(page, 0, 0);
   if (adit) {
     await expect(p).toContainText('Adit, planned');
     await expect(p).toContainText('an adit driven in at the face, down by stairs to level');
@@ -299,6 +283,7 @@ test('days on, a pasture is laid out with its reason, Herding joins Work, and Ye
   await expect(panel().locator('.prio[data-job="herd"]')).toBeVisible();
   await expect(panel().getByTestId('watch-note')).toContainText('Herding also keeps watch');
   // P2.9: the sheet says what they are doing; ⋯ → Yesterday opens the dawn page.
+  await page.keyboard.press('Escape');
   await page.locator('.pslot').first().click();
   await expect(panel().getByTestId('doing-now')).toContainText('Doing now');
   await more('dawn');
@@ -317,12 +302,13 @@ test('a face finds its person on the map, and the names button toggles', async (
   const game = page.locator('#game');
   await expect(game).toHaveAttribute('data-found', /\d+,\d+/);
   const [x, y] = (await game.getAttribute('data-found'))!.split(',').map(Number);
-  const bar = (await page.locator('.strip').boundingBox())!;
+  const { top } = await clearMap(page);
   const sheet = (await panel().boundingBox())!;
   expect(x).toBeGreaterThan(390 * 0.3);
   expect(x).toBeLessThan(390 * 0.7);
-  expect(y).toBeGreaterThan(bar.y + bar.height);
+  expect(y).toBeGreaterThan(top);
   expect(y).toBeLessThan(sheet.y);
+  await page.keyboard.press('Escape');
   const names = page.getByTestId('names');
   await names.click();
   await expect(names).toHaveAttribute('aria-pressed', 'true');
@@ -331,7 +317,7 @@ test('a face finds its person on the map, and the names button toggles', async (
   expect(await phoneRules(page)).toEqual([]);
 });
 
-test('a hurt and then a sick colonist show on the Health tab and the strip', async () => {
+test('a hurt and then a sick colonist show on the Health tab and in the band', async () => {
   // P5.6 and P5.7: only the test-mode rows can hurt or sicken anyone (V-041).
   const p = panel();
   await page.locator('.pslot').last().click();

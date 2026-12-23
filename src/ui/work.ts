@@ -52,14 +52,6 @@ export class WorkSheet {
     this.actions = actions;
   }
 
-  /** Opens on this person (a face tapped while the sheet is up). */
-  show(id: number, people: readonly PersonView[]): void {
-    this.index = Math.max(
-      0,
-      people.findIndex((p) => p.id === id),
-    );
-  }
-
   /** Whether a shaft is planned or dug (the worker says): the mining row shows from then on. */
   setShaft(exists: boolean): void {
     this.shaft = exists;
