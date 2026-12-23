@@ -181,6 +181,7 @@ export class Sheets {
     this.loaded = true;
     this.dawn.reset();
     this.recaps.reset();
+    this.deps.panel.ledger.reset();
     this.deps.drawPeople(this.people);
     this.play.setPeople(people);
     this.homes.setPeople(people);

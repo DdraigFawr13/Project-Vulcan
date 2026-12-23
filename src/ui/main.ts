@@ -23,7 +23,7 @@ import { Picker } from './picker.ts';
 import { Saves } from './saves.ts';
 import { Sheets } from './sheets.ts';
 import { SpeedState } from './speed.ts';
-import { regionRows } from './regionsheet.ts';
+import { showRegion } from './regionsheet.ts';
 import { Stops } from './stops.ts';
 import { OLD_SAVE, refusedNote, Title } from './title.ts';
 
@@ -282,10 +282,8 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
     else if (message.type === 'picker') {
       hud.hideScreen();
       picker.show(message);
-    } else if (message.type === 'region') {
-      const rows = regionRows(message.region, message.site, message);
-      panel.showView('region', 'The region', rows, { sub: 'Tap a place to read about it.' });
-    } else if (message.type === 'causes') hud.time.causes(message, panel.showCauses(message));
+    } else if (message.type === 'region') showRegion(panel, message);
+    else if (message.type === 'causes') hud.time.causes(message, panel.showCauses(message));
     else if (message.type === 'loadRefused' && !ready) {
       // The save no longer loads: the title offers New game alone and says why; a reload begins afresh.
       saves.loading = false;

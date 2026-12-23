@@ -1,5 +1,5 @@
 // The region map (P1.5, sewn since 8U Slice 5), for the picker and the book's Region: the cloth
-// (regioncloth.ts) under an SVG layer of names and valley markers, with tap areas of about 40 px.
+// (regioncloth.ts) under an SVG layer of names and valley markers, with tap areas of 44 px on a phone.
 // A picture only; it computes no game rule (GAME-02).
 import type { RegionView } from '../worker/index.ts';
 import { RACE_DYE, sewRegion } from './regioncloth.ts';
@@ -82,7 +82,7 @@ export function regionMap(view: RegionView, options: RegionMapOptions = {}): HTM
       role: 'button',
       'aria-label': `${site.name}, ${site.culture} ${site.kind}`,
     });
-    g.append(svg('circle', { cx: x, cy: y, r: 14, fill: 'transparent' }));
+    g.append(svg('circle', { cx: x, cy: y, r: 20.5, fill: 'transparent' }));
     g.addEventListener('click', () => options.onSite?.(site));
     layer.append(g);
     // The name goes on the side with room, else above or below; every neighbour is named, so the
@@ -131,7 +131,7 @@ export function regionMap(view: RegionView, options: RegionMapOptions = {}): HTM
       'aria-label': `Valley ${v.id}, ${v.name}`,
       'data-testid': `valley-${v.id}`,
     });
-    g.append(svg('circle', { cx: x, cy: y, r: 17, fill: 'transparent' }));
+    g.append(svg('circle', { cx: x, cy: y, r: 20.5, fill: 'transparent' }));
     g.append(svg('circle', { cx: x, cy: y, r: on ? 9 : 7, class: 'ring' }));
     const named = { x, y: options.own ? y + 21 : y + 4, 'text-anchor': 'middle' };
     const n = svg('text', { ...named, class: options.own ? 'lab own' : 'num' });

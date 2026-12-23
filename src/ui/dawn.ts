@@ -99,7 +99,7 @@ export class Dawn {
 
   private foot(): HTMLElement {
     const foot = el('div', { class: 'dawnfoot' });
-    const carry = el('button', { type: 'button', class: 'solid' }, 'Carry on');
+    const carry = el('button', { type: 'button', class: 'wide solid' }, 'Carry on');
     carry.addEventListener('click', () => this.panel.close());
     const on = shownAtDawn();
     const toggle = el(
@@ -139,6 +139,8 @@ function store(y: YesterdayView): HTMLElement {
     [`${y.days === 1 ? 'day' : 'days'} for everyone at full plates`, y.days],
   ]);
   if (y.why) box.querySelector('dt')!.append(' ', whyButton(y.why));
-  box.dataset['chains'] = '';
-  return box;
+  // A chain opens under the figures, not among them.
+  const all = el('div', { 'data-chains': '' });
+  all.append(box);
+  return all;
 }

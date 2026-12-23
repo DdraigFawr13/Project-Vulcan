@@ -49,6 +49,11 @@ export class LedgerPage {
     this.addLines(lines);
   }
 
+  /** A world began or loaded. */
+  reset(): void {
+    this.trips.reset();
+  }
+
   private open(tab: LedgerTab): boolean {
     return this.panel.kind === 'ledger' && this.tab === tab;
   }

@@ -4,12 +4,12 @@
    Tokens only (tokens.css). */
 
 /* A page's main button, the page wide. */
-#hud .panel button:is(.wide, .solid) {
+#hud .panel button.wide {
   width: 100%;
   min-height: 50px;
   font-size: 19px;
 }
-#hud .panel button.solid {
+#hud .panel button.wide.solid {
   border-image-source: var(--stitch-on);
   background-color: var(--main);
   color: var(--cream-on);
@@ -21,7 +21,7 @@
   gap: 6px;
   margin: 0;
 }
-.tally div {
+.tally > div {
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-end;

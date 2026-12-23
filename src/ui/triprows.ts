@@ -21,6 +21,11 @@ export class TripRows {
     this.deps = deps;
   }
 
+  /** Another world's trips: nothing folded yet. */
+  reset(): void {
+    this.folds.clear();
+  }
+
   draw(view: TripsView): HTMLElement[] {
     const head = el('p', { class: 'tripsaid', 'data-testid': 'trips-head' }, view.head);
     if (!view.trips.length) return [head, el('p', { class: 'muted' }, 'No trip yet.')];

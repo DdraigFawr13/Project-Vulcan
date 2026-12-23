@@ -3,6 +3,7 @@
 // worker (GAME-02).
 import type { RegionDetail, RegionView } from '../worker/index.ts';
 import { el, whyButton } from './dom.ts';
+import type { Panel } from './panel.ts';
 import { raceLegend, regionMap } from './regionmap.ts';
 
 type RegionSite = RegionView['sites'][number];
@@ -40,8 +41,18 @@ function placeRow(
   return box;
 }
 
+/** Shows the worker's answer. */
+export function showRegion(
+  panel: Panel,
+  answer: { region?: RegionView; site: number } & RegionDetail,
+): void {
+  const { region, site } = answer;
+  const sub = region ? 'Tap a place to read about it.' : '';
+  panel.showView('region', 'The region', regionRows(region, site, answer), { sub });
+}
+
 /** The page's rows. A plain seed from before regions has no map. */
-export function regionRows(
+function regionRows(
   region: RegionView | undefined,
   settled: number,
   detail: RegionDetail = {},
