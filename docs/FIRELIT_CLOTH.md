@@ -94,7 +94,7 @@ Those Morgan would see were on the round's veto list; none was vetoed.
 - **Stores.** What Stock warns about today comes first; the order holds while the page is open. Tithe, flock, tools and what was sent back follow the goods.
 - **Moot.** Asks from outside, then petitions from your people; the count is those without an answer.
 - **Laws.** One line each with the present setting, in today's order; a tap opens the law as its own page with every setting, how people answer, who wants it changed and what came of it. The lord, safe place and elder lines keep today's words and order.
-- **One person.** Opens on Ties; strangers have one page. The pin is a button by the name, any number may be pinned, the newest pin first. In Slice 3 the button sits on today's person sheet.
+- **One person.** Opens on Ties; strangers have one page. The tabs stand along the page's foot, over the menu. The pin is a button by the name, any number may be pinned, the newest pin first.
 - **The valley's page.** Mood and its causes, the town's stage and way, "Known for", then doors to the river, hall and market pages.
 - **Wide screens** start at today's 641 px.
 

@@ -53,7 +53,7 @@ test('five people all stand in the band, and a pin outlasts a reload', async ({ 
   const panel = page.getByTestId('panel');
   await expect(panel.locator('h2')).toContainText(name);
   await panel.getByTestId('pin').click();
-  await expect(panel.getByTestId('pin')).toHaveText('Pinned');
+  await expect(panel.getByTestId('pin')).toHaveAttribute('aria-label', 'Pinned');
   await page.keyboard.press('Escape');
   const pinned = page.locator('.pslot[aria-label*="pinned"]');
   await expect(pinned).toHaveCount(1);

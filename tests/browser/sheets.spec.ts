@@ -35,8 +35,9 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(() => page.close());
 
 test('the person sheet shows what they wear', async () => {
-  // 5B Bundle 5: the Needs tab ends in Wearing, a row per garment, read-only.
+  // 5B Bundle 5: the Needs tab lists Wearing, a row per garment, read-only.
   await page.locator('.pslot').first().click();
+  await panel().getByRole('button', { name: 'Needs' }).click();
   const rows = panel().getByTestId('wearing-row');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText('Everyday');

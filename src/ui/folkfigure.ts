@@ -69,6 +69,27 @@ export const headTop = (l: Look): number => {
   return Math.max(0, FIGURE.ground - (feetOf(l) - top) * scaleOf(l));
 };
 
+/** The middle of each part of the body in the 60 by 90 box; their left is our right. */
+const PARTS: Readonly<Record<string, readonly [number, number]>> = {
+  head: [30, 14],
+  body: [30, 50],
+  'left-arm': [43, 50],
+  'right-arm': [17, 50],
+  'left-leg': [35, 82],
+  'right-leg': [25, 82],
+};
+
+/** Where a part of the body stands on the picture of `p`, as shares of its width and height. */
+export function partAt(p: PersonView, part: string): [number, number] {
+  const look = lookOf(p);
+  const [px, py] = PARTS[part] ?? PARTS['body']!;
+  const at = figureOf(look)[part === 'head' ? 1 : 0]!;
+  const x = at.x + (px - at.x) * at.sx - 30;
+  const y = at.y + (py - at.y) * at.sy + at.dy - feetOf(look);
+  const k = scaleOf(look);
+  return [0.5 + (x * k) / FIGURE.w, (FIGURE.ground + y * k) / FIGURE.h];
+}
+
 let threads: HTMLCanvasElement | undefined;
 
 /** Laid thread as light and dark strokes over any dye: one tile, turned to each part's direction. */
@@ -131,13 +152,13 @@ function sew(g: CanvasRenderingContext2D, l: Look, k: number): void {
 /** Pictures by what they show, so a figure is sewn once. */
 const kept = new Map<string, HTMLCanvasElement>();
 
-/** The picture of `p` standing in the band, for the screen's own pixels. */
-export function figure(p: PersonView): { canvas: HTMLCanvasElement; head: number } {
+/** The picture of `p` standing in the band, for the screen's own pixels, `zoom` times as big. */
+export function figure(p: PersonView, zoom = 1): { canvas: HTMLCanvasElement; head: number } {
   const look = lookOf(p);
-  const key = JSON.stringify(look);
+  const key = JSON.stringify([look, zoom]);
   const have = kept.get(key);
   if (have) return { canvas: have, head: headTop(look) };
-  const ratio = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  const ratio = Math.min(3, Math.max(1, window.devicePixelRatio || 1)) * zoom;
   const canvas = document.createElement('canvas');
   canvas.className = 'sewn';
   canvas.setAttribute('aria-hidden', 'true');

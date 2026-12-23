@@ -1,16 +1,16 @@
-// The Memories tab (P6.2, V-154): every memory a person holds, strongest first, each with its
-// band, its name, a why? to the line that made it and the worker's line on why it matters and
-// how long it stays; then the tales they know, their version beside the truth, and what they
-// believe (P6.3, V-155). Above them, who they are: the roles they see themselves in and their
-// ambition (P6.4, V-156), and how far a grievance has carried them (P6.7); then their dark path
-// and those walked before (6E Slice 5). Read only: nothing here is a lever (V-041).
-import type { WalkerView } from '../worker/index.ts';
-import { el } from './dom.ts';
+// The Memory page of one person (P6.2, V-154, 8U Slice 5): who they are, by the roles they see
+// themselves in (P6.4, V-156) and how far a grievance has carried them (P6.7); their dark path and
+// those walked before (6E Slice 5); every memory on a cord, strongest first, each with its band, a
+// why? and the worker's line on how long it stays; their ambitions and spare time; the tales they
+// know, their version beside the truth, and what they believe (P6.3, V-155). The ledger lines about
+// them close it. Read only: nothing here is a lever (V-041).
+import type { LedgerLine, PersonView, WalkerView } from '../worker/index.ts';
+import { keepChains } from './chains.ts';
+import { el, whyButton } from './dom.ts';
+import { sewnDays } from './ledgerlines.ts';
+import { they } from './person.ts';
 
-const why = (line: number): HTMLElement =>
-  line
-    ? el('button', { type: 'button', class: 'why', 'data-why': String(line) }, 'why?')
-    : el('span');
+const why = (line: number): HTMLElement => (line ? whyButton(line) : el('span'));
 
 /** The tales they know, newest first, and what they believe, strongest first. */
 function taleRows(w: WalkerView): HTMLElement[] {
@@ -57,16 +57,14 @@ function selfRow(id: string, item: { text: string; note?: string; why: number })
   return row;
 }
 
-/** Who they are: their calling and faith, roles strongest first, ambition, teaching (6B Bundle
- * 6: their master or apprentice, who taught them and whom they taught) and defiance (P6.7: how
- * far a grievance has carried them, and the memory and belief behind it). */
+/** Who they are: their calling and faith, roles strongest first, and defiance (P6.7: how far a
+ * grievance has carried them, and the memory and belief behind it). */
 function selfRows(w: WalkerView): HTMLElement[] {
-  const { roles, defiance, faith, calling, teaching = [] } = w.self;
+  const { roles, defiance, faith, calling } = w.self;
   const rows = [
     ...(calling ? [selfRow('calling', calling)] : []),
     ...(faith ? [selfRow('faith', faith)] : []),
     ...roles.map((r) => selfRow('role', r)),
-    ...teaching.map((t) => selfRow('teaching', t)),
     ...(defiance ? [selfRow('defiance', defiance)] : []),
   ];
   if (!rows.length) return [];
@@ -150,72 +148,67 @@ function darkRows(w: WalkerView): HTMLElement[] {
   return out;
 }
 
-export function memoryRows(w: WalkerView | undefined): HTMLElement[] {
-  const intro = el(
-    'p',
-    { class: 'aside' },
-    'Strongest first. Light memories fade in days, heavy ones over a season, the heaviest stay for life.',
-  );
-  if (!w) return [intro];
-  const tales = taleRows(w);
-  const self = [...selfRows(w), ...ambitionRows(w), ...spareRows(w)];
-  const dark = darkRows(w);
-  // The memories get their own heading once anything stands above them.
-  if (self.length || dark.length) dark.push(el('h3', {}, 'Memories'));
-  if (!w.memories.length)
-    return [
-      intro,
-      ...self,
-      ...dark,
-      el('p', { class: 'muted' }, 'Nothing weighs on them now.'),
-      ...tales,
-    ];
+/** A memory on its cord: thick and red when it stays for life, thin and green when light. */
+function cordRow(m: WalkerView['memories'][number]): HTMLElement {
+  const cls = `memrow held ${m.band.toLowerCase()}`;
+  const row = el('div', { class: cls, 'data-testid': 'memory', 'data-line': String(m.why) });
+  const note = el('span', { class: 'r' });
+  note.append(el('b', {}, `${m.band}. `), m.note);
+  row.append(el('i', { class: 'strand' }), el('span', { class: 't' }, m.text), why(m.why), note);
+  return row;
+}
+
+export function memoryRows(p: PersonView, w: WalkerView | undefined): HTMLElement[] {
+  const head = [
+    el('h3', {}, `What ${they(p).they} remembers`),
+    el(
+      'p',
+      { class: 'aside' },
+      'Strongest first. Light memories fade in days, heavy ones over a season, the heaviest stay for life.',
+    ),
+  ];
+  if (!w) return head;
+  const none = el('p', { class: 'muted' }, `Nothing weighs on ${they(p).them} now.`);
   return [
-    intro,
-    ...self,
-    ...dark,
-    ...w.memories.map((m) => {
-      const row = el('div', {
-        class: 'memrow',
-        'data-testid': 'memory',
-        'data-line': String(m.why),
-      });
-      row.append(
-        el('span', { class: `band ${m.band.toLowerCase()}` }, m.band),
-        el('span', { class: 't' }, m.text),
-        why(m.why),
-        el('span', { class: 'r' }, m.note),
-      );
-      return row;
-    }),
-    ...tales,
+    ...selfRows(w),
+    ...darkRows(w),
+    ...head,
+    ...(w.memories.length ? w.memories.map(cordRow) : [none]),
+    ...ambitionRows(w),
+    ...spareRows(w),
+    ...taleRows(w),
   ];
 }
 
-/** The Dark path line under Thinking (6E Slice 5): the path, its stage and whether the valley
- * knows, with a why? to the stage's line; empty for one on no path. */
-export function fillDarkLine(box: HTMLElement, d: WalkerView['dark']): void {
-  const line = d?.now?.line;
-  const shown = line ? `${line.text}|${line.why}` : '';
-  if (box.dataset['shown'] === shown) return;
-  box.dataset['shown'] = shown;
-  box.replaceChildren();
-  box.hidden = !line;
-  if (!line) return;
-  const text = el('p', {}, `${line.text} `);
-  text.append(why(line.why));
-  box.append(el('small', {}, 'Dark path'), text);
-}
+/** How many of their ledger lines show before Older lines is asked for, and how many then. */
+const LAST = 12;
+const OLDER = 50;
 
-/** The Thinking line under Doing now (V-154): the thought in quotes and a why? to its source. */
-export function fillThought(box: HTMLElement, t: WalkerView['thought'] | undefined): void {
-  const shown = t ? `${t.text}|${t.why}` : '';
-  if (box.dataset['shown'] === shown) return;
-  box.dataset['shown'] = shown;
-  box.replaceChildren();
-  if (!t) return;
-  const text = el('p', {}, `${t.text} `);
-  if (t.why)
-    text.append(el('button', { type: 'button', class: 'why', 'data-why': String(t.why) }, 'why?'));
-  box.append(el('small', {}, 'Thinking'), text);
+/** The ledger lines about them (P2.6), newest first, each with the face of whoever else is in it,
+ * down to the one they came by; `older` remembers that Older lines was asked for. */
+export function ownLedger(
+  p: PersonView,
+  lines: readonly LedgerLine[],
+  people: readonly PersonView[],
+  older: { asked: boolean } = { asked: false },
+  title = `${they(p).Their} own ledger`,
+): HTMLElement[] {
+  const mine = lines.filter((l) => l.actors?.includes(p.id)).reverse();
+  const other = (l: LedgerLine) => people.find((q) => q.id !== p.id && l.actors?.includes(q.id));
+  const box = el('div', { class: 'ownledger', 'data-testid': 'own-ledger' });
+  const came = el('p', { 'data-line': String(p.arrived) }, 'Came with the band ');
+  // Archived lines are not held here; their "why?" may end at "older record", so it stays.
+  if (lines.find((l) => l.id === p.arrived)?.why !== false) came.append(whyButton(p.arrived));
+  const more = el('button', { type: 'button', class: 'link' }, 'Older lines');
+  const show = () => {
+    const left = mine.length > LAST && !older.asked;
+    const rows = sewnDays(mine.slice(0, older.asked ? OLDER : LAST), other);
+    box.replaceChildren(...rows, left ? more : came);
+  };
+  more.addEventListener('click', () => {
+    older.asked = true;
+    keepChains(box, show);
+  });
+  show();
+  return [el('h3', { class: 'seamed' }, title), box];
 }

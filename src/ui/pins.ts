@@ -43,11 +43,11 @@ export class Pins {
   button = (p: PersonView): HTMLElement[] => {
     if (!kept(p)) return [];
     const { id } = p;
-    const b = el('button', { type: 'button', class: 'pin', 'data-testid': 'pin' });
+    const b = el('button', { type: 'button', class: 'pin round', 'data-testid': 'pin' });
     const show = () => {
       const on = this.ids.includes(id);
       b.setAttribute('aria-pressed', String(on));
-      b.textContent = on ? 'Pinned' : 'Pin';
+      b.setAttribute('aria-label', on ? 'Pinned' : 'Pin');
     };
     b.addEventListener('click', () => {
       this.set(this.ids.includes(id) ? this.ids.filter((x) => x !== id) : [id, ...this.ids]);

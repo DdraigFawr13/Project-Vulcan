@@ -403,27 +403,6 @@
   font-size: 14px;
   margin: 4px 0;
 }
-.skills.numbers {
-  grid-template-columns: auto 1fr auto;
-}
-.skills.numbers.need {
-  grid-template-columns: 6.5em 1fr 7.5em;
-}
-.need .n {
-  text-align: right;
-}
-.need .feeds {
-  grid-column: 2 / -1;
-  margin-top: -2px;
-  font-style: italic;
-  color: var(--cream-soft);
-}
-.need .feeds:empty {
-  display: none;
-}
-.need.low .feeds {
-  color: var(--bad-text);
-}
 .sbar {
   position: relative;
   height: 8px;
@@ -434,16 +413,6 @@
   position: absolute;
   inset: 0 auto 0 0;
   background: var(--woven), var(--plain-thread);
-}
-.need .sbar i {
-  background-color: var(--mood-ok);
-}
-.need.low .sbar i {
-  background-color: var(--mood-bad);
-}
-.need.low .n {
-  color: var(--bad-text);
-  font-weight: 700;
 }
 .sbar b {
   /* The knot: under it (a need), or as far as they can go (a skill). */

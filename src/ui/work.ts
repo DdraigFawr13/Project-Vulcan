@@ -1,6 +1,6 @@
 // People by work (P2.5, 8U Slice 4): what matters more to each person, and the colony's day. On a
 // phone one kind of work at a time (bywork.ts); on a desktop the whole band as a grid; and one
-// person's own priorities, a stepper each, for the Work tab of their page.
+// person's own priorities, a thread each, for the Work tab of their page.
 // Priorities are weighed, not obeyed (V-015): a person may decline, and the sheet shows the line
 // that says why. A change is a lever for the next tick, applied at once while paused, and shown
 // as sent until the snapshot carries it. Everything shown comes from the snapshot (GAME-02).
@@ -9,7 +9,8 @@ import type { HoursView, PersonView, WalkerView } from '../worker/index.ts';
 import { ByWork, first, jobNotes } from './bywork.ts';
 import { el } from './dom.ts';
 import { dayStrip } from './daystrip.ts';
-import { LEVELS, stepper, WORDS } from './stepper.ts';
+import { LEVELS, WORDS } from './stepper.ts';
+import { thread, threadTop } from './thread.ts';
 import { commonLevel, grouped, visibleJobs, type Group } from './workheads.ts';
 
 export type Day = HoursView;
@@ -107,6 +108,7 @@ export class WorkSheet {
         { class: 'aside' },
         `What matters most to ${first(p)} when there is work to do. ${first(p)} still chooses, and may decline.`,
       ),
+      threadTop('', WORDS),
       ...this.tradeRows(p, w),
     ];
   }
@@ -117,12 +119,13 @@ export class WorkSheet {
     const { plain, groups } = grouped(visibleJobs(w.work, this.shaft));
     return [
       ...plain.map((job) => this.jobRow(p, w, job)),
+      // A trade with one kind of work (Care) is that row alone.
       ...groups.flatMap((g) => [
-        this.headingRow(p, g),
+        ...(g.jobs.length > 1 ? [this.headingRow(p, g)] : []),
         ...(this.unfolded.has(g.name) || g.jobs.length === 1
           ? g.jobs.map((job) => {
               const row = this.jobRow(p, w, job);
-              row.classList.add('under');
+              if (g.jobs.length > 1) row.classList.add('under');
               return row;
             })
           : []),
@@ -130,60 +133,47 @@ export class WorkSheet {
     ];
   }
 
-  /** A heading: a fold button (▾ open, ▸ folded), its rows' names beneath, and a stepper that
-   * sets every row under it with the per-person priority command, one for each job. */
+  /** A trade: its name, which unfolds the kinds of work under it, those beneath, and a thread that
+   * sets every one with the per-person priority command, one for each. */
   private headingRow(p: PersonView, g: Group): HTMLElement {
-    // A heading over one row (Care) is just a label: the row is always shown and has the stepper.
-    if (g.jobs.length === 1) {
-      const label = el('div', { class: 'prio head single', 'data-heading': g.name });
-      const name = el('span', { class: 'job' }, `▾ ${g.name}`);
-      name.append(el('small', {}, g.jobs[0]!.name));
-      label.append(name);
-      return label;
-    }
     const open = this.unfolded.has(g.name);
-    const fold = el(
-      'button',
-      { type: 'button', class: 'fold', 'aria-expanded': String(open), 'data-heading': g.name },
-      `${open ? '▾' : '▸'} ${g.name}`,
-    );
+    const fold = el('button', {
+      ...{ type: 'button', class: 'tname', 'aria-expanded': String(open) },
+      'data-heading': g.name,
+    });
+    fold.append(el('b', {}, g.name), el('small', {}, g.jobs.map((j) => j.name).join(', ')));
     fold.addEventListener('click', () => {
       if (!this.unfolded.delete(g.name)) this.unfolded.add(g.name);
       this.actions.refresh();
     });
-    const name = el('span', { class: 'job' }, fold);
-    name.append(el('small', {}, g.jobs.map((j) => j.name).join(', ')));
-    const value = commonLevel(g.jobs.map((j) => this.pending.get(`${p.id}:${j.job}`) ?? j.level));
-    const row = el('div', { class: 'prio head', 'data-heading': g.name });
-    row.append(
-      name,
-      stepper(value, WORDS[value - 1] ?? '', `${g.name}, every row, for ${p.name}`, (level) => {
-        for (const job of g.jobs) this.send(p, job, level);
-        this.actions.refresh();
-      }),
-    );
+    const row = el('div', { class: 'trow head' });
+    row.append(fold, this.cord(p, g.jobs, `${g.name}, every kind`));
     return row;
   }
 
+  /** The thread from first to last for one kind of work, or several set as one. */
+  private cord(p: PersonView, jobs: readonly Job[], what: string): HTMLElement {
+    const at = commonLevel(jobs.map((j) => this.pending.get(`${p.id}:${j.job}`) ?? j.level));
+    const label = `${what} for ${p.name}`;
+    const stops = WORDS.map((w) => ({ name: `${label}: ${w}` }));
+    return thread(label, stops, at - 1, (i) => {
+      for (const job of jobs) this.send(p, job, i + 1);
+      this.actions.refresh();
+    });
+  }
+
   private jobRow(p: PersonView, w: WalkerView, job: Job): HTMLElement {
-    const key = `${p.id}:${job.job}`;
-    const want = this.pending.get(key) ?? job.level;
     const skill = w.skills.find((s) => s.id === job.skill);
-    const row = el('div', { class: 'prio', 'data-job': job.job });
-    const name = el('span', { class: 'job' }, job.name);
+    const row = el('div', { class: 'trow', 'data-job': job.job });
+    const name = el('span', { class: 'tname' }, el('b', {}, job.name));
     const about =
       job.about ??
       (skill
         ? `${skill.name.toLowerCase()} ${skill.level}, can reach ${skill.potential}`
         : 'no skill needed');
     name.append(el('small', job.about ? { 'data-testid': 'scouting-about' } : {}, about));
-    row.append(
-      name,
-      stepper(want, WORDS[want - 1] ?? '', `${job.name} for ${p.name}`, (level) =>
-        this.priority(p, job, level),
-      ),
-    );
-    if (job.declined && !this.pending.has(key)) this.declined(row, p, job);
+    row.append(name, this.cord(p, [job], job.name));
+    if (job.declined && !this.pending.has(`${p.id}:${job.job}`)) this.declined(row, p, job);
     // What the work waits on, for everyone (V-195): "Waits: no pick in the valley."
     if (job.waits)
       row.append(el('span', { class: 'note', 'data-testid': 'waits' }, `Waits: ${job.waits}.`));

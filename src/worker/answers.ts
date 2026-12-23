@@ -2,7 +2,15 @@
 // animal, reeve, why and trips. Each is one row here; none steps the world, writes a line or draws from an RNG
 // stream. With no world (stopped) the worker leaves them unanswered.
 import { contentHash } from '../content/index.ts';
-import { toNdjson, whyOf, type SimEvent, type Stub, type WorldState } from '../engine/index.ts';
+import {
+  recordOf,
+  toNdjson,
+  whyOf,
+  type Cause,
+  type SimEvent,
+  type Stub,
+  type WorldState,
+} from '../engine/index.ts';
 import { itemView } from './items.ts';
 import type { FromWorker, LedgerLine, ToWorker } from './protocol.ts';
 import { saveOf } from './save.ts';
@@ -23,6 +31,14 @@ type Answers = {
     line: LineOf,
   ) => FromWorker;
 };
+
+/** The causes behind line `id`. One archived without its causes, or with none, is shown itself, so
+ * a tap on "why?" always answers (8U Slice 5: a tie or a memory may be years old). */
+function causesOf(world: WorldState, id: number): Pick<Cause, 'event' | 'depth'>[] {
+  const causes = whyOf(world, id);
+  const event = causes.length ? undefined : recordOf(world, id);
+  return event ? [{ event, depth: 1 }] : causes;
+}
 
 export const ANSWERS: Answers = {
   save: (world, m) => ({
@@ -50,7 +66,7 @@ export const ANSWERS: Answers = {
   why: (world, m, line) => ({
     type: 'causes',
     id: m.id,
-    lines: whyOf(world, m.id).map(({ event, depth }) => ({ ...line(event), depth })),
+    lines: causesOf(world, m.id).map(({ event, depth }) => ({ ...line(event), depth })),
   }),
 };
 

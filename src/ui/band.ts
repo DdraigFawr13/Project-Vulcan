@@ -219,7 +219,7 @@ function worn(slot: HTMLElement, w: WalkerView): string[] {
 
 /** The gilt school mark at the lower right of a Gifted figure (P7 Slice 5, V-338 q3), for the player
  * alone: hollow while secret, filled once known; gone with a spent gift. */
-function giftFace(slot: HTMLElement, w: WalkerView): string {
+export function giftFace(slot: HTMLElement, w: WalkerView): string {
   const g = w.gift;
   let svg = slot.querySelector<SVGSVGElement>('svg.gface');
   if (g?.known === undefined) {

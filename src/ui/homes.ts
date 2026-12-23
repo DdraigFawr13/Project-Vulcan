@@ -7,6 +7,7 @@ import { first } from './bywork.ts';
 import { el } from './dom.ts';
 import { face } from './folkfigure.ts';
 import type { Panel } from './panel.ts';
+import type { Folk } from './tiestab.ts';
 
 /** Up to this many people every face shows; above it each home is one line. */
 const FACES = 24;
@@ -61,8 +62,8 @@ export function households(
   ];
 }
 
-export class HomesPage {
-  private people: readonly PersonView[] = [];
+export class HomesPage implements Folk {
+  everyone: readonly PersonView[] = [];
   private walkers = new Map<number, WalkerView>();
   private homes: readonly HomeView[] = [];
   /** The homes' order, taken as the page opens and held while it stays open. */
@@ -70,7 +71,7 @@ export class HomesPage {
   /** The homes opened in place. */
   private readonly unfolded = new Set<number>();
   private key = '';
-  private readonly person: (p: PersonView) => void;
+  readonly person: (p: PersonView) => void;
 
   constructor(person: (p: PersonView) => void) {
     this.person = person;
@@ -78,7 +79,7 @@ export class HomesPage {
 
   /** The people changed; in the same valley (`keep`) the homes opened stay open. */
   setPeople(people: readonly PersonView[], keep = false): void {
-    this.people = people;
+    this.everyone = people;
     this.key = ''; // drawn again: a face, or who a tap opens, may be new
     if (!keep) this.unfolded.clear();
   }
@@ -88,10 +89,15 @@ export class HomesPage {
     if (homes) this.homes = homes;
   }
 
+  /** Who sleeps in the same house as `id`, them among those. */
+  mates(id: number): number[] {
+    return this.homes.find((h) => h.people.includes(id))?.people ?? [];
+  }
+
   /** Draws the page if it is open (or `open`s it) and what it shows changed; whether it drew. */
   draw(panel: Panel, open = false): boolean {
     if (!open && panel.kind !== 'people') return false;
-    const all = households(this.homes, this.people, this.walkers);
+    const all = households(this.homes, this.everyone, this.walkers);
     if (open) this.order = all.map((h) => h.id);
     // One that came since keeps the place it has among the rest, after those already there.
     const place = (h: Household) => {
@@ -139,13 +145,13 @@ export class HomesPage {
   /** What stands under a name: why they need the player, or that they are lost. */
   private word(id: number): string {
     const w = this.walkers.get(id);
-    if (this.people.find((p) => p.id === id)?.taken) return 'Taken';
+    if (this.everyone.find((p) => p.id === id)?.taken) return 'Taken';
     return w?.health?.badge === 'dead' ? 'Dead' : (w?.needsYou ?? '');
   }
 
   /** One person: a face, the name, and a word when they need the player. A tap opens their page. */
   private tile(id: number): HTMLElement {
-    const p = this.people.find((x) => x.id === id)!;
+    const p = this.everyone.find((x) => x.id === id)!;
     const word = this.word(id);
     const needs = !!this.walkers.get(id)?.needsYou;
     const b = el('button', { type: 'button', class: 'hface', 'data-person': String(id) });
@@ -171,7 +177,7 @@ export class HomesPage {
     for (const id of h.people.slice(0, ON_LINE))
       faces.append(
         face(
-          this.people.find((p) => p.id === id)!,
+          this.everyone.find((p) => p.id === id)!,
           30,
         ),
       );

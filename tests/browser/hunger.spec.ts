@@ -70,11 +70,11 @@ test('a hungry colonist\'s Food "why?" names the line that ate the last of the f
     await skipOnce(page);
   }
   await expect(chain).toContainText(ateLast);
-  // P6.2 (V-154): under a need's line they think of it, and the Memories tab holds the hunger (which comes
+  // P6.2 (V-154): under a need's line they think of it, and the Memory tab holds the hunger (which comes
   // first after a winter of it is memoryview.test.ts).
   // Their lowest need under its line speaks (hunger, or privacy in a crowded first house).
   await expect(panel.getByTestId('thinking')).toContainText(NEED_THOUGHT);
-  await panel.getByRole('button', { name: 'Memories' }).click();
+  await panel.getByRole('button', { name: 'Memory' }).click();
   await expect(
     panel.getByTestId('memory').filter({ hasText: /Went to bed hungry|The hungry/ }),
   ).toHaveCount(1);

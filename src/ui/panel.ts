@@ -11,7 +11,9 @@ import type {
   TileView,
   TripsView,
 } from '../worker/index.ts';
+import { chainHost, keepChains } from './chains.ts';
 import { el } from './dom.ts';
+import { footTabs, type PageParts } from './foot.ts';
 import { giftMark } from './giftmarks.ts';
 import { regionRows } from './regionmap.ts';
 import { StockSheet } from './stock.ts';
@@ -114,11 +116,14 @@ export class Panel {
   private asked: { id: number; at: HTMLElement } | undefined;
   private readonly root = el('aside', { class: 'panel', 'data-testid': 'panel', hidden: '' });
   private readonly title = el('h2');
+  private readonly sub = el('p', { class: 'subline' });
   /** What stands by the title: a person's pin (8U Slice 3). */
   private readonly beside = el('span', { class: 'beside' });
   /** The tabs of a word with two pages, under the title. */
   private readonly pages = el('div', { class: 'tabs pages', hidden: '' });
   private readonly body = el('div', { class: 'panel-body' });
+  /** One person's pages, as tabs along the foot (8U Slice 5). */
+  private readonly foot = el('nav', { class: 'tabs foot', hidden: '', 'aria-label': 'Pages' });
   private readonly actions: PanelActions;
   /** Test mode: the test tools and developer rows (the tile's chunk and version). */
   private readonly debug: boolean;
@@ -137,8 +142,10 @@ export class Panel {
     const close = el('button', { type: 'button', 'aria-label': 'Close panel' }, '✕');
     close.addEventListener('click', () => actions.close());
     const head = el('div', { class: 'panel-head' });
-    head.append(this.title, this.beside, close);
-    this.root.append(head, this.pages, this.body);
+    const names = el('div', { class: 'names' });
+    names.append(this.title, this.sub);
+    head.append(names, this.beside, close);
+    this.root.append(head, this.pages, this.body, this.foot);
     this.root.addEventListener('click', (e) => this.onClick(e));
     parent.append(this.root);
   }
@@ -215,11 +222,19 @@ export class Panel {
     kind: PanelKind,
     title: string,
     rows: readonly HTMLElement[],
-    beside: readonly HTMLElement[] = [],
+    { beside = [], sub = '', foot }: PageParts = {},
   ): void {
     this.open(kind, title);
     this.beside.replaceChildren(...beside);
+    this.sub.textContent = sub;
+    if (foot) this.foot.replaceChildren(...footTabs(foot.tabs, foot.on, foot.pick));
+    this.foot.hidden = !foot;
     this.body.replaceChildren(...rows);
+  }
+
+  /** Runs `draw`, which shows the open view again; the chains open in it stay open. */
+  redraw(draw: () => void): void {
+    keepChains(this.body, draw);
   }
 
   /** New rows at the top of the open view; the rest, and any chain open on them, stay put. */
@@ -322,6 +337,8 @@ export class Panel {
     this.drawPages(kind);
     this.title.textContent = title;
     this.beside.replaceChildren();
+    this.sub.textContent = '';
+    this.foot.hidden = true;
     this.root.hidden = false;
     if (top) this.root.scrollTop = 0;
     // The Alerts are drawn only when asked for, so a tap on them counts though they are open.
@@ -366,8 +383,7 @@ export class Panel {
     const target = e.target as HTMLElement;
     const why = target.dataset['why'];
     if (why) {
-      // The chain opens under its own line when it has one, else under the tapped button's parent.
-      const at = target.closest<HTMLElement>(`[data-line="${why}"]`) ?? target.parentElement!;
+      const at = chainHost(target);
       const open = at.querySelector(`:scope > .chain[data-for="${why}"]`);
       if (open) open.remove();
       else {

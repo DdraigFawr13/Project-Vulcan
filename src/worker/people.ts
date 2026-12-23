@@ -33,7 +33,7 @@ import { seenOf } from './seen.ts';
 import type { NeedView, PersonView, WalkerView } from './protocol.ts';
 import { jobShown } from './jobrows.ts';
 import { homeOf, strangerOf } from './strangers.ts';
-import { kinView } from './kinview.ts';
+import { tiesView } from './tiesview.ts';
 import { personWays } from './waysview.ts';
 import { giftView } from './giftview.ts';
 import { takenRow, takenView } from './takenview.ts';
@@ -218,7 +218,7 @@ const walkerOf = (world: WorldState, p: EntityRow, health: WalkerView['health'])
   ...seenOf(world, p),
   skills: skillsOf(world, p),
   ...withHome(homeOf(world, p), strangerOf(world, p)),
-  ...kinView(world, p),
+  ...tiesView(world, p),
   ...personWays(world, p),
   ...giftView(world, p),
   ...darkView(world, p),

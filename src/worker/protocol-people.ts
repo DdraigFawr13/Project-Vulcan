@@ -67,7 +67,7 @@ export interface HealthView {
   /** The six parts: bleeding, healing, lasting or none. */
   parts: { id: string; name: string; status: string }[];
   /** Open wounds (the dead's closed ones), each with the line it was taken on for "why?". */
-  wounds: { title: string; status: string; cause: string; why: number }[];
+  wounds: { title: string; status: string; cause: string; why: number; part: string }[];
   marks: { title: string; effect: string; story: string; why: number }[];
   /** What an open deep wound may leave, while there is no mark yet. */
   hint?: string;
@@ -170,8 +170,10 @@ export interface WalkerView {
   warmLine: { line: number; usual: number; text: string };
   /** Where they sleep and whether they want a home of their own (P5.14), in words. */
   home?: { text: string; why?: number };
-  /** Family rows (P6.1): Wed, Born, Taken in, Child; each with the line that says why. */
-  kin?: { band: string; text: string; why?: number }[];
+  /** Family, and who taught whom (8U Slice 5): see TieView; none for one with no ties. */
+  ties?: TieView[];
+  /** What a child helps with, in words (P6.1). */
+  childhood?: string;
   /** Their dark path (6E Slice 5): the one walked now and those walked before; none for one
    * who never set foot on one (never a child). */
   dark?: DarkView;
@@ -190,6 +192,15 @@ export interface WalkerView {
   held?: string;
   /** The item art of the load they carry (`item.logs`). */
   load?: string;
+}
+
+/** Another person someone is tied to (8U Slice 5): a sentence for each tie, with its line. */
+export interface TieView {
+  id: number;
+  name: string;
+  /** The first tie's kind, which dyes the cord. */
+  kind: 'kin' | 'taught';
+  said: { text: string; why?: number }[];
 }
 
 /** A job's look while it is worked (V-194): the drawn motion and what flies from it. */
@@ -294,8 +305,6 @@ export interface SelfView {
   /** 6B: their faith, devotion and title ("The Wells · devout · Wellkeeper"), what it holds
    * sacred, and the line that named them priest (0 otherwise). */
   faith?: { text: string; note: string; why: number };
-  /** 6B Bundle 6: their master or apprentice now, and who taught them and whom they taught. */
-  teaching?: { text: string; why: number }[];
   /** 6B Bundle 6 (V-189 q8): the calling they hold ("Holds a calling: the master mason."), what
    * it does and their masterwork if made, and the line that gave it. */
   calling?: { text: string; note: string; why: number };
@@ -346,6 +355,8 @@ export interface DarkView {
 
 /** One taken by the Fair Folk, while away (P7 Slice 9, V-364 q4): their page's rows. */
 export interface TakenView {
+  /** Months of the year and a day gone by, of how many. */
+  months: [gone: number, of: number];
   rows: { name: string; text: string; why?: number }[];
 }
 

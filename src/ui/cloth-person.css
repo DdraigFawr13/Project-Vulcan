@@ -1,0 +1,500 @@
+/* Firelit cloth: one person's page (8U Slice 5, docs/FIRELIT_CLOTH.md): the name and the tabs along
+   the foot, the face in its ring, their ties on cords, a need's thread, memories on a cord, the hurt
+   figure, sewn skills, and ledger lines down a cord. Tokens only (tokens.css). */
+
+/* The title over a line of who they are. */
+.panel-head .names {
+  flex: 1;
+  min-width: 0;
+}
+.panel .subline {
+  font: 400 15px/1.25 var(--text);
+  color: var(--cream-soft);
+}
+.panel .subline:empty {
+  display: none;
+}
+
+/* Tabs at the foot of the page, just over the menu, however short the page is. */
+.panel:has(> .foot:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+.panel[hidden] {
+  display: none !important;
+}
+.panel > .foot {
+  position: sticky;
+  bottom: calc(-1 * max(12px, env(safe-area-inset-bottom)));
+  z-index: 1;
+  flex: none;
+  margin: auto -12px calc(-1 * max(12px, env(safe-area-inset-bottom)));
+  border-top: 2px dashed var(--seam);
+  border-bottom: 0;
+  background: var(--woven), var(--plum);
+}
+#hud .panel > .foot button {
+  min-height: 48px;
+  font-size: 17px;
+}
+
+/* A seam before what follows. */
+.panel .seamed {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--seam);
+}
+
+/* The face in a ring of stitches, and what is said beside it. */
+.ptop {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 4px 0 10px;
+  border-bottom: 2px dashed var(--seam);
+}
+.topsaid {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.bigface {
+  position: relative;
+  flex: none;
+  display: block;
+  padding: 7px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    var(--ember-text) 0 5deg,
+    var(--night) 5deg 6deg,
+    var(--main) 6deg 11deg,
+    var(--night) 11deg 12deg
+  );
+}
+#hud .bigface canvas.face {
+  display: block;
+  border: 0;
+}
+.bigface.lost {
+  background: repeating-conic-gradient(var(--plain-thread) 0 5deg, var(--night) 5deg 6deg);
+}
+#hud .bigface :is(.bang, .darkmark, .hbadge, .gface, .ptaken) {
+  bottom: auto;
+}
+#hud .bigface :is(.hbadge, .gface) {
+  bottom: 4px;
+}
+#hud .bigface .ptaken {
+  bottom: -2px;
+}
+.doingnow small {
+  margin-right: 2px;
+  font: 700 15px/1.2 var(--display);
+  color: var(--cream-soft);
+}
+.thinking p {
+  font-style: italic;
+}
+.thinking small {
+  font-style: normal;
+}
+.hstate {
+  font: 700 19px/1.2 var(--display);
+}
+
+/* Ties: their face in the middle, the others down both sides, a cord to each. */
+.cords {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cords path {
+  fill: none;
+  stroke-width: 7;
+}
+.cords .kin {
+  stroke: var(--on);
+}
+.cords .taught {
+  stroke: var(--seam);
+}
+.cords .home {
+  stroke: var(--button-page);
+}
+.cords .hurt {
+  stroke: var(--on);
+  stroke-width: 4;
+}
+.cords .lay {
+  stroke: var(--cream-soft);
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+  opacity: 0.6;
+}
+.ties {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+}
+.ties > :not(.cords) {
+  position: relative;
+}
+.ties > .chain,
+.hurts > .chain,
+.moreties > .chain,
+.memrow > .chain {
+  grid-column: 1 / -1;
+}
+.side {
+  display: grid;
+  gap: 18px;
+  align-self: start;
+}
+.tie p + p {
+  margin-top: 4px;
+}
+.side.right {
+  padding-top: 40px;
+  text-align: right;
+  justify-items: end;
+}
+.tie {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.side.right .tie {
+  justify-items: end;
+}
+.tie p {
+  font-size: 15px;
+  line-height: 1.25;
+}
+#hud .tieface {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  font: 700 18px/1.15 var(--display);
+}
+.moreties .tie {
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-top: 1px solid var(--hair);
+}
+.noface {
+  box-sizing: border-box;
+  width: 76px;
+  height: 76px;
+  border: 2px dashed var(--plain-thread);
+  border-radius: 50%;
+  background: var(--plum);
+}
+.moreties .noface {
+  width: 44px;
+  height: 44px;
+}
+#hud .moreties .tieface {
+  width: 72px;
+  font-size: 15px;
+}
+.tierow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+#hud .tierow .tieface {
+  font-size: 15px;
+}
+
+/* A need: its name and word over a thread as wide as the page, a red knot at its line. */
+.need {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  align-items: baseline;
+}
+.need > :first-child {
+  font: 700 18px/1.2 var(--display);
+}
+.need .sbar {
+  grid-area: 2 / 1 / 3 / -1;
+  height: 11px;
+  margin-bottom: 5px;
+  border: 0;
+}
+.need .n {
+  grid-area: 1 / 2;
+  color: var(--cream-soft);
+}
+.need .feeds {
+  grid-column: 1 / -1;
+  margin: -4px 0 4px;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--cream-soft);
+}
+.need .feeds:empty {
+  display: none;
+}
+.need .sbar i {
+  background-color: var(--mood-ok);
+}
+.need.low .sbar i {
+  background-color: var(--mood-bad);
+}
+.need.low .n {
+  color: var(--ember-text);
+  font-weight: 700;
+}
+.wearmem {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 2px dashed var(--seam);
+}
+
+/* A memory on its cord: thick for life, thin when light. */
+.memrow.held {
+  grid-template-columns: 24px 1fr auto;
+}
+.memrow.held .t {
+  font: 700 18px/1.2 var(--display);
+}
+.memrow.held .r {
+  font-style: normal;
+}
+.strand {
+  grid-row: 1 / 3;
+  align-self: stretch;
+  justify-self: center;
+  width: 4px;
+  border-radius: 5px;
+  background: var(--woven), var(--mood-ok);
+}
+.heavy .strand {
+  width: 8px;
+  background-color: var(--mood-low);
+}
+.lasting .strand {
+  width: 12px;
+  background-color: var(--mood-bad);
+}
+:is(.heavy, .lasting) .r b {
+  color: var(--ember-text);
+}
+
+/* Health: the figure, a stitched mark on each hurt part, a cord to what is said of it. */
+.hurts {
+  position: relative;
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+}
+.hurts > :not(.cords) {
+  position: relative;
+}
+.figure {
+  position: relative;
+  width: 156px;
+  height: 186px;
+}
+#hud .figure canvas.sewn {
+  position: static;
+  width: 100%;
+  height: 100%;
+}
+.figure .part,
+.legend .key {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background:
+    linear-gradient(45deg, transparent 40%, var(--dye) 40% 60%, transparent 60%),
+    linear-gradient(-45deg, transparent 40%, var(--dye) 40% 60%, transparent 60%);
+  filter: drop-shadow(0 0 1px var(--night));
+}
+.figure .part {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+}
+.bleeding {
+  --dye: var(--mood-bad);
+}
+.healing {
+  --dye: var(--mood-low);
+}
+:is(.figure, .legend) .lasting {
+  background: linear-gradient(
+    90deg,
+    transparent 20%,
+    var(--cream) 20% 38%,
+    transparent 38% 62%,
+    var(--cream) 62% 80%,
+    transparent 80%
+  );
+}
+.wounds {
+  display: grid;
+  gap: 10px;
+}
+.wounds .wound {
+  border: 0;
+  padding: 0;
+}
+.knot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.wound b {
+  font: 700 17px/1.2 var(--display);
+}
+
+/* Skills: a square for each level, hollow as far as they can go. */
+.stitches {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 24px;
+  gap: 6px;
+  align-items: center;
+}
+.stitches b {
+  font: 700 17px/1.2 var(--display);
+}
+.stitches .n {
+  text-align: right;
+  font: 700 17px/1 var(--display);
+}
+.sewnrow {
+  display: flex;
+  gap: 2px;
+}
+.sewnrow i {
+  box-sizing: border-box;
+  flex: 0 1 9px;
+  height: 11px;
+  border: 1px solid var(--plain-thread);
+}
+.sewnrow i.on {
+  background: var(--woven), var(--seam);
+  border-color: var(--seam);
+}
+.trait span {
+  flex: 1;
+}
+.trait b {
+  flex: 0 0 6em;
+  font: 700 16px/1.2 var(--display);
+}
+/* The months of a year and a day. */
+.howlong {
+  display: flex;
+  gap: 4px;
+}
+.howlong i {
+  flex: 1;
+  height: 16px;
+  background: var(--track);
+  border: 1px solid var(--plain-thread);
+}
+.howlong i.on {
+  background: var(--woven), var(--seam);
+}
+
+/* Work: the kinds of work under a trade stand in from it. */
+.trow.under .tname {
+  padding-left: 12px;
+}
+span.tname {
+  display: grid;
+  gap: 2px;
+}
+
+/* Ledger lines down a cord, under the day they fell on. */
+.dayhead {
+  margin: 6px 0 2px;
+  font: 700 17px/1.2 var(--display);
+  color: var(--ember-text);
+}
+.sewnline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 10px;
+  padding: 4px 0;
+}
+.sewnline::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 18px;
+  border-left: 4px solid var(--on);
+}
+.sewnline .at {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  min-height: 26px;
+}
+.sewnline .at i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.sewnline p {
+  align-self: center;
+}
+.sewnline > .chain {
+  grid-column: 1 / -1;
+  position: relative;
+  background: var(--woven), var(--plum);
+}
+#hud button.link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  color: var(--ember-text);
+  font: 400 16px/1 var(--text);
+  text-decoration: underline;
+  text-shadow: none;
+}
+.ptop + .seamed {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* A garment's chain opens under its row, not beside it. */
+.prow.wear {
+  flex-wrap: wrap;
+}
+.prow.wear > span {
+  flex: 1;
+}
+.prow > .chain {
+  flex: 0 0 100%;
+}

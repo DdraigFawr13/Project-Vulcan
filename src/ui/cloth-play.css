@@ -34,21 +34,6 @@
   background: var(--woven), var(--on);
   color: var(--cream-on);
 }
-.pager {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.pager .who {
-  flex: 1;
-  text-align: center;
-  font: 700 19px/1.2 var(--display);
-}
-.pager .who small {
-  display: block;
-  font: italic 400 14px/1.2 var(--text);
-  color: var(--cream-soft);
-}
 .prio {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -57,44 +42,12 @@
   border-bottom: 1px solid var(--track);
   padding: 2px 0 6px;
 }
-.prio .job {
-  font: 700 17px/1.2 var(--display);
-}
-.prio .job small {
-  display: block;
-  font: italic 400 14px/1.2 var(--text);
-  color: var(--cream-soft);
-}
 .prio .note,
-.prio .chain,
 .need .chain {
   grid-column: 1 / -1;
 }
 .prio .note {
   color: var(--ember-text);
-}
-/* A trade heading (V-071): ruled off, a text-like fold button of at least 44 px, its rows indented. */
-.prio.head {
-  border-top: 2px solid var(--hair);
-}
-.prio.under {
-  margin-left: 18px;
-}
-#hud .prio .fold {
-  border: 0;
-  border-image: none;
-  min-width: var(--tap);
-  padding: 0 6px 0 0;
-  background: none;
-  color: var(--cream);
-  text-shadow: none;
-  text-align: left;
-  font: 700 18px/1.2 var(--display);
-}
-#hud .prio .fold:active:not(:disabled) {
-  background: var(--track);
-  color: var(--cream);
-  transform: translateY(1px);
 }
 .step {
   display: flex;
@@ -187,20 +140,6 @@ table.grid td {
   border-image: var(--stitch) 20 / 6px round;
   font-size: 12px;
   vertical-align: middle;
-}
-
-/* Doing now (P2.9): a sentence above the tabs, with its why?. */
-.doingnow {
-  border-left: 3px solid var(--hair);
-  padding-left: 8px;
-}
-.doingnow small {
-  display: block;
-  font: 700 13px/1.2 var(--text);
-  color: var(--cream-soft);
-}
-.doingnow p {
-  margin: 0;
 }
 
 /* The dawn page (P2.9): yesterday's figures in a column, Carry on, and the dawn switch. */
@@ -309,37 +248,6 @@ table.grid th small {
 }
 
 /* The Health tab (P5.6, P5.8): the figure beside the state, the Blood bar, the wounds and marks. */
-.hhead {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  margin: 8px 0;
-}
-.figure {
-  flex: 0 0 84px;
-  width: 84px;
-  height: 148px;
-}
-.figure .part {
-  fill: var(--button-page);
-  stroke: var(--cream);
-  stroke-width: 2;
-}
-.figure .part.bleeding {
-  fill: var(--mood-bad);
-}
-.figure .part.healing {
-  fill: var(--mood-low);
-}
-.figure .part.lasting {
-  fill: url(#vlc-hatch);
-}
-.figure .hatch {
-  fill: var(--button-page);
-}
-.figure .hatch + .hatch {
-  fill: var(--cream-soft);
-}
 .hstate {
   margin: 0 0 6px;
   font-size: 17px;
@@ -348,24 +256,6 @@ table.grid th small {
   margin: 0;
   font-size: 14px;
   color: var(--cream-soft);
-}
-.legend .key {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--cream);
-  vertical-align: -1px;
-  margin-left: 6px;
-  background: var(--button-page);
-}
-.legend .key.bleeding {
-  background: var(--mood-bad);
-}
-.legend .key.healing {
-  background: var(--mood-low);
-}
-.legend .key.lasting {
-  background: repeating-linear-gradient(45deg, var(--button-page) 0 2px, var(--cream-soft) 2px 4px);
 }
 .wound {
   border-top: 1px solid var(--hair);
@@ -411,12 +301,6 @@ table.grid th small {
 /* Memories and thoughts (P6.2, V-154): the Thinking line under Doing now, in the reading face;
    the Memories tab's rows (band, name, why?, then the line on why it matters); the thought
    bubbles over the map are dark cloth, never buttons. */
-.thinking {
-  margin-top: 8px;
-}
-.thinking p {
-  font-style: italic;
-}
 .memrow {
   display: grid;
   grid-template-columns: 62px 1fr auto;
