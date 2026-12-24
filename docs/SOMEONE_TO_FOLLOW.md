@@ -89,7 +89,7 @@ Measured with no input, against main `dff1510` on the same machine:
 - Those runs shared the machine, so the times say only that nothing got clearly slower.
 - For the first 168 days Anvil is line for line as on main. Life rows take numbers from the one entity counter, and a song's title and a pupil's bench are picked by such numbers, so small differences come in later and the valleys drift apart. Nothing in a life moves a person or a die.
 
-## Build: the screens (V-423)
+## Build: the screens (V-424)
 
 On the page `src/ui/follow.ts` (who, kept on the device), `following.ts` (wiring) and `lifepage.ts`; in the worker `followview.ts` (its words) and `faces.ts` (who gets which mark, drawn by `src/render/folk/facemarks.ts`). No content changes, so valleys saved since V-421 still open.
 

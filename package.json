@@ -47,7 +47,7 @@
     "test:stress": "node tools/browser-stress.mjs",
     "coverage": "vitest run --coverage && node tools/coverage-summary.mjs",
     "format": "prettier --write --cache .",
-    "format:check": "prettier --check --cache ."
+    "format:check": "prettier --check --cache --cache-location node_modules/.cache/check/prettier.json ."
   },
   "devDependencies": {
     "@babel/parser": "8.0.7",
