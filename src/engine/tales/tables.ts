@@ -11,6 +11,7 @@ import {
 } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import { tableOf } from '../entity/index.ts';
+import { deadOf, ended } from './fate.ts';
 
 export const TALES_TABLES: Schemas = {
   /** `tale` a tales.json id, `event` the line it copies, `words` that line's data as JSON,
@@ -76,10 +77,13 @@ export function fillWords(story: EntityRow, text: string): string {
   );
 }
 
-/** A story's words at `level`: "A wolf went for Bran." */
+/** A story's words at `level`: "A wolf went for Bran." One whose event killed someone it names has
+ * one version, the truth and the death (fate.ts): the bent ones were made up of a life. */
 export function taleText(content: EngineContent, story: EntityRow, level: number): string {
   const def = taleDef(content, story['tale'] as string);
   if (!def) return '';
+  const dead = deadOf(story);
+  if (dead) return ended(fillWords(story, def.levels[def.truth] ?? ''), dead);
   return fillWords(story, def.levels[Math.min(level, def.levels.length - 1)] ?? '');
 }
 
