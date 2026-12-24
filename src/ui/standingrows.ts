@@ -85,20 +85,36 @@ export function factionSays(f: FactionView): HTMLElement {
   return box;
 }
 
-function petition(f: FactionView, actions: PetitionActions): HTMLElement {
+function petition(
+  f: FactionView,
+  actions: PetitionActions,
+  told: Set<number>,
+  warn?: string,
+): HTMLElement {
   const box = factionSays(f);
   const row = el('div', { class: 'row', role: 'group', 'aria-label': `Answer ${f.name}` });
+  box.append(row);
   if (f.state === 'open') {
     const give = el('button', { type: 'button', 'data-give': f.asks }, `Make it ${f.asksName}`);
-    give.addEventListener('click', () => actions.setLaw(f.law, f.asks));
+    // One that breaks the founding promise says so first; a second tap does it.
+    const tell = (text: string): void => {
+      give.textContent = `Break it: make it ${f.asksName}`;
+      row.before(el('p', { class: 'aside warn', role: 'alert' }, text));
+    };
+    give.addEventListener('click', () => {
+      if (!warn || told.has(f.id)) return actions.setLaw(f.law, f.asks);
+      told.add(f.id);
+      tell(warn);
+    });
+    row.append(give);
+    if (warn && told.has(f.id)) tell(warn);
     const stand = el('button', { type: 'button', 'data-stand': String(f.id) }, 'Let it stand');
     stand.addEventListener('click', () => actions.letStand(f.id));
-    row.append(give, stand);
+    row.append(stand);
   }
   const see = el('button', { type: 'button', 'data-see': f.law }, 'See the law');
   see.addEventListener('click', () => actions.law(f.law));
   row.append(see);
-  box.append(row);
   return box;
 }
 
@@ -106,8 +122,12 @@ function petition(f: FactionView, actions: PetitionActions): HTMLElement {
 export const petitionsOpen = (view: ColonyView): number =>
   view.factions.filter((f) => f.state === 'open').length;
 
-/** The petitions, open ones first. */
-export const petitionRows = (view: ColonyView, actions: PetitionActions): HTMLElement[] =>
+/** The petitions, open ones first; `told` keeps whose warning was shown, over a redraw. */
+export const petitionRows = (
+  view: ColonyView,
+  actions: PetitionActions,
+  told: Set<number>,
+): HTMLElement[] =>
   [...view.factions]
     .sort((a, b) => Number(b.state === 'open') - Number(a.state === 'open'))
-    .map((f) => petition(f, actions));
+    .map((f) => petition(f, actions, told, view.warns[`${f.law}:${f.asks}`]));

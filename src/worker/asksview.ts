@@ -24,6 +24,7 @@ import {
 import { dayWords } from './memoryview.ts';
 import type { AskCardView, AsksView } from './protocol-asks.ts';
 import type { LedgerLine } from './protocol.ts';
+import { purposeView } from './purposeview.ts';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
@@ -238,5 +239,6 @@ export function asksView(world: WorldState, line: (e: SimEvent | Stub) => Ledger
     taken: live.filter((c) => c.state === 'taken').sort((x, y) => x.level - y.level || x.id - y.id),
     passed: live.filter((c) => c.state === 'passed'),
     closed: settled,
+    purpose: purposeView(world),
   };
 }

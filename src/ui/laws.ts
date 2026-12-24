@@ -6,7 +6,6 @@
 // shown comes from the worker's `LawView` (GAME-02).
 import type {
   AnswerView,
-  HoursView,
   LawView,
   LedgerLine,
   RuledLawView,
@@ -17,9 +16,9 @@ import { answerRows, tally } from './answers.ts';
 import { dayStrip } from './daystrip.ts';
 import { el } from './dom.ts';
 import { bellRows } from './bellrows.ts';
-import { pad } from './panel.ts';
 import { knownGiftedRows } from './giftrows.ts';
 import { lordRows } from './lordrows.ts';
+import { asks, settingRow } from './settingrow.ts';
 import { elder, factionSays, StandingLine, why } from './standingrows.ts';
 import { colonyWayRows } from './waysrows.ts';
 
@@ -41,46 +40,6 @@ const FACTION_SAYS = {
   stood: 'still want it changed',
   ignored: 'still want it changed',
 };
-
-/** What each setting of law `id` asks, from content: its sentence, or its hours. */
-function asks(id: string, setting: string, customary: HoursView): string {
-  const law = content.laws.laws.find((l) => l.id === id);
-  const s = law?.settings.find((x) => x.id === setting);
-  if (s?.about) return s.about;
-  if (id !== content.laws.laws[0]!.id) return '';
-  const { from, to } = s?.hours ?? { from: customary.workFrom, to: customary.workTo };
-  const winter = s?.winter ? `; in winter ${pad(s.winter.from)}:00 to ${pad(s.winter.to)}:00` : '';
-  return `Work from ${pad(from)}:00 to ${pad(to)}:00${winter}.`;
-}
-
-/** A law's settings down a thread, the knob at the one in force, what each asks beside it. */
-function settingRow(
-  law: Folded,
-  on: string,
-  customary: HoursView,
-  pick: (id: string) => void,
-): HTMLElement {
-  const row = el('div', { class: 'settings', role: 'group', 'aria-label': `${law.name} law` });
-  for (const s of law.settings) {
-    const say = asks(law.id, s.id, customary);
-    const line = el('div', { class: s.id === on ? 'setting on' : 'setting' });
-    const b = el(
-      'button',
-      { type: 'button', 'aria-pressed': String(s.id === on), 'data-setting': s.id },
-      s.short ?? s.name,
-    );
-    line.append(b);
-    if (say) {
-      const id = `says-${law.id}-${s.id}`;
-      b.setAttribute('aria-describedby', id);
-      line.append(el('p', { id }, say));
-    }
-    // The whole line answers a tap, the sentence too.
-    line.addEventListener('click', () => s.id !== on && pick(s.id));
-    row.append(line);
-  }
-  return row;
-}
 
 /** The Strange ways law (6E Slice 5): who keeps strange ways in the valley, a row each. */
 function strangeRows(view: RuledLawView['strange']): HTMLElement[] {
@@ -136,23 +95,33 @@ export class LawSheet {
       view,
       [...this.pending],
       this.open,
+      this.warned,
       this.standing.open,
       this.homes.map((l) => l.id),
     ]);
   }
 
   private pick(law: string, setting: string): void {
-    this.pending.set(law, setting);
-    this.actions.setLaw(law, setting);
+    if (this.warns[`${law}:${setting}`] && this.warned !== setting) {
+      this.warned = setting;
+    } else {
+      this.warned = undefined;
+      this.pending.set(law, setting);
+      this.actions.setLaw(law, setting);
+    }
     this.actions.refresh();
   }
+
+  /** What would break the promise, and the setting whose first tap said so (8P Slice 5). */
+  private warns: LawView['colony']['warns'] = {};
+  private warned: string | undefined;
 
   /** What each law caused this year (8P Slice 3, V-395 q4). */
   private came: LawView['came'] = {};
 
   /** Opens law `id`'s page, or the list. */
   turn(id?: string): void {
-    this.open = id;
+    [this.open, this.warned] = [id, undefined];
     this.listAt = 0;
   }
 
@@ -162,7 +131,7 @@ export class LawSheet {
   }
 
   rows(view: LawView): HTMLElement[] {
-    this.came = view.came;
+    [this.came, this.warns] = [view.came, view.colony.warns];
     const law = this.all(view).find((l) => l.id === this.open);
     return law ? this.page(view, law) : this.list(view);
   }
@@ -171,7 +140,7 @@ export class LawSheet {
   private go(id: string | undefined, from: HTMLElement): void {
     const page = from.closest<HTMLElement>('[data-testid="panel"]');
     if (id) this.listAt = page?.scrollTop ?? 0;
-    this.open = id;
+    [this.open, this.warned] = [id, undefined];
     this.actions.refresh();
     if (!id && page) page.scrollTop = this.listAt;
   }
@@ -239,7 +208,14 @@ export class LawSheet {
     const against = view.colony.factions.filter((f) => f.law === l.id);
     return [
       back,
-      settingRow(l, on, view.customary, (id) => this.pick(l.id, id)),
+      settingRow(
+        l,
+        on,
+        view.customary,
+        (id) => this.pick(l.id, id),
+        this.warned,
+        this.warns[`${l.id}:${this.warned}`],
+      ),
       ...(l === view ? dayStrip(view.hours) : []),
       ...(about ? [el('p', { class: 'aside' }, about)] : []),
       since,

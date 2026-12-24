@@ -6,9 +6,12 @@ import type { AskCardView, AsksView, ColonyView, LedgerLine } from '../worker/in
 import { el } from './dom.ts';
 import type { Panel } from './panel.ts';
 import { petitionRows, petitionsOpen, type PetitionActions } from './standingrows.ts';
+import { purposeRows, type PurposeActions } from './purposerows.ts';
 import { stepper, WORDS } from './stepper.ts';
 
-export interface AsksActions extends PetitionActions {
+export interface AsksActions extends PetitionActions, PurposeActions {
+  /** The factions whose petition was warned of, by a first tap. */
+  told: Set<number>;
   /** `takeAsk {ask, level}`: taken up, or moved, at priority `level`. */
   take(ask: number, level: number): void;
   /** `passAsk {ask}`. */
@@ -63,6 +66,7 @@ function card(c: AskCardView, act: AsksActions): HTMLElement {
  * colony's own people, then the last three asks closed. */
 export function asksRows(view: AsksView, colony: ColonyView, act: AsksActions): HTMLElement[] {
   const rows: HTMLElement[] = [
+    ...purposeRows(view.purpose, act),
     el(
       'p',
       { class: 'aside' },
@@ -70,7 +74,7 @@ export function asksRows(view: AsksView, colony: ColonyView, act: AsksActions): 
         'let it pass. The colony chooses who works it.',
     ),
   ];
-  const petitions = petitionRows(colony, act);
+  const petitions = petitionRows(colony, act, act.told);
   const live = view.open.length + view.taken.length + view.passed.length + petitions.length;
   if (!live && !view.closed.length)
     return [...rows, el('p', { class: 'muted' }, 'Nobody has asked the colony for anything yet.')];
@@ -103,11 +107,12 @@ export function asksRows(view: AsksView, colony: ColonyView, act: AsksActions): 
  * `send` as commands for the next tick, applied at once while paused. */
 export class AsksSheet {
   private key = '';
-  private readonly send: (kind: string, data: Record<string, number>) => void;
+  private readonly told = new Set<number>();
+  private readonly send: (kind: string, data: Record<string, number | string>) => void;
   private readonly petitions: PetitionActions;
 
   constructor(
-    send: (kind: string, data: Record<string, number>) => void,
+    send: (kind: string, data: Record<string, number | string>) => void,
     petitions: PetitionActions,
   ) {
     [this.send, this.petitions] = [send, petitions];
@@ -121,16 +126,20 @@ export class AsksSheet {
     open: boolean,
   ): boolean {
     if (!view || !colony || (!open && panel.kind !== 'asks')) return false;
-    const key = JSON.stringify([view, colony.factions]);
+    const key = JSON.stringify([view, colony.factions, colony.warns]);
     if (!open && key === this.key) return false;
     this.key = key;
+    if (open) this.told.clear();
     panel.showView(
       'asks',
       'The moot',
       asksRows(view, colony, {
         ...this.petitions,
+        told: this.told,
         take: (ask, level) => this.send('takeAsk', { ask, level }),
         pass: (ask) => this.send('passAsk', { ask }),
+        back: (aim) => this.send('backAim', { aim }),
+        drop: () => this.send('dropAim', {}),
         lineRow: (line) => panel.lineRow(line),
       }),
     );

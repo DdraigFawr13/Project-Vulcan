@@ -167,6 +167,14 @@ export function figure(p: PersonView, zoom = 1): { canvas: HTMLCanvasElement; he
   return { canvas, head: headTop(look) };
 }
 
+/** A person standing on a card or a page, in a figure of its own: the band keeps its canvases. */
+export function standing(p: PersonView, zoom: number): HTMLElement {
+  const stand = document.createElement('span');
+  stand.className = 'stands';
+  stand.append(figure(p, zoom).canvas);
+  return stand;
+}
+
 /** A person's face in a ring, cut from their figure: a canvas of `size` CSS px. */
 export function face(p: PersonView, size = 42): HTMLCanvasElement {
   const { canvas, head } = figure(p);

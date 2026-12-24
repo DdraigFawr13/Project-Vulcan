@@ -80,7 +80,16 @@ export interface CardView {
   kicker: string;
   title: string;
   body: string;
-  plates: { id: string; name: string; cost: string; command?: { kind: string; data: EventData } }[];
+  plates: {
+    id: string;
+    name: string;
+    cost: string;
+    command?: { kind: string; data: EventData };
+    /** Whose figure it shows: the founder who asks for a promise (8P Slice 5). */
+    person?: number;
+    /** It would break the founding promise: the words that say so. */
+    warn?: string;
+  }[];
   line: number;
   /** The person it is about, for their face on the card. */
   about?: number;

@@ -22,6 +22,8 @@ export interface DecisionActions {
   about(id: number | undefined, below?: number): void;
   /** Their face, with the marks it wears in the band. */
   face(id: number): HTMLElement | undefined;
+  /** Their whole figure, for the plate of what they ask. */
+  stand(id: number): HTMLElement | undefined;
   /** The player folded the card to its line, or opened it again. */
   folded(folded: boolean): void;
 }
@@ -50,6 +52,9 @@ function patchOf(picture: string, dye?: string): HTMLElement {
   return patch;
 }
 
+/** The founding promise's card (8P Slice 5): its choice is an order of its own, not a card's answer. */
+const promises = (card: CardView): boolean => card.kind === 'promise';
+
 export class DecisionCard {
   readonly root = el('div', { class: 'tray decision', 'data-testid': 'decision', hidden: '' });
   private card: CardView | undefined;
@@ -76,6 +81,8 @@ export class DecisionCard {
     if (card?.id !== this.card?.id) this.forget();
     const changed = JSON.stringify(card) !== JSON.stringify(this.card);
     this.card = card;
+    // The choice made keeps up with its card: its words, and whether it breaks the promise now.
+    this.chosen = card?.plates.find((p) => p.id === this.chosen?.id);
     const was = this.open;
     this.root.hidden = !card || !paused;
     if (changed && card) this.draw();
@@ -146,9 +153,13 @@ export class DecisionCard {
     if (!plate) return;
     // The choice first, then its lever naming the card, so what the lever changes cites the
     // choice (Slice 3, V-395).
-    this.actions.command('chooseCard', { card: card.id, plate: plate.id });
+    const own = promises(card);
+    if (!own) this.actions.command('chooseCard', { card: card.id, plate: plate.id });
     if (plate.command)
-      this.actions.command(plate.command.kind, { ...plate.command.data, card: card.id });
+      this.actions.command(plate.command.kind, {
+        ...plate.command.data,
+        ...(!own && { card: card.id }),
+      });
   }
 
   private dye(p: Plate): string {
@@ -159,9 +170,15 @@ export class DecisionCard {
   /** By the title: the choice made on its own dye, else the face of whoever the card is about, else
    * the bell that calls the colony. */
   private badge({ about }: CardView, chosen: Plate | undefined): HTMLElement {
-    if (chosen) return patchOf(pictureOf(chosen), this.dye(chosen));
+    if (chosen) return this.picture(chosen, this.dye(chosen));
     const face = about && this.actions.face(about);
     return face || patchOf('bell', `var(--dye-${NOTHING})`);
+  }
+
+  /** A choice's picture: the founder who asks for it, else its lever's patch. */
+  private picture(p: Plate, dye?: string): HTMLElement {
+    const stands = p.person && this.actions.stand(p.person);
+    return stands || patchOf(pictureOf(p), dye);
   }
 
   private plate(p: Plate): HTMLButtonElement {
@@ -169,7 +186,7 @@ export class DecisionCard {
     b.style.setProperty('--dye', this.dye(p));
     const words = el('span', { class: 'choicewords' });
     words.append(el('b', {}, p.name), el('small', {}, p.cost));
-    b.append(patchOf(pictureOf(p)), words);
+    b.append(this.picture(p), words);
     b.addEventListener('click', () => {
       this.chosen = p;
       this.draw();
@@ -186,7 +203,9 @@ export class DecisionCard {
       el(
         'small',
         {},
-        p ? 'Tap to think again.' : 'Tap to choose. If time runs on, you say nothing.',
+        p
+          ? 'Tap to think again.'
+          : `Tap to choose. If time runs on, you ${promises(card) ? 'promise' : 'say'} nothing.`,
       ),
     );
     b.addEventListener('click', () => {
@@ -225,7 +244,8 @@ export class DecisionCard {
       on.addEventListener('click', () => this.actions.goOn());
       const acts = el('div', { class: 'jumps' });
       acts.append(back, on);
-      this.root.replaceChildren(head, el('p', { class: 'cost' }, p.cost), acts);
+      const warn = p.warn ? [el('p', { class: 'cost warn', role: 'alert' }, p.warn)] : [];
+      this.root.replaceChildren(head, el('p', { class: 'cost' }, p.cost), ...warn, acts);
       return;
     }
     const known = el('p', {}, card.body ? `${card.body} ` : '');
