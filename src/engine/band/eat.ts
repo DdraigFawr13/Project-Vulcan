@@ -8,6 +8,7 @@ import { eatFrom, itemDef } from '../goods/index.ts';
 import { expose } from '../health/index.ts';
 import { floorsOf, rateOf } from '../keep/index.ts';
 import { ateFood } from '../law/index.ts';
+import { FOOD_FOLD, foldOf } from '../log/index.ts';
 import { addMemory, changeNeed, crossed, needOf, tasted } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { tallyAdd } from './tally.ts';
@@ -23,7 +24,7 @@ function saySeed(ctx: SystemContext, p: EntityRow, food: EntityRow): void {
   ctx.emit('goods.ateSeed', {
     causes: [food['line'] as number].filter((l) => l > 0),
     actors: [p.id],
-    data: { name: p['name'] as string },
+    data: { name: p['name'] as string, fold: foldOf(ctx, 'seed', FOOD_FOLD) },
   });
 }
 

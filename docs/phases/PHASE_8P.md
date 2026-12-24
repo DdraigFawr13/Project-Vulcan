@@ -16,7 +16,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Slice 5, a valley with a purpose (UI): built (V-418, `docs/VALLEY_PURPOSE.md` "Build")
 - [x] Slice 6, someone to follow (UI): built (V-421, V-424); signed off 2026-12-24
 - [ ] Speed pass (`PHASE_8.md` Slice 12): built (V-425); a year at 30 takes 14 min, not 10
-- [ ] Balance and review
+- [ ] Balance: built (V-426); review next
 
 ## The rule all of this keeps (V-015, V-041)
 

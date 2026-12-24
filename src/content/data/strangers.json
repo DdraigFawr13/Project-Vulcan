@@ -1,10 +1,10 @@
 {
 "home":{"after":84,"toward":2,"work":{"farming":"field","mining":"shaft","stoneworking":"shaft","smithing":"smithy"}},
-"draw":{"base":30,"food":[{"days":120,"rate":100},{"days":60,"rate":60},{"days":0,"rate":20}],"noBed":50,"name":10,"winter":30,"eat":4,"hour":7,"first":{"hall":true},"fame":{"song":3,"byname":2,"most":24,"charter":6,"words":"word of its charter"}},
+"draw":{"base":30,"food":[{"days":120,"rate":100},{"days":60,"rate":60},{"days":0,"rate":20}],"noBed":50,"name":4,"winter":30,"eat":4,"hour":7,"first":{"hall":true},"fame":{"song":3,"byname":2,"most":24,"charter":6,"words":"word of its charter"}},
 "notice":{
-"record":3,"wander":1,"alone":3,"opened":3,"near":60,"cold":50,"word":28,"gap":7,"rest":84,
+"record":3,"wander":2,"alone":3,"opened":5,"near":60,"cold":50,"word":28,"gap":7,"rest":84,
 "laws":[
-{"law":"strangers","settings":["open"],"all":125,"draws":"the gate stands open here"},
+{"law":"strangers","settings":["open"],"all":200,"draws":"the gate stands open here"},
 {"law":"strangers","settings":["closed"],"all":50,"who":{"hunger":50,"sickness":50},"keeps":"the closed gate"},
 {"law":"rations","settings":["short"],"who":{"hunger":50},"keeps":"the short rations"},
 {"law":"rations","settings":["hunger"],"who":{"hunger":20},"keeps":"the hunger rations"},
@@ -58,7 +58,7 @@
 {"id":"charter","name":"the charter","words":"has heard of the valley's charter","need":false},
 {"id":"market","name":"the market","words":"sends its carts to the market on the green","need":false},{"id":"net-maker","name":"the fish","words":"has heard of the valley's fish: a net-maker, come to work them","need":false},{"id":"dyer","name":"the wool","words":"has heard of the valley's wool: a dyer, come to work it","need":false},{"id":"carpenter","name":"the timber","words":"has heard of the valley's timber: a carpenter, come to work it","need":false},{"id":"mason","name":"the stone","words":"has heard of the valley's stone: a mason, come to work it","need":false},{"id":"smith","name":"the ore","words":"has heard of the valley's ore: a smith, come to work it","need":false},{"id":"trapper","name":"the furs","words":"has heard of the valley's furs: a trapper, come to work the woods","need":false},{"id":"salter","name":"the salt","words":"has heard of the valley's salt: a salter, come to work it","need":false}
 ],
-"weigh":{"start":1,"same":2,"other":-1,"kin":7,"kinFirst":-1,"sick":-2,"devout":1,"lasts":1,"short":-2,"greedy":-1,"harvest":"Highsun","skill":2,"traits":{"sociable":1,"solitary":-1},"memories":{"turned-away":1},"taught":4},
+"weigh":{"start":1,"same":2,"other":-1,"kin":7,"kinFirst":-1,"sick":-1,"devout":1,"lasts":1,"short":-2,"greedy":-1,"harvest":"Highsun","skill":2,"traits":{"sociable":1,"solitary":-1},"memories":{"turned-away":1},"taught":4},
 "known":{"kinds":{"mine":"mining","hold":"stoneworking","port":"fishing","temple":"herbalism","fortress":"fighting"},"prefs":{"deposit":"mining","heights":"stoneworking","river":"fishing","coast":"fishing","forest":"woodcutting","plains":"farming","aura":"herbalism"},"level":[9,12],"reach":3,"nouns":{"mining":"a miner","stoneworking":"a mason","fishing":"a fisher","herbalism":"a healer","fighting":"a fighter","woodcutting":"a woodcutter","farming":"a farmer"},"why":{"mine":"{place} is a mine, and most there dig","hold":"{place} is a hold, cut from the rock","port":"{place} is a port, and lives by the sea","temple":"{place} is a temple, and those who keep it tend the sick","fortress":"{place} is a fortress, and its people are fighters","deposit":"the {people} dig where the ore is","heights":"the {people} build in stone on the heights","river":"the {people} live by the river","coast":"the {people} live by the sea","forest":"the {people} live in the forest","plains":"the {people} farm the plains","aura":"the {people} know the plants of the aura places"}},
 "dissent":-12,
 "road":{"count":4},

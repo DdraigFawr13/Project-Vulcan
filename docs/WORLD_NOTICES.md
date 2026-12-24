@@ -36,8 +36,8 @@ Measured on main `0dbaa56`, one 672-day run each, no input after day 1, starting
 ## Arrivals
 
 - **Each day**, every pair of neighbour and reason throws its own die, from a new stream and always the same number of throws, so the same dice fall whatever the laws. The day's odds are today's month's odds over 28. The Strangers law scales them; the pairs share them by weight.
-- **Weights:** a reason on the village's record 3; wandering 1 (3 with no record); a reason a law opens 3; each by nearness (60 over the days of road) and by regard (over 50).
-- **Strangers law:** Open door ×1.25; Closed ×0.5, and the hungry and the sick ×0.5 again.
+- **Weights:** a reason on the village's record 3; wandering 2 (3 with no record); a reason a law opens 5 (1 and 3 before V-426); each by nearness (60 over the days of road) and by regard (over 50).
+- **Strangers law:** Open door ×2 (1.25 before V-426); Closed ×0.5, and the hungry and the sick ×0.5 again.
 - **Who:** Rations: Short rations hungry ×0.5, harder ×0.2. Punishment: the stocks or harder opens "wants wrongs answered", feud ×1.5, wandering ×0.5. Work hours: long opens "wants steady work", wandering ×0.5. New ways: old ways only opens "keeps the old ways"; encouraged opens "has a new way to try". Feasts: few, wandering ×0.5; many, ×2 and opens "heard of the table". Sickness: sick-house ×1.5; Send them away ×0.25. Lord: Defiant opens "bows to no lord", moving ×1.5; Loyal, war ×1.5. Militia: war and feud ×1.5. The town's way keeps its `draw`.
 - **Kept from today:** the hall rule for the first stranger, one group at a time, the shut pass, winter ×0.3, trades and kin by their own roads, the verdict at the green.
 - **Let in when the valley is split:** the opened reasons join the Strangers law's `lets` at Open door only, as wanderers do; none is a `need`.

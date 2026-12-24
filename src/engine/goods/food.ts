@@ -7,6 +7,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
+import { FOOD_FOLD, foldOf } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { haveOf } from './store.ts';
 import { itemsOf, takeFrom } from './stacks.ts';
@@ -27,7 +28,7 @@ export function eatFrom(ctx: SystemContext, item: EntityRow, eater: EntityRow): 
   state['foodGone'] = ctx.emit('goods.foodGone', {
     causes: made ? [made] : [],
     actors: [eater.id],
-    data: { name: eater['name'] as string },
+    data: { name: eater['name'] as string, fold: foldOf({ state, world }, 'food', FOOD_FOLD) },
   });
 }
 

@@ -53,16 +53,16 @@ Asked as Arrive ends, on the decision card's cloth, with time stopped: three pla
 
 ## Aims
 
-Offered at each season's turn from the first summer: two or three, fewer or none if fewer fit. One is backed; it ends when met or at the season's end, or when let go on the Moot page. Met: a small good memory and a chronicle line. Missed: a line saying why, no penalty. One backed rests a year. An aim whose lever moves a law the promise set or rests on is not offered.
+Offered at each season's turn from the first summer: two or three, fewer or none if fewer fit. One is backed; it ends when met or at the season's end (stocks and spears are counted only on its last day), or when let go on the Moot page. Met: a small good memory and a chronicle line. Missed: a line saying why, no penalty. One backed rests a year. An aim whose lever moves a law the promise set or rests on is not offered.
 
 | Aim | Offered when | Lever | Met when (first guess) |
 | --- | --- | --- | --- |
 | A home for every household | someone has none and none is being built | houses first, wood Plenty | everyone has one |
-| Sixty firewood before the snow | autumn, under 60 | firewood Plenty, kept until spring | 60 ready |
-| Thirty herbs on the shelf | summer, under 30 | herbs Plenty | 30 ready |
-| Five warm sets of clothes | 3 spare or fewer | clothes Plenty | 5 ready |
+| Sixty firewood before the snow | autumn, under 60 | firewood Plenty, kept until spring | 60 ready on autumn's last day (V-426) |
+| Thirty herbs on the shelf | summer, under 30 | herbs Plenty | 30 ready on summer's last day (V-426) |
+| Five warm sets of clothes | autumn or winter (V-426), 3 spare or fewer | clothes Plenty | 5 ready on the season's last day (V-426) |
 | Give a village or shrine what it asks | an open ask the valley can hand over in time | `takeAsk` first; stays taken up after the season | handed over |
-| Fill an empty bed | 4 beds free and food in store | Strangers Open door | one newcomer stays |
+| Fill an empty bed | not winter (V-426), 4 beds free and food in store | Strangers Open door | one newcomer stays |
 | A tavern on the green | a hamlet with none | tavern first, ale Some | it opens |
 | A pupil for every trade | few are learning | Apprentices Every master takes one | half the grown-ups learn |
 | Ten iron ingots | ore found, none smelted | iron ingots Some, smithy first | 10 ready |
@@ -100,6 +100,6 @@ Measured, a year each on Smoke 2, Tallow 1 and Anvil 1 with nothing chosen and w
 | Winter food | 0 of 2, dropped | | 0 of 1 |
 
 - **Food dropped:** backed, the store ended autumn at 9 and 25 days against aims of 119 and 81; with nothing done, 13 days.
-- **For the balance slice:** firewood and herbs are met within two days, so they ask little; an open door brings nobody sooner.
+- Firewood and herbs were met within two days and an open door brought nobody sooner: changed in V-426 (`docs/PLAY_BALANCE.md`).
 - The nine year-long runs with a promise all kept it; standing ended the year at 45 to 70, against 38 to 44 with nothing chosen. Cards in year 1: 6 to 12.
 - "Somebody starves" is read as "the store ran out and folk went to bed hungry": nobody starves to death here.

@@ -49,12 +49,13 @@ export function heardLaws(world: WorldState, content: EngineContent): Heard[] {
 export const bearing = (def: NoticeLawDef, kind: string): number =>
   ((def.all ?? 100) * (def.who?.[kind] ?? 100)) / 100;
 
-/** The law that most draws those who come for `kind` (the one that opened the reason first). */
+/** The law that most draws those who come for `kind`: the one that opened the reason first, then
+ * one that draws this kind (`who`), then one that draws everyone (`all`). */
 export function lawDraw(world: WorldState, content: EngineContent, kind: string) {
-  const by = (h: Heard) => (h.def.opens === kind ? Infinity : bearing(h.def, kind));
+  const own = (h: Heard) => (h.def.opens === kind ? Infinity : (h.def.who?.[kind] ?? 100));
   const best = heardLaws(world, content)
-    .filter((h) => h.def.draws && by(h) > 100)
-    .sort((a, b) => by(b) - by(a))[0];
+    .filter((h) => h.def.draws && (own(h) > 100 || bearing(h.def, kind) > 100))
+    .sort((a, b) => (own(a) === own(b) ? 0 : own(b) - own(a)))[0];
   return best && { draws: best.def.draws!, line: best.line };
 }
 

@@ -161,6 +161,14 @@ describe('a law abroad', () => {
     expect(heardOf(run.ctx, 'wander').line).toBe(0);
     expect(heardOf(run.ctx, 'wander').words).toMatch(/^, and word reached it of .+ here$/);
   });
+
+  it('that draws one kind is named before the open door, which draws everyone (V-426)', () => {
+    const run = start();
+    const open = stood(run, 'strangers', 'open');
+    const spears = stood(run, 'militia', 'willing');
+    expect(heardOf(run.ctx, 'feud').line).toBe(spears);
+    expect(heardOf(run.ctx, 'move').line).toBe(open);
+  });
 });
 
 describe('who comes', () => {
