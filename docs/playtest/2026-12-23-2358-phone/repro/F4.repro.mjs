@@ -3,26 +3,13 @@
 //   PLAYTEST_URL=<url> node --test <this file>
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { launch } from '../../launch.mjs';
 
 const PAGE = process.env.PLAYTEST_URL ?? 'http://localhost:5199/';
 const VIEW = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true },
 }['phone'];
-
-/** Chromium from the project's Playwright, or the global one when the project's has no browser here. */
-async function launch() {
-  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
-  const start = (dir) => createRequire(join(dir, 'noop.js'))('playwright').chromium.launch({ headless: true, executablePath });
-  try {
-    return await start(process.cwd());
-  } catch {
-    return start(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim());
-  }
-}
 
 test('no map label is drawn behind the date, weather and mood words', { timeout: 110_000 }, async (t) => {
   const browser = await launch();
