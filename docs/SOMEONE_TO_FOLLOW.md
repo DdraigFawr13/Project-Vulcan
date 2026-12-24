@@ -94,6 +94,7 @@ Measured with no input, against main `dff1510` on the same machine:
 On the page `src/ui/follow.ts` (who, kept on the device), `following.ts` (wiring) and `lifepage.ts`; in the worker `followview.ts` (its words) and `faces.ts` (who gets which mark, drawn by `src/render/folk/facemarks.ts`). No content changes, so valleys saved since V-421 still open.
 
 - **When the page opens by itself.** At a death that stopped time; at a leaving or a taking, whether or not time stopped, as those only slow it. It opens then or not at all: during a jump, with a season's page open, or after a reload it waits, and the news line says "read their life".
+- **What a jump stopped for** stands in the news line over an older unread death, so the line always says why time stopped; a newer death comes first.
 - **Whose news.** A line that names them, or a kept moment of theirs that does not (a wife's death).
 - **Alerts** shows all their unread news on top, or their last line when none is unread, so an old story never hides a new death.
 - **Asked once.** The first recap in a valley with nobody followed suggests up to three; following anyone before that counts as asked.

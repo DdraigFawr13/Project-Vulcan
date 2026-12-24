@@ -27,17 +27,20 @@ const about = (l: LedgerLine, id: number | undefined): boolean =>
   id !== undefined && (l.of === id || !!l.actors?.includes(id));
 
 /** Which of `list`, newest first, the line of news shows (V-420 q2): of the unread, a death or an
- * attack, then news of the one followed, then the newest; with none unread, the newest. While their
- * life waits to be read, their own last line, if it is still held. */
+ * attack, then news of the one followed, then the newest; with none unread, the newest. What a jump just
+ * stopped for (`stop`) comes before a death older than it. While their life waits to be read, their
+ * own last line, if it is still held. */
 export function topNews(
   list: readonly LedgerLine[],
   unread: ReadonlySet<number>,
   followed?: { id: number; over: boolean },
+  stop = 0,
 ): LedgerLine | undefined {
   const theirs = (l: LedgerLine) => about(l, followed?.id);
   if (followed?.over) return list.find(theirs);
   const news = list.filter((l) => unread.has(l.id));
-  return news.find((l) => l.dire) ?? news.find(theirs) ?? news[0] ?? list[0];
+  const ahead = (l: LedgerLine) => l.id === stop || (l.dire && l.id > stop);
+  return news.find(ahead) ?? news.find((l) => l.dire) ?? news.find(theirs) ?? news[0] ?? list[0];
 }
 
 export class Alerts {
@@ -56,6 +59,8 @@ export class Alerts {
   /** Newest first. */
   private list: LedgerLine[] = [];
   private unread = new Set<number>();
+  /** The line the last jump stopped for. */
+  private stop = 0;
   private readonly deps: AlertDeps;
 
   constructor(deps: AlertDeps) {
@@ -73,6 +78,7 @@ export class Alerts {
   reset(): void {
     this.list = [];
     this.unread.clear();
+    this.stop = 0;
     this.draw();
   }
 
@@ -82,6 +88,12 @@ export class Alerts {
       lines.filter((l) => l.notable),
       unread,
     );
+  }
+
+  /** A jump stopped for line `id`: it heads the news until something graver comes. */
+  stopped(id: number): void {
+    this.stop = id;
+    this.draw();
   }
 
   /** Quiet moments of the one followed, which join the alerts and stop nothing. */
@@ -104,7 +116,7 @@ export class Alerts {
     this.draw();
   }
 
-  private top = () => topNews(this.list, this.unread, this.deps.followed());
+  private top = () => topNews(this.list, this.unread, this.deps.followed(), this.stop);
 
   /** The Alerts page, newest first; those not read before on ember cloth. News of the one followed
    * stands in a group at the top: all that is unread, or their last. Reading clears the count. */

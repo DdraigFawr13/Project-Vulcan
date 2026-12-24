@@ -55,12 +55,13 @@ export class Following {
     this.lost ||= !over && this.follow.over;
   }
 
-  /** Their quiet news joins the alerts. The moment they are lost their life opens: at a death if that
+  /** Their quiet news joins the alerts, headed by what a jump stopped for. The moment they are lost their life opens: at a death if that
    * stopped time, for one taken or gone in any case. During a jump, or with a recap open (`busy`), it
    * waits behind the news. */
   snapshot(m: Extract<FromWorker, { type: 'snapshot' }>, busy: boolean): void {
     const { alerts } = this.deps.play();
     if (m.quiet) alerts.quiet(m.quiet);
+    if (m.jumpEnd?.line) alerts.stopped(m.jumpEnd.line.id);
     if (m.people) alerts.draw();
     const { lost } = this;
     this.lost = false;

@@ -93,6 +93,13 @@ describe('the line of news', () => {
     expect(top([], one)).toBe(9);
   });
 
+  it('shows what a jump just stopped for over an older death, not over a newer one', () => {
+    const stop = (at: number, ...ids: number[]) => topNews(list, new Set(ids), undefined, at)?.id;
+    expect(stop(8, 9, 8, 7, 6)).toBe(8);
+    expect(stop(6, 9, 8, 7, 6)).toBe(7);
+    expect(stop(8, 9, 7)).toBe(7); // read since
+  });
+
   it('knows a death as their news when the worker says whose moment it is', () => {
     const wife = { ...line(5, 2), of: 1 };
     expect(topNews([line(9, 3), wife], new Set([9, 5]), { id: 1, over: false })).toBe(wife);
