@@ -14,8 +14,11 @@ import { grown } from '../family/index.ts';
 import { aimName, aimWords, nowWords, offersOf } from './aims.ts';
 import { askedPromises } from './draw.ts';
 import { stillBroken, tallyWords } from './judge.ts';
-import { mayPromise } from './promise.ts';
+import { brokenHow, mayPromise, yearStart } from './promise.ts';
 import { aimDef, aimRow, fill, promiseDef, promiseRow } from './tables.ts';
+
+const yearTicks = (content: EngineContent): number =>
+  content.calendar.daysPerMonth * content.calendar.monthsPerYear * TICKS_PER_DAY;
 
 export interface PromiseCard {
   kicker: string;
@@ -55,8 +58,8 @@ export function promiseCard(world: WorldState, content: EngineContent): PromiseC
   };
 }
 
-/** Who was promised what, if setting `law` to `setting` now would break it (it does not stand so
- * already). */
+/** Who was promised what, if setting `law` to `setting` now would break it: it does not stand so
+ * already, and the promise is not yet broken this year, for a second breach costs nothing. */
 export function wouldBreak(
   world: WorldState,
   content: EngineContent,
@@ -68,6 +71,7 @@ export function wouldBreak(
   const def = promiseDef(content, row);
   if (!def.breaks[law]?.includes(setting)) return undefined;
   if (settingOf(world, content, law).id === setting) return undefined;
+  if (brokenHow(world, content, row)) return undefined;
   return { asker: personName(world, row['by']), promise: def.name };
 }
 
@@ -87,20 +91,13 @@ export interface PromiseNow {
   lines: number[];
 }
 
-const yearDays = (content: EngineContent): number =>
-  content.calendar.daysPerMonth * content.calendar.monthsPerYear;
-
 /** The promise as it stands this year. */
 export function promiseNow(world: WorldState, content: EngineContent): PromiseNow | undefined {
   const row = promiseRow(world);
   if (!row) return undefined;
   const def = promiseDef(content, row);
-  const year = yearDays(content) * TICKS_PER_DAY;
-  const began = Math.floor(world.tick / year) * year;
-  const how =
-    row['broken'] && (row['brokeAt'] as number) >= began
-      ? (row['how'] as string)
-      : stillBroken(world, content, row);
+  const began = yearStart(content, world.tick);
+  const how = brokenHow(world, content, row) || stillBroken(world, content, row);
   const lines = [row['line'], row[how ? 'broken' : 'last'], row['judged']] as number[];
   return {
     promise: def.name,
@@ -110,7 +107,7 @@ export function promiseNow(world: WorldState, content: EngineContent): PromiseNo
     broken: !!how,
     waits: !!row['waits'],
     if: def.if,
-    judged: dayMonth(content.calendar, began + year),
+    judged: dayMonth(content.calendar, began + yearTicks(content)),
     kept: row['kept'] as number,
     lines: [...new Set(lines)].filter((l) => l > 0),
   };

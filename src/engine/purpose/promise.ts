@@ -128,16 +128,32 @@ function breakPromise(ctx: SystemContext, row: EntityRow, e: SimEvent, how: stri
   Object.assign(row, { broken: line, cost, brokeAt: e.tick, how, healed: 0 });
 }
 
+/** The lines written since the promise was last followed: while paused, those of a lever just moved. */
+function freshLines({ log, systems }: WorldState): SimEvent[] {
+  const seen = systems['purpose']?.['seen'] ?? 0;
+  let k = log.length;
+  while (k > 0 && log[k - 1]!.id > seen) k -= 1;
+  return log.slice(k);
+}
+
+/** How the promise was broken this year, by a lever moved while paused too, or ''. */
+export function brokenHow(world: WorldState, content: EngineContent, row: EntityRow): string {
+  if (row['broken'] && (row['brokeAt'] as number) >= yearStart(content, world.tick))
+    return row['how'] as string;
+  for (const e of freshLines(world)) {
+    const how = breach(world, content, row, e);
+    if (how) return how;
+  }
+  return '';
+}
+
 /** Each new line once: what the year's judgement counts, the lord's coming, and any breach. */
 export function followPromise(ctx: SystemContext): void {
   const { world, content, state } = ctx;
   const row = promiseRow(world);
   if (!row) return;
-  const { log } = world;
-  let k = log.length;
-  while (k > 0 && log[k - 1]!.id > (state['seen'] ?? 0)) k -= 1;
-  if (k === log.length) return;
-  const fresh = log.slice(k);
+  const fresh = freshLines(world);
+  if (!fresh.length) return;
   state['seen'] = fresh.at(-1)!.id;
   const def = promiseDef(content, row);
   for (const e of fresh) {

@@ -6,7 +6,7 @@
 // `fails`. `broken` and `kept`: standing `by` for `days`. `tally`: what the year's judgement counts,
 // its words for none, one and many. `aim`: up to `most` of `kinds` at a season's turn, open `days`,
 // one backed resting `rest` days. A kind is offered in `seasons` (any when left out) by what its
-// `measure` reads (`good`, below `under` or the `target`; `more` per cent on top; `food` days in
+// `measure` reads (`good`, below `under` or the `target`; `food` days in
 // store), pulls `levers` (but one standing at its `unless`) and lets them go at its end, or at season `keep`; `last` is judged only at
 // the season's end.
 import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
@@ -65,7 +65,7 @@ export const PURPOSE_SCHEMAS = {
           ...{ id, group: text, weight: num({ min: 1 }), name: text, why: text, says: text },
           ...{ back: text, now: text, seasons: opt(texts), keep: opt(text) },
           measure: oneOf(
-            ...(['store', 'homes', 'stock', 'ask', 'beds'] as const),
+            ...(['homes', 'stock', 'ask', 'beds'] as const),
             ...(['tavern', 'pupil', 'iron', 'arms'] as const),
           ),
           ...{
@@ -73,7 +73,6 @@ export const PURPOSE_SCHEMAS = {
             seam: opt(text),
             under: opt(count),
             target: count,
-            more: opt(count),
           },
           ...{ food: opt(count), last: opt(bool()) },
           levers: list(

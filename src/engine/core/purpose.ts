@@ -37,8 +37,7 @@ export interface AimLever {
   unless?: readonly string[];
 }
 
-export type AimMeasure =
-  'store' | 'homes' | 'stock' | 'ask' | 'beds' | 'tavern' | 'pupil' | 'iron' | 'arms';
+export type AimMeasure = 'homes' | 'stock' | 'ask' | 'beds' | 'tavern' | 'pupil' | 'iron' | 'arms';
 
 export interface AimKindDef {
   id: string;
@@ -57,7 +56,6 @@ export interface AimKindDef {
   seam?: string;
   under?: number;
   target: number;
-  more?: number;
   food?: number;
   last?: boolean;
   levers: readonly AimLever[];

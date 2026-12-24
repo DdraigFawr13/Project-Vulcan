@@ -80,14 +80,6 @@ function stock({ world, content, def }: Args): Reading {
   return { n, of: def.target, open, met: n >= def.target, cites: stockLine(world, good) };
 }
 
-/** Food: a store that will not last the winter, half as long again (or `target` days at least). */
-function store({ world, content, def, taken }: Args): Reading {
-  const n = foodDays(world, content, alive(world).length).days;
-  const more = Math.ceil((n * (100 + (def.more ?? 0))) / 100);
-  const of = taken?.of ?? Math.max(def.target, more);
-  return { n, of, open: n < seasonDays(content), met: n >= of, cites: stockLine(world, 'food') };
-}
-
 /** People with no home of their own standing; open while none is being built. */
 function homes({ world }: Args): Reading {
   const without = alive(world).filter((p) => !builtHome(world, p.id));
@@ -202,7 +194,7 @@ function arms({ world, content, def, taken }: Args): Reading {
 }
 
 const MEASURES: Record<AimMeasure, (a: Args) => Reading> = {
-  ...{ stock, store, homes, ask, beds, tavern, pupil, iron, arms },
+  ...{ stock, homes, ask, beds, tavern, pupil, iron, arms },
 };
 
 /** What aim `def` reads now: against its own row once `taken`. */

@@ -59,14 +59,12 @@ function founderOf(world: WorldState, content: EngineContent, p: EntityRow): Fou
 function byBirth(content: EngineContent, def: PromiseKindDef, f: Founder): Reason[] {
   const { from } = def;
   const w = content.purpose.promise.because;
-  const out: Reason[] = f.traits.map((t) => ({
-    weight: from.traits?.[t] ?? 0,
-    words: w.trait.replace('{trait}', t),
-  }));
-  // A home with two troubles speaks for the heavier alone.
+  // A home with two troubles speaks for the heavier alone, and before a trait of its weight.
   const homes = f.home.map((k) => ({ weight: from.home?.[k] ?? 0, words: w.home[k] ?? '' }));
   const heaviest = homes.sort((a, b) => b.weight - a.weight)[0];
-  if (heaviest) out.push(heaviest);
+  const out: Reason[] = heaviest ? [heaviest] : [];
+  for (const t of f.traits)
+    out.push({ weight: from.traits?.[t] ?? 0, words: w.trait.replace('{trait}', t) });
   for (const v of from.values ?? []) {
     const n = f.values[v.value];
     if (n === undefined) continue;

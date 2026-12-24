@@ -15,7 +15,6 @@ import {
   layItem,
   purposeSystem,
   restOf,
-  settingOf,
   step,
   stockOf,
   submitCommand,
@@ -187,13 +186,12 @@ describe("the season's aims", () => {
   it('never move a law the promise set or rests on', () => {
     const { w, turn } = valley(2);
     const ids = () => aimOffers(w, content).map((o) => o.id);
-    expect(ids()).toContain('store');
+    expect(ids()).toContain('pupil');
     addEntity(w, 'promise', {
-      ...{ kind: 'feasts', by: 0, line: w.begunEvent, at: 0, holder: 0, waits: 0, broken: 0 },
+      ...{ kind: 'craft', by: 0, line: w.begunEvent, at: 0, holder: 0, waits: 0, broken: 0 },
       ...{ cost: 0, brokeAt: 0, how: '', healed: 0, n: 0, last: 0, judged: 0, kept: 0 },
     });
     turn(2);
-    expect(ids()).not.toContain('store');
-    expect(settingOf(w, content, 'feasts').id).toBe('customary');
+    expect(ids()).not.toContain('pupil');
   });
 });

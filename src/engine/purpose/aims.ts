@@ -134,7 +134,7 @@ export function aimWords(
 ): string {
   const ask = at.ask ? asksOf(world).find((a) => a.id === at.ask) : undefined;
   return fill(template, {
-    ...{ n: at.n, of: at.of, bites: times(content, at.bites ?? 0), winter: seasonDays(content) },
+    ...{ n: at.n, of: at.of, bites: times(content, at.bites ?? 0) },
     ...(ask && { asker: ask['asker'] as string, what: ask['what'] as string }),
   });
 }

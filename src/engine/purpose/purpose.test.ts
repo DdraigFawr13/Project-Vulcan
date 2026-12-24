@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import {
+  applyDue,
   addEntity,
   alive,
   allLines,
@@ -102,7 +103,18 @@ describe('the founding promise', () => {
     order('setLaw', { law: 'punishment', setting: 'fine' });
     expect(wouldBreak(w, content, 'punishment', 'fine')).toBeUndefined();
     const before = standingOf(w, content);
-    order('setLaw', { law: 'punishment', setting: 'none' });
+    // Set while paused, before the next minute runs, the pages already say so.
+    submitCommand(w, {
+      tick: w.tick + 1,
+      kind: 'setLaw',
+      data: { law: 'punishment', setting: 'none' },
+    });
+    applyDue(w, sim);
+    expect(promiseNow(w, content)).toMatchObject({
+      broken: true,
+      so: expect.stringContaining('None'),
+    });
+    step(w, sim, 1);
     const [broken] = lines(w, 'promise.broken');
     expect(allLines(w).find((e) => e.id === broken!.causes[0])!.type).toBe('law.set');
     expect(standingOf(w, content)).toBe(before - 10);
@@ -110,6 +122,8 @@ describe('the founding promise', () => {
     expect(held['person']).toBe(row['by']);
     expect(promiseNow(w, content)!.broken).toBe(true);
     order('setLaw', { law: 'punishment', setting: 'fine' });
+    // Broken once this year, a second breach costs nothing, so nothing warns of it.
+    expect(wouldBreak(w, content, 'punishment', 'none')).toBeUndefined();
     order('setLaw', { law: 'punishment', setting: 'none' });
     expect(lines(w, 'promise.broken')).toHaveLength(1);
     step(w, sim, 60);
