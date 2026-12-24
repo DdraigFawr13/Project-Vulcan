@@ -5,6 +5,7 @@ import type { FlockDefs } from './flock.ts';
 import type { WildDefs } from './wild.ts';
 import type { StoryDefs } from './story.ts';
 import type { PurposeDefs } from './purpose.ts';
+import type { LivesDefs } from './lives.ts';
 import type { StrangersDefs } from './strangers.ts';
 import type { LampDefs } from './lamp.ts';
 import type { ClothesDefs } from './clothes.ts';
@@ -43,6 +44,7 @@ export interface EngineContent
     WildDefs,
     StoryDefs,
     PurposeDefs,
+    LivesDefs,
     FlockDefs,
     StrangersDefs,
     LampDefs,

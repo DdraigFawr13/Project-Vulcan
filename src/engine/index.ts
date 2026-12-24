@@ -45,6 +45,7 @@ import { storySystem } from './story/index.ts';
 import { turningSystem } from './turning/index.ts';
 import { townPathSystem } from './townpath/index.ts';
 import { giftSystem } from './gift/index.ts';
+import { livesSystem } from './lives/index.ts';
 import { bigworkSystem } from './bigwork/index.ts';
 import { outlawSystem } from './outlaw/index.ts';
 import { cellSystem } from './cell/index.ts';
@@ -104,6 +105,7 @@ export { bloodOf, fightScene, type FightScene } from './herding/index.ts';
 export * from './cell/index.ts';
 export * from './card/index.ts';
 export * from './purpose/index.ts';
+export * from './lives/index.ts';
 export * from './weather/index.ts';
 export * from './wild/index.ts';
 // Two names more than one system exports: the engine's surface takes these.
@@ -184,6 +186,7 @@ export const SYSTEMS: readonly System[] = [
   purposeSystem,
   cardSystem,
   annalsSystem,
+  livesSystem,
 ];
 
 /** A simulation over `content` with the game's systems, or the given ones (tests add fixtures). */
