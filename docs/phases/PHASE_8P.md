@@ -16,7 +16,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Slice 5, a valley with a purpose (UI): built (V-418, `docs/VALLEY_PURPOSE.md` "Build")
 - [x] Slice 6, someone to follow (UI): built (V-421, V-424); signed off 2026-12-24
 - [ ] Speed pass (`PHASE_8.md` Slice 12): built (V-425); a year at 30 takes 14 min, not 10
-- [ ] Balance: built (V-426); review next
+- [ ] Balance: built (V-426); review: `docs/PHASE_8P_REVIEW.md`
 
 ## The rule all of this keeps (V-015, V-041)
 
@@ -56,7 +56,7 @@ A line caused by a choice names it. The season's chronicle opens with "What you 
 
 ### Gate: dropped (V-399)
 
-Morgan's 30-minute playtest no longer holds any slice.
+No playtest holds a slice now.
 
 ### Slice 4: a world that notices
 
