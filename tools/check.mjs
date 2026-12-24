@@ -16,7 +16,12 @@ const tier = all ? 'all' : full ? 'full' : 'quick';
 const budgetSeconds = { quick: 40, full: 120, all: 300 }[tier];
 const steps = [
   ['ai-master', 'node .claude/master/sync.mjs --check'],
-  ['format', 'npx prettier --check --cache .'],
+  // Its own cache file: Prettier run without --cache (one file formatted by hand) deletes the
+  // default one, and the next check then read every file again, 12 s for 2 (V-423).
+  [
+    'format',
+    'npx prettier --check --cache --cache-location node_modules/.cache/check/prettier.json .',
+  ],
   ['typecheck', 'npx tsc --noEmit'],
   ['boundaries', 'node tools/check-boundaries.mjs'],
   ['limits', 'node tools/check-limits.mjs'],
