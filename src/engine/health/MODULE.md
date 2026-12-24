@@ -1,6 +1,8 @@
 # health
 
-Wounds, blood, healing, festering, marks, sickness and death (P5.6 to P5.8). Content: `health.json`. Realism rule (Morgan): healing takes weeks, wounds fester, bones heal crooked.
+Wounds, blood, healing, festering, marks, sickness and death (P5.6 to P5.8).
+
+`health.json`. Realism rule (Morgan): healing takes weeks, wounds fester, bones heal crooked.
 
 - **Public API:** `index.ts`: `healthSystem`, `HEALTH_TABLES`, `wound(ctx, p, {part, kind, severity, what, where, place}, causes, mortal)`, `die(ctx, p, cause, causes)`, `stopFor`, `woundsOf`, `openWounds`, `bodiesOf`, `bodyOf`, `scarsOf`, `isDown`, `keepsDown`, `armOut` (an open deep arm wound: no work), `markPercent(world, content, person, 'walk' | 'work')`, `woundName`, `woundWords`, `worstOf`, `severityOf`, `pronouns`, `bedWords`, `whereWords`, `dailyChance(total, days)`; sickness (P5.7): `expose(ctx, p, ill, how, causes, {sure, water, from, shows})`, `boutOf`, `illDef`, `shunned(world, content)(tile)`.
 - **Bites (P5.4a):** the wound kind `bite` (health.json `wounds`) has its own `fester` chances `[33, 50]` (cared, uncared) for its deep and grave wounds, read by `heal.ts` in place of the severity's; other kinds keep the severity's. Drawn by the people system's wolf fights (`herding/fight.ts`).

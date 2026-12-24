@@ -25,7 +25,7 @@ import {
 } from '../index.ts';
 import { reeveRow } from '../lord/index.ts';
 import { askItem } from '../band/index.ts';
-import { layTool } from '../goods/index.ts';
+import { heldOf, layTool } from '../goods/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { addAsk, settleAsk } from './index.ts';
 import { asksSystem } from './system.ts';
@@ -120,7 +120,8 @@ describe('trying counts (6C review q2)', () => {
     visit(w, sim);
     visit(w, sim);
     const ask = asks(w).find((a) => a['source'] === 'lord')!;
-    Object.assign(ask, { state: 'taken', level: 1, got: 0, held: '' });
+    // More than the valley has: what is taken up is carried to the cart before a barn stands (V-418).
+    Object.assign(ask, { state: 'taken', level: 1, got: 0, held: '', count: 9999 });
     visit(w, sim);
     const [late] = lines(w, 'ask.late');
     const cost = lines(w, 'lord.favour').find((e) => e.data['cause'] === 'askLate')!;
@@ -230,7 +231,7 @@ function blade(seed: string) {
 
 describe('working an ask', () => {
   it("is the colony's best smith's, unordered, and the blade's line cites the ask", () => {
-    const { sim, w, best, line } = blade('ledger');
+    const { sim, w, best, ask, line } = blade('ledger');
     const commands = w.commandLog.length;
     step(w, sim, 3 * TICKS_PER_DAY);
     expect(w.commandLog).toHaveLength(commands);
@@ -242,9 +243,9 @@ describe('working an ask', () => {
     const why = whyOf(w, made.id).map((c) => c.event.type);
     expect(why).toContain('ask.tookUp');
     expect(why).toContain('ask.taken');
-    // The blade lies with the cart, fine or better.
-    const piece = itemsOf(w).find((i) => i['made'] === made.id)!;
-    expect(piece['kind']).toBe('bronze-blade');
+    // The blade is set apart by the cart for him, no barn standing yet (V-418).
+    expect([...heldOf(ask).keys()]).toEqual(['bronze-blade']);
+    expect(lines(w, 'ask.ready')[0]!.data['where']).toBe('beside the cart');
   });
 
   it('is never worked, under the Lord law, by one who would refuse him', () => {
@@ -260,6 +261,32 @@ describe('working an ask', () => {
     const made = lines(w, 'ask.made')[0]!;
     expect(made.actors).toEqual([next.id]);
     expect(lines(w, 'ask.tookUp').every((e) => !e.actors.includes(best.id))).toBe(true);
+  });
+});
+
+// 8P Slice 5 (V-418): before a lord is named there is no tithe barn, and no ask could be handed over.
+describe('goods asked for before a lord is named', () => {
+  it('are carried to the cart and set apart there, the ask ready', () => {
+    const sim = createSim(content);
+    const w = createWorld(sim, 'smoke/2');
+    const at = storeOf(w)[0]!;
+    layItem(w, {
+      kind: 'herbs',
+      count: 5,
+      x: at['x'] as number,
+      y: at['y'] as number,
+      z: 0,
+      made: 1,
+    });
+    const ask = addAsk(contextFor(w, sim, asksSystem), {
+      ...{ source: 'neighbour', asker: 'Dunholt', what: 'five bundles of herbs', good: 'herbs' },
+      ...{ count: 5, cite: w.begunEvent, line: w.begunEvent, due: 40 * TICKS_PER_DAY },
+    });
+    submitCommand(w, { tick: w.tick + 1, kind: 'takeAsk', data: { ask: ask.id, level: 1 } });
+    step(w, sim, 2 * TICKS_PER_DAY);
+    const [ready] = lines(w, 'ask.ready');
+    expect(ready!.data['where']).toBe('beside the cart');
+    expect(ask['got']).toBe(5);
   });
 });
 

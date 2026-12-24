@@ -1,6 +1,8 @@
 # defy
 
-Defiance (P6.7, V-160): a grievance against a law climbs a ladder a step at a time (grumble, work slowly, refuse, take, brawl, leave), each act's line citing the memory and belief behind it.
+Defiance (P6.7, V-160): a grievance against a law climbs a ladder a step at a time.
+
+Grumble, work slowly, refuse, take, brawl, leave: each act's line cites the memory and belief behind it.
 
 - **Public API:** `index.ts`: `defySystem`, `coolOf`, `DEFY_TABLES`, `defyOf`, `stepOf`, `stepAt`, `atLeast(world, content, person, step)`, `slacks`, `sentenceOf(world, content, person, day)`, `crimesOf(world, person)` (charges waiting), `markOf(world, person)` (branded), `leavingOf`, `stashOf`, `takesWith`, `pilfer(ctx, p, food)`, `keepsOut`, `poaches`, `poached`, `grievanceOf`, `reasonsOf(world, content, person, setting)` (the memory and belief), `whyWords`, `charge`, `castOut`, `hurtOf`, `settleBlows`, `Hurt`.
 - **Content:** `defy.json` (`steps` with `answer` or `bar`, `hold` and `traits`; `belief`, `hold`, `cool`; `slow`, `take`, `rob`, `brawl`, `leave`, `starving`; `memories`; `punish` sentences; the `standing` cause for leaving); laws.json settings' `beliefs` (what carries a grievance into acts) and Punishment's `punish` (`work`, `stocks`, `away`); tales.json tales `full-plate`, `theft`, `brawl`, `left`.

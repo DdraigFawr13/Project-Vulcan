@@ -5,6 +5,7 @@
 import { content } from '../content/index.ts';
 import {
   apartOf,
+  barnSpot,
   clockAt,
   entityOf,
   favourAt,
@@ -65,7 +66,7 @@ export function titheView(world: WorldState): TitheView | undefined {
     owed,
     barn: `In the barn for ${pronounsOf(lord).him} now: ${barn || 'nothing'}.`,
     apart: apart
-      ? `Set apart in the barn for asks: ${apart}.`
+      ? `Set apart ${barnSpot(world) ? 'in the barn' : 'beside the cart'} for asks: ${apart}.`
       : 'Nothing is set apart in the barn for asks.',
     note: 'Nobody eats what is in the barn, but the hungry or angry may take from it, and then it is short.',
   };

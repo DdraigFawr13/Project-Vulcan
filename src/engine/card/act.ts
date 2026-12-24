@@ -11,14 +11,11 @@ import { addEntity, alive, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { daysToHarvest, foodDays, haveOf, stockOf, storeLasts } from '../goods/index.ts';
 import { blows } from '../inn/index.ts';
-import type { SystemContext } from '../sim/index.ts';
+import { refuse, type SystemContext } from '../sim/index.ts';
 import type { Fields } from './fields.ts';
 import { followChoice } from './came.ts';
 import { secretOpen } from './plates.ts';
 import { cardOf } from './view.ts';
-
-const refuse = (ctx: SystemContext, kind: string, reason: string, cause: number): void =>
-  void ctx.emit('command.refused', { causes: [cause], data: { kind, reason } });
 
 /** `chooseCard {card, plate}`: the answer kept and told, for an open card and a plate it offered. */
 export function chooseCard(ctx: SystemContext, command: Command, cause: number): void {

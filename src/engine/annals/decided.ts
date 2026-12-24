@@ -5,12 +5,14 @@
 // the year, each with its weightiest result. Each sentence cites the choice and that result.
 import {
   clockAt,
+  dayMonth,
   TICKS_PER_DAY,
   type EngineContent,
   type SimEvent,
   type Stub,
   type WorldState,
 } from '../core/index.ts';
+import { judgedLine } from '../purpose/index.ts';
 import { choicesOf, newestSince, type Choice } from '../card/index.ts';
 import { recordOf, renderEvent, templatesOf, type Templates } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -18,12 +20,6 @@ import type { Sentence } from './season.ts';
 import { countWord, fill } from './words.ts';
 
 const templates = new WeakMap<EngineContent, Templates>();
-
-/** "13 Leaffall". */
-function dateOf(content: EngineContent, tick: number): string {
-  const c = clockAt(tick, content.calendar);
-  return `${c.day} ${content.calendar.monthNames[c.month] ?? ''}`;
-}
 
 const isLine = (e: SimEvent | Stub): e is SimEvent => 'data' in e;
 
@@ -46,7 +42,7 @@ function sentenceOf(
 ): Sentence {
   const w = content.annals.decided;
   const words = {
-    date: dateOf(content, c.at),
+    date: dayMonth(content.calendar, c.at),
     title: c.title,
     plate: c.plate,
     best: wordsOfLine(world, content, c.best),
@@ -64,7 +60,7 @@ function sentenceOf(
           ? w.best
           : w.many;
   const by = c.undoneYou ? w.until : w.changed;
-  const until = c.undone ? ` ${fill(by, { date: dateOf(content, c.undone) })}` : '';
+  const until = c.undone ? ` ${fill(by, { date: dayMonth(content.calendar, c.undone) })}` : '';
   const text = `${fill(head, words)} ${fill(tail, words)}${until}`;
   return {
     section,
@@ -103,4 +99,12 @@ export function decidedYear(world: WorldState, content: EngineContent, year: num
   return choicesOf(world, content)
     .filter((c) => clockAt(c.at, content.calendar).year === year)
     .map((c) => sentenceOf(world, content, c, 'decided'));
+}
+
+/** The promise's judgement, written as the year turned (purpose `judge.ts`, V-418). */
+export function promisedYear(world: WorldState, content: EngineContent): Sentence[] {
+  const e = judgedLine(world);
+  if (!e || e.tick !== world.tick) return [];
+  const text = wordsOfLine(world, content, e.id);
+  return [{ section: 'promised', text, lines: [e.id], weight: 0 }];
 }

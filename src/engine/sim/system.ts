@@ -59,3 +59,7 @@ export function contextFor(world: WorldState, sim: Sim, system: System): SystemC
     hooks: sim.hooks,
   };
 }
+
+/** A player's order that can't be: its line says why, citing the order. */
+export const refuse = (ctx: SystemContext, kind: string, reason: string, cause: number): void =>
+  void ctx.emit('command.refused', { causes: [cause], data: { kind, reason } });

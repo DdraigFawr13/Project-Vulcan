@@ -57,7 +57,8 @@
     { "id": "elders-wise", "about": "colony", "text": "the old ones knew best" },
     { "id": "valley-hard", "about": "colony", "text": "this valley has known hard times" },
     { "id": "river-hungry", "about": "place", "text": "the river takes what it is not given" },
-    { "id": "knockers", "about": "place", "text": "the knockers in the hill knock to warn of a fall" }
+    { "id": "knockers", "about": "place", "text": "the knockers in the hill knock to warn of a fall" },
+    { "id": "word-broken", "about": "colony", "text": "a promise is worth little in this valley" }
   ],
   "tales": [
     { "id": "beast", "event": "wild.attacked", "truth": 1, "belief": "woods-dangerous", "from": 1, "song": ["The Lay of {name} and the {species}", "When the {Species} Came for {name}", "{name} and the {Species} of {Month}"], "bynames": ["", "", "Lucky", "Wolfbait"], "spares": [[], [], ["Twice-spared", "Wolf-dodger"], ["Wolf-bitten", "Torn-coat"]], "levels": [
@@ -329,6 +330,11 @@
       "The tunnel on level {level} fell in: {why}.",
       "The hill came down on level {level}, and there was knocking in the rock before it fell.",
       "The knockers knocked on level {level} and nobody listened, and the hill came down."
+    ] },
+    { "id": "promise-broken", "event": "promise.broken", "truth": 1, "belief": "word-broken", "from": 1, "word": true, "levels": [
+      "{asker} was promised something here once.",
+      "The valley promised {asker} \"{promise},\" and broke it.",
+      "They swore \"{promise}\" to {asker}'s face, and broke it the day it suited them."
     ] }
   ]
 }

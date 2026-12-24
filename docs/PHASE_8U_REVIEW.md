@@ -1,6 +1,6 @@
 # Phase 8U review (Firelit cloth), 2026-12-23
 
-The `phase-review` for Phase 8U, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Data, scripts and pictures: `/mnt/project-files/vulcan/8u-review/`. Morgan's page: https://claude.ai/artifact/L48dDGGkt5XUHFATuBNgrd. Round: `questions-8u-review-1` on the form inbox. Decision row: V-418.
+The `phase-review` for Phase 8U, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Data, scripts and pictures: `/mnt/project-files/vulcan/8u-review/`. Morgan's page: https://claude.ai/artifact/L48dDGGkt5XUHFATuBNgrd. Round: `questions-8u-review-1` on the form inbox. Decision row: V-419.
 
 ## 1. State
 
@@ -60,7 +60,7 @@ From thread-times: `npm run check` 47 to 123 s against 40 s, `check:all` 303 to 
 
 Defaults, vetoable: fix findings 1 to 8; small valleys back within 10%; time the checks on a quiet container, then trim; close `questions-8u-s8-1` on its recommendations; no full audit now (VER-09 offer).
 
-## 7. Answers (V-418)
+## 7. Answers (V-419)
 
 Morgan, 2026-12-23: "Go with all as recommended". Every recommendation, no default vetoed, nothing added; for question 4 that means a real phone is still untried. One fresh thread builds:
 

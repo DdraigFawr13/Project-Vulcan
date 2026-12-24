@@ -53,6 +53,14 @@ export function addCause(
   return line;
 }
 
+/** Halves the cause that came with `line`, while it still counts (a broken promise mended, V-418). */
+export function easeCause(ctx: SystemContext, line: number): void {
+  const row = causesOf(ctx.world).find((c) => c['line'] === line);
+  if (!row) return;
+  row['by'] = Math.trunc((row['by'] as number) / 2);
+  settle(ctx);
+}
+
 /** Drops the causes whose days are over. */
 export function expire(ctx: SystemContext): void {
   const gone = causesOf(ctx.world).filter((c) => (c['until'] as number) <= ctx.world.tick);
