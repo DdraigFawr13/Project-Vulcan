@@ -26,6 +26,7 @@ export {
   INN_TAVERN,
   INN_TITHE,
   hallName,
+  setBuild as setBuildWant,
   wantOf as buildWantOf,
 } from './houses.ts';
 export { bedSpot, builtHome, homeFor, householdOf, othersHome, sleepsIn } from './beds.ts';
@@ -96,7 +97,7 @@ export {
 } from './wants.ts';
 export { HEARTH, openGround } from './hearths.ts';
 export { tavernHouse } from './tavern.ts';
-export { barnHouse, barnSpot } from './tithebarn.ts';
+export { askSpot, barnHouse, barnSpot } from './tithebarn.ts';
 export { schoolHouse, schoolRoom } from './school.ts';
 export {
   buildWell,

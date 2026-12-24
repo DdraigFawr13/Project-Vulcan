@@ -5,7 +5,7 @@
 // the asker's side settles it: done, late, or passed, each a line; what that costs is theirs.
 import type { EntityRow, GoodAskDef } from '../core/index.ts';
 import { addEntity, alive } from '../entity/index.ts';
-import { barnSpot } from '../build/index.ts';
+import { askSpot } from '../build/index.ts';
 import { emptyAsk, foodDays, heldOf, layItem, layTool, restOf } from '../goods/index.ts';
 import { bookName, keptBooks } from '../teach/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -64,7 +64,7 @@ export function addAsk(ctx: SystemContext, a: NewAsk): EntityRow {
  * cart). */
 export function giveBack(ctx: SystemContext, a: EntityRow, cause: number): void {
   const { world, content } = ctx;
-  const at = barnSpot(world) ?? restOf(world, content);
+  const at = askSpot(world, content);
   for (const [kind, n] of heldOf(a)) {
     const def = content.items.find((d) => d.id === kind);
     if (def?.tool)

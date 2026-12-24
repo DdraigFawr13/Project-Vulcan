@@ -89,4 +89,5 @@ export {
   type Ready,
 } from './knap.ts';
 export { WALK_FIELDS, stepAlong, walkOrWade, walkTo, wander } from './walk.ts';
+export { freeBeds } from './odds.ts';
 export { readSky, skyOf, stormFirst, warnedNow } from './sky.ts';

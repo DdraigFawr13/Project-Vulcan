@@ -14,7 +14,7 @@ import { personName, personOf, tableOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { aheadOf } from './ahead.ts';
 import { entryOf } from './collect.ts';
-import { decidedYear } from './decided.ts';
+import { decidedYear, promisedYear } from './decided.ts';
 import { markSaid, sayOf } from './say.ts';
 import {
   groupsOf,
@@ -176,6 +176,7 @@ export function writeYear(
   const last = content.calendar.seasons.length - 1;
   const lastRows = rows.filter((r) => r['season'] === last);
   const sentences = [
+    ...promisedYear(world, content),
     ...decidedYear(world, content, year),
     ...seasonsOf(world, content, year),
     ...listedOf(content, groups),

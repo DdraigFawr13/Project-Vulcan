@@ -1,9 +1,10 @@
-// Carrying what an ask wants to the tithe barn (6C Slice 3, V-225). A taken-up ask is work at the
+// Carrying what an ask wants to the tithe barn, or beside the cart before one stands (V-418) (6C
+// Slice 3, V-225). A taken-up ask is work at the
 // colony's priority for it (crafts askwork.ts); for goods it is carrying: the nearest free stack
-// that fits (the store's first), picked up as a load marked `ask` and carried into the barn, where
+// that fits (the store's first), picked up as a load marked `ask` and carried there, where
 // it is set apart on the ask and stops being an item. Nobody is sent (V-041).
 import type { EntityRow } from '../core/index.ts';
-import { barnSpot } from '../build/index.ts';
+import { askSpot, barnSpot } from '../build/index.ts';
 import { fitsAsk, inStore, itemsOf, layItem, madeForOther, setApart } from '../goods/index.ts';
 import { stillWanted } from '../goods/index.ts';
 import { takeFrom } from '../goods/index.ts';
@@ -40,10 +41,10 @@ export function askItem(ctx: SystemContext, p: EntityRow, a: EntityRow): EntityR
   return best;
 }
 
-/** Taking up carrying for ask `a`: with the barn standing, nobody else on the way and something
+/** Taking up carrying for ask `a`: with nobody else on the way and something
  * that fits lying free, they walk to it. */
 export function takeUpAskHaul(ctx: SystemContext, p: EntityRow, a: EntityRow): boolean {
-  if (!barnSpot(ctx.world) || (a['going'] as number[]).length || !stillWanted(a)) return false;
+  if ((a['going'] as number[]).length || !stillWanted(a)) return false;
   const item = askItem(ctx, p, a);
   if (!item || !walkTo(ctx, p, spotOf(item))) return false;
   a['going'] = [p.id];
@@ -68,20 +69,20 @@ export function askPickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): bo
   return true;
 }
 
-/** A minute carrying an `ask` load: to the barn, then into it, set apart on the ask; a line once
+/** A minute carrying an `ask` load: to its place (`askSpot`), then set apart on the ask; a line once
  * the ask has all it wants. True while it is theirs to see to; false when the load went back to
  * the colony (deliver it as any other). */
 export function deliverAsk(ctx: SystemContext, p: EntityRow, load: EntityRow): boolean {
   const { world } = ctx;
   const a = askOf(ctx, p);
-  const at = barnSpot(world);
+  const at = askSpot(world, ctx.content);
   const back = () => {
     load['state'] = '';
     if (a) a['going'] = [];
     p['ask'] = 0;
     return false;
   };
-  if (!a || !at) return back();
+  if (!a) return back();
   if (!same(spotOf(p), at)) return walkTo(ctx, p, at) || back();
   setApart(a, load['kind'] as string, load['count'] as number);
   takeFrom(world, load, load['count'] as number);
@@ -91,7 +92,10 @@ export function deliverAsk(ctx: SystemContext, p: EntityRow, load: EntityRow): b
     ctx.emit('ask.ready', {
       causes: [a['line'] as number, a['answer'] as number].filter((l) => l > 0),
       actors: [p.id],
-      data: { what: a['what'] as string, asker: a['asker'] as string },
+      data: {
+        ...{ what: a['what'] as string, asker: a['asker'] as string },
+        where: barnSpot(world) ? 'in the tithe barn' : 'beside the cart',
+      },
     });
   return true;
 }

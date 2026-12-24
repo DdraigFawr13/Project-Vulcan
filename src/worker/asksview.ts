@@ -7,6 +7,7 @@ import {
   alive,
   favourAt,
   asksOf,
+  barnSpot,
   keptBooks,
   clockAt,
   list,
@@ -155,11 +156,12 @@ function progressOf(world: WorldState, a: EntityRow): string {
     const kept = keptBooks(world).length;
     return `Taken from the schoolroom shelf on the day: ${kept} book${kept === 1 ? '' : 's'} there now.`;
   }
+  const at = barnSpot(world) ? 'in the tithe barn' : 'beside the cart';
   const where = a['source'] === 'faith' ? ' It is laid at the shrine on the day.' : '';
-  if (got >= count) return `Ready: ${got} of ${count} set apart in the tithe barn.${where}`;
+  if (got >= count) return `Ready: ${got} of ${count} set apart ${at}.${where}`;
   const head = a['tool']
     ? `Not made yet: ${got} of ${count}.`
-    : `${got} of ${count} set apart in the tithe barn.`;
+    : `${got} of ${count} set apart ${at}.`;
   return `${head}${a['tool'] ? triesOf(world, a) : ''}`;
 }
 

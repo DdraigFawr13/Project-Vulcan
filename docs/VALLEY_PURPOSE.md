@@ -4,7 +4,7 @@ Detail for Slice 5 of `docs/phases/PHASE_8P.md`: the founding promise and the se
 
 ## Mock-up (2026-12-23)
 
-Round `questions-p8p-s5-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; page https://claude.ai/artifact/9CV3wGNFsU8tLUQ34gUhw2. Recommendations taken as answers; the round stays open for changes. Runners, data and pictures: project files `vulcan/p8p-s5-mockup/`.
+Round `questions-p8p-s5-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; page https://claude.ai/artifact/9CV3wGNFsU8tLUQ34gUhw2. Answered 2026-12-23: every recommendation. Runners, data and pictures: project files `vulcan/p8p-s5-mockup/`.
 
 Measured on main `d04f5a6`, one 337-day run each: no input, then two runs (A, B) with a promise's laws set on day 1 and an aim backed on days 84, 168 and 252.
 
@@ -57,7 +57,6 @@ Offered at each season's turn from the first summer: two or three, fewer or none
 
 | Aim | Offered when | Lever | Met when (first guess) |
 | --- | --- | --- | --- |
-| Lay in food for the winter | autumn, the store will not last the winter | food Plenty, fields first, Feasts Few | the store lasts half as long again |
 | A home for every household | someone has none and none is being built | houses first, wood Plenty | everyone has one |
 | Sixty firewood before the snow | autumn, under 60 | firewood Plenty, kept until spring | 60 ready |
 | Thirty herbs on the shelf | summer, under 30 | herbs Plenty | 30 ready |
@@ -79,3 +78,28 @@ The Moot page opens with the promise (kept or broken so far, what breaks it) and
 - With no choice made, histories must stay as today, so headless runs and pinned tests hold.
 - The spring recap is several screens long: aims at its foot would not be seen.
 - Not tried: how much a broken promise should weigh. Start near standing −10 broken, +8 for a year kept, and measure.
+
+## Build (V-418, 2026-12-24)
+
+Engine `src/engine/purpose/`, content `purpose.json`. With no promise and no aim, Smoke 2's first 168 days match main line for line.
+
+Measured, a year each on Smoke 2, Tallow 1 and Anvil 1 with nothing chosen and with three sets of choices, then trials of the aims not reached (Crow 1 and Glen 1 beside them). 38 backed, 26 met.
+
+| Aim | Backed: met | Days to meet | With no input, by the season's end |
+| --- | --- | --- | --- |
+| Homes | 6 of 6 | 3 to 23 | met 3 of 3: now offered least |
+| An ask | 4 of 4 | 1 to 7 | 0 of 3 |
+| Herbs, 30 | 4 of 4 | 1 to 2 | 1 of 3 |
+| Firewood, 60 | 4 of 4 | the same day | 0 of 3 |
+| Clothes, 5 | 3 of 6: winter all, summer none | 3 to 69 | 0 of 6 |
+| Empty bed | 1 of 6 | 39 | 2 of 5 |
+| Tavern | 1 of 1 | 6 | 0 of 1 |
+| Iron, 10 | 1 of 2 | 71 | 0 of 2 |
+| Pupils | 1 of 2 | 66 | none offered |
+| Safe doors | 1 of 1 | 83 | none offered |
+| Winter food | 0 of 2, dropped | | 0 of 1 |
+
+- **Food dropped:** backed, the store ended autumn at 9 and 25 days against aims of 119 and 81; with nothing done, 13 days.
+- **For the balance slice:** firewood and herbs are met within two days, so they ask little; an open door brings nobody sooner.
+- The nine year-long runs with a promise all kept it; standing ended the year at 45 to 70, against 38 to 44 with nothing chosen. Cards in year 1: 6 to 12.
+- "Somebody starves" is read as "the store ran out and folk went to bed hungry": nobody starves to death here.
