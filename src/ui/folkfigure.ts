@@ -143,15 +143,21 @@ function sew(g: CanvasRenderingContext2D, l: Look, k: number): void {
   }
 }
 
-/** Pictures by what they show, so a figure is sewn once. */
+/** Pictures by what they show, so a figure is sewn once; the last KEEP used, as people come, grow
+ * up and go. */
 const kept = new Map<string, HTMLCanvasElement>();
+const KEEP = 160;
 
 /** The picture of `p` standing in the band, for the screen's own pixels, `zoom` times as big. */
 export function figure(p: PersonView, zoom = 1): { canvas: HTMLCanvasElement; head: number } {
   const look = lookOf(p);
   const key = JSON.stringify([look, zoom]);
   const have = kept.get(key);
-  if (have) return { canvas: have, head: headTop(look) };
+  if (have) {
+    kept.delete(key);
+    kept.set(key, have); // now the newest
+    return { canvas: have, head: headTop(look) };
+  }
   const ratio = Math.min(3, Math.max(1, window.devicePixelRatio || 1)) * zoom;
   const canvas = document.createElement('canvas');
   canvas.className = 'sewn';
@@ -164,6 +170,7 @@ export function figure(p: PersonView, zoom = 1): { canvas: HTMLCanvasElement; he
     sew(g, look, scaleOf(look));
   }
   kept.set(key, canvas);
+  if (kept.size > KEEP) kept.delete(kept.keys().next().value!);
   return { canvas, head: headTop(look) };
 }
 
@@ -171,7 +178,9 @@ export function figure(p: PersonView, zoom = 1): { canvas: HTMLCanvasElement; he
 export function standing(p: PersonView, zoom: number): HTMLElement {
   const stand = document.createElement('span');
   stand.className = 'stands';
-  stand.append(figure(p, zoom).canvas);
+  const { canvas, head } = figure(p, zoom);
+  stand.style.setProperty('--head', `${head / FIGURE.h}`);
+  stand.append(canvas);
   return stand;
 }
 

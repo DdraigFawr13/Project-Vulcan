@@ -8,7 +8,7 @@ import { el } from './dom.ts';
 import { face } from './folkfigure.ts';
 import { WORDS } from './stepper.ts';
 import { thread, threadTop } from './thread.ts';
-import { commonLevel, grouped } from './workheads.ts';
+import { commonLevel, grouped, levelsDiffer } from './workheads.ts';
 
 type Job = WalkerView['work'][number];
 
@@ -161,11 +161,17 @@ export class ByWork {
     const can = skill ? `, can reach ${skill.potential}` : '';
     name.setAttribute('aria-label', `${p.name}, ${say}${can}`);
     name.addEventListener('click', () => this.deps.person(p));
-    const level = commonLevel(jobs.map((j) => this.deps.level(p, j)));
+    const levels = jobs.map((j) => this.deps.level(p, j));
     const stops = WORDS.map((w) => ({ name: `${what} for ${p.name}: ${w}` }));
     row.append(
       name,
-      thread(`${what} for ${p.name}`, stops, level - 1, (i) => this.deps.send(p, jobs, i + 1)),
+      thread(
+        `${what} for ${p.name}`,
+        stops,
+        commonLevel(levels) - 1,
+        (i) => this.deps.send(p, jobs, i + 1),
+        levelsDiffer(levels),
+      ),
     );
     for (const j of jobs) this.deps.declined(row, p, j);
     return row;

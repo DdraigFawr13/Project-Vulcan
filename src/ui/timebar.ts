@@ -26,6 +26,8 @@ export interface TimeActions extends Pick<
   stops(): void;
   /** The speed list or the tray opened: the map's lists fold. */
   opened(): void;
+  /** Whether a recap is on the screen. */
+  recapUp(): boolean;
   /** Stay here, on the card of a jump that stopped early. */
   stay(): void;
 }
@@ -206,7 +208,7 @@ export class TimeBar {
 
   /** The newest open decision card, up only while paused, over the stop card's place. */
   private showDecision(card: CardView | undefined, paused: boolean): void {
-    this.decision.show(card, paused);
+    this.decision.show(card, paused, this.actions.recapUp());
     if (this.decision.open) this.card.hidden = true;
   }
 

@@ -161,9 +161,6 @@
 /* The recap page (slice 3, drawn anew in 8U Slice 6): a large title over its season, those it tells
    of standing on the green, a heading a paragraph with the lines it tells under its "why?", and
    Turn off recaps and Carry on pinned at its foot. */
-.panel[data-kind='recap'] {
-  z-index: 2;
-}
 .frieze {
   display: flex;
   min-width: 0;

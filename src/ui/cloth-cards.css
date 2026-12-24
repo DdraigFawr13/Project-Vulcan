@@ -147,12 +147,13 @@
   height: 58px;
   overflow: hidden;
 }
-/* The figure stands at the foot of its canvas, with room over and beside it for what it carries. */
+/* The canvas has room over and beside the figure, so it is hung from the top of the head
+   (`--head`, a share of its height), whoever is tallest. */
 #hud .decision .stands canvas.sewn {
   display: block;
   width: 84px;
   height: 100px;
-  margin: -42px 0 0 -22px;
+  margin: calc(2px - 100px * var(--head, 0)) 0 0 -22px;
 }
 .decision .cost.warn,
 .setting p.warn,

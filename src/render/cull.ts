@@ -2,26 +2,37 @@
 // of small pictures (plants, goods, floors) over the whole valley, and Phaser sends every one to
 // the screen each frame wherever it stands. This marks those outside the view as not for this
 // camera just before each frame; whether a picture is shown at all stays with whoever made it.
+// A name on the map goes too while it would print through the bar's own words.
 import Phaser from 'phaser';
 import { TILE } from './frames.ts';
-import { inSpan, viewOf } from './view.ts';
+import { inSpan, underBar, viewOf } from './view.ts';
 
 /** Map px kept past the view's edges, for pictures that sway or stand off their tile. */
 const SPARE = TILE * 2;
 
-export function cullEachFrame(scene: Phaser.Scene): void {
+type Drawn = Phaser.GameObjects.Image | Phaser.GameObjects.Text;
+
+function mark(one: Drawn, cam: Phaser.Cameras.Scene2D.Camera, seen: boolean): void {
+  if (seen) one.cameraFilter &= ~cam.id;
+  else one.cameraFilter |= cam.id;
+}
+
+/** `bar` is how much of the screen the bar at the top covers now, in px. */
+export function cullEachFrame(scene: Phaser.Scene, bar: () => number): void {
   scene.events.on(Phaser.Scenes.Events.PRE_RENDER, () => {
     const cam = scene.cameras.main;
     const { x, y, w, h } = viewOf(cam);
+    const under = (one: Phaser.GameObjects.Text) =>
+      underBar(one.getBounds().top, y, cam.zoom, bar());
     for (const one of scene.children.list) {
+      if (one instanceof Phaser.GameObjects.Text && one.visible) mark(one, cam, !under(one));
       if (!(one instanceof Phaser.GameObjects.Image) || !one.visible) continue;
       // A turned picture reaches no further than its two sides laid end to end.
       const size = one.displayWidth + one.displayHeight;
       const seen =
         inSpan(one.x, size, x - SPARE, x + w + SPARE) &&
         inSpan(one.y, size, y - SPARE, y + h + SPARE);
-      if (seen) one.cameraFilter &= ~cam.id;
-      else one.cameraFilter |= cam.id;
+      mark(one, cam, seen);
     }
   });
 }

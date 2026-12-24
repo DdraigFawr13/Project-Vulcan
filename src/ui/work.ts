@@ -11,7 +11,7 @@ import { el } from './dom.ts';
 import { dayStrip } from './daystrip.ts';
 import { LEVELS, WORDS } from './stepper.ts';
 import { thread, threadTop } from './thread.ts';
-import { commonLevel, grouped, visibleJobs, type Group } from './workheads.ts';
+import { commonLevel, grouped, levelsDiffer, visibleJobs, type Group } from './workheads.ts';
 
 export type Day = HoursView;
 
@@ -153,13 +153,14 @@ export class WorkSheet {
 
   /** The thread from first to last for one kind of work, or several set as one. */
   private cord(p: PersonView, jobs: readonly Job[], what: string): HTMLElement {
-    const at = commonLevel(jobs.map((j) => this.pending.get(`${p.id}:${j.job}`) ?? j.level));
+    const levels = jobs.map((j) => this.pending.get(`${p.id}:${j.job}`) ?? j.level);
     const label = `${what} for ${p.name}`;
     const stops = WORDS.map((w) => ({ name: `${label}: ${w}` }));
-    return thread(label, stops, at - 1, (i) => {
+    const pick = (i: number) => {
       for (const job of jobs) this.send(p, job, i + 1);
       this.actions.refresh();
-    });
+    };
+    return thread(label, stops, commonLevel(levels) - 1, pick, levelsDiffer(levels));
   }
 
   private jobRow(p: PersonView, w: WalkerView, job: Job): HTMLElement {

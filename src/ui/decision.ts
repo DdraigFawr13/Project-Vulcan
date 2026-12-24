@@ -75,11 +75,13 @@ export class DecisionCard {
     this.actions = actions;
   }
 
-  /** The snapshot's card, and whether play is paused (the card shows only then). */
-  show(card: CardView | undefined, paused: boolean): void {
+  /** The snapshot's card, and whether play is paused (the card shows only then). One that comes up
+   * as a page opens by itself (`under`, a recap) comes up as its line, in sight over that page. */
+  show(card: CardView | undefined, paused: boolean, under = false): void {
     if (card && this.answered.has(card.id)) card = undefined;
     if (card?.id !== this.card?.id) this.forget();
-    const changed = JSON.stringify(card) !== JSON.stringify(this.card);
+    const folds = under && paused && this.foldsUnder(card);
+    const changed = folds || JSON.stringify(card) !== JSON.stringify(this.card);
     this.card = card;
     // The choice made keeps up with its card: its words, and whether it breaks the promise now.
     this.chosen = card?.plates.find((p) => p.id === this.chosen?.id);
@@ -87,6 +89,13 @@ export class DecisionCard {
     this.root.hidden = !card || !paused;
     if (changed && card) this.draw();
     if (this.open !== was || (changed && this.open)) this.point();
+  }
+
+  /** Folds a card about to come up; whether it was not folded before. */
+  private foldsUnder(card: CardView | undefined): boolean {
+    if (!card || !this.root.hidden || card.id === this.foldedId) return false;
+    this.foldedId = card.id;
+    return true;
   }
 
   /** A world began or loaded: nothing answered yet. */

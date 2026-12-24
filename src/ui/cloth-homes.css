@@ -7,7 +7,7 @@
   flex-wrap: wrap;
   gap: 8px 0;
 }
-.home {
+:is(.homes, .homeline) .home {
   box-sizing: border-box;
   flex: none;
   display: grid;
@@ -18,7 +18,7 @@
   outline: 2px dashed var(--seam);
   outline-offset: -4px;
 }
-.home[hidden] {
+:is(.homes, .homeline) .home[hidden] {
   display: none;
 }
 .home h3 {

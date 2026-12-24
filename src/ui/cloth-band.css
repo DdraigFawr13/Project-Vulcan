@@ -46,6 +46,8 @@
   width: 104px;
   height: 124px;
   image-rendering: auto;
+  /* Wider than its place: a tap beside a figure is its neighbour's. */
+  pointer-events: none;
 }
 .folk .pname {
   align-self: center;
@@ -179,6 +181,10 @@
 }
 :is(.pslot, .bigface) .gface.known.s-air {
   stroke-width: 3.4;
+}
+/* Over the need word, never on it. */
+.pslot:has(.ntag:not([hidden]), .ptaken) :is(.hbadge, .gface) {
+  bottom: 46px;
 }
 /* A need under its line (V-391), and "taken" (P7 Slice 9), over the feet. */
 :is(.pslot, .bigface) :is(.ntag, .ptaken) {

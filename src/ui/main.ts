@@ -88,6 +88,7 @@ const hud = new Hud(
     togglePanel: (kind) => (panel.kind === kind ? closePanel() : openPanel(kind)),
     dismissed: () => saves.dismissed(),
     stay: () => sheets.stay(),
+    recapUp: () => panel.kind === 'recap',
     about: (id, below) => find.about(id, below, sheets.selected),
     face: (id) => sheets.face(id),
     stand: (id) => sheets.stand(id),

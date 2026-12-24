@@ -121,11 +121,9 @@ export function moodView(world: WorldState): MoodView {
   return {
     word: m.word,
     rank: m.rank,
-    causes: m.causes.map((c) => ({
-      name: c.name,
-      people: c.people,
-      by: Math.round(c.by / 100),
-      why: c.line,
-    })),
+    // One that moves it by less than half a point is no cause to show.
+    causes: m.causes
+      .map((c) => ({ name: c.name, people: c.people, by: Math.round(c.by / 100), why: c.line }))
+      .filter((c) => c.by !== 0),
   };
 }

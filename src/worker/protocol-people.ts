@@ -48,6 +48,8 @@ export interface NeedView {
   /** The word for it now (Hungry, Fed, Content...); `low` while under its warning line. */
   word: string;
   low: boolean;
+  /** The mood alone: the lowest there is, Miserable, which is an alert. */
+  worst?: true;
   /** The line that explains it, for "why?". */
   why: number;
   /** What feeds it now, in words (P3.5): "plain room", "own bedroom"; beauty and privacy only. */

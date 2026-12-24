@@ -31,7 +31,7 @@ Ornament never costs readability.
 | `bang`, `bang-ground` | "needs an answer": red on white in a red ring, always with a mark or count |
 | `mood-ok`, `mood-low`, `mood-bad` | moss, amber and red threads: mood, need, memory, health and progress |
 | `gilt`, `gilt-leaf` | magic's school marks only, never text (V-338) |
-| `map-*`, `blood` | marks drawn on the map, which keep their look until Phase 8U Slice 7 |
+| `map-*`, `blood` | marks drawn on the map, which keep their own look |
 
 Text is at least 4.5 to 1 on every cloth it can lie on, measured under the weave's lightest thread; seams and mood threads are at least 3 to 1 on plum. The test measures both, so a new colour or cloth goes in its lists.
 

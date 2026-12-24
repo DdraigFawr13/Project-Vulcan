@@ -184,25 +184,30 @@ export class Band {
   }
 }
 
+/** Writes `text` only when it changes: snapshots come many times a second. */
+const say = (e: HTMLElement, text: string): void => {
+  if (e.textContent !== text) e.textContent = text;
+};
+
 /** Dresses `slot` in what the walker's view says, and gives it in words. */
 function worn(slot: HTMLElement, w: WalkerView): string[] {
   const of = (cls: string) => slot.querySelector<HTMLElement>(`.${cls}`)!;
   const badge = w.health?.badge;
   const dead = badge === 'dead';
-  slot.classList.toggle('low', w.mood.low && w.mood.share >= 20);
-  slot.classList.toggle('bad', w.mood.low && w.mood.share < 20);
+  slot.classList.toggle('low', w.mood.low && !w.mood.worst);
+  slot.classList.toggle('bad', !!w.mood.worst);
   slot.classList.toggle('needs', !!w.needsYou);
   slot.classList.toggle('dead', dead);
   slot.classList.toggle('hurt', badge === 'hurt');
   // "!" on whoever needs the player; the dead have a "†" in its place until buried (P5.8).
   of('bang').hidden = !w.needsYou && !dead;
-  of('bang').textContent = dead ? '†' : '!';
+  say(of('bang'), dead ? '†' : '!');
   of('hbadge').hidden = badge !== 'hurt';
   // The worst of food, rest, warmth and water (V-391): amber once it is an alert.
   // Whoever needs the player shows why in its place.
   const tag = dead ? undefined : w.needsYou ? { word: w.needsYou, alert: true } : w.tag;
   of('ntag').hidden = !tag;
-  of('ntag').textContent = tag?.word ?? '';
+  say(of('ntag'), tag?.word ?? '');
   of('ntag').classList.toggle('alert', !!tag?.alert);
   // A dark path (6E Slice 5), for the player alone: hollow while secret, filled once known.
   const dark = w.dark?.now;

@@ -88,7 +88,6 @@ The rest of the band: people named in today's notable lines, newest first; then 
 Those Morgan would see were on the round's veto list; none was vetoed.
 
 - **Main screen.** A tap on a band figure opens their page, whose Show finds them on the map; a long name shortens. When more than four need you, the last spot turns ember and counts the rest. The line under the band shows the newest alert with its hour and "why?", and "2 more" when others are unread; a tap opens Alerts. The menu stays on every page, and the open word closes back to the map, as does ×.
-- **Between Slices 3 and 4.** People opens today's Work sheet, Stores opens Stock with a second tab for Build, Laws and Moot open today's Laws and Asks sheets, and the book opens its list with today's sheets behind it.
 - **People.** By home first, the homes with someone who needs you on top, then in the order they were built. Up to 24 people every face shows; above that each home is one line that opens in place. A home is named for the longest-living person who sleeps there ("Ketvald's home"); then "No home yet", then the dead not yet buried and the taken.
 - **By work.** One job at a time from a row of words, people in order of skill, the thread from first to last. The day strip, "may decline" lines and job groups stay as on today's sheet.
 - **Stores.** What Stock warns about today comes first; the order holds while the page is open. Tithe, flock, tools and what was sent back follow the goods.

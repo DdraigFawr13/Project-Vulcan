@@ -107,7 +107,7 @@ export class ValleyScene extends Phaser.Scene {
     this.snowFrame = ground(`${content.terrain.generator.rock.snowArt}.1`);
     const { fogArt } = content.terrain.generator.underground;
     this.dark = ground(`${fogArt}.1`);
-    cullEachFrame(this);
+    cullEachFrame(this, () => this.insets[0]);
     this.iceFrame = ground('tile.ice.1');
     this.featureFrames = content.features.map((f) => nature(f.art));
     const { kinds } = content.terrain;

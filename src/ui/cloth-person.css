@@ -338,8 +338,13 @@
 .bleeding {
   --dye: var(--mood-bad);
 }
-.healing {
+/* Healing is three short stitches across a closed cut, not the open cross. */
+:is(.figure, .legend) .healing {
   --dye: var(--mood-low);
+  background:
+    linear-gradient(var(--dye), var(--dye)) 50% 50% / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 12%, var(--dye) 12% 28%, transparent 28% 34%) 50%
+      50% / 100% 70% no-repeat;
 }
 :is(.figure, .legend) .lasting {
   background: linear-gradient(

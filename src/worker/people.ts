@@ -161,10 +161,28 @@ function askingOf(
   return { ...(tag && { tag }), ...(word && { needsYou: word }) };
 }
 
+/** `v` of the needs' and moods' scale, as a per cent. */
+const share = (v: number) => Math.round((v * 100) / content.life.scale);
+
+function moodBar(world: WorldState, p: EntityRow): NeedView {
+  const { life } = content;
+  const row = moodOf(world, p.id);
+  // Under the second word (Steady) the mood reads as a warning.
+  const lowAt = life.mood[1]?.at ?? 0;
+  return {
+    name: 'Mood',
+    share: share((row?.['value'] as number) ?? 0),
+    line: share(lowAt),
+    word: (row?.['word'] as string) ?? '',
+    low: ((row?.['value'] as number) ?? 0) < lowAt,
+    ...(row?.['word'] === life.alerts.miserable && { worst: true as const }),
+    why: (row?.['line'] as number) ?? 0,
+  };
+}
+
 /** A person's mood and needs as bars. */
 function barsOf(world: WorldState, p: EntityRow): { mood: NeedView; needs: NeedView[] } {
   const { life } = content;
-  const share = (v: number) => Math.round((v * 100) / life.scale);
   const needs = life.needs.map((def) => {
     const row = needOf(world, p.id, def.id);
     const value = (row?.['value'] as number) ?? 0;
@@ -180,18 +198,7 @@ function barsOf(world: WorldState, p: EntityRow): { mood: NeedView; needs: NeedV
       ...(feeds && { feeds }),
     };
   });
-  const row = moodOf(world, p.id);
-  // Under the second word (Steady) the mood reads as a warning.
-  const lowAt = life.mood[1]?.at ?? 0;
-  const mood = {
-    name: 'Mood',
-    share: share((row?.['value'] as number) ?? 0),
-    line: share(lowAt),
-    word: (row?.['word'] as string) ?? '',
-    low: ((row?.['value'] as number) ?? 0) < lowAt,
-    why: (row?.['line'] as number) ?? 0,
-  };
-  return { mood, needs };
+  return { mood: moodBar(world, p), needs };
 }
 
 /** Where everyone stands this tick (P2.3), with their needs (P2.2), for every snapshot. */

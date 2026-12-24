@@ -27,3 +27,8 @@ export function viewOf(cam: Lens): {
     h,
   };
 }
+
+/** Whether something whose top is at map px `top` starts under a bar `bar` screen px deep, in a view
+ * from map px `y` at `zoom`. */
+export const underBar = (top: number, y: number, zoom: number, bar: number): boolean =>
+  (top - y) * zoom < bar;

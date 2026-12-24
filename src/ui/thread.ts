@@ -20,12 +20,14 @@ export const threadHeld = (): boolean => !!held?.isConnected;
 /** How far a finger moves (px) before a tap is a slide. */
 const SLIDE = 10;
 
-/** The cord `label`, its knob at bead `on`; `pick` sends the lever for another bead. */
+/** The cord `label`, its knob at bead `on`; `pick` sends the lever for another bead. One thread over
+ * several levers that differ (`mixed`) sends for the bead it shows too: a tap there evens them. */
 export function thread(
   label: string,
   stops: readonly Stop[],
   on: number,
   pick: (bead: number) => void,
+  mixed = false,
 ): HTMLElement {
   const box = el('div', { class: 'thread', role: 'group', 'aria-label': label });
   box.style.setProperty('--beads', String(stops.length));
@@ -38,7 +40,7 @@ export function thread(
     b.setAttribute('aria-label', s.name);
     if (s.test) b.dataset['testid'] = s.test;
     if (s.under) b.append(el('small', {}, s.under));
-    b.addEventListener('click', () => set(i));
+    b.addEventListener('click', () => (mixed ? pick(i) : set(i)));
     box.append(b);
   });
   box.append(knob);
