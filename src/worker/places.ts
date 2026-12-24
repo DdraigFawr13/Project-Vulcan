@@ -18,6 +18,7 @@ import {
   piecesOf,
   rectOf,
   recordOf,
+  tableOf,
   woundName,
   type EntityRow,
   type SimEvent,
@@ -169,6 +170,7 @@ export function tilePlace(
     place.about = filled
       ? `${aboutOf(dead, diedLine?.tick ?? 0)}${date ? ` Lies here since ${date.day} ${date.monthName}, year ${date.year}.` : ''}`
       : fill(word('dugFor'), { name: dead['name'] as string });
+    Object.assign(place, lifeOf(world, dead));
     const by = personOf(world, grave['by']);
     if (by) place.rows.push(['buried by', fill(word('buriedBy'), { by: by['name'] as string })]);
     place.rows.push(['marker', grave['marker'] ? word('markerYes') : word('markerNo')]);
@@ -187,6 +189,12 @@ export function tilePlace(
   if (ground) add('Burial ground · ', ground['line']);
   return { place };
 }
+
+/** The way to the life of whoever lies here, while the valley keeps it (8P Slice 6). */
+const lifeOf = (world: WorldState, dead: EntityRow): Pick<PlaceView, 'life'> =>
+  tableOf(world, 'life').some((r) => r['person'] === dead.id)
+    ? { life: { id: dead.id, words: `Read ${dead['sex'] === 'm' ? 'his' : 'her'} life` } }
+    : {};
 
 /** The sickroom's bed row: "2: Hrakmar (broken leg), free", or "none yet" before a bed is made. */
 export function sickBeds(world: WorldState, house: EntityRow): string {

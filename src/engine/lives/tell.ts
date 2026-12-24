@@ -157,8 +157,8 @@ function openingOf(world: WorldState, content: EngineContent, p: EntityRow) {
   return { text: say(kind, slots), line };
 }
 
-/** A season's weightiest `most`, in the order they fell, no sentence twice. */
-function weightiest(moments: readonly Moment[], most: number): Moment[] {
+/** The weightiest `most` of `moments` (a season's, a year's), in the order they fell, no sentence twice. */
+export function weightiest(moments: readonly Moment[], most: number): Moment[] {
   const said = new Set<string>();
   return [...moments]
     .sort((a, b) => b.weight - a.weight || a.line - b.line)

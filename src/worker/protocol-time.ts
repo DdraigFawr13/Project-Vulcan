@@ -1,6 +1,7 @@
 // The player's clock (Phase 6T, V-191): speeds, jumps, what stops play and the recaps. Settings of
 // the worker, never game commands, so none enters the command log (V-041).
 import type { EventData } from '../engine/index.ts';
+import type { NextView } from './protocol-lives.ts';
 import type { LedgerLine } from './protocol.ts';
 
 /** 0 is paused; 1 to 6 run 10, 30, 100, 200, 400 and 800 game minutes a second. */
@@ -69,6 +70,8 @@ export interface RecapView {
   kicker: string;
   title: string;
   sections: { id: string; head?: string; sentences: { text: string; lines: LedgerLine[] }[] }[];
+  /** With nobody followed, whom the player might follow (8P Slice 6). */
+  suggest?: NextView[];
 }
 
 /** A decision card (Phase 8P Slice 2, V-390): its kicker, title and words, the plates whose lever

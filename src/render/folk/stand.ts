@@ -4,6 +4,7 @@
 import { BACK, SHUT } from './backheads.ts';
 import { coatParts, type CoatLook } from './coat.ts';
 import type { Placing } from './cover.ts';
+import { markParts } from './facemarks.ts';
 import { HEADS } from './heads.ts';
 import { armsOf, legsOf, trunkHurts } from './limbs.ts';
 import { breadthOf, feetOf, headOf, heightOf, isChild, type Look } from './look.ts';
@@ -96,7 +97,8 @@ function head(l: Look, v: Stance, at: Placing): Laid[] {
   // Cheeks are one lost pixel at this size.
   const parts = laid(rows[l.race], l, at).filter((p) => p.dye !== 'rosy');
   for (const p of parts) p.eye = !!p.flat && EYES.has(p.dye);
-  return v.lying ? [...parts, ...laid(SHUT, l, at)] : parts;
+  const mark = markParts(l, v.facing).map(([path, dye, , flat]) => ({ path, dye, at, flat }));
+  return [...parts, ...(v.lying ? laid(SHUT, l, at) : []), ...mark];
 }
 
 const fallsBehind = (l: Look, v: Stance): boolean =>

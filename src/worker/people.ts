@@ -22,6 +22,7 @@ import { feedsOf } from './comfort.ts';
 import { healthOf } from './healthview.ts';
 import { doingOf, nowOf } from './doing.ts';
 import { dressesOf } from './dress.ts';
+import { marksOf } from './faces.ts';
 import { lawOfWalker } from './law.ts';
 import { memoriesView, thoughtView } from './memoryview.ts';
 import { selfView } from './selfview.ts';
@@ -50,6 +51,7 @@ export function peopleOf(world: WorldState): PersonView[] {
   const traits = world.entities['trait'] ?? [];
   const { band } = content;
   const dresses = dressesOf(world.entities['person'] ?? []);
+  const marks = marksOf(world, world.entities['person'] ?? []);
   return faces(world).map((p) => {
     const own = band.skills.flatMap((id) => {
       const row = skills.find((s) => s['person'] === p.id && s['skill'] === id);
@@ -89,6 +91,7 @@ export function peopleOf(world: WorldState): PersonView[] {
         hair: p['hair'] as string,
         hairColour: p['hairColour'] as string,
         dress: dresses.get(p.id)!,
+        ...(marks.has(p.id) && { mark: marks.get(p.id)! }),
       },
       x: p['x'] as number,
       y: p['y'] as number,

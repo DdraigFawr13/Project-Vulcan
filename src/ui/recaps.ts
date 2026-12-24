@@ -102,6 +102,8 @@ export interface RecapDeps {
   whose(line: LedgerLine): PersonView | undefined;
   /** Backs an aim, from the recap that opens with those on offer (8P Slice 5). */
   back(aim: string): void;
+  /** Whom to follow, on a recap at its turn (8P Slice 6). */
+  suggest(r: RecapView): HTMLElement[];
   /** Whether they are dead, taken or away, and so stand grey. */
   lost(p: PersonView): boolean;
 }
@@ -165,6 +167,7 @@ export class Recaps {
     // First, for a recap is several screens long (V-417).
     this.aims = offers && recapAims(offers, (aim) => this.deps.back(aim));
     if (this.aims) rows.push(this.aims);
+    if (resume !== undefined) rows.push(...this.deps.suggest(r));
     for (const s of r.sections) {
       if (s.head) rows.push(el('h4', {}, s.head));
       const p = el('p', { 'data-section': s.id }, s.sentences.map((t) => t.text).join(' '));

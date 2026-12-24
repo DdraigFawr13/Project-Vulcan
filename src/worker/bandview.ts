@@ -1,6 +1,6 @@
 // The band under the map (8U Slice 3, docs/FIRELIT_CLOTH.md "Who needs you"): who needs the player
-// and why in a word, and the order everyone stands in: those who need you, then people in today's
-// notable lines, then pins, then the latest news before today, then whoever has lived here longest.
+// and why in a word, and the order everyone stands in: those who need you, then whoever the player
+// follows, then people in today's notable lines, then pins, then the latest news before today, then whoever has lived here longest.
 // The page lays out as many as fit and counts the rest. A pure read of the world; what the feed
 // remembers (who stood where, and since when) is the worker's and never in the save.
 import { content } from '../content/index.ts';
@@ -68,6 +68,7 @@ function ranked(
   people: readonly EntityRow[],
   notable: (e: SimEvent) => boolean,
   pins: readonly number[],
+  followed: number | undefined,
 ): number[] {
   const here = new Set(people.map((p) => p.id));
   const today = Math.floor(world.tick / TICKS_PER_DAY) * TICKS_PER_DAY;
@@ -86,8 +87,9 @@ function ranked(
     (a, b) =>
       away(a) - away(b) || (a['arrived'] as number) - (b['arrived'] as number) || a.id - b.id,
   );
-  return [...new Set([...now, ...pins, ...before, ...rest.map((p) => p.id)])].filter((id) =>
-    here.has(id),
+  const first = followed === undefined ? [] : [followed];
+  return [...new Set([...first, ...now, ...pins, ...before, ...rest.map((p) => p.id)])].filter(
+    (id) => here.has(id),
   );
 }
 
@@ -105,17 +107,22 @@ export function bandFeed() {
   /** The tick the places last changed, and the last look at the news. */
   let [since, looked] = [-Infinity, -Infinity];
   let pins: readonly number[] = [];
+  let followed: number | undefined;
   let moved = true;
   let sent: readonly number[] | undefined;
   return {
     /** A world began or loaded. */
     reset(): void {
-      [order, pins, moved, sent] = [[], [], true, undefined];
+      [order, pins, followed, moved, sent] = [[], [], undefined, true, undefined];
       [since, looked] = [-Infinity, -Infinity];
     },
     /** The page's pins, newest first: a setting of this device, never a command. */
     pin(ids: readonly number[]): void {
       [pins, moved] = [ids, true];
+    },
+    /** Whom the page follows, a setting like the pins: first after those who need the player. */
+    follow(id: number | undefined): void {
+      [followed, moved] = [id, true];
     },
     next(
       world: WorldState,
@@ -129,7 +136,7 @@ export function bandFeed() {
       // Within the hour the places stand; newcomers go to the end.
       const base = settled
         ? [...new Set([...order.filter((id) => here.has(id)), ...here])]
-        : ranked(world, people, notable, pins);
+        : ranked(world, people, notable, pins, followed);
       // Those who need the player come first, each in the place they had among them.
       const had = [...new Set([...order, ...base])].filter((id) => needy.has(id) && here.has(id));
       const next = [...had, ...base.filter((id) => !needy.has(id))];

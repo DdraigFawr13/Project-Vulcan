@@ -28,6 +28,10 @@ export interface PersonSources {
   folk: Folk;
   /** Their pin button (pins.ts), by the name. */
   pin(p: PersonView): HTMLElement[];
+  /** Follow, and the way to their life (8P Slice 6). */
+  follow(p: PersonView): HTMLElement[];
+  /** The life of one dead or taken, and what tells that it changed. */
+  life: { rows(id: number): HTMLElement[]; key(id: number): string };
   /** The open person's Work tab rows, from the Work sheet. */
   work(p: PersonView, w: WalkerView | undefined): HTMLElement[];
   /** The ledger lines the page holds, oldest first. */
@@ -103,9 +107,9 @@ export class PersonSheet {
    * anything else it shows has changed, but never under a finger on a thread. */
   setWalkers(walkers: readonly WalkerView[]): void {
     this.walkers = walkers;
-    if (this.id === undefined || this.p?.taken || threadHeld()) return;
+    if (this.id === undefined || threadHeld()) return;
     if (this.key() !== this.drawn) return this.panel.redraw(() => this.draw());
-    this.fill();
+    if (!this.p?.taken) this.fill();
   }
 
   /** New ledger lines: an open Memory page shows them. */
@@ -139,8 +143,9 @@ export class PersonSheet {
 
   private key(): string {
     const [p, w] = [this.p!, this.walker()];
+    if (p.taken) return `T:${this.sources.life.key(p.id)}`;
     if (w?.stranger) return `S:${JSON.stringify(w.stranger)}`;
-    if (isDead(w)) return `D:${healthKey(w?.health)}${this.last()}`;
+    if (isDead(w)) return `D:${healthKey(w?.health)}${this.sources.life.key(p.id)}`;
     const said = {
       ties: () => tiesKey(p, w, this.sources.folk),
       needs: () => String(w?.needs.length),
@@ -155,12 +160,17 @@ export class PersonSheet {
   private draw(): void {
     const p = this.p!;
     const w = this.walker();
-    const { folk, lines, pin } = this.sources;
+    const { folk, lines, pin, life } = this.sources;
     this.drawn = this.key();
     const page = (title: string, sub: string, rows: HTMLElement[], beside: HTMLElement[]) =>
       this.panel.showView('person', title, rows, { sub, beside });
     if (p.taken)
-      return page(p.name, `${p.raceName}, taken by the Fair Folk`, takenPage(p, p.taken), pin(p));
+      return page(
+        p.name,
+        `${p.raceName}, taken by the Fair Folk`,
+        [...takenPage(p, p.taken), ...life.rows(p.id)],
+        pin(p),
+      );
     if (w?.stranger)
       return page(
         `${p.name} of ${p.home}`,
@@ -171,7 +181,12 @@ export class PersonSheet {
     const name = p.byname ? `${p.name} “${p.byname}”` : p.name;
     const title = p.home ? `${name} of ${p.home}` : name;
     if (w && isDead(w))
-      return page(title, `${p.raceName}, ${p.age}`, deadPage(p, w, folk, lines), pin(p));
+      return page(
+        title,
+        `${p.raceName}, ${p.age}`,
+        deadPage(p, w, folk, lines, life.rows(p.id)),
+        pin(p),
+      );
     const rows = this.body(p, w);
     this.panel.showView('person', title, rows, {
       sub: subLine(p, w),
@@ -189,7 +204,8 @@ export class PersonSheet {
     if (this.tab === 'ties') {
       const [web, ...rest] = tiesRows(p, w, folk);
       now[0]!.classList.add('seamed');
-      return [web!, ...rest.slice(0, -1), ...now, rest.at(-1)!];
+      const follow = this.sources.follow(p);
+      return [web!, ...rest.slice(0, -1), ...now, ...follow, rest.at(-1)!];
     }
     now[0]!.classList.remove('seamed');
     const top = (...lead: HTMLElement[]) => topRow(bigFace(p, w, 96), [...lead, ...now]);

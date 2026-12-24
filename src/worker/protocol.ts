@@ -4,6 +4,7 @@
 // steps it, writes a ledger line or draws from an RNG stream.
 import type { HomeView, MagicSection, PersonView, WalkerView } from './protocol-people.ts';
 import type { AsksView } from './protocol-asks.ts';
+import type { LifeView } from './protocol-lives.ts';
 import type { Command, EventData } from '../engine/index.ts';
 import type { RegionView, ValleyPreview } from './protocol-region.ts';
 import type { SaveFile } from './save.ts';
@@ -64,6 +65,7 @@ export type ToWorker =
   /** Which recaps pause play at a running speed (V-191): the page's device switches. */
   | { type: 'setRecaps'; recaps: RecapSettings }
   | { type: 'setPins'; people: number[] } // this device's pins, newest first (8U Slice 3)
+  | { type: 'setFollow'; person?: number } // whom this device follows (8P Slice 6)
   /** On arrival, once, before the first tick: the band takes the cart to its second green. */
   | { type: 'lookAgain' }
   /** Jump ahead (V-191): as fast as the device allows, every tick run, then pause. */
@@ -79,6 +81,7 @@ export type ToWorker =
   | { type: 'inspect'; x: number; y: number; z?: number; again?: true }
   /** "why?": a ledger line's causes back to the world's first line. */
   | { type: 'why'; id: number }
+  | { type: 'life'; person: number } // a person's life page (8P Slice 6)
   /** The item page (P4.6): one tool or ingot stack and where it came from. */
   | { type: 'item'; id: number }
   /** The herd or pack page of an animal tapped on the map (Bundle 2). */
@@ -148,8 +151,10 @@ export interface LedgerLine {
   older?: true;
   /** Who the line is about (person ids), for a person's Ledger tab (P2.6). */
   actors?: number[];
+  of?: number; // the one followed, whose moment this is
   /** A notable line (content `events`): an alert, and play reacts as its stop kind is set. */
   notable?: true;
+  dire?: true; // an alert of a death or an attack: it heads the news (8P Slice 6)
   /** A notable line about someone: where they stood when sent, in words ("at the camp"), for Show. */
   where?: { x: number; y: number; z: number; words: string };
   /** A spell line's school (gift.json `sheet.marked`, P7 S5, V-338); none for magic seen. */
@@ -328,6 +333,7 @@ export type FromWorker =
       timing: TimingView;
       /** Everyone's place now (P2.3). */
       walkers: WalkerView[];
+      quiet?: LedgerLine[]; // the followed one's moments that made no alert (followview.ts)
       band?: number[]; // everyone's place in the band (bandview.ts), when it changed
       homes?: HomeView[]; // who sleeps where (homesview.ts), when it changed
       /** The live animals on the surface, only when one has moved since the last snapshot. */
@@ -381,6 +387,7 @@ export type FromWorker =
   /** The reeve's page for a `reeve` request; none once he has gone. */
   | { type: 'reevePage'; page: ReevePage | undefined }
   | { type: 'trips'; trips: TripsView }
+  | { type: 'lifePage'; person: number; life: LifeView | undefined }
   /** The causes of line `id`, nearest first, each with its depth (1 is a direct cause). */
   | { type: 'causes'; id: number; lines: (LedgerLine & { depth: number })[] }
   /** The region of a plain seed and its valleys on offer, before any world begins. */

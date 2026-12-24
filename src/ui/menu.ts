@@ -24,6 +24,7 @@ const HOME: Partial<Record<PanelKind, Word>> = {
   work: 'people',
   people: 'people',
   person: 'people',
+  life: 'people',
   laws: 'laws',
   stock: 'stock',
   build: 'stock',

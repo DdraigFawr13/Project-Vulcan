@@ -88,3 +88,15 @@ Measured with no input, against main `dff1510` on the same machine:
 
 - Those runs shared the machine, so the times say only that nothing got clearly slower.
 - For the first 168 days Anvil is line for line as on main. Life rows take numbers from the one entity counter, and a song's title and a pupil's bench are picked by such numbers, so small differences come in later and the valleys drift apart. Nothing in a life moves a person or a die.
+
+## Build: the screens (V-423)
+
+On the page `src/ui/follow.ts` (who, kept on the device), `following.ts` (wiring) and `lifepage.ts`; in the worker `followview.ts` (its words) and `faces.ts` (who gets which mark, drawn by `src/render/folk/facemarks.ts`). No content changes, so valleys saved since V-421 still open.
+
+- **When the page opens by itself.** At a death that stopped time; at a leaving or a taking, whether or not time stopped, as those only slow it. It opens then or not at all: during a jump, with a season's page open, or after a reload it waits, and the news line says "read their life".
+- **Whose news.** A line that names them, or a kept moment of theirs that does not (a wife's death).
+- **Alerts** shows all their unread news on top, or their last line when none is unread, so an old story never hides a new death.
+- **Asked once.** The first recap in a valley with nobody followed suggests up to three; following anyone before that counts as asked.
+- **Another game of the same valley** keeps the one followed if they are in it, and drops them if not.
+- **Faces.** Seven marks: paint in bars or a diamond, a band of soot, freckles, ear rings, a headband, a white lock (only on dark hair). A headband takes the place of a hat.
+- Tests: `follow.test.ts`, `followview.test.ts`, `faces.test.ts` (one band dealt for 240 valley seeds; 24 valleys made in full on 2026-12-24 had no two founders alike), `tests/browser/follow.spec.ts`.

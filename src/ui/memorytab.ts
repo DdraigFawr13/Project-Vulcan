@@ -191,7 +191,6 @@ export function ownLedger(
   lines: readonly LedgerLine[],
   people: readonly PersonView[],
   older: { asked: boolean } = { asked: false },
-  title = `${they(p).Their} own ledger`,
 ): HTMLElement[] {
   const mine = lines.filter((l) => l.actors?.includes(p.id)).reverse();
   const other = (l: LedgerLine) => people.find((q) => q.id !== p.id && l.actors?.includes(q.id));
@@ -210,5 +209,5 @@ export function ownLedger(
     keepChains(box, show);
   });
   show();
-  return [el('h3', { class: 'seamed' }, title), box];
+  return [el('h3', { class: 'seamed' }, `${they(p).Their} own ledger`), box];
 }

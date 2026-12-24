@@ -51,6 +51,8 @@ const SHARED: Readonly<Record<string, string>> = {
   fur: '#8a7a66',
   rosy: '#e0805c',
   gold: '#d3a02f',
+  woad: '#33658f',
+  soot: '#3a3038',
   toy: '#cf5a22',
   elfEye: '#2f5a4a',
   halflingEye: '#4a2f1c',
@@ -72,6 +74,7 @@ export function dyesOf(l: Look): Readonly<Record<string, string>> {
     neck: mix(skin, '#000000', 0.16),
     brow: mix(skin, '#1c2a18', 0.45),
     mouth: mix(skin, '#401818', 0.62),
+    freckle: mix(skin, '#3a1c12', 0.6),
     nose: mix(skin, '#8f3c20', 0.3),
   };
 }
