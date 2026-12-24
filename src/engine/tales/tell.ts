@@ -94,6 +94,9 @@ function tell(
   if (!story || !def) return;
   const was = mine['level'] as number;
   const level = bent(ctx, teller, story, [was, def.levels.length - 1]);
+  const tale = taleText(content, story, level);
+  // A tale that ended in a death has one version, so it neither grows nor shrinks (fate.ts).
+  const same = tale === taleText(content, story, was);
   const line = ctx.emit('tale.told', {
     causes: [mine['line'] as number],
     actors: [teller.id, listener.id],
@@ -101,9 +104,8 @@ function tell(
       teller: teller['name'] as string,
       listener: listener['name'] as string,
       where: content.tales.places[place],
-      tale: taleText(content, story, level),
-      bent:
-        level > was ? ' It grew in the telling.' : level < was ? ' It shrank in the telling.' : '',
+      tale,
+      bent: same ? '' : ` It ${level > was ? 'grew' : 'shrank'} in the telling.`,
     },
   });
   mine['day'] = day;
