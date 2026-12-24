@@ -13,7 +13,7 @@ Met or recorded in each slice's row, with these gaps:
 - Slice 4's 60 people as one line a home: seen working at 41 people, not at 60.
 - Slice 5's dark path, stranger, taken and dead pages, and Slice 6's item and grave taps: covered by the browser specs, not opened by hand here.
 - Slices 7 and 8's frame time at 18 people: no save of that size; measured at 5, 11 and 41 instead (section 3).
-- Not run before the round: the blind `playtest` (phone view booked on Morgan's answer; its findings follow in their own report), and any try on a real phone.
+- Not run before the round: the blind `playtest` (done after it on the phone view, see section 7), and any try on a real phone.
 
 Played at 390 px on the production build, on fresh valleys and saves of 11 and 41 people: every menu page and a person's six tabs. No page error, no tap under 44 px, no sideways overflow. 390 by 664 and 1280 by 800 hold too.
 
@@ -71,4 +71,6 @@ Morgan, 2026-12-23: "Go with all as recommended". Every recommendation, no defau
 - `art/final/sprites-people` deleted, with its lines in the art and provenance docs;
 - `npm run check` and `check:all` timed on a quiet container, then trimmed without removing a test.
 
-Then 8P Slice 5. The blind playtest's confirmed findings may add to this list.
+Then 8P Slice 5.
+
+The blind phone tester finished all four goals in 36 steps. Its report, `docs/playtest/2026-12-23-2358-phone/report.md`, adds two bugs to this list (its F3 and F4, each with a repro file); its F9 is finding 4 above. Its other action items wait for Morgan's picks on round `review-playtest-8u-1`.
