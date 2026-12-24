@@ -156,4 +156,4 @@ Second round with these goals. On 2026-12-22, before the new look, the phone tes
 
 ## Picks
 
-Morgan, 2026-12-24, on the project chat's post that recommended keeping all seven: "Go". Read as Keep (fix now) for all seven action items on round `review-playtest-8u-1`. No answers were saved on the form itself, so the triage has no finding-by-finding score. All seven are built in PR #433 (V-421).
+Morgan, 2026-12-24, on the project chat's post that recommended keeping all seven: "Go". Read as Keep (fix now) for all seven action items on round `review-playtest-8u-1`. No answers were saved on the form itself, so the triage has no finding-by-finding score. All seven are built in PR #433 (V-422).

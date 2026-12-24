@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickMap, openLaw, openSheet, phoneRules, settle } from './helpers';
+import { clickMap, mapDrawn, openLaw, openSheet, phoneRules, settle } from './helpers';
 
 // 6E Slice 8 (V-329), in its own spec at 390 px, paused. Real marks and town paths are rare, so
 // test mode makes one of each (the build's screen check, a V-329 default): Make it the hard town
@@ -20,7 +20,14 @@ test('the town way, the marks on the land and the dead law row, all while paused
   // Open grass north of the green; the row of marks goes east from it.
   const tapMid = () => clickMap(page, -60, -224);
   await tapMid();
-  await panel.getByRole('button', { name: 'Make it the hard town' }).click();
+  // Closed while the tile is asked for again, the page stays closed (V-422).
+  await panel.getByRole('button', { name: 'Make it the hard town' }).evaluate((b) => {
+    (b as HTMLElement).click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  });
+  await expect(page.locator('#hud')).toContainText('becomes the hard town');
+  await mapDrawn(page);
+  await expect(panel).toBeHidden();
   await tapMid();
   await panel.getByRole('button', { name: 'Raise every mark' }).click();
   await expect(map).toHaveAttribute(

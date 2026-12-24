@@ -52,7 +52,7 @@ export class Orders {
         ? { [field]: arg ?? '' }
         : { x, y, ...(kind === 'placeBuilding' && arg !== undefined && { part: arg }) };
     this.send({ type: 'command', tick, kind: kind === 'sendBackMill' ? 'sendBack' : kind, data });
-    this.send({ type: 'inspect', x, y, z });
+    this.send({ type: 'inspect', x, y, z, again: true });
   }
 
   /** New ledger lines: an order's answer (a dig's own line, or any other order's applying) comes
@@ -84,7 +84,8 @@ export class Orders {
     if (!order?.answered || order.asked) return;
     order.asked = true;
     const { x, y, z } = order;
-    if (shown?.x === x && shown.y === y && shown.z === z) this.send({ type: 'inspect', x, y, z });
+    if (shown?.x === x && shown.y === y && shown.z === z)
+      this.send({ type: 'inspect', x, y, z, again: true });
   }
 
   /** What became of the last order on `tile`, once: the line refusing it, once answered. */

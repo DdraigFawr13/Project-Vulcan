@@ -19,7 +19,7 @@ test('works on the land draw joined and page while paused', async ({ page }) => 
   const title = panel.locator('.panel-head h2');
   const tap = async (at: { x: number; y: number }) => {
     // The name alone: the whole head's innerText has line breaks that toHaveText never sees, so
-    // waiting for that to change passed at once and read the last tile's page (V-421).
+    // waiting for that to change passed at once and read the last tile's page (V-422).
     const was = (await title.count()) ? await title.innerText() : '';
     await clickMap(page, at.x, at.y);
     await expect(title).not.toHaveText(was);

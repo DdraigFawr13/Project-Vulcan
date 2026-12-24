@@ -19,7 +19,7 @@ The worker settles it, because the page's list drops the gone and would settle i
 
 ## The figure
 
-- One art pixel is one map pixel, hard edged, one dark outline (and a pale rim round it below 1× zoom, V-421). A grown human is 40 px tall, 1¼ tiles, feet near the tile's foot, on a 72 by 76 canvas with the ground at 36, 70. Under it a soft shadow.
+- One art pixel is one map pixel, hard edged, one dark outline (and a pale rim round it below 1× zoom, V-422). A grown human is 40 px tall, 1¼ tiles, feet near the tile's foot, on a 72 by 76 canvas with the ground at 36, 70. Under it a soft shadow.
 - **Facings:** front is the band's own table; side and back heads are in `mapheads.ts`; west mirrors east.
 - **Walking:** four steps, chosen by the trail's distance as before.
 - **Working:** `poseAt` and beats (V-194) stay. The arm follows the tool: about 70° forward less 0.55 of the tool's angle, at most 150°, drawn over the head once raised. Gathering kneels; stirring and bench work move the arm. Chips, sparks and clods stay as they are.
