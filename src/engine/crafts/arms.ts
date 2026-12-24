@@ -7,13 +7,14 @@
 // of `from` they can fetch) can be reached, at the workplace, for `minutes × 2 × skilled ÷
 // (skilled + level)`, and the piece is given to the one it was made for (`arms.made`, citing what
 // they lived through).
+import { moveItem, ofPerson, entityIf, entityOf } from '../entity/index.ts';
 import type { ArmsMake, EntityRow } from '../core/index.ts';
 import { piecesOf } from '../build/index.ts';
 import { grown } from '../family/index.ts';
 import { arrowsHeld, armsHeld, giveArms, layItem, RACKED, rackedCount } from '../goods/index.ts';
 import { rackGoodOf, stockOf, wantOf } from '../goods/index.ts';
 import { rackWhere } from '../defence/index.ts';
-import { pronouns, woundsOf } from '../health/index.ts';
+import { pronouns } from '../health/index.ts';
 import { heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, declineIfUnable, fetchKind, goBeside, outranked, people } from '../band/index.ts';
@@ -36,7 +37,7 @@ function reasonOf(ctx: SystemContext, p: EntityRow): { why: string; cause: numbe
   const a = content.fight.arms;
   const m = heldMemoriesOf(world, p.id).find((r) => a.memories.includes(r['memory'] as string));
   if (m) return { why: a.why[m['memory'] as string] ?? '', cause: m['line'] as number };
-  const w = woundsOf(world).find((r) => r['person'] === p.id && r['kind'] === a.bitten);
+  const w = ofPerson(world, 'wound', p.id).find((r) => r['kind'] === a.bitten);
   return w ? { why: a.why[a.bitten] ?? '', cause: w['line'] as number } : undefined;
 }
 
@@ -156,7 +157,7 @@ export const arming = (ctx: SystemContext, p: EntityRow): boolean =>
 
 /** Who a piece is for: the living person, null for a rack (`0`), undefined when they are gone. */
 const forWhom = (ctx: SystemContext, of: string | undefined): EntityRow | null | undefined =>
-  of === '0' ? null : people(ctx.world).find((q) => q.id === Number(of) && q['status'] === 'alive');
+  of === '0' ? null : entityIf(ctx.world, 'person', Number(of), (q) => q['status'] === 'alive');
 
 function making(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
@@ -221,19 +222,19 @@ function forRack(ctx: SystemContext, p: EntityRow, make: ArmsMake): void {
   });
   const id = layItem(world, { kind: make.item, count: make.count, ...spotOf(p), made: line });
   if (!rack) return void stop(p);
-  (world.entities['item'] ?? []).find((i) => i.id === id)!['holder'] = p.id;
+  moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   Object.assign(p, { make: `rack:${id}`, plan: rack.id });
 }
 
 /** Carrying a piece made for a rack to it, then setting it there (`racked`). */
 function toRack(ctx: SystemContext, p: EntityRow): boolean {
   const id = Number(String(p['make']).slice(5));
-  const item = (ctx.world.entities['item'] ?? []).find((i) => i.id === id && i['holder'] === p.id);
+  const item = entityIf(ctx.world, 'item', id, (i) => i['holder'] === p.id);
   const rack = piecesOf(ctx.world).find((f) => f.id === p['plan']) ?? rackNear(ctx, p);
   if (!item) return stop(p);
   const here = spotOf(p);
   const put = (at: { x: number; y: number; z: number }, state: string) => {
-    Object.assign(item, { holder: 0, ...at, state });
+    moveItem(item, { holder: 0, ...at, state });
     return stop(p);
   };
   if (!rack) return put(here, '');
@@ -266,9 +267,5 @@ function finish(ctx: SystemContext, p: EntityRow, person: EntityRow, make: ArmsM
   const id = layItem(world, { kind: make.item, count: make.count, ...spotOf(p), made: line });
   // Got one meanwhile: the piece is left at the workplace for the store.
   if (!wants) return;
-  giveArms(
-    world,
-    (world.entities['item'] ?? []).find((i) => i.id === id)!,
-    person.id,
-  );
+  giveArms(world, entityOf(world, 'item', id)!, person.id);
 }

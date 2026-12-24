@@ -3,17 +3,17 @@
   "counts": {
     "longFunctions": 24,
     "complexOver25": 17,
-    "complexOver15": 117,
+    "complexOver15": 116,
     "copiedHelpers": 0
   },
   "modules": {
     "src/engine/build/MODULE.md": 12844,
     "src/engine/flock/MODULE.md": 7708,
     "src/engine/health/MODULE.md": 8056,
-    "src/engine/map/MODULE.md": 10492,
+    "src/engine/map/MODULE.md": 10488,
     "src/engine/wild/MODULE.md": 6948,
     "src/render/MODULE.md": 9045,
-    "src/ui/MODULE.md": 12772,
-    "src/worker/MODULE.md": 15871
+    "src/ui/MODULE.md": 12728,
+    "src/worker/MODULE.md": 15868
   }
 }

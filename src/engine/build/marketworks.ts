@@ -7,6 +7,7 @@
 // for stone like any road, ranked by the Build sheet's Market row (lanes.ts `planRank`); stalls and
 // the cross are works (strains.ts `planWork`). The stocks stand by the cross once it is built
 // (people defy.ts reads `crossOf`).
+import { ofKind } from '../entity/index.ts';
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
 import { itemsAt, raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -108,7 +109,7 @@ function nextWork(
   const { world, content } = ctx;
   const w = content.town.market.works;
   const square = roadOf(world, SQUARE);
-  const pieces = (kind: string) => furnitureOf(world).filter((f) => f['kind'] === kind);
+  const pieces = (kind: string) => ofKind(world, 'furniture', kind);
   const built = (kind: string) => pieces(kind).every((f) => f['state'] === 'built');
   if (!square)
     return () =>

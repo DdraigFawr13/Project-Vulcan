@@ -3,11 +3,11 @@
 // load finds no room. The player's lever is how much of each good the colony wants kept (V-015);
 // it is a row per good, and every change is a ledger line that later work cites.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { addEntity, type Schemas, tableOf } from '../entity/index.ts';
+import { addEntity, type Schemas, tableOf, ofKind, ofKinds } from '../entity/index.ts';
 import { canReach, reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { cutStore, depotAt, depotsFor, depotsOf, depotTiles, onDepot } from './depots.ts';
-import { itemsAt, itemsByKind, itemsOf, stackSize } from './stacks.ts';
+import { itemsAt, itemsOf, stackSize } from './stacks.ts';
 
 export const STORE_TABLES: Schemas = {
   /** A tile of the store, and the line that set it up or grew it. */
@@ -20,7 +20,26 @@ export const storeOf = (world: WorldState): EntityRow[] => tableOf(world, 'store
 
 /** Whether the tile is the home store's. */
 export const inHomeStore = (world: WorldState, x: number, y: number, z: number): boolean =>
-  storeOf(world).some((s) => s['x'] === x && s['y'] === y && s['z'] === z);
+  homeTiles(world).has(tileKey(world, x, y, z));
+
+const homes = new WeakMap<
+  readonly EntityRow[],
+  { length: number; last: number; on: Set<number> }
+>();
+/** The home store's tiles by `tileKey`, kept while it has the same tiles: a tile never moves, and
+ * one added has a new id. */
+function homeTiles(world: WorldState): Set<number> {
+  const tiles = storeOf(world);
+  const last = tiles.at(-1)?.id ?? 0;
+  let kept = homes.get(tiles);
+  if (kept?.length !== tiles.length || kept.last !== last) {
+    const on = new Set(
+      tiles.map((s) => tileKey(world, s['x'] as number, s['y'] as number, s['z'] as number)),
+    );
+    homes.set(tiles, (kept = { length: tiles.length, last, on }));
+  }
+  return kept.on;
+}
 
 /** Whether the tile is a store tile: the home store's, or inside a built store of a kind. */
 export const inStore = (world: WorldState, x: number, y: number, z: number): boolean =>
@@ -81,7 +100,7 @@ export function freeTile(
 /** The first block of free tiles nearest the cart, tried in rings around it. */
 export function setUpStore(ctx: SystemContext, cause: number): void {
   const { world, content } = ctx;
-  const cart = itemsOf(world).find((i) => i['kind'] === content.life.cart.kind);
+  const cart = ofKind(world, 'item', content.life.cart.kind)[0];
   const cx = (cart?.['x'] as number) ?? world.map.startX;
   const cy = (cart?.['y'] as number) ?? world.map.startY;
   const { width: w, height: h } = content.work.store;
@@ -287,10 +306,6 @@ function kindsOfGood(
 }
 
 /** The items of `kinds`, by kind in turn (each kind's in table order). */
-function* itemsOfKinds(world: WorldState, kinds: readonly string[]): Generator<EntityRow> {
-  const by = itemsByKind(world);
-  for (const k of kinds) yield* by.get(k) ?? [];
-}
 
 /** How much of a good the colony has: in the store, lying about where someone can get to it, or
  * being carried. A good is an item kind (logs) or the `good` an item belongs to in items.json
@@ -302,7 +317,7 @@ export function haveOf(world: WorldState, content: EngineContent, good: string):
   let reach: ((to: Spot) => boolean) | undefined;
   let n = 0;
   // Only the item kinds that are the good or belong to it (speed pass: every item was read).
-  for (const i of itemsOfKinds(world, kindsOfGood(content, goods, good))) {
+  for (const i of ofKinds(world, 'item', kindsOfGood(content, goods, good))) {
     if (i['kind'] !== good && goods.get(i['kind'] as string) !== good) continue;
     // Clothes being worn are nobody's spares (P5.5).
     if (i['state'] === 'worn') continue;

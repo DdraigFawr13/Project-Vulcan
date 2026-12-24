@@ -14,7 +14,7 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import { hallTiles } from '../build/index.ts';
-import { addEntity, alive, removeEntity } from '../entity/index.ts';
+import { addEntity, alive, removeEntity, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { isDown, openWounds } from '../health/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
@@ -64,8 +64,8 @@ export function grudgeOf(
   if (p.id === elderOf(world)) return undefined;
   const they = pronouns(p).they;
   for (const def of content.laws.laws) {
-    const a = (world.entities['answer'] ?? []).find(
-      (x) => x['person'] === p.id && x['law'] === def.id && x['answer'] === 'refuses',
+    const a = ofPerson(world, 'answer', p.id).find(
+      (x) => x['law'] === def.id && x['answer'] === 'refuses',
     );
     if (!a) continue;
     const s = settingOf(world, content, def.id);

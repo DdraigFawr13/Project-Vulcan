@@ -4,6 +4,7 @@
 // shaft, a drying rack by the green, a ring of stones at the holy spring) under the Build sheet's
 // Houses row; once built, the lean's jobs go `quick` per cent quicker (state `quick:<job>`, read
 // by band `scaled`).
+import { entityOf } from '../entity/index.ts';
 import type { EntityRow, LeanKindDef } from '../core/index.ts';
 import { furnitureOf, greenOf, livePastures, openNear, planWork } from '../build/index.ts';
 import { raiseStock } from '../goods/index.ts';
@@ -108,7 +109,7 @@ export function leanWorks(ctx: SystemContext, month: boolean): void {
   const hamlet = (world.systems['town']?.['stage'] ?? 0) >= 1;
   const quick: Record<string, number> = {};
   for (const r of heldLeans(world)) {
-    const piece = furnitureOf(world).find((f) => f.id === r['piece']);
+    const piece = entityOf(world, 'furniture', r['piece'] as number);
     // Planned once the town is a hamlet, looked for again monthly if no ground was found or the
     // piece is gone; never for a failing lean.
     if (!piece) {

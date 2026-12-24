@@ -11,7 +11,17 @@ import {
   type EngineContent,
   type EntityRow,
 } from '../core/index.ts';
-import { addEntity, charmOn, removeEntity, wayBy, type Schemas } from '../entity/index.ts';
+import {
+  addEntity,
+  charmOn,
+  removeEntity,
+  wayBy,
+  type Schemas,
+  moveItem,
+  ofPerson,
+  entityOf,
+  rowsBy,
+} from '../entity/index.ts';
 import {
   betterTool,
   freeTools,
@@ -30,7 +40,7 @@ import { hoursOf } from '../law/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { childJobs } from './priority.ts';
-import { people, spotOf } from './spots.ts';
+import { spotOf } from './spots.ts';
 
 export const TOOL_TABLES: Schemas = {
   /** Minutes `person` has worked with a kind of tool (tools.json) over the last week, decayed at
@@ -103,7 +113,7 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** A tool put back is kept with the cart again. */
 function putBack(ctx: SystemContext, item: EntityRow): void {
-  Object.assign(item, { owner: 0, state: '', ...restOf(ctx.world, ctx.content) });
+  moveItem(item, { owner: 0, state: '', ...restOf(ctx.world, ctx.content) });
   toolsChanged(ctx.world);
 }
 
@@ -118,7 +128,7 @@ type Heir = { person: EntityRow; theirs: EntityRow | undefined };
 function heirOf(ctx: SystemContext, old: EntityRow, giver: number, kind: string): Heir | undefined {
   let heir: Heir | undefined;
   for (const row of mostUsed(ctx, kind)) {
-    const person = people(ctx.world).find((q) => q.id === row['person']);
+    const person = entityOf(ctx.world, 'person', row['person'] as number);
     if (!person || person.id === giver || barred(ctx, person, old)) continue;
     const theirs = bestHeld(ctx, person.id, kind);
     if (theirs && !betterTool(ctx.content, old, theirs)) continue;
@@ -159,7 +169,7 @@ export function giveTool(
       back: old && !heir ? ` ${cap(nameOf(content, old))} went back to the cart.` : '',
     },
   });
-  Object.assign(item, { owner: p.id, state: 'held', ...HELD });
+  moveItem(item, { owner: p.id, state: 'held', ...HELD });
   toolsChanged(ctx.world);
   if (!old) return;
   if (!heir) return putBack(ctx, old);
@@ -176,7 +186,7 @@ export function giveTool(
       back: theirs ? ` ${cap(nameOf(content, theirs))} went back to the cart.` : '',
     },
   });
-  Object.assign(old, { owner: person.id });
+  moveItem(old, { owner: person.id });
   if (theirs) putBack(ctx, theirs);
 }
 
@@ -231,7 +241,7 @@ export function worked(ctx: SystemContext, p: EntityRow, use: string): void {
   const { world, content } = ctx;
   const kind = kindServing(content, use);
   if (!kind) return;
-  const row = usageRows(ctx).find((r) => r['person'] === p.id && r['kind'] === kind.id);
+  const row = ofPerson(ctx.world, 'usage', p.id).find((r) => r['kind'] === kind.id);
   if (row) row['minutes'] = (row['minutes'] as number) + 1;
   else addEntity(world, 'usage', { person: p.id, kind: kind.id, minutes: 1 });
   const tool = bestHeld(ctx, p.id, kind.id);
@@ -325,15 +335,10 @@ function wornLine(ctx: SystemContext, p: EntityRow, tool: EntityRow): void {
 
 /** Minutes per person per kind, most first, ties by person id. */
 export function mostUsed(ctx: SystemContext, kind: string): EntityRow[] {
-  const alive = new Set(
-    people(ctx.world)
-      .filter((q) => q['status'] === 'alive')
-      .map((q) => q.id),
-  );
-  return usageRows(ctx)
-    .filter(
-      (r) => r['kind'] === kind && (r['minutes'] as number) > 0 && alive.has(r['person'] as number),
-    )
+  const alive = (id: unknown) =>
+    entityOf(ctx.world, 'person', id as number)?.['status'] === 'alive';
+  return rowsBy(ctx.world, 'usage', 'kind', kind)
+    .filter((r) => (r['minutes'] as number) > 0 && alive(r['person']))
     .sort(
       (a, b) =>
         (b['minutes'] as number) - (a['minutes'] as number) ||
@@ -355,7 +360,7 @@ export function toolsDaily(ctx: SystemContext): void {
   if (c.minute !== 0) return;
   for (const kind of content.tools.kinds) {
     for (const row of mostUsed(ctx, kind.id)) {
-      const p = people(world).find((q) => q.id === row['person']);
+      const p = entityOf(world, 'person', row['person'] as number);
       if (!p || hoursOf(world, content, p.id).workFrom !== c.hour) continue;
       const free = freeTools(world, content, kind.id).find((i) => !barred(ctx, p, i));
       const mine = bestHeld(ctx, p.id, kind.id);

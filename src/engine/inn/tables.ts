@@ -2,7 +2,7 @@
 // name and keeper), each cask's brew, and each person's evening there.
 import { today, type EntityRow, type WorldState } from '../core/index.ts';
 import { furnitureOf, houseAt, INN_TAVERN, tavernHouse } from '../build/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, type Schemas, ofPerson } from '../entity/index.ts';
 
 export const INN_TABLES: Schemas = {
   /** The tavern once built: its house row, its name and the line that named it; the innkeeper (0
@@ -62,7 +62,7 @@ export const readyKeg = (world: WorldState): EntityRow | undefined =>
 
 /** A person's evening row, if they have had one. */
 export const nightOf = (world: WorldState, person: number): EntityRow | undefined =>
-  (world.entities['night'] ?? []).find((n) => n['person'] === person);
+  ofPerson(world, 'night', person)[0];
 
 /** Cups `p` has drunk this evening. */
 export function cupsTonight(world: WorldState, person: number): number {

@@ -1,23 +1,35 @@
 // Fetching by kind (Phase 4 Bundle 3): charcoal burning and smelting carry several kinds, a few
 // of each, from wherever they lie. A person holds what they fetched (`holder`), so it still
 // counts as the colony's (goods `haveOf`) and goes back to the store if the work is dropped.
+import { heldItems, moveItem, ofKind, entityIf, entityOf } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { itemsOf, layItem, takeFrom } from '../goods/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { busy, same, spotOf } from './spots.ts';
+import { busyAt, same, spotOf } from './spots.ts';
 import { walkTo } from './walk.ts';
 
 /** How many of `kind` `p` holds (not the clothes they wear). */
 export const heldOf = (ctx: SystemContext, p: EntityRow, kind: string): number =>
-  itemsOf(ctx.world)
-    .filter(
-      (i) =>
-        i['holder'] === p.id &&
-        i['kind'] === kind &&
-        !['worn', 'hid', 'hoard'].includes(i['state'] as string),
-    )
+  heldItems(ctx.world, p.id)
+    .filter((i) => i['kind'] === kind && !['worn', 'hid', 'hoard'].includes(i['state'] as string))
     .reduce((n, i) => n + (i['count'] as number), 0);
+
+/** The jobs that fetch by kind. */
+const FETCH_JOBS = [
+  'charcoal',
+  'smelt',
+  'smith',
+  'cure',
+  'cooper',
+  'potter',
+  'weave',
+  'tailor',
+  'tan',
+  'mason',
+  'limeburn',
+  'craft-tools',
+];
 
 /** The free stacks of `kind` `p` can reach, nearest first (ties by id) and not taken by another's job. */
 function stacksOf(
@@ -27,26 +39,12 @@ function stacksOf(
   only: (i: EntityRow) => boolean = () => true,
 ): EntityRow[] {
   const { world, content } = ctx;
-  const jobs = [
-    'charcoal',
-    'smelt',
-    'smith',
-    'cure',
-    'cooper',
-    'potter',
-    'weave',
-    'tailor',
-    'tan',
-    'mason',
-    'limeburn',
-    'craft-tools',
-  ];
-  const taken = new Set(jobs.flatMap((j) => [...busy(world, p, j)]));
+  const taken = busyAt(world, p, FETCH_JOBS);
   const from = spotOf(p);
   const far = (i: EntityRow) =>
     Math.max(Math.abs((i['x'] as number) - from.x), Math.abs((i['y'] as number) - from.y));
-  return itemsOf(world)
-    .filter((i) => i['kind'] === kind && !i['holder'] && !taken.has(i.id) && only(i))
+  return ofKind(world, 'item', kind)
+    .filter((i) => !i['holder'] && !taken.has(i.id) && only(i))
     .filter((i) => canReach(content, world.map, from, spotOf(i)))
     .sort((a, b) => far(a) - far(b) || a.id - b.id);
 }
@@ -75,13 +73,13 @@ export function fetchKind(
   const left = need - heldOf(ctx, p, kind);
   if (left <= 0) return 'done';
   const stack =
-    itemsOf(world).find((i) => i.id === p['target'] && i['kind'] === kind && !i['holder']) ??
+    entityIf(world, 'item', p['target'] as number, (i) => i['kind'] === kind && !i['holder']) ??
     stacksOf(ctx, p, kind, only)[0];
   if (!stack) return 'none';
   p['target'] = stack.id;
   if (!same(spotOf(stack), spotOf(p))) return walkTo(ctx, p, spotOf(stack)) ? 'walking' : 'none';
   const count = Math.min(left, stack['count'] as number);
-  if (count === stack['count']) stack['holder'] = p.id;
+  if (count === stack['count']) moveItem(stack, { holder: p.id });
   else {
     takeFrom(world, stack, count);
     const id = layItem(
@@ -89,7 +87,7 @@ export function fetchKind(
       { kind, count, ...spotOf(p), made: stack['made'] as number },
       { trail: stack['trail'] as string, wet: stack['wet'] as number },
     );
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   }
   p['target'] = -1;
   return 'walking';

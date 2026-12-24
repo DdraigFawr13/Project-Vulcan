@@ -4,6 +4,7 @@
 // (hungry, thirsty, cold, hurt or frightened), towards whoever holds the role that plight calls
 // for. The sitting elder keeps a boost unless standing has fallen `vote.fallen` points since they
 // took over. All the numbers are content (colony.json `elder.vote`).
+import { ofPerson } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { openWounds } from '../health/index.ts';
 import { memoriesOf, needOf } from '../needs/index.ts';
@@ -22,11 +23,7 @@ function plightsOf(world: WorldState, content: EngineContent, voter: number): st
 }
 
 const traitsOf = (world: WorldState, p: number): Set<string> =>
-  new Set(
-    (world.entities['trait'] ?? [])
-      .filter((t) => t['person'] === p)
-      .map((t) => t['trait'] as string),
-  );
+  new Set(ofPerson(world, 'trait', p).map((t) => t['trait'] as string));
 
 export interface Candidate {
   p: EntityRow;

@@ -3,8 +3,9 @@
 // a hedge-witch who stayed. Pure reads of the gift table (build imports nothing of gift); carpentry
 // makes it of wood and a pot (buildings.json `still`), against a wall of the maker's own room,
 // else the largest room.
+import { ofKind } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { bedOwnedBy, furnitureOf } from './furniture.ts';
+import { bedOwnedBy } from './furniture.ts';
 import { roomsOf, siteFor, type Want } from './wants.ts';
 
 /** Someone alive and grown enough to be taught who could work a still, if any. */
@@ -23,7 +24,7 @@ function makerOf(world: WorldState, content: EngineContent): EntityRow | undefin
 /** Where a still would go, when one is wanted. */
 export function stillWant(world: WorldState, content: EngineContent): Want | undefined {
   const piece = content.cunning.still.piece;
-  if (furnitureOf(world).some((f) => f['kind'] === piece)) return undefined;
+  if (ofKind(world, 'furniture', piece).length > 0) return undefined;
   const maker = makerOf(world, content);
   if (!maker) return undefined;
   const bed = bedOwnedBy(world, maker.id);

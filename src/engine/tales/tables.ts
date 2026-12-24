@@ -10,7 +10,7 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
-import { tableOf } from '../entity/index.ts';
+import { tableOf, ofPerson } from '../entity/index.ts';
 import { deadOf, ended } from './fate.ts';
 
 export const TALES_TABLES: Schemas = {
@@ -55,15 +55,15 @@ export const storiesOf = (world: WorldState): EntityRow[] => tableOf(world, 'sto
 
 /** Every tale `person` holds, newest story first. */
 export const talesOf = (world: WorldState, person: number): EntityRow[] =>
-  tableOf(world, 'tale')
-    .filter((t) => t['person'] === person)
-    .sort((a, b) => (b['story'] as number) - (a['story'] as number));
+  [...ofPerson(world, 'tale', person)].sort(
+    (a, b) => (b['story'] as number) - (a['story'] as number),
+  );
 
 /** Every belief `person` holds, strongest first. */
 export const beliefsOf = (world: WorldState, person: number): EntityRow[] =>
-  tableOf(world, 'belief')
-    .filter((b) => b['person'] === person)
-    .sort((a, b) => (b['strength'] as number) - (a['strength'] as number) || a.id - b.id);
+  [...ofPerson(world, 'belief', person)].sort(
+    (a, b) => (b['strength'] as number) - (a['strength'] as number) || a.id - b.id,
+  );
 
 export const taleDef = (content: EngineContent, id: string): TaleDef | undefined =>
   content.tales.tales.find((t) => t.id === id);
@@ -89,4 +89,4 @@ export function taleText(content: EngineContent, story: EntityRow, level: number
 
 /** The byname `person` carries, if any (6B Bundle 5). */
 export const bynameOf = (world: WorldState, person: number): EntityRow | undefined =>
-  tableOf(world, 'byname').find((b) => b['person'] === person);
+  ofPerson(world, 'byname', person)[0];

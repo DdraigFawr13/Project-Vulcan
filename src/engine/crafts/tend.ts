@@ -7,23 +7,15 @@
 // burn down (fire/system.ts says so when it goes out). Tending a fire: fetch the fuel from where it
 // lies, go beside the hearth, add pieces, and light it if it is out. Splitting: work at a log stack, then carry the firewood onto its stack (haul.ts). The cold do the same for
 // themselves when no warm place is to be had (warm.ts, V-046).
+import { moveItem, ofKind, entityIf, entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { furnitureOf, noteBurn } from '../build/index.ts';
+import { noteBurn } from '../build/index.ts';
 import { fireOf, firesOf, fuelOf, pieceOfFire, placeOf } from '../fire/index.ts';
 import { wetMinutes } from '../keep/index.ts';
 import { occupied } from './hearth.ts';
 import { fedPastLaw, tendRule } from './hearthlaw.ts';
 import { isWatchFire } from '../herding/index.ts';
-import {
-  haveOf,
-  inStore,
-  itemsOf,
-  layItem,
-  loadOf,
-  stockOf,
-  takeFrom,
-  wantOf,
-} from '../goods/index.ts';
+import { haveOf, inStore, layItem, loadOf, stockOf, takeFrom, wantOf } from '../goods/index.ts';
 import { needOf } from '../needs/index.ts';
 import { canReach } from '../paths/index.ts';
 import { tileTemperature } from '../weather/index.ts';
@@ -67,8 +59,8 @@ function logsOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const from = spotOf(p);
   let best: EntityRow | undefined;
   let far = Infinity;
-  for (const i of itemsOf(world)) {
-    if (i['kind'] !== content.work.fire.split.from || i['holder']) continue;
+  for (const i of ofKind(world, 'item', content.work.fire.split.from)) {
+    if (i['holder']) continue;
     const at = spotOf(i);
     const d = cheb(at, from) + (inStore(world, at.x, at.y, at.z) ? 0 : 1000);
     if (d >= far) continue;
@@ -224,7 +216,7 @@ function splitWanted(ctx: SystemContext): boolean {
   const { world, content } = ctx;
   const fuel = fuelOf(content, content.work.fire.split.fuel);
   if (!fuel || wantOf(world, content, fuel.item) <= haveOf(world, content, fuel.item)) return false;
-  return itemsOf(world).some((i) => i['kind'] === content.work.fire.split.from && !i['holder']);
+  return ofKind(world, 'item', content.work.fire.split.from).some((i) => !i['holder']);
 }
 
 /** In the evening, after work hours and before bed, a free person may still feed a fire so it
@@ -248,7 +240,7 @@ export function tendForWarmth(ctx: SystemContext, p: EntityRow, got: Pick): bool
 /** Picks the fuel up from the stack at their feet, or walks to it. */
 function bringFuel(ctx: SystemContext, p: EntityRow, fire: EntityRow, wanted: number): boolean {
   const { world, content } = ctx;
-  let item = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  let item = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!item) {
     const kind = fuelFor(ctx, p, fire);
     item = kind ? stackOf(ctx, p, kind) : undefined;
@@ -257,7 +249,7 @@ function bringFuel(ctx: SystemContext, p: EntityRow, fire: EntityRow, wanted: nu
   }
   if (!same(spotOf(item), spotOf(p))) return walkTo(ctx, p, spotOf(item)) || stop(p);
   const count = Math.min(wanted, content.work.haul.load, item['count'] as number);
-  if (count === (item['count'] as number)) item['holder'] = p.id;
+  if (count === (item['count'] as number)) moveItem(item, { holder: p.id });
   else {
     takeFrom(world, item, count);
     const id = layItem(
@@ -265,7 +257,7 @@ function bringFuel(ctx: SystemContext, p: EntityRow, fire: EntityRow, wanted: nu
       { ...{ kind: item['kind'] as string, count, ...spotOf(p) }, made: item['made'] as number },
       { wet: item['wet'] as number },
     );
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   }
   p['target'] = -1;
   return true;
@@ -276,7 +268,7 @@ function bringFuel(ctx: SystemContext, p: EntityRow, fire: EntityRow, wanted: nu
 export function tending(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   if ((p['plan'] as number) < 0) return splitting(ctx, p);
-  const piece = furnitureOf(world).find((f) => f.id === p['plan']);
+  const piece = entityOf(world, 'furniture', p['plan'] as number);
   const fire = piece && fireOf(world, piece.id);
   if (!piece || !fire) return stop(p);
   const rule = tendRule(world, content, p, isCold(world, content, p));
@@ -342,6 +334,6 @@ function splitting(ctx: SystemContext, p: EntityRow): boolean {
     ...spotOf(p),
     made: p['took'] as number,
   });
-  itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+  moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   return stop(p);
 }

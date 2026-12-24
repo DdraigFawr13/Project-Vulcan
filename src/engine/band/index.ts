@@ -43,6 +43,7 @@ export {
   besideOnSurface,
   besideReachable,
   busy,
+  busyAt,
   canStandBeside,
   goBeside,
   layAll,

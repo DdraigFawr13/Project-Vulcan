@@ -7,6 +7,7 @@
 // The new well goes on open ground within `strains.well.near` of the home that walks most (for
 // a queue, the home farthest from a well), at most `strains.well.most` wells. Its line
 // (`build.workWanted`) names the strain and the minutes, citing the home or the weather.
+import { ofKind } from '../entity/index.ts';
 import {
   TICKS_PER_DAY,
   type EngineContent,
@@ -17,7 +18,6 @@ import { raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { builtHome, householdOf } from './beds.ts';
-import { furnitureOf } from './furniture.ts';
 import { whoseOf } from './homes.ts';
 import { housesOf, outsideOf, rectOf } from './site.ts';
 import { farFrom, feltOf, openNear, planWork, strainDef, strainRows } from './strains.ts';
@@ -51,7 +51,7 @@ export function walksToWater(
 ): { home: EntityRow; n: number }[] {
   const def = strainDef(content, 'walk');
   const apart = content.town.strains.well.apart;
-  const wells = furnitureOf(world).filter((f) => f['kind'] === WELL);
+  const wells = ofKind(world, 'furniture', WELL);
   const walked = new Map<number, number>();
   for (const r of strainRows(world, content, 'walk'))
     if ((r['day'] as number) >= since)
@@ -96,7 +96,7 @@ function queueWants(ctx: SystemContext, since: number): Want[] {
     .filter((r) => (r['day'] as number) >= since)
     .reduce((t, r) => t + (r['n'] as number), 0);
   if (n <= def.line) return [];
-  const wells = furnitureOf(world).filter((f) => f['kind'] === WELL);
+  const wells = ofKind(world, 'furniture', WELL);
   const apart = content.town.strains.well.apart;
   const spell = (world.systems['weather']?.['spell'] as number | undefined) ?? 0;
   return homesOf(world)
@@ -119,7 +119,7 @@ export function planMoreWells(ctx: SystemContext, green: Spot): void {
   state['moreWellDay'] = day + 1;
   const dial = content.town.strains.well;
   const built = wellsOf(world).length;
-  const all = furnitureOf(world).filter((f) => f['kind'] === WELL);
+  const all = ofKind(world, 'furniture', WELL);
   if (!built || all.length > built || all.length >= dial.most) return;
   // Counted afresh from the day the last well was built.
   if (state['wellsSeen'] !== built) Object.assign(state, { wellsSeen: built, wellSince: day });

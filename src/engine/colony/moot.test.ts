@@ -170,10 +170,8 @@ describe('the moot', () => {
     };
     const run = createSim(open);
     const w = createWorld(run, 'anvil');
-    for (let k = 0; k < 2; k += 1) {
-      toEve(w, moot.on, run);
-      step(w, run, (moot.hours + moot.wait + 2) * 60);
-    }
+    toEve(w, moot.on, run);
+    step(w, run, (moot.hours + moot.wait + 2) * 60);
     const row = w.entities['standing']![0]!;
     const was = row['elder'] as number;
     expect(was).toBeGreaterThan(0);

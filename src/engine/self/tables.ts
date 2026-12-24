@@ -1,5 +1,6 @@
 // The self tables and their reads (P6.4, V-146, V-156): the roles a person sees themselves in,
 // and the life ambition some hold.
+import { ofPerson } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 
@@ -40,13 +41,13 @@ export const SELF_TABLES: Schemas = {
 
 /** The roles `person` holds, strongest first. */
 export const rolesOf = (world: WorldState, person: number): EntityRow[] =>
-  (world.entities['role'] ?? [])
-    .filter((r) => r['person'] === person)
-    .sort((a, b) => (b['points'] as number) - (a['points'] as number) || a.id - b.id);
+  [...ofPerson(world, 'role', person)].sort(
+    (a, b) => (b['points'] as number) - (a['points'] as number) || a.id - b.id,
+  );
 
 /** Every ambition `person` has held, oldest first. */
-export const ambitionsOf = (world: WorldState, person: number): EntityRow[] =>
-  (world.entities['ambition'] ?? []).filter((a) => a['person'] === person);
+export const ambitionsOf = (world: WorldState, person: number): readonly EntityRow[] =>
+  ofPerson(world, 'ambition', person);
 
 /** Whether ambition row `a` is still open. */
 export const openAmbition = (a: EntityRow): boolean => !a['done'] && !a['ended'];

@@ -1,6 +1,7 @@
 // What people do to animals beyond killing game (P5.4a, V-109, V-111): a herd whose stalk failed
 // bolts; a predator struck by a person is hurt (it flees, limping), struck again it dies. Fights
 // themselves are the people's (herding/fight.ts); the wild only keeps the animals.
+import { entityOf } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { whereWords } from './ground.ts';
@@ -42,7 +43,7 @@ export function woundPredator(
     path: [],
   });
   world.systems['wild']!['fleeing'] = 1;
-  const person = (world.entities['person'] ?? []).find((p) => p.id === by);
+  const person = entityOf(world, 'person', by);
   const def = content.wild.predators.find((p) => p.kind === animal['kind'])!;
   return ctx.emit(as.wounded, {
     causes: [cause].filter((c) => c > 0),

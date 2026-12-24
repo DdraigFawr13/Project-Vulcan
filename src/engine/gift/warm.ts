@@ -3,6 +3,7 @@
 // room's air towards firewood's heat till the people's waking hour). A lived-in house at the hard
 // frost line or colder pushes an overcast once a cold spell (overcast.ts), at half strength. The
 // frost is the weather's at the sleeper's tile (weather `tileTemperature`, no hearth heat in it).
+import { entityOf } from '../entity/index.ts';
 import { TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
 import { roomAt } from '../build/index.ts';
 import { firesOf, fullHeat, pieceOfFire, placeOf, warmRoom } from '../fire/index.ts';
@@ -38,7 +39,7 @@ export function warmTarget(ctx: SystemContext, p: EntityRow): Target | undefined
   const hour = Math.floor((world.tick % TICKS_PER_DAY) / TICKS_PER_HOUR);
   const i = (p['y'] as number) * world.map.width + (p['x'] as number);
   if (atHearth(ctx, p)) {
-    const f = firesOf(world).find((x) => x.id === p['target']);
+    const f = entityOf(world, 'fire', p['target'] as number);
     const piece = f && pieceOfFire(world, f);
     // The frost read at the hearth, as when the house was chosen (job.ts).
     return (

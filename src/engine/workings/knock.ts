@@ -4,8 +4,8 @@
 // people hold it, a working still in use gets a knockers' shrine within `near` of its shaft head,
 // which the builders make like any piece. The belief rows are read as data (tales owns them).
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
-import { furnitureOf, greenOf, openGround } from '../build/index.ts';
+import { addEntity, ofKind } from '../entity/index.ts';
+import { greenOf, openGround } from '../build/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import { shaftsOf } from '../mine/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
@@ -46,9 +46,8 @@ export function stepClear(
 
 /** Whether a piece of `kind` stands or is planned within `near` of the shaft head. */
 function hasShrine(world: WorldState, kind: string, near: number, s: EntityRow): boolean {
-  return furnitureOf(world).some(
+  return ofKind(world, 'furniture', kind).some(
     (f) =>
-      f['kind'] === kind &&
       f['z'] === 0 &&
       cheb(
         { x: f['x'] as number, y: f['y'] as number },

@@ -6,7 +6,16 @@
 import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { talkersOf } from '../colony/index.ts';
 import { atLeast, leavingOf } from '../defy/index.ts';
-import { addEntity, alive, kinOf, personOf, removeEntity, tableOf } from '../entity/index.ts';
+import {
+  addEntity,
+  alive,
+  kinOf,
+  personOf,
+  removeEntity,
+  tableOf,
+  ofPerson,
+  entityOf,
+} from '../entity/index.ts';
 import { ageOf, grown } from '../family/index.ts';
 import { settingOf } from '../law/index.ts';
 import { bandOf, heldMemoriesOf } from '../needs/index.ts';
@@ -48,7 +57,7 @@ function campFor(ctx: SystemContext): EntityRow | undefined {
     ...{ helped: 0, joined: world.tick, tell: [], tellLines: [], told: 0, toldBy: 0, ended: 0 },
     deeds: '',
   });
-  return tableOf(world, 'camp').find((c) => c.id === id);
+  return entityOf(world, 'camp', id);
 }
 
 /** `p` goes to camp for `why` (`cast`, `lord`, `follow`), citing `cause`; the line. */
@@ -86,7 +95,7 @@ function toCamp(
 export function lookAtLeavers(ctx: SystemContext): void {
   const { world, content } = ctx;
   for (const r of [...tableOf(world, 'leaving')]) {
-    if (r['looked'] || outlawsOf(world).some((o) => o['person'] === r['person'])) continue;
+    if (r['looked'] || ofPerson(world, 'outlaw', r['person']).length > 0) continue;
     r['looked'] = 1;
     const p = personOf(world, r['person']);
     if (!p || p['status'] !== 'alive' || !grown(world, content, p)) continue;

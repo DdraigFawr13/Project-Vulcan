@@ -11,12 +11,12 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, removeEntity, type Schemas, ofKind } from '../entity/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isFrozen, shrunkWater } from '../weather/index.ts';
-import { furnitureOf, piecesOf } from './furniture.ts';
+import { piecesOf } from './furniture.ts';
 import { HEARTH, openGround } from './hearths.ts';
 
 export const WELL = 'well';
@@ -124,9 +124,7 @@ function whyWanted(ctx: SystemContext, days: number, green: Spot): string | unde
 /** The free tile nearest the first hearth (else the green) within `well.near`, reachable from the green. */
 function siteOf(ctx: SystemContext, green: Spot): Spot | undefined {
   const { world, content } = ctx;
-  const hearth = furnitureOf(world)
-    .filter((f) => f['kind'] === HEARTH)
-    .sort((a, b) => a.id - b.id)[0];
+  const hearth = ofKind(world, 'furniture', HEARTH)[0];
   const c = hearth ? { x: hearth['x'] as number, y: hearth['y'] as number } : green;
   for (let r = 1; r <= content.buildings.well.near; r += 1)
     for (let dy = -r; dy <= r; dy += 1)
@@ -148,7 +146,7 @@ export function planWell(ctx: SystemContext, green: Spot): void {
   const dial = content.buildings.well;
   for (const r of rowsOf(world).filter((x) => (x['day'] as number) < day - dial.days))
     removeEntity(world, 'drink', r.id);
-  if (furnitureOf(world).some((f) => f['kind'] === WELL)) return;
+  if (ofKind(world, 'furniture', WELL).length > 0) return;
   const why = whyWanted(ctx, Math.min(dial.days, day), green);
   if (!why) return;
   const at = siteOf(ctx, green);

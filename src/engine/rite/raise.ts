@@ -8,8 +8,8 @@
 // overcast's rest and may take its toll (gift.json `cast`). Grown-ups awake within `near` tiles of
 // the door see it: `dread`, and the sign (a `dark.sign`, so the tale spreads and the moot hears).
 import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { householdOf, housesOf, onGround } from '../build/index.ts';
-import { addEntity, alive, personOf } from '../entity/index.ts';
+import { householdOf, onGround } from '../build/index.ts';
+import { addEntity, alive, personOf, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { freeTile, itemDef, layItem } from '../goods/index.ts';
 import { homeHouse } from '../health/index.ts';
@@ -95,7 +95,7 @@ function labourOf(ctx: SystemContext, p: EntityRow): { kind: string; n: number }
 
 /** The door tile of house `home` (its main row), or -1. */
 const doorOf = (ctx: SystemContext, home: number): number =>
-  (housesOf(ctx.world).find((h) => h.id === home)?.['door'] as number) ?? -1;
+  (entityOf(ctx.world, 'house', home)?.['door'] as number) ?? -1;
 
 /** A child lives under `p`'s roof, or is within `near` tiles of the door. */
 function childNear(ctx: SystemContext, p: EntityRow, door: number): boolean {

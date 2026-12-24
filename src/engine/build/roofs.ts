@@ -4,6 +4,7 @@
 // `roofs.thatch.worn` more, and the thatcher lays it again. A room placed in test mode belongs to
 // no house and keeps the old free roof. Reed comes from `roofs.reed` tiles, straw from the fields'
 // reapings (straw.ts).
+import { entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { TICKS_PER_DAY } from '../core/index.ts';
 import { isKnown } from '../map/index.ts';
@@ -43,7 +44,7 @@ export const roofsWanted = (world: WorldState, content: EngineContent): EntityRo
       h['state'] === 'built' &&
       h['stage'] !== 'slate' &&
       // 6D Slice 7: a ruin's roof is mended only once a household takes it.
-      !isRuin(world, h['of'] ? (housesOf(world).find((m) => m.id === h['of']) ?? h) : h) &&
+      !isRuin(world, h['of'] ? (entityOf(world, 'house', h['of'] as number) ?? h) : h) &&
       (!h['roof'] || wornThatch(world, content, h)),
   );
 
@@ -56,7 +57,7 @@ export const bundlesFor = (content: EngineContent, h: EntityRow): number => {
 /** Words for a house row: its size, or "cottage's room" for a room added to a cottage. */
 export function roofName(world: WorldState, content: EngineContent, h: EntityRow): string {
   if (!h['of']) return sizeOf(content, h).name;
-  const main = housesOf(world).find((m) => m.id === h['of']);
+  const main = entityOf(world, 'house', h['of'] as number);
   return main ? `${sizeOf(content, main).name}'s room` : sizeOf(content, h).name;
 }
 

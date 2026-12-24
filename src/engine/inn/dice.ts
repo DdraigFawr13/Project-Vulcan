@@ -5,7 +5,7 @@
 // winner. With nothing left to stake the loss is a debt: the winner holds it against them. A
 // gambler sore at a loss (`sore` per cent) comes to blows. Only a drinker's own things are staked.
 import { today, type EntityRow } from '../core/index.ts';
-import { darkActs, far } from '../entity/index.ts';
+import { darkActs, far, ofPerson, heldItems, moveItem } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { toolsChanged } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -22,10 +22,8 @@ function stakeOf(
 ): EntityRow | undefined {
   if (dice !== 'goods' && dice !== 'tools') return undefined;
   const states = dice === 'tools' ? ['hid', 'held'] : ['hid'];
-  return (ctx.world.entities['item'] ?? [])
-    .filter(
-      (i) => i['holder'] === p.id && i['owner'] === p.id && states.includes(i['state'] as string),
-    )
+  return heldItems(ctx.world, p.id)
+    .filter((i) => i['owner'] === p.id && states.includes(i['state'] as string))
     .sort((a, b) => a.id - b.id)[0];
 }
 
@@ -34,9 +32,7 @@ function throws(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   if (darkActs(world, content, p.id).dice) return true;
   const d = content.tavern.dice;
-  const keen = (world.entities['trait'] ?? []).some(
-    (t) => t['person'] === p.id && d.traits.includes(t['trait'] as string),
-  );
+  const keen = ofPerson(world, 'trait', p.id).some((t) => d.traits.includes(t['trait'] as string));
   return keen && ctx.rng().int(100) < d.chance;
 }
 
@@ -85,7 +81,7 @@ export function play(ctx: SystemContext, p: EntityRow, other: EntityRow): void {
   });
   if (item) {
     // The winner pockets it where they stand, hidden as it was (or held, a tool).
-    Object.assign(item, { holder: win.id, owner: win.id, x: win['x'], y: win['y'], z: win['z'] });
+    moveItem(item, { holder: win.id, owner: win.id, x: win['x'], y: win['y'], z: win['z'] });
     toolsChanged(world);
   }
   addMemory(ctx, win.id, owed ? d.owed : d.won, line, lose.id);

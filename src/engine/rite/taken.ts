@@ -9,7 +9,7 @@
 import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { bedOwnedBy, householdOf } from '../build/index.ts';
 import { talkersOf } from '../colony/index.ts';
-import { addEntity, alive, kinOf, personOf, tableOf } from '../entity/index.ts';
+import { addEntity, alive, kinOf, personOf, tableOf, entityOf } from '../entity/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { giftOf, isGifted, wakeGift } from '../gift/index.ts';
@@ -120,7 +120,7 @@ function home(ctx: SystemContext, t: EntityRow, p: EntityRow, kin: EntityRow | u
     });
   } else line = say(f.words.same);
   t['done'] = line;
-  const row = tableOf(world, 'path').find((r) => r.id === t['path']);
+  const row = entityOf(world, 'path', t['path'] as number);
   if (row) row['end'] = 'home';
   addMemory(ctx, p.id, f.back, line);
   for (const c of childrenOf(ctx, p)) c['household'] = p.id; // their children come home to them

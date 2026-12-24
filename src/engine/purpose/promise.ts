@@ -13,7 +13,7 @@ import {
   type SimEvent,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, alive, kinOf, personOf, tableOf, personName } from '../entity/index.ts';
+import { addEntity, alive, kinOf, personOf, personName, ofPerson } from '../entity/index.ts';
 import { bondOf, grown } from '../family/index.ts';
 import { recordOf } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -72,8 +72,8 @@ function brokenBy(world: WorldState, content: EngineContent, row: EntityRow, e: 
 
 /** A master of the valley's own (no guest) who died having taught nobody: at `teach.master` or more in a skill, with no pupil. */
 function untaught(world: WorldState, content: EngineContent, person: number): boolean {
-  const master = tableOf(world, 'skill').some(
-    (s) => s['person'] === person && (s['level'] as number) >= content.teach.master,
+  const master = ofPerson(world, 'skill', person).some(
+    (s) => (s['level'] as number) >= content.teach.master,
   );
   return (
     master &&

@@ -1,7 +1,7 @@
 // The gift's table (P7 Slice 1, V-320): one row per person, made the hour they first count as one
 // of the valley (born, founding or admitted). The person row is band's; the gift is kept apart.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { byCircle, relicGift, type Schemas } from '../entity/index.ts';
+import { byCircle, relicGift, type Schemas, ofPerson } from '../entity/index.ts';
 
 export const GIFT_TABLES: Schemas = {
   /** A person's gift: `tier` (tiers.json id, `none` for most), `school` ('' for none), `power`;
@@ -52,7 +52,7 @@ export const FRESH = {
 
 /** The gift row of person `id`, if the gift system has rolled one. */
 export function giftOf(world: WorldState, id: number): EntityRow | undefined {
-  return (world.entities['gift'] ?? []).find((g) => g['person'] === id);
+  return ofPerson(world, 'gift', id)[0];
 }
 
 /** A tier's place in tiers.json, -1 for none such. */
@@ -100,7 +100,7 @@ export function nextSpell(content: EngineContent, g: EntityRow) {
 
 /** The gift row of person `id`, by the system's context. */
 export const rowOf = (ctx: { world: WorldState }, id: unknown): EntityRow | undefined =>
-  (ctx.world.entities['gift'] ?? []).find((x) => x['person'] === id);
+  ofPerson(ctx.world, 'gift', id)[0];
 
 /** Whether teacher row `tg` knows the next spell pupil row `g` has to learn. */
 export function canTeach(

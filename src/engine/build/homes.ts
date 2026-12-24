@@ -12,7 +12,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { homeFor, householdOf, sleepsIn } from './beds.ts';
 import { bedsOf, dirFrom, placeHouse, sizeOf, wantOf } from './houses.ts';
 import { chooseHouse, housesOf } from './site.ts';
-import { alive, personOf } from '../entity/index.ts';
+import { alive, personOf, moveItem, entityOf } from '../entity/index.ts';
 import { growHomes, leaveOutgrown, outgrownHome } from './outgrown.ts';
 import { levelInstead } from './level.ts';
 import { widenRing } from './ring.ts';
@@ -26,7 +26,7 @@ const list = (items: readonly string[]): string =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
 const named = (world: WorldState, ids: readonly number[]): string[] =>
-  ids.map((id) => (world.entities['person'] ?? []).find((p) => p.id === id)?.['name'] as string);
+  ids.map((id) => entityOf(world, 'person', id)?.['name'] as string);
 
 /** "Gwallog's", or "Asgild and Ormar's", for a household's home. */
 export const whoseOf = (world: WorldState, ids: readonly number[]): string =>
@@ -115,7 +115,7 @@ function takeFree(ctx: SystemContext, ids: readonly number[], old?: EntityRow): 
     ? [old['outgrown'] as number]
     : ids.map((id) => personOf(world, id)?.['wants'] as number);
   takeHome(ctx, free, ids, [...new Set(wants)]);
-  if (old) Object.assign(old, { owner: 0, outgrown: 0 });
+  if (old) moveItem(old, { owner: 0, outgrown: 0 });
   return true;
 }
 

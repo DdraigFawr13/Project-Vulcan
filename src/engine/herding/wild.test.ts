@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { content as game } from '../../content/index.ts';
 import { clockAt, streamFor, type EntityRow } from '../core/index.ts';
 import { greenOf, middensOf, ringOf, roomAt, housesOf } from '../build/index.ts';
-import { addEntity, removeEntity } from '../entity/index.ts';
+import { addEntity, removeEntity, moveItem } from '../entity/index.ts';
 import { freeTile, HELD, itemsOf, layItem, toolOf } from '../goods/index.ts';
 import { emit, templatesOf, whyOf } from '../log/index.ts';
 import { reachFrom, walkAt, type Spot } from '../paths/index.ts';
@@ -172,7 +172,7 @@ describe('a wolf in sight', () => {
       [axes[0]!, a],
       [axes[1]!, b],
     ] as const)
-      Object.assign(axe, { owner: p.id, state: 'held', ...HELD });
+      moveItem(axe, { owner: p.id, state: 'held', ...HELD });
     for (const p of people(w).slice(3)) place(p, { ...green, z: 0 });
     place(a, far);
     place(b, {
@@ -277,7 +277,7 @@ describe('a wolf seen by one of a bold armed pair', () => {
       [axes[0]!, a],
       [axes[1]!, b],
     ] as const)
-      Object.assign(axe, { owner: p.id, state: 'held', ...HELD });
+      moveItem(axe, { owner: p.id, state: 'held', ...HELD });
     const green = greenOf(w);
     for (const p of people(w).filter((p) => p !== a && p !== b)) place(p, { ...green, z: 0 });
     const at = groundAt(w, 16);

@@ -11,7 +11,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, entityOf } from '../entity/index.ts';
 import { deepFace, eachKnown, seamAt } from '../map/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -140,7 +140,7 @@ export function leaveStalledCuts(ctx: SystemContext): void {
   const { world, content } = ctx;
   const c = cutting(world);
   if (!c) return;
-  const h = c['for'] === 'home' ? housesOf(world).find((r) => r.id === c['of']) : undefined;
+  const h = c['for'] === 'home' ? entityOf(world, 'house', c['of'] as number) : undefined;
   if (h?.['state'] === 'sent') {
     c['state'] = 'sent';
     return;

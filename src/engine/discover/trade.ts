@@ -13,7 +13,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, alive, tableOf } from '../entity/index.ts';
+import { addEntity, alive, ofPerson } from '../entity/index.ts';
 import { skillRow } from '../band/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { addHint, wayOf } from './find.ts';
@@ -115,8 +115,8 @@ function wayFor(ctx: SystemContext, p: EntityRow) {
 /** The puzzle `person` last put aside over `method`, if any (V-228): taking a way up again keeps
  * its hints. A way someone found or learnt is known, so is never begun again. */
 const putAside = (world: WorldState, person: number, method: string): EntityRow | undefined =>
-  tableOf(world, 'puzzle')
-    .filter((q) => q['person'] === person && q['method'] === method && q['ended'])
+  ofPerson(world, 'puzzle', person)
+    .filter((q) => q['method'] === method && q['ended'])
     .at(-1);
 
 /** Each midnight: puzzles of the dead end, a puzzle left too long is put aside, and someone with

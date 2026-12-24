@@ -7,7 +7,8 @@
 // a child with nobody near goes into the nearest house. At their bedtime, hungry or thirsty, people
 // see to it from wherever they are. What each chose is kept in the people state for the ring
 // (`bell<id>`, `bellTo<id>`, `bellLed<id>`, `bellSafe<id>`), as the fight keeps its own.
-import { cheb, clockAt, type EntityRow } from '../core/index.ts';
+import { entityOf } from '../entity/index.ts';
+import { cheb, clockAt, type EntityRow, keyed } from '../core/index.ts';
 import { greenOf, houseAt, mainOf } from '../build/index.ts';
 import { lineOf, people, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
@@ -24,6 +25,8 @@ import { nearestHouse, refugeFor, type Shelter } from './refuge.ts';
 const CARE = ['carry', 'bind', 'feed'];
 /** Those in a fight, not free to take a child in: held by a foe, running to a cry, standing. */
 const BUSY = ['held', 'answer', 'stand'];
+
+const BELL = keyed('bell');
 
 /** The defence system's state: the ring's line (0 while silent), where the trouble was seen. */
 const bellOf = (ctx: SystemContext): Readonly<Record<string, number>> =>
@@ -117,7 +120,7 @@ function inside(ctx: SystemContext, p: EntityRow, id: number): boolean {
 
 /** The middle of house `id`, to walk to. */
 function spotIn(ctx: SystemContext, id: number): { x: number; y: number; z: number } | undefined {
-  const h = (ctx.world.entities['house'] ?? []).find((r) => r.id === id);
+  const h = entityOf(ctx.world, 'house', id);
   if (!h) return undefined;
   return {
     x: (h['x'] as number) + Math.floor((h['w'] as number) / 2),
@@ -150,7 +153,7 @@ function goIn(ctx: SystemContext, p: EntityRow, ring: number): boolean {
 /** Answering with arms: to where the trouble was seen, else the green, and waiting there. */
 function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
   const bell = bellOf(ctx);
-  if (ctx.state[`bell${p.id}`] !== ring) {
+  if (ctx.state[BELL(p.id)] !== ring) {
     delete ctx.state[`bellLed${p.id}`];
     Object.assign(ctx.state, { [`bell${p.id}`]: ring, [`bellTo${p.id}`]: 0 });
     stopFor(ctx, p, false);
@@ -174,7 +177,7 @@ function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
 export function bellRung(ctx: SystemContext, p: EntityRow): boolean {
   const ring = bellOf(ctx)['ring'] ?? 0;
   if (!ring) {
-    if (ctx.state[`bell${p.id}`] !== undefined) {
+    if (ctx.state[BELL(p.id)] !== undefined) {
       forget(ctx, p);
       if (p['doing'] === 'shelter' || p['doing'] === 'muster') p['doing'] = '';
     }

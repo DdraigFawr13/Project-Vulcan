@@ -24,7 +24,7 @@ import { whoseOf } from './homes.ts';
 import { groundOf, housesOf } from './site.ts';
 import { ROAD_KIND, sizeOf, wantOf } from './houses.ts';
 import { livePastures, onPastureGround } from './pasturerows.ts';
-import { partOf, planAt, planPart, plansOf, stillNeeded } from './plans.ts';
+import { partOf, planAt, planPart, stillNeeded, openPlans } from './plans.ts';
 import { smithiesOf } from './smithy.ts';
 
 export const ROAD_TABLES: Schemas = {
@@ -225,7 +225,7 @@ export function planRoads(ctx: SystemContext, green: Spot): void {
   );
   // Roads take only spare stone: what other plans still need of it is kept for them, and while
   // any other plan waits the stretch is only noted (crafts/build.ts ranks road work last too).
-  const others = plansOf(world).filter((p) => p['state'] === 'plan' && p['part'] !== part.id);
+  const others = openPlans(world).filter((p) => p['state'] === 'plan' && p['part'] !== part.id);
   const kept = others
     .filter((p) => planPart(content, p).material === part.material)
     .reduce((n, p) => n + stillNeeded(content, p), 0);

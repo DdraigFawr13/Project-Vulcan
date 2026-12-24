@@ -2,7 +2,7 @@
 // `taste` rows; once they have eaten for `sameFood.days` days and no more than `sameFood.kinds`
 // kinds in that time, the meal leaves the `sameFood.memory` memory, citing it.
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, type Schemas, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { addMemory } from './memory.ts';
 
@@ -11,8 +11,8 @@ export const DIET_TABLES: Schemas = {
   taste: { person: 'entity', food: 'text', first: 'int', last: 'int' },
 };
 
-const tastesOf = (world: WorldState, person: number): EntityRow[] =>
-  (world.entities['taste'] ?? []).filter((t) => t['person'] === person);
+const tastesOf = (world: WorldState, person: number): readonly EntityRow[] =>
+  ofPerson(world, 'taste', person);
 
 /** `person` ate a `food` (an item kind); `cause` is the meal's line (its batch or the food's). */
 export function tasted(ctx: SystemContext, person: number, food: string, cause: number): void {

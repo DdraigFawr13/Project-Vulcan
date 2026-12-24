@@ -6,11 +6,11 @@
 // inputs it has: the inputs come out of the store as it is made (as the chandler's do), the
 // draught is laid beside the still for haulers, and it costs the maker one cast of rest
 // (gift.json `cast.rest`). One line a draught, naming maker and what is left.
+import { ofKind } from '../entity/index.ts';
 import { pronouns, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
-import { furnitureOf } from '../build/index.ts';
 import { grown } from '../family/index.ts';
 import { giftOf, isGifted, isWitch } from '../gift/index.ts';
-import { haveOf, inStore, itemsOf, takeFrom, wantOf } from '../goods/index.ts';
+import { haveOf, inStore, takeFrom, wantOf } from '../goods/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { goBeside, layAround, people, practise, skillOf } from '../band/index.ts';
@@ -35,17 +35,12 @@ export function canStill(ctx: SystemContext, p: EntityRow): boolean {
 
 /** The still standing, if one does. */
 export const stillOf = (world: WorldState, content: EngineContent): EntityRow | undefined =>
-  furnitureOf(world).find(
-    (f) => f['kind'] === content.cunning.still.piece && f['state'] === 'built',
-  );
+  ofKind(world, 'furniture', content.cunning.still.piece).find((f) => f['state'] === 'built');
 
 /** Stacks of `kind` lying in the store (not carried). */
 export const storeStacks = (world: WorldState, kind: string): EntityRow[] =>
-  itemsOf(world).filter(
-    (i) =>
-      i['kind'] === kind &&
-      !i['holder'] &&
-      inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+  ofKind(world, 'item', kind).filter(
+    (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
 
 export const inStoreOf = (world: WorldState, kind: string): number =>

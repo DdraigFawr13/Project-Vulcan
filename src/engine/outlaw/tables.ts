@@ -1,5 +1,6 @@
 // The outlaws' tables and their reads (6E Slice 3, V-261): the camp in the woods and who lives
 // there. People `defy.ts` reads `campOf` to walk someone to it.
+import { ofPerson, entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -35,13 +36,13 @@ export const liveCamp = (world: WorldState): EntityRow | undefined =>
 
 /** The outlaw row of `person`, if they are one. */
 export const outlawOf = (world: WorldState, person: number): EntityRow | undefined =>
-  outlawsOf(world).find((r) => r['person'] === person);
+  ofPerson(world, 'outlaw', person)[0];
 
 /** Where `person` is walking to make camp, else undefined: the people's side reads it. */
 export function campOf(world: WorldState, person: number): Spot | undefined {
   const r = outlawOf(world, person);
   if (r?.['state'] !== 'going') return undefined;
-  const c = (world.entities['camp'] ?? []).find((x) => x.id === r['camp']);
+  const c = entityOf(world, 'camp', r['camp'] as number);
   return c ? { x: c['x'] as number, y: c['y'] as number, z: 0 } : undefined;
 }
 

@@ -1,6 +1,7 @@
 // Whose hours are whose (P4.8, V-091, V-092): the work-hours law sets the colony's hours, in
 // winter its own; Customary is the colony's own day (content's `work.hours`), short in
 // winter. Someone who refuses the law keeps the customary hours.
+import { ofPerson } from '../entity/index.ts';
 import {
   clockAt,
   type EngineContent,
@@ -57,14 +58,21 @@ export function hoursFor(world: WorldState, content: EngineContent, s: LawSettin
   return { workFrom: h.from, workTo: Math.min(h.to, sleepFrom), sleepFrom };
 }
 
-/** The hours the work-hours law sets now, for everyone who keeps it. */
-export const lawHours = (world: WorldState, content: EngineContent): Hours =>
-  hoursFor(world, content, settingOf(world, content, WORK_HOURS));
+let asked: { world: WorldState; tick: number; setting: LawSettingDef; hours: Hours } | undefined;
+
+/** The hours the work-hours law sets now, for everyone who keeps it: the last answer again while
+ * the minute and the setting are the same, as everyone asks each minute. */
+export function lawHours(world: WorldState, content: EngineContent): Hours {
+  const setting = settingOf(world, content, WORK_HOURS);
+  if (asked?.world !== world || asked.tick !== world.tick || asked.setting !== setting)
+    asked = { world, tick: world.tick, setting, hours: hoursFor(world, content, setting) };
+  return asked.hours;
+}
 
 /** A person's own hours: the law's, or the customary ones when they refuse it. */
 export function hoursOf(world: WorldState, content: EngineContent, person: number): Hours {
-  const refuses = (world.entities['answer'] ?? []).some(
-    (a) => a['person'] === person && a['law'] === WORK_HOURS && a['answer'] === 'refuses',
+  const refuses = ofPerson(world, 'answer', person).some(
+    (a) => a['law'] === WORK_HOURS && a['answer'] === 'refuses',
   );
   return refuses ? customaryHours(world, content) : lawHours(world, content);
 }

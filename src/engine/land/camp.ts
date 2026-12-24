@@ -3,6 +3,7 @@
 // them on the bedroll; below `camp.fire` °C, with wood about, they light a small fire that warms
 // them. A camp near the wolves' den draws a hungry pack (wild `setLures`). Back home, what is
 // left is carried in and their own bedroll laid where it was.
+import { ownItems, moveItem, ofKind } from '../entity/index.ts';
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
 import { greenOf } from '../build/index.ts';
 import { itemsOf, layItem, takeFrom } from '../goods/index.ts';
@@ -19,7 +20,7 @@ export const apart = (ax: number, ay: number, bx: number, by: number): number =>
 
 /** What `p` carries in their pack: their bedroll and food, off the map (x -1). */
 export const packOfPerson = (world: WorldState, p: EntityRow): EntityRow[] =>
-  itemsOf(world).filter((i) => i['owner'] === p.id && i['state'] === 'pack');
+  ownItems(world, p.id).filter((i) => i['state'] === 'pack');
 
 /** How far `p` is from the green, and which way. */
 export function awayFrom(ctx: SystemContext, p: EntityRow): { far: number; dir: string } {
@@ -82,17 +83,13 @@ export function packUp(ctx: SystemContext, p: EntityRow, days: number, roll = tr
 function packRoll(ctx: SystemContext, p: EntityRow): void {
   const { world, content } = ctx;
   const roll = content.life.cart.bedroll;
-  const own = itemsOf(world).find(
-    (i) => i['owner'] === p.id && i['kind'] === roll && i['state'] === 'laid',
-  );
+  const own = ownItems(world, p.id).find((i) => i['kind'] === roll && i['state'] === 'laid');
   const bed =
     own ??
-    itemsOf(world).find(
-      (i) => i['kind'] === roll && !i['owner'] && !i['holder'] && (i['x'] as number) >= 0,
-    );
+    ofKind(world, 'item', roll).find((i) => !i['owner'] && !i['holder'] && (i['x'] as number) >= 0);
   if (!bed) return;
   p['rollAt'] = own ? (own['y'] as number) * world.map.width + (own['x'] as number) + 1 : 0;
-  Object.assign(bed, { owner: p.id, holder: 0, state: 'pack', x: -1, y: -1, z: 0 });
+  moveItem(bed, { owner: p.id, holder: 0, state: 'pack', x: -1, y: -1, z: 0 });
 }
 
 /** Puts the pack down: home, food is carried in and their own bedroll laid where it was (a
@@ -105,9 +102,9 @@ export function unpack(ctx: SystemContext, p: EntityRow, drop = false): void {
   breakCamp(ctx, p);
   for (const i of packOfPerson(world, p)) {
     if (!drop && i['kind'] === content.life.cart.bedroll && at)
-      Object.assign(i, { ...at, z: 0, holder: 0, state: 'laid' });
-    else if (drop) Object.assign(i, { ...spotOf(p), holder: 0, owner: 0, state: '' });
-    else Object.assign(i, { x: -1, y: -1, holder: p.id, owner: 0, state: '' });
+      moveItem(i, { ...at, z: 0, holder: 0, state: 'laid' });
+    else if (drop) moveItem(i, { ...spotOf(p), holder: 0, owner: 0, state: '' });
+    else moveItem(i, { x: -1, y: -1, holder: p.id, owner: 0, state: '' });
   }
   Object.assign(p, { packed: 0, rollAt: 0, fire: 0, astray: 0 });
 }
@@ -269,7 +266,6 @@ export function kitFor(ctx: SystemContext, p: EntityRow, more = 0): { due: numbe
 
 /** Whether `p` packed a bedroll. */
 const packed = (ctx: SystemContext, p: EntityRow): boolean =>
-  (ctx.world.entities['item'] ?? []).some(
-    (i) =>
-      i['owner'] === p.id && i['state'] === 'pack' && i['kind'] === ctx.content.life.cart.bedroll,
+  ownItems(ctx.world, p.id).some(
+    (i) => i['state'] === 'pack' && i['kind'] === ctx.content.life.cart.bedroll,
   );

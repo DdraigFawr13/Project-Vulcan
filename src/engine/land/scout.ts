@@ -12,11 +12,11 @@ import type { SystemContext } from '../sim/index.ts';
 import { able, declineIfUnable, levelOf, outranked, people, priorityLine } from '../band/index.ts';
 import { spotOf, walkTo } from '../band/index.ts';
 import { isDown } from '../health/index.ts';
-import { personOf } from '../entity/index.ts';
+import { personOf, ofPerson } from '../entity/index.ts';
 import { apart, kitFor, unpack } from './camp.ts';
 import { astray } from './trouble.ts';
 import { BEYOND, lastFound, origin, spotPlaces, toldBeyond } from './places.ts';
-import { sourceAt, type Good } from './sources.ts';
+import { knownSources, sourceAt, type Good } from './sources.ts';
 import { knownStand } from './stand.ts';
 import type { OreNeed } from './seams.ts';
 import { alongWord, spendWord, wordOf } from './word.ts';
@@ -56,8 +56,7 @@ export function needOf(ctx: SystemContext): Need | undefined {
     const have = haveOf(world, content, def.good);
     // Known sources only add to what is had: with enough had, the land need not be read.
     if (have >= want) continue;
-    let known = 0;
-    eachKnown(world.map, areas, (i) => (known += sourceAt(ctx, def, i)));
+    const known = knownSources(ctx, def, areas);
     if (have + known >= want) continue;
     const name = content.work.stock.find((s) => s.good === def.good)?.name ?? def.good;
     need = { def, name, have, known, want };
@@ -140,9 +139,7 @@ function others(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.work.scout;
   const keen = (q: EntityRow) =>
-    (world.entities['trait'] ?? []).some(
-      (t) => t['person'] === q.id && def.traits.includes(t['trait'] as string),
-    );
+    ofPerson(world, 'trait', q.id).some((t) => def.traits.includes(t['trait'] as string));
   if (keen(p)) return false;
   const mine = levelOf(world, content, p.id, def.job);
   return people(world).some(

@@ -2,6 +2,7 @@
 // bed nearest where they sleep now, in their own house first; the bed's owner is then them (it
 // lives on the bed), and their bedroll is carried to the store with the next load. Someone
 // crowded moves to a free bed in an empty room of their house (phase review).
+import { ofPerson, ownItems, moveItem } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import {
   bedOwnedBy,
@@ -14,7 +15,6 @@ import {
   roomName,
   sizeOf,
 } from '../build/index.ts';
-import { itemsOf } from '../goods/index.ts';
 import { feltAt } from '../needs/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -24,9 +24,7 @@ import { spotOf } from '../band/index.ts';
  * of the same house, one built for them (build/grow.ts); their old bed is free again. */
 function moveForPrivacy(ctx: SystemContext, p: EntityRow, owned: EntityRow): void {
   const { world, content } = ctx;
-  const row = (world.entities['need'] ?? []).find(
-    (n) => n['person'] === p.id && n['need'] === 'privacy',
-  );
+  const row = ofPerson(world, 'need', p.id).find((n) => n['need'] === 'privacy');
   const here = houseAt(world, owned['x'] as number, owned['y'] as number);
   if (!row?.['low'] || !here || here['state'] !== 'built') return;
   const home = mainOf(world, here).id;
@@ -99,8 +97,8 @@ export function claimBed(ctx: SystemContext, p: EntityRow): void {
     return moveForPrivacy(ctx, p, owned);
   }
   if (!free.length) return;
-  const roll = itemsOf(world).find(
-    (i) => i['owner'] === p.id && i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
+  const roll = ownItems(world, p.id).find(
+    (i) => i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
   );
   const from = roll ? spotOf(roll) : spotOf(p);
   const mine = houseAt(world, from.x, from.y);
@@ -124,5 +122,5 @@ export function claimBed(ctx: SystemContext, p: EntityRow): void {
     data: { name: p['name'] as string, room: h ? roomName(world, content, h) : '' },
   });
   // The bedroll goes back to stock: they carry it in with their next load.
-  if (roll) Object.assign(roll, { owner: 0, holder: p.id, state: '' });
+  if (roll) moveItem(roll, { owner: 0, holder: p.id, state: '' });
 }

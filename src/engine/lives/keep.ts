@@ -8,7 +8,15 @@ import {
   type SimEvent,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, people, personOf, removeEntity, tableOf } from '../entity/index.ts';
+import {
+  addEntity,
+  people,
+  personOf,
+  removeEntity,
+  tableOf,
+  ofPerson,
+  entityOf,
+} from '../entity/index.ts';
 import { grown, underAge } from '../family/index.ts';
 import { recordOf } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -96,7 +104,7 @@ function toldOf(world: WorldState, e: SimEvent): readonly number[] {
       : e.type === 'mark.carved'
         ? tableOf(world, 'stone').find((s) => s['line'] === e.id)
         : undefined;
-  const about = made && tableOf(world, 'story').find((s) => s.id === made['story'])?.['about'];
+  const about = made && entityOf(world, 'story', made['story'] as number)?.['about'];
   return about ? [about as number] : [];
 }
 
@@ -114,7 +122,7 @@ const lastTick = (world: WorldState, row: EntityRow): number =>
 
 /** Whom the Fair Folk hold and may yet send home. */
 const awaited = (world: WorldState, person: number): boolean =>
-  tableOf(world, 'taken').some((t) => t['person'] === person && !t['done']);
+  ofPerson(world, 'taken', person).some((t) => !t['done']);
 
 /** The first minute and each midnight: everyone of the valley has a life kept, and the dead and gone the valley doesn't tell
  * of lose theirs after `keepDays`. */

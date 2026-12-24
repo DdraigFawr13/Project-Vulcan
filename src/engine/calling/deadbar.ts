@@ -7,8 +7,7 @@
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { TICKS_PER_DAY } from '../core/index.ts';
 import { onGround } from '../build/index.ts';
-import { itemsOf } from '../goods/index.ts';
-import { personName, tableOf, wardOn } from '../entity/index.ts';
+import { personName, wardOn, ofPerson, ofKind } from '../entity/index.ts';
 import { homeHouse } from '../health/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import type { Measure } from './bar.ts';
@@ -43,9 +42,7 @@ function mournsTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
 /** A book of the dead held by `p`, or lying unowned. */
 function deadbookTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const kind = s.content.callings.dark.dead.book;
-  const book = itemsOf(s.world).find(
-    (i) => i['kind'] === kind && (i['owner'] === p.id || !i['owner']),
-  );
+  const book = ofKind(s.world, 'item', kind).find((i) => i['owner'] === p.id || !i['owner']);
   if (!book) return none();
   return { pass: true, score: 1, word: t.word, skill: '', cite: 0 };
 }
@@ -54,9 +51,7 @@ function deadbookTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
 function feyTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const f = s.content.callings.dark.fey;
   const season = Math.floor(s.world.tick / (f.season * TICKS_PER_DAY));
-  const row = tableOf(s.world, 'feynight').find(
-    (r) => r['person'] === p.id && r['season'] === season,
-  );
+  const row = ofPerson(s.world, 'feynight', p.id).find((r) => r['season'] === season);
   const n = (row?.['hours'] as number) ?? 0;
   const place = f.places[(row?.['school'] as string) ?? ''] ?? 'old place';
   const words = f.words.hours.replace('{n}', String(n)).replace('{place}', place);

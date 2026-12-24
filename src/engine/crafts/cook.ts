@@ -13,15 +13,14 @@
 // batch is plain, good or fine by cooking level plus a roll; a cook's first fine batch is a
 // notable line. With no fire lit, a cook lights an unlit hearth to cook (warm seeds lit none).
 import { streamFor, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
-import { furnitureOf } from '../build/index.ts';
 import { fireOf, firesOf, pieceOfFire, placeOf } from '../fire/index.ts';
-import { inStore, itemDef, itemsOf, layItem, loadOf, takeFrom } from '../goods/index.ts';
+import { inStore, layItem, loadOf, takeFrom } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { canReach, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, besideReachable, busy, goBeside, layAround, outranked } from '../band/index.ts';
 import { people, practise, priorityLine, same, skillOf, spotOf, walkTo } from '../band/index.ts';
-import { alive } from '../entity/index.ts';
+import { alive, moveItem, entityIf, entityOf, ofKind, ofKinds } from '../entity/index.ts';
 
 const JOB = 'cook';
 
@@ -43,11 +42,18 @@ function stop(p: EntityRow): false {
   return false;
 }
 
+const cookedBy = new WeakMap<EngineContent, string[]>();
+/** The item kinds that are cooked food, listed once per content. */
+function cookedKinds(content: EngineContent): readonly string[] {
+  let kinds = cookedBy.get(content);
+  if (!kinds)
+    cookedBy.set(content, (kinds = content.items.filter((d) => d.cooked).map((d) => d.id)));
+  return kinds;
+}
+
 /** Cooked meals anywhere (stored, lying, carried). */
 export const mealsOf = (world: WorldState, content: EngineContent): number =>
-  itemsOf(world)
-    .filter((i) => itemDef(content, i['kind'])?.cooked)
-    .reduce((n, i) => n + (i['count'] as number), 0);
+  ofKinds(world, 'item', cookedKinds(content)).reduce((n, i) => n + (i['count'] as number), 0);
 
 /** Meals wanted for tomorrow, and those there are plus those other cooks are making. */
 function mealsShort(ctx: SystemContext, p: EntityRow): { have: number; want: number } | undefined {
@@ -65,8 +71,8 @@ function mealsShort(ctx: SystemContext, p: EntityRow): { have: number; want: num
 function fuelStack(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
   const from = spotOf(p);
-  return itemsOf(world).find((i) => {
-    if (i['kind'] !== content.work.cook.fuel || i['holder']) return false;
+  return ofKind(world, 'item', content.work.cook.fuel).find((i) => {
+    if (i['holder']) return false;
     const at = spotOf(i);
     return inStore(world, at.x, at.y, at.z) && canReach(content, world.map, from, at);
   });
@@ -102,14 +108,8 @@ function stackOf(
   for (const kind of kinds) {
     let best: EntityRow | undefined;
     let far = Infinity;
-    for (const i of itemsOf(world)) {
-      if (
-        i['kind'] !== kind ||
-        i['holder'] ||
-        (i['count'] as number) < need(kind) ||
-        taken.has(i.id)
-      )
-        continue;
+    for (const i of ofKind(world, 'item', kind)) {
+      if (i['holder'] || (i['count'] as number) < need(kind) || taken.has(i.id)) continue;
       const at = spotOf(i);
       const d = Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) * 2;
       const score = d + (inStore(world, at.x, at.y, at.z) ? 0 : 1);
@@ -210,7 +210,7 @@ function gather(ctx: SystemContext, p: EntityRow): boolean {
   const recipe = recipeOf(content, p['what'] as string);
   const kinds = recipe ? recipe.main : content.work.cook.from;
   const need = (kind: string) => rawFor(content, kind, recipe?.id);
-  let raw = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  let raw = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (
     !raw ||
     !kinds.includes(raw['kind'] as string) ||
@@ -225,12 +225,12 @@ function gather(ctx: SystemContext, p: EntityRow): boolean {
   if (!wood) return stop(p);
   takeFrom(world, wood, 1);
   const n = need(raw['kind'] as string);
-  if (raw['count'] === n) raw['holder'] = p.id;
+  if (raw['count'] === n) moveItem(raw, { holder: p.id });
   else {
     const made = raw['made'] as number;
     takeFrom(world, raw, n);
     const id = layItem(world, { kind: raw['kind'] as string, count: n, ...spotOf(p), made });
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   }
   const side = recipe && stackOf(ctx, p, recipe.side, () => recipe.sideCount);
   p['target'] = side ? side.id : -1;
@@ -243,7 +243,7 @@ function gather(ctx: SystemContext, p: EntityRow): boolean {
 function addSide(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const recipe = recipeOf(content, p['what'] as string);
-  const side = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  const side = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!recipe || !side || (side['count'] as number) < recipe.sideCount) {
     const other = recipe && stackOf(ctx, p, recipe.side, () => recipe.sideCount);
     p['target'] = other ? other.id : -1;
@@ -292,7 +292,7 @@ function gradeOf(ctx: SystemContext, p: EntityRow) {
 export function cooking(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.work.cook;
-  const piece = furnitureOf(world).find((f) => f.id === p['plan']);
+  const piece = entityOf(world, 'furniture', p['plan'] as number);
   const fire = piece && fireOf(world, piece.id);
   if (!piece || !fire) return stop(p);
   const load = loadOf(world, p.id);

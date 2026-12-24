@@ -4,10 +4,10 @@
 // at most one speaks a visit. Favour falls, everyone at the table remembers it, and a lord whose
 // temper is in `beat` has his men beat the speaker: a light wound, never a death, never a child.
 import type { EntityRow } from '../core/index.ts';
-import { alive } from '../entity/index.ts';
+import { alive, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { hiddenOf } from '../goods/index.ts';
-import { isDown, wound, woundsOf } from '../health/index.ts';
+import { isDown, wound } from '../health/index.ts';
 import { settingOf, weigh } from '../law/index.ts';
 import { addMemories, memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -50,7 +50,7 @@ function mostAggrieved(
 /** A cruel lord's men beat the speaker: a light wound with its line, unless already hurt. */
 function beat(ctx: SystemContext, p: EntityRow, cause: number): void {
   const { world, content } = ctx;
-  if (woundsOf(world).some((w) => w['person'] === p.id && w['state'] === 'open')) return;
+  if (ofPerson(world, 'wound', p.id).some((w) => w['state'] === 'open')) return;
   const line = ctx.emit('lord.beaten', {
     causes: [cause],
     actors: [p.id],

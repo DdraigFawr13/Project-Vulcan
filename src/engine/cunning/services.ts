@@ -4,7 +4,7 @@
 // or she sees a weak young beast through (flock's `dies` cleared). Each is found here; bargain.ts
 // takes the fee and writes the `cunning.eased` line with the deed's words.
 import { itemName, type EntityRow } from '../core/index.ts';
-import { pathOf, personOf } from '../entity/index.ts';
+import { pathOf, personOf, moveItem } from '../entity/index.ts';
 import { animalWord } from '../flock/index.ts';
 import { itemsOf } from '../goods/index.ts';
 import { grown } from '../family/index.ts';
@@ -37,7 +37,7 @@ function findStash(ctx: SystemContext, w: EntityRow): Service | undefined {
     deed,
     causes: [stash['made'] as number].filter((l) => l > 0),
     actors: [w.id],
-    apply: () => Object.assign(stash, { state: '', owner: 0, holder: 0 }),
+    apply: () => moveItem(stash, { state: '', owner: 0, holder: 0 }),
   };
 }
 

@@ -1,6 +1,7 @@
 // Who keeps arms (P8 Slice 3, V-378): the Militia law. Under The willing, those who obey keep
 // arms (nature, wounds and memories lean them to it; nobody is made to); under Every able, those
 // who obey or grumble. A child, anyone hurt and anyone sick never keeps arms (V-250 q6).
+import { ofPerson } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { grown } from '../family/index.ts';
 import { boutOf, isDown, openWounds } from '../health/index.ts';
@@ -14,8 +15,6 @@ export function inMilitia(world: WorldState, content: EngineContent, p: EntityRo
   const s = settingOf(world, content, MILITIA);
   if (!s.militia || p['status'] !== 'alive' || !grown(world, content, p)) return false;
   if (isDown(world, p.id) || boutOf(world, p.id) || openWounds(world, p.id).length) return false;
-  const answer = (world.entities['answer'] ?? []).find(
-    (a) => a['person'] === p.id && a['law'] === MILITIA,
-  )?.['answer'];
+  const answer = ofPerson(world, 'answer', p.id).find((a) => a['law'] === MILITIA)?.['answer'];
   return answer === 'obeys' || (s.militia === 'able' && answer === 'grumbles');
 }

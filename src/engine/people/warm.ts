@@ -4,8 +4,9 @@
 // the line plus `life.again`. With no lit fire to reach, they light or feed the nearest hearth
 // that is out or low themselves (tend.ts), if firewood can be reached. One line when they go.
 // Temperament and memories move each person's line (P4.8, needs `warmLineOf`).
+import { ofKind } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
-import { furnitureOf, HEARTH } from '../build/index.ts';
+import { HEARTH } from '../build/index.ts';
 import { heatMap } from '../fire/index.ts';
 import { loadOf } from '../goods/index.ts';
 import { feltAt, needOf } from '../needs/index.ts';
@@ -31,8 +32,8 @@ export function nearestWarm(ctx: SystemContext, p: EntityRow): Spot | undefined 
   const width = world.map.width;
   const here = spotOf(p);
   const hearths = new Set(
-    furnitureOf(world)
-      .filter((f) => f['kind'] === HEARTH && f['z'] === 0)
+    ofKind(world, 'furniture', HEARTH)
+      .filter((f) => f['z'] === 0)
       .map((f) => (f['y'] as number) * width + (f['x'] as number)),
   );
   const far = (i: number) =>

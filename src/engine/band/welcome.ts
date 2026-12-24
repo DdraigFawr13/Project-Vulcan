@@ -8,7 +8,7 @@
 import { type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { householdOf } from '../build/index.ts';
 import { memoriesOf } from '../needs/index.ts';
-import { alive, personName } from '../entity/index.ts';
+import { alive, personName, ofPerson } from '../entity/index.ts';
 
 export interface Stance {
   for: boolean;
@@ -20,9 +20,8 @@ export interface Stance {
 }
 
 const skillOf = (world: WorldState, person: number, skill: string): number =>
-  ((world.entities['skill'] ?? []).find((r) => r['person'] === person && r['skill'] === skill)?.[
-    'level'
-  ] as number | undefined) ?? 0;
+  (ofPerson(world, 'skill', person).find((r) => r['skill'] === skill)?.['level'] as
+    number | undefined) ?? 0;
 
 /** Whom stranger `id` taught the gift (gift rows read as rows: their last teacher). */
 const taughtBy = (world: WorldState, id: number): number[] =>
@@ -47,9 +46,7 @@ export function stanceOf(
       parts.push([w.kinFirst, 'kin first']);
   }
   if (s['reason'] === 'sickness') parts.push([w.sick, 'sickness where they come from']);
-  const traits = (world.entities['trait'] ?? [])
-    .filter((t) => t['person'] === q.id)
-    .map((t) => t['trait'] as string);
+  const traits = ofPerson(world, 'trait', q.id).map((t) => t['trait'] as string);
   const name = (t: string) => content.traits.find((d) => d.id === t)?.name ?? t;
   if (kind?.need && traits.includes('devout')) parts.push([w.devout, 'devout, toward one in need']);
   const kn = s['known'] as string;

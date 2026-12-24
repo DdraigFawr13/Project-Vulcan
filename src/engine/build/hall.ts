@@ -13,7 +13,7 @@ import { hallOf } from './homes.ts';
 import { nthOf, placeHouse, rowsOf, sizeOf } from './houses.ts';
 import { HALL_KIND } from './kinds.ts';
 import { partOf } from './plans.ts';
-import { roomAt } from './rooms.ts';
+import { roomTilesAt } from './rooms.ts';
 import { housesOf, inRect, outsideOf, rectOf } from './site.ts';
 import { siteHall } from './tavern.ts';
 
@@ -27,7 +27,7 @@ export function hallTiles(world: WorldState, content: EngineContent): number[] {
     const room = h['of'] === hall.id && (h['line'] as number) > (hall['hall'] as number);
     if (h['state'] !== 'built' || (h.id !== hall.id && !room)) continue;
     const r = rectOf(h);
-    for (const t of roomAt(world, content, r.x + 1, r.y + 1)?.tiles ?? []) out.add(t);
+    for (const t of roomTilesAt(world, content, r.x + 1, r.y + 1) ?? []) out.add(t);
   }
   return [...out].sort((a, b) => a - b);
 }

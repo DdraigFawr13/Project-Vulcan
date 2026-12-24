@@ -12,7 +12,7 @@ import {
 } from '../core/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { greenOf } from '../build/index.ts';
-import { addEntity, removeEntity } from '../entity/index.ts';
+import { addEntity, removeEntity, moveItem } from '../entity/index.ts';
 import { HELD, layItem } from '../goods/index.ts';
 import { reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import { createSim, createWorld, step, withoutAccidents, type WorldState } from '../index.ts';
@@ -135,7 +135,10 @@ describe('a blow by weapon and armour (V-376 q4)', () => {
       { kind: 'leather-coat', count: 1, ...HELD, made: 0 },
       { owner: parent.id, state: 'worn' },
     );
-    (w.entities['item'] ?? []).find((i) => i.id === id)!['holder'] = parent.id;
+    moveItem(
+      (w.entities['item'] ?? []).find((i) => i.id === id)!,
+      { holder: parent.id },
+    );
     expect(armourOf(ctx, parent.id)).toEqual(['leather-coat']);
   });
 

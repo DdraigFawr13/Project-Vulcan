@@ -19,7 +19,7 @@ import {
 } from '../core/index.ts';
 import { famePercent, knownOf, namesOf, walkIn, type Walker } from '../band/index.ts';
 import { knowersOf } from '../discover/index.ts';
-import { people, tableOf } from '../entity/index.ts';
+import { people, tableOf, ofPerson } from '../entity/index.ts';
 import { pronouns } from '../health/index.ts';
 import { neighboursOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -149,7 +149,7 @@ export function masterIn(ctx: SystemContext, p: EntityRow, line: number): void {
   const def = content.asks.masters.trades.find((t) => t.noun === p['master']);
   if (!def?.book) return;
   const skill = skillOf(ctx, p);
-  const row = tableOf(world, 'skill').find((s) => s['person'] === p.id && s['skill'] === skill);
+  const row = ofPerson(world, 'skill', p.id).find((s) => s['skill'] === skill);
   const level = (row?.['level'] as number) ?? 0;
   const kept = shelveBook(ctx, p, { skill, level, line });
   const words = content.asks.masters.words;

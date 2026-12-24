@@ -2,6 +2,7 @@
 // as a record (a creed), each person's faith and devotion, and the feast days asked for. A creed is
 // copied from content when someone first arrives with it, so a later cult or schism (Phase 6E) is
 // just another row with its own founding line.
+import { ofPerson, entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 
@@ -40,7 +41,7 @@ export const fill = (text: string, words: Readonly<Record<string, string>>): str
 
 /** A person's name, or "someone". */
 export const nameOf = (world: WorldState, id: number): string =>
-  ((world.entities['person'] ?? []).find((p) => p.id === id)?.['name'] as string) ?? 'someone';
+  (entityOf(world, 'person', id)?.['name'] as string) ?? 'someone';
 
 /** A creed's name inside a sentence: "the Wells" for "The Wells". */
 export const faithWords = (creed: EntityRow): string =>
@@ -48,7 +49,7 @@ export const faithWords = (creed: EntityRow): string =>
 
 /** A person's faith row, if they have one yet. */
 export const faithOf = (world: WorldState, person: number): EntityRow | undefined =>
-  faithfulOf(world).find((r) => r['person'] === person);
+  ofPerson(world, 'faithful', person)[0];
 
 /** A person's creed, if they have one yet. */
 export function creedOf(world: WorldState, person: number): EntityRow | undefined {
@@ -91,4 +92,4 @@ export function mainCreed(world: WorldState): EntityRow | undefined {
 
 /** The shrine piece of a creed, if sited. */
 export const shrineOf = (world: WorldState, creed: EntityRow): EntityRow | undefined =>
-  (world.entities['furniture'] ?? []).find((f) => f.id === creed['shrine']);
+  entityOf(world, 'furniture', creed['shrine'] as number);

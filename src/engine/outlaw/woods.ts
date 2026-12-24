@@ -6,13 +6,13 @@
 import { list, type EntityRow } from '../core/index.ts';
 import { bedOwnedBy } from '../build/index.ts';
 import { takesWith } from '../defy/index.ts';
-import { personOf, removeEntity, tableOf } from '../entity/index.ts';
+import { personOf, removeEntity, ofPerson, moveItem, entityOf } from '../entity/index.ts';
 import { dropTithe, itemsOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { outlawOf, outlawsOf } from './tables.ts';
 
 const campRow = (ctx: SystemContext, o: EntityRow): EntityRow | undefined =>
-  tableOf(ctx.world, 'camp').find((c) => c.id === o['camp']);
+  entityOf(ctx.world, 'camp', o['camp'] as number);
 
 /** `p` reaches the camp (people `defy.ts`, or with no way there): out of the valley's days. */
 export function intoWoods(ctx: SystemContext, p: EntityRow): void {
@@ -28,7 +28,7 @@ export function intoWoods(ctx: SystemContext, p: EntityRow): void {
         camp['food'] = (camp['food'] as number) + (i['count'] as number);
       removeEntity(world, 'item', i.id);
     } else if (i['holder'] === p.id || i['owner'] === p.id)
-      Object.assign(i, { holder: 0, owner: 0, x: p['x'], y: p['y'], z: p['z'] });
+      moveItem(i, { holder: 0, owner: 0, x: p['x'], y: p['y'], z: p['z'] });
   }
   const bed = bedOwnedBy(world, p.id);
   if (bed) bed['owner'] = 0;
@@ -80,7 +80,7 @@ export function roads(ctx: SystemContext): void {
       if (c && !outlawsOf(world).some((r) => r['camp'] === c.id)) c['ended'] = world.tick;
       continue;
     }
-    const r = tableOf(world, 'leaving').find((x) => x['person'] === o['person']);
+    const r = ofPerson(world, 'leaving', o['person'])[0];
     const p = personOf(world, o['person']);
     if (!r || !p) continue;
     r['looked'] = 1;

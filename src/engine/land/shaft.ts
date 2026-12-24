@@ -1,7 +1,8 @@
 // Sinking a shaft (P4.1, V-087): a ladder of logs fetched, stack by stack, for the first level,
 // then each level worked from beside the shaft (or at its foot) and sunk under a line naming the
 // sinker.
-import { itemsOf, layItem, loadOf, takeFrom } from '../goods/index.ts';
+import { moveItem, entityIf, entityOf } from '../entity/index.ts';
+import { layItem, loadOf, takeFrom } from '../goods/index.ts';
 import { clearFace, cutStairsAt, sinkShaftAt } from '../map/index.ts';
 import { isAdit, shaftsOf } from '../mine/index.ts';
 import { itemName, type EngineContent, type EntityRow } from '../core/index.ts';
@@ -56,7 +57,7 @@ export function sinking(ctx: SystemContext, p: EntityRow): boolean {
   // Anything else in hand (a bedroll still held after a night in a new bed) is set down here and
   // the ladder fetched (5B Bundle 3: at dawn it made the sinker a hauler and the shaft waited).
   if (ladder && held && held['kind'] !== ladder.kind) {
-    Object.assign(held, { ...spotOf(p), holder: 0 });
+    moveItem(held, { ...spotOf(p), holder: 0 });
     held = undefined;
   }
   // Fetch until the ladder's count is held, however small the stacks lying about.
@@ -149,7 +150,7 @@ function nextLevel(ctx: SystemContext, p: EntityRow, shaft: EntityRow): boolean 
  * lacks, added to what is already held. */
 function fetchLadder(ctx: SystemContext, p: EntityRow, kind: string, count: number): boolean {
   const { world } = ctx;
-  let item = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  let item = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!item) {
     item = stackOf(ctx, p, kind);
     if (!item) return stop(ctx, p);
@@ -162,11 +163,11 @@ function fetchLadder(ctx: SystemContext, p: EntityRow, kind: string, count: numb
     item['count'] as number,
   );
   if (held) held['count'] = (held['count'] as number) + takeFrom(world, item, n);
-  else if (n === (item['count'] as number)) item['holder'] = p.id;
+  else if (n === (item['count'] as number)) moveItem(item, { holder: p.id });
   else {
     takeFrom(world, item, n);
     const id = layItem(world, { kind, count: n, ...spotOf(p), made: item['made'] as number });
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   }
   p['target'] = -1;
   return true;

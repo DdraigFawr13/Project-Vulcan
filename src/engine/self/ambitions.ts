@@ -13,7 +13,7 @@ import {
   type EntityRow,
   type LifeTurn,
 } from '../core/index.ts';
-import { addEntity, personOf } from '../entity/index.ts';
+import { addEntity, personOf, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { defOf, giveUp, lose, meet } from './ends.ts';
 import { GOALS } from './goals.ts';
@@ -69,8 +69,8 @@ export function takeUp(
 
 /** The elder's seat: a `passed-over` memory refreshed since the last loss counts one. */
 function elderLoss(ctx: SystemContext, a: EntityRow, p: EntityRow): void {
-  const m = (ctx.world.entities['memory'] ?? []).find(
-    (r) => r['person'] === p.id && r['memory'] === ctx.content.colony.elder.vote.passed,
+  const m = ofPerson(ctx.world, 'memory', p.id).find(
+    (r) => r['memory'] === ctx.content.colony.elder.vote.passed,
   );
   if (m) countOnce(ctx, a, p, m['about'] as number, m['line'] as number);
 }

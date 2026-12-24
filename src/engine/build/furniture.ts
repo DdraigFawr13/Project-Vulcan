@@ -3,6 +3,7 @@
 // score, its maker and, for a bed, its owner. A piece is not a wall: it blocks no one's way and
 // `map.built` is untouched; the spot is only kept free of other pieces and of the door's way in
 // (wants.ts). Rooms count built pieces for beds and beauty (rooms.ts).
+import { ofKind } from '../entity/index.ts';
 import type { EngineContent, EntityRow, FurnitureKind, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 
@@ -36,7 +37,9 @@ export const furnitureOf = (world: WorldState): EntityRow[] => world.entities['f
 
 /** The pieces made and standing (not planned), optionally of one kind. */
 export const piecesOf = (world: WorldState, kind?: string): EntityRow[] =>
-  furnitureOf(world).filter((f) => f['state'] === 'built' && (!kind || f['kind'] === kind));
+  (kind ? ofKind(world, 'furniture', kind) : furnitureOf(world)).filter(
+    (f) => f['state'] === 'built',
+  );
 
 export const kindOf = (content: EngineContent, piece: EntityRow): FurnitureKind =>
   content.buildings.furniture.kinds.find((k) => k.id === piece['kind'])!;
@@ -52,7 +55,7 @@ export const benchOf = (world: WorldState): EntityRow | undefined => piecesOf(wo
 
 /** Any bench row, planned or built: the colony sets up one at a time. */
 export const anyBench = (world: WorldState): EntityRow | undefined =>
-  furnitureOf(world).find((f) => f['kind'] === 'bench');
+  ofKind(world, 'furniture', 'bench')[0];
 
 /** The piece (planned or built) on surface tile (x, y), if any. */
 export const pieceAt = (world: WorldState, x: number, y: number): EntityRow | undefined =>

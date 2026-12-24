@@ -4,6 +4,7 @@
 // at the water); once the bouts that have shown pass `slops`'s line in its days, a cesspit is
 // wanted behind every home near that water that has none (`build.workWanted`, citing the bout).
 // Cesspits are dug and lined with stone by builders; nothing is carried, so no walking is added.
+import { ofKind, entityOf } from '../entity/index.ts';
 import {
   TICKS_PER_DAY,
   WATER,
@@ -16,7 +17,7 @@ import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { householdOf } from './beds.ts';
 import { DRAIN } from './drain.ts';
-import { furnitureOf, piecesOf } from './furniture.ts';
+import { piecesOf } from './furniture.ts';
 import { whoseOf } from './homes.ts';
 import { housesOf, rectOf } from './site.ts';
 import { feltOf, openNear, planWork, strainDef, strainRows } from './strains.ts';
@@ -76,15 +77,11 @@ export function planCesspits(ctx: SystemContext, green: Spot): void {
     .map((r) => ({ r, bout: bouts.find((b) => b.id === r['of']) }))
     .filter((s) => s.bout && (s.bout['line'] as number) > 0);
   if (shown.length < def.line) return;
-  const planned = new Set(
-    furnitureOf(world)
-      .filter((f) => f['kind'] === CESSPIT)
-      .map((f) => f['owner'] as number),
-  );
+  const planned = new Set(ofKind(world, 'furniture', CESSPIT).map((f) => f['owner'] as number));
   const kind = content.buildings.furniture.kinds.find((k) => k.id === CESSPIT)!;
   for (const { r, bout } of shown) {
     const [x, y] = [r['x'] as number, r['y'] as number];
-    const person = (world.entities['person'] ?? []).find((p) => p.id === bout!['person']);
+    const person = entityOf(world, 'person', bout!['person'] as number);
     const water = WATER[world.map.water[y * world.map.width + x] ?? 0] || 'water';
     for (const h of homesBy(world, content, x, y)) {
       if (planned.has(h.id)) continue;

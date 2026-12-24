@@ -7,10 +7,10 @@
 // first), work `minutes × 2 × skilled ÷ (skilled + level)` beside it, draw any other input from
 // the store (ash from the hearths' pits) as the batch is made and lay the result around the hearth for haulers. Taking up and
 // each batch are lines; trips are not. `p.make` holds the recipe id.
+import { moveItem, entityIf, entityOf, ofKinds, ofKind } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { furnitureOf } from '../build/index.ts';
 import { ashIn, fireOf, firesOf, pieceOfFire, placeOf, takeAsh } from '../fire/index.ts';
-import { inStore, itemsOf, layItem, loadOf, stockOf, takeFrom, wantOf } from '../goods/index.ts';
+import { inStore, layItem, loadOf, stockOf, takeFrom, wantOf } from '../goods/index.ts';
 import { canReach, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, besideReachable, busy, goBeside, layAround, outranked } from '../band/index.ts';
@@ -37,16 +37,16 @@ function stop(p: EntityRow): false {
 }
 
 const total = (world: WorldState, kinds: readonly string[], keep: (i: EntityRow) => boolean) =>
-  itemsOf(world)
-    .filter((i) => kinds.includes(i['kind'] as string) && keep(i))
+  ofKinds(world, 'item', kinds)
+    .filter(keep)
     .reduce((n, i) => n + (i['count'] as number), 0);
 
 /** Stacks of `kind` in the store that `p` can get to (not carried). */
 export function stacksOf(ctx: SystemContext, p: EntityRow, kind: string): EntityRow[] {
   const { world, content } = ctx;
   const from = spotOf(p);
-  return itemsOf(world).filter((i) => {
-    if (i['kind'] !== kind || i['holder']) return false;
+  return ofKind(world, 'item', kind).filter((i) => {
+    if (i['holder']) return false;
     const at = spotOf(i);
     return inStore(world, at.x, at.y, at.z) && canReach(content, world.map, from, at);
   });
@@ -175,16 +175,16 @@ export function takeUpChandling(ctx: SystemContext, p: EntityRow): boolean {
 function gather(ctx: SystemContext, p: EntityRow, recipe: Recipe): boolean {
   const { world } = ctx;
   const [kind, need] = Object.entries(recipe.from)[0]!;
-  let stack = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  let stack = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!stack || stack['kind'] !== kind || (stack['count'] as number) < need) return stop(p);
   if (!same(spotOf(stack), spotOf(p))) return walkTo(ctx, p, spotOf(stack)) || stop(p);
-  if (stack['count'] === need) stack['holder'] = p.id;
+  if (stack['count'] === need) moveItem(stack, { holder: p.id });
   else {
     const made = stack['made'] as number;
     takeFrom(world, stack, need);
     const id = layItem(world, { kind, count: need, ...spotOf(p), made });
-    stack = itemsOf(world).find((i) => i.id === id)!;
-    stack['holder'] = p.id;
+    stack = entityOf(world, 'item', id)!;
+    moveItem(stack, { holder: p.id });
   }
   p['target'] = -1;
   return true;
@@ -196,7 +196,7 @@ export function chandling(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.lamp.chandler;
   const recipe = def.recipes.find((r) => r.id === p['make']);
-  const piece = furnitureOf(world).find((f) => f.id === p['plan']);
+  const piece = entityOf(world, 'furniture', p['plan'] as number);
   if (!recipe || !piece || !fireOf(world, piece.id)?.['lit']) return stop(p);
   const load = loadOf(world, p.id);
   if (!load) return gather(ctx, p, recipe);

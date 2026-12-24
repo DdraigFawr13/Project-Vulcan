@@ -10,7 +10,7 @@
 // under the Killing law).
 import { TICKS_PER_DAY, pronouns, type EntityRow } from '../core/index.ts';
 import { talkersOf } from '../colony/index.ts';
-import { alive, darkActs, kinOf, personOf, tableOf } from '../entity/index.ts';
+import { alive, darkActs, kinOf, personOf, tableOf, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { isDark } from '../lamp/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -27,8 +27,7 @@ function giftMark(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const friends = new Set(talkersOf(world, content, p));
   const day = Math.floor(world.tick / TICKS_PER_DAY);
   const held = new Set(
-    tableOf(world, 'tale')
-      .filter((t) => t['person'] === p.id)
+    ofPerson(world, 'tale', p.id)
       .filter((t) => day - (t['heard'] as number) <= content.callings.dark.hunt.days)
       .map((t) => t['story'] as number),
   );

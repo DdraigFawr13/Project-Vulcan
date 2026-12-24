@@ -4,6 +4,7 @@
 // one by one, reed on a marsh tile or straw a reaped field left, the nearest first,
 // then lays them from beside the house's door. Taking it up and the finished roof are lines; a
 // house no thatch can be cut for says so once.
+import { entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow } from '../core/index.ts';
 import {
   bundlesFor,
@@ -196,7 +197,7 @@ function lay(ctx: SystemContext, p: EntityRow, h: EntityRow): boolean {
 /** One minute of thatching: cut until the roof's bundles are held, then lay them. */
 export function thatching(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
-  const h = (world.entities['house'] ?? []).find((r) => r.id === p['plan']);
+  const h = entityOf(world, 'house', p['plan'] as number);
   if (!h || !roofsWanted(world, content).includes(h)) return stop(p);
   if ((p['bundles'] as number) < bundlesFor(content, h)) return cut(ctx, p, h);
   return lay(ctx, p, h);

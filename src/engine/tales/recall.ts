@@ -2,7 +2,7 @@
 // it fresh again (its `day` is today, so it is not forgotten); someone who does not learns it at its
 // truth from the mark itself (teller 0), citing the mark's line.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity, tableOf } from '../entity/index.ts';
+import { addEntity, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { taleDef } from './tables.ts';
 
@@ -10,9 +10,7 @@ import { taleDef } from './tables.ts';
 export function recall(ctx: SystemContext, person: number, story: EntityRow, line: number): number {
   const { world, content } = ctx;
   const day = Math.floor(world.tick / TICKS_PER_DAY);
-  const held = tableOf(world, 'tale').find(
-    (t) => t['person'] === person && t['story'] === story.id,
-  );
+  const held = ofPerson(world, 'tale', person).find((t) => t['story'] === story.id);
   if (held) {
     held['day'] = day;
     return held['level'] as number;

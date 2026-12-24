@@ -3,7 +3,7 @@
 // watering, sickness, the wolves, the gift's spells) need not import it: the charm on an item, the
 // school of the enchanted tool a person holds, and the standing ward over a house's door.
 import type { EntityRow, WorldState } from '../core/index.ts';
-import { entityOf } from './tables.ts';
+import { ownItems } from './owned.ts';
 
 const charms = (world: WorldState): EntityRow[] => world.entities['charm'] ?? [];
 
@@ -13,11 +13,12 @@ export const charmOn = (world: WorldState, id: number): EntityRow | undefined =>
 
 /** The school of the enchanted tool `person` holds ('' for none): the first made, if several. */
 export function charmHeld(world: WorldState, person: number): string {
-  for (const c of charms(world)) {
-    const item = entityOf(world, 'item', c['item'] as number);
-    if (item && item['owner'] === person && item['state'] === 'held') return c['school'] as string;
-  }
-  return '';
+  const all = charms(world);
+  if (!all.length) return '';
+  const held = ownItems(world, person).filter((i) => i['state'] === 'held');
+  if (!held.length) return '';
+  const charm = all.find((c) => held.some((i) => i.id === c['item']));
+  return (charm?.['school'] as string) ?? '';
 }
 
 /** The standing ward over house `house`'s door (its main row's id), against `against` if given. */

@@ -3,6 +3,7 @@
 // their faith holds sacred, and against one that serves what it abhors, by worship.json `lean` at
 // devotion 10, scaled down with their devotion. Read from the faith tables (engine faith) as data,
 // so the law imports nothing of the faith system.
+import { ofPerson, entityOf } from '../entity/index.ts';
 import type { EngineContent, LawSettingDef, WorldState } from '../core/index.ts';
 
 export interface FaithLean {
@@ -13,8 +14,8 @@ export interface FaithLean {
 
 /** A person's creed row, its faiths.json def and their lean at their devotion, if they hold one. */
 function heldFaith(world: WorldState, content: EngineContent, person: number) {
-  const f = (world.entities['faithful'] ?? []).find((r) => r['person'] === person);
-  const creed = f && (world.entities['creed'] ?? []).find((c) => c.id === f['creed']);
+  const f = ofPerson(world, 'faithful', person)[0];
+  const creed = f && entityOf(world, 'creed', f['creed'] as number);
   const def = creed && content.faiths.defs.find((d) => d.id === creed['faith']);
   if (!f || !creed || !def) return undefined;
   return { creed, def, lean: Math.round((content.worship.lean * (f['devotion'] as number)) / 10) };

@@ -7,12 +7,12 @@
 // tops it stands on its tiles: the bank breaks (`build.bankBroke`), its parts are plans again and
 // it is raised to this flood's height plus `over`.
 import { WATER, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, entityOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { fieldsOf } from './fields.ts';
 import { named } from './floodhomes.ts';
 import { layParts } from './fords.ts';
-import { housesOf, rectOf } from './site.ts';
+import { rectOf } from './site.ts';
 import { fallPlan, planAt, plansOf } from './plans.ts';
 
 export const BANK = 'bank-earth';
@@ -61,7 +61,7 @@ function reached(
   const map = world.map;
   const out: { tile: number; what: string; line: number }[] = [];
   for (const row of world.entities['flooded'] ?? []) {
-    const h = housesOf(world).find((x) => x.id === row['house']);
+    const h = entityOf(world, 'house', row['house'] as number);
     if (!h) continue;
     const r = rectOf(h);
     const tiles = Array.from(

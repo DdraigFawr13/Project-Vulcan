@@ -5,8 +5,8 @@
 // makes cloaks too), else linen from flax. They fetch the inputs, work beside the loom
 // `minutes × 2 × skilled ÷ (skilled + level)` (practising), and lay the cloth for haulers.
 import type { EntityRow } from '../core/index.ts';
-import { lessMinutes } from '../entity/index.ts';
-import { furnitureOf, houseAt, roomName } from '../build/index.ts';
+import { lessMinutes, ofKind } from '../entity/index.ts';
+import { houseAt, roomName } from '../build/index.ts';
 import { broughtIn, haveOf, shortOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, canStandBeside, declineIfUnable, fetchKind, goBeside } from '../band/index.ts';
@@ -21,8 +21,8 @@ const stop = (p: EntityRow): false => {
 
 /** The colony's built loom. */
 export const loomOf = (ctx: SystemContext): EntityRow | undefined =>
-  furnitureOf(ctx.world).find(
-    (f) => f['kind'] === ctx.content.clothes.loom.piece && f['state'] === 'built',
+  ofKind(ctx.world, 'furniture', ctx.content.clothes.loom.piece).find(
+    (f) => f['state'] === 'built',
   );
 
 /** Cloth the tailor is short of (0 when none). */

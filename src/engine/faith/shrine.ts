@@ -10,8 +10,8 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
-import { furnitureKind, furnitureOf, HEARTH, openGround, wellsOf } from '../build/index.ts';
+import { addEntity, ofPerson, ofKind, entityOf } from '../entity/index.ts';
+import { furnitureKind, HEARTH, openGround, wellsOf } from '../build/index.ts';
 import { grown } from '../family/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
@@ -73,9 +73,7 @@ function siteOf(
   green: Spot,
   water: boolean,
 ): Spot | undefined {
-  const hearth = furnitureOf(world)
-    .filter((f) => f['kind'] === HEARTH)
-    .sort((a, b) => a.id - b.id)[0];
+  const hearth = ofKind(world, 'furniture', HEARTH)[0];
   const c = hearth ? { x: hearth['x'] as number, y: hearth['y'] as number } : green;
   const near = content.worship.shrine.near;
   const passes = water ? [true, false] : [false];
@@ -175,11 +173,11 @@ export function namePriests(ctx: SystemContext): void {
   const { world, content } = ctx;
   for (const creed of creedsOf(world)) {
     if (!creed['shrine']) continue;
-    const old = (world.entities['person'] ?? []).find((p) => p.id === creed['priest']);
+    const old = entityOf(world, 'person', creed['priest'] as number);
     if (old && old['status'] === 'alive') continue;
     const next = mostDevout(world, content, creed.id);
     if (!next) continue;
-    const died = old && (world.entities['body'] ?? []).find((b) => b['person'] === old.id);
+    const died = old && ofPerson(world, 'body', old.id)[0];
     const shrine = shrineOf(world, creed);
     const kind = shrine && furnitureKind(content, shrine);
     const named = ctx.emit('faith.priest', {

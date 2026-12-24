@@ -13,7 +13,7 @@ import {
   type MemoryDef,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, removeEntity, type Schemas, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 export const MEMORY_TABLES: Schemas = {
@@ -44,8 +44,8 @@ const rowsOf = (world: WorldState): EntityRow[] => world.entities['memory'] ?? [
 const dayOf = (tick: number): number => Math.floor(tick / TICKS_PER_DAY);
 
 /** Every memory a person holds, fresh or lingering (the Memories tab, the thought line). */
-export const heldMemoriesOf = (world: WorldState, person: number): EntityRow[] =>
-  rowsOf(world).filter((m) => m['person'] === person);
+export const heldMemoriesOf = (world: WorldState, person: number): readonly EntityRow[] =>
+  ofPerson(world, 'memory', person);
 
 /** A person's fresh memories: the ones that move their mood, warmth line and law answers. */
 export const memoriesOf = (world: WorldState, person: number): EntityRow[] =>
@@ -110,9 +110,7 @@ export function addMemory(
   const today = dayOf(world.tick);
   const held = heldMemoriesOf(world, person).filter((m) => m['memory'] === id);
   if (held.length < (def.stacks ?? 1)) {
-    const seen = (world.entities['memorySeen'] ?? []).some(
-      (s) => s['person'] === person && s['memory'] === id,
-    );
+    const seen = ofPerson(world, 'memorySeen', person).some((s) => s['memory'] === id);
     if (!seen) addEntity(world, 'memorySeen', { person, memory: id });
     const fresh = seen ? 0 : 1;
     const row = { weight: 0, mask: 1, fresh };
@@ -177,14 +175,27 @@ export function expireMemories(world: WorldState, content: EngineContent): void 
     removeEntity(world, 'memory', m.id);
 }
 
+const warmers = new WeakMap<readonly EntityRow[], readonly EntityRow[]>();
+
+/** Of a person's memories, those that move their warmth line at all: a few of many, kept while the
+ * list is the same (`ofPerson` makes a new one when a row comes or goes). */
+function warmersIn(
+  held: readonly EntityRow[],
+  moves: Readonly<Record<string, number>>,
+): readonly EntityRow[] {
+  let some = warmers.get(held);
+  if (!some) warmers.set(held, (some = held.filter((m) => moves[m['memory'] as string])));
+  return some;
+}
+
 /** A person's warmth warning line (V-046, P4.8): the need's line moved by their traits and each
  * fresh memory they hold, as life.json `warmthLine` says, kept within the scale. */
 export function warmLineOf(world: WorldState, content: EngineContent, person: number): number {
   const base = content.life.needs.find((n) => n.id === 'warmth')?.low ?? 0;
   const { traits, memories } = content.life.warmthLine;
   let line = base;
-  for (const t of world.entities['trait'] ?? [])
-    if (t['person'] === person) line += traits[t['trait'] as string] ?? 0;
-  for (const m of memoriesOf(world, person)) line += memories[m['memory'] as string] ?? 0;
+  for (const t of ofPerson(world, 'trait', person)) line += traits[t['trait'] as string] ?? 0;
+  for (const m of warmersIn(heldMemoriesOf(world, person), memories))
+    if (world.tick < (m['until'] as number)) line += memories[m['memory'] as string] ?? 0;
   return Math.max(0, Math.min(content.life.scale, line));
 }

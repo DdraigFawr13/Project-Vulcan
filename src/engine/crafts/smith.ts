@@ -9,6 +9,7 @@
 // to `roll` from the `craft` stream, worded as furniture is. Wants never pull ingots: with none
 // to be had, or with no charcoal, one alert says what is lacking. Open wants also count towards
 // the charcoal the clamp burns (`toolCharcoal`).
+import { entityOf } from '../entity/index.ts';
 import { knackScore } from '../gift/index.ts';
 import { streamFor, type EntityRow } from '../core/index.ts';
 import { piecesOf, qualityOf } from '../build/index.ts';
@@ -89,7 +90,7 @@ function wantsNow(ctx: SystemContext, all: boolean): ToolWant[] {
     const best = material ? content.tools.materials.find((m) => m.id === material)!.speed : 0;
     const free = freeTools(world, content, kind.id)[0];
     for (const row of mostUsed(ctx, kind.id).slice(0, kind.holders ?? Infinity)) {
-      const person = people(world).find((q) => q.id === row['person'])!;
+      const person = entityOf(world, 'person', row['person'] as number)!;
       if (!all && making.includes(`${person.id}:${kind.id}`)) continue;
       const have = Math.max(
         heldMaterial(ctx, person.id, kind.id),
@@ -252,7 +253,7 @@ function forWhom(
     const ask = askFor(ctx, p);
     return ask ? { ask } : undefined;
   }
-  const target = people(ctx.world).find((q) => q.id === p['plan']);
+  const target = entityOf(ctx.world, 'person', p['plan'] as number);
   return target && target['status'] === 'alive' ? { target } : undefined;
 }
 

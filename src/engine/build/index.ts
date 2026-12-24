@@ -35,7 +35,7 @@ export { hallDoorstep, hallTiles, newHallOf, overflowOf } from './hall.ts';
 export { putFirst, slackWork } from './slack.ts';
 export { sheetDef } from './kinds.ts';
 export { callHoly, callTownFeast, callWedding, feastOf, TOWN_FEAST } from './feast.ts';
-export { roomAt, type Room } from './rooms.ts';
+export { roomAt, roomTilesAt, type Room } from './rooms.ts';
 export { atMidden, middensOf } from './midden.ts';
 export { siteApart, type ApartRule } from './apart.ts';
 export { BUTCHER_TABLES, butcherYard, yardsOf } from './butcher.ts';
@@ -65,6 +65,8 @@ export {
   partOf,
   planAt,
   planPart,
+  openPlans,
+  plansFor,
   plansOf,
   nextNeed,
   refundOf,

@@ -4,7 +4,7 @@
 // there (`waits` -2), neither talked over nor turned away, until whoever asked for them settles
 // it (engine asks `masters.ts`); the band's word comes only at the end of a stay.
 import { clockAt, type EntityRow, type RngStream } from '../core/index.ts';
-import { people } from '../entity/index.ts';
+import { people, entityOf } from '../entity/index.ts';
 import { putOn } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { drawStranger, tradeOf, type Home } from './band.ts';
@@ -47,7 +47,7 @@ export function walkIn(ctx: SystemContext, rng: RngStream, w: Walker): EntityRow
     smith!,
     { reason: 'wander', waits: -2, ...w.extra },
   );
-  const row = people(world).find((q) => q.id === id)!;
+  const row = entityOf(world, 'person', id)!;
   const line = w.say(row);
   Object.assign(row, { arrived: line, sent: line, guest: -1 });
   for (const kind of content.clothes.newcomer) putOn(world, content, row, kind, line);

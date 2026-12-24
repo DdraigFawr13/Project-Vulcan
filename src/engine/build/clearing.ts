@@ -5,13 +5,13 @@
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { itemsOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { plansOf } from './plans.ts';
+import { openPlans } from './plans.ts';
 
 /** The surface tiles of house and room plans still to build, as `y * width + x`. */
 export function planTiles(world: WorldState): Set<number> {
   const width = world.map.width;
   return new Set(
-    plansOf(world)
+    openPlans(world)
       .filter((p) => p['house'] && p['state'] === 'plan' && p['z'] === 0)
       .map((p) => (p['y'] as number) * width + (p['x'] as number)),
   );

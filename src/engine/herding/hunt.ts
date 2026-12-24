@@ -9,11 +9,11 @@
 // Taking up, tracks and each kill are ledger lines (the kill is wild's `wild.killed`).
 import { streamFor, TICKS_PER_DAY, type EntityRow, cheb } from '../core/index.ts';
 import { butcherYard, greenOf, ringOf } from '../build/index.ts';
-import { arrowFor, haveOf, itemsOf, stockOf, wantOf } from '../goods/index.ts';
+import { arrowFor, haveOf, stockOf, wantOf } from '../goods/index.ts';
 import { stalkChance, stalkShot } from './strike.ts';
 import { keepsOut, poached } from '../defy/index.ts';
 import { addMemory } from '../needs/index.ts';
-import { darkActs } from '../entity/index.ts';
+import { darkActs, ofKind } from '../entity/index.ts';
 import { isKnown } from '../map/index.ts';
 import { leanTook } from '../lean/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
@@ -70,11 +70,7 @@ function foodShort(
     if (herd) coming += speciesOf(content, herd['species'] as string).meat || 1;
   }
   // A kill lying whole, not yet dressed (6D Slice 2), is meat to come.
-  const whole = new Set(
-    itemsOf(world)
-      .filter((i) => i['kind'] === content.town.butcher.item)
-      .map((i) => i.id),
-  );
+  const whole = new Set(ofKind(world, 'item', content.town.butcher.item).map((i) => i.id));
   for (const c of world.entities['carcass'] ?? [])
     if (whole.has(c['item'] as number)) coming += speciesOf(content, c['species'] as string).meat;
   const line = full ? want : Math.floor((want * content.work.hunt.from) / 100);

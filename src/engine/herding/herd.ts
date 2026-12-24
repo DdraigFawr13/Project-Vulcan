@@ -4,6 +4,7 @@
 // flock in before dusk and letting it out after dawn (`duty`), even outside work hours. The rest
 // (butchering, shearing, hay, taming: herdtask.ts) is taken up in work hours. The rules and the
 // lines are src/engine/flock; this is who walks where and for how many minutes.
+import { entityIf } from '../entity/index.ts';
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { foldTiles } from '../build/index.ts';
 import {
@@ -17,6 +18,7 @@ import {
   mowTile,
   noteLeftOut,
   openFlock,
+  pastureOf,
   readySwaths,
   shear,
   shearable,
@@ -40,9 +42,6 @@ const KIND: Readonly<Record<string, string>> = {
   bury: 'build',
   dress: 'heal',
 };
-
-const pastureOf = (world: WorldState, flock: EntityRow): EntityRow =>
-  (world.entities['pasture'] ?? []).find((r) => r.id === flock['pasture'])!;
 
 const tileAt = (world: WorldState, i: number) => ({
   x: i % world.map.width,
@@ -132,14 +131,16 @@ function startDuty(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   if (!able(content, p, content.flock.job)) return false;
   for (const flock of flocksOf(world)) {
-    const held = people(world).some(
-      (q) =>
-        q['job'] === 'herd' &&
-        q['plan'] === flock.id &&
-        (q['task'] === 'fold' || q['task'] === 'unfold'),
-    );
-    const duty = !held && dutyOf(ctx, flock);
-    if (!duty) continue;
+    const duty = dutyOf(ctx, flock);
+    const held =
+      !duty ||
+      people(world).some(
+        (q) =>
+          q['job'] === 'herd' &&
+          q['plan'] === flock.id &&
+          (q['task'] === 'fold' || q['task'] === 'unfold'),
+      );
+    if (held) continue;
     const late = sinceDuty(ctx, duty) >= content.flock.fold.wait;
     if (late ? !freeFor(ctx, p) : folderFor(ctx)?.id !== p.id) continue;
     const gate = tileAt(world, pastureOf(world, flock)['foldGate'] as number);
@@ -259,7 +260,7 @@ function stroke(ctx: SystemContext, p: EntityRow, flock: EntityRow, task: string
 function cullAnimal(ctx: SystemContext, p: EntityRow, flock: EntityRow, animal: EntityRow): void {
   const tamer = animal['tamedBy'] as number;
   const line = butcher(ctx, flock, animal, p.id);
-  const who = people(ctx.world).find((q) => q.id === tamer && q['status'] === 'alive');
+  const who = entityIf(ctx.world, 'person', tamer, (q) => q['status'] === 'alive');
   if (who) addMemory(ctx, who.id, ctx.content.flock.memories.cull, line);
 }
 

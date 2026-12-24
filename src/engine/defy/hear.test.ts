@@ -21,6 +21,7 @@ import { layItem } from '../goods/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { charge, hearCrimes } from './hear.ts';
 import { heardOf } from './heard.ts';
+import { moveItem } from '../entity/index.ts';
 
 const sim = createSim(content);
 type World = ReturnType<typeof createWorld>;
@@ -101,7 +102,10 @@ describe('crimes heard at the moot', () => {
       { kind: 'bread', count: 3, x: 0, y: 0, z: 0, made: deed },
       { owner: a.id, state: 'hid' },
     );
-    w.entities['item']!.find((i) => i.id === stash)!['holder'] = a.id;
+    moveItem(
+      w.entities['item']!.find((i) => i.id === stash)!,
+      { holder: a.id },
+    );
     charge(ctx, a, 'brawled', { caught: deed, deed }, [b], { victim: b.id });
     mootNow(w, ctx);
     hearCrimes(ctx);

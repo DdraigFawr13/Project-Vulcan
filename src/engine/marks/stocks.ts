@@ -5,7 +5,7 @@
 // reads the table as data and sits the sentenced there.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { crossOf } from '../build/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, entityOf } from '../entity/index.ts';
 import { freeTile } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { besideGreen, stocksOf } from './tables.ts';
@@ -34,9 +34,7 @@ export function stocksDay(ctx: SystemContext): void {
   );
   let row = standingStocks(stocksOf(world));
   for (const s of today) {
-    const name = String(
-      (world.entities['person'] ?? []).find((p) => p.id === s['person'])?.['name'] ?? 'someone',
-    );
+    const name = String(entityOf(world, 'person', s['person'] as number)?.['name'] ?? 'someone');
     if (!row) {
       const at = stocksSpot(ctx);
       if (!at) return;

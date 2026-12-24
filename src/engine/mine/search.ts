@@ -4,8 +4,8 @@
 // shaft's foot, the way that holds most of the rock the ore likes (`vein.rocks`) among the tiles
 // they know. A tunnel ends at its length, at water or the map's edge; the next goes another way.
 // A vein it passes is shown by the digging (map `openAround`), and then mined as any other.
-import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { compass, diggable } from '../map/index.ts';
+import type { EngineContent, EntityRow, LevelState, WorldState } from '../core/index.ts';
+import { compass, diggable, layerEpoch } from '../map/index.ts';
 import { reachFrom, walkAt } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { shaftsOf } from './shafts.ts';
@@ -55,8 +55,27 @@ function wayFrom(map: WorldState['map'], start: number, way: number, n: number):
   return out;
 }
 
-/** Where to start: the known open tiles beside the dark that the shaft's foot reaches, in a cave
- * or by water (farthest from the foot first, ties to the lower tile), then the foot itself. */
+/** What a level's dark offers as the miners know it, kept until the level changes: `startsOf` by
+ * shaft and `rockAlong` by ore and way. Miners look every few minutes and it changes once a dig. */
+interface Dark {
+  epoch: number;
+  content: EngineContent;
+  starts: Map<number, readonly number[]>;
+  rock: Map<string, number>;
+}
+const darks = new WeakMap<LevelState, Dark>();
+
+function darkOf(content: EngineContent, layer: LevelState): Dark {
+  const epoch = layerEpoch(layer);
+  let dark = darks.get(layer);
+  if (dark?.epoch !== epoch || dark.content !== content)
+    darks.set(layer, (dark = { epoch, content, starts: new Map(), rock: new Map() }));
+  return dark;
+}
+
+/** Where to start: the known open tiles beside the dark, in a cave or by water (farthest from the
+ * foot first, ties to the lower tile), then the foot itself. Those the shaft's foot cannot reach
+ * are passed over by `choose`: a way round may lead over other levels. */
 function startsOf(
   world: WorldState,
   content: EngineContent,
@@ -67,7 +86,6 @@ function startsOf(
   const layer = map.levels[z - 1]!;
   const [W, H] = [map.width, map.height];
   const [fx, fy] = [shaft['x'] as number, shaft['y'] as number];
-  const reach = reachFrom(content, map, { x: fx, y: fy, z });
   const kinds = content.terrain.kinds;
   const cave = kinds.findIndex((k) => k.id === content.terrain.generator.underground.caves.kind);
   const wet = (i: number) => !!layer.known[i] && !!kinds[layer.tiles[i]!]!.water;
@@ -81,7 +99,6 @@ function startsOf(
       .map(([sx, sy]) => sy * W + sx);
     if (!sides.some((j) => !layer.known[j])) continue;
     if (layer.tiles[i] !== cave && !sides.some(wet)) continue;
-    if (!reach({ x, y, z })) continue;
     out.push([Math.max(Math.abs(x - fx), Math.abs(y - fy)), i]);
   }
   out.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
@@ -203,15 +220,25 @@ function choose(
   const state = world.systems['search']!;
   const key = `${metal}-${shaft.id}`;
   const foot = (shaft['y'] as number) * map.width + (shaft['x'] as number);
-  for (const start of startsOf(world, content, shaft, z)) {
+  const dark = darkOf(content, map.levels[z - 1]!);
+  let starts = dark.starts.get(shaft.id);
+  if (!starts) dark.starts.set(shaft.id, (starts = startsOf(world, content, shaft, z)));
+  const at = (i: number) => ({ x: i % map.width, y: Math.floor(i / map.width), z });
+  const reach = reachFrom(content, map, at(foot));
+  for (const start of starts) {
+    if (start !== foot && !reach(at(start))) continue;
     const tried = state[`${key}@${start}`] ?? 0;
     let best = -1;
     let score = -1;
     for (let way = 0; way < 8; way += 1) {
       if (tried & (1 << way)) continue;
-      const tiles = wayFrom(map, start, way, content.work.mine.search);
-      if (!tiles.length) continue;
-      const s = rockAlong(world, content, metal, z, tiles);
+      const id = `${metal}:${start * 8 + way}`;
+      let s = dark.rock.get(id);
+      if (s === undefined) {
+        const tiles = wayFrom(map, start, way, content.work.mine.search);
+        s = tiles.length ? rockAlong(world, content, metal, z, tiles) : -1;
+        dark.rock.set(id, s);
+      }
       if (s > score) [best, score] = [way, s];
     }
     if (best < 0) continue;

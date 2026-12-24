@@ -5,7 +5,7 @@
 // day's fishing. Taking up is a ledger line; each catch is not.
 import { WATER, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { haveOf, stockOf, storeOf, wantOf } from '../goods/index.ts';
-import { foundAreas, inAreas, isKnown } from '../map/index.ts';
+import { foundAreas, inAreas, isKnown, type Area } from '../map/index.ts';
 import { besideReachable, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isFrozen } from '../weather/index.ts';
@@ -30,6 +30,31 @@ function watersOf(world: WorldState, content: EngineContent): number[] {
   return tiles;
 }
 
+const NEAR = new WeakMap<object, { key: string; tiles: number[] }>();
+
+/** Of those, the ones within reach of the store at (ox, oy) or at a found pool, kept while both
+ * stay where they are. */
+function watersNear(
+  world: WorldState,
+  content: EngineContent,
+  ox: number,
+  oy: number,
+  pools: readonly Area[],
+): readonly number[] {
+  const { reach } = content.work.fish;
+  const w = world.map.width;
+  const key = `${ox},${oy},${reach}:${pools.join(';')}`;
+  let near = NEAR.get(world.map);
+  if (near?.key !== key) {
+    const tiles = watersOf(world, content).filter((i) => {
+      const [x, y] = [i % w, Math.floor(i / w)];
+      return Math.max(Math.abs(x - ox), Math.abs(y - oy)) <= reach || inAreas(pools, x, y);
+    });
+    NEAR.set(world.map, (near = { key, tiles }));
+  }
+  return near.tiles;
+}
+
 /** The unfrozen water tile nearest `p` within reach of the store (or at a found pool) that they
  * can get beside. */
 function chooseWater(ctx: SystemContext, p: EntityRow): number | undefined {
@@ -44,10 +69,8 @@ function chooseWater(ctx: SystemContext, p: EntityRow): number | undefined {
   const pools = foundAreas(content, map, 'fish', 3);
   // A valley leaning to fishing sends its anglers to the lakes while they hold fish (V-279).
   const pull = lakePull(world, content);
-  for (const i of watersOf(world, content)) {
+  for (const i of watersNear(world, content, ox, oy, pools)) {
     const [x, y] = [i % map.width, Math.floor(i / map.width)];
-    const far = Math.max(Math.abs(x - ox), Math.abs(y - oy)) > content.work.fish.reach;
-    if (far && !inAreas(pools, x, y)) continue;
     if (isFrozen(map, i) || taken.has(i) || !isKnown(map, i)) continue;
     near.push([Math.max(Math.abs(x - here.x), Math.abs(y - here.y)) - pull(i), i]);
   }

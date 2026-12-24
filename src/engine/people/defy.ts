@@ -16,7 +16,7 @@ import {
 import { barnSpot, bedOwnedBy, crossOf, greenOf } from '../build/index.ts';
 import { dropTithe, itemsOf } from '../goods/index.ts';
 import { stopFor } from '../health/index.ts';
-import { removeEntity } from '../entity/index.ts';
+import { removeEntity, moveItem } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { edgeSpot, toGreen, eat, walkTo } from '../band/index.ts';
 import { campOf, intoWoods } from '../outlaw/index.ts';
@@ -95,7 +95,7 @@ function gone(ctx: SystemContext, p: EntityRow): void {
     if (i['holder'] === p.id) dropTithe(ctx.world, i);
     if (takesWith(ctx.content, i, p.id)) removeEntity(ctx.world, 'item', i.id);
     else if (i['holder'] === p.id || i['owner'] === p.id)
-      Object.assign(i, { holder: 0, owner: 0, x: p['x'], y: p['y'], z: p['z'] });
+      moveItem(i, { holder: 0, owner: 0, x: p['x'], y: p['y'], z: p['z'] });
   }
   const bed = bedOwnedBy(ctx.world, p.id);
   if (bed) bed['owner'] = 0;

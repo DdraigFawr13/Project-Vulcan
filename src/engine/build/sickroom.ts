@@ -3,6 +3,7 @@
 // side and in its own wall material, with a line naming them; it wants `health.sickroom.beds`
 // beds (wants.ts) and nobody claims one (people/claim.ts). The hurt are carried to a free one
 // first (care/care.ts). The build system reads the health tables; it imports nothing of health.
+import { ofPerson, entityOf } from '../entity/index.ts';
 import type { EntityRow, WorldState } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -35,8 +36,8 @@ export function planSickroom(ctx: SystemContext, green: Spot): void {
   const lines = hurt.map((p) =>
     Math.max(
       0,
-      ...(world.entities['wound'] ?? [])
-        .filter((w) => w['person'] === p.id && w['state'] === 'open')
+      ...ofPerson(world, 'wound', p.id)
+        .filter((w) => w['state'] === 'open')
         .map((w) => w['line'] as number),
     ),
   );
@@ -59,5 +60,5 @@ export function planSickroom(ctx: SystemContext, green: Spot): void {
       skip: (x, y) => rows.some((h) => inRect(rectOf(h), x, y)),
     },
   );
-  housesOf(world).find((h) => h.id === id)!['sick'] = 1;
+  entityOf(world, 'house', id)!['sick'] = 1;
 }

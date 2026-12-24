@@ -8,9 +8,9 @@
 // on the mourned one's grave: the path is about that grave.
 import { clockAt, pronouns, TICKS_PER_DAY, type DarkActs, type EntityRow } from '../core/index.ts';
 import { gravesOf } from '../build/index.ts';
-import { darkActs, personOf, tableOf } from '../entity/index.ts';
+import { darkActs, personOf, tableOf, ofPerson, ownItems, moveItem } from '../entity/index.ts';
 import type { Schemas } from '../entity/index.ts';
-import { itemDef, itemsOf } from '../goods/index.ts';
+import { itemDef } from '../goods/index.ts';
 import { findEvent } from '../log/index.ts';
 import { settingOf } from '../law/index.ts';
 import { addMemory, memoriesOf } from '../needs/index.ts';
@@ -108,13 +108,13 @@ function truthOf(ctx: SystemContext, p: EntityRow, dead: EntityRow, g: EntityRow
     const words = w.robber.replace('{other}', robber['name'] as string);
     return { words, cite: g['robbed'] as number, other: robber.id };
   }
-  const hid = itemsOf(world).filter(
-    (i) => i['owner'] === dead.id && ['hid', 'hoard'].includes(i['state'] as string),
+  const hid = ownItems(world, dead.id).filter((i) =>
+    ['hid', 'hoard'].includes(i['state'] as string),
   );
   if (hid.length) {
     const n = hid.reduce((s, i) => s + (i['count'] as number), 0);
     const what = `${n} ${itemDef(content, hid[0]!['kind'] as string)?.name ?? 'things'}`;
-    for (const i of hid) Object.assign(i, { state: '', owner: 0, holder: 0 });
+    for (const i of hid) moveItem(i, { state: '', owner: 0, holder: 0 });
     return {
       words: w.hidden.replace('{they}', pro.they).replace('{what}', what),
       cite: 0,
@@ -132,7 +132,7 @@ function grownTale(ctx: SystemContext, p: EntityRow, dead: EntityRow): Truth | u
       .filter((s) => s['about'] === dead.id)
       .map((s) => [s.id, s]),
   );
-  for (const t of tableOf(world, 'tale').filter((x) => x['person'] === p.id)) {
+  for (const t of ofPerson(world, 'tale', p.id)) {
     const s = stories.get(t['story'] as number);
     const truth = content.tales.tales.find((d) => d.id === s?.['tale'])?.truth ?? 1;
     if (!s || (t['level'] as number) <= truth) continue;

@@ -1,7 +1,6 @@
 // A dark path stepping back or ending (6E Slice 1, V-253): its line and its memory.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { personOf, removeEntity } from '../entity/index.ts';
-import { itemsOf } from '../goods/index.ts';
+import { personOf, removeEntity, ofPerson, ownItems, moveItem } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bestow } from '../tales/index.ts';
@@ -57,8 +56,8 @@ function forget(ctx: SystemContext, memory: string, person: number): void {
 export function unhoard(ctx: SystemContext, person: number): void {
   const p = personOf(ctx.world, person);
   const living = p?.['status'] === 'alive';
-  for (const i of itemsOf(ctx.world).filter((x) => x['owner'] === person && x['state'] === 'hoard'))
-    Object.assign(i, living ? { state: 'hid' } : { state: '', owner: 0, holder: 0 });
+  for (const i of ownItems(ctx.world, person).filter((x) => x['state'] === 'hoard'))
+    moveItem(i, living ? { state: 'hid' } : { state: '', owner: 0, holder: 0 });
 }
 
 /** The valley calls `p` `word` from now on, unless they already have a byname (one for life). */
@@ -69,7 +68,7 @@ export function nameThem(
   why: string,
   cause: number,
 ): void {
-  if ((ctx.world.entities['byname'] ?? []).some((b) => b['person'] === p.id)) return;
+  if (ofPerson(ctx.world, 'byname', p.id).length > 0) return;
   bestow(ctx, p, word, why, cause);
 }
 

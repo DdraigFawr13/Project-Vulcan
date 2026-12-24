@@ -7,7 +7,7 @@
 // learner up to `past` levels beyond their potential. A taught rise names the teacher. A master
 // whose calling pushes `apprentice` (the master, 6B Bundle 6) teaches their own at that pace.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { far, pushOf } from '../entity/index.ts';
+import { far, pushOf, ofPerson, personOf, rowsBy } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 const HUNDRED = 100;
@@ -16,7 +16,7 @@ const rows = (world: WorldState, kind: string): EntityRow[] => world.entities[ki
 
 /** A person's row for a skill, if they have one. */
 export const skillRow = (world: WorldState, person: number, skill: string): EntityRow | undefined =>
-  rows(world, 'skill').find((s) => s['person'] === person && s['skill'] === skill);
+  ofPerson(world, 'skill', person).find((s) => s['skill'] === skill);
 
 /** The skill a job kind practises, or ''. */
 const jobSkill = (content: EngineContent, job: unknown): string =>
@@ -26,8 +26,7 @@ const jobSkill = (content: EngineContent, job: unknown): string =>
 export function traitPace(world: WorldState, content: EngineContent, person: number): number {
   const t = content.teach;
   let pace = HUNDRED;
-  for (const r of rows(world, 'trait'))
-    if (r['person'] === person) pace += t.traits[r['trait'] as string] ?? 0;
+  for (const r of ofPerson(world, 'trait', person)) pace += t.traits[r['trait'] as string] ?? 0;
   return Math.max(t.least, pace);
 }
 
@@ -76,7 +75,7 @@ function bondTeacher(
   const t = content.teach;
   const bond = masterOf(world, p.id);
   if (!bond || bond['skill'] !== skill) return undefined;
-  const q = rows(world, 'person').find((x) => x.id === bond['master']);
+  const q = personOf(world, bond['master']);
   const qLevel = (q && (skillRow(world, q.id, skill)?.['level'] as number)) ?? 0;
   const stance = { skill, level, qLevel, reach: t.bondReach, ahead: 1 };
   return q && teaches(content, p, q, stance)
@@ -95,15 +94,14 @@ export function teacherOf(
   const own = bondTeacher(world, content, p, skill, level);
   if (own) return own;
   const t = content.teach;
-  const people = rows(world, 'person');
   let best: Teacher | undefined;
-  for (const s of rows(world, 'skill')) {
-    if (s['skill'] !== skill || s['person'] === p.id) continue;
+  for (const s of rowsBy(world, 'skill', 'skill', skill)) {
+    if (s['person'] === p.id) continue;
     const qLevel = s['level'] as number;
     if (best && qLevel <= best.level) continue;
     // Too low to teach at all (as `teaches` asks): no need to find the person.
     if (qLevel < t.master || qLevel < level + t.ahead) continue;
-    const q = people.find((x) => x.id === s['person']);
+    const q = personOf(world, s['person']);
     if (q && teaches(content, p, q, { skill, level, qLevel, reach: t.reach, ahead: t.ahead }))
       best = { person: q, level: qLevel, pace: t.beside };
   }

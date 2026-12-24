@@ -6,7 +6,7 @@
 // (not a pyre) holds goods by the dead's faith (health.json `burial.goods`): a tool of their trade
 // from the store, their cloak and bread for the road, two of the store's goods, or nothing.
 import { pronouns, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
-import { kinOf, removeEntity } from '../entity/index.ts';
+import { kinOf, removeEntity, ofPerson, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import {
   freeTools,
@@ -24,8 +24,8 @@ export type Rite = 'bury' | 'burn' | 'cairn';
 
 /** The faiths.json id `person` holds, read from the faith tables as data. */
 function faithId(world: WorldState, person: number): string | undefined {
-  const f = (world.entities['faithful'] ?? []).find((r) => r['person'] === person);
-  const c = f && (world.entities['creed'] ?? []).find((r) => r.id === f['creed']);
+  const f = ofPerson(world, 'faithful', person)[0];
+  const c = f && entityOf(world, 'creed', f['creed'] as number);
   return c?.['faith'] as string | undefined;
 }
 
@@ -38,7 +38,7 @@ export const refusesDead = (ctx: SystemContext, person: number): boolean =>
 export const willBury = (ctx: SystemContext, p: EntityRow, dead: EntityRow): boolean =>
   !refusesDead(ctx, p.id) ||
   kinOf(ctx.world, p, dead.id) ||
-  !!(ctx.world.entities['body'] ?? []).find((b) => b['person'] === dead.id)?.['alerted'];
+  !!ofPerson(ctx.world, 'body', dead.id)[0]?.['alerted'];
 
 /** The rite their faith leans to most on the dead law (a tie to the first listed); Bury when it
  * leans to none. */
@@ -77,8 +77,8 @@ function nameOf(content: EngineContent, kind: string): string {
 
 /** The tool kind `dead` worked most this last week (band `usage`), if any. */
 function tradeKind(world: WorldState, dead: number): string | undefined {
-  return (world.entities['usage'] ?? [])
-    .filter((u) => u['person'] === dead && (u['minutes'] as number) > 0)
+  return ofPerson(world, 'usage', dead)
+    .filter((u) => (u['minutes'] as number) > 0)
     .sort((a, b) => (b['minutes'] as number) - (a['minutes'] as number) || a.id - b.id)[0]?.[
     'kind'
   ] as string | undefined;

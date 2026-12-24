@@ -13,6 +13,7 @@ import {
 } from '../index.ts';
 import { contextFor } from '../sim/system.ts';
 import { play } from './dice.ts';
+import { moveItem } from '../entity/index.ts';
 
 const loses: EngineContent = {
   ...content,
@@ -30,7 +31,7 @@ describe('dice', () => {
       ...{ person: a.id, path: 'gambler', stage: 1, since: 0, line: 0, opened: 0, how: 'history' },
       ...{ fed: 0, feedLine: 0, known: 0, seen: 0, rich: 0, ended: 0, end: '', about: 0 },
     });
-    for (const i of w.entities['item'] ?? []) if (i['holder'] === a.id) i['holder'] = 0;
+    for (const i of w.entities['item'] ?? []) if (i['holder'] === a.id) moveItem(i, { holder: 0 });
     const stash = addEntity(w, 'item', {
       ...{ kind: 'bread', count: 2, quality: 'plain', x: -1, y: -1, z: 0, holder: a.id },
       ...{ owner: a.id, state: 'hid', wear: 0, made: 0, trail: '', worked: 0, worn: 0, rot: 0 },

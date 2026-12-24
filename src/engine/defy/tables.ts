@@ -1,4 +1,5 @@
 // The defiance tables and their reads (P6.6's grievances grown into acts, P6.7, V-160).
+import { ofPerson, heldItems } from '../entity/index.ts';
 import {
   TICKS_PER_DAY,
   type EngineContent,
@@ -45,7 +46,7 @@ export const DEFY_TABLES: Schemas = {
 };
 
 export const defyOf = (world: WorldState, person: number): EntityRow | undefined =>
-  (world.entities['defy'] ?? []).find((r) => r['person'] === person);
+  ofPerson(world, 'defy', person)[0];
 
 /** The index (1-based) of a step by id, 0 when content has none. */
 export const stepAt = (content: EngineContent, id: string): number =>
@@ -78,22 +79,18 @@ export const sentenceOf = (
   what: 'work' | 'green',
 ): EntityRow | undefined => {
   const day = Math.floor(world.tick / TICKS_PER_DAY);
-  return (world.entities['sentence'] ?? []).find(
-    (r) =>
-      r['person'] === person &&
-      r['day'] === day &&
-      content.defy.punish[r['kind'] as string]?.day === what,
+  return ofPerson(world, 'sentence', person).find(
+    (r) => r['day'] === day && content.defy.punish[r['kind'] as string]?.day === what,
   );
 };
 
 /** The line `person` is leaving the valley with, 0 for none. */
 export const leavingOf = (world: WorldState, person: number): number =>
-  ((world.entities['leaving'] ?? []).find((r) => r['person'] === person)?.['line'] as
-    number | undefined) ?? 0;
+  (ofPerson(world, 'leaving', person)[0]?.['line'] as number | undefined) ?? 0;
 
 /** A stash `person` pocketed from the store (state `hid`), held by them. */
 export const stashOf = (world: WorldState, person: number): EntityRow | undefined =>
-  (world.entities['item'] ?? []).find((i) => i['holder'] === person && i['state'] === 'hid');
+  heldItems(world, person).find((i) => i['state'] === 'hid');
 
 /** What someone leaving takes with them: their worn clothes, their bedroll and their stash (or a
  * miser's hoard, 6E Slice 2). The
@@ -106,9 +103,9 @@ export const takesWith = (content: EngineContent, item: EntityRow, person: numbe
     item['kind'] === content.life.cart.bedroll);
 
 /** Charges waiting for the moot (6E Slice 2). */
-export const crimesOf = (world: WorldState, person: number): EntityRow[] =>
-  (world.entities['crime'] ?? []).filter((r) => r['person'] === person);
+export const crimesOf = (world: WorldState, person: number): readonly EntityRow[] =>
+  ofPerson(world, 'crime', person);
 
 /** The mark a sentence left on `person`, if any (6E Slice 2: branded). */
 export const markOf = (world: WorldState, person: number): EntityRow | undefined =>
-  (world.entities['branded'] ?? []).find((r) => r['person'] === person);
+  ofPerson(world, 'branded', person)[0];

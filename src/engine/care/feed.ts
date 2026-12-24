@@ -4,8 +4,7 @@
 // it is on the danger rung, so it comes before their own work. Not a line: the hunger line, if one
 // comes, is the needs system's.
 import type { EntityRow, WorldState } from '../core/index.ts';
-import { entityOf } from '../entity/index.ts';
-import { itemsOf } from '../goods/index.ts';
+import { entityOf, heldItems, moveItem, ofKinds } from '../entity/index.ts';
 import { bodiesOf, isDown } from '../health/index.ts';
 import { needOf } from '../needs/index.ts';
 import { canReach } from '../paths/index.ts';
@@ -24,13 +23,8 @@ const hungry = (ctx: SystemContext, person: number): boolean => {
 function foodFor(ctx: SystemContext, p: EntityRow): string | undefined {
   const { world, content } = ctx;
   const from = spotOf(p);
-  const food = itemsOf(world)
-    .filter(
-      (i) =>
-        !i['holder'] &&
-        content.life.eat[i['kind'] as string] !== undefined &&
-        !content.life.lastResort.includes(i['kind'] as string),
-    )
+  const food = ofKinds(world, 'item', Object.keys(content.life.eat))
+    .filter((i) => !i['holder'] && !content.life.lastResort.includes(i['kind'] as string))
     .sort((a, b) => far(spotOf(a), from) - far(spotOf(b), from) || a.id - b.id)
     .find((i) => canReach(content, world.map, from, spotOf(i)));
   return food?.['kind'] as string | undefined;
@@ -50,7 +44,7 @@ export function seekFeeders(
       .map((q) => q['plan']),
   );
   for (const b of bodiesOf(world)) {
-    const p = people(world).find((q) => q.id === b['person']);
+    const p = entityOf(world, 'person', b['person'] as number);
     if (!p || p['status'] !== 'alive' || !b['down'] || b['carrier'] || fed.has(p.id)) continue;
     // A scout lying hurt out on a trip is fed once found (V-206): nobody knows where they lie.
     if (!hungry(ctx, p.id) || (afar(world, p) && !b['found'])) continue;
@@ -83,17 +77,13 @@ const lying = (world: WorldState, p: EntityRow | undefined): p is EntityRow =>
 /** One minute of bringing food to someone abed; false when it ended. */
 export function feeding(ctx: SystemContext, q: EntityRow): boolean {
   const { world } = ctx;
-  const p = people(world).find((r) => r.id === q['plan']);
+  const p = entityOf(world, 'person', q['plan'] as number);
   if (!lying(world, p)) return stop(q);
   if ((q['path'] as number[]).length) return true;
   const kind = q['what'] as string;
   const held = () =>
-    itemsOf(world).find(
-      (i) =>
-        i['holder'] === q.id &&
-        i['kind'] === kind &&
-        i['state'] !== 'hid' &&
-        i['state'] !== 'hoard',
+    heldItems(world, q.id).find(
+      (i) => i['kind'] === kind && i['state'] !== 'hid' && i['state'] !== 'hoard',
     );
   const got = fetchKind(ctx, q, kind, Math.max(1, q['work'] as number));
   if (got === 'walking') return true;
@@ -109,7 +99,7 @@ export function feeding(ctx: SystemContext, q: EntityRow): boolean {
   }
   // Whatever is left over is laid by the bed for the next meal.
   const left = held();
-  if (left) Object.assign(left, { ...spotOf(q), holder: 0 });
+  if (left) moveItem(left, { ...spotOf(q), holder: 0 });
   stop(q);
   return true;
 }

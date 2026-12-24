@@ -8,7 +8,7 @@ import { allLines, buildSystem, createSim, createWorld, step, type WorldState } 
 import { contextFor } from '../sim/system.ts';
 import { fieldsOf } from './fields.ts';
 import { levelInstead, levelsOf, tendLevels } from './level.ts';
-import { plansOf } from './plans.ts';
+import { plansOf, setPlan } from './plans.ts';
 import { crowded, groundOf, tileFit } from './site.ts';
 import { riseOf, shapeFields, terracesOf } from './terrace.ts';
 
@@ -48,7 +48,7 @@ describe('washed fields and terraces', () => {
     const parts = plansOf(w).filter((p) => p['line'] === want!.id);
     expect(parts).toHaveLength((f['tiles'] as number[]).length);
     // Built, the field is terraced and never washes again.
-    for (const p of parts) Object.assign(p, { state: 'built', done: want!.id });
+    for (const p of parts) setPlan(p, { state: 'built', done: want!.id });
     w.systems['weather']!['wetRun'] = 0;
     w.tick += DAY;
     shapeFields(ctx);
@@ -118,7 +118,7 @@ describe('levelled plots', () => {
     expect(parts.length).toBe((l!['w'] as number) * (l!['h'] as number));
     expect(levelInstead(ctx, cause)).toBe(true); // waits while the work stands
     for (const p of parts) {
-      Object.assign(p, { state: 'built', done: want!.id });
+      setPlan(p, { state: 'built', done: want!.id });
       w.map.built[(p['y'] as number) * w.map.width + (p['x'] as number)] = 1;
       w.map.features[(p['y'] as number) * w.map.width + (p['x'] as number)] = 0;
     }

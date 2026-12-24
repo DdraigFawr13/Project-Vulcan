@@ -3,10 +3,13 @@ export {
   addEntity,
   citedByEntities,
   entityOf,
+  entityIf,
   removeEntity,
   rowsVersion,
   tablesProblem,
 } from './tables.ts';
+export { ofKind, ofKinds, keptApart, ofPerson, rowsBy } from './byperson.ts';
+export { heldItems, moveItem, ownItems } from './owned.ts';
 export type { FieldType, Schemas, TableSchema } from './tables.ts';
 export { alive, awake, far, people, personName, personOf, skillLine, tableOf } from './rows.ts';
 export { pushers, pushOf, type Pusher } from './callings.ts';

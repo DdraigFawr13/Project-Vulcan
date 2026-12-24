@@ -4,8 +4,8 @@
 // used up with no line (band/haul.ts). The pack's hungry nights bring it to the midden first
 // (wild `setLures`, called by the people system from `middensOf`). Sited once; never sent back.
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
-import { dryAt, freeTile, itemsOf } from '../goods/index.ts';
+import { addEntity, type Schemas, ofKinds } from '../entity/index.ts';
+import { dryAt, freeTile } from '../goods/index.ts';
 import { bareKnown } from '../map/index.ts';
 import { reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -103,7 +103,7 @@ export function planMidden(ctx: SystemContext, green: Spot): void {
   )
     return;
   const waste = content.work.haul.midden;
-  const first = itemsOf(world).find((i) => waste.includes(i['kind'] as string));
+  const first = ofKinds(world, 'item', waste)[0];
   if (!first) return;
   const at = siteMidden(ctx, green);
   if (!at) {

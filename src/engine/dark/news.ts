@@ -3,7 +3,7 @@
 // grown-ups who hold one at `dark.believe` or worse. The valley knows once they reach `dark.known`
 // per cent of the others.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { alive, tableOf } from '../entity/index.ts';
+import { alive, tableOf, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 
 export interface Word {
@@ -29,11 +29,8 @@ export function wordOf(world: WorldState, content: EngineContent, row: EntityRow
   const others = alive(world).filter((q) => q.id !== p && grown(world, content, q));
   const holds = stories.size
     ? others.filter((q) =>
-        tableOf(world, 'tale').some(
-          (t) =>
-            t['person'] === q.id &&
-            stories.has(t['story'] as number) &&
-            (t['level'] as number) >= d.believe,
+        ofPerson(world, 'tale', q.id).some(
+          (t) => stories.has(t['story'] as number) && (t['level'] as number) >= d.believe,
         ),
       )
     : [];

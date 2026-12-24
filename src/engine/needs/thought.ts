@@ -4,6 +4,7 @@
 // else their strongest memory (heaviest, then fresh before lingering, then the most mood); else
 // `life.memory.thoughts.none`. Each list holds a few lines and a person's own hash picks one, so
 // two people with the same memory can say it differently. Fixed text, no randomness.
+import { ofPerson, personName } from '../entity/index.ts';
 import {
   clockAt,
   hashString,
@@ -24,16 +25,16 @@ export interface Thought {
 const seasonOf = (content: EngineContent, m: EntityRow): string =>
   content.calendar.seasons[clockAt(m['since'] as number, content.calendar).season] ?? '';
 
-const nameOf = (world: WorldState, id: number): string =>
-  ((world.entities['person'] ?? []).find((q) => q.id === id)?.['name'] as string) ?? 'someone';
-
 /** A memory in words: its heavy name once heavy ("The hungry spring"), else its text. */
 export function memoryName(world: WorldState, content: EngineContent, m: EntityRow): string {
   const def = content.memories.find((d) => d.id === m['memory']);
   if (!def) return '';
   const heavy = def.heavy && bandOf(content, m['weight'] as number) !== 'light';
   const text = heavy ? def.heavy!.name : def.text;
-  return fill(text, { about: nameOf(world, m['about'] as number), season: seasonOf(content, m) });
+  return fill(text, {
+    about: personName(world, m['about'] as number, 'someone'),
+    season: seasonOf(content, m),
+  });
 }
 
 function fill(text: string, words: Readonly<Record<string, string>>): string {
@@ -66,7 +67,10 @@ function memoryThought(world: WorldState, content: EngineContent, p: number, m: 
   const lines = own?.length ? own : def.mood < 0 ? bad : good;
   const name = memoryName(world, content, m);
   const memory = name.charAt(0).toLowerCase() + name.slice(1);
-  const words = { about: nameOf(world, m['about'] as number), season: seasonOf(content, m) };
+  const words = {
+    about: personName(world, m['about'] as number, 'someone'),
+    season: seasonOf(content, m),
+  };
   const text = fill(pick(lines, p, def.id), { ...words, memory });
   return { text: text.charAt(0).toUpperCase() + text.slice(1), why: m['line'] as number };
 }
@@ -89,10 +93,8 @@ function lawThought(
   person: number,
   since: number,
 ): Thought | undefined {
-  const a = (world.entities['answer'] ?? [])
-    .filter(
-      (r) => r['person'] === person && SAYS[r['answer'] as string] && (r['at'] as number) >= since,
-    )
+  const a = ofPerson(world, 'answer', person)
+    .filter((r) => SAYS[r['answer'] as string] && (r['at'] as number) >= since)
     .reduce<EntityRow | undefined>(
       (n, r) => (!n || (r['at'] as number) > (n['at'] as number) ? r : n),
       undefined,
@@ -109,7 +111,7 @@ function lawThought(
 
 /** What `person` is thinking now. */
 export function thoughtOf(world: WorldState, content: EngineContent, person: number): Thought {
-  const needs = (world.entities['need'] ?? []).filter((n) => n['person'] === person && n['low']);
+  const needs = ofPerson(world, 'need', person).filter((n) => n['low']);
   const low = needs.reduce<EntityRow | undefined>(
     (a, n) => (!a || (n['value'] as number) < (a['value'] as number) ? n : a),
     undefined,

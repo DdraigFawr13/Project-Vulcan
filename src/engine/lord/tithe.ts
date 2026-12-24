@@ -9,7 +9,7 @@
 // One visit in `search` (a draw from the lord's stream) he searches the houses for goods hidden
 // from the barn.
 import { list, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
-import { alive, removeEntity } from '../entity/index.ts';
+import { alive, removeEntity, entityIf } from '../entity/index.ts';
 import { builtHome, houseName } from '../build/index.ts';
 import { addCause } from '../colony/index.ts';
 import { grown } from '../family/index.ts';
@@ -100,8 +100,11 @@ function search(ctx: SystemContext, reeve: string, cause: number): void {
   const found: [string, number][] = [];
   const lines: number[] = [];
   for (const h of [...hiddenOf(world)]) {
-    const item = (world.entities['item'] ?? []).find(
-      (i) => i.id === h['item'] && i['state'] === 'hid' && i['holder'] === h['person'],
+    const item = entityIf(
+      world,
+      'item',
+      h['item'] as number,
+      (i) => i['state'] === 'hid' && i['holder'] === h['person'],
     );
     const p = alive(world).find((q) => q.id === h['person']);
     if (!item || !p) {

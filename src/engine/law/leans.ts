@@ -2,6 +2,7 @@
 // every law easier to refuse), the elder's own answer for their friends, and a faction's for its
 // members. Read from the colony system's rows (engine colony), which imports this module, so
 // the rows are read here rather than through its index.
+import { ofPerson, entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 
 export interface Lean {
@@ -25,10 +26,10 @@ function elderLean(
   const e = content.colony.elder;
   const elder = row['elder'] as number;
   if (!elder || elder === person || !(row['friends'] as readonly number[]).includes(person)) return;
-  const a = (world.entities['answer'] ?? []).find((x) => x['person'] === elder && x['law'] === law);
+  const a = ofPerson(world, 'answer', elder).find((x) => x['law'] === law);
   const by = a?.['answer'] === 'obeys' ? e.sway : a?.['answer'] === 'refuses' ? -e.sway : 0;
   if (!a || !by) return;
-  const name = (world.entities['person'] ?? []).find((p) => p.id === elder)?.['name'] as string;
+  const name = entityOf(world, 'person', elder)?.['name'] as string;
   return {
     by,
     word: (by > 0 ? e.follows : e.sides).replace('{name}', name),

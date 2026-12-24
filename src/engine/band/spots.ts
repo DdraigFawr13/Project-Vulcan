@@ -6,7 +6,7 @@ import { depotAt, depotTakes, itemsAt, layItem, stackSize } from '../goods/index
 import { canReach, walkAt, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { walkTo } from './walk.ts';
-import { people } from '../entity/index.ts';
+import { people, ofPerson } from '../entity/index.ts';
 
 import { besideReachable } from '../paths/index.ts';
 
@@ -36,16 +36,21 @@ export const busy = (world: WorldState, p: EntityRow, job: string): Set<number> 
       .map((q) => q['target'] as number),
   );
 
+/** `busy` for several jobs at once. */
+export function busyAt(world: WorldState, p: EntityRow, jobs: readonly string[]): Set<number> {
+  const taken = new Set<number>();
+  for (const q of people(world))
+    if (q['job'] && q.id !== p.id && jobs.includes(q['job'] as string))
+      taken.add(q['target'] as number);
+  return taken;
+}
+
 export const skillOf = (world: WorldState, p: EntityRow, skill: string): number =>
-  ((world.entities['skill'] ?? []).find((s) => s['person'] === p.id && s['skill'] === skill)?.[
-    'level'
-  ] as number) ?? 0;
+  (ofPerson(world, 'skill', p.id).find((s) => s['skill'] === skill)?.['level'] as number) ?? 0;
 
 /** The traits `p` has (traits.json ids). */
 export const traitsOf = (world: WorldState, p: EntityRow): string[] =>
-  (world.entities['trait'] ?? [])
-    .filter((t) => t['person'] === p.id)
-    .map((t) => t['trait'] as string);
+  ofPerson(world, 'trait', p.id).map((t) => t['trait'] as string);
 
 /** Standing on the surface on a side (not a corner) of tile x, y: where surface work is done from. */
 export const besideOnSurface = (p: EntityRow, x: number, y: number): boolean =>

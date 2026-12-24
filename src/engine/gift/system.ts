@@ -3,7 +3,7 @@
 // the hour they are born, a newcomer the hour they are let stay), then the knacks and the days of
 // study. A line only for Gifted or stronger: the player's, the valley does not know (V-320).
 import { pronouns, TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
-import { addEntity, personOf } from '../entity/index.ts';
+import { addEntity, personOf, ownItems } from '../entity/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { bondsDay } from './bonds.ts';
 import { bookHour } from './books.ts';
@@ -21,9 +21,8 @@ import { FRESH, GIFT_TABLES, giftOf, isGifted } from './tables.ts';
 /** Where a child was born: their laid bedroll (put down at their mother's side), else where they
  * stand. */
 function birthplace(ctx: SystemContext, p: EntityRow): { x: number; y: number } {
-  const bed = (ctx.world.entities['item'] ?? []).find(
-    (i) =>
-      i['owner'] === p.id && i['kind'] === ctx.content.life.cart.bedroll && i['state'] === 'laid',
+  const bed = ownItems(ctx.world, p.id).find(
+    (i) => i['kind'] === ctx.content.life.cart.bedroll && i['state'] === 'laid',
   );
   const at = bed ?? p;
   return { x: at['x'] as number, y: at['y'] as number };

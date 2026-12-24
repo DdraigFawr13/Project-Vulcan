@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
 import { createSim, createWorld, itemsOf, storeOf, type WorldState } from '../engine/index.ts';
-import { addEntity } from '../engine/entity/index.ts';
+import { addEntity, moveItem } from '../engine/entity/index.ts';
 import { layItem } from '../engine/goods/index.ts';
 import { layTool, restOf } from '../engine/goods/index.ts';
 import { buildView } from './build.ts';
@@ -128,7 +128,7 @@ describe('the metal screens', () => {
     const world = fresh();
     const [person] = world.entities['person']!;
     const tool = itemsOf(world).find((i) => i['kind'] === 'stone-axe')!;
-    Object.assign(tool, { owner: person!.id, state: 'held', x: -1, y: -1 });
+    moveItem(tool, { owner: person!.id, state: 'held', x: -1, y: -1 });
     expect(personTools(world, person!.id)).toEqual([
       { id: tool.id, kind: 'axe', text: expect.stringMatching(/^stone axe, \d+ hours left$/) },
     ]);

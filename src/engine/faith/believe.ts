@@ -4,7 +4,7 @@
 // child takes their mother's people, so their faith. The faith's record (a creed) is copied from
 // content the first time someone holds it. Nobody changes faith yet.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { creedsOf, faithOf, shrineKindOf } from './tables.ts';
 
@@ -23,9 +23,7 @@ function creedFor(world: WorldState, content: EngineContent, faith: string, name
 function devotionOf(ctx: SystemContext, p: EntityRow, base: number): number {
   const { world, content } = ctx;
   const d = content.worship.devotion;
-  const devout = (world.entities['trait'] ?? []).some(
-    (t) => t['person'] === p.id && t['trait'] === d.trait,
-  );
+  const devout = ofPerson(world, 'trait', p.id).some((t) => t['trait'] === d.trait);
   const n = base + ctx.rng().between(-d.spread, d.spread) + (devout ? d.devout : 0);
   return Math.max(0, Math.min(10, n));
 }

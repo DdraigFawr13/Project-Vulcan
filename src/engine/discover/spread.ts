@@ -10,11 +10,11 @@ import {
   type SimEvent,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, alive, entityOf, tableOf, type Schemas } from '../entity/index.ts';
+import { addEntity, alive, entityOf, tableOf, type Schemas, ofPerson } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { fill } from './find.ts';
-import { knowersOf, knows, knowsOf, puzzleOf } from './tables.ts';
+import { knowersOf, knows, puzzleOf } from './tables.ts';
 import { tradesOf, workedToday, workLine } from './trade.ts';
 
 export const SPREAD_TABLES: Schemas = {
@@ -70,9 +70,8 @@ function masterOf(ctx: SystemContext, p: EntityRow, m: MethodDef, knowers: Entit
 
 /** The line a knower came to know a way on. */
 const knownLine = (ctx: SystemContext, person: number, method: string): number =>
-  (knowsOf(ctx.world).find((k) => k['person'] === person && k['method'] === method)?.[
-    'line'
-  ] as number) ?? 0;
+  (ofPerson(ctx.world, 'knows', person).find((k) => k['method'] === method)?.['line'] as number) ??
+  0;
 
 /** An hour at work at `job` with a knower about: hours toward learning each of its ways. */
 function learnHour(ctx: SystemContext, p: EntityRow, job: string): void {
@@ -84,7 +83,7 @@ function learnHour(ctx: SystemContext, p: EntityRow, job: string): void {
     const bond = masterOf(ctx, p, m, knowers);
     const beside = knowers.find((k) => workedToday(ctx, k.id, job));
     if (!bond && !beside) continue;
-    let row = tableOf(world, 'learn').find((r) => r['person'] === p.id && r['method'] === m.id);
+    let row = ofPerson(world, 'learn', p.id).find((r) => r['method'] === m.id);
     if (!row) {
       addEntity(world, 'learn', { person: p.id, method: m.id, hours: 0 });
       row = tableOf(world, 'learn').at(-1)!;

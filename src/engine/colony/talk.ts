@@ -2,6 +2,7 @@
 // out at a protest against its law; and a law set since the last moot is talked over by the
 // `moot.speakers` most trusted who came, each for or against it by their own answer. Everyone who
 // came leans their way (`lean` each, for less against) until the next moot (law `leans.ts`).
+import { ofPerson } from '../entity/index.ts';
 import { list, type EntityRow } from '../core/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -54,8 +55,7 @@ export function talkOver(
   const row = changedSince(ctx, since);
   if (!row) return;
   const law = row['law'] as string;
-  const answerOf = (p: EntityRow) =>
-    (world.entities['answer'] ?? []).find((a) => a['person'] === p.id && a['law'] === law);
+  const answerOf = (p: EntityRow) => ofPerson(world, 'answer', p.id).find((a) => a['law'] === law);
   const speakers = came
     .filter((p) => answerOf(p))
     .map((p) => ({ p, trust: trustOf(world, content, p).trust }))

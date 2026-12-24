@@ -9,7 +9,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, removeEntity, type Schemas, entityOf } from '../entity/index.ts';
 
 /** The side of the squares trips are counted in, in tiles. */
 export const TRIP_CELL = 4;
@@ -84,7 +84,7 @@ export function tripsFor(
 export function noteUse(world: WorldState, item: EntityRow): void {
   const by = item['holder'] as number;
   if (!by || (item['x'] as number) < 0) return;
-  const p = (world.entities['person'] ?? []).find((r) => r.id === by);
+  const p = entityOf(world, 'person', by);
   if (!p || p['job'] === 'haul' || p['z'] !== 0) return;
   noteTrip(world, item['kind'] as string, p['x'] as number, p['y'] as number, 1);
 }

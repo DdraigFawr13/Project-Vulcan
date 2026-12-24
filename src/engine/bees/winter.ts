@@ -3,7 +3,7 @@
 // the skeps way. The skep goes back to `empty`, to be caught into again; one `bees.lost` line
 // names the keeper and cites the skep's latest line.
 import { clockAt } from '../core/index.ts';
-import { wayEffect } from '../entity/index.ts';
+import { wayEffect, entityOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { skepsOf } from './skeps.ts';
 
@@ -18,7 +18,7 @@ export function winterLoss(ctx: SystemContext): void {
     const keeper = skep['keeper'] as number;
     const eased = 100 - wayEffect(world, content, keeper, 'skeps');
     if (!ctx.rng().chance(eased / (100 * odds))) continue;
-    const name = (world.entities['person'] ?? []).find((p) => p.id === keeper)?.['name'];
+    const name = entityOf(world, 'person', keeper)?.['name'];
     skep['state'] = 'empty';
     skep['line'] = ctx.emit('bees.lost', {
       causes: [skep['line'] as number],

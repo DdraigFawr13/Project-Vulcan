@@ -8,7 +8,7 @@ import { dryAt, freeTile } from '../goods/index.ts';
 import { bareKnown } from '../map/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, type Schemas, ofPerson } from '../entity/index.ts';
 import { liveFields, tilesOf } from './fields.ts';
 import { dirFrom } from './houses.ts';
 import { livePastures, onPastureGround } from './pasturerows.ts';
@@ -171,7 +171,7 @@ export function planBurial(ctx: SystemContext, green: Spot): void {
   if (burialGround(world)) return;
   const dead = toBury(world)[0];
   if (!dead) return;
-  const body = (world.entities['body'] ?? []).find((b) => b['person'] === dead.id);
+  const body = ofPerson(world, 'body', dead.id)[0];
   const sentBack = burialsOf(world).some((b) => b['state'] === 'sent');
   layBurial(ctx, green, dead, (body?.['died'] as number) || 0, sentBack ? 1 : 0);
 }

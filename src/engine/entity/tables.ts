@@ -2,6 +2,7 @@
 // rising id, with one id counter for every kind. The system that owns a kind declares its fields;
 // the save check and the ledger's seal read those declarations instead of per-field code.
 import type { EntityRow, WorldState } from '../core/index.ts';
+import { rowAdded, rowRemoved } from './byperson.ts';
 
 /**
  * A field's type. `count` is a whole number 0 or more; `entity` an entity id (0 for none); `event`
@@ -51,6 +52,7 @@ export function addEntity(world: WorldState, kind: string, fields: Fields): numb
   const rows = (world.entities[kind] ??= []);
   rows.push(row);
   bump(rows);
+  rowAdded(rows, row);
   return id;
 }
 
@@ -60,13 +62,25 @@ export function entityOf(world: WorldState, kind: string, id: number): EntityRow
   return rows ? rows[indexOf(rows, id)] : undefined;
 }
 
+/** The row of `kind` with this id, if `ok` of it too. */
+export function entityIf(
+  world: WorldState,
+  kind: string,
+  id: number,
+  ok: (row: EntityRow) => boolean,
+): EntityRow | undefined {
+  const row = entityOf(world, kind, id);
+  return row && ok(row) ? row : undefined;
+}
+
 /** Removes the row of `kind` with this id; its id is never given out again. */
 export function removeEntity(world: WorldState, kind: string, id: number): void {
   const rows = world.entities[kind];
   const at = rows ? indexOf(rows, id) : -1;
   if (at < 0) throw new Error(`No ${kind} ${id} to remove.`);
-  rows!.splice(at, 1);
+  const [row] = rows!.splice(at, 1);
   bump(rows!);
+  rowRemoved(rows!, row!);
 }
 
 const isInt = (v: unknown): v is number => Number.isSafeInteger(v);

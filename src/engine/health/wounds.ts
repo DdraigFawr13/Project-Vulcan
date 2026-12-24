@@ -3,7 +3,7 @@
 // and whether they can stand. A lasting mark left by a healed wound is a `scar` row with the
 // content entry's plain effect (a lame leg walks slower, a maimed arm works slower).
 import { pronouns, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, type Schemas, ofPerson, moveItem, entityOf } from '../entity/index.ts';
 import { dropTithe } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -76,17 +76,17 @@ export const HEALTH_TABLES: Schemas = {
 
 export const woundsOf = (world: WorldState): EntityRow[] => world.entities['wound'] ?? [];
 export const bodiesOf = (world: WorldState): EntityRow[] => world.entities['body'] ?? [];
-export const scarsOf = (world: WorldState, person: number): EntityRow[] =>
-  (world.entities['scar'] ?? []).filter((m) => m['person'] === person);
+export const scarsOf = (world: WorldState, person: number): readonly EntityRow[] =>
+  ofPerson(world, 'scar', person);
 
 export const openWounds = (world: WorldState, person: number): EntityRow[] =>
-  woundsOf(world).filter((w) => w['person'] === person && w['state'] === 'open');
+  ofPerson(world, 'wound', person).filter((w) => w['state'] === 'open');
 
 export const bodyOf = (world: WorldState, person: number): EntityRow | undefined =>
-  bodiesOf(world).find((b) => b['person'] === person);
+  ofPerson(world, 'body', person)[0];
 
 export const personOf = (world: WorldState, id: number): EntityRow | undefined =>
-  (world.entities['person'] ?? []).find((p) => p.id === id);
+  entityOf(world, 'person', id);
 
 export const severityOf = (content: EngineContent, w: EntityRow) =>
   content.health.severities.find((s) => s.id === w['severity'])!;
@@ -174,8 +174,7 @@ export function markPercent(
   effect: string,
 ): number {
   let pc = 100;
-  for (const m of world.entities['scar'] ?? []) {
-    if (m['person'] !== person) continue;
+  for (const m of ofPerson(world, 'scar', person)) {
     const def = content.health.marks.find((d) => d.id === m['mark']);
     if (def?.effect === effect) pc = Math.floor((pc * def.by) / 100);
   }
@@ -197,7 +196,7 @@ export function stopFor(ctx: SystemContext, p: EntityRow, down: boolean): void {
   const roll = ctx.content.life.cart.bedroll;
   for (const i of ctx.world.entities['item'] ?? [])
     if (i['holder'] === p.id && !['worn', 'held', 'hid', 'hoard'].includes(i['state'] as string)) {
-      Object.assign(i, { holder: 0, x: p['x'], y: p['y'], z: p['z'] });
+      moveItem(i, { holder: 0, x: p['x'], y: p['y'], z: p['z'] });
       dropTithe(ctx.world, i);
       if (i['kind'] === roll && i['owner'] === p.id) i['state'] = 'laid';
     }

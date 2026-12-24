@@ -7,7 +7,7 @@
 import { TICKS_PER_DAY, type EntityRow, type SimEvent } from '../core/index.ts';
 import { countOf } from '../calling/index.ts';
 import { charge } from '../defy/index.ts';
-import { alive, darkActs, kinOf, personOf } from '../entity/index.ts';
+import { alive, darkActs, kinOf, personOf, moveItem, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { itemsOf, inStore, layItem, takeFrom } from '../goods/index.ts';
 import { boutOf } from '../health/index.ts';
@@ -40,8 +40,8 @@ export function takeFee(ctx: SystemContext, q: EntityRow, from: EntityRow, count
     { kind, count: n, ...spot, made: 0 },
     { owner: q.id, state: 'hid' },
   );
-  const laid = itemsOf(ctx.world).find((i) => i.id === id);
-  if (laid) laid['holder'] = q.id;
+  const laid = entityOf(ctx.world, 'item', id);
+  if (laid) moveItem(laid, { holder: q.id });
   return { n, laid };
 }
 

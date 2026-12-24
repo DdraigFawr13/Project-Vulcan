@@ -5,11 +5,11 @@
 // stumbles since the last post gather, within `strains.dark.near` tiles of one, at most `strains.dark.most` posts. Its
 // line (`build.workWanted`) names the strain and the last who fell, citing their falls. A lamp
 // burns a candle a night (lamp posts.ts).
+import { ofKind, entityOf } from '../entity/index.ts';
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { furnitureOf } from './furniture.ts';
 import { hallDoorstep } from './hall.ts';
 import { farFrom, feltOf, openNear, planWork, strainDef, strainRows } from './strains.ts';
 
@@ -38,7 +38,7 @@ export function planLampPosts(ctx: SystemContext, green: Spot): void {
   if (state['lampDay'] === day + 1) return;
   state['lampDay'] = day + 1;
   const dial = content.town.strains.dark;
-  const posts = furnitureOf(world).filter((f) => f['kind'] === LAMP_POST);
+  const posts = ofKind(world, 'furniture', LAMP_POST);
   if (posts.some((f) => f['state'] === 'plan') || posts.length >= dial.most) return;
   // Falls since the last post was planned, away from every post's light.
   const since = state['lampSince'] as number;
@@ -63,7 +63,7 @@ export function planLampPosts(ctx: SystemContext, green: Spot): void {
   );
   if (!at) return;
   const last = rows.at(-1)!;
-  const who = (world.entities['person'] ?? []).find((p) => p.id === last['of'])?.['name'] ?? '';
+  const who = entityOf(world, 'person', last['of'] as number)?.['name'] ?? '';
   const words = {
     where: door ? 'by the hall door' : `where ${who as string} fell`,
     why: feltOf(content, 'dark', { n: falls, who: who as string }),

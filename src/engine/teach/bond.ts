@@ -9,7 +9,7 @@
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { able } from '../band/index.ts';
 import { talkersOf } from '../colony/index.ts';
-import { addEntity, alive, skillLine } from '../entity/index.ts';
+import { addEntity, alive, skillLine, ofPerson } from '../entity/index.ts';
 import { bondOf, grown } from '../family/index.ts';
 import { answerTo, lawRow, settingOf } from '../law/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -19,7 +19,7 @@ import { apprenticesOf, bondNow, skillWord } from './tables.ts';
 export const APPRENTICES = 'apprentices';
 
 const skillOf = (world: WorldState, person: number, skill: string): EntityRow | undefined =>
-  (world.entities['skill'] ?? []).find((s) => s['person'] === person && s['skill'] === skill);
+  ofPerson(world, 'skill', person).find((s) => s['skill'] === skill);
 const lv = (row: EntityRow | undefined): number => (row?.['level'] as number) ?? 0;
 
 /** How a master keeps the law now: `all`, `choice` or `none` (a refuser keeps the custom). */
@@ -109,8 +109,8 @@ function reason(
   // A friend they swap tales with (colony `talkersOf`, as the callings count friends).
   const tale = talkedTale(world, content, master.id, q.id);
   if (tale) return { why: w.talker, causes: [tale] };
-  const trait = (world.entities['trait'] ?? []).find(
-    (r) => r['person'] === master.id && content.teach.choose.includes(r['trait'] as string),
+  const trait = ofPerson(world, 'trait', master.id).find((r) =>
+    content.teach.choose.includes(r['trait'] as string),
   );
   // The trait has no line: the master's skill line, or their coming, says who they are.
   return trait
@@ -128,10 +128,8 @@ function taughtSkill(
   content: EngineContent,
   master: number,
 ): EntityRow | undefined {
-  return (world.entities['skill'] ?? [])
-    .filter(
-      (s) => s['person'] === master && lv(s) >= content.teach.master && (s['used'] as number) > 0,
-    )
+  return ofPerson(world, 'skill', master)
+    .filter((s) => lv(s) >= content.teach.master && (s['used'] as number) > 0)
     .sort(
       (a, b) => (b['used'] as number) - (a['used'] as number) || lv(b) - lv(a) || a.id - b.id,
     )[0];

@@ -58,13 +58,19 @@ export const leanDig = (world: WorldState, vein: string): number =>
   world.systems['lean']?.[`dig:${vein}`] ?? 0;
 
 /** Ore still to find for a metal: the ingots wanted (goods, plates and alloys) times the ore its
- * smelting recipe takes an ingot (metal.json), less the ore held anywhere. 0 when not wanted. */
-export function oreShort(world: WorldState, content: EngineContent, metal: string): number {
+ * smelting recipe takes an ingot (metal.json), less the ore held anywhere. 0 when not wanted.
+ * `kept` shares the ingots' wants between a run of metals. */
+export function oreShort(
+  world: WorldState,
+  content: EngineContent,
+  metal: string,
+  kept?: Map<string, number>,
+): number {
   const ore = oreOf(content, metal);
   const r = content.metal.recipes.find((x) => x.id === metal);
   const per = r ? (r.inputs.find((i) => i.kind === ore)?.count ?? 0) / r.out : 0;
   // An ore lean keeps the miners digging beyond the smiths' want (6U Slice 4, V-279).
-  const want = Math.ceil(ingotWant(world, content, metal) * per) + leanDig(world, metal);
+  const want = Math.ceil(ingotWant(world, content, metal, kept) * per) + leanDig(world, metal);
   return Math.max(0, want - haveOf(world, content, ore));
 }
 

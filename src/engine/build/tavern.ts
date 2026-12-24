@@ -6,6 +6,7 @@
 // noise; a house row with `inn` 1, which is no one's home (beds, claim, homes, strangers and growth
 // skip it). Once built it wants a hearth (builders) and what `tavern.build.wants` lists (carpentry,
 // wants.ts). Its name and keeper are the inn system's. A plan can be sent back once.
+import { entityOf, ofKind } from '../entity/index.ts';
 import {
   TICKS_PER_DAY,
   type EngineContent,
@@ -15,7 +16,6 @@ import {
 } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { furnitureOf } from './furniture.ts';
 import { HEARTH, planHearthAt } from './hearths.ts';
 import { dirFrom, homeless, INN_TAVERN, placeHouse, TAVERN_KIND, wantOf } from './houses.ts';
 import { roomAt } from './rooms.ts';
@@ -106,7 +106,7 @@ export function siteHall(ctx: SystemContext, green: Spot, hall: Hall, again = fa
     why: `${hall.purpose}; ${pick.why}`,
     sent: again ? 1 : 0,
   });
-  housesOf(world).find((h) => h.id === id)!['inn'] = hall.inn;
+  entityOf(world, 'house', id)!['inn'] = hall.inn;
 }
 
 /** Each hour: with the Tavern row at 1 to 3, the harvest home past and (above 1) everyone housed,
@@ -142,7 +142,7 @@ export function planHallHearth(ctx: SystemContext, h: EntityRow | undefined, nam
   const width = world.map.width;
   const inside = (f: EntityRow) =>
     f['z'] === 0 && tiles.has((f['y'] as number) * width + (f['x'] as number));
-  if (furnitureOf(world).some((f) => f['kind'] === HEARTH && inside(f))) return;
+  if (ofKind(world, 'furniture', HEARTH).some((f) => inside(f))) return;
   const at = siteFor(world, content, { h, room }, HEARTH);
   if (!at) return;
   const line = ctx.emit('fire.planned', {

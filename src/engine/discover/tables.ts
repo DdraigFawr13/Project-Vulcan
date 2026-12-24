@@ -7,7 +7,7 @@ import {
   type MethodDef,
   type WorldState,
 } from '../core/index.ts';
-import { alive, tableOf, type Schemas } from '../entity/index.ts';
+import { alive, tableOf, type Schemas, ofPerson } from '../entity/index.ts';
 
 export const DISCOVER_TABLES: Schemas = {
   /** Hours `person` worked at `job` on each of the last `methods.start.days` days (a ring by day
@@ -33,7 +33,7 @@ export const methodDef = (content: EngineContent, id: string): MethodDef | undef
 
 /** The puzzle `person` is on now. */
 export const puzzleOf = (world: WorldState, person: number): EntityRow | undefined =>
-  tableOf(world, 'puzzle').find((p) => p['person'] === person && !p['ended']);
+  ofPerson(world, 'puzzle', person).find((p) => !p['ended']);
 
 /** Every puzzle open now. */
 export const puzzlesNow = (world: WorldState): EntityRow[] =>
@@ -47,7 +47,7 @@ export const knowsOf = (world: WorldState): EntityRow[] => tableOf(world, 'knows
 
 /** Whether `person` knows the way. */
 export const knows = (world: WorldState, person: number, method: string): boolean =>
-  knowsOf(world).some((k) => k['person'] === person && k['method'] === method);
+  ofPerson(world, 'knows', person).some((k) => k['method'] === method);
 
 /** The living colonists who know a way. */
 export function knowersOf(world: WorldState, method: string): EntityRow[] {
@@ -61,7 +61,7 @@ export function knowersOf(world: WorldState, method: string): EntityRow[] {
 
 /** A person's row of hours at a trade. */
 export const tradeRow = (world: WorldState, person: number, job: string): EntityRow | undefined =>
-  tableOf(world, 'trade').find((t) => t['person'] === person && t['job'] === job);
+  ofPerson(world, 'trade', person).find((t) => t['job'] === job);
 
 /** Hours at a trade over the window. */
 export const monthHours = (row: EntityRow | undefined): number =>

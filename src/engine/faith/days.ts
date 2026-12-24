@@ -15,7 +15,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, ofPerson } from '../entity/index.ts';
 import { callHoly } from '../build/index.ts';
 import { foodDays } from '../goods/index.ts';
 import type { Hours } from '../law/index.ts';
@@ -226,8 +226,8 @@ export function holyHours(
   h: Hours,
 ): Hours {
   if (!holyToday(world)) return h;
-  const refuses = (world.entities['answer'] ?? []).some(
-    (a) => a['person'] === person && a['law'] === FEASTS && a['answer'] === 'refuses',
+  const refuses = ofPerson(world, 'answer', person).some(
+    (a) => a['law'] === FEASTS && a['answer'] === 'refuses',
   );
   return refuses ? h : { ...h, workTo: Math.min(h.workTo, content.worship.feast.noon) };
 }

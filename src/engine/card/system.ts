@@ -5,7 +5,7 @@
 // answer, `hearSecret` lets the valley hear a dark path. Stream `cards` (a feud's blows).
 import { TICKS_PER_HOUR } from '../core/index.ts';
 import type { System } from '../sim/index.ts';
-import { tableOf, type Schemas } from '../entity/index.ts';
+import { type Schemas, entityOf } from '../entity/index.ts';
 import { findEvent } from '../log/index.ts';
 import { chooseCard, feudActs, hearSecret, winterOutlook } from './act.ts';
 import { followCame, pruneCame } from './came.ts';
@@ -73,7 +73,7 @@ export const cardSystem: System = {
   cites(world, command) {
     const card = command.data['card'];
     if (typeof card !== 'number') return undefined;
-    const row = tableOf(world, 'card').find((r) => r.id === card);
+    const row = entityOf(world, 'card', card);
     const answer = row?.['answer'] as number | undefined;
     const at = answer ? findEvent(world.log, answer)?.tick : undefined;
     if (!answer || at === undefined || row!['lever'] !== command.kind) return undefined;

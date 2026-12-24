@@ -18,6 +18,7 @@ import { itemsAt, layItem, loadOf } from '../goods/index.ts';
 import { pack } from '../paths/index.ts';
 import { layYield, mining } from './mine.ts';
 import { stop } from './minetask.ts';
+import { moveItem } from '../entity/index.ts';
 
 let todo: ((ctx: SystemContext) => void) | undefined;
 const probe: System = {
@@ -75,7 +76,10 @@ describe('mining by hand', () => {
     const p = (world.entities['person'] ?? [])[0]!;
     Object.assign(p, { x, y, z: 0, job: 'mine', task: 'sink', target: -1 });
     const id = layItem(world, { kind: 'logs', count: 1, x, y, z: 0, made: world.begunEvent });
-    (world.entities['item'] ?? []).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(
+      (world.entities['item'] ?? []).find((i) => i.id === id)!,
+      { holder: p.id },
+    );
     expect(loadOf(world, p.id)).toBeDefined();
     inside(world, (ctx) => stop(ctx, p));
     expect(loadOf(world, p.id)).toBeUndefined();

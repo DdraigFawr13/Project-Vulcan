@@ -3,6 +3,7 @@
 // years (it falls: the grave row's `marker` goes to 0, with a line); once a year the carved stone
 // (stone.ts). Reads graves, ruins and stories as data; writes its tables, memories and tale rows
 // through tales `recall`.
+import { entityOf } from '../entity/index.ts';
 import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
 import { onGround } from '../build/index.ts';
 import { recordOf } from '../log/index.ts';
@@ -28,7 +29,7 @@ function markersDay(ctx: SystemContext): void {
     if (world.tick - at < lasts * TICKS_PER_DAY) continue;
     g['marker'] = 0;
     delete state[`marker#${g.id}`];
-    const name = (world.entities['person'] ?? []).find((p) => p.id === g['person'])?.['name'];
+    const name = entityOf(world, 'person', g['person'] as number)?.['name'];
     ctx.emit('mark.markerFell', {
       causes: [g['buried'] as number],
       actors: [g['person'] as number],

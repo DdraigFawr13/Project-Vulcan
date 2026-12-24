@@ -2,11 +2,12 @@
 // (flock strays.ts), each a row of the strain `strays` (`of` the pasture). Once a pasture's strays
 // pass the line in its days, a pound is wanted by that pasture's gate (furniture `owner` the
 // pasture), where a caught stray is shut until dawn, so it eats less of the crop.
+import { ofKind } from '../entity/index.ts';
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { furnitureOf, piecesOf } from './furniture.ts';
+import { piecesOf } from './furniture.ts';
 import { livePastures } from './pasturerows.ts';
 import { feltOf, openNear, planWork, strainDef, strainRows } from './strains.ts';
 
@@ -24,11 +25,7 @@ export function planPound(ctx: SystemContext, green: Spot): void {
   state['poundDay'] = day + 1;
   const def = strainDef(content, 'strays');
   const rows = strainRows(world, content, 'strays');
-  const planned = new Set(
-    furnitureOf(world)
-      .filter((f) => f['kind'] === POUND)
-      .map((f) => f['owner'] as number),
-  );
+  const planned = new Set(ofKind(world, 'furniture', POUND).map((f) => f['owner'] as number));
   const w = world.map.width;
   for (const pasture of livePastures(world)) {
     if (planned.has(pasture.id)) continue;

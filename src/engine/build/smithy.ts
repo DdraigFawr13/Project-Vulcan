@@ -10,7 +10,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, removeEntity, type Schemas, ofPerson, ownItems } from '../entity/index.ts';
 import { inStore, itemsOf, layItem, marksOf, raiseStock } from '../goods/index.ts';
 import { isKnown } from '../map/index.ts';
 import { canReach } from '../paths/index.ts';
@@ -41,18 +41,14 @@ type Side = (typeof SIDES)[number];
 /** The smithing level of a person (the skill of the smith job, tools.json `job`). */
 const levelOf = (world: WorldState, content: EngineContent, id: number): number => {
   const skill = content.jobs.find((j) => j.id === content.tools.job)?.skill;
-  return (
-    ((world.entities['skill'] ?? []).find((s) => s['person'] === id && s['skill'] === skill)?.[
-      'level'
-    ] as number) ?? 0
-  );
+  return (ofPerson(world, 'skill', id).find((s) => s['skill'] === skill)?.['level'] as number) ?? 0;
 };
 
 /** The house (main row) `person` sleeps in, once built: their bed's, else their laid bedroll's. */
 function houseOfPerson(world: WorldState, content: EngineContent, id: number) {
   const bed = bedOwnedBy(world, id);
-  const roll = itemsOf(world).find(
-    (i) => i['owner'] === id && i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
+  const roll = ownItems(world, id).find(
+    (i) => i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
   );
   const h = bed
     ? housesOf(world).find(

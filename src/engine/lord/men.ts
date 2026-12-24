@@ -3,10 +3,10 @@
 // and may beat one grown-up who refuses the Lord law (who would stand in their way): a light wound
 // with a line, and never on someone already hurt. Nobody is killed, nobody is held, and no child is touched.
 import { list, type EntityRow } from '../core/index.ts';
-import { alive } from '../entity/index.ts';
+import { alive, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { fromBarn, fromStore } from '../goods/index.ts';
-import { wound, woundsOf } from '../health/index.ts';
+import { wound } from '../health/index.ts';
 import { settingOf, weigh } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { lordName, lordRow } from './tables.ts';
@@ -19,7 +19,7 @@ function inTheWay(ctx: SystemContext): EntityRow | undefined {
     (p) =>
       grown(world, content, p) &&
       p['status'] === 'alive' &&
-      !woundsOf(world).some((w) => w['person'] === p.id && w['state'] === 'open') &&
+      !ofPerson(world, 'wound', p.id).some((w) => w['state'] === 'open') &&
       weigh(world, content, p.id, s).will < content.laws.answer.grumble,
   );
   return set.length ? set[ctx.rng().int(set.length)] : undefined;

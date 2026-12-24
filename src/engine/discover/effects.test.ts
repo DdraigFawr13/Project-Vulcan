@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import { createSim, createWorld } from '../index.ts';
 import { burning } from '../crafts/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, moveItem } from '../entity/index.ts';
 import { allLines, beesSystem, clockAt, TICKS_PER_DAY } from '../index.ts';
 import { worked } from '../band/index.ts';
 import { setMortar } from '../build/index.ts';
@@ -36,10 +36,10 @@ describe('effects of the ways, for their knowers only', () => {
       const tool = layTool(w, content, restOf(w, content), {
         ...{ kind: 'axe', material: 'stone', quality: 'plain', made: 1, maker: maker.id },
       });
-      Object.assign(tool, { owner: other.id, state: 'held', ...HELD });
+      moveItem(tool, { owner: other.id, state: 'held', ...HELD });
       const before = tool['wear'] as number;
       for (let m = 0; m < 60; m += 1) worked(ctx, other, 'fell');
-      Object.assign(tool, { owner: 0, state: '' });
+      moveItem(tool, { owner: 0, state: '' });
       return before - (tool['wear'] as number);
     };
     expect(wear(other)).toBe(60);

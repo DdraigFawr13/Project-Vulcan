@@ -3,7 +3,7 @@
 // skills), and the heaviest few are asked, each a different founder and a different group of laws.
 // Read from the world, no dice drawn: the same valley is always asked the same.
 import type { EngineContent, EntityRow, PromiseKindDef, WorldState } from '../core/index.ts';
-import { alive, tableOf } from '../entity/index.ts';
+import { alive, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { customFor, lawDef, settingOf } from '../law/index.ts';
 import { neighboursOf } from '../region/index.ts';
@@ -35,17 +35,14 @@ interface Reason {
 }
 
 function founderOf(world: WorldState, content: EngineContent, p: EntityRow): Founder {
-  const skills = tableOf(world, 'skill')
-    .filter((s) => s['person'] === p.id)
+  const skills = ofPerson(world, 'skill', p.id)
     .map((s) => ({ id: s['skill'] as string, level: s['level'] as number }))
     .sort((a, b) => b.level - a.level);
   const near = neighboursOf(world.seed, content).find((n) => n.name === p['home']);
   return {
     p,
     skills,
-    traits: tableOf(world, 'trait')
-      .filter((t) => t['person'] === p.id)
-      .map((t) => t['trait'] as string),
+    traits: ofPerson(world, 'trait', p.id).map((t) => t['trait'] as string),
     home: near?.reasons.map((r) => r.kind) ?? [],
     values: content.cultures.find((c) => c.id === p['culture'])?.values ?? {},
     custom: (law) => {

@@ -5,7 +5,7 @@
 // a year and a day and has called today's rain; a finished stone circle stands at the tapped tile
 // (its rows only: no stones are laid); the first house gets a ward and a raised ox by its door. Nothing is cast, nobody is hurt, no line but the order's.
 import { TICKS_PER_DAY, today } from '../core/index.ts';
-import { addEntity, alive } from '../entity/index.ts';
+import { addEntity, alive, moveItem } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { heldBy, itemsOf, toolOf } from '../goods/index.ts';
 import { housesOf } from '../build/index.ts';
@@ -52,7 +52,7 @@ export function showMagic(
   }
   // Their first tool, or the cart's first, given to them to hold (tools are held like beds).
   const tool = heldBy(world, content, a.id)[0] ?? itemsOf(world).find((i) => toolOf(content, i));
-  if (tool) Object.assign(tool, { state: 'held', owner: a.id });
+  if (tool) moveItem(tool, { state: 'held', owner: a.id });
   if (tool)
     addEntity(world, 'charm', {
       ...{ item: tool.id, caster: b.id, smith: a.id, school: 'fire', rare: 'aura-stone' },

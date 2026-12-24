@@ -14,7 +14,7 @@ import {
   TICKS_PER_DAY,
   type WorldState,
 } from '../core/index.ts';
-import { dirFrom, greenOf, housesOf, houseName, rectOf, roomAt } from '../build/index.ts';
+import { dirFrom, greenOf, housesOf, houseName, rectOf, roomTilesAt } from '../build/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { addMemory, needOf } from '../needs/index.ts';
@@ -39,7 +39,7 @@ export function isNight(ctx: SystemContext): boolean {
 
 /** Whether `p` stands in a shut room (a house with a door, built): out of the predator's way. */
 export const sheltered = (ctx: SystemContext, p: EntityRow): boolean =>
-  p['z'] === 0 && !!roomAt(ctx.world, ctx.content, p['x'] as number, p['y'] as number);
+  p['z'] === 0 && !!roomTilesAt(ctx.world, ctx.content, p['x'] as number, p['y'] as number);
 
 export { armedWith, readyToStand };
 
@@ -85,7 +85,7 @@ export function shelterFor(
         z: 0,
       },
     }))
-    .filter((r) => !!roomAt(world, content, r.spot.x, r.spot.y))
+    .filter((r) => !!roomTilesAt(world, content, r.spot.x, r.spot.y))
     .sort((a, b) => cheb(a.spot, here) - cheb(b.spot, here) || a.h.id - b.h.id);
   for (const { h, spot } of rooms)
     if (canReach(content, world.map, here, spot))

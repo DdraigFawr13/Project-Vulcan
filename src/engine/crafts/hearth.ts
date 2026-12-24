@@ -14,7 +14,7 @@ import {
   wellsOf,
   buildWantOf,
   DEFENCE_KIND,
-  plansOf,
+  openPlans,
 } from '../build/index.ts';
 import { firesOf, pieceOfFire, placeOf, reachOf } from '../fire/index.ts';
 import { isShrine } from '../faith/index.ts';
@@ -28,7 +28,7 @@ import { able, levelOf, outranked, priorityLine, people, spotOf } from '../band/
 function defenceWaits(world: WorldState, content: EngineContent): boolean {
   const row = buildWantOf(world, content, DEFENCE_KIND).level;
   if (row <= buildWantOf(world, content).level) return false;
-  return plansOf(world).some((r) => r['state'] === 'plan' && r['house']);
+  return openPlans(world).some((r) => r['state'] === 'plan' && r['house']);
 }
 
 /** The planned hearths nobody is making, nearest `p` first, that have their stone or can get it. */

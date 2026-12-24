@@ -15,7 +15,7 @@ import {
   submitCommand,
   type EntityRow,
 } from '../index.ts';
-import { kinOf } from '../entity/index.ts';
+import { kinOf, moveItem } from '../entity/index.ts';
 import { itemsOf, layItem, loadOf } from '../goods/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { pathDay } from './climb.ts';
@@ -65,7 +65,7 @@ function stash(w: World, p: EntityRow, count: number, state: string): EntityRow 
   const at = { x: p['x'] as number, y: p['y'] as number, z: p['z'] as number };
   const id = layItem(w, { kind: food, count, ...at, made: 0 }, { owner: p.id, state });
   const item = itemsOf(w).find((i) => i.id === id)!;
-  item['holder'] = p.id;
+  moveItem(item, { holder: p.id });
   return item;
 }
 
@@ -194,7 +194,7 @@ describe('the quack', () => {
     const at = { x: b['x'] as number, y: b['y'] as number, z: b['z'] as number };
     const tool = content.items.find((d) => !(content.life.eat[d.id] ?? 0))!.id;
     layItem(w, { kind: tool, count: 1, ...at, made: 0 }, { owner: b.id, state: 'hid' });
-    itemsOf(w)[0]!['holder'] = b.id;
+    moveItem(itemsOf(w)[0]!, { holder: b.id });
     const shows = ctx.emit('calendar.day', { data: { day: 4, month: 'x' } });
     const bout = { person: b.id, ill: content.health.ills[0]!.id, state: 'sick', line: shows };
     addEntity(w, 'ill', { ...bout, draught: 0 });

@@ -7,8 +7,8 @@
 // P4.7 it also widens the town ring when no house fits and sites, ripens and frosts fields
 // (fields.ts, fieldlife.ts, ring.ts).
 import { TICKS_PER_DAY, type EngineContent, type EntityRow } from '../core/index.ts';
-import { addEntity, removeEntity } from '../entity/index.ts';
-import { inStore, itemsAt, itemsOf, raiseStock } from '../goods/index.ts';
+import { addEntity, removeEntity, ofKind } from '../entity/index.ts';
+import { inStore, itemsAt, raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { greenOf } from './ring.ts';
@@ -24,7 +24,7 @@ import { finishPastures, planPasture, sendBackPasture } from './pasture.ts';
 import { finishHouses, growHouses } from './grow.ts';
 import { HOUSE_TABLES, INN_SCHOOL, INN_TITHE, planHouse, sendBack, setBuild } from './houses.ts';
 import { planHomes } from './homes.ts';
-import { BUILD_TABLES, partOf, planAt, planPart, plansOf } from './plans.ts';
+import { BUILD_TABLES, partOf, planAt, planPart, openPlans, setPlan } from './plans.ts';
 import { planCampfire, planRoomHearths } from './hearths.ts';
 import { planWell, WELL_TABLES } from './well.ts';
 import { planPains } from './pains.ts';
@@ -108,7 +108,7 @@ function deconstruct(ctx: SystemContext, data: Readonly<Record<string, unknown>>
     return removeEntity(world, 'plan', plan.id);
   }
   plan['line'] = ctx.emit('build.downOrdered', { causes: [cause], data: at });
-  Object.assign(plan, { state: 'down', work: -1, waited: 0 });
+  setPlan(plan, { state: 'down', work: -1, waited: 0 });
 }
 
 /** Whether a person meets the build job's attribute requirements (jobs.json). */
@@ -311,7 +311,7 @@ export const buildSystem: System = {
   },
   init(ctx) {
     const { world, content, state } = ctx;
-    const cart = itemsOf(world).find((i) => i['kind'] === content.life.cart.kind);
+    const cart = ofKind(world, 'item', content.life.cart.kind)[0];
     const map = world.map;
     if (cart) state['green'] = (cart['y'] as number) * map.width + (cart['x'] as number) + 1;
   },
@@ -382,7 +382,7 @@ export const buildSystem: System = {
 /** While a plan waits and nobody living is able to build, one alert. */
 function checkBuilders(ctx: SystemContext): void {
   const { world, content, state } = ctx;
-  const waiting = plansOf(world).find((p) => p['state'] !== 'built');
+  const waiting = openPlans(world)[0];
   const someone = (world.entities['person'] ?? []).some((p) => ableToBuild(content, p));
   if (!waiting || someone) {
     state['nobody'] = 0;

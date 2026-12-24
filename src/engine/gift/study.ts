@@ -3,7 +3,7 @@
 // awakening's `afterDays` days, on each month's first day their gift may wake (`monthlyChance`)
 // up to `maxFromTier`, with a line citing the book. A kept old thing wakes one too (cunning relicost.ts).
 import { clockAt, today, type EntityRow } from '../core/index.ts';
-import { personOf } from '../entity/index.ts';
+import { personOf, entityOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bookName, READ } from '../teach/index.ts';
 import { schoolFor } from './roll.ts';
@@ -26,7 +26,7 @@ export function studyHour(ctx: SystemContext): void {
 
 function wake(ctx: SystemContext, g: EntityRow, p: EntityRow, tier: string): void {
   const { world, content } = ctx;
-  const book = (world.entities['book'] ?? []).find((b) => b.id === g['book']);
+  const book = entityOf(world, 'book', g['book'] as number);
   wakeGift(ctx, g, p, tier, 'study', (school) =>
     ctx.emit('gift.awoke', {
       causes: [(book?.['line'] as number) ?? 0].filter((l) => l > 0),

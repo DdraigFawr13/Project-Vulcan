@@ -11,7 +11,7 @@ import type {
   EntityRow,
   WorldState,
 } from '../core/index.ts';
-import { alive, tableOf } from '../entity/index.ts';
+import { alive, tableOf, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import {
   asksOf,
@@ -165,9 +165,7 @@ function pupil({ world, content, taken }: Args): Reading {
   const free = adults.filter(
     (p) =>
       !bonds.some((b) => b['master'] === p.id || b['learner'] === p.id) &&
-      tableOf(world, 'skill').some(
-        (s) => s['person'] === p.id && (s['level'] as number) >= content.teach.master,
-      ),
+      ofPerson(world, 'skill', p.id).some((s) => (s['level'] as number) >= content.teach.master),
   );
   const n = bonds.length;
   const open = n < of && n + free.length >= of;

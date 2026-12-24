@@ -5,11 +5,11 @@
 // beside the bench (shorter with crafting skill, practising it), and carries the new barrel to the
 // store tile whose food is least covered, where it is put under the stack (`cask` row). A barrel
 // that no stack needs is laid at the bench. A barrel already made and lying about is carried first.
-import type { EntityRow, WorldState } from '../core/index.ts';
+import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { benchOf } from '../build/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, heldItems, moveItem, ofKind, entityOf, ofKinds } from '../entity/index.ts';
 import { barrelsAt, dailyOf } from '../keep/index.ts';
-import { depotAt, haveOf, itemDef, itemsOf, layItem, takeFrom, wantOf } from '../goods/index.ts';
+import { depotAt, haveOf, layItem, takeFrom, wantOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, canStandBeside, declineIfUnable, fetchKind, goBeside } from '../band/index.ts';
 import { layAll, outranked, people, practise, priorityLine, reachableOf } from '../band/index.ts';
@@ -23,16 +23,25 @@ const stop = (p: EntityRow): false => {
 const skillName = (ctx: SystemContext): string =>
   ctx.content.jobs.find((j) => j.id === ctx.content.work.cooper.job)?.skill ?? '';
 
+const barrelledBy = new WeakMap<EngineContent, string[]>();
+/** The kinds barrels are for, listed once per content: what spoils, is raw and goes in no pot. */
+function barrelled(content: EngineContent): readonly string[] {
+  let kinds = barrelledBy.get(content);
+  if (!kinds) {
+    const pots = content.work.potter.kinds;
+    kinds = content.items
+      .filter((d) => dailyOf(content, d.id) > 0 && !d.cooked && !pots.includes(d.id))
+      .map((d) => d.id);
+    barrelledBy.set(content, kinds);
+  }
+  return kinds;
+}
+
 /** The spoiling raw food lying in walled stores. */
 function foodIn(world: WorldState, ctx: SystemContext): EntityRow[] {
   const { content } = ctx;
-  return itemsOf(world).filter(
-    (i) =>
-      !i['holder'] &&
-      dailyOf(content, i['kind'] as string) > 0 &&
-      !itemDef(content, i['kind'])?.cooked &&
-      !content.work.potter.kinds.includes(i['kind'] as string) &&
-      !!depotAt(world, i['x'] as number, i['y'] as number, i['z'] as number),
+  return ofKinds(world, 'item', barrelled(content)).filter(
+    (i) => !i['holder'] && !!depotAt(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
 }
 
@@ -65,7 +74,7 @@ function choose(ctx: SystemContext, p: EntityRow): 'carry' | 'make' | undefined 
   const placed = (world.entities['cask'] ?? []).reduce((n, c) => n + (c['barrels'] as number), 0);
   const needed = Math.ceil(food / content.work.keep.barrel.holds) - placed;
   if (needed <= 0 || !neediest(ctx)) return undefined;
-  const free = sum(itemsOf(world).filter((i) => i['kind'] === def.item));
+  const free = sum(ofKind(world, 'item', def.item));
   if (free > 0) return reachableOf(ctx, p, def.item) > 0 ? 'carry' : undefined;
   if (!benchOf(world) || haveOf(world, content, 'logs') <= wantOf(world, content, 'logs'))
     return undefined;
@@ -151,14 +160,14 @@ export function coopering(ctx: SystemContext, p: EntityRow): boolean {
     if ((p['work'] as number) > 0) return true;
     useHeld(ctx, p, 'logs', def.logs);
     const id = layItem(world, { kind: def.item, count: 1, ...here, made: p['took'] as number });
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
     p['make'] = 'carry';
     return true;
   }
   const got = fetchKind(ctx, p, def.item, 1);
   if (got === 'none') return stop(p);
   if (got === 'walking') return true;
-  const barrel = itemsOf(world).find((i) => i['holder'] === p.id && i['kind'] === def.item)!;
+  const barrel = heldItems(world, p.id).find((i) => i['kind'] === def.item)!;
   const stack = neediest(ctx);
   if (!stack) {
     // No stack wants it now: it is laid down where they stand.

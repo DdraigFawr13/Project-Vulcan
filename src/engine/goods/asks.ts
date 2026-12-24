@@ -2,6 +2,7 @@
 // ask and what of them is set apart in the tithe barn. Goods carried in for an ask stop being
 // items (as the tithe does), kept as counts by kind on the ask, so nobody eats or works them; a
 // hungry or angry colonist may take them from the barn (fromBarn), and the ask is then short.
+import { entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 
@@ -127,7 +128,7 @@ export function dropAsk(world: WorldState, load: EntityRow): void {
   if (load['state'] !== 'ask') return;
   const holder = load['holder'] as number;
   for (const a of asksOf(world)) if ((a['going'] as number[]).includes(holder)) a['going'] = [];
-  const p = (world.entities['person'] ?? []).find((q) => q.id === holder);
+  const p = entityOf(world, 'person', holder);
   if (p) p['ask'] = 0;
   load['state'] = '';
 }

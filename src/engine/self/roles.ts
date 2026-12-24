@@ -6,7 +6,7 @@
 // role stays while it has `at` and no unheld one beats it by `keep`. A change is a line citing
 // the memory that weighed most for a new role (else the line they came in on).
 import type { EngineContent, EntityRow, RoleDef, WorldState } from '../core/index.ts';
-import { addEntity, people, removeEntity } from '../entity/index.ts';
+import { addEntity, removeEntity, ofPerson, entityOf } from '../entity/index.ts';
 import { bandOf, heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { rolesOf } from './tables.ts';
@@ -30,13 +30,11 @@ const firstArrival = (world: WorldState): number =>
 /** How `p` scores on every role, strongest first. */
 export function scoresOf(world: WorldState, content: EngineContent, p: EntityRow): Score[] {
   const dial = content.self;
-  const traits = (world.entities['trait'] ?? []).filter((t) => t['person'] === p.id);
-  const skills = (world.entities['skill'] ?? []).filter((s) => s['person'] === p.id);
+  const traits = ofPerson(world, 'trait', p.id);
+  const skills = ofPerson(world, 'skill', p.id);
   const held = heldMemoriesOf(world, p.id);
-  const beliefs = (world.entities['belief'] ?? []).filter((b) => b['person'] === p.id);
-  const refuses = (world.entities['answer'] ?? []).some(
-    (a) => a['person'] === p.id && a['answer'] === 'refuses',
-  );
+  const beliefs = ofPerson(world, 'belief', p.id);
+  const refuses = ofPerson(world, 'answer', p.id).some((a) => a['answer'] === 'refuses');
   const newcomer = (p['arrived'] as number) > firstArrival(world);
   return dial.roles
     .map((role) => {
@@ -52,7 +50,7 @@ export function scoresOf(world: WorldState, content: EngineContent, p: EntityRow
         if (!base) continue;
         if (bandOf(content, m['weight'] as number) === 'light') continue;
         // A memory about someone names them, as the mood's causes do.
-        const about = people(world).find((q) => q.id === m['about'])?.['name'] as string;
+        const about = entityOf(world, 'person', m['about'] as number)?.['name'] as string;
         const text = (content.memories.find((d) => d.id === id)?.text ?? id).replace(
           '{about}',
           about ?? 'someone',

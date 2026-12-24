@@ -8,12 +8,12 @@
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { furnitureOf, HEARTH, millOf, noteGrind, quernToday, turning } from '../build/index.ts';
 import { fireOf, placeOf } from '../fire/index.ts';
-import { haveOf, inStore, itemsOf, layItem, loadOf, takeFrom, wantOf } from '../goods/index.ts';
+import { haveOf, inStore, layItem, loadOf, takeFrom, wantOf } from '../goods/index.ts';
 import { canReach, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, besideReachable, busy, goBeside, layAround, outranked } from '../band/index.ts';
 import { people, practise, priorityLine, same, skillOf, spotOf, walkTo } from '../band/index.ts';
-import { alive, lessMinutes } from '../entity/index.ts';
+import { alive, lessMinutes, moveItem, ofKind, entityIf, entityOf } from '../entity/index.ts';
 
 /** Where `p` would work and on what: the piece, the stack to fetch, the batch and its minutes. */
 interface Pick {
@@ -32,9 +32,7 @@ function stop(p: EntityRow): false {
 }
 
 const countOf = (world: WorldState, kind: string): number =>
-  itemsOf(world)
-    .filter((i) => i['kind'] === kind)
-    .reduce((n, i) => n + (i['count'] as number), 0);
+  ofKind(world, 'item', kind).reduce((n, i) => n + (i['count'] as number), 0);
 
 /** Others at the job, each bringing a batch. */
 const coming = (world: WorldState, p: EntityRow, job: string, batch: number): number =>
@@ -55,9 +53,8 @@ function stackOf(
   for (const kind of kinds) {
     let best: EntityRow | undefined;
     let far = Infinity;
-    for (const i of itemsOf(world)) {
-      if (i['kind'] !== kind || i['holder'] || (i['count'] as number) < batch || taken.has(i.id))
-        continue;
+    for (const i of ofKind(world, 'item', kind)) {
+      if (i['holder'] || (i['count'] as number) < batch || taken.has(i.id)) continue;
       const at = spotOf(i);
       const d = Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) * 2;
       const score = d + (inStore(world, at.x, at.y, at.z) ? 0 : 1);
@@ -72,8 +69,8 @@ function stackOf(
 function fuelOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const { world, content } = ctx;
   const from = spotOf(p);
-  return itemsOf(world).find((i) => {
-    if (i['kind'] !== content.buildings.mill.bake.fuel || i['holder']) return false;
+  return ofKind(world, 'item', content.buildings.mill.bake.fuel).find((i) => {
+    if (i['holder']) return false;
     const at = spotOf(i);
     return inStore(world, at.x, at.y, at.z) && canReach(content, world.map, from, at);
   });
@@ -211,7 +208,7 @@ export const MILL_JOBS = {
 /** At the stack: take up to a batch, at least `least` (and, for baking, a firewood from the store). */
 function gather(ctx: SystemContext, p: EntityRow, most: number, least: number): boolean {
   const { world } = ctx;
-  const stack = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  const stack = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!stack || (stack['count'] as number) < least) return stop(p);
   const batch = Math.min(most, stack['count'] as number);
   if (!same(spotOf(stack), spotOf(p))) return walkTo(ctx, p, spotOf(stack)) || stop(p);
@@ -220,13 +217,13 @@ function gather(ctx: SystemContext, p: EntityRow, most: number, least: number): 
     if (!wood) return stop(p);
     takeFrom(world, wood, 1);
   }
-  if (stack['count'] === batch) stack['holder'] = p.id;
+  if (stack['count'] === batch) moveItem(stack, { holder: p.id });
   else {
     const made = stack['made'] as number;
     takeFrom(world, stack, batch);
     const kind = stack['kind'] as string;
     const id = layItem(world, { kind, count: batch, ...spotOf(p), made });
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   }
   p['target'] = -1;
   return true;
@@ -238,7 +235,7 @@ function millWork(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.buildings.mill;
   const task = p['task'] as Pick['task'];
-  const piece = furnitureOf(world).find((f) => f.id === p['plan']);
+  const piece = entityOf(world, 'furniture', p['plan'] as number);
   if (!piece) return stop(p);
   if (task === 'mill' && !turning(world, millOf(world))) return stop(p);
   if (task === 'quern' && quernToday(world) >= def.quern.most) return stop(p);

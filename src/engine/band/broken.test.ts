@@ -13,6 +13,7 @@ import {
   withoutAccidents,
 } from '../index.ts';
 import { freeTools, HELD, layTool, restOf } from '../goods/index.ts';
+import { moveItem } from '../entity/index.ts';
 
 const content = withoutAccidents(game);
 const sim = createSim(content);
@@ -29,7 +30,7 @@ describe('broken tools', () => {
     const axe = layTool(w, content, restOf(w, content), {
       ...{ kind: 'axe', material: 'stone', quality: 'plain', made: lines('goods.unloaded')[0]!.id },
     });
-    Object.assign(axe, { owner: a.id, state: 'held', wear: 5, ...HELD });
+    moveItem(axe, { owner: a.id, state: 'held', wear: 5, ...HELD });
     expect(brokenThisSeason(w, content)).toEqual([]);
     submitCommand(w, {
       tick: w.tick + 1,

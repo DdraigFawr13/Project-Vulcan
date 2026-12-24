@@ -1,7 +1,7 @@
 // Dusk and the pack (P5.4b): a flock left out at night draws the pack, which takes one animal at
 // most once a night. The people side folds before dusk; this is what happens when nobody did.
 import type { EntityRow } from '../core/index.ts';
-import { removeEntity } from '../entity/index.ts';
+import { removeEntity, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { feedPack, packArrival, packOf, setLures } from '../wild/index.ts';
 import { animalWord, articleOf, headOf, keptOf, flocksOf, lureTile } from './flock.ts';
@@ -108,7 +108,7 @@ export function packTakes(ctx: SystemContext): void {
  * pack's hunger. */
 function calmHeld(ctx: SystemContext, flock: EntityRow, pack: EntityRow): void {
   if (!flock['calmBy']) return;
-  const by = (ctx.world.entities['gift'] ?? []).find((g) => g['person'] === flock['calmBy']);
+  const by = ofPerson(ctx.world, 'gift', flock['calmBy'])[0];
   const cast = (by?.['castLine'] as number) || 0;
   ctx.emit('flock.calmHeld', {
     causes: [cast, pack['hungryLine'] as number].filter((l) => l > 0),

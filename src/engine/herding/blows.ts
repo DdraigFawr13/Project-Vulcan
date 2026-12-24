@@ -4,8 +4,8 @@
 // wound of a kind it stops one step lighter; a shield turns a share of blows). One `fight` row a
 // fight keeps its sides, its minutes and how it ended.
 import type { EntityRow, RngStream, WorldState } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
-import { armsHeld, itemsOf } from '../goods/index.ts';
+import { addEntity, type Schemas, ofKind } from '../entity/index.ts';
+import { armsHeld } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 export const FIGHT_TABLES: Schemas = {
@@ -43,9 +43,7 @@ export function armourOf(ctx: SystemContext, person: number, ready = false): rea
   for (const a of content.fight.armour) {
     const has =
       a.put === 'worn'
-        ? itemsOf(world).some(
-            (i) => i['kind'] === a.item && i['holder'] === person && i['state'] === 'worn',
-          )
+        ? ofKind(world, 'item', a.item).some((i) => i['holder'] === person && i['state'] === 'worn')
         : ready && armsHeld(world, person, a.item).length > 0;
     if (has) on.push(a.item);
   }

@@ -8,7 +8,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { alive, people, personOf, tableOf } from '../entity/index.ts';
+import { alive, people, personOf, tableOf, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { recordOf } from '../log/index.ts';
 import { skillWord } from '../teach/index.ts';
@@ -61,7 +61,7 @@ function killers(world: WorldState, dead: EntityRow): Tie[] {
           ? e.actors[1]
           : undefined
       : undefined;
-  const row = tableOf(world, 'life').find((r) => r['person'] === dead.id);
+  const row = ofPerson(world, 'life', dead.id)[0];
   return ((row?.['lines'] ?? []) as number[]).flatMap((line) => {
     const p = personOf(world, struck(recordOf(world, line)));
     return p ? [{ p, why: 'killer', line }] : [];

@@ -96,9 +96,13 @@ export function readLines(ctx: SystemContext): void {
 /** The new tales held: hearing of a find in one's own trade (not one's own) may be a hint. */
 export function readTales(ctx: SystemContext): void {
   const { world, content, state } = ctx;
-  const tales = (world.entities['tale'] ?? []).filter((t) => t.id > (state['tales'] ?? 0));
+  // The new ones are the table's last rows: each row added has a higher id.
+  const all = world.entities['tale'] ?? [];
+  let from = all.length;
+  while (from > 0 && all[from - 1]!.id > (state['tales'] ?? 0)) from -= 1;
+  const tales = all.slice(from);
   if (!tales.length) return;
-  state['tales'] = Math.max(...tales.map((t) => t.id));
+  state['tales'] = tales.at(-1)!.id;
   for (const t of tales) {
     const story = entityOf(world, 'story', t['story'] as number);
     if (story?.['tale'] !== content.methods.tale.id) continue;

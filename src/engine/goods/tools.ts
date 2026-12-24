@@ -3,7 +3,7 @@
 // material's work minutes, ten per cent a quality step from plain more or less. Free tools lie in
 // the store; a tool someone has taken is theirs (`owner`, `state` `held`) and lies on no tile.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { wayEffect } from '../entity/index.ts';
+import { wayEffect, ofKind, entityOf, ownItems } from '../entity/index.ts';
 import { itemDef, itemsByKind, itemsOf, layItem } from './stacks.ts';
 
 /** Where a tool someone holds "lies": on no tile of the map. */
@@ -12,7 +12,7 @@ export const HELD = { x: -1, y: -1, z: 0 } as const;
 /** Where free tools are kept: with the handcart, not on the store's tiles (a store tile holds one
  * stack of one kind, and each tool is its own). */
 export function restOf(world: WorldState, content: EngineContent) {
-  const cart = itemsOf(world).find((i) => i['kind'] === content.life.cart.kind);
+  const cart = ofKind(world, 'item', content.life.cart.kind)[0];
   return cart
     ? { x: cart['x'] as number, y: cart['y'] as number, z: cart['z'] as number }
     : { x: world.map.startX, y: world.map.startY, z: 0 };
@@ -169,13 +169,7 @@ function freeByKind(world: WorldState, content: EngineContent): Map<string, Enti
 
 /** The tools `person` holds. */
 export function heldBy(world: WorldState, content: EngineContent, person: number): EntityRow[] {
-  // Only tool kinds are read, then put back in table (id) order.
-  const out: EntityRow[] = [];
-  for (const [kind, items] of itemsByKind(world)) {
-    if (!itemDef(content, kind)?.tool) continue;
-    for (const i of items) if (isHeld(i) && i['owner'] === person) out.push(i);
-  }
-  return out.sort((a, b) => a.id - b.id);
+  return ownItems(world, person).filter((i) => isHeld(i) && itemDef(content, i['kind'])?.tool);
 }
 
 /** Lays a new tool on a spot (the store); returns the item. */
@@ -205,5 +199,5 @@ export function layTool(
     },
   );
   toolsChanged(world);
-  return itemsOf(world).find((i) => i.id === id)!;
+  return entityOf(world, 'item', id)!;
 }

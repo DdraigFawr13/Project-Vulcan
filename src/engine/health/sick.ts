@@ -9,7 +9,7 @@
 import { TICKS_PER_DAY, WATER, clockAt, type EntityRow, type WorldState } from '../core/index.ts';
 import type { EngineContent, IllDef } from '../core/index.ts';
 import { roomAt } from '../build/index.ts';
-import { addEntity, wardOn, type Schemas } from '../entity/index.ts';
+import { addEntity, wardOn, type Schemas, ofPerson, entityOf } from '../entity/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { die, homeHouse } from './death.ts';
@@ -60,9 +60,7 @@ export const illDef = (content: EngineContent, id: string): IllDef | undefined =
 
 /** Their bout now, coming or showing. */
 export const boutOf = (world: WorldState, person: number): EntityRow | undefined =>
-  illsOf(world).find(
-    (r) => r['person'] === person && (r['state'] === 'coming' || r['state'] === 'sick'),
-  );
+  ofPerson(world, 'ill', person).find((r) => r['state'] === 'coming' || r['state'] === 'sick');
 
 /** Their bout of a catching illness (one with a `spread`), once it shows. */
 export function catching(
@@ -83,9 +81,8 @@ export function abedSick(world: WorldState, content: EngineContent, person: numb
 /** Whether `person` cannot take `ill` now: already ill, or over it within its immune days. */
 export function guarded(ctx: SystemContext, person: number, def: IllDef): boolean {
   if (boutOf(ctx.world, person)) return true;
-  return illsOf(ctx.world).some(
+  return ofPerson(ctx.world, 'ill', person).some(
     (r) =>
-      r['person'] === person &&
       r['ill'] === def.id &&
       r['state'] === 'over' &&
       (def.immune < 0 || ctx.world.tick < (r['ends'] as number) + def.immune * TICKS_PER_DAY),
@@ -210,10 +207,10 @@ function countCold(ctx: SystemContext, p: EntityRow): void {
   const warmth = needOf(world, p.id, 'warmth');
   if (!warmth || (warmth['value'] as number) > 0) return;
   const day = Math.floor(world.tick / TICKS_PER_DAY);
-  let row = (world.entities['chilled'] ?? []).find((c) => c['person'] === p.id);
+  let row = ofPerson(world, 'chilled', p.id)[0];
   if (!row) {
     addEntity(world, 'chilled', { person: p.id, day, hours: 0 });
-    row = (world.entities['chilled'] ?? []).find((c) => c['person'] === p.id)!;
+    row = ofPerson(world, 'chilled', p.id)[0]!;
   }
   if (row['day'] !== day) Object.assign(row, { day, hours: 0 });
   row['hours'] = (row['hours'] as number) + 1;
@@ -258,7 +255,7 @@ export function sickHour(ctx: SystemContext): void {
   for (const r of illsOf(world)) {
     const state = r['state'];
     if (state !== 'coming' && state !== 'sick') continue;
-    const p = (world.entities['person'] ?? []).find((q) => q.id === r['person']);
+    const p = entityOf(world, 'person', r['person'] as number);
     const def = illDef(content, r['ill'] as string);
     // Someone sent away (P6.5) is still ill out there.
     const ill = p && ['alive', 'stranger', 'away'].includes(p['status'] as string);

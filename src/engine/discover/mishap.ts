@@ -3,8 +3,9 @@
 // small fire at `mishap.fire` per cent; else, and at other trades, the work spoils materials:
 // one of the first of the way's `ruins` lying in a store (a fire burns one too). Nobody is
 // killed. Each is a `discover.mishap` line (a tale) and a memory.
+import { ofKind } from '../entity/index.ts';
 import { pronouns, type EntityRow } from '../core/index.ts';
-import { itemsOf, inStore, takeFrom } from '../goods/index.ts';
+import { inStore, takeFrom } from '../goods/index.ts';
 import { wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -14,9 +15,8 @@ import { fill, wayOf } from './find.ts';
 function spoil(ctx: SystemContext, kinds: readonly string[]): string {
   const { world, content } = ctx;
   for (const kind of kinds) {
-    const item = itemsOf(world).find(
+    const item = ofKind(world, 'item', kind).find(
       (i) =>
-        i['kind'] === kind &&
         !i['owner'] &&
         !i['holder'] &&
         inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),

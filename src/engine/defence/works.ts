@@ -5,6 +5,7 @@
 // watch post on the highest ground within `watch.reach` of it, if any is `watch.rise` metres above it.
 // Each is a furniture piece builders make (crafts hearth.ts), its line `build.workWanted` citing
 // the sign or the post. After these, the fence and traps (fence.ts). `nextDefence` says what would come next and why, for the sheet.
+import { ofKind, entityOf } from '../entity/index.ts';
 import { cheb, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { furnitureOf, greenOf, openNear, planWork } from '../build/index.ts';
 import { predatorsOf } from '../herding/index.ts';
@@ -21,8 +22,8 @@ export const GUARD_POST = 'guard-post';
 export const WATCH_POST = 'watch-post';
 
 /** The pieces of `kind` planned or built. */
-export const postsOf = (world: WorldState, kind: string): EntityRow[] =>
-  furnitureOf(world).filter((f) => f['kind'] === kind);
+export const postsOf = (world: WorldState, kind: string): readonly EntityRow[] =>
+  ofKind(world, 'furniture', kind);
 
 /** The first built piece of `kind`, if any. */
 export const builtPost = (world: WorldState, kind: string): EntityRow | undefined =>
@@ -68,7 +69,7 @@ function highGround(ctx: SystemContext, post: EntityRow): Spot | undefined {
 
 /** The pack's name mid-sentence ("the grey pack of Fjorvik"), or "the pack". */
 export function packName(world: WorldState, id: number): string {
-  const name = (world.entities['pack'] ?? []).find((r) => r.id === id)?.['name'] as string;
+  const name = entityOf(world, 'pack', id)?.['name'] as string;
   return name ? name.replace(/^The /, 'the ') : 'the pack';
 }
 

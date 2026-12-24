@@ -1,6 +1,7 @@
 // What stands behind a grievance (P6.7, V-160): the law a person is furthest from keeping and by
 // how much, the memory that weighs most against it and the belief that carries it into acts.
 // Every act's line cites all three: the answer, the memory and the belief.
+import { entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, LawSettingDef, WorldState } from '../core/index.ts';
 import { storeLasts } from '../goods/index.ts';
 import { settingOf } from '../law/index.ts';
@@ -81,7 +82,7 @@ export function whyWords(world: WorldState, content: EngineContent, why: Why): s
   const parts: string[] = [];
   if (why.mem) {
     const def = content.memories.find((d) => d.id === why.mem!['memory']);
-    const about = (world.entities['person'] ?? []).find((p) => p.id === why.mem!['about']);
+    const about = entityOf(world, 'person', why.mem!['about'] as number);
     parts.push(
       lower((def?.text ?? '').replace('{about}', (about?.['name'] as string) ?? 'someone')),
     );

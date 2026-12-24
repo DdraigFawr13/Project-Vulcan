@@ -4,6 +4,7 @@
 // after it has been back to `alerts.steady` or better. Each hour's alerts of a kind are one line
 // naming everyone, and only a day's first line of a kind is the alert (log `foldOf`); the low and
 // mood lines themselves stay in the ledger.
+import { ofPerson } from '../entity/index.ts';
 import {
   list,
   TICKS_PER_DAY,
@@ -27,8 +28,7 @@ export function hurtLineOf(world: WorldState, person: number): number {
 
 /** Sick (a bout showing), hurt (an open wound) or down. */
 export const sickOrHurt = (world: WorldState, person: number): boolean =>
-  hurtLineOf(world, person) > 0 ||
-  (world.entities['body'] ?? []).some((b) => b['person'] === person && !!b['down']);
+  hurtLineOf(world, person) > 0 || ofPerson(world, 'body', person).some((b) => !!b['down']);
 
 interface Group {
   word: string;
