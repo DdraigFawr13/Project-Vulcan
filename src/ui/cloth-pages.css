@@ -52,6 +52,10 @@
   pointer-events: none;
   transition: left 120ms;
 }
+/* Over rows at levels that differ: only some stand here. */
+.thread.mixed:not(.held) .knob {
+  opacity: 0.5;
+}
 .thread.held .knob {
   transition: none;
 }

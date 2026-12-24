@@ -42,6 +42,8 @@ const SPANS: readonly [JumpSpan, string][] = [
   ['year', 'A year'],
 ];
 
+/** Where a page lies over the news (cloth-main.css): elsewhere the news line says it. */
+const COVERS = '(max-width: 640px), (max-width: 999px) and (max-height: 560px)';
 /** Pages that say themselves what just happened. */
 const TELLS: ReadonlySet<PanelKind> = new Set(['alerts', 'recap']);
 
@@ -238,6 +240,7 @@ export class TimeBar {
   /** The decision card folded or opened by hand: a jump's stop card, if any, shows beside a folded
    * one. Not when a page folded it: the stop card would cover that page. */
   private uncover(folded: boolean): void {
+    if (!folded) this.told.hidden = true;
     this.card.hidden = !folded || !this.stopped;
   }
 
@@ -325,8 +328,8 @@ export class TimeBar {
   /** Names the line a jump stopped on, where a page hides both the news and the stop card. */
   private tell(line: LedgerLine): void {
     this.toldText.textContent = line.text;
-    const carded = !this.card.hidden && this.card.getClientRects().length > 0;
-    this.told.hidden = !this.page || TELLS.has(this.page) || carded;
+    const covered = this.page && !TELLS.has(this.page) && matchMedia(COVERS).matches;
+    this.told.hidden = !covered || this.decision.open;
   }
 
   /** Where a jump is going, the season or year it lands in, and how far it has come. */

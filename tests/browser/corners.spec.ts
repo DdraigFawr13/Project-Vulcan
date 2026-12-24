@@ -105,18 +105,31 @@ test('"All" sets every kind of work under a trade, from levels that differ', asy
   await openSheet(page, 'work');
   await chooseWork(page, 'Wood');
   const first = panel().locator('.folkrow .bead').first();
-  await expect(first).toHaveAttribute('aria-pressed', 'true');
-  await page.evaluate(() => (window.hooks.sent = []));
-  await first.click();
-  const set = await page.evaluate(() =>
-    window.hooks.sent.filter((m) => m.kind === 'setPriority').map((m) => m.data),
-  );
-  expect(set.map((d) => [d!['job'], d!['level']]).sort()).toEqual(
-    expect.arrayContaining([
-      ['fell', 1],
-      ['carpentry', 1],
-    ]),
-  );
+  await expect(first).toHaveAttribute('aria-pressed', 'mixed');
+  const sets = async (act: () => Promise<void>) => {
+    await page.evaluate(() => (window.hooks.sent = []));
+    await act();
+    const set = await page.evaluate(() =>
+      window.hooks.sent.filter((m) => m.kind === 'setPriority').map((m) => m.data),
+    );
+    expect(set.map((d) => [d!['job'], d!['level']]).sort()).toEqual(
+      expect.arrayContaining([
+        ['fell', 1],
+        ['carpentry', 1],
+      ]),
+    );
+  };
+  // The next person's, slid along and back to where the knob stood.
+  const { x, y, width } = (await panel().locator('.folkrow .bead').nth(4).boundingBox())!;
+  await page.screenshot({ path: 'test-results/corners-mixed.png' });
+  await sets(() => first.click());
+  await sets(async () => {
+    await page.mouse.move(x + width / 2, y + 20);
+    await page.mouse.down();
+    await page.mouse.move(x + width * 2, y + 20, { steps: 4 });
+    await page.mouse.move(x + width / 2, y + 20, { steps: 4 });
+    await page.mouse.up();
+  });
 });
 
 test('the cord to a housemate is a cord, with no box about it', async () => {
@@ -201,6 +214,22 @@ test('Next event names what it stopped for when a page covers the news', async (
   await page.getByTestId('told-alerts').click();
   await expect(panel()).toHaveAttribute('data-kind', 'alerts');
   await expect(told).toBeHidden();
+  // Nor with an open card at the foot, whose last choice it would cover.
+  await openSheet(page, 'laws');
+  await page.evaluate(() => {
+    let done = false;
+    window.hooks.change = (s) => {
+      const line = { id: 1, tick: 1, type: 'x', text: 'It turned grave.', causes: [], why: false };
+      if (!done) s['jumpEnd'] = { span: 'next', to: 'the next event', landed: true, line };
+      done = true;
+      const plates = [{ id: 'none', name: 'Say nothing', cost: '' }];
+      const card = { id: 97, kind: 'grave', kicker: 'Sickness', title: 'Grave', body: '' };
+      s['card'] = { ...card, line: 1, plates };
+    };
+  });
+  await expect(page.getByTestId('plate-none')).toBeVisible();
+  await expect(told).toBeHidden();
+  await page.locator('.cardclose').click();
   // Over the map the line of news says it.
   await page.keyboard.press('Escape');
   await stopFor('The harvest is in.');
