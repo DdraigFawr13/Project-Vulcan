@@ -16,7 +16,7 @@ import {
   type WorldState,
 } from '../index.ts';
 import { inStore, itemsOf, layItem } from '../goods/index.ts';
-import { setTile } from '../map/index.ts';
+import { raiseChunk, setTile } from '../map/index.ts';
 import { walkAt } from '../paths/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { nextDig, plantSeam, shaftsOf } from './index.ts';
@@ -322,8 +322,9 @@ describe('mining', () => {
     // Unknown, it is no open vein and no tunnel makes for it (V-215).
     expect(openVein(world, base, 'iron')).toBe(false);
     expect(next()).toBeUndefined();
-    // Shown, it is open beside the foot.
+    // Shown, it is open beside the foot. A tile shown raises its chunk, as the game's own do.
     level.known[at(1)] = 1;
+    raiseChunk(map, x + 1, y, 3);
     expect(openVein(world, base, 'iron')).toBe(true);
     // A known vein tile farther off: the way runs through known open ground first.
     level.features[at(1)] = 0;
