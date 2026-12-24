@@ -9,6 +9,7 @@ import { checkSeedWords } from './validate-seeds';
 import { checkStrangers } from './validate-strangers';
 import { checkStops } from './validate-time';
 import { checkAsks } from './validate-asks';
+import { checkLives } from './validate-lives';
 
 type Files = Readonly<Record<string, unknown>>;
 
@@ -96,6 +97,7 @@ export function validateContent(files: Files): string[] {
       ...checkAnnals(files),
       ...checkLaws(files),
       ...checkAsks(files),
+      ...checkLives(files),
     );
   errors.push(...checkBand(files), ...checkStops(files), ...checkSeedWords(files));
   return errors;

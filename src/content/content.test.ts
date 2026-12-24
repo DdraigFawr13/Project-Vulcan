@@ -66,6 +66,16 @@ describe('content', () => {
     ]);
   });
 
+  it('refuses a life moment its line cannot fill, and a dark path with an end untold', () => {
+    const broken = copy();
+    broken['lives'].moments[0].say = '{They} killed {victim}.';
+    delete broken['lives'].dark.miser.ends.chest;
+    expect(validateContent(broken)).toEqual([
+      'lives.moments[dark.killed, first]: the line has no {victim}',
+      'lives.dark.miser: no words for its end "chest"',
+    ]);
+  });
+
   it('changes its fingerprint when any entry changes', () => {
     const changed = copy();
     changed.items[0].per += 0.001;

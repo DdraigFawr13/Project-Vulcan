@@ -38,6 +38,7 @@ import { GIFT_SCHEMAS } from './schemas-gift';
 import { FIGHT_SCHEMAS, WILD_SCHEMAS } from './schemas-wild';
 import { STORY_SCHEMAS } from './schemas-story';
 import { PURPOSE_SCHEMAS } from './schemas-purpose';
+import { LIVES_SCHEMAS } from './schemas-lives';
 import { WORLD_SCHEMAS } from './schemas-world';
 
 export const SCHEMAS = {
@@ -55,6 +56,7 @@ export const SCHEMAS = {
   ...FIGHT_SCHEMAS,
   ...STORY_SCHEMAS,
   ...PURPOSE_SCHEMAS,
+  ...LIVES_SCHEMAS,
   ...FLOCK_SCHEMAS,
   ...STRANGERS_SCHEMAS,
   ...LAMP_SCHEMAS,

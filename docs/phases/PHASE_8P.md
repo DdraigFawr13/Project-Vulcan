@@ -14,7 +14,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Gate dropped by Morgan 2026-12-22: "continue without the play test and just go with recommended" (V-399)
 - [x] Slice 4, a world that notices (engine): built (V-403, `docs/WORLD_NOTICES.md` "Build"; arrivals shared 60%, 67%, 50% against the aim of 50%)
 - [x] Slice 5, a valley with a purpose (UI): built (V-418, `docs/VALLEY_PURPOSE.md` "Build")
-- [ ] Slice 6, someone to follow (UI): decided (V-420)
+- [ ] Slice 6, someone to follow (UI): V-420; engine built (V-421)
 - [ ] Speed pass (`PHASE_8.md` Slice 12, moved here)
 - [ ] Balance and review
 
