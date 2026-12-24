@@ -35,7 +35,7 @@ Round `questions-p8-s4-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - **Hostile:** the record's `hunger` reason kind (famine, a bad harvest, cold or dry years began, as the mock-up measured), a feud or a war; the settling line names them as "hunger", "a feud", "war". Temper by their count (region `temperOf`), named once on the settling line.
 - **Wealth:** as the round, with raw gold and silver ore, obsidian, aura-stone and herbs at 0, wares 1, the helm artifact not counted.
 - **Defences:** a built watch post 0.15, guard post 0.1, each rack good held 0.04, at most 0.33, on raids only. Walls count once Slice 5 builds them.
-- **Turning points:** the three-season `gap` is gone; at 07:00 with enough since the last (V-331) and a kind ready, on a calm day, at 1.6 a year by odds (`storyteller.turning.perYear`); at most two a year; the elder's death and a killing still at once.
+- **Turning points:** the three-season `gap` is gone; at 07:00 with enough since the last (V-331) and a kind ready, on a calm day, at 2.4 a year by odds (V-426; 1.6 before) (`storyteller.turning.perYear`); at most two a year; the elder's death and a killing still at once.
 - **Measured (P8.7; build commit with turning at 1 a year; three years each, Smoke 2.2 and Tallow 2.1 years, time-boxed; runner and data in the project files `vulcan/p8-s4-build/`):** mean daily odds in years 2 and 3 (threats a year, after quiet spells and breathers), threats drawn, turning points:
 
 | Valley | Temper (hostile lines) | Odds y2 / y3 | Threats drawn | Turning points (days) | Deaths |
