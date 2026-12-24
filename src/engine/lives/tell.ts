@@ -62,10 +62,18 @@ function darkSaid(
   if (!told) return {};
   const { untold } = content.lives;
   if (e.type === 'dark.opened') {
-    const cut = row && !row['known'] && !row['ended'] && !ofValley(p) && told.quiet.length > 0;
-    return { opened: cut ? `${told.opened.replace(/\.$/, '')}${untold}.` : told.opened };
+    // Death or the road cut it short: the dark system closes such a path a day later.
+    const cut =
+      row && !row['known'] && !ofValley(p) && ['', 'died', 'gone'].includes(row['end'] as string);
+    return {
+      opened:
+        cut && told.quiet.length > 0 ? `${told.opened.replace(/\.$/, '')}${untold}.` : told.opened,
+    };
   }
   const end = (row?.['end'] as string | undefined) ?? '';
+  // Opened while they were a child, it is not told at all (V-390).
+  if (!((lifeRow(world, p.id)?.['lines'] ?? []) as number[]).includes(row?.['opened'] as number))
+    return { ended: '', end };
   const quiet = row && !row['known'] && told.quiet.includes(end);
   return { ended: `${told.ends[end] ?? ''}${quiet ? untold : ''}.`, end };
 }
@@ -97,6 +105,7 @@ function keptOf(world: WorldState, content: EngineContent, p: EntityRow): Kept[]
       },
     );
     const text = cap(say(template, slots).trim());
+    if (!text) return [];
     const names = end ? [e.type, `${e.type}/${end}`] : [e.type];
     return [{ line, tick: e.tick, text, weight: def.weight, names, def }];
   });
@@ -130,7 +139,7 @@ function openingOf(world: WorldState, content: EngineContent, p: EntityRow) {
   const race = content.races.find((r) => r.id === p['race'])?.name ?? (p['race'] as string);
   const kind = p['bornLine']
     ? opening.born
-    : p['left']
+    : recordOf(world, p['left'] as number)?.type === 'family.left'
       ? opening.left
       : e?.type === 'people.arrived'
         ? opening.founder

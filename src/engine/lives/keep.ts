@@ -54,7 +54,8 @@ function fits(ctx: SystemContext, def: MomentDef, e: SimEvent, p: EntityRow): bo
   const { world, content } = ctx;
   if ((def.secret || def.grown) && !grown(world, content, p)) return false;
   if (def.secret && underAge(world, content, p)) return false;
-  if (def.named && !String(e.data[def.named]).includes(p['name'] as string)) return false;
+  const names = def.named && String(e.data[def.named]).split(/, | and /);
+  if (names && !names.includes(p['name'] as string)) return false;
   return Object.entries(def.if ?? {}).every(([slot, starts]) =>
     starts.some((s) => String(e.data[slot]).startsWith(s)),
   );

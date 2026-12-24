@@ -71,9 +71,9 @@ Each founder is dealt one mark no other founder in the valley has: face paint in
 
 - **One row a person, not a row a moment.** A life is a row with the line they came by, its moments' lines and which content entry made each one. It holds its lines as `annalLine` does. Words are made when read, so the save holds line ids only.
 - **Whose moment.** An entry names the line's first, second or third actor, all of them, the rest but the first, or the first's partner, parents or children. A partner's, parent's or child's death is in both lives. An entry can give way to another within two days (the bite to the wolf, burying a wife to losing her, leaving by the road to camping in the woods).
-- **Children.** A secret is not kept at all about anyone not grown for their people or under 18, so no page can show one later.
+- **Children.** A secret is not kept at all about anyone not grown for their people or under 18, so no page can show one later; nor is the end of a dark path that opened before then.
 - **Secrets.** Each dark path has its opening and ends in words of its own. One that ended, or was cut by death, with the valley none the wiser, says "and nobody ever knew".
-- **The dead.** Kept a year (336 days) after their last moment; for good if a byname, a song, a carved stone or a turning point is about them. One the Fair Folk hold is kept while awaited.
+- **The dead.** Kept a year (336 days) after their last moment; for good if a byname, a song, a carved stone or a turning point is about them. A song or stone made after that year finds no life to keep. One the Fair Folk hold is kept while awaited.
 - **Who comes next** also names a killer ahead of any memory. Memories that only say who someone was (married, taught, lost) are not offered as a reason of their own.
 - **For the screens:** `lifeStory`, `momentsOf` (the news line and Alerts ask it for the followed one's newest), `nextAfter`, `mostToTell`.
 

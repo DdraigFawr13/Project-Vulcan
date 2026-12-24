@@ -160,6 +160,42 @@ describe('the telling', () => {
   });
 });
 
+describe("a path cut short, or a child's", () => {
+  const said = (p: EntityRow) => ({ name: p['name'] as string, path: 'schemer', why: 'x' });
+  const opened = { sign: 'x', how: '', secret: '' };
+
+  it('says nobody knew when death cut it', () => {
+    const { w, a, tell, texts, die } = valley();
+    const line = tell('dark.opened', [a], { ...said(a), ...opened });
+    addEntity(w, 'path', path(a, line, { ended: w.tick, end: 'died' }));
+    expect(texts(a)[0]).not.toContain('nobody ever knew');
+    die(a);
+    expect(texts(a)[0]).toMatch(/nobody ever knew\.$/);
+  });
+
+  it('tells no end of a path opened while they were a child', () => {
+    const { w, a, tell, texts } = valley();
+    a['born'] = 1 - 17;
+    const line = tell('dark.opened', [a], { ...said(a), ...opened });
+    addEntity(w, 'path', path(a, line, { ended: w.tick, end: 'dry' }));
+    a['born'] = 1 - 60;
+    tell('dark.ended', [a], { ...said(a), end: 'x' });
+    expect(texts(a)).toEqual([]);
+  });
+
+  it('buries by the hand that dug, and offers who struck the blow', () => {
+    const { w, a, b, c, d, name, tell, texts, die } = valley();
+    die(a);
+    tell('dark.blood', [a, d], { name: name(a), other: name(d), kin: 'x' });
+    const grave = { name: name(a), by: name(c), mourners: 'x', them: 'him' };
+    tell('health.buried', [a, b, c], grave);
+    expect(texts(b)).toEqual([]);
+    expect(texts(c)).toEqual([expect.stringMatching(/ buried /)]);
+    expect(texts(a)).toHaveLength(1);
+    expect(nextAfter(w, content, a.id)[0]).toMatchObject({ person: d.id });
+  });
+});
+
 describe('how long a life is kept', () => {
   it("lets go of the dead after a year unless the valley tells of them, never the living's", () => {
     const { w, a, b, c, name, tell, die, later } = valley();
@@ -174,7 +210,7 @@ describe('how long a life is kept', () => {
     expect(lifeStory(w, content, c.id)).toBeDefined();
   });
 
-  it('changes no history: the ledger reads the same without it', () => {
+  it('writes nothing and moves nobody: a ledger reads the same without it', () => {
     const run = (systems: typeof SYSTEMS) => {
       const sim = createSim(content, systems);
       const w = createWorld(sim, 'anvil/1');
