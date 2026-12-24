@@ -3,6 +3,7 @@
 // colony's priority for it (crafts askwork.ts); for goods it is carrying: the nearest free stack
 // that fits (the store's first), picked up as a load marked `ask` and carried there, where
 // it is set apart on the ask and stops being an item. Nobody is sent (V-041).
+import { moveItem, entityIf, entityOf } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { askSpot, barnSpot } from '../build/index.ts';
 import { fitsAsk, inStore, itemsOf, layItem, madeForOther, setApart } from '../goods/index.ts';
@@ -21,7 +22,7 @@ const apart = (a: Spot, b: Spot) =>
   a.z === b.z ? Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) : 999;
 
 const askOf = (ctx: SystemContext, p: EntityRow): EntityRow | undefined =>
-  (ctx.world.entities['ask'] ?? []).find((a) => a.id === p['ask'] && a['state'] === 'taken');
+  entityIf(ctx.world, 'ask', p['ask'] as number, (a) => a['state'] === 'taken');
 
 /** The nearest free item `p` can reach that ask `a` wants (in a store first), if any. */
 export function askItem(ctx: SystemContext, p: EntityRow, a: EntityRow): EntityRow | undefined {
@@ -65,7 +66,7 @@ export function askPickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): bo
     { kind: item['kind'] as string, count: n, ...spotOf(p), made: item['made'] as number },
     { trail: item['trail'] as string, state: ASK, wet: item['wet'] as number },
   );
-  itemsOf(ctx.world).find((i) => i.id === id)!['holder'] = p.id;
+  moveItem(entityOf(ctx.world, 'item', id)!, { holder: p.id });
   return true;
 }
 

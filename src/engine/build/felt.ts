@@ -2,11 +2,12 @@
 // notes, each strain of town.json `strains` measured the way its work's planner measures it, at
 // its worst place (the home that walks farthest to water, the busiest ford), over its days. A
 // strain answered for good (the wider gap kept, the drain built) is left out. Pure reads.
+import { ofKind } from '../entity/index.ts';
 import type { EngineContent, WorldState } from '../core/index.ts';
 import { CESSPIT } from './cesspits.ts';
 import { DRAIN } from './drain.ts';
 import { fordsNow } from './fords.ts';
-import { furnitureOf, piecesOf } from './furniture.ts';
+import { piecesOf } from './furniture.ts';
 import { householdOf } from './beds.ts';
 import { whoseOf } from './homes.ts';
 import { LAMP_POST } from './lampposts.ts';
@@ -51,7 +52,7 @@ const MEASURES: Record<StrainId, Measure> = {
     return { n: sum(rows), data: {}, cites: [] };
   },
   dark: (world, content) => {
-    const posts = furnitureOf(world).filter((f) => f['kind'] === LAMP_POST);
+    const posts = ofKind(world, 'furniture', LAMP_POST);
     const light = content.town.strains.dark.light;
     const rows = strainRows(world, content, 'dark').filter(
       (r) => farFrom(posts, r['x'] as number, r['y'] as number) > light,
@@ -81,7 +82,7 @@ const MEASURES: Record<StrainId, Measure> = {
     return { n: pairs.length, data: {}, cites: cites.filter((l) => l > 0).slice(-3) };
   },
   pits: (world) => {
-    if (furnitureOf(world).some((f) => f['kind'] === DRAIN)) return null;
+    if (ofKind(world, 'furniture', DRAIN).length > 0) return null;
     const pits = piecesOf(world, CESSPIT);
     return { n: pits.length, data: {}, cites: lines(pits.map((p) => ({ line: p['made'] }))) };
   },

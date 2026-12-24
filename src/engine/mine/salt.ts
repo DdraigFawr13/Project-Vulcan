@@ -3,9 +3,10 @@
 // and fish there, the colony wants a salt seam: Scouting sends a prospector as for a metal (land
 // `prospect.ts`, V-215), the mine plans a shaft beside a found white seam like an ore shaft
 // (system.ts), and miners dig it under the mine row (land/mine.ts).
+import { ofKinds } from '../entity/index.ts';
 import { stationsOf } from '../build/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { haveOf, inStore, itemsOf } from '../goods/index.ts';
+import { haveOf, inStore } from '../goods/index.ts';
 import { fill, leanDig, shaftFor } from './shafts.ts';
 import type { ShaftSite } from './site.ts';
 
@@ -15,9 +16,10 @@ export const smokehouseOf = (world: WorldState): EntityRow | undefined =>
 
 /** How much of `kinds` lies in a store. */
 const stored = (world: WorldState, kinds: readonly string[]): number =>
-  itemsOf(world)
-    .filter((i) => kinds.includes(i['kind'] as string) && !i['holder'])
-    .filter((i) => inStore(world, i['x'] as number, i['y'] as number, i['z'] as number))
+  ofKinds(world, 'item', kinds)
+    .filter(
+      (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+    )
     .reduce((n, i) => n + (i['count'] as number), 0);
 
 /** The feature id of the salt seam (the cure's salt item). */

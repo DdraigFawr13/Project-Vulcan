@@ -5,6 +5,7 @@
 // stands (a bed elsewhere is left once one there is free and reachable); under `away` they leave
 // the valley by their home's road with a line and nobody nurses them. Someone away comes back
 // once it has passed; who dies out there is not brought home (health/death.ts, body `away`).
+import { ofPerson } from '../entity/index.ts';
 import { list, type EntityRow, type WorldState } from '../core/index.ts';
 import { greenOf, houseAt, piecesOf } from '../build/index.ts';
 import {
@@ -14,7 +15,6 @@ import {
   catching,
   homeHouse,
   illDef,
-  illsOf,
   pronouns,
   stopFor,
 } from '../health/index.ts';
@@ -142,8 +142,8 @@ function moveOver(ctx: SystemContext, p: EntityRow): void {
 /** Over it while away: back by the road they left by, with a line. */
 function comeBack(ctx: SystemContext, p: EntityRow): void {
   const { world, content } = ctx;
-  const bout = illsOf(world)
-    .filter((r) => r['person'] === p.id && r['sent'])
+  const bout = ofPerson(world, 'ill', p.id)
+    .filter((r) => r['sent'])
     .at(-1);
   Object.assign(p, { ...wayOut(ctx, p), status: 'alive' });
   ctx.emit('people.cameBack', {

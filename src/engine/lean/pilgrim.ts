@@ -3,8 +3,8 @@
 // nearest first. They sleep a night in the tavern, the hall or by a fire on the green, leave an
 // offering on the ring of stones' ledge (else beside the spring) and carry the tale home; their
 // coming is a visit to the spring. A Strangers law that lets nobody in keeps them on the road.
+import { entityIf } from '../entity/index.ts';
 import { clockAt, type EntityRow } from '../core/index.ts';
-import { furnitureOf } from '../build/index.ts';
 import { layItem } from '../goods/index.ts';
 import { tavernOf } from '../inn/index.ts';
 import { settingOf } from '../law/index.ts';
@@ -79,7 +79,7 @@ function onePilgrim(
     ctx.emit('lean.pilgrimTurned', { causes: causesOf(r, cause), data: { who } });
     return;
   }
-  const ring = furnitureOf(world).find((f) => f.id === r['piece'] && f['state'] === 'built');
+  const ring = entityIf(world, 'furniture', r['piece'] as number, (f) => f['state'] === 'built');
   const { item, count, words } = def.offering;
   const line = ctx.emit('lean.pilgrim', {
     causes: causesOf(r, cause),

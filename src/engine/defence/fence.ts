@@ -10,7 +10,7 @@ import { cheb, type EngineContent, type EntityRow, type WorldState } from '../co
 import { fieldsOf, fieldTiles, furnitureOf, greenOf, onPastureGround } from '../build/index.ts';
 import { openGround, openNear, pasturesOf, planWork, ringOf, roadAt } from '../build/index.ts';
 import { people, spotOf } from '../band/index.ts';
-import { addEntity, removeEntity, tableOf } from '../entity/index.ts';
+import { addEntity, removeEntity, tableOf, ofKind } from '../entity/index.ts';
 import { isNight, predatorsOf, upAndAbout } from '../herding/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -27,8 +27,8 @@ type Point = { x: number; y: number };
 
 const at = (r: EntityRow): Point => ({ x: r['x'] as number, y: r['y'] as number });
 
-const pieces = (world: WorldState, kind: string): EntityRow[] =>
-  furnitureOf(world).filter((f) => f['kind'] === kind);
+const pieces = (world: WorldState, kind: string): readonly EntityRow[] =>
+  ofKind(world, 'furniture', kind);
 
 /** The tile on the town ring's edge on the line from the green towards (x, y). */
 export function edgeTowards(

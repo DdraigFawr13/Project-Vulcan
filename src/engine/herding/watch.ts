@@ -5,8 +5,8 @@
 // `watch.firewood` pieces from the store; with too few there is no watch, and a line says so. The
 // pack keeps `watch.reach` tiles from a lit watch fire (wild `setWards`); the watcher sleeps until
 // `watch.wake` o'clock. The fire is a hearth piece laid at the first watch and kept for the next.
-import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, darkActs, pushers } from '../entity/index.ts';
+import { TICKS_PER_DAY, type EntityRow, type WorldState, keyed } from '../core/index.ts';
+import { addEntity, darkActs, pushers, ofKind, entityOf } from '../entity/index.ts';
 import { flocksOf, headOf, pastureOf } from '../flock/index.ts';
 import { createFire, fireOf } from '../fire/index.ts';
 import { inStore, itemsOf, takeFrom } from '../goods/index.ts';
@@ -90,12 +90,9 @@ function watcherFor(ctx: SystemContext): EntityRow | undefined {
 
 /** Firewood stacks in the store, fullest first. */
 const firewoodIn = (world: WorldState, item: string): EntityRow[] =>
-  itemsOf(world)
+  ofKind(world, 'item', item)
     .filter(
-      (i) =>
-        i['kind'] === item &&
-        !i['holder'] &&
-        inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+      (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
     )
     .sort((a, b) => (b['count'] as number) - (a['count'] as number) || a.id - b.id);
 
@@ -137,7 +134,7 @@ function startWatch(ctx: SystemContext, flock: EntityRow): void {
  * nearest its rick (beside the fold). */
 function fireTile(ctx: SystemContext, flock: EntityRow): number | undefined {
   const { world, content } = ctx;
-  const piece = (world.entities['furniture'] ?? []).find((f) => f.id === flock['watchPiece']);
+  const piece = entityOf(world, 'furniture', flock['watchPiece'] as number);
   const w = world.map.width;
   if (piece) return (piece['y'] as number) * w + (piece['x'] as number);
   const p = pastureOf(world, flock);
@@ -205,13 +202,13 @@ function light(ctx: SystemContext, flock: EntityRow, p: EntityRow, tile: number,
   const { world, content } = ctx;
   const spot = at(world, tile);
   const fuel = content.work.fire.fuels[0]!;
-  let piece = (world.entities['furniture'] ?? []).find((f) => f.id === flock['watchPiece']);
+  let piece = entityOf(world, 'furniture', flock['watchPiece'] as number);
   if (!piece) {
     const id = addEntity(world, 'furniture', {
       ...{ kind: 'hearth', x: spot.x, y: spot.y, z: 0, facing: '', quality: 0, maker: p.id },
       ...{ owner: 0, made: 0, line: 0, state: 'built', have: 0, work: 0, waited: 0 },
     });
-    piece = (world.entities['furniture'] ?? []).find((f) => f.id === id)!;
+    piece = entityOf(world, 'furniture', id)!;
     flock['watchPiece'] = id;
     createFire(ctx, piece, cause);
   }
@@ -247,7 +244,7 @@ function signWords(ctx: SystemContext, cause: number): string {
  * bed until `watch.wake` o'clock. */
 function endWatch(ctx: SystemContext, flock: EntityRow): void {
   const { world, content, state } = ctx;
-  const p = people(world).find((q) => q.id === flock['watchBy']);
+  const p = entityOf(world, 'person', flock['watchBy'] as number);
   const piece = flock['watchPiece'] as number;
   const fire = piece ? fireOf(world, piece) : undefined;
   if (fire) Object.assign(fire, { lit: 0, fuel: 0, banked: 0 });
@@ -268,9 +265,10 @@ function endWatch(ctx: SystemContext, flock: EntityRow): void {
   });
 }
 
+const LATE = keyed('late_');
+
 /** The tick until which `p` sleeps late after a watch (0 for none). */
-export const lateUntil = (ctx: SystemContext, p: EntityRow): number =>
-  ctx.state[`late_${p.id}`] ?? 0;
+export const lateUntil = (ctx: SystemContext, p: EntityRow): number => ctx.state[LATE(p.id)] ?? 0;
 
 /** The wild side's wards: one per lit watch fire. */
 function syncWards(ctx: SystemContext): void {
@@ -280,7 +278,7 @@ function syncWards(ctx: SystemContext): void {
     flocksOf(world)
       .filter((f) => f['watch'] && f['watchPiece'])
       .map((f) => {
-        const piece = (world.entities['furniture'] ?? []).find((r) => r.id === f['watchPiece'])!;
+        const piece = entityOf(world, 'furniture', f['watchPiece'] as number)!;
         return {
           tile: (piece['y'] as number) * world.map.width + (piece['x'] as number),
           reach: content.flock.watch.reach,

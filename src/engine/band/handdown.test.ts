@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import { allLines, createSim, createWorld, itemsOf, step } from '../index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, moveItem } from '../entity/index.ts';
 import {
   freeTools,
   heldBy,
@@ -26,7 +26,7 @@ const kindOf = (item: { [k: string]: unknown }) => toolOf(content, item as never
 
 /** Makes `item` the held tool of `person`. */
 function hand(item: { [k: string]: unknown }, person: number): void {
-  Object.assign(item, { owner: person, state: 'held', ...HELD });
+  moveItem(item as never, { owner: person, state: 'held', ...HELD });
 }
 
 /** Every free tool of a kind is removed, so only those handed out exist. */

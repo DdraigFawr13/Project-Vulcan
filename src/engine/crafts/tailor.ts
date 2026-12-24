@@ -4,8 +4,8 @@
 // cloth, leather or cured hides they can reach, at the nearest table (else the loom). Worth is
 // their skill plus or less up to `tailor.roll` from the `craft` stream (clothes.json `worth`); the
 // garment lies for haulers to take to a store, from where people change into it (change.ts).
+import { ofKind, entityIf } from '../entity/index.ts';
 import { streamFor, type EntityRow, itemName } from '../core/index.ts';
-import { furnitureOf } from '../build/index.ts';
 import { lifeOf, shortOf, wantOf, worthFor, sparesOf, layItem } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, declineIfUnable, fetchKind, goBeside, outranked, people } from '../band/index.ts';
@@ -41,8 +41,8 @@ function benchOf(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const here = spotOf(p);
   const far = (f: EntityRow) =>
     Math.abs((f['x'] as number) - here.x) + Math.abs((f['y'] as number) - here.y);
-  const tables = furnitureOf(ctx.world)
-    .filter((f) => f['kind'] === 'table' && f['state'] === 'built' && f['z'] === 0)
+  const tables = ofKind(ctx.world, 'furniture', 'table')
+    .filter((f) => f['state'] === 'built' && f['z'] === 0)
     .sort((a, b) => far(a) - far(b) || a.id - b.id);
   return tables[0] ?? loomOf(ctx);
 }
@@ -94,7 +94,7 @@ export function tailoring(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.clothes.tailor;
   const g = content.clothes.garments.find((x) => x.item === p['make']);
-  const at = furnitureOf(world).find((f) => f.id === p['plan'] && f['state'] === 'built');
+  const at = entityIf(world, 'furniture', p['plan'] as number, (f) => f['state'] === 'built');
   if (!g || !at) return stop(p);
   for (const input of g.from) {
     const got = fetchKind(ctx, p, input.kind, input.count);

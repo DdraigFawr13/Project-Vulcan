@@ -3,7 +3,7 @@
 // cast in the valley. Gift rows are read as rows; calling does not import the gift engine.
 import type { CallingTest, EntityRow } from '../core/index.ts';
 import { TICKS_PER_DAY } from '../core/index.ts';
-import { personName, personOf, tableOf as rows } from '../entity/index.ts';
+import { personName, personOf, tableOf as rows, ofPerson } from '../entity/index.ts';
 import { lawRow, settingOf } from '../law/index.ts';
 import type { Measure, Seen } from './bar.ts';
 
@@ -44,7 +44,7 @@ export function lawTest(s: Seen, t: CallingTest): Measure {
 /** `p` was born with a gift (any tier but `none`), hidden or known; with `id`, of one of its
  * schools ("life|mind", P7 Slice 8). */
 export function giftedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
-  const g = rows(s.world, 'gift').find((x) => x['person'] === p.id);
+  const g = ofPerson(s.world, 'gift', p.id)[0];
   const school = !t.id || t.id.split('|').includes(g?.['school'] as string);
   const pass = !!g && !['', 'none'].includes(g['tier'] as string) && school;
   return { pass, score: pass ? 1 : 0, word: t.word, skill: '', cite: 0 };

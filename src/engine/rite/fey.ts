@@ -10,7 +10,16 @@
 import { clockAt, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { householdOf } from '../build/index.ts';
 import { inStoreOf, storeStacks } from '../cunning/index.ts';
-import { addEntity, alive, darkActs, personOf, tableOf, wardOn } from '../entity/index.ts';
+import {
+  addEntity,
+  alive,
+  darkActs,
+  personOf,
+  tableOf,
+  wardOn,
+  ofPerson,
+  entityOf,
+} from '../entity/index.ts';
 import type { Schemas } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { freeTile, itemDef, layItem, takeFrom } from '../goods/index.ts';
@@ -51,9 +60,7 @@ export function feyHour(ctx: SystemContext): void {
     const x = p['x'] as number;
     const y = p['y'] as number;
     if (up.some((q) => q.id !== p.id && cheb(q, x, y) <= f.alone)) continue;
-    const row = tableOf(world, 'feynight').find(
-      (r) => r['person'] === p.id && r['season'] === season,
-    );
+    const row = ofPerson(world, 'feynight', p.id).find((r) => r['season'] === season);
     if (row) Object.assign(row, { hours: (row['hours'] as number) + 1, school: spot.school });
     else addEntity(world, 'feynight', { person: p.id, season, hours: 1, school: spot.school });
   }
@@ -62,9 +69,7 @@ export function feyHour(ctx: SystemContext): void {
 /** The old place's name for `p`: the school of their latest hours there. */
 export function placeOf(ctx: SystemContext, p: EntityRow): string {
   const f = ctx.content.callings.dark.fey;
-  const row = tableOf(ctx.world, 'feynight')
-    .filter((r) => r['person'] === p.id)
-    .at(-1);
+  const row = ofPerson(ctx.world, 'feynight', p.id).at(-1);
   return f.places[(row?.['school'] as string) ?? ''] ?? f.places[f.schools[0] ?? ''] ?? '';
 }
 
@@ -107,7 +112,7 @@ function lost(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
 /** The door tile of `p`'s home, or -1. */
 function doorOf(ctx: SystemContext, p: EntityRow): number {
   const home = homeHouse(ctx.world, ctx.content, p);
-  const h = (ctx.world.entities['house'] ?? []).find((x) => x.id === home);
+  const h = entityOf(ctx.world, 'house', home);
   return (h?.['door'] as number) ?? -1;
 }
 
@@ -140,7 +145,7 @@ function gift(ctx: SystemContext, row: EntityRow, p: EntityRow): void {
     actors: [p.id],
     data: { name: p['name'] as string, what },
   });
-  const item = laid && (world.entities['item'] ?? []).find((i) => i.id === laid);
+  const item = laid && entityOf(world, 'item', laid);
   if (item) item['made'] = line;
   ctx.state[`gifts@${p.id}`] = world.tick;
 }

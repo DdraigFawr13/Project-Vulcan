@@ -10,9 +10,8 @@
 import { list, TICKS_PER_DAY, type CallingDef, type EntityRow } from '../core/index.ts';
 import { byTrust, measure, type Seen } from '../calling/index.ts';
 import { talkersOf } from '../colony/index.ts';
-import { alive, pathOf, personOf } from '../entity/index.ts';
+import { alive, pathOf, personOf, ownItems } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { itemsOf } from '../goods/index.ts';
 import { addMemory, heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { causesOf } from './open.ts';
@@ -112,8 +111,8 @@ function climb(s: Seen, ctx: SystemContext, row: EntityRow, def: CallingDef, p: 
 function rich(ctx: SystemContext, row: EntityRow, def: CallingDef): boolean {
   const r = ctx.content.callings.dark.rich;
   if (!def.ends?.['rich'] || (row['stage'] as number) < def.stages.length - 1) return false;
-  const hid = itemsOf(ctx.world)
-    .filter((i) => i['owner'] === row['person'] && i['state'] === 'hid')
+  const hid = ownItems(ctx.world, row['person'] as number)
+    .filter((i) => i['state'] === 'hid')
     .reduce((n, i) => n + (i['count'] as number), 0);
   if (hid < r.count) row['rich'] = 0;
   else if (!row['rich']) row['rich'] = ctx.world.tick;

@@ -10,7 +10,7 @@ import {
   type SimEvent,
   type WorldState,
 } from '../core/index.ts';
-import { tableOf } from '../entity/index.ts';
+import { tableOf, entityOf } from '../entity/index.ts';
 import { elderOf, factionsOf } from '../colony/index.ts';
 import { haveOf } from '../goods/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
@@ -40,14 +40,14 @@ export const factionFor = (world: WorldState, line: number): EntityRow | undefin
   factionsOf(world).find((f) => f['petition'] === line);
 
 const nameOf = (world: WorldState, id: number): string =>
-  (tableOf(world, 'person').find((p) => p.id === id)?.['name'] as string | undefined) ?? '';
+  (entityOf(world, 'person', id)?.['name'] as string | undefined) ?? '';
 
 const list = (names: readonly string[]): string =>
   names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)!}`;
 
 /** Words about the line's first actor: name and pronouns. */
 function personFields(world: WorldState, id: number): Fields {
-  const p = tableOf(world, 'person').find((q) => q.id === id);
+  const p = entityOf(world, 'person', id);
   if (!p) return {};
   return { name: p['name'] as string, ...pronouns(p) };
 }

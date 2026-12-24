@@ -10,8 +10,8 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
-import { furnitureOf, greenOf, houseAt, roomAt, roomName } from '../build/index.ts';
+import { addEntity, type Schemas, entityOf } from '../entity/index.ts';
+import { greenOf, houseAt, roomName, roomTilesAt } from '../build/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -45,7 +45,7 @@ export const fireOf = (world: WorldState, piece: number): EntityRow | undefined 
 
 /** The hearth piece a fire is keyed to. */
 export const pieceOfFire = (world: WorldState, fire: EntityRow): EntityRow =>
-  furnitureOf(world).find((f) => f.id === fire['piece'])!;
+  entityOf(world, 'furniture', fire['piece'] as number)!;
 
 export const fuelOf = (content: EngineContent, id: string) =>
   content.work.fire.fuels.find((f) => f.id === id);
@@ -61,11 +61,15 @@ export function createFire(ctx: SystemContext, piece: EntityRow, cause: number):
 
 /** The surface tiles a fire warms: those of the closed room it stands in, else the open tiles
  * within `fire.radius` of it. */
-export function reachOf(world: WorldState, content: EngineContent, piece: EntityRow): number[] {
+export function reachOf(
+  world: WorldState,
+  content: EngineContent,
+  piece: EntityRow,
+): readonly number[] {
   const map = world.map;
   const [x, y] = [piece['x'] as number, piece['y'] as number];
-  const room = roomAt(world, content, x, y);
-  if (room) return room.tiles;
+  const room = roomTilesAt(world, content, x, y);
+  if (room) return room;
   const r = content.work.fire.radius;
   const out: number[] = [];
   // In the open it warms open ground only: not through a wall, nor a house's floor beyond it.
@@ -85,7 +89,7 @@ export function placeOf(
   piece: EntityRow,
 ): { where: string; room: string; indoors: boolean } {
   const [x, y] = [piece['x'] as number, piece['y'] as number];
-  const h = roomAt(world, content, x, y) ? houseAt(world, x, y) : undefined;
+  const h = roomTilesAt(world, content, x, y) ? houseAt(world, x, y) : undefined;
   if (h) {
     const room = roomName(world, content, h);
     return { where: `in ${the(room)}`, room, indoors: true };

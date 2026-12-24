@@ -4,6 +4,7 @@
 // (the ordinal word of the colony's year the event fell in); a capitalised key gives a capitalised
 // word ("{Dish}"). A template with a word the story lacks is never chosen, nor a title the colony
 // already sings, while another remains.
+import { entityOf } from '../entity/index.ts';
 import { clockAt, hashString, type EntityRow } from '../core/index.ts';
 import { recordOf } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -15,7 +16,7 @@ import { fillWords } from './tables.ts';
 function wordsOf(ctx: Ctx, story: EntityRow): Record<string, string> {
   const { world, content } = ctx;
   const own = JSON.parse(story['words'] as string) as Record<string, string | number>;
-  const about = (world.entities['person'] ?? []).find((p) => p.id === story['about']);
+  const about = entityOf(world, 'person', story['about'] as number);
   const tick = recordOf(world, story['event'] as number)?.tick ?? world.tick;
   const at = clockAt(tick, content.calendar);
   const words: Record<string, string> = {

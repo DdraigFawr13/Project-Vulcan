@@ -12,8 +12,8 @@
 // their school that only a taught Gifted of that school reads (gift books.ts, P7 Slice 2).
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
 import { gain, goBeside, skillRow, traitPace } from '../band/index.ts';
-import { furnitureOf, schoolRoom, type Room } from '../build/index.ts';
-import { addEntity, alive, far } from '../entity/index.ts';
+import { schoolRoom, type Room } from '../build/index.ts';
+import { addEntity, alive, far, ofPerson, ofKind, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { giftOf, readsSchool, schoolBookFor } from '../gift/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -34,13 +34,12 @@ const isInside = (ctx: Ctx, room: Room, p: EntityRow): boolean =>
 
 /** Whether the schoolroom stands with its shelf. */
 function shelved(ctx: Ctx): Room | undefined {
-  const room = schoolRoom(ctx);
+  const shelves = ofKind(ctx.world, 'furniture', ctx.content.teach.school.book.shelf);
+  const room = shelves.length ? schoolRoom(ctx) : undefined;
   if (!room) return undefined;
   const w = ctx.world.map.width;
-  const kind = ctx.content.teach.school.book.shelf;
-  const has = furnitureOf(ctx.world).some(
+  const has = shelves.some(
     (f) =>
-      f['kind'] === kind &&
       f['state'] === 'built' &&
       f['z'] === 0 &&
       room.tiles.includes((f['y'] as number) * w + (f['x'] as number)),
@@ -180,7 +179,7 @@ function todayOf(world: WorldState, p: EntityRow): EntityRow {
     return row;
   }
   addEntity(world, 'reader', { person: p.id, day, minutes: 0 });
-  return (world.entities['reader'] ?? []).find((r) => r['person'] === p.id)!;
+  return ofPerson(world, 'reader', p.id)[0]!;
 }
 
 /** A free minute given to a book at the schoolroom, up to `read.minutes` a day; false when there
@@ -199,7 +198,7 @@ export function reading(ctx: SystemContext, p: EntityRow): boolean {
   today['minutes'] = (today['minutes'] as number) + 1;
   // A school's book teaches by days read (gift `bookHour`), not by practice.
   if (!want.row) return true;
-  const master = (world.entities['person'] ?? []).find((q) => q.id === want.book['master'])!;
+  const master = entityOf(world, 'person', want.book['master'] as number)!;
   const pace = Math.floor((traitPace(world, content, p.id) * content.teach.school.read.pace) / 100);
   const name = bookName(world, content, want.book);
   gain(ctx, p, want.row, pace, want.book['line'] as number, master, name);
@@ -215,7 +214,7 @@ function stopReading(p: EntityRow): false {
  * sittings begun and the master's going. */
 function loseUnfinished(ctx: SystemContext, book: EntityRow): void {
   const { world, content } = ctx;
-  const m = (world.entities['person'] ?? []).find((q) => q.id === book['master']);
+  const m = entityOf(world, 'person', book['master'] as number);
   const gone = goneLine(world.log, book['master'] as number);
   const w = content.teach;
   const how = w.school.words.unfinished

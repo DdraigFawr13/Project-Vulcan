@@ -4,6 +4,7 @@
 // door once the roof's slate is to hand, else splits a boulder by slate rock; sets the next wall in
 // dressed stone and mortar once both are to hand, else dresses stone; limewashes the clay walls
 // from the door once the lime is to hand. A stage nothing can be done for says once what it lacks.
+import { entityIf, entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow } from '../core/index.ts';
 import { layItem } from '../goods/index.ts';
 import {
@@ -12,7 +13,6 @@ import {
   layDry,
   mainOf,
   partOf,
-  plansOf,
   roofName,
   sayStageWaits,
   setMortar,
@@ -156,7 +156,7 @@ function choose(ctx: SystemContext, p: EntityRow): Pick | undefined {
 
 /** Whether someone other than `p` is at masonry on house row `h`. */
 const masonOn = (ctx: SystemContext, p: EntityRow, h: EntityRow): boolean =>
-  people(ctx.world).some((q) => q.id !== p.id && q.id === h['mason'] && q['job'] === JOB);
+  !!entityIf(ctx.world, 'person', h['mason'] as number, (q) => q.id !== p.id && q['job'] === JOB);
 
 const WHY: Record<Task, string> = {
   slate: 'the {size} wants a slate roof',
@@ -303,7 +303,7 @@ function swapWall(ctx: SystemContext, p: EntityRow, w: EntityRow, to: string, ca
 function setWall(ctx: SystemContext, p: EntityRow, h: EntityRow): boolean {
   const { world, content } = ctx;
   const st = def(content).stages.stone;
-  const w = plansOf(world).find((r) => r.id === p['plan']);
+  const w = entityOf(world, 'plan', p['plan'] as number);
   if (!w || !st.from.includes(w['part'] as string)) return stopWork(p);
   const to = stoneWallOf(content, h);
   const part = partOf(content, to)!;
@@ -374,10 +374,9 @@ export function masonry(ctx: SystemContext, p: EntityRow): boolean {
       event: 'mason.split',
     });
   if (task === 'dress') return dress(ctx, p);
-  const row = (world.entities['house'] ?? []).find((h) => h.id === p['plan']);
-  const wallRow = task === 'wall' ? plansOf(world).find((r) => r.id === p['plan']) : undefined;
-  const house =
-    row ?? (wallRow && (world.entities['house'] ?? []).find((h) => h.id === wallRow['house']));
+  const row = entityOf(world, 'house', p['plan'] as number);
+  const wallRow = task === 'wall' ? entityOf(world, 'plan', p['plan'] as number) : undefined;
+  const house = row ?? (wallRow && entityOf(world, 'house', wallRow['house'] as number));
   if (!house) return stopWork(p);
   const h = task === 'slate' ? house : mainOf(world, house);
   if (h['stage'] !== (task === 'slate' ? 'slate' : task === 'wash' ? 'wash' : 'stone'))

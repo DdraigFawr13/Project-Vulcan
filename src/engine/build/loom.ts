@@ -2,10 +2,10 @@
 // flax lies waiting to be woven and the colony has none: it goes against a wall in a room with a
 // hearth, else the hall, else the largest room (carpentry makes it, like any piece). Flax is sown in place of a beans
 // course while the everyday clothes wanted are more than the wool and linen to hand can make.
+import { ofKind } from '../entity/index.ts';
 import type { EngineContent, WorldState } from '../core/index.ts';
 import { haveOf, shortOf } from '../goods/index.ts';
 import { cropOf, liveFields, tilesOf } from './fields.ts';
-import { furnitureOf } from './furniture.ts';
 import { HEARTH } from './hearths.ts';
 import { mainOf } from './houses.ts';
 import { roomsOf, siteFor, type RoomRow, type Want } from './wants.ts';
@@ -43,17 +43,14 @@ export function flaxWanted(world: WorldState, content: EngineContent): boolean {
  * be woven. In a room with a hearth, the hall first, else the hall or the largest room. */
 export function loomWant(world: WorldState, content: EngineContent): Want | undefined {
   const piece = content.clothes.loom.piece;
-  if (furnitureOf(world).some((f) => f['kind'] === piece)) return undefined;
+  if (ofKind(world, 'furniture', piece).length > 0) return undefined;
   const waiting = toWeave(world, content).find((w) => w.count >= w.need);
   if (!waiting) return undefined;
   const hearthIn = (rr: RoomRow) => {
     const inside = new Set(rr.room.tiles);
     const w = world.map.width;
-    return furnitureOf(world).some(
-      (f) =>
-        f['kind'] === HEARTH &&
-        f['state'] === 'built' &&
-        inside.has((f['y'] as number) * w + (f['x'] as number)),
+    return ofKind(world, 'furniture', HEARTH).some(
+      (f) => f['state'] === 'built' && inside.has((f['y'] as number) * w + (f['x'] as number)),
     );
   };
   // A warm room first (one with a hearth), then the hall, then the largest: early on the only

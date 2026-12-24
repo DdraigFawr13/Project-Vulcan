@@ -17,8 +17,8 @@ import {
   sowNow,
   tileYield,
 } from '../build/index.ts';
-import { haveOf, isTree, itemsOf, layItem, takeFrom, wantOf } from '../goods/index.ts';
-import { lessMinutes } from '../entity/index.ts';
+import { haveOf, isTree, layItem, takeFrom, wantOf } from '../goods/index.ts';
+import { lessMinutes, heldItems, moveItem, entityOf } from '../entity/index.ts';
 import { reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { stackOf } from '../crafts/index.ts';
@@ -167,7 +167,7 @@ function fetchSeed(ctx: SystemContext, p: EntityRow, f: EntityRow): boolean {
   if (!same(spotOf(item), spotOf(p))) return walkTo(ctx, p, spotOf(item)) || stop(p);
   const unsown = fieldTiles(f).length - fieldDone(f).length;
   const count = Math.min(unsown, content.work.haul.load, item['count'] as number);
-  if (count === (item['count'] as number)) item['holder'] = p.id;
+  if (count === (item['count'] as number)) moveItem(item, { holder: p.id });
   else {
     takeFrom(world, item, count);
     const id = layItem(world, {
@@ -176,7 +176,7 @@ function fetchSeed(ctx: SystemContext, p: EntityRow, f: EntityRow): boolean {
       ...spotOf(p),
       made: item['made'] as number,
     });
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   }
   return true;
 }
@@ -198,9 +198,7 @@ export function farming(ctx: SystemContext, p: EntityRow): boolean {
         ? 'sow'
         : undefined;
   if (!f || !mode) return stop(p);
-  const held = itemsOf(world).find(
-    (i) => i['holder'] === p.id && i['kind'] === content.buildings.field.seed,
-  );
+  const held = heldItems(world, p.id).find((i) => i['kind'] === content.buildings.field.seed);
   if (mode === 'sow' && !held) return fetchSeed(ctx, p, f);
   let tile = p['target'] as number;
   const bad =

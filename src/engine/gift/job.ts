@@ -11,7 +11,7 @@ import { goBeside, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { firesOf, pieceOfFire } from '../fire/index.ts';
 import { bodyOf, homeHouse } from '../health/index.ts';
-import { people, wardOn } from '../entity/index.ts';
+import { people, wardOn, entityOf } from '../entity/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { castable, left, tired } from './cast.ts';
@@ -143,7 +143,7 @@ export function giftMinute(ctx: SystemContext, p: EntityRow): boolean {
   if (!g) return stop(p);
   if (p['what'] === 'warm') return warmAt(ctx, p);
   if (p['what'] === 'well') return wellAt(ctx, p);
-  const q = people(world).find((x) => x.id === p['target']);
+  const q = entityOf(world, 'person', p['target'] as number);
   const may = !tired(ctx, p);
   const still =
     q &&
@@ -158,7 +158,7 @@ export function giftMinute(ctx: SystemContext, p: EntityRow): boolean {
 
 /** At the hearth: the cast is the hourly one's, so wait there till the hour turns, then go. */
 function warmAt(ctx: SystemContext, p: EntityRow): boolean {
-  const f = firesOf(ctx.world).find((x) => x.id === p['target']);
+  const f = entityOf(ctx.world, 'fire', p['target'] as number);
   p['work'] = (p['work'] as number) + 1;
   const done = !f || ((f['warm'] as number) ?? 0) > ctx.world.tick;
   return done || (p['work'] as number) > TICKS_PER_HOUR ? stop(p) : true;

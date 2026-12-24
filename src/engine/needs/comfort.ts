@@ -2,6 +2,7 @@
 // the room's own (worked out when asked, build/rooms.ts); outdoors it drifts slowly to neutral.
 // Asleep, privacy rises in a bedroom whose every bed is the sleeper's alone, and falls for each
 // other sleeper in the room. Nothing here is a ledger line; the crossing lines are needs.ts's.
+import { ofPerson, ofKind } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { houseAt, roomAt, type Room } from '../build/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -29,9 +30,9 @@ export function comfortOf(
   const room = id === 'privacy' && !sleeping ? undefined : where();
   if (id === 'beauty') {
     if (sleeping) return 0;
-    const value = (world.entities['need'] ?? []).find(
-      (n) => n['person'] === p.id && n['need'] === 'beauty',
-    )?.['value'] as number;
+    const value = ofPerson(world, 'need', p.id).find((n) => n['need'] === 'beauty')?.[
+      'value'
+    ] as number;
     const b = life.beauty;
     if (!room) return near(value, b.neutral, b.outdoors);
     const target = Math.max(0, Math.min(life.scale, b.neutral + b.perPoint * room.beauty));
@@ -51,9 +52,8 @@ export function comfortOf(
   ).length;
   if (others) return -life.privacy.perOther * others;
   // Alone: private only in a room whose every bed is theirs and where no one else sleeps by right.
-  const mine = (world.entities['furniture'] ?? []).filter(
+  const mine = ofKind(world, 'furniture', 'bed').filter(
     (f) =>
-      f['kind'] === 'bed' &&
       f['state'] === 'built' &&
       f['owner'] === p.id &&
       inside.has((f['y'] as number) * width + (f['x'] as number)),

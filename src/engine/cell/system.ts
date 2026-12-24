@@ -9,7 +9,15 @@
 // never while a child of theirs is young.
 import { list, lower, type EntityRow } from '../core/index.ts';
 import { greenOf, ringOf, siteApart } from '../build/index.ts';
-import { addEntity, alive, cellOf, kinOf, personName, personOf, tableOf } from '../entity/index.ts';
+import {
+  addEntity,
+  alive,
+  cellOf,
+  kinOf,
+  personName,
+  personOf,
+  ofPerson,
+} from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import { canReach } from '../paths/index.ts';
@@ -40,7 +48,7 @@ function drivenApart(ctx: SystemContext, p: EntityRow): { why: string; line: num
     .filter((m) => rule.wounds.includes(m['memory'] as string))
     .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
   if (wound) return { why: woundWords(ctx, wound), line: wound['line'] as number };
-  const low = tableOf(world, 'defy').find((r) => r['person'] === p.id);
+  const low = ofPerson(world, 'defy', p.id)[0];
   const days = (low?.['misery'] as number) ?? 0;
   if (days < rule.misery) return undefined;
   const line = (low?.['line'] as number) || ((p['arrived'] as number) ?? 0);
@@ -51,7 +59,7 @@ function drivenApart(ctx: SystemContext, p: EntityRow): { why: string; line: num
  * before. */
 function apartKind(ctx: SystemContext, p: EntityRow): string | undefined {
   const { world, content } = ctx;
-  if (!grown(world, content, p) || cellsOf(world).some((c) => c['person'] === p.id)) return;
+  if (!grown(world, content, p) || ofPerson(world, 'cell', p.id).length > 0) return;
   if (personOf(world, p['partner'])?.['status'] === 'alive') return;
   // Never while a child of theirs is still young: they are not left alone at night.
   if (
@@ -60,11 +68,8 @@ function apartKind(ctx: SystemContext, p: EntityRow): string | undefined {
     )
   )
     return;
-  const traits = tableOf(world, 'trait')
-    .filter(
-      (t) =>
-        t['person'] === p.id && content.callings.dark.cell.traits.includes(t['trait'] as string),
-    )
+  const traits = ofPerson(world, 'trait', p.id)
+    .filter((t) => content.callings.dark.cell.traits.includes(t['trait'] as string))
     .map((t) => content.traits.find((d) => d.id === t['trait'])?.name.toLowerCase() ?? '');
   return traits.length ? list(traits) : undefined;
 }
@@ -119,9 +124,8 @@ function leaving(ctx: SystemContext, c: EntityRow): { why: string; cause: number
   const spouse = personOf(world, p['partner']);
   if (spouse?.['status'] === 'alive')
     return { why: `to live with ${spouse['name'] as string}`, cause: c['line'] as number };
-  const home = tableOf(world, 'path').find(
+  const home = ofPerson(world, 'path', p.id).find(
     (r) =>
-      r['person'] === p.id &&
       r['end'] === ctx.content.callings.dark.cell.home &&
       (r['ended'] as number) >= (c['since'] as number),
   );

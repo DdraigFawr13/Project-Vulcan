@@ -16,7 +16,7 @@ import { itemsOf, restOf, toolsChanged } from '../goods/index.ts';
 import { addMemories, addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bodyOf, ensureBody, openWounds, pronouns, stopFor, worstOf } from './wounds.ts';
-import { alive } from '../entity/index.ts';
+import { alive, ofPerson, ownItems, moveItem, entityOf, entityIf } from '../entity/index.ts';
 
 const list = (names: readonly string[]): string =>
   names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
@@ -25,9 +25,8 @@ const list = (names: readonly string[]): string =>
 export function homeHouse(world: WorldState, content: EngineContent, p: EntityRow): number {
   const bed =
     bedOwnedBy(world, p.id) ??
-    itemsOf(world).find(
-      (i) =>
-        i['owner'] === p.id && i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
+    ownItems(world, p.id).find(
+      (i) => i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
     );
   const h = bed && houseAt(world, bed['x'] as number, bed['y'] as number);
   return h && h['state'] === 'built' ? mainOf(world, h).id : 0;
@@ -39,7 +38,7 @@ export function bedWords(world: WorldState, content: EngineContent, p: EntityRow
   const { their } = pronouns(p);
   if (!body?.['bed']) return '';
   if (body['roll']) return `${their} bedroll`;
-  const bed = (world.entities['furniture'] ?? []).find((f) => f.id === body['bed']);
+  const bed = entityOf(world, 'furniture', body['bed'] as number);
   const h = bed && houseAt(world, bed['x'] as number, bed['y'] as number);
   if (!bed || !h) return `${their} bed`;
   if (h['sick']) return h['sick'] === 2 ? 'the sick-house' : 'the sickroom';
@@ -74,7 +73,7 @@ function dropCarried(ctx: SystemContext, p: EntityRow): void {
     const stash = i['holder'] === p.id && i['state'] === 'hid';
     const pack =
       i['owner'] === p.id && i['state'] === 'pack' && ctx.content.life.eat[i['kind'] as string];
-    if (stash || pack) Object.assign(i, at);
+    if (stash || pack) moveItem(i, at);
   }
 }
 
@@ -112,8 +111,7 @@ export function die(
   // Their tools go back to the cart; their bed is anyone's.
   const rest = restOf(world, content);
   for (const i of itemsOf(world))
-    if (i['state'] === 'held' && i['owner'] === p.id)
-      Object.assign(i, { owner: 0, state: '', ...rest });
+    if (i['state'] === 'held' && i['owner'] === p.id) moveItem(i, { owner: 0, state: '', ...rest });
   toolsChanged(world);
   const bed = bedOwnedBy(world, p.id);
   if (bed) bed['owner'] = 0;
@@ -121,10 +119,8 @@ export function die(
   // to the partner who shared it, else stands free for anyone.
   for (const i of itemsOf(world))
     if (i['owner'] === p.id && i['kind'] === content.life.cart.bedroll && i['state'] === 'laid')
-      Object.assign(i, { owner: 0, state: '' });
-  const partner = (world.entities['person'] ?? []).find(
-    (q) => q.id === p['partner'] && q['status'] === 'alive',
-  );
+      moveItem(i, { owner: 0, state: '' });
+  const partner = entityIf(world, 'person', p['partner'] as number, (q) => q['status'] === 'alive');
   for (const h of world.entities['house'] ?? [])
     if (h['owner'] === p.id) h['owner'] = partner?.id ?? 0;
   for (const w of openWounds(world, p.id)) w['state'] = 'closed';
@@ -144,7 +140,7 @@ export function die(
  * lying out `mourn.unburied` days is said once. */
 /** Hanging on the gibbet (6E Slice 7, engine marks' table read as data): not yet "unburied". */
 const onGibbet = (world: WorldState, person: number): boolean =>
-  (world.entities['gibbet'] ?? []).some((g) => g['person'] === person && !g['down']);
+  ofPerson(world, 'gibbet', person).some((g) => !g['down']);
 
 export function unburiedHour(ctx: SystemContext): void {
   const { world, content } = ctx;
@@ -186,7 +182,7 @@ export function buryAtDayEnd(ctx: SystemContext, hour: number): void {
   if (hour !== content.work.hours.to) return;
   for (const g of world.entities['grave'] ?? []) {
     if (g['state'] !== 'dug') continue;
-    const d = (world.entities['person'] ?? []).find((p) => p.id === g['person']);
+    const d = entityOf(world, 'person', g['person'] as number);
     const body = d && bodyOf(world, d.id);
     if (!d || !body) continue;
     // Those above ground and on their feet at the day's end come to the grave.

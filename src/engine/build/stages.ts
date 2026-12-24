@@ -11,7 +11,7 @@ import { isKnown } from '../map/index.ts';
 import { besideReachable, canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { houseAt, mainOf, rowsOf } from './beds.ts';
-import { partOf, plansOf } from './plans.ts';
+import { partOf, plansFor } from './plans.ts';
 import { greenOf } from './ring.ts';
 import { roofName, wornThatch } from './roofs.ts';
 import { housesOf, rectOf } from './site.ts';
@@ -103,13 +103,10 @@ export const slateFor = (content: EngineContent, h: EntityRow): number => {
 
 /** The built wall plan rows of a house (its rooms too) whose part is one of `parts`. */
 export function wallsOf(world: WorldState, main: EntityRow, parts: readonly string[]): EntityRow[] {
-  const ids = new Set(rowsOf(world, main).map((h) => h.id));
-  return plansOf(world).filter(
-    (p) =>
-      ids.has(p['house'] as number) &&
-      p['state'] === 'built' &&
-      parts.includes(p['part'] as string),
-  );
+  return rowsOf(world, main)
+    .flatMap((h) => plansFor(world, h.id))
+    .filter((p) => p['state'] === 'built' && parts.includes(p['part'] as string))
+    .sort((a, b) => a.id - b.id);
 }
 
 /** The winter a tick falls in, as a year count, or -1 outside winter. */

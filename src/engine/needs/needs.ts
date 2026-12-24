@@ -9,7 +9,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, charmHeld, darkActs, inCell, type Schemas } from '../entity/index.ts';
+import { addEntity, charmHeld, darkActs, inCell, type Schemas, ofPerson } from '../entity/index.ts';
 import { itemsAt } from '../goods/index.ts';
 import { hungerOf } from './hunger.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -48,10 +48,10 @@ const rowsOf = (world: WorldState, kind: string): EntityRow[] => world.entities[
 
 /** A person's row for one need. */
 export const needOf = (world: WorldState, person: number, need: string): EntityRow | undefined =>
-  rowsOf(world, 'need').find((n) => n['person'] === person && n['need'] === need);
+  ofPerson(world, 'need', person).find((n) => n['need'] === need);
 
 export const moodOf = (world: WorldState, person: number): EntityRow | undefined =>
-  rowsOf(world, 'mood').find((m) => m['person'] === person);
+  ofPerson(world, 'mood', person)[0];
 
 /** Changes a need by `by`, held between 0 and the scale. */
 export function changeNeed(content: EngineContent, row: EntityRow, by: number): void {

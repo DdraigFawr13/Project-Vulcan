@@ -5,7 +5,7 @@
 // tops within the year after a skipped offering becomes `faith.riverAngry`, which the tales copy
 // (tale `flood`). Weather never reads any of this.
 import { clockAt, TICKS_PER_DAY, yearNow, type EntityRow } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, type Schemas, entityIf } from '../entity/index.ts';
 import { itemDef, itemsOf, inStore, takeFrom } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { creedsOf, faithWords, fill, holdersOf } from './tables.ts';
@@ -41,8 +41,11 @@ function foodInStore(ctx: SystemContext): EntityRow | undefined {
 function offer(ctx: SystemContext, creed: EntityRow, month: string): void {
   const { world, content } = ctx;
   const why = content.worship.river.why;
-  const priest = (world.entities['person'] ?? []).find(
-    (p) => p.id === creed['priest'] && p['status'] === 'alive',
+  const priest = entityIf(
+    world,
+    'person',
+    creed['priest'] as number,
+    (p) => p['status'] === 'alive',
   );
   const item = priest && foodInStore(ctx);
   const faith = faithWords(creed);

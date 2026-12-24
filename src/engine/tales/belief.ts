@@ -5,7 +5,7 @@
 // `told` feeds that many steps; while someone holds a `fade` push, others' `fade.belief` fades in
 // `fade.by` per cent of the days.
 import { TICKS_PER_DAY, type EntityRow, type TaleDef } from '../core/index.ts';
-import { addEntity, pushers, pushOf, removeEntity } from '../entity/index.ts';
+import { addEntity, pushers, pushOf, removeEntity, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 const MOST = 4;
@@ -24,9 +24,7 @@ export function feedBelief(
   const { world, content } = ctx;
   const told = teller ? pushOf(world, content, teller)?.told : undefined;
   const by = seen ? 2 : (told ?? 1);
-  const row = (world.entities['belief'] ?? []).find(
-    (b) => b['person'] === person && b['belief'] === def.belief,
-  );
+  const row = ofPerson(world, 'belief', person).find((b) => b['belief'] === def.belief);
   if (!row) {
     addEntity(world, 'belief', { person, belief: def.belief, strength: by, line, fed: world.tick });
     return;

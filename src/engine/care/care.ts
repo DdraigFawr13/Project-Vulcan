@@ -7,7 +7,6 @@
 // whoever carries them.
 import { clockAt, type EntityRow, type WorldState } from '../core/index.ts';
 import { bedOwnedBy, houseAt, piecesOf } from '../build/index.ts';
-import { itemsOf } from '../goods/index.ts';
 import {
   bedWords,
   bodiesOf,
@@ -30,7 +29,7 @@ import { bellRung } from '../defence/index.ts';
 import { sew } from './surgery.ts';
 import { able, levelOf, people, practise, same, skillOf, spotOf, walkTo } from '../band/index.ts';
 import { worked } from '../band/index.ts';
-import { personOf } from '../entity/index.ts';
+import { personOf, ownItems } from '../entity/index.ts';
 import { afar, far, searching } from './far.ts';
 
 /** Care jobs that come before anything else. */
@@ -78,8 +77,8 @@ function bedFor(
       inSickHouse(world, b) === apart,
   );
   const own = bedOwnedBy(world, p.id);
-  const roll = itemsOf(world).find(
-    (i) => i['owner'] === p.id && i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
+  const roll = ownItems(world, p.id).find(
+    (i) => i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
   );
   const from = spotOf(p);
   for (const [b, isRoll] of [...sick.map((b) => [b, 0] as const), [own, 0], [roll, 1]] as const) {

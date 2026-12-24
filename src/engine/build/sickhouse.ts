@@ -5,6 +5,7 @@
 // `sick` 2: nobody claims its beds, it wants `health.sickhouse.beds` of them (wants.ts) and only
 // those sent to it are laid there (care/care.ts). The build system reads the law and health
 // tables; it imports nothing of either.
+import { entityOf } from '../entity/index.ts';
 import { TICKS_PER_DAY, type EngineContent, type WorldState } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -72,5 +73,5 @@ export function planSickHouse(ctx: SystemContext, green: Spot): void {
   const id = placeHouse(ctx, pick.site, pick.size, pick.wall, line, {
     why: `as far from the homes as the ground allows, for the catching-sick; ${pick.why}`,
   });
-  housesOf(world).find((h) => h.id === id)!['sick'] = 2;
+  entityOf(world, 'house', id)!['sick'] = 2;
 }

@@ -11,11 +11,11 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Slice 1, quiet the valley (UI): built (V-391, V-393, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
 - [x] Slice 2, the moot asks you (UI): built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%; each card fits 390 px; every choice works while paused); the reworded herbs line shipped with Slice 3
 - [x] Slice 3, what came of it (UI): built (V-396, `docs/WHAT_CAME_OF_IT.md` "Build"; choices with a result reached by "why?" 82% to 89% on four valleys)
-- [x] Gate dropped by Morgan 2026-12-22: "continue without the play test and just go with recommended" (V-399)
+- [x] Gate dropped by Morgan 2026-12-22 (V-399)
 - [x] Slice 4, a world that notices (engine): built (V-403, `docs/WORLD_NOTICES.md` "Build"; arrivals shared 60%, 67%, 50% against the aim of 50%)
 - [x] Slice 5, a valley with a purpose (UI): built (V-418, `docs/VALLEY_PURPOSE.md` "Build")
-- [ ] Slice 6, someone to follow (UI): built (V-421, V-424); sign-off due
-- [ ] Speed pass (`PHASE_8.md` Slice 12, moved here)
+- [x] Slice 6, someone to follow (UI): built (V-421, V-424); signed off 2026-12-24
+- [ ] Speed pass (`PHASE_8.md` Slice 12): built (V-425); a year at 30 takes 14 min, not 10
 - [ ] Balance and review
 
 ## The rule all of this keeps (V-015, V-041)

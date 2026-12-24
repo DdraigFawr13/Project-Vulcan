@@ -1,8 +1,9 @@
 // Clothes as goods (Phase 5B Bundle 5, P5.5, V-134): a garment is an item that never stacks, with
 // its own wear (hours left) and worth (`quality`). One a slot is worn: held by its owner with
 // state `worn`, lying on no tile. Spares lie in a store; the Clothes plate counts them.
+import { heldItems, moveItem, entityOf, ofKind } from '../entity/index.ts';
 import type { EngineContent, EntityRow, GarmentDef, WorldState } from '../core/index.ts';
-import { itemsByKind, itemsOf, layItem } from './stacks.ts';
+import { itemsOf, layItem } from './stacks.ts';
 import { inStore, wantOf } from './store.ts';
 
 export const garmentOf = (content: EngineContent, kind: string): GarmentDef | undefined =>
@@ -33,7 +34,7 @@ export const worthFor = (content: EngineContent, skill: number): string =>
 
 /** Everything `person` is wearing. */
 export const wornOf = (world: WorldState, person: number): EntityRow[] =>
-  itemsOf(world).filter((i) => i['holder'] === person && i['state'] === 'worn');
+  heldItems(world, person).filter((i) => i['state'] === 'worn');
 
 /** What `person` wears in `slot`, if anything. */
 export const wornIn = (
@@ -42,15 +43,10 @@ export const wornIn = (
   person: number,
   slot: string,
 ): EntityRow | undefined => {
-  // Only that slot's garment kinds are read; the first in the table (lowest id) as before.
-  const by = itemsByKind(world);
-  let first: EntityRow | undefined;
-  for (const [kind, g] of garmentsBy(content)) {
-    if (g.slot !== slot) continue;
-    for (const i of by.get(kind) ?? [])
-      if (i['holder'] === person && i['state'] === 'worn' && (!first || i.id < first.id)) first = i;
-  }
-  return first;
+  const by = garmentsBy(content);
+  return heldItems(world, person).find(
+    (i) => i['state'] === 'worn' && by.get(i['kind'] as string)?.slot === slot,
+  );
 };
 
 /** Per cent of its life a worn garment has left. */
@@ -74,8 +70,8 @@ export function putOn(
     { kind, count: 1, ...at, made },
     { owner: person.id, state: 'worn', quality, wear: lifeOf(content, kind, quality) },
   );
-  const item = itemsOf(world).find((i) => i.id === id)!;
-  item['holder'] = person.id;
+  const item = entityOf(world, 'item', id)!;
+  moveItem(item, { holder: person.id });
   return item;
 }
 
@@ -110,11 +106,10 @@ export function shortOf(world: WorldState, content: EngineContent, slot: string)
     return !worn || leftOf(content, worn) < content.clothes.change;
   }).length;
   // Only garment kinds are read (speed pass); a count, so their order does not matter.
-  const by = itemsByKind(world);
   let spares = 0;
   for (const [kind, g] of garmentsBy(content)) {
     if (g.slot !== slot) continue;
-    for (const i of by.get(kind) ?? []) if (i['state'] !== 'worn') spares += 1;
+    for (const i of ofKind(world, 'item', kind)) if (i['state'] !== 'worn') spares += 1;
   }
   return Math.max(0, share + due - spares);
 }

@@ -19,7 +19,7 @@ import {
   workRows,
 } from '../build/index.ts';
 import { addCause } from '../colony/index.ts';
-import { personOf } from '../entity/index.ts';
+import { personOf, entityOf } from '../entity/index.ts';
 import { storeOf } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -34,7 +34,7 @@ function anchorOf(ctx: SystemContext, def: WorkKindDef): { at: Spot; by: string 
   const green = { at: greenOf(world), by: 'the green' };
   if (def.by === 'lean') {
     const r = (world.entities['lean'] ?? []).find((l) => l['kind'] === def.lean);
-    const piece = (world.entities['furniture'] ?? []).find((f) => f.id === r?.['piece']);
+    const piece = entityOf(world, 'furniture', r?.['piece'] as number);
     const kind = content.leans.kinds.find((k) => k.id === def.lean)?.work.kind ?? '';
     if (!piece) return green;
     return {

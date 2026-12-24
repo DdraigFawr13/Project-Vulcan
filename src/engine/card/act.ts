@@ -7,7 +7,7 @@
 // secret (dark paths never open for a child). The card's own lines: the hungry winter's outlook,
 // and a feud's act `feud.days` after its turning point unless the tavern is dry.
 import { clockAt, TICKS_PER_DAY, type Command, type EntityRow } from '../core/index.ts';
-import { addEntity, alive, tableOf } from '../entity/index.ts';
+import { addEntity, alive, tableOf, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { daysToHarvest, foodDays, haveOf, stockOf, storeLasts } from '../goods/index.ts';
 import { blows } from '../inn/index.ts';
@@ -20,7 +20,7 @@ import { cardOf } from './view.ts';
 /** `chooseCard {card, plate}`: the answer kept and told, for an open card and a plate it offered. */
 export function chooseCard(ctx: SystemContext, command: Command, cause: number): void {
   const { world, content } = ctx;
-  const row = tableOf(world, 'card').find((r) => r.id === Number(command.data['card']));
+  const row = entityOf(world, 'card', Number(command.data['card']) as number);
   const def = row && content.cards.kinds.find((k) => k.id === row['kind']);
   const offered = JSON.parse((row?.['offered'] as string | undefined) || '{}') as Fields;
   const id = String(command.data['plate'] ?? '');
@@ -49,7 +49,7 @@ export function chooseCard(ctx: SystemContext, command: Command, cause: number):
 /** `hearSecret {path}`: the moot hears of a grown-up's dark path, not yet known or heard. */
 export function hearSecret(ctx: SystemContext, command: Command, cause: number): void {
   const { world, content } = ctx;
-  const row = tableOf(world, 'path').find((r) => r.id === Number(command.data['path']));
+  const row = entityOf(world, 'path', Number(command.data['path']) as number);
   const def = row && content.callings.callings.find((c) => c.id === row['path']);
   const p = row && alive(world).find((q) => q.id === row['person']);
   if (!row || !def || !p || !grown(world, content, p) || !secretOpen(world, content, row)) {

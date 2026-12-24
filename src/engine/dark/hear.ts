@@ -3,7 +3,7 @@
 // slanderer's lie told to the one it is about (caught in a lie, a turning point).
 import { type SimEvent } from '../core/index.ts';
 import { talkersOf } from '../colony/index.ts';
-import { far, personOf, tableOf } from '../entity/index.ts';
+import { far, personOf, tableOf, entityOf } from '../entity/index.ts';
 import { findEvent } from '../log/index.ts';
 import { grown } from '../family/index.ts';
 import { addMemory, seenBy } from '../needs/index.ts';
@@ -36,7 +36,7 @@ function toldThem(ctx: SystemContext, e: SimEvent): void {
   );
   if (!rows.length) return;
   const heard = tableOf(world, 'tale').find((t) => t['line'] === e.id);
-  const story = heard && tableOf(world, 'story').find((s) => s.id === heard['story']);
+  const story = heard && entityOf(world, 'story', heard['story'] as number);
   if (!story || story['tale'] !== 'slander' || story['about'] !== listener) return;
   // Only the one who made it up is caught out, whoever retold it.
   const liar = findEvent(world.log, story['event'] as number)?.actors[1];

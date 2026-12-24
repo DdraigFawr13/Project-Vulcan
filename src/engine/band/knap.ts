@@ -5,7 +5,7 @@
 // is left in the valley one line says so, until there is one again. Nobody is told to knap.
 import { streamFor, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { qualityOf } from '../build/index.ts';
-import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, removeEntity, type Schemas, entityOf } from '../entity/index.ts';
 import { freeTools, layTool, restOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { fetchKind, reachableOf, useHeld } from './fetch.ts';
@@ -207,7 +207,7 @@ function knapped(ctx: SystemContext, p: EntityRow, kind: string, level: number):
   const { world, content } = ctx;
   const t = content.tools;
   const word = qualityOf(content, level + streamFor(world, t.knap.stream).between(-t.roll, t.roll));
-  const forWhom = people(world).find((q) => q.id === p['plan']) ?? p;
+  const forWhom = entityOf(world, 'person', p['plan'] as number) ?? p;
   const def = content.items.find((i) => i.tool?.kind === kind && i.tool.material === 'stone')!;
   const what = `${word.id === 'plain' ? '' : `${word.word} `}${def.name}`;
   const line = ctx.emit('tool.knapped', {

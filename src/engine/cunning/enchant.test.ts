@@ -20,6 +20,7 @@ import { worked } from '../band/index.ts';
 import { charmCosts } from './cost.ts';
 import { canEnchant } from './enchant.ts';
 import { cunningSystem } from './system.ts';
+import { moveItem } from '../entity/index.ts';
 
 const content = withoutAccidents(game);
 const sim = createSim(content);
@@ -104,7 +105,7 @@ describe('enchanting', () => {
       ...{ item: axe.id, caster: 0, smith: 0, school: 'life', rare: 'gems', part: 'fat' },
       ...{ line, season: 0, costs: 0, costLine: 0 },
     });
-    Object.assign(axe, { owner: q.id, state: 'held', x: -1, y: -1 });
+    moveItem(axe, { owner: q.id, state: 'held', x: -1, y: -1 });
     const schools = Object.fromEntries(
       Object.entries(content.cunning.enchant.schools).map(([k, d]) => [k, { ...d, odds: 1 }]),
     );

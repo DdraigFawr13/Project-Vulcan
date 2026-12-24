@@ -4,29 +4,38 @@
 // equals, bring it to the plan, then build from beside it for the part's minutes (shorter with
 // building skill). A part to come down is taken down the same way and its material laid back.
 // A plan whose material cannot be reached says so once, as an alert, until some is brought.
+import { moveItem, entityOf, ofKind, entityIf } from '../entity/index.ts';
 import type { EngineContent, EntityRow } from '../core/index.ts';
 import {
   blockedByGoods,
   finishPlan,
   nextNeed,
   planPart,
-  plansOf,
   planRank,
   refundOf,
   takeDownPlan,
+  openPlans,
 } from '../build/index.ts';
-import { inStore, itemsAt, itemsOf, layItem, loadOf, storeOf, takeFrom } from '../goods/index.ts';
+import { inStore, itemsAt, layItem, loadOf, storeOf, takeFrom } from '../goods/index.ts';
 import { withBuilt } from '../map/index.ts';
 import { canReach, reachFrom, walkAt } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { able, busy, layAround, outranked, people, practise, priorityLine } from '../band/index.ts';
+import {
+  able,
+  layAround,
+  outranked,
+  people,
+  practise,
+  priorityLine,
+  busyAt,
+} from '../band/index.ts';
 import { same, scaled, skillOf, spotOf, walkTo, worked } from '../band/index.ts';
 
 const skillName = (content: EngineContent): string =>
   content.jobs.find((j) => j.id === content.buildings.job)?.skill ?? '';
 
 const planOf = (ctx: SystemContext, p: EntityRow): EntityRow | undefined =>
-  plansOf(ctx.world).find((r) => r.id === p['plan']);
+  entityOf(ctx.world, 'plan', p['plan'] as number);
 
 /** The plans other builders are on, so no two take the same tile. */
 const taken = (ctx: SystemContext, p: EntityRow): Set<number> =>
@@ -36,6 +45,8 @@ const taken = (ctx: SystemContext, p: EntityRow): Set<number> =>
       .map((q) => q['plan'] as number),
   );
 
+const STACK_JOBS = ['haul', 'build', 'carpentry', 'hearth', 'tend', 'station'];
+
 /** The stacks of `kind` `p` can reach that no one else is fetching, each scored by its distance
  * (one in the store before one lying out at the same distance), in item order. */
 export function reachableStacks(
@@ -44,18 +55,11 @@ export function reachableStacks(
   kind: string,
 ): { item: EntityRow; score: number }[] {
   const { world, content } = ctx;
-  const others = new Set([
-    ...busy(world, p, 'haul'),
-    ...busy(world, p, 'build'),
-    ...busy(world, p, 'carpentry'),
-    ...busy(world, p, 'hearth'),
-    ...busy(world, p, 'tend'),
-    ...busy(world, p, 'station'),
-  ]);
+  const others = busyAt(world, p, STACK_JOBS);
   const from = spotOf(p);
   const out: { item: EntityRow; score: number }[] = [];
-  for (const i of itemsOf(world)) {
-    if (i['kind'] !== kind || i['holder'] || others.has(i.id)) continue;
+  for (const i of ofKind(world, 'item', kind)) {
+    if (i['holder'] || others.has(i.id)) continue;
     const at = spotOf(i);
     const d = Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) * 2;
     if (canReach(content, world.map, from, at))
@@ -95,10 +99,9 @@ function choosePlan(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
   const others = taken(ctx, p);
   const from = spotOf(p);
   const rank = planRank(world, content);
-  const open = plansOf(world)
+  const open = openPlans(world)
     .filter(
       (r) =>
-        r['state'] !== 'built' &&
         !others.has(r.id) &&
         r['z'] === from.z &&
         world.tick >= (r['held'] as number) &&
@@ -165,16 +168,11 @@ export function goBeside(ctx: SystemContext, p: EntityRow, x: number, y: number)
  * again only once some has been brought and they run short anew. */
 function sayWaiting(ctx: SystemContext, p: EntityRow): void {
   const { world, content } = ctx;
-  const plans = plansOf(world);
+  const plans = openPlans(world);
   // Material someone carries or has gone for is on its way, so nothing waits for it yet.
-  const fetching = new Set([
-    ...busy(world, p, 'haul'),
-    ...busy(world, p, 'build'),
-    ...busy(world, p, 'carpentry'),
-    ...busy(world, p, 'hearth'),
-  ]);
+  const fetching = busyAt(world, p, ['haul', 'build', 'carpentry', 'hearth']);
   const onItsWay = (kind: string) =>
-    itemsOf(world).some((i) => i['kind'] === kind && (i['holder'] || fetching.has(i.id)));
+    ofKind(world, 'item', kind).some((i) => i['holder'] || fetching.has(i.id));
   for (const r of plans) {
     const next = nextNeed(content, r);
     if (r['waited'] || !next || materialFor(ctx, p, r)) continue;
@@ -196,7 +194,7 @@ function sayWaiting(ctx: SystemContext, p: EntityRow): void {
 export function takeUpBuilding(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const job = content.buildings.job;
-  if (!plansOf(world).some((r) => r['state'] !== 'built') || !able(content, p, job)) return false;
+  if (!openPlans(world).length || !able(content, p, job)) return false;
   if (outranked(ctx, p, job, (q) => choosePlan(ctx, q) !== undefined)) return false;
   const plan = choosePlan(ctx, p);
   if (!plan) {
@@ -282,7 +280,7 @@ export function building(ctx: SystemContext, p: EntityRow): boolean {
 /** Goes for the plan's material, or picks it up when standing on it. */
 function fetchMaterial(ctx: SystemContext, p: EntityRow, plan: EntityRow, need: number): boolean {
   const { world, content } = ctx;
-  let item = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  let item = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!item) {
     item = materialFor(ctx, p, plan);
     if (!item) return stop(p);
@@ -290,7 +288,7 @@ function fetchMaterial(ctx: SystemContext, p: EntityRow, plan: EntityRow, need: 
   }
   if (!same(spotOf(item), spotOf(p))) return walkTo(ctx, p, spotOf(item)) || stop(p);
   const count = Math.min(need, content.work.haul.load, item['count'] as number);
-  if (count === (item['count'] as number)) item['holder'] = p.id;
+  if (count === (item['count'] as number)) moveItem(item, { holder: p.id });
   else {
     takeFrom(world, item, count);
     const kind = item['kind'] as string;
@@ -299,7 +297,7 @@ function fetchMaterial(ctx: SystemContext, p: EntityRow, plan: EntityRow, need: 
       { kind, count, ...spotOf(p), made: item['made'] as number },
       { wet: item['wet'] as number },
     );
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   }
   p['target'] = -1;
   return true;

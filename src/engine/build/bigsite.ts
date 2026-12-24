@@ -11,7 +11,7 @@ import { addEntity, removeEntity } from '../entity/index.ts';
 import { layItem, raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { partOf, planAt, plansOf, refundOf } from './plans.ts';
+import { partOf, planAt, refundOf, plansFor, setPlan } from './plans.ts';
 import { siteFor, withinReach, type Rect, type Site } from './site.ts';
 
 const overlaps = (a: Rect, b: Rect): boolean =>
@@ -41,8 +41,8 @@ export function siteWork(
 }
 
 /** The plan rows of work `owner`. */
-export const workRows = (world: WorldState, owner: number): EntityRow[] =>
-  plansOf(world).filter((p) => p['house'] === owner);
+export const workRows = (world: WorldState, owner: number): readonly EntityRow[] =>
+  plansFor(world, owner);
 
 /** Of a stage's `parts`, the one whose material the colony has most of within reach (as a house's
  * wall, `chooseHouse`), ties in content order. */
@@ -83,7 +83,7 @@ export function planStage(
       const kind = f ? content.features[f - 1]!.kind : '';
       if (kind === 'tree' || kind === 'log') addEntity(world, 'mark', { x, y, line, house: owner });
     } else if (p['house'] === owner && p['state'] === 'built' && p['part'] !== part)
-      Object.assign(p, fresh, { shut: 0, held: 0 });
+      setPlan(p, { ...fresh, shut: 0, held: 0 });
   }
   const def = partOf(content, part);
   for (const good of [def?.material, def?.also?.material])
@@ -102,7 +102,7 @@ export function stopWork(ctx: SystemContext, owner: number, last: string, cause:
     for (const r of refundOf(content, p))
       if (r.count > 0) layItem(world, { kind: r.kind, count: r.count, x, y, z: 0, made: cause });
     if (world.map.built[y * w + x] === lastAt)
-      Object.assign(p, { part: last, state: 'built', have: 0, also: 0, work: 0, done: cause });
+      setPlan(p, { part: last, state: 'built', have: 0, also: 0, work: 0, done: cause });
     else removeEntity(world, 'plan', p.id);
   }
   for (const m of [...(world.entities['mark'] ?? [])])

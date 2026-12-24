@@ -8,7 +8,7 @@
 // mill was built (the mill grinds more than the hearth bakes), an oven is planned beside the mill's
 // door (`build.ovenPlanned`). The mill can be sent back once.
 import { TICKS_PER_DAY, WATER, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, removeEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, removeEntity, type Schemas, ofKind, entityOf } from '../entity/index.ts';
 import {
   depotsOf,
   haveOf,
@@ -21,7 +21,6 @@ import {
 } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { furnitureOf } from './furniture.ts';
 import { openGround } from './hearths.ts';
 import { hallOf } from './homes.ts';
 import { dirFrom } from './houses.ts';
@@ -78,7 +77,7 @@ export const quernToday = (world: WorldState): number =>
 function planQuern(ctx: SystemContext): void {
   const { world, content } = ctx;
   const def = content.buildings.mill;
-  if (furnitureOf(world).some((f) => f['kind'] === def.quern.kind)) return;
+  if (ofKind(world, 'furniture', def.quern.kind).length > 0) return;
   const grain = itemsOf(world).find((i) => def.from.includes(i['kind'] as string));
   if (!grain) return;
   // The hall's room first, then the other rooms in the order their houses were built.
@@ -201,7 +200,7 @@ function planMill(ctx: SystemContext, green: Spot, sent = 0, causes: number[] = 
   const why = sent
     ? 'the first site was sent back'
     : `grinding at the quern took ${Math.round(hours! * 2) / 2} hours a day for ${def.days} days`;
-  const quern = furnitureOf(world).find((f) => f['kind'] === def.quern.kind);
+  const quern = ofKind(world, 'furniture', def.quern.kind)[0];
   const line = ctx.emit('build.millNeeded', {
     causes: [...causes, quern?.['made'] as number].filter((l) => l > 0),
     data: { why, dir: dirFrom(green, site.rect) },
@@ -245,7 +244,7 @@ function watchMill(ctx: SystemContext): void {
   if (!m) return;
   if (m['state'] === 'plan') {
     const plans = plansOf(world).filter((p) => p['house'] === m.id);
-    const stones = furnitureOf(world).find((f) => f.id === m['stones']);
+    const stones = entityOf(world, 'furniture', m['stones'] as number);
     if (plans.some((p) => p['state'] !== 'built') || stones?.['state'] !== 'built') return;
     m['state'] = 'built';
     m['built'] = ctx.emit('build.millBuilt', {
@@ -282,7 +281,7 @@ function planOven(ctx: SystemContext, green: Spot): void {
   const def = content.buildings.mill;
   const m = millOf(world);
   if (!m || m['state'] !== 'built') return;
-  if (furnitureOf(world).some((f) => f['kind'] === def.bake.oven.kind)) return;
+  if (ofKind(world, 'furniture', def.bake.oven.kind).length > 0) return;
   const flour = haveOf(world, content, def.flour);
   const want = wantOf(world, content, def.flour);
   if (want > 0 && flour >= want) state['flourOver'] = (state['flourOver'] ?? 0) + 1;
@@ -335,7 +334,7 @@ export function millRefusal(world: WorldState, m: EntityRow | undefined): string
   if (!m) return 'no such plan';
   if (m['state'] !== 'plan') return 'it is built';
   if (m['sent']) return 'it was sent back once already';
-  const stones = furnitureOf(world).find((f) => f.id === m['stones']);
+  const stones = entityOf(world, 'furniture', m['stones'] as number);
   const begun =
     plansOf(world).some((p) => p['house'] === m.id && p['state'] === 'built') ||
     stones?.['state'] === 'built';
@@ -353,7 +352,7 @@ export function sendBackMill(
   const { world, content } = ctx;
   const m = millsOf(world).find((r) => r.id === data['mill']);
   const plans = m ? plansOf(world).filter((p) => p['house'] === m.id) : [];
-  const stones = m ? furnitureOf(world).find((f) => f.id === m['stones']) : undefined;
+  const stones = m ? entityOf(world, 'furniture', m['stones'] as number) : undefined;
   const why = millRefusal(world, m);
   if (why) {
     ctx.emit('command.refused', { causes: [cause], data: { kind: 'sendBack', reason: why } });

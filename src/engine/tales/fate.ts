@@ -4,7 +4,7 @@
 // its words), and from then on every version ends in the death (`ended`). Only the health lines
 // between the death and the event are walked: a death long after, of something else, changes nothing.
 import type { EntityRow, WorldState } from '../core/index.ts';
-import { tableOf } from '../entity/index.ts';
+import { tableOf, entityOf } from '../entity/index.ts';
 import { recordOf } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -32,7 +32,7 @@ export function markDeaths(ctx: SystemContext): void {
     if (!body['died']) continue;
     const person = body['person'] as number;
     const by = killedBy(world, person, body['died'] as number);
-    const name = tableOf(world, 'person').find((p) => p.id === person)?.['name'];
+    const name = entityOf(world, 'person', person)?.['name'];
     for (const s of stories) {
       if (!by.has(s['event'] as number)) continue;
       const words = JSON.parse(s['words'] as string) as Words;

@@ -128,6 +128,8 @@ const slowFiles = [
   'src/worker/magicmarks.test.ts',
   'src/engine/cunning/still.test.ts',
   'src/engine/self/ambitions.test.ts',
+  // A valley run beside its own copy (speed pass, V-425): about 5 s alone, over 10 s in the quick tier.
+  'src/engine/sim/kept.test.ts',
 ];
 
 // The longest files (6T fix A, P5, 2026-11-21): 25 files of 8 to 40 s each, 400 s of the full

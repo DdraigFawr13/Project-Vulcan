@@ -6,9 +6,10 @@
 // fetch the grain or honey, work `minutes × 2 × skilled ÷ (skilled + level)` beside the brewing
 // tub (cooking skill) and fill the cask with `cups` cups, ready `days` days later
 // (`tavern.brewed`). `p.plan` is the cask, `p.make` the drink.
+import { moveItem, ofKind, entityIf, entityOf } from '../entity/index.ts';
 import { itemName, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { furnitureOf, roomAt, rectOf, tavernHouse } from '../build/index.ts';
-import { haveOf, itemsOf, layItem, loadOf, stockOf, takeFrom } from '../goods/index.ts';
+import { roomTilesAt, rectOf, tavernHouse } from '../build/index.ts';
+import { haveOf, layItem, loadOf, stockOf, takeFrom } from '../goods/index.ts';
 import { wantOf } from '../goods/index.ts';
 import { cupsHeld, fillCask, kegsOf, tavernName, tavernOf } from '../inn/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -32,16 +33,14 @@ function piecesIn(ctx: SystemContext, kind: string): EntityRow[] {
   const h = tavernHouse(world);
   if (!h || h['state'] !== 'built') return [];
   const r = rectOf(h);
-  const room = roomAt(world, content, r.x + 1, r.y + 1);
-  if (!room) return [];
-  const tiles = new Set(room.tiles);
+  const tiles = roomTilesAt(world, content, r.x + 1, r.y + 1);
+  if (!tiles) return [];
   const width = world.map.width;
-  return furnitureOf(world).filter(
+  return ofKind(world, 'furniture', kind).filter(
     (f) =>
-      f['kind'] === kind &&
       f['state'] === 'built' &&
       f['z'] === 0 &&
-      tiles.has((f['y'] as number) * width + (f['x'] as number)),
+      tiles.includes((f['y'] as number) * width + (f['x'] as number)),
   );
 }
 
@@ -137,7 +136,7 @@ export function takeUpBrewing(ctx: SystemContext, p: EntityRow): boolean {
 /** At the stack: take what the brew needs. */
 function gather(ctx: SystemContext, p: EntityRow, recipe: Recipe): boolean {
   const { world } = ctx;
-  let stack = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  let stack = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!stack || !recipe.from.includes(stack['kind'] as string)) return stop(p);
   if ((stack['count'] as number) < recipe.count) return stop(p);
   if (!same(spotOf(stack), spotOf(p))) return walkTo(ctx, p, spotOf(stack)) || stop(p);
@@ -146,9 +145,9 @@ function gather(ctx: SystemContext, p: EntityRow, recipe: Recipe): boolean {
     const kind = stack['kind'] as string;
     takeFrom(world, stack, recipe.count);
     const id = layItem(world, { kind, count: recipe.count, ...spotOf(p), made });
-    stack = itemsOf(world).find((i) => i.id === id)!;
+    stack = entityOf(world, 'item', id)!;
   }
-  stack['holder'] = p.id;
+  moveItem(stack, { holder: p.id });
   p['target'] = -1;
   return true;
 }

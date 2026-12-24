@@ -1,4 +1,5 @@
 // The callings table and its reads (6B Bundle 6, P6.13, V-175, V-189 q8): who holds which calling.
+import { ofPerson } from '../entity/index.ts';
 import type { EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 
@@ -17,4 +18,4 @@ export const callingsOf = (world: WorldState): EntityRow[] => world.entities['ca
 
 /** The calling `person` holds now, if any. */
 export const callingOf = (world: WorldState, person: number): EntityRow | undefined =>
-  callingsOf(world).find((c) => c['person'] === person && !c['ended']);
+  ofPerson(world, 'calling', person).find((c) => !c['ended']);

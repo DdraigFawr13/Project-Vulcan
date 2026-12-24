@@ -2,6 +2,7 @@
 // it, onto a matching stack; the home store grows when a load finds no room. Once a store of a
 // kind stands (5B Bundle 1), its kind's stacks in the home store are carried over to it. Each load
 // picked up off the ground is a trip gathered there (goods/trips.ts). Split out of jobs.ts.
+import { moveItem, entityOf, entityIf } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import {
   depotAt,
@@ -32,7 +33,7 @@ import {
   butcherYard,
   middensOf,
   planTiles,
-  roomAt,
+  roomTilesAt,
   roomFloors,
 } from '../build/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
@@ -41,6 +42,7 @@ import { dressCarcass } from '../wild/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { busy, layAround, same, spotOf } from './spots.ts';
 import { tallyAdd } from './tally.ts';
+import { noteOf, type LoadNote } from './loadnotes.ts';
 import { walkTo } from './walk.ts';
 import { deliverTithe, takeUpTithe, TITHE, tithePickUp } from './tithehaul.ts';
 import { ASK, askPickUp, deliverAsk } from './askhaul.ts';
@@ -75,14 +77,14 @@ export function deliver(ctx: SystemContext, p: EntityRow, load: EntityRow): void
   if (!slot && aside(ctx, p, load, here)) return;
   if (!slot) {
     // Nowhere to put it: set it down here and look for work again later.
-    Object.assign(load, { ...here, holder: 0 });
+    moveItem(load, { ...here, holder: 0 });
     p['next'] = world.tick + LOOK_AGAIN;
     p['job'] = '';
     return;
   }
   if (!same(slot, here)) {
     if (!walkTo(ctx, p, slot)) {
-      Object.assign(load, { ...here, holder: 0 });
+      moveItem(load, { ...here, holder: 0 });
       p['job'] = '';
     }
     return;
@@ -99,7 +101,7 @@ export function deliver(ctx: SystemContext, p: EntityRow, load: EntityRow): void
     const trails = [trailOf(stack), trailOf(load)];
     stack['trail'] = trailText(mergeTrails(trails, content.metal.trail.most));
     takeFrom(world, load, count);
-  } else Object.assign(load, { ...here, holder: 0 });
+  } else moveItem(load, { ...here, holder: 0 });
   p['job'] = '';
 }
 
@@ -114,7 +116,7 @@ function deliverWaste(ctx: SystemContext, p: EntityRow, load: EntityRow, here: S
     return;
   }
   if (at && walkTo(ctx, p, at)) return;
-  Object.assign(load, { ...here, holder: 0 });
+  moveItem(load, { ...here, holder: 0 });
   p['job'] = '';
   p['next'] = world.tick + LOOK_AGAIN;
 }
@@ -130,7 +132,7 @@ function deliverCarcass(ctx: SystemContext, p: EntityRow, load: EntityRow, here:
     if (walkTo(ctx, p, yard)) return;
   }
   if (!yard || !same(yard, here)) {
-    Object.assign(load, { ...here, holder: 0 });
+    moveItem(load, { ...here, holder: 0 });
     Object.assign(p, { job: '', task: '', next: world.tick + LOOK_AGAIN });
     return;
   }
@@ -144,7 +146,7 @@ function deliverCarcass(ctx: SystemContext, p: EntityRow, load: EntityRow, here:
 
 /** Whether a spot is on a house room's floor: nothing is left lying there (a hearth's tile). */
 const indoors = (ctx: SystemContext, at: Spot): boolean =>
-  at.z === 0 && !!roomAt(ctx.world, ctx.content, at.x, at.y);
+  at.z === 0 && !!roomTilesAt(ctx.world, ctx.content, at.x, at.y);
 
 /** In a store of another kind (true), of its own kind (false), or in none (undefined). */
 function astray(ctx: SystemContext, kind: string, at: Spot): boolean | undefined {
@@ -183,7 +185,7 @@ function pickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): void {
   // A kill lying whole is dragged, slower (walk.ts), to the butcher's yard (6D Slice 2).
   p['task'] = item['kind'] === ctx.content.town.butcher.item ? 'drag' : '';
   if (count <= load) {
-    item['holder'] = p.id;
+    moveItem(item, { holder: p.id });
     return;
   }
   takeFrom(ctx.world, item, load);
@@ -197,14 +199,14 @@ function pickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): void {
     },
     { trail: item['trail'] as string, wet: item['wet'] as number },
   );
-  const carried = itemsOf(ctx.world).find((i) => i.id === id)!;
-  carried['holder'] = p.id;
+  const carried = entityOf(ctx.world, 'item', id)!;
+  moveItem(carried, { holder: p.id });
 }
 
 /** A minute towards the load they chose: picked up once they stand on it; false when it has
  * gone or cannot be reached (and they let it go). */
 export function haulMinute(ctx: SystemContext, p: EntityRow): boolean {
-  const item = itemsOf(ctx.world).find((i) => i.id === p['target'] && !i['holder']);
+  const item = entityIf(ctx.world, 'item', p['target'] as number, (i) => !i['holder']);
   if (item && same(spotOf(item), spotOf(p))) {
     if (!tithePickUp(ctx, p, item) && !askPickUp(ctx, p, item)) pickUp(ctx, p, item);
     p['target'] = -1;
@@ -233,11 +235,8 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
   if (spare && seen?.world === ctx.world && seen.person === p.id && seen.tick === ctx.world.tick)
     return seen.item;
   const { world, content } = ctx;
-  const kinds = content.work.haul.kinds;
-  const waste = content.work.haul.midden;
   const midden = middensOf(world)[0];
   const yard = butcherYard(world);
-  const carcass = content.town.butcher.item;
   const taken = busy(world, p, 'haul');
   const from = spotOf(p);
   let best: EntityRow | undefined;
@@ -299,7 +298,6 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
     return cool.get(key)!;
   };
   const enough = storedEnough(world, content);
-  const keep = content.work.keep;
   // Past its plate a good lying on a room's floor (a carpenter's spare logs) is carried out all the
   // same: it would take the hearth's tile (furniture.test). Food by the hearth stays to be eaten.
   let floors: Set<number> | undefined;
@@ -308,31 +306,32 @@ function chooseLoad(ctx: SystemContext, p: EntityRow, spare: boolean): EntityRow
     floors ??= roomFloors(world, content);
     return floors.has(at.y * world.map.width + at.x);
   };
+  const notes = new Map<string, LoadNote>();
   // Goods on a planned house's tiles are carried off whatever the Stock level (clearing.ts).
   const clearing = planTiles(world);
   for (const i of itemsOf(world)) {
     // Kept with the cart (the band's candles) stays there.
     if (i['holder'] || taken.has(i.id) || i['state'] === 'kept') continue;
+    const what = i['kind'] as string;
+    let note = notes.get(what);
+    if (!note) notes.set(what, (note = noteOf(content, what)));
+    if (!note.carried && !clearing.size) continue;
     const at = spotOf(i);
     const marked = at.z === 0 && clearing.has(at.y * world.map.width + at.x);
+    if (!marked && !note.carried) continue;
     // Offal is carried to the midden and nowhere else; a midden sited, and not already on it. A
     // kill lying whole likewise goes only to the butcher's yard (6D Slice 2).
-    const whole = i['kind'] === carcass;
+    const { whole, dirt, heap } = note;
     const to = whole ? yard : midden;
-    const dirt = whole || waste.includes(i['kind'] as string);
     if (dirt && (!to || (at.x === to.x && at.y === to.y))) continue;
     // A whole kill with no way on to the yard is left where it lies (it would be set down again).
     if (whole && !canReach(content, world.map, at, yard!)) continue;
     // Clay (or limestone) lying about its yard's built kiln is the yard's heap, fired there (6D
     // Slice 2); while the kiln is still a plan it is carried to town as before.
-    const heap = content.town.yard.kinds.find((k) => k.item === i['kind']);
     const yardHeap = heap && at.z === 0 && atYard(world, content, heap.id, at.x, at.y);
     if (yardHeap && yardKiln(world, heap.id)) continue;
-    if (!marked && !dirt && !kinds.includes(i['kind'] as string)) continue;
     // What spoils fastest is carried first, as if it lay `keep.haulBonus` tiles nearer.
-    const d =
-      Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) -
-      (dailyOf(content, i['kind'] as string) >= keep.haulFirst ? keep.haulBonus : 0);
+    const d = Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) - note.bonus;
     if (d >= far && d >= farSpare) continue;
     // In a store of its kind it stays; in another's (logs of the site's own trees) it goes out.
     const stray = astray(ctx, i['kind'] as string, at);

@@ -4,19 +4,19 @@
 // (banked heat when banked), then the air leaks the room's `leakOf` per mille of itself, at least
 // a tenth while any is left. A fire in the open has no air: it warms only while it burns (heat.ts).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { mortaredTiles, roofLeak, roomAt } from '../build/index.ts';
+import { mortaredTiles, roofLeak, roomTilesAt } from '../build/index.ts';
 import { firesOf, fuelOf, pieceOfFire } from './fire.ts';
 
 /** Per mille of its heat a room's air loses an hour: the mean of its edge parts' `leak`
  * (work.json `fire.air`), a gap or an unlisted part counting `open`, plus its roof's (build
  * `roofLeak`, 6B); 0 for no room. */
 export function leakOf(world: WorldState, content: EngineContent, piece: EntityRow): number {
-  const room = roomAt(world, content, piece['x'] as number, piece['y'] as number);
+  const room = roomTilesAt(world, content, piece['x'] as number, piece['y'] as number);
   if (!room) return 0;
   const { width, height } = world.map;
-  const inside = new Set(room.tiles);
+  const inside = new Set(room);
   const edge = new Set<number>();
-  for (const i of room.tiles) {
+  for (const i of room) {
     const [x, y] = [i % width, Math.floor(i / width)];
     const next: [number, number][] = [
       [x + 1, y],

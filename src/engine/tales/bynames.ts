@@ -5,7 +5,7 @@
 // next `spares` word, or none (V-207). It is a `tale.byname` line citing the tale's latest
 // telling, and `byname-proud` or `byname-stung` (by `byname.proud`), felt again on hearing it.
 import type { EntityRow } from '../core/index.ts';
-import { addEntity, alive } from '../entity/index.ts';
+import { addEntity, alive, entityOf, rowsBy } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -20,8 +20,8 @@ const feeling = (ctx: SystemContext, word: string): string =>
 
 /** The newest line anyone heard `story` by (a telling or a song), else the event itself. */
 function latestTelling(ctx: SystemContext, story: EntityRow): number {
-  const lines = (ctx.world.entities['tale'] ?? [])
-    .filter((t) => t['story'] === story.id && t['teller'] !== 0)
+  const lines = rowsBy(ctx.world, 'tale', 'story', story.id)
+    .filter((t) => t['teller'] !== 0)
     .map((t) => t['line'] as number);
   return lines.length ? Math.max(...lines) : (story['event'] as number);
 }
@@ -78,7 +78,7 @@ export function bynameFor(
   const { world, content } = ctx;
   const def = taleDef(content, story['tale'] as string);
   const first = def?.bynames?.[level] ?? '';
-  const person = (world.entities['person'] ?? []).find((p) => p.id === story['about']);
+  const person = entityOf(world, 'person', story['about'] as number);
   if (!first || !person || person['status'] !== 'alive' || bynameOf(world, person.id)) return;
   const word = freeWord(ctx, [first, ...(def?.spares?.[level] ?? [])]);
   return word ? { person, word } : undefined;
@@ -103,8 +103,8 @@ export function bynames(ctx: SystemContext): void {
   );
   for (const story of storiesOf(world)) {
     if ((story['told'] as number) < rule.told || !story['about']) continue;
-    const held = (world.entities['tale'] ?? []).filter(
-      (t) => t['story'] === story.id && grownUps.has(t['person'] as number),
+    const held = rowsBy(world, 'tale', 'story', story.id).filter((t) =>
+      grownUps.has(t['person'] as number),
     );
     if (held.length * 100 <= rule.share * grownUps.size) continue;
     const level = mostHeld(held);

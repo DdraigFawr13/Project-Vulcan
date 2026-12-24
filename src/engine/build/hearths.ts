@@ -4,7 +4,7 @@
 // (V-068), sited by the hearth kind's `place` hint (wants.ts). A planned hearth is
 // a furniture piece in state `plan`; builders make it where it stands (crafts/hearth.ts).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, ofPerson, ofKind } from '../entity/index.ts';
 import { inStore, itemsAt, raiseStock } from '../goods/index.ts';
 import { foldOf } from '../log/index.ts';
 import { isKnown } from '../map/index.ts';
@@ -70,7 +70,7 @@ export function planCampfire(ctx: SystemContext, g: Spot): void {
   const { world, content } = ctx;
   const near = (f: EntityRow) =>
     Math.max(Math.abs((f['x'] as number) - g.x), Math.abs((f['y'] as number) - g.y)) <= SEARCH;
-  if (furnitureOf(world).some((f) => f['kind'] === HEARTH && near(f))) return;
+  if (ofKind(world, 'furniture', HEARTH).some((f) => near(f))) return;
   for (let r = 0; r <= SEARCH; r += 1)
     for (let dy = -r; dy <= r; dy += 1)
       for (let dx = -r; dx <= r; dx += 1) {
@@ -112,7 +112,7 @@ export function planRoomHearths(ctx: SystemContext): void {
     if (!room) continue;
     const tiles = new Set(room.tiles);
     const at = (e: EntityRow) => tiles.has((e['y'] as number) * width + (e['x'] as number));
-    if (furnitureOf(world).some((f) => f['kind'] === HEARTH && f['z'] === 0 && at(f))) continue;
+    if (ofKind(world, 'furniture', HEARTH).some((f) => f['z'] === 0 && at(f))) continue;
     const here = inside.filter(at);
     const temp = tileTemperature(
       content,
@@ -124,9 +124,7 @@ export function planRoomHearths(ctx: SystemContext): void {
     const rr = { h, room };
     const site = siteFor(world, content, rr, HEARTH);
     const who = here[0]!;
-    const cold = (world.entities['need'] ?? []).find(
-      (n) => n['person'] === who.id && n['need'] === 'warmth',
-    );
+    const cold = ofPerson(world, 'need', who.id).find((n) => n['need'] === 'warmth');
     const cause = cold?.['low']
       ? (cold['line'] as number)
       : (world.systems['weather']?.['spell'] as number) || world.begunEvent;

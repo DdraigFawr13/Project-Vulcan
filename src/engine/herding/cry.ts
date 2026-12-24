@@ -7,6 +7,7 @@
 // sighting. With nobody in earshot the fight is at once, as before. State (the people system's):
 // `fWolf`, `fTarget`, `fUntil`, `fCry`, `fFled`, `fFrom` (when it began), the target's `fX`, `fY`,
 // the wolf's `fWx`, `fWy`.
+import { entityOf, entityIf } from '../entity/index.ts';
 import { cheb, list, type EntityRow } from '../core/index.ts';
 import { people, spotOf, stepAlong, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
@@ -14,7 +15,6 @@ import { isDown, pronouns, stopFor } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { animalsOf } from '../wild/index.ts';
 import { readyToStand, whyHelp } from './courage.ts';
 
 const KEYS = [
@@ -129,8 +129,13 @@ export function cryMinute(
   fight: (wolf: EntityRow, target: EntityRow) => void,
 ): void {
   const { world, state } = ctx;
-  const wolf = animalsOf(world).find((a) => a.id === state['fWolf']);
-  const target = people(world).find((p) => p.id === state['fTarget'] && p['status'] === 'alive');
+  const wolf = entityOf(world, 'animal', state['fWolf'] as number);
+  const target = entityIf(
+    world,
+    'person',
+    state['fTarget'] as number,
+    (p) => p['status'] === 'alive',
+  );
   const runners = people(world).filter((q) => q['doing'] === 'answer');
   if (wolf && target) {
     Object.assign(wolf, { x: state['fWx'], y: state['fWy'], path: [] });

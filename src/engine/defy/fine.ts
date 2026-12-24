@@ -3,9 +3,18 @@
 // hoard too), then a tool they hold (counting `tool`), and goes to the one wronged (a grown-up
 // still here), else to the store. They pay what they have; with nothing, the line says so.
 import { list, type EntityRow } from '../core/index.ts';
-import { alive, kinOf, personOf, removeEntity, tableOf } from '../entity/index.ts';
+import {
+  alive,
+  kinOf,
+  personOf,
+  removeEntity,
+  ofPerson,
+  heldItems,
+  moveItem,
+  entityOf,
+} from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { itemDef, itemsOf, layItem, slotFor, takeFrom, toolsChanged } from '../goods/index.ts';
+import { itemDef, layItem, slotFor, takeFrom, toolsChanged } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -53,13 +62,13 @@ function give(ctx: SystemContext, item: EntityRow, n: number, to: EntityRow | un
   if (to) {
     if (tool) {
       // A held tool lies on no tile: it is theirs now.
-      Object.assign(item, { holder: to.id, owner: to.id });
+      moveItem(item, { holder: to.id, owner: to.id });
       toolsChanged(world);
       return true;
     }
     if (n >= (item['count'] as number)) {
       const at = { x: to['x'], y: to['y'], z: to['z'] };
-      Object.assign(item, { holder: to.id, owner: to.id, state: 'hid', ...at });
+      moveItem(item, { holder: to.id, owner: to.id, state: 'hid', ...at });
       return true;
     }
     takeFrom(world, item, n);
@@ -75,15 +84,15 @@ function give(ctx: SystemContext, item: EntityRow, n: number, to: EntityRow | un
       },
       { owner: to.id, state: 'hid' },
     );
-    const laid = itemsOf(world).find((i) => i.id === id);
-    if (laid) laid['holder'] = to.id;
+    const laid = entityOf(world, 'item', id);
+    if (laid) moveItem(laid, { holder: to.id });
     return true;
   }
   const from = { x: item['x'] as number, y: item['y'] as number, z: item['z'] as number };
   const spot = slotFor(world, content, kind, tool ? 1 : n, from);
   if (!spot) return false;
   if (tool) {
-    Object.assign(item, { holder: 0, owner: 0, state: '', ...spot });
+    moveItem(item, { holder: 0, owner: 0, state: '', ...spot });
     toolsChanged(world);
     return true;
   }
@@ -94,8 +103,8 @@ function give(ctx: SystemContext, item: EntityRow, n: number, to: EntityRow | un
 
 /** `p`'s own stash first, then the tools they hold. */
 const goodsOf = (ctx: SystemContext, p: EntityRow): EntityRow[] =>
-  itemsOf(ctx.world)
-    .filter((i) => i['holder'] === p.id && i['owner'] === p.id)
+  heldItems(ctx.world, p.id)
+    .filter((i) => i['owner'] === p.id)
     .filter((i) => i['state'] === 'hid' || i['state'] === 'hoard' || i['state'] === 'held')
     .sort((a, b) => Number(a['state'] === 'held') - Number(b['state'] === 'held') || a.id - b.id);
 
@@ -170,8 +179,8 @@ export function setAside(
     for (const q of alive(world)) {
       if (q.id === p.id || !kinOf(world, q, r['victim'] as number) || !grown(world, content, q))
         continue;
-      const held = tableOf(world, 'memory').filter(
-        (m) => m['person'] === q.id && m['memory'] === killed && m['about'] === p.id,
+      const held = ofPerson(world, 'memory', q.id).filter(
+        (m) => m['memory'] === killed && m['about'] === p.id,
       );
       if (!held.length) continue;
       for (const m of held) removeEntity(world, 'memory', m.id);

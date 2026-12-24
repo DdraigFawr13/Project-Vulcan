@@ -9,7 +9,7 @@ import { addEntity, allLines, createSim, createWorld, darkSystem, step } from '.
 import { submitCommand, type EntityRow } from '../index.ts';
 import { byTrust, measure, tally } from '../calling/index.ts';
 import type { CallingTest } from '../core/index.ts';
-import { kinOf } from '../entity/index.ts';
+import { kinOf, moveItem } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { fearsOf } from '../gift/index.ts';
 import { itemsOf, layItem } from '../goods/index.ts';
@@ -47,7 +47,10 @@ function valley(stage: number, culture: string, fail: number, count = 5) {
   c['culture'] = 'skarn';
   const at = { x: b['x'] as number, y: b['y'] as number, z: b['z'] as number };
   const id = layItem(w, { kind: food, count, ...at, made: 0 }, { owner: b.id, state: 'hid' });
-  itemsOf(w).find((i) => i.id === id)!['holder'] = b.id;
+  moveItem(
+    itemsOf(w).find((i) => i.id === id)!,
+    { holder: b.id },
+  );
   const line = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
   const row = addEntity(w, 'path', {
     ...{ person: a.id, path: 'false-gifted', stage, since: w.tick, line, opened: line },

@@ -5,7 +5,7 @@
 // awake who can see the grave catches them, heard at the moot as a thief (`caught`, act `robbed`).
 import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { robbable } from '../build/index.ts';
-import { alive, darkActs, pathOf, personOf } from '../entity/index.ts';
+import { alive, darkActs, pathOf, personOf, moveItem, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { layItem } from '../goods/index.ts';
 import { seenBy } from '../needs/index.ts';
@@ -55,8 +55,8 @@ function robGrave(ctx: SystemContext, p: EntityRow, g: EntityRow): void {
     { kind: content.defy.rob.item, count: g['worth'] as number, ...spot, made: line },
     { owner: p.id, state: 'hid' },
   );
-  const item = (world.entities['item'] ?? []).find((i) => i.id === stash);
-  if (item) item['holder'] = p.id;
+  const item = entityOf(world, 'item', stash);
+  if (item) moveItem(item, { holder: p.id });
   // The digging is seen at the grave: whoever is awake and could see someone standing there.
   const at: EntityRow = { ...p, x: g['x'] as number, y: g['y'] as number, z: 0 };
   const saw = seenBy(world, content, at).filter((q) => q.id !== p.id);

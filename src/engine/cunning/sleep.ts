@@ -3,7 +3,7 @@
 // (rest to the full). One in `wrong` goes wrong: they sleep the day away (people `mind.ts` reads
 // `sleptUntil`). A child never takes one (no cost falls on a child); the burnt-out's worn rest is
 // not mended (needs keep its rate). Draughts are not spells: a warded door never stops one.
-import { clockAt, pronouns, TICKS_PER_DAY, TICKS_PER_HOUR } from '../core/index.ts';
+import { clockAt, pronouns, TICKS_PER_DAY, TICKS_PER_HOUR, keyed } from '../core/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { darkActs } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
@@ -13,9 +13,11 @@ import type { SystemContext } from '../sim/index.ts';
 import { people } from '../band/index.ts';
 import { storeStacks } from './still.ts';
 
+const SLEEP = keyed('sleep#');
+
 /** The tick until which `p` sleeps after a draught gone wrong (0 for none). */
 export const sleptUntil = (ctx: SystemContext, p: EntityRow): number =>
-  ctx.world.systems['cunning']?.[`sleep#${p.id}`] ?? 0;
+  ctx.world.systems['cunning']?.[SLEEP(p.id)] ?? 0;
 
 /** The rest row of a grown-up asleep and worn enough for a draught (not the burnt-out's). */
 function worn(ctx: SystemContext, p: EntityRow): EntityRow | undefined {

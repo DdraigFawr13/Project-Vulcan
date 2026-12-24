@@ -3,6 +3,7 @@
 // ways law asks. The household who will live in it answers the law (V-246): if one of its heads
 // refuses, the home goes where the ground suits them best, with a line naming why. Read as data
 // from the town system's state and the law tables, so build imports nothing of town or law.
+import { entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import { greenOf } from './ring.ts';
@@ -29,7 +30,7 @@ export interface Ways {
 }
 
 const person = (world: WorldState, id: number): EntityRow | undefined =>
-  (world.entities['person'] ?? []).find((p) => p.id === id);
+  entityOf(world, 'person', id);
 
 /** The town's stage now, as an index into town.json `stages` (0, the camp, before the first). */
 export const stageNow = (world: WorldState): number => world.systems['town']?.['stage'] ?? 0;

@@ -4,12 +4,13 @@
 // no home's slops foul the water by it (cesspits.ts `sloppedBy`), but water within
 // `strains.drain.below` steps downstream of the mouth (never uphill) is foul instead (care foul.ts
 // `belowDrain`), so people learn to drink upstream.
+import { ofKind } from '../entity/index.ts';
 import { TICKS_PER_DAY, WATER, type EngineContent, type WorldState } from '../core/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import { isKnown } from '../map/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { furnitureOf, piecesOf } from './furniture.ts';
+import { piecesOf } from './furniture.ts';
 import { feltOf, openNear, planWork, strainDef } from './strains.ts';
 
 export const DRAIN = 'drain';
@@ -70,7 +71,7 @@ export function planDrain(ctx: SystemContext, green: Spot): void {
   const day = Math.floor(world.tick / TICKS_PER_DAY);
   if (state['drainDay'] === day + 1) return;
   state['drainDay'] = day + 1;
-  if (furnitureOf(world).some((f) => f['kind'] === DRAIN)) return;
+  if (ofKind(world, 'furniture', DRAIN).length > 0) return;
   const pits = piecesOf(world, CESSPIT);
   const def = strainDef(content, 'pits');
   if (pits.length < def.line) return;

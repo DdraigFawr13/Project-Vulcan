@@ -7,12 +7,12 @@
 // and depth drawn by weight into the health system. One line, `wild.attacked`, tells it all and
 // cites the sighting; the pack then draws off to its den. Witnesses within `witness` remember.
 import { streamFor, type EntityRow, list, cheb } from '../core/index.ts';
-import { charmHeld } from '../entity/index.ts';
+import { charmHeld, entityOf } from '../entity/index.ts';
 import { people, spotOf } from '../band/index.ts';
 import { isDown, pronouns, wound } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { housesOf, middensOf } from '../build/index.ts';
+import { middensOf } from '../build/index.ts';
 import {
   animalsOf,
   approach,
@@ -42,7 +42,7 @@ function wardedGround(ctx: SystemContext, t: EntityRow): boolean {
     .map((r) => ({ house: r['home'], against: 'beasts', state: 'carved', ended: 0 }));
   return [...(world.entities['ward'] ?? []), ...raised].some((w) => {
     if (w['against'] !== 'beasts' || w['state'] !== 'carved' || w['ended']) return false;
-    const door = (housesOf(world).find((h) => h.id === w['house'])?.['door'] as number) ?? -1;
+    const door = (entityOf(world, 'house', w['house'] as number)?.['door'] as number) ?? -1;
     return (
       door >= 0 && cheb(spotOf(t), { x: door % width, y: Math.floor(door / width), z: 0 }) <= near
     );

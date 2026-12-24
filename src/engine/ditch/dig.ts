@@ -3,6 +3,7 @@
 // (`ditch.dig` minutes a tile, shorter with skill), or clearing a silted one (`ditch.clear`). A
 // keeper of the land law digs what it allows; a refuser only what their own people's custom
 // allows. The person's `task` is `ditch`, `plan` the ditch row, `target` the tile they work.
+import { ofPerson } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { ditchesOf, landAllows, LAND } from '../build/index.ts';
 import { creedOf } from '../faith/index.ts';
@@ -30,8 +31,8 @@ function willDig(ctx: SystemContext, p: EntityRow, d: EntityRow): boolean {
   // The Wells and River Mothers faithful will not drain marsh (V-291 q3, 6F Slice 5).
   const faith = creedOf(world, p.id)?.['faith'] as string | undefined;
   if (kind === 'drain' && faith && content.seasons.shape.drain.refuse.includes(faith)) return false;
-  const refuses = (world.entities['answer'] ?? []).some(
-    (a) => a['person'] === p.id && a['law'] === LAND && a['answer'] === 'refuses',
+  const refuses = ofPerson(world, 'answer', p.id).some(
+    (a) => a['law'] === LAND && a['answer'] === 'refuses',
   );
   const def = lawDef(content, LAND);
   if (!refuses || !def) return true;

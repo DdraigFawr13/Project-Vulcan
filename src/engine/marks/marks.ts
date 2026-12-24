@@ -4,7 +4,7 @@
 // event: the death, the ruin; the stone's own) and who it is about.
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { onGround, ruinsOf } from '../build/index.ts';
-import { tableOf } from '../entity/index.ts';
+import { tableOf, ofPerson, entityOf } from '../entity/index.ts';
 import { storiesOf } from '../tales/index.ts';
 import { gibbetsOf, stonesOf } from './tables.ts';
 
@@ -23,10 +23,10 @@ const storyOf = (world: WorldState, line: number): EntityRow | undefined =>
   line > 0 ? storiesOf(world).find((s) => s['event'] === line) : undefined;
 
 const nameOf = (world: WorldState, id: unknown): string =>
-  String(tableOf(world, 'person').find((p) => p.id === id)?.['name'] ?? 'someone');
+  String(entityOf(world, 'person', id as number)?.['name'] ?? 'someone');
 
 const diedLine = (world: WorldState, person: unknown): number =>
-  (tableOf(world, 'body').find((b) => b['person'] === person)?.['died'] as number) || 0;
+  (ofPerson(world, 'body', person)[0]?.['died'] as number) || 0;
 
 function graveMarks(world: WorldState): Mark[] {
   return onGround(world)

@@ -4,11 +4,11 @@
 // child of theirs first (a line and the `gift` memory), else laid by them for the store and the
 // next cart (market `loose`). A carving now and then nicks a hand (a light cut).
 import type { EntityRow } from '../core/index.ts';
-import { personOf } from '../entity/index.ts';
+import { personOf, ownItems } from '../entity/index.ts';
 import { bedOwnedBy } from '../build/index.ts';
 import { ageOf } from '../family/index.ts';
 import { family } from './kin.ts';
-import { fromStore, haveOf, itemsOf, lifeOf, wantOf, wornOf } from '../goods/index.ts';
+import { fromStore, haveOf, lifeOf, wantOf, wornOf } from '../goods/index.ts';
 import { wound } from '../health/index.ts';
 import { addMemory, heldMemoriesOf } from '../needs/index.ts';
 import { practiceOf } from '../self/index.ts';
@@ -20,8 +20,7 @@ import { spareTally } from './spare.ts';
 /** Their own bed, else their laid bedroll; none when they have neither. */
 function homeSpot(ctx: SystemContext, p: EntityRow) {
   const bed =
-    bedOwnedBy(ctx.world, p.id) ??
-    itemsOf(ctx.world).find((i) => i['owner'] === p.id && i['state'] === 'laid');
+    bedOwnedBy(ctx.world, p.id) ?? ownItems(ctx.world, p.id).find((i) => i['state'] === 'laid');
   return bed && spotOf(bed);
 }
 

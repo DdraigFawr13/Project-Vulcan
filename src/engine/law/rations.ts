@@ -5,6 +5,7 @@
 // fill, and eating past the share is a line (at most once in `answer.every` days) that those who
 // see it remember. People
 // mind.ts asks `rationed` before going to eat; eat.ts tells `ateFood` what each meal gave.
+import { ofPerson, entityOf } from '../entity/index.ts';
 import {
   clockAt,
   TICKS_PER_DAY,
@@ -27,7 +28,7 @@ const rationsOf = (world: WorldState, content: EngineContent) =>
   lawDef(content, RATIONS) ? settingOf(world, content, RATIONS) : undefined;
 
 const answerOf = (world: WorldState, p: EntityRow): EntityRow | undefined =>
-  (world.entities['answer'] ?? []).find((r) => r['person'] === p.id && r['law'] === RATIONS);
+  ofPerson(world, 'answer', p.id).find((r) => r['law'] === RATIONS);
 
 /** Whether `p` keeps the rations and has eaten all of today's share. */
 export function rationed(world: WorldState, content: EngineContent, p: EntityRow): boolean {
@@ -64,7 +65,7 @@ export function rationsHour(ctx: SystemContext, law: string, s: LawSettingDef): 
       a['left'] =
         a['answer'] === 'refuses' ? share : Math.min(share, (a['left'] as number) + share);
     if (a['answer'] === 'refuses') continue;
-    const p = (world.entities['person'] ?? []).find((q) => q.id === a['person']);
+    const p = entityOf(world, 'person', a['person'] as number);
     if (!p || p['status'] !== 'alive' || !rationed(world, content, p)) continue;
     if (!needOf(world, p.id, 'food')?.['low']) continue;
     const line = a['line'] as number;

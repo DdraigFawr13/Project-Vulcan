@@ -5,7 +5,7 @@
 // is a favour cause with its line; the winner of the contest held for him takes his prize (part 3,
 // V-241). Nobody is sent to meet him and no lever moves him (V-041).
 import { list, TICKS_PER_DAY, TICKS_PER_HOUR, today, type EntityRow } from '../core/index.ts';
-import { alive } from '../entity/index.ts';
+import { alive, entityOf } from '../entity/index.ts';
 import type { Spot } from '../paths/index.ts';
 import { feastOf } from '../build/index.ts';
 import { foodDays, itemsOf, layTool, restOf, takeFrom } from '../goods/index.ts';
@@ -201,7 +201,7 @@ function judge(ctx: SystemContext, r: EntityRow, f: EntityRow): void {
 export function stayMinute(ctx: SystemContext, r: EntityRow): boolean {
   const { world } = ctx;
   if (!r['judged']) {
-    const f = (world.entities['feast'] ?? []).find((x) => x.id === r['feast']);
+    const f = entityOf(world, 'feast', r['feast'] as number);
     if (!f || f['state'] === 'eaten' || today(world) > (f['on'] as number)) {
       r['judged'] = 1;
       if (f) judge(ctx, r, f);

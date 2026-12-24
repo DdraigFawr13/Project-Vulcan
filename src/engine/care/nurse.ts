@@ -5,7 +5,7 @@
 // the store, `health.herbs`) and the first that wanted herbs and found none. Feeding the hurt is feed.ts.
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { bodyOf, openWounds, severityOf, woundName, woundsOf } from '../health/index.ts';
-import { inStore, itemsOf, takeFrom } from '../goods/index.ts';
+import { inStore, takeFrom } from '../goods/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bindWounds } from './care.ts';
@@ -13,7 +13,7 @@ import { dosing, takeUpDraught } from './draught.ts';
 export { draughtFirst } from './draught.ts';
 import { sew } from './surgery.ts';
 import { worked, practise, able, people, skillOf, spotOf, walkTo } from '../band/index.ts';
-import { personOf } from '../entity/index.ts';
+import { personOf, ofKind } from '../entity/index.ts';
 import { far } from './far.ts';
 
 /** Others on `job` for whom. */
@@ -75,11 +75,8 @@ function herbDress(ctx: SystemContext, h: EntityRow, p: EntityRow, w: EntityRow)
   if (world.tick - (w['at'] as number) >= herbs.days * day) return;
   if ((w['herbed'] as number) > 0 && world.tick - (w['herbed'] as number) < herbs.every * day)
     return;
-  const stacks = itemsOf(world).filter(
-    (i) =>
-      i['kind'] === herbs.item &&
-      !i['holder'] &&
-      inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+  const stacks = ofKind(world, 'item', herbs.item).filter(
+    (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
   const data = {
     healer: h['name'] as string,
@@ -119,11 +116,8 @@ function wash(ctx: SystemContext, w: EntityRow): void {
   const soap = content.lamp.chandler.soap;
   if (w['washed']) return;
   if (woundsOf(world).filter((x) => x['washed']).length % soap.washes === 0) {
-    const stack = itemsOf(world).find(
-      (i) =>
-        i['kind'] === soap.item &&
-        !i['holder'] &&
-        inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+    const stack = ofKind(world, 'item', soap.item).find(
+      (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
     );
     if (!stack) return;
     takeFrom(world, stack, 1);

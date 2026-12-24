@@ -7,7 +7,16 @@
 // most once in `brawl.every` days: both take a light wound (`deep` per cent a deep one). Anyone
 // awake who sees it (needs `seenBy`) catches them, to be heard at the moot (hear.ts).
 import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity, awake, darkActs, far, pathOf } from '../entity/index.ts';
+import {
+  addEntity,
+  awake,
+  darkActs,
+  far,
+  pathOf,
+  ofPerson,
+  moveItem,
+  entityOf,
+} from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { barnOf, fromBarn, inStore, layItem, takeFrom } from '../goods/index.ts';
 import { wound } from '../health/index.ts';
@@ -136,8 +145,8 @@ export function pilfer(ctx: SystemContext, p: EntityRow, food: EntityRow): void 
     { kind, count: n, ...spot, made: line },
     { owner: p.id, state: 'keep' in reason && reason.keep ? 'hoard' : 'hid' },
   );
-  const item = (world.entities['item'] ?? []).find((i) => i.id === stash);
-  if (item) item['holder'] = p.id;
+  const item = entityOf(world, 'item', stash);
+  if (item) moveItem(item, { holder: p.id });
   row['took'] = world.tick;
   const saw = seenBy(ctx.world, ctx.content, p);
   if (saw.length) caught(ctx, p, 'took', saw, line, { count: n });
@@ -158,7 +167,11 @@ function barnFood(ctx: SystemContext): string[] {
 export function raidsBarn(ctx: SystemContext, p: EntityRow): boolean {
   const row = defyOf(ctx.world, p.id);
   if (!row || !due(ctx, row['took'] as number, ctx.content.defy.take.every)) return false;
-  return barnFood(ctx).length > 0 && !!takeWhy(ctx, p, ctx.content.lord.tithe.law);
+  const { eat } = ctx.content.life;
+  return (
+    barnOf(ctx.world).some((b) => (eat[b.kind] ?? 0) > 0) &&
+    !!takeWhy(ctx, p, ctx.content.lord.tithe.law)
+  );
 }
 
 /** At the tithe barn: `p` takes `take.count` of its food and hides it at home (a held stash, as
@@ -186,8 +199,8 @@ export function hideFromBarn(ctx: SystemContext, p: EntityRow): void {
     { kind, count: n, ...spot, made: line },
     { owner: p.id, state: 'hid' },
   );
-  const item = (world.entities['item'] ?? []).find((i) => i.id === stash);
-  if (item) item['holder'] = p.id;
+  const item = entityOf(world, 'item', stash);
+  if (item) moveItem(item, { holder: p.id });
   addEntity(world, 'hidden', { item: stash, person: p.id, kind, count: n, line });
   row['took'] = world.tick;
   const saw = seenBy(world, content, p);
@@ -215,9 +228,7 @@ export function brawls(ctx: SystemContext): void {
     // The one their memory is about (who took a full plate), else a keeper of the law, nearest.
     const keeps = (q: EntityRow) =>
       q.id === why.mem!['about'] ||
-      (world.entities['answer'] ?? []).some(
-        (a) => a['person'] === q.id && a['law'] === g.law && a['answer'] !== 'refuses',
-      );
+      ofPerson(world, 'answer', q.id).some((a) => a['law'] === g.law && a['answer'] !== 'refuses');
     const rank = (q: EntityRow) => (q.id === why.mem!['about'] ? -1 : far(p, q));
     const other = awake(ctx.world)
       // Never a child (6E hard limit).

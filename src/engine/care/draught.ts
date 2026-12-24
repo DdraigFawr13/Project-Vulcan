@@ -7,9 +7,10 @@
 // shortens the rest of the illness by `shorten` a point (at most `shortenMost`). With no herbs the
 // healer nurses them only (`nurseCut` a point) and the bout is marked herbless, which the herb
 // garden reads (build/herbs.ts). Nursing a catching illness may give it to the healer.
+import { ofKind, entityOf } from '../entity/index.ts';
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { boutOf, bodyOf, expose, illDef } from '../health/index.ts';
-import { inStore, itemsOf, takeFrom } from '../goods/index.ts';
+import { inStore, takeFrom } from '../goods/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, levelOf, outranked, people, practise, skillOf, spotOf } from '../band/index.ts';
@@ -61,17 +62,14 @@ const stop = (p: EntityRow): false => {
 };
 
 const herbsIn = (world: WorldState, item: string): EntityRow[] =>
-  itemsOf(world).filter(
-    (i) =>
-      i['kind'] === item &&
-      !i['holder'] &&
-      inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+  ofKind(world, 'item', item).filter(
+    (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
 
 /** One minute of bringing a draught; false when it ended. */
 export function dosing(ctx: SystemContext, h: EntityRow): boolean {
   const { world, content } = ctx;
-  const p = people(world).find((q) => q.id === h['target']);
+  const p = entityOf(world, 'person', h['target'] as number);
   if (!p || !due(ctx, p)) return stop(h);
   if ((h['path'] as number[]).length) return true;
   if (far(spotOf(h), spotOf(p)) > 1) return walkTo(ctx, h, spotOf(p)) || stop(h);

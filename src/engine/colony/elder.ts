@@ -17,7 +17,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { addCause } from './standing.ts';
 import { colonyRow, elderOf, standingOf } from './tables.ts';
 import { tally, type Candidate } from './vote.ts';
-import { alive } from '../entity/index.ts';
+import { alive, ofPerson, entityOf } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 
 /** Everyone `p` told a tale or heard one from since `day`. */
@@ -32,12 +32,20 @@ function talkedWith(world: WorldState, p: number, day: number): Set<number> {
   return out;
 }
 
+/** How many others `p` told a tale since `day`. */
+function toldSince(world: WorldState, p: number, day: number): number {
+  const said = (world.entities['tale'] ?? []).filter(
+    (t) => t['teller'] === p && (t['day'] as number) >= day,
+  );
+  return new Set(said.map((t) => t['person']).filter((q) => q !== p)).size;
+}
+
 /** A dark path the valley knows (6E): engine dark's `path` table, read as data; and lies told
  * about `p` (the `slander` tale), by how many others hold one, up to three. */
 function knownAs(world: WorldState, content: EngineContent, p: EntityRow): [number, string][] {
   const e = content.colony.elder;
-  const known: [number, string][] = (world.entities['path'] ?? [])
-    .filter((r) => r['person'] === p.id && r['known'] && !r['ended'])
+  const known: [number, string][] = ofPerson(world, 'path', p.id)
+    .filter((r) => r['known'] && !r['ended'])
     .map((r) => {
       const def = content.callings.callings.find((c) => c.id === r['path']);
       return [e.known, `known as ${def?.known ?? 'what they are'}`];
@@ -47,8 +55,9 @@ function knownAs(world: WorldState, content: EngineContent, p: EntityRow): [numb
       .filter((s) => s['tale'] === 'slander' && s['about'] === p.id)
       .map((s) => s.id),
   );
+  // Few are lied about, and the tales are the longest table there is.
   const heard = new Set(
-    (world.entities['tale'] ?? [])
+    (lies.size ? (world.entities['tale'] ?? []) : [])
       .filter((t) => t['person'] !== p.id && t['teller'] && lies.has(t['story'] as number))
       .map((t) => t['person']),
   ).size;
@@ -66,8 +75,8 @@ export function trustOf(
   const e = content.colony.elder;
   const parts: [number, string][] = [];
   if (!p['stranger']) parts.push([e.founder, 'one of the founding band']);
-  for (const t of world.entities['trait'] ?? [])
-    if (t['person'] === p.id && e.traits[t['trait'] as string]) {
+  for (const t of ofPerson(world, 'trait', p.id))
+    if (e.traits[t['trait'] as string]) {
       const name = content.traits.find((d) => d.id === t['trait'])?.name ?? (t['trait'] as string);
       parts.push([e.traits[t['trait'] as string]!, name.toLowerCase()]);
     }
@@ -77,16 +86,10 @@ export function trustOf(
     if (by) parts.push([by, `seen as ${name}`]);
   }
   const day = Math.floor(world.tick / TICKS_PER_DAY) - e.friendDays;
-  const heard = [...talkedWith(world, p.id, day)].filter((q) =>
-    (world.entities['tale'] ?? []).some(
-      (t) => t['teller'] === p.id && t['person'] === q && (t['day'] as number) >= day,
-    ),
-  ).length;
+  const heard = toldSince(world, p.id, day);
   const listened = Math.min(e.listeners, heard) * e.listener;
   if (listened) parts.push([listened, `listened to by ${heard}`]);
-  const keeps = (world.entities['answer'] ?? []).filter(
-    (a) => a['person'] === p.id && a['answer'] === 'obeys',
-  ).length;
+  const keeps = ofPerson(world, 'answer', p.id).filter((a) => a['answer'] === 'obeys').length;
   if (keeps * e.keeps) parts.push([keeps * e.keeps, 'keeps the laws']);
   parts.push(...knownAs(world, content, p));
   const trust = parts.reduce((n, [by]) => n + by, 0);
@@ -215,13 +218,13 @@ export function elderGone(ctx: SystemContext): void {
   const row = colonyRow(world);
   const id = elderOf(world);
   if (!row || !id) return;
-  const p = (world.entities['person'] ?? []).find((q) => q.id === id);
+  const p = entityOf(world, 'person', id);
   if (p && p['status'] === 'alive') return;
   row['elder'] = 0;
   row['friends'] = [];
   if (!p || p['status'] !== 'dead') return;
   const d = content.colony.standing.elderDied;
-  const died = (world.entities['body'] ?? []).find((h) => h['person'] === id)?.['died'];
+  const died = ofPerson(world, 'body', id)[0]?.['died'];
   const text = d.text.replace('{name}', p['name'] as string);
   addCause(
     ctx,

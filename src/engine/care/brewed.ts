@@ -3,19 +3,17 @@
 // sickness as soothe would: it ends a day sooner. One in `still.wrong` goes wrong: the sickness
 // lasts a day longer. One line either way, citing the sickness and the draught's making. Draughts
 // are not spells: a ward never stops one (V-343 defaults).
+import { ofKind } from '../entity/index.ts';
 import { TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
-import { inStore, itemsOf, takeFrom } from '../goods/index.ts';
+import { inStore, takeFrom } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 /** The fever draughts lying in the store. */
 export function feverDraughts(ctx: SystemContext): EntityRow[] {
   const { world, content } = ctx;
   const kind = content.cunning.still.recipes.find((r) => r.id === 'fever')?.makes;
-  return itemsOf(world).filter(
-    (i) =>
-      i['kind'] === kind &&
-      !i['holder'] &&
-      inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+  return ofKind(world, 'item', kind).filter(
+    (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
 }
 

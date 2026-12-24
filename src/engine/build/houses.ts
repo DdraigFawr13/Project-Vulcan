@@ -11,7 +11,15 @@ import {
   type SizeDef,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, cellOf, removeEntity, type Schemas } from '../entity/index.ts';
+import {
+  addEntity,
+  cellOf,
+  removeEntity,
+  type Schemas,
+  ofPerson,
+  entityOf,
+  entityIf,
+} from '../entity/index.ts';
 import { itemsOf, layItem, marksOf, raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -121,7 +129,7 @@ const mainName = (content: EngineContent, main: EntityRow): string =>
 
 /** The name of the house a row (by id) is or belongs to, e.g. "cottage". */
 export function houseName(world: WorldState, content: EngineContent, id: number): string {
-  const h = housesOf(world).find((r) => r.id === id);
+  const h = entityOf(world, 'house', id);
   if (h) return mainName(content, mainOf(world, h));
   // Trees on a field's site are cleared the same way (P4.7), and on a smithy's (P4.9), a
   // pasture's and the mill's.
@@ -130,15 +138,15 @@ export function houseName(world: WorldState, content: EngineContent, id: number)
   );
   if (plain) return plain;
   // And on the tan pits' (P5.5).
-  if ((world.entities['station'] ?? []).some((f) => f.id === id && f['kind'] === PITS_KIND))
+  if (!!entityIf(world, 'station', id, (f) => f['kind'] === PITS_KIND))
     return content.clothes.pits.name;
   // And on a store's (5B Bundle 1).
-  const d = (world.entities['depot'] ?? []).find((f) => f.id === id);
+  const d = entityOf(world, 'depot', id);
   if (d) return content.buildings.stores.kinds.find((k) => k.id === d['store'])?.name ?? 'store';
   // And a big work's (6U Slice 7; its rows read as data).
-  const big = (world.entities['bigwork'] ?? []).find((f) => f.id === id);
+  const big = entityOf(world, 'bigwork', id);
   if (big) return big['name'] as string;
-  return (world.entities['field'] ?? []).some((f) => f.id === id) ? 'field' : '';
+  return !!entityOf(world, 'field', id) ? 'field' : '';
 }
 
 /** The Build sheet's level for a kind of building (houses, or fields, P4.7), and the order that
@@ -204,10 +212,8 @@ export function crowdedIn(world: WorldState, main: EntityRow): { p: EntityRow; l
   const out: { p: EntityRow; line: number }[] = [];
   for (const b of piecesOf(world, 'bed')) {
     if (!b['owner'] || bedHome(world, b)?.id !== main.id) continue;
-    const row = (world.entities['need'] ?? []).find(
-      (n) => n['person'] === b['owner'] && n['need'] === 'privacy',
-    );
-    const p = (world.entities['person'] ?? []).find((q) => q.id === b['owner']);
+    const row = ofPerson(world, 'need', b['owner']).find((n) => n['need'] === 'privacy');
+    const p = entityOf(world, 'person', b['owner'] as number);
     if (row?.['low'] && p?.['status'] === 'alive') out.push({ p, line: row['line'] as number });
   }
   return out.sort((a, b) => a.p.id - b.p.id);
@@ -288,7 +294,7 @@ export function placeHouse(
   for (const i of site.trees)
     addEntity(world, 'mark', { x: i % map.width, y: Math.floor(i / map.width), line, house: id });
   for (const good of costOf(parts).keys()) raiseStock(ctx, good, size.name, line);
-  const main = housesOf(world).find((h) => h.id === extra.of);
+  const main = extra.of ? entityOf(world, 'house', extra.of) : undefined;
   const where = main ? `the ${sizeOf(content, main).name}'s new room` : `the new ${size.name}`;
   sayGoodsAside(ctx, parts, line, where);
   if (site.flood) floodNote(ctx, site.flood, where, line);
@@ -362,7 +368,7 @@ export function sendBack(
   again: (h: EntityRow, line: number) => void,
 ): void {
   const { world, content } = ctx;
-  const h = housesOf(world).find((r) => r.id === data['house']);
+  const h = entityOf(world, 'house', data['house'] as number);
   const plans = h ? plansOf(world).filter((p) => p['house'] === h.id) : [];
   const why =
     !h || h['state'] !== 'plan'

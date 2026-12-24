@@ -1,5 +1,6 @@
 // What a way of working does for the one who knows it (6C Slice 5 part 3, V-219), read as data
 // from engine discover's `knows` table so the trades need not import it.
+import { ofPerson } from './byperson.ts';
 import type { EngineContent, WorldState } from '../core/index.ts';
 
 /** A way's effect in per cent, whoever knows it. */
@@ -15,9 +16,7 @@ export function wayEffect(
   method: string,
 ): number {
   const by = wayBy(content, method);
-  const knows = (world.entities['knows'] ?? []).some(
-    (k) => k['person'] === person && k['method'] === method,
-  );
+  const knows = ofPerson(world, 'knows', person).some((k) => k['method'] === method);
   return knows ? by : 0;
 }
 

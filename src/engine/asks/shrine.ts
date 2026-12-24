@@ -4,7 +4,7 @@
 // `shrine.done`; let pass or late, `shrine.passed`. Only the creed's own faithful work it (crafts
 // askmade.ts). Saying no costs goodwill, never a person.
 import type { EntityRow } from '../core/index.ts';
-import { people } from '../entity/index.ts';
+import { entityOf, entityIf } from '../entity/index.ts';
 import { creedsOf, faithWords, holdersOf } from '../faith/index.ts';
 import { liveAsks } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -24,7 +24,7 @@ function settleShrine(ctx: SystemContext, cause: number): void {
   for (const a of liveAsks(world)) {
     if (a['source'] !== 'faith') continue;
     const creed = creedsOf(world).find((c) => String(c.id) === a['of']);
-    const priest = people(world).find((p) => p.id === creed?.['priest']);
+    const priest = entityOf(world, 'person', creed?.['priest'] as number);
     const who = priest ? (priest['name'] as string) : 'the faithful';
     const { how, line } = settleAsk(ctx, a, [cause], { who });
     const memory = how === 'done' ? content.asks.shrine.done : content.asks.shrine.passed;
@@ -38,7 +38,12 @@ export function shrineAsks(ctx: SystemContext, cause: number): void {
   const { world, content } = ctx;
   settleShrine(ctx, cause);
   for (const creed of creedsOf(world)) {
-    const priest = people(world).find((p) => p.id === creed['priest'] && p['status'] === 'alive');
+    const priest = entityIf(
+      world,
+      'person',
+      creed['priest'] as number,
+      (p) => p['status'] === 'alive',
+    );
     const def = content.faiths.defs.find((d) => d.id === creed['faith']);
     const want = def?.sacred[0] && content.asks.shrine.asks[def.sacred[0]];
     if (!creed['shrine'] || !priest || !want) continue;

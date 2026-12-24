@@ -3,7 +3,7 @@
 // stands unpropped, with a line. Props rot after `rot` days; the miners renew those in workings
 // still in use, and old workings lose theirs.
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, ofKind } from '../entity/index.ts';
 import { itemsOf, inStore, takeFrom } from '../goods/index.ts';
 import { shaftsOf } from '../mine/index.ts';
 import { able, people, skillOf } from '../band/index.ts';
@@ -131,9 +131,8 @@ function renewer(ctx: SystemContext): EntityRow | undefined {
 /** Logs lying in the stores, in row order. */
 const storedLogs = (world: WorldState, kind: string): EntityRow[] => {
   const sought = new Set(people(world).map((q) => q['target'] as number));
-  return itemsOf(world).filter(
+  return ofKind(world, 'item', kind).filter(
     (i) =>
-      i['kind'] === kind &&
       !i['holder'] &&
       !(sought.has(i.id) && i['count'] === 1) &&
       inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),

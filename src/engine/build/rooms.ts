@@ -3,9 +3,9 @@
 // without crossing a wall or a door, closed off on every side and with at least one door in its
 // edge; a ring with no door is not a room. Its role, beauty and
 // impressiveness come from its tiles and what lies in it, by the weights in content `rooms`.
+import { ofKind } from '../entity/index.ts';
 import type { EngineContent, MapState, WorldState } from '../core/index.ts';
 import { builtEpoch } from '../map/index.ts';
-import { itemsOf } from '../goods/index.ts';
 import { piecesOf, qualityOf } from './furniture.ts';
 
 export interface Room {
@@ -115,9 +115,8 @@ export function roomAt(
   const doors = shape.doors;
   const at = (r: { [k: string]: unknown }) =>
     r['z'] === 0 && shape.inside.has((r['y'] as number) * map.width + (r['x'] as number));
-  const rolls = itemsOf(world).filter(
-    (i) =>
-      i['kind'] === content.life.cart.bedroll && i['state'] === 'laid' && !i['holder'] && at(i),
+  const rolls = ofKind(world, 'item', content.life.cart.bedroll).filter(
+    (i) => i['state'] === 'laid' && !i['holder'] && at(i),
   ).length;
   const pieces = piecesOf(world).filter(at);
   const bedList = pieces.filter((f) => f['kind'] === 'bed');

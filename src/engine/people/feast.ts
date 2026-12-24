@@ -5,7 +5,8 @@
 // food gives most. One line names what was eaten and where; everyone there remembers the feast.
 // A wedding feast (P6.1, engine family) is the same supper round the fire on the green; a feast
 // day's (6B, engine faith) is held round the shrine, with its rites first, and may be kept lean.
-import { HEARTH, TOWN_FEAST, feastOf, furnitureOf, hallOf, roomsOf } from '../build/index.ts';
+import { ofKind, entityOf } from '../entity/index.ts';
+import { HEARTH, TOWN_FEAST, feastOf, hallOf, roomsOf } from '../build/index.ts';
 import { clockAt, type EntityRow } from '../core/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { itemsOf } from '../goods/index.ts';
@@ -42,8 +43,8 @@ function placeOfFeast(
 /** The tiles round the first hearth on the surface, where the band gathers before a hall. */
 export function fireRing(ctx: SystemContext): number[] | undefined {
   const width = ctx.world.map.width;
-  const fire = furnitureOf(ctx.world)
-    .filter((f) => f['kind'] === HEARTH && f['state'] === 'built' && f['z'] === 0)
+  const fire = ofKind(ctx.world, 'furniture', HEARTH)
+    .filter((f) => f['state'] === 'built' && f['z'] === 0)
     .sort((a, b) => a.id - b.id)[0];
   if (!fire) return undefined;
   const [fx, fy] = [fire['x'] as number, fire['y'] as number];
@@ -88,7 +89,7 @@ function extraOf(
   couple: readonly number[],
   names: readonly string[],
 ): Record<string, string> {
-  const wed = couple.map((id) => people(ctx.world).find((q) => q.id === id)?.['name'] as string);
+  const wed = couple.map((id) => entityOf(ctx.world, 'person', id)?.['name'] as string);
   return {
     ...(names.length ? { dish: names[0]! } : {}),
     ...(couple.length ? { a: wed[0]!, b: wed[1]! } : {}),
@@ -100,7 +101,7 @@ function extraOf(
 function eatTogether(ctx: SystemContext, feast: EntityRow, words: string): void {
   const { world, content } = ctx;
   const there = (feast['there'] as number[])
-    .map((id) => people(world).find((q) => q.id === id))
+    .map((id) => entityOf(world, 'person', id))
     .filter((q): q is EntityRow => !!q && q['status'] === 'alive');
   const names: string[] = [];
   for (const q of feast['lean'] ? [] : there) {

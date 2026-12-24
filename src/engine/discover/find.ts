@@ -9,7 +9,7 @@ import {
   type HintKind,
   type MethodDef,
 } from '../core/index.ts';
-import { addEntity, alive } from '../entity/index.ts';
+import { addEntity, alive, entityOf } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { hintsOf, methodDef, puzzlesNow, workedToday } from './tables.ts';
@@ -19,7 +19,7 @@ export const fill = (text: string, vars: Readonly<Record<string, unknown>>): str
   text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 
 const personRow = (ctx: SystemContext, id: number): EntityRow | undefined =>
-  (ctx.world.entities['person'] ?? []).find((p) => p.id === id);
+  entityOf(ctx.world, 'person', id);
 
 /** The puzzle's way. */
 export const wayOf = (ctx: SystemContext, puzzle: EntityRow): MethodDef =>

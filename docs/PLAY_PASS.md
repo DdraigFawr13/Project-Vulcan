@@ -62,3 +62,21 @@ Fresh-context checks and a reviewer read the spec before merge. What they found 
 - **Aims and promises.** Slice 5's mock-up names, for each promise and aim, its lever (a law, stock level, building want or ask), what keeps or breaks it, and when an aim ends. A law change that would break the promise says so before it is made.
 - **Arrivals.** Slice 4's check runs on three seeds and each arrival names what drew it, so a difference is not chance alone.
 - **Not taken:** building two or three cards before the gate instead of twelve. Morgan's plan has the gate test the full Slice 2.
+
+## Speed pass (V-425)
+
+Asked (`PHASE_8.md` Slice 12): a town year at 30 living in under 10 minutes headless, the same stories on two seeds. Measured 2026-12-24 in a 4-core thread container, main `fc4ac87` against the branch. **Same stories: yes. Ten minutes: no, about 14 at a steady 30 (estimate: 336 days of 2.5 s), from about 40.**
+
+| Run | Living | main ms a day | branch ms a day | digest |
+| --- | --- | --- | --- | --- |
+| town of 30, one day after a day's warm-up (3 runs, 2 on main) | 30 | 6,454-7,853 | 2,229-2,797 | same |
+| the same town, 140 days on end, two or three runs at once | 26-30 | 7,480 | 2,290 | same |
+| tallow/1 days 1-40, four runs at once | 5 | 762 | 474 | same |
+| crow/1 days 1-40, four runs at once | 5 | 821 | 535 | same |
+
+The town of 30 is a saved Tallow with newcomers let in for the test. The digest (whole world and ledger) also matched on a town of 43 (30 hours), Tallow at day 672 (2 days), Glen at day 1,344 (2 days), Smoke at day 168 (4 days) and the town of 30 at every fortnight of those 140 days. The branch alone went on for the whole year: 1,259 s (21 min) with other runs beside it, as the town grew from 30 to 40.
+
+- **What cost the time:** people looking for work asked "whose rows are these" by reading whole tables (items, skills, memories, wounds, answers), many times a minute each. Tables now keep their rows by person, holder, owner and kind (`src/engine/entity/MODULE.md`), beside the world and never in a save.
+- **The rule that keeps it right:** a row's kept field is never written after the row is added; an item's `holder` and `owner` change only through `moveItem`, a plan's state only through `setPlan`. `byperson.test.ts` reads the source for this, and `sim/kept.test.ts` checks every kept list against its table through six days of play.
+- **What is left:** the profile is flat, with no function over about 4%. Going faster means changing what people do, such as looking for work less often, which changes stories; that was left to Morgan.
+- **Tools:** the headless runner (`tools/engine.mjs`) builds the engine into one file first, about 20% faster for `speed`, `same` and `timeuse`.

@@ -1,9 +1,9 @@
 // Digging clay for a wall plan that waits for it (P4.1, V-096): from the nearest known clay tile on
 // level 1 that someone can get beside (build `digsFor`, the rule a house counts clay by).
-import { digsFor, kilnOf, planPart, plansOf } from '../build/index.ts';
-import type { EntityRow } from '../core/index.ts';
+import { digsFor, kilnOf, planPart, openPlans } from '../build/index.ts';
+import type { EngineContent, EntityRow, LevelState } from '../core/index.ts';
 import { haveOf } from '../goods/index.ts';
-import { bankTiles } from '../map/index.ts';
+import { bankTiles, layerEpoch } from '../map/index.ts';
 import { pack, reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { takenBy, type Task } from './minetask.ts';
@@ -22,7 +22,7 @@ function clayNeed(ctx: SystemContext, p: EntityRow) {
   let first: EntityRow | undefined;
   let good = '';
   let need = 0;
-  for (const plan of plansOf(world)) {
+  for (const plan of openPlans(world)) {
     if (plan['state'] !== 'plan') continue;
     const part = planPart(content, plan);
     const wants = [
@@ -51,6 +51,28 @@ function clayNeed(ctx: SystemContext, p: EntityRow) {
   return have < wanted ? { plan: kiln!, good: clay, have, need: wanted, what: 'kiln' } : undefined;
 }
 
+const diggables = new WeakMap<
+  LevelState,
+  { epoch: number; content: EngineContent; by: Map<string, number[]> }
+>();
+
+/** The level's known tiles that dig `good`, in tile order, kept until the level changes: only
+ * these can be dug (`digsFor`), a handful of the 62,500. */
+function knownDiggable(content: EngineContent, layer: LevelState, good: string): readonly number[] {
+  const epoch = layerEpoch(layer);
+  let kept = diggables.get(layer);
+  if (kept?.epoch !== epoch || kept.content !== content)
+    diggables.set(layer, (kept = { epoch, content, by: new Map() }));
+  let tiles = kept.by.get(good);
+  if (!tiles) {
+    kept.by.set(good, (tiles = []));
+    const gives = content.terrain.kinds.map((k) => k.digs?.item === good);
+    for (let i = 0; i < layer.tiles.length; i += 1)
+      if (layer.known[i] === 1 && gives[layer.tiles[i]!]) tiles.push(i);
+  }
+  return tiles;
+}
+
 /** Digging clay for a wall plan, from the nearest known clay tile on level 1, or of a found clay
  * bank on the surface, that can be reached. */
 export function clayWork(ctx: SystemContext, p: EntityRow): Task | undefined {
@@ -64,9 +86,7 @@ export function clayWork(ctx: SystemContext, p: EntityRow): Task | undefined {
   const reach = reachFrom(content, map, here);
   let best: number | undefined;
   let score = Infinity;
-  // Only known tiles can be dug (`digsFor`), so the rest of the level is passed over at once.
-  for (let i = 0; i < (layer?.tiles.length ?? 0); i += 1) {
-    if (layer!.known[i] !== 1) continue;
+  for (const i of layer ? knownDiggable(content, layer, need.good) : []) {
     const [x, y] = [i % map.width, Math.floor(i / map.width)];
     const d = Math.max(Math.abs(x - here.x), Math.abs(y - here.y)) * 1000000 + i;
     if (d >= score) continue;

@@ -26,9 +26,9 @@ import {
   WELL,
   type Want,
 } from '../build/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, moveItem, entityOf, entityIf } from '../entity/index.ts';
 import { layHearth } from '../fire/index.ts';
-import { itemsOf, layItem, loadOf, raiseStock, takeFrom } from '../goods/index.ts';
+import { layItem, loadOf, raiseStock, takeFrom } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { stackOf } from './build.ts';
 import { firstFine } from './fine.ts';
@@ -174,7 +174,7 @@ export function takeUpCarpentry(ctx: SystemContext, p: EntityRow): boolean {
         waited: 0,
       },
     });
-    piece = furnitureOf(world).find((f) => f.id === id)!;
+    piece = entityOf(world, 'furniture', id)!;
     raiseStock(ctx, def.material, kind.name, p['took'] as number);
   }
   p['job'] = 'carpentry';
@@ -191,7 +191,7 @@ export function fetchWood(
   material: string,
 ): boolean {
   const { world, content } = ctx;
-  let item = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  let item = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!item) {
     item = stackOf(ctx, p, material);
     if (!item) return stop(p);
@@ -199,7 +199,7 @@ export function fetchWood(
   }
   if (!same(spotOf(item), spotOf(p))) return walkTo(ctx, p, spotOf(item)) || stop(p);
   const count = Math.min(need, content.work.haul.load, item['count'] as number);
-  if (count === (item['count'] as number)) item['holder'] = p.id;
+  if (count === (item['count'] as number)) moveItem(item, { holder: p.id });
   else {
     takeFrom(world, item, count);
     const kind = item['kind'] as string;
@@ -208,7 +208,7 @@ export function fetchWood(
       { kind, count, ...spotOf(p), made: item['made'] as number },
       { wet: item['wet'] as number },
     );
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   }
   p['target'] = -1;
   return true;
@@ -219,7 +219,7 @@ export function fetchWood(
 export function furnishing(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
   const def = content.buildings.furniture;
-  const piece = furnitureOf(world).find((f) => f.id === p['plan']);
+  const piece = entityOf(world, 'furniture', p['plan'] as number);
   if (!piece || piece['state'] === 'built') return stop(p);
   const kind = furnitureKind(content, piece);
   const lack = furnitureLacks(content, kind, piece['have'] as number);

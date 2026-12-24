@@ -5,9 +5,9 @@
 // `dark.rich.count` or more put by is found dead on a full chest.
 import { type EntityRow } from '../core/index.ts';
 import { hardTimes } from '../colony/index.ts';
-import { alive, personOf, tableOf } from '../entity/index.ts';
+import { alive, personOf, tableOf, ofPerson, ownItems, moveItem } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { itemsOf, itemDef } from '../goods/index.ts';
+import { itemDef } from '../goods/index.ts';
 import { addMemory, memoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { endPath } from './end.ts';
@@ -15,7 +15,7 @@ import { defOf } from './tables.ts';
 
 /** What `person` has put by. */
 export const hoardOf = (ctx: SystemContext, person: number): EntityRow[] =>
-  itemsOf(ctx.world).filter((i) => i['owner'] === person && i['state'] === 'hoard');
+  ownItems(ctx.world, person).filter((i) => i['state'] === 'hoard');
 
 const countOf = (items: readonly EntityRow[]): number =>
   items.reduce((n, i) => n + (i['count'] as number), 0);
@@ -29,8 +29,8 @@ function robberOf(ctx: SystemContext, p: EntityRow, tale: string) {
     const hungry = memoriesOf(world, q.id).find(
       (m) => m['memory'] === content.defy.starving.memory,
     );
-    const heard = tableOf(world, 'tale').find(
-      (t) => t['person'] === q.id && stories.some((s) => s.id === t['story']),
+    const heard = ofPerson(world, 'tale', q.id).find((t) =>
+      stories.some((s) => s.id === t['story']),
     );
     if (hungry && heard) return { q, cites: [heard['line'] as number, hungry['line'] as number] };
   }
@@ -58,7 +58,7 @@ export function robbed(ctx: SystemContext, row: EntityRow, p: EntityRow): boolea
   });
   for (const i of hoard) {
     const at = { x: q['x'], y: q['y'], z: q['z'] };
-    Object.assign(i, { owner: q.id, holder: q.id, state: 'hid', ...at });
+    moveItem(i, { owner: q.id, holder: q.id, state: 'hid', ...at });
   }
   addMemory(ctx, p.id, content.callings.dark.robbedBy, line, q.id);
   endPath(ctx, row, 'robbed', line, `${q['name'] as string} took it all`);

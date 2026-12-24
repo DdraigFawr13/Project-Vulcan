@@ -5,7 +5,7 @@
 // them, with no walls or roof to raise: the rock is both (its `roof` is `rock`). Miners cut it
 // out (land `cellar.ts`); then builders hang its door, and it is built.
 import type { EngineContent, EntityRow, SizeDef, WorldState } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, entityOf } from '../entity/index.ts';
 import { raiseStock } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -54,7 +54,7 @@ export function planRockHome(
   const site = faceRoom(world, content, green, ring, [size.w, size.h], inRing);
   if (!site) return undefined;
   if (cutting(world)) return 'wait';
-  const p = (world.entities['person'] ?? []).find((q) => q.id === ids[0]);
+  const p = entityOf(world, 'person', ids[0] as number);
   const people = content.cultures.find((c) => c.id === p?.['culture'])?.name ?? 'hill folk';
   const def = content.buildings.roofs.rock;
   const why = def.why.replace('{people}', people);
@@ -72,10 +72,7 @@ export function planRockHome(
     owner: ids[0]!,
     skip: () => true,
   });
-  Object.assign(
-    housesOf(world).find((h) => h.id === id)!,
-    { roof: def.roof, roofed: world.tick },
-  );
+  Object.assign(entityOf(world, 'house', id)!, { roof: def.roof, roofed: world.tick });
   planCut(world, site, 'home', id, line);
   return 'planned';
 }
@@ -84,7 +81,7 @@ export function planRockHome(
  * home's line, and once it hangs the home is built (grow.ts). */
 export function finishRockHome(ctx: SystemContext, c: EntityRow): void {
   const { world, content } = ctx;
-  const h = housesOf(world).find((r) => r.id === c['of']);
+  const h = entityOf(world, 'house', c['of'] as number);
   if (!h || h['state'] !== 'plan') return;
   const mouth = c['mouth'] as number;
   const line = (c['dug'] as number) || (h['line'] as number);

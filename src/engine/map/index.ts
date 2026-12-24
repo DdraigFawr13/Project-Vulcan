@@ -9,6 +9,7 @@ export {
   layerOf,
   builtEpoch,
   chunkEpoch,
+  layerEpoch,
   raiseChunk,
   setBuilt,
   setTile,

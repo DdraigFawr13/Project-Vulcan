@@ -5,8 +5,16 @@ import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/
 import { lower, TICKS_PER_DAY } from '../core/index.ts';
 import { hardTimes, talkersOf, trustOf } from '../colony/index.ts';
 import { robbable } from '../build/index.ts';
-import { itemsOf } from '../goods/index.ts';
-import { alive, cellOf, kinOf, personName, pushers, tableOf as rows } from '../entity/index.ts';
+import {
+  alive,
+  cellOf,
+  kinOf,
+  personName,
+  pushers,
+  tableOf as rows,
+  ofPerson,
+  ownItems,
+} from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { boutOf } from '../health/index.ts';
 import { heldMemoriesOf, memoriesOf } from '../needs/index.ts';
@@ -54,9 +62,7 @@ const fill = (word: string, n: number | string, of = 0, skill = ''): string =>
   word.replace('{n}', String(n)).replace('{of}', String(of)).replace('{skill}', skill);
 
 function traitTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
-  const held = rows(s.world, 'trait')
-    .filter((r) => r['person'] === p.id)
-    .map((r) => r['trait'] as string);
+  const held = ofPerson(s.world, 'trait', p.id).map((r) => r['trait'] as string);
   const any = t.any?.find((id) => held.includes(id));
   const pass = (!t.any || !!any) && !t.none?.some((id) => held.includes(id));
   const name = lower(s.content.traits.find((d) => d.id === any)?.name ?? '');
@@ -71,8 +77,8 @@ function friendsTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
 }
 
 function skillTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
-  const best = rows(s.world, 'skill')
-    .filter((r) => r['person'] === p.id && t.skills?.includes(r['skill'] as string))
+  const best = ofPerson(s.world, 'skill', p.id)
+    .filter((r) => t.skills?.includes(r['skill'] as string))
     .sort((a, b) => (b['level'] as number) - (a['level'] as number) || a.id - b.id)[0];
   const level = (best?.['level'] as number) ?? 0;
   const skill = (best?.['skill'] as string) ?? '';
@@ -84,7 +90,7 @@ function ambitionTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   const a = ambitionsOf(s.world, p.id).findLast((r) => r['ambition'] === t.id && r['done']);
   const pass = !!a;
   const skill = pass ? (a['skill'] as string) : '';
-  const level = rows(s.world, 'skill').find((r) => r['person'] === p.id && r['skill'] === skill);
+  const level = ofPerson(s.world, 'skill', p.id).find((r) => r['skill'] === skill);
   const score = (level?.['level'] as number) ?? 0;
   // With `from`, the ambition's skill must stand there too (the masterwork path, V-207).
   const ok = pass && score >= (t.from ?? 0);
@@ -140,21 +146,15 @@ function befriendedTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
  * grave-robber's). */
 function darkCounted(s: Seen, p: EntityRow, t: CallingTest): [number, number] {
   if (t.test === 'misery')
-    return [
-      (rows(s.world, 'defy').find((r) => r['person'] === p.id)?.['misery'] as number) ?? 0,
-      0,
-    ];
+    return [(ofPerson(s.world, 'defy', p.id)[0]?.['misery'] as number) ?? 0, 0];
   if (t.test === 'graves') {
     const g = robbable(s.world);
     return [g.length, g.reduce((n, r) => Math.max(n, r['buried'] as number), 0)];
   }
   if (t.test === 'owns')
     return [
-      itemsOf(s.world).filter(
-        (i) =>
-          i['owner'] === p.id &&
-          i['state'] !== 'worn' &&
-          !((s.content.life.eat[i['kind'] as string] ?? 0) > 0),
+      ownItems(s.world, p.id).filter(
+        (i) => i['state'] !== 'worn' && !((s.content.life.eat[i['kind'] as string] ?? 0) > 0),
       ).length,
       0,
     ];
@@ -170,7 +170,7 @@ function countTest(s: Seen, p: EntityRow, t: CallingTest): Measure {
   if (t.test === 'lines') return linesTest(s, p, t);
   const { n, last } =
     t.test === 'tales'
-      ? { n: rows(s.world, 'tale').filter((r) => r['person'] === p.id).length, last: 0 }
+      ? { n: ofPerson(s.world, 'tale', p.id).length, last: 0 }
       : { n: (p[t.attr ?? ''] as number) ?? 0, last: 0 };
   return { pass: n >= (t.from ?? 0), score: n, word: fill(t.word, n), skill: '', cite: last };
 }
@@ -248,17 +248,14 @@ export function followersOf(world: WorldState, content: EngineContent, p: Entity
   const leans = (q: EntityRow) =>
     kinOf(world, q, p.id) ||
     friends.has(q.id) ||
-    rows(world, 'trait').some((r) => r['person'] === q.id && drawn.has(r['trait'] as string));
+    ofPerson(world, 'trait', q.id).some((r) => drawn.has(r['trait'] as string));
   return alive(world).filter(
     (q) =>
       q.id !== p.id &&
       grown(world, content, q) &&
       leans(q) &&
-      rows(world, 'tale').some(
-        (x) =>
-          x['person'] === q.id &&
-          stories.has(x['story'] as number) &&
-          (x['level'] as number) >= d.believe,
+      ofPerson(world, 'tale', q.id).some(
+        (x) => stories.has(x['story'] as number) && (x['level'] as number) >= d.believe,
       ),
   );
 }

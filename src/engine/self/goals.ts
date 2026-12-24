@@ -5,7 +5,7 @@
 // are met and lost in `lines.ts`.
 import type { AmbitionDef, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { builtHome, homeFor } from '../build/index.ts';
-import { alive } from '../entity/index.ts';
+import { alive, ofPerson } from '../entity/index.ts';
 import { bondsOf, courtingOf, otherOf, unwed } from '../family/index.ts';
 import { foodDays } from '../goods/index.ts';
 import { childrenOf, isOld } from './life.ts';
@@ -23,8 +23,8 @@ interface Goal {
 
 const NONE: Fit = { skill: '', about: 0 };
 
-const skillsOf = (world: WorldState, person: number): EntityRow[] =>
-  (world.entities['skill'] ?? []).filter((s) => s['person'] === person);
+const skillsOf = (world: WorldState, person: number): readonly EntityRow[] =>
+  ofPerson(world, 'skill', person);
 
 const level = (s: EntityRow | undefined): number => (s?.['level'] as number | undefined) ?? 0;
 
@@ -107,9 +107,8 @@ function remembered(w: WorldState, p: EntityRow): { n: number; line: number } {
 function rivalOf(w: WorldState, c: EngineContent, p: EntityRow): number {
   const ids = new Set([c.self.ambition.rival, 'contest-rival']);
   const living = new Set(alive(w).map((q) => q.id));
-  const m = (w.entities['memory'] ?? []).find(
-    (r) =>
-      r['person'] === p.id && ids.has(r['memory'] as string) && living.has(r['about'] as number),
+  const m = ofPerson(w, 'memory', p.id).find(
+    (r) => ids.has(r['memory'] as string) && living.has(r['about'] as number),
   );
   return (m?.['about'] as number | undefined) ?? 0;
 }

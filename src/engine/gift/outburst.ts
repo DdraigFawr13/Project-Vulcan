@@ -5,7 +5,7 @@
 // (burst.ts) that harms things, never people, with a line citing the strain. Once a life; never a
 // child, and it never falls on one.
 import { pronouns, type EntityRow, type SimEvent } from '../core/index.ts';
-import { personOf, people } from '../entity/index.ts';
+import { personOf, people, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -63,7 +63,7 @@ export function outburstHour(ctx: SystemContext): void {
   for (const e of fresh) {
     const s = strained(ctx, e);
     for (const p of s?.who ?? []) {
-      const g = (world.entities['gift'] ?? []).find((x) => x['person'] === p.id);
+      const g = ofPerson(world, 'gift', p.id)[0];
       if (!g || g['taught'] || g['burst'] || !isGifted(content, g['tier'] as string)) continue;
       if (p['status'] !== 'alive' || !grown(world, content, p)) continue;
       if (ctx.rng().int(100) < content.gift.outburst.chance) breakOut(ctx, g, p, e, s!.kind);

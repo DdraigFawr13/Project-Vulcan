@@ -2,7 +2,7 @@
 // and again for someone when a memory that weighs on it is added. Obeys keeps the law's hours;
 // grumbles keeps them and remembers it once done; refuses keeps the customary hours.
 import { list, TICKS_PER_DAY, type EntityRow, type LawSettingDef } from '../core/index.ts';
-import { addEntity, removeEntity, type Schemas, alive } from '../entity/index.ts';
+import { addEntity, removeEntity, type Schemas, alive, ofPerson } from '../entity/index.ts';
 import { foldOf } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -140,7 +140,7 @@ const lived = (s: LawSettingDef): boolean => !!s.hours || !!s.share || s.tithe !
  * share (Defiant) is carried for by choice, so it leaves nothing to remember. */
 export function grudged(ctx: SystemContext, law: string, person: number): void {
   const s = settingOf(ctx.world, ctx.content, law);
-  const a = answersOf(ctx, law).find((r) => r['person'] === person);
+  const a = ofPerson(ctx.world, 'answer', person).find((r) => r['law'] === law);
   if (s.grumbled && s.tithe !== 0 && a?.['answer'] === 'grumbles')
     addMemory(ctx, person, s.grumbled, a['line'] as number);
 }
@@ -168,7 +168,7 @@ export function answerAll(ctx: SystemContext, law: string, s: LawSettingDef, cau
     const t = record(ctx, law, s, p, weigh(ctx.world, ctx.content, p.id, s), [cause], undefined);
     if (t) told.push(t);
     const was = kept.get(p.id);
-    const row = answersOf(ctx, law).find((a) => a['person'] === p.id);
+    const row = ofPerson(ctx.world, 'answer', p.id).find((a) => a['law'] === law);
     if (was && row)
       Object.assign(row, { left: Math.min(was.left, shareOf(ctx, s)), flouted: was.flouted });
   }
@@ -235,7 +235,7 @@ export function answerNow(
     against: join(shift.against, w.against),
   };
   // Each split is answered afresh: the answer is to this stranger, not a change of mind.
-  const row = answersOf(ctx, law).find((a) => a['person'] === p.id);
+  const row = ofPerson(ctx.world, 'answer', p.id).find((a) => a['law'] === law);
   if (row) removeEntity(ctx.world, 'answer', row.id);
   const told = record(ctx, law, s, p, moved, causes, undefined, (row?.['told'] as string) ?? '');
   tellRefused(ctx, s, told ? [told] : []);

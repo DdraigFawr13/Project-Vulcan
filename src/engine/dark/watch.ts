@@ -5,7 +5,7 @@
 import { clockAt, TICKS_PER_DAY, today, type EntityRow, type SimEvent } from '../core/index.ts';
 import { houseAt, mainOf } from '../build/index.ts';
 import { tally } from '../calling/index.ts';
-import { darkActs, far, pathOf, personOf, tableOf } from '../entity/index.ts';
+import { darkActs, far, pathOf, personOf, tableOf, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { die, homeHouse } from '../health/index.ts';
 import { inTavern, tavernName } from '../inn/index.ts';
@@ -179,7 +179,7 @@ export function snow(ctx: SystemContext): void {
   for (const row of openPaths(world)) {
     const p = personOf(world, row['person'])!;
     const per = darkActs(world, content, p.id).snow ?? 0;
-    const night = tableOf(world, 'night').find((n) => n['person'] === p.id);
+    const night = ofPerson(world, 'night', p.id)[0];
     if (!per || p['status'] !== 'alive' || !night || night['day'] !== today(world)) continue;
     if (!onTheRoad(ctx, p)) continue;
     if (!((night['cups'] as number) > 0) || ctx.rng().int(100) >= per) continue;

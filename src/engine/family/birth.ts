@@ -4,7 +4,7 @@
 // their own (kin.ts).
 import { TICKS_PER_DAY, yearNow, type EntityRow, type RngStream } from '../core/index.ts';
 import { addPerson, drawChild, type Inherited } from '../band/index.ts';
-import { alive, personOf, people } from '../entity/index.ts';
+import { alive, personOf, people, ofPerson } from '../entity/index.ts';
 import { foodDays, layItem } from '../goods/index.ts';
 import { addMemories, seedPerson } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -32,8 +32,8 @@ function mayConceive(ctx: SystemContext, r: EntityRow, mother: EntityRow): boole
   if (r['last'] && world.tick - (r['last'] as number) < b.restDays * TICKS_PER_DAY) return false;
   if (foodDays(world, content, alive(world).length).days < b.leanDays) return false;
   const now = world.tick;
-  return !(world.entities['memory'] ?? []).some(
-    (m) => m['person'] === mother.id && m['memory'] === b.hungry && (m['until'] as number) > now,
+  return !ofPerson(world, 'memory', mother.id).some(
+    (m) => m['memory'] === b.hungry && (m['until'] as number) > now,
   );
 }
 

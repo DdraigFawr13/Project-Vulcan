@@ -6,7 +6,7 @@
 // bond's line that says why. The help adds nothing to the master's work: an apprentice is
 // learning, not producing, which is the colony's cost of the bond.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { far, people } from '../entity/index.ts';
+import { far, entityOf } from '../entity/index.ts';
 import { able, goBeside, levelOf, masterOf, practise } from '../band/index.ts';
 import { coldHearth } from '../crafts/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -20,7 +20,7 @@ function besideNow(
 ): { m: EntityRow; bond: EntityRow } | undefined {
   const { world, content } = ctx;
   const bond = masterOf(world, p.id);
-  const m = bond && people(world).find((q) => q.id === bond['master']);
+  const m = bond && entityOf(world, 'person', bond['master'] as number);
   if (!bond || !m || m['status'] !== 'alive' || m['doing'] !== 'work') return undefined;
   const job = m['job'] as string;
   const jobs = content.work.priority.jobs;

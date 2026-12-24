@@ -6,7 +6,7 @@
 // down. Each telling is a `tale.told` line citing the teller's own line for it, so "why?" walks
 // back from any version to the event; the listener holds that version and may believe it.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity, awake, darkActs, pathOf, people, pushers } from '../entity/index.ts';
+import { addEntity, awake, darkActs, pathOf, people, pushers, ofPerson } from '../entity/index.ts';
 import { cupsTonight, inTavern, keeperOf } from '../inn/index.ts';
 import { byAFire, winterEvening } from '../people/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -40,8 +40,7 @@ function placeOf(ctx: SystemContext, a: EntityRow, b: EntityRow): Place | undefi
 
 /** The newest story `teller` holds that `listener` has not heard, if `listener` can hear more. */
 function toTell(ctx: SystemContext, teller: EntityRow, listener: EntityRow, day: number) {
-  const tales = ctx.world.entities['tale'] ?? [];
-  const heard = tales.filter((t) => t['person'] === listener.id);
+  const heard = ofPerson(ctx.world, 'tale', listener.id);
   const today = heard.filter((t) => t['teller'] !== 0 && t['heard'] === day);
   // The innkeeper hears more (6B Bundle 5).
   const most =
@@ -50,8 +49,8 @@ function toTell(ctx: SystemContext, teller: EntityRow, listener: EntityRow, day:
       : ctx.content.tales.pass.perDay;
   if (today.length >= most) return undefined;
   const known = new Set(heard.map((t) => t['story'] as number));
-  return tales
-    .filter((t) => t['person'] === teller.id && !known.has(t['story'] as number))
+  return ofPerson(ctx.world, 'tale', teller.id)
+    .filter((t) => !known.has(t['story'] as number))
     .sort((a, b) => (b['story'] as number) - (a['story'] as number))[0];
 }
 
@@ -68,7 +67,7 @@ function bent(
     pathOf(ctx.world, teller.id)?.['about'] === story['about']
       ? (darkActs(ctx.world, ctx.content, teller.id).bend ?? 0)
       : 0;
-  const traits = (ctx.world.entities['trait'] ?? []).filter((t) => t['person'] === teller.id);
+  const traits = ofPerson(ctx.world, 'trait', teller.id);
   // After a cup at the tavern (6B Bundle 5) a tale bends more often.
   const cup = cupsTonight(ctx.world, teller.id) ? ctx.content.tavern.bend : 0;
   const chance = traits.reduce(

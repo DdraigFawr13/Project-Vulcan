@@ -3,7 +3,7 @@
 // own order, leaves felling to someone free who puts it higher, and declines work they are not
 // able for, once per change, with a line that cites the change.
 import { yearNow, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, entityOf, type Schemas } from '../entity/index.ts';
+import { addEntity, entityOf, type Schemas, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 export const PRIORITY_TABLES: Schemas = {
@@ -12,7 +12,7 @@ export const PRIORITY_TABLES: Schemas = {
 };
 
 const rowOf = (world: WorldState, person: number, job: string): EntityRow | undefined =>
-  (world.entities['priority'] ?? []).find((r) => r['person'] === person && r['job'] === job);
+  ofPerson(world, 'priority', person).find((r) => r['job'] === job);
 
 /** The player's line setting this person's level for a job, or undefined at the start level. */
 export const priorityLine = (world: WorldState, person: number, job: string): number | undefined =>

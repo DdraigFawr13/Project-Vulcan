@@ -5,7 +5,7 @@
 // more they stand, else they run or hide; the line names the `most` biggest reasons for the way
 // they chose. No child weighs anything: a child never stands (V-250 q6, q5).
 import type { CourageReason, EntityRow } from '../core/index.ts';
-import { kinOf } from '../entity/index.ts';
+import { kinOf, ofPerson } from '../entity/index.ts';
 import { inMilitia } from '../defence/index.ts';
 import { talkersOf } from '../colony/index.ts';
 import { grown } from '../family/index.ts';
@@ -41,8 +41,8 @@ export function armedWith(ctx: SystemContext, p: EntityRow): string | undefined 
 
 /** The traits of `p` that are in `list`. */
 export const traitsIn = (ctx: SystemContext, p: EntityRow, list: readonly string[]): string[] =>
-  (ctx.world.entities['trait'] ?? [])
-    .filter((t) => t['person'] === p.id && list.includes(t['trait'] as string))
+  ofPerson(ctx.world, 'trait', p.id)
+    .filter((t) => list.includes(t['trait'] as string))
     .map((t) => t['trait'] as string);
 
 const toolName = (ctx: SystemContext, kind: string): string => {

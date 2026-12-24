@@ -30,7 +30,7 @@ import { contextFor } from '../sim/system.ts';
 import { takeUpTithe } from '../band/tithehaul.ts';
 import { rateOf } from './tithe.ts';
 import { favourOf } from './favour.ts';
-import { alive } from '../entity/index.ts';
+import { alive, moveItem } from '../entity/index.ts';
 import { memoriesOf } from '../needs/index.ts';
 
 type World = ReturnType<typeof createWorld>;
@@ -327,7 +327,7 @@ describe('the lord and the reeve', () => {
       { state: 'tithe' },
     );
     const load = (later.entities['item'] ?? []).find((i) => i.id === id)!;
-    load['holder'] = p.id;
+    moveItem(load, { holder: p.id });
     stopFor(contextFor(later, sim, lordSystem), p, true);
     expect(load['state']).toBe('');
     expect(load['holder']).toBe(0);

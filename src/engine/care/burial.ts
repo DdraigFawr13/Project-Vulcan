@@ -6,16 +6,16 @@
 // (6E Slice 7, V-327, rite.ts) says whether it is a grave, a pyre or a cairn, and what goes in.
 import { list, pronouns, type EntityRow } from '../core/index.ts';
 import { burialGround, freePlots, gravesOf, toBury } from '../build/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, ofPerson, entityOf, ofKind } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { inStore, itemsOf, takeFrom } from '../goods/index.ts';
+import { inStore, takeFrom } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, people, same, spotOf, scaled, worked, walkTo } from '../band/index.ts';
 import { layGoods, riteFor, takeStuff, willBury } from './rite.ts';
 
 const bodyRow = (ctx: SystemContext, person: number): EntityRow | undefined =>
-  (ctx.world.entities['body'] ?? []).find((b) => b['person'] === person);
+  ofPerson(ctx.world, 'body', person)[0];
 
 /** The plot `p` digs, from its tile index plus one in `plan`. */
 const plotOf = (ctx: SystemContext, p: EntityRow): Spot => {
@@ -76,7 +76,7 @@ function stop(p: EntityRow): false {
 /** One minute of burying; false when it ended. */
 export function burying(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
-  const dead = people(world).find((d) => d.id === p['target']);
+  const dead = entityOf(world, 'person', p['target'] as number);
   const body = dead && bodyRow(ctx, dead.id);
   if (
     !dead ||
@@ -136,11 +136,8 @@ export function burying(ctx: SystemContext, p: EntityRow): boolean {
 /** Takes a log from the store for a carved wooden marker; whether there was one. */
 function woodenMarker(ctx: SystemContext): boolean {
   const { world, content } = ctx;
-  const log = itemsOf(world).find(
-    (i) =>
-      i['kind'] === content.health.burial.marker &&
-      !i['holder'] &&
-      inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+  const log = ofKind(world, 'item', content.health.burial.marker).find(
+    (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
   if (log) takeFrom(world, log, 1);
   return !!log;

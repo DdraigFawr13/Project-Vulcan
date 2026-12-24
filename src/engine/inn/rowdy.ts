@@ -5,7 +5,7 @@
 // hung over: the `hungOver.memory`, and until `hungOver.until` o'clock a minute in `idle` lost at
 // work (people mind.ts asks `hungOver`).
 import { clockAt, TICKS_PER_DAY, today, type EntityRow } from '../core/index.ts';
-import { darkActs, far } from '../entity/index.ts';
+import { darkActs, far, ofPerson, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { hurtOf, settleBlows } from '../defy/index.ts';
 import { wound } from '../health/index.ts';
@@ -15,9 +15,7 @@ import { drinkersIn } from './evening.ts';
 import { nightOf, tavernName } from './tables.ts';
 
 const hot = (ctx: SystemContext, p: EntityRow): boolean =>
-  (ctx.world.entities['trait'] ?? []).some(
-    (t) => t['person'] === p.id && t['trait'] === ctx.content.tavern.brawl.trait,
-  );
+  ofPerson(ctx.world, 'trait', p.id).some((t) => t['trait'] === ctx.content.tavern.brawl.trait);
 
 /** After this hour's cups: a hot-tempered drinker on their second may start a fight. */
 export function brawls(ctx: SystemContext, drank: readonly EntityRow[]): void {
@@ -77,7 +75,7 @@ export function hangovers(ctx: SystemContext): void {
   const day = today(world);
   for (const row of world.entities['night'] ?? []) {
     if (row['day'] !== day - 1 || (row['cups'] as number) <= h.after || row['hung']) continue;
-    const p = (world.entities['person'] ?? []).find((q) => q.id === row['person']);
+    const p = entityOf(world, 'person', row['person'] as number);
     if (!p || p['status'] !== 'alive' || p['doing'] === 'sleep') continue;
     row['hung'] = day * TICKS_PER_DAY + h.until * 60;
     addMemory(ctx, p.id, h.memory, row['line'] as number);

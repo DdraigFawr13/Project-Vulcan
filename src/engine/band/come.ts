@@ -11,7 +11,7 @@ import {
   TICKS_PER_DAY,
   type WorldState,
 } from '../core/index.ts';
-import { people } from '../entity/index.ts';
+import { people, entityOf } from '../entity/index.ts';
 import { putOn } from '../goods/index.ts';
 import { expose, illDef } from '../health/index.ts';
 import type { Neighbour, Reason } from '../region/index.ts';
@@ -85,7 +85,7 @@ export function come(ctx: SystemContext, rng: RngStream, n: Neighbour, c: Coming
       },
     ),
   );
-  const rows = ids.map((id) => people(world).find((p) => p.id === id)!);
+  const rows = ids.map((id) => entityOf(world, 'person', id)!);
   // They come dressed for the road (P5.5).
   for (const p of rows)
     for (const kind of content.clothes.newcomer) putOn(world, content, p, kind, drawn);

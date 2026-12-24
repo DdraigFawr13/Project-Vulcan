@@ -6,7 +6,7 @@
 // defence system, `guardSees`); from the watch post they see `watch.sight` times as far.
 import { cheb, TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
 import { goBeside, people, spotOf } from '../band/index.ts';
-import { darkActs } from '../entity/index.ts';
+import { darkActs, entityOf } from '../entity/index.ts';
 import { isDown } from '../health/index.ts';
 import { isNight, upAndAbout } from '../herding/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -83,11 +83,7 @@ export function guarding(ctx: SystemContext, p: EntityRow): boolean {
   const { world, state } = ctx;
   const post = postOf(world);
   if (!post || !guardHours(ctx)) {
-    if (state['guardBy'])
-      endGuard(
-        ctx,
-        people(world).find((q) => q.id === state['guardBy']),
-      );
+    if (state['guardBy']) endGuard(ctx, entityOf(world, 'person', state['guardBy'] as number));
     return false;
   }
   const night = nightOf(ctx);
@@ -118,7 +114,7 @@ export function guardOn(
   const { world, content } = ctx;
   const ps = world.systems['people'] ?? {};
   const post = postOf(world);
-  const p = people(world).find((q) => q.id === ps['guardBy']);
+  const p = entityOf(world, 'person', ps['guardBy'] as number);
   if (!post || !p || !upAndAbout(ctx, p)) return undefined;
   const d = content.fight.defence;
   const eyes = isNight(ctx) ? content.wild.folk.sight.night : content.wild.folk.sight.day;

@@ -147,10 +147,12 @@ export function oresWanted(ctx: SystemContext): OreNeed[] {
   const { world, content } = ctx;
   const salt = content.work.cure.salt.item;
   const out: OreNeed[] = [];
+  const kept = new Map<string, number>();
   for (const metal of [...metalsOf(content), salt]) {
     const f = content.features.findIndex((d) => d.id === metal) + 1;
     if (!f || !content.features[f - 1]!.vein?.seam) continue;
-    const short = metal === salt ? saltShort(world, content) : oreShort(world, content, metal);
+    const short =
+      metal === salt ? saltShort(world, content) : oreShort(world, content, metal, kept);
     if (short > 0 && !oreKnown(ctx, metal)) out.push({ metal, f, short });
   }
   return out;

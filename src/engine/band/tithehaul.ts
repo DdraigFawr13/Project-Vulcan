@@ -4,12 +4,12 @@
 // carry takes that first: the nearest stack of the kind lying free (the store's first), picks up
 // what is due as a load marked `tithe`, and carries it into the barn, where it stops being an item.
 // Nobody is sent (V-041): it is hauling like any other, taken up by whoever is free.
+import { moveItem, entityOf, ofKinds } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { barnSpot } from '../build/index.ts';
 import {
   dropTithe,
   inStore,
-  itemsOf,
   layItem,
   madeForOther,
   takeFrom,
@@ -44,14 +44,14 @@ export function takeUpTithe(ctx: SystemContext, p: EntityRow): boolean {
       (!(r['by'] as number[]).length || (r['by'] as number[]).includes(p.id)),
   );
   if (!rows.length) return false;
-  const kinds = new Set(rows.map((r) => r['kind'] as string));
+  const kinds = [...new Set(rows.map((r) => r['kind'] as string))];
   const taken = busy(world, p, 'haul');
   const from = spotOf(p);
   let best: EntityRow | undefined;
   let far = Infinity;
-  for (const i of itemsOf(world)) {
+  for (const i of ofKinds(world, 'item', kinds)) {
     // A piece made for a taken ask is that ask's, never the lord's share.
-    if (!kinds.has(i['kind'] as string) || !free(i) || taken.has(i.id)) continue;
+    if (!free(i) || taken.has(i.id)) continue;
     if (madeForOther(world, undefined, i)) continue;
     const at = spotOf(i);
     const d = cheb(at, from) + (inStore(world, at.x, at.y, at.z) ? 0 : 1000);
@@ -80,7 +80,7 @@ export function tithePickUp(ctx: SystemContext, p: EntityRow, item: EntityRow): 
     { kind: item['kind'] as string, count: n, ...spotOf(p), made: item['made'] as number },
     { trail: item['trail'] as string, state: TITHE, wet: item['wet'] as number },
   );
-  itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+  moveItem(entityOf(world, 'item', id)!, { holder: p.id });
   row['due'] = (row['due'] as number) - n;
   row['set'] = (row['set'] as number) + n;
   return true;

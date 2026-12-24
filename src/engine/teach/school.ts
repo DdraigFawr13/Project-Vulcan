@@ -8,7 +8,7 @@
 import { clockAt, type EntityRow, type WorldState } from '../core/index.ts';
 import { levelOf, gain, traitPace, walkTo } from '../band/index.ts';
 import { schoolHouse, schoolRoom, type Room } from '../build/index.ts';
-import { addEntity, alive } from '../entity/index.ts';
+import { addEntity, alive, ofPerson } from '../entity/index.ts';
 import { ageOf, grown } from '../family/index.ts';
 import { highestOn } from '../inn/index.ts';
 import { hoursOf } from '../law/index.ts';
@@ -45,9 +45,7 @@ export function chooseTeacher(ctx: SystemContext): void {
     return;
   }
   const high = levelOf(world, content, best.id, job) < content.work.priority.start;
-  const prio = (world.entities['priority'] ?? []).find(
-    (r) => r['person'] === best.id && r['job'] === job,
-  );
+  const prio = ofPerson(world, 'priority', best.id).find((r) => r['job'] === job);
   s['kept'] = ctx.emit('school.teacher', {
     causes: [h['built'] as number, (prio?.['line'] as number) ?? 0].filter(Boolean),
     actors: [best.id],
@@ -128,9 +126,8 @@ function strongest(
   p: EntityRow,
 ): EntityRow | undefined {
   const upTo = content.teach.school.lesson.upTo;
-  const rows = (world.entities['skill'] ?? []).filter(
-    (r) =>
-      r['person'] === p.id && (r['level'] as number) < Math.min(upTo, r['potential'] as number),
+  const rows = ofPerson(world, 'skill', p.id).filter(
+    (r) => (r['level'] as number) < Math.min(upTo, r['potential'] as number),
   );
   return rows.sort(
     (a, b) => (b['potential'] as number) - (a['potential'] as number) || a.id - b.id,

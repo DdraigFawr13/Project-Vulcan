@@ -9,11 +9,11 @@
 // it and from what, and it costs the Gifted one cast of rest.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { itemName } from '../core/index.ts';
-import { furnitureOf, seasonKey } from '../build/index.ts';
-import { addEntity, awake, personOf, type Schemas } from '../entity/index.ts';
+import { seasonKey } from '../build/index.ts';
+import { addEntity, awake, personOf, type Schemas, ofKind } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { giftOf, isGifted } from '../gift/index.ts';
-import { itemsOf, speedOf, takeFrom } from '../goods/index.ts';
+import { speedOf, takeFrom } from '../goods/index.ts';
 import { changeNeed, needOf } from '../needs/index.ts';
 import { canReach, walkAt } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -54,7 +54,7 @@ export function canEnchant(ctx: SystemContext, p: EntityRow, starting = true): b
 
 /** The forge standing, if one does. */
 const forgeOf = (world: WorldState): EntityRow | undefined =>
-  furnitureOf(world).find((f) => f['kind'] === 'forge' && f['state'] === 'built');
+  ofKind(world, 'furniture', 'forge').find((f) => f['state'] === 'built');
 
 /** The smith to work beside `p`: the awake, grown one (not `p`) with the most smithing. */
 export function smithFor(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
@@ -135,7 +135,7 @@ export function takeUpEnchant(ctx: SystemContext, p: EntityRow): boolean {
     Object.assign(p, { job, what: ENCHANT, target: forge.id, work: -1, make: '' });
     return true;
   }
-  if (itemsOf(world).some((i) => i['kind'] === ench.stone)) return false;
+  if (ofKind(world, 'item', ench.stone).length > 0) return false;
   const spot = goToSpot(ctx, p);
   if (!spot) return false;
   Object.assign(p, { job, what: DIG, target: -1, work: -1, make: `${spot.x},${spot.y}` });

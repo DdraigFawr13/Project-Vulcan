@@ -18,7 +18,7 @@ import { loseRows } from './flooded.ts';
 import { shrunkWater, witherLine } from '../weather/index.ts';
 import { byDitch } from './landlaw.ts';
 import { addMemory } from '../needs/index.ts';
-import { rowBlessed } from '../entity/index.ts';
+import { rowBlessed, entityIf } from '../entity/index.ts';
 
 const ints = (f: EntityRow, key: string): number[] => f[key] as number[];
 
@@ -162,9 +162,7 @@ function dryLoss(ctx: SystemContext, f: EntityRow): void {
     // The one who sowed it remembers (6F Slice 4, V-291 q5): it weighs on the land law.
     const farmer = f['farmer'] as number;
     loseRows(ctx, f, parched, 'field.withered', wither);
-    const alive = (world.entities['person'] ?? []).some(
-      (p) => p.id === farmer && p['status'] === 'alive',
-    );
+    const alive = !!entityIf(world, 'person', farmer, (p) => p['status'] === 'alive');
     if (alive) addMemory(ctx, farmer, content.seasons.ditch.withered, f['last'] as number);
     return;
   }

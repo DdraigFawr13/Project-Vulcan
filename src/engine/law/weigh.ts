@@ -1,6 +1,7 @@
 // How a person weighs a law's setting (P4.8, V-091): willingness from mood, low needs, traits,
 // held memories, their roles and ambition (P6.4), the colony (P6.6) and the season, each named
 // for and against so the reason can be read. All the numbers are content (laws.json).
+import { ofPerson, entityOf } from '../entity/index.ts';
 import type { EngineContent, LawSettingDef, WorldState } from '../core/index.ts';
 import { storeLasts } from '../goods/index.ts';
 import { memoriesOf, moodOf, needOf } from '../needs/index.ts';
@@ -77,7 +78,7 @@ function magicPart(
   s: LawSettingDef,
 ): void {
   if (!s.magic) return;
-  const p = (world.entities['person'] ?? []).find((q) => q.id === person);
+  const p = entityOf(world, 'person', person);
   const magic = content.cultures.find((c) => c.id === p?.['culture'])?.magic ?? '';
   add(t, s.magic[magic] ?? 0, content.laws.words.magic?.[magic] ?? magic);
 }
@@ -119,7 +120,7 @@ function heldParts(
   magicPart(t, world, content, person, s);
   const own = ownCustom(world, content, person, s);
   if (own) add(t, own.by, own.word);
-  for (const r of (world.entities['trait'] ?? []).filter((x) => x['person'] === person)) {
+  for (const r of ofPerson(world, 'trait', person)) {
     const name = content.traits.find((d) => d.id === r['trait'])?.name ?? (r['trait'] as string);
     add(t, s.traits[r['trait'] as string] ?? 0, name);
   }

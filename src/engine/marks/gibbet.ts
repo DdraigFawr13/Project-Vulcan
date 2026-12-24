@@ -4,7 +4,7 @@
 // Never a child (the gallows never hang one).
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { greenOf } from '../build/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, entityOf } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { besideGreen, gibbetsOf } from './tables.ts';
 
@@ -29,7 +29,7 @@ export function gibbetDay(ctx: SystemContext): void {
   const { world, content } = ctx;
   const g = content.tales.marks.gibbet;
   for (const r of gibbetsOf(world)) {
-    const name = (world.entities['person'] ?? []).find((p) => p.id === r['person'])?.['name'];
+    const name = entityOf(world, 'person', r['person'] as number)?.['name'];
     const since = world.tick - (r['hung'] as number);
     if (!r['down'] && since >= g.hangs * TICKS_PER_DAY)
       r['down'] = ctx.emit('mark.cutDown', {

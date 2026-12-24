@@ -7,7 +7,7 @@
 // village may ask (calls.ts), and its regard moves as a village's does. A wandering master's ask (masters.ts) is settled here too.
 import { clockAt, TICKS_PER_DAY, type EntityRow, type SimEvent } from '../core/index.ts';
 import { admit, namesOf, sendBack } from '../band/index.ts';
-import { alive, people } from '../entity/index.ts';
+import { alive, people, entityIf } from '../entity/index.ts';
 import { liveAsks } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -23,7 +23,12 @@ const MASTER = 'wanderer';
 
 /** The stranger and the partner who came with them. */
 function groupOf(ctx: SystemContext, p: EntityRow): EntityRow[] {
-  const mate = people(ctx.world).find((q) => q.id === p['partner'] && q['home'] === p['home']);
+  const mate = entityIf(
+    ctx.world,
+    'person',
+    p['partner'] as number,
+    (q) => q['home'] === p['home'],
+  );
   return mate && mate['guest'] === p['guest'] ? [p, mate] : [p];
 }
 

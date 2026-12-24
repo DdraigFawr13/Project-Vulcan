@@ -3,6 +3,7 @@
 // law's `grumble`) never touch the lord's asks, and grumblers take `asks.grumble` minutes in 100.
 // The piece lies with the cart for a carrier to set apart in the tithe barn (band askhaul.ts),
 // if it is as good as the ask wants.
+import { entityIf } from '../entity/index.ts';
 import { knackScore } from '../gift/index.ts';
 import { streamFor, type EntityRow } from '../core/index.ts';
 import { qualityOf } from '../build/index.ts';
@@ -16,7 +17,7 @@ import { firstFine } from './fine.ts';
 /** The taken-up ask `p` is working, if it is still taken up. */
 export const askFor = (ctx: SystemContext, p: EntityRow): EntityRow | undefined =>
   p['ask']
-    ? (ctx.world.entities['ask'] ?? []).find((a) => a.id === p['ask'] && a['state'] === 'taken')
+    ? entityIf(ctx.world, 'ask', p['ask'] as number, (a) => a['state'] === 'taken')
     : undefined;
 
 /** `p`'s will to keep the Lord law at Loyal (the law's start when there is no such law). */

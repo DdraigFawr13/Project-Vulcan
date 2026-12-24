@@ -1,5 +1,6 @@
 // The teaching tables and their reads (6B Bundle 6, P6.13, V-074, V-141, V-189): who is whose
 // apprentice, and who taught whom.
+import { entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
 
@@ -54,7 +55,7 @@ export const keptBooks = (world: WorldState): EntityRow[] =>
   booksOf(world).filter((b) => b['state'] === 'kept');
 /** "the book of smithing, Colm's method". */
 export function bookName(world: WorldState, content: EngineContent, book: EntityRow): string {
-  const m = (world.entities['person'] ?? []).find((p) => p.id === book['master']);
+  const m = entityOf(world, 'person', book['master'] as number);
   return `the book of ${bookWord(content, book)}, ${(m?.['name'] as string) ?? 'a master'}'s method`;
 }
 

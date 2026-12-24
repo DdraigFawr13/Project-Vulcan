@@ -5,6 +5,7 @@
 // and water shunned after one is passed over (foul.ts, P5.7). Those who hold that the lake sickens
 // in summer (6B review q3, a tale of a flux from the warm lake) pass it by in warm weather for a
 // well or running water, while there is some; the first each year writes `people.passedLake`.
+import { ofPerson } from '../entity/index.ts';
 import { WATER, yearNow, type EntityRow } from '../core/index.ts';
 import type { Spot } from '../paths/index.ts';
 import { builtHome, houseAt, mainOf, noteDrink, noteStrain } from '../build/index.ts';
@@ -65,9 +66,7 @@ function lakeBelief(ctx: SystemContext, p: EntityRow): number {
   const { world, content } = ctx;
   const sick = content.health.sick;
   if (((world.systems['weather']?.['temp'] as number | undefined) ?? 0) < sick.warmLake) return 0;
-  const row = (world.entities['belief'] ?? []).find(
-    (b) => b['person'] === p.id && b['belief'] === sick.lakeBelief,
-  );
+  const row = ofPerson(world, 'belief', p.id).find((b) => b['belief'] === sick.lakeBelief);
   return row && (row['strength'] as number) >= sick.believe ? (row['line'] as number) || -1 : 0;
 }
 

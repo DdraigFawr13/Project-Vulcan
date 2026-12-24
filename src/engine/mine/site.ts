@@ -2,9 +2,9 @@
 // `work.mine.near` tiles of it, on dry, level, open ground the band can walk to from the green.
 // Nothing marks the ground: with no seam of the metal found, no shaft is planned.
 import { dirFrom, greenOf, planAt } from '../build/index.ts';
-import type { EngineContent, Place, WorldState } from '../core/index.ts';
+import type { EngineContent, LevelState, Place, WorldState } from '../core/index.ts';
 import { besideReachable, reachFrom, walkAt } from '../paths/index.ts';
-import { deepFace } from '../map/index.ts';
+import { deepFace, layerEpoch } from '../map/index.ts';
 import { GONE, shaftsOf } from './shafts.ts';
 
 export interface ShaftSite {
@@ -139,10 +139,23 @@ export function openVein(world: WorldState, content: EngineContent, metal: strin
   const layer = map.levels[(content.features[f - 1]?.vein?.level ?? 0) - 1];
   if (!f || !layer) return false;
   const reach = reachFrom(content, map, greenOf(world));
-  for (let i = 0; i < layer.features.length; i += 1)
-    if (layer.features[i] === f && layer.known[i] === 1 && veinOpen(world, content, reach, f, i))
-      return true;
-  return false;
+  return knownVein(layer, f).some((i) => veinOpen(world, content, reach, f, i));
+}
+
+const VEINS = new WeakMap<LevelState, { epoch: number; by: Map<number, number[]> }>();
+/** The known tiles of feature `f` on a level, kept until the level changes (`layerEpoch`). */
+function knownVein(layer: LevelState, f: number): readonly number[] {
+  const epoch = layerEpoch(layer);
+  let kept = VEINS.get(layer);
+  if (kept?.epoch !== epoch) VEINS.set(layer, (kept = { epoch, by: new Map() }));
+  let tiles = kept.by.get(f);
+  if (!tiles) {
+    tiles = [];
+    for (let i = 0; i < layer.features.length; i += 1)
+      if (layer.features[i] === f && layer.known[i] === 1) tiles.push(i);
+    kept.by.set(f, tiles);
+  }
+  return tiles;
 }
 
 /** The vein tiles of `metal` the colony knows lie behind its found seams (within a tile of each

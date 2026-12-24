@@ -16,7 +16,7 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import { practise } from '../band/index.ts';
-import { addEntity, awake } from '../entity/index.ts';
+import { addEntity, awake, ofPerson } from '../entity/index.ts';
 import { highestOn, inTavern, tavernOf } from '../inn/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -33,9 +33,7 @@ export const songsOf = (world: WorldState): EntityRow[] => world.entities['song'
 function singing(ctx: SystemContext, bard: EntityRow): EntityRow {
   const { world, content } = ctx;
   const skill = content.tavern.bard.skill;
-  const row = (world.entities['skill'] ?? []).find(
-    (s) => s['person'] === bard.id && s['skill'] === skill,
-  );
+  const row = ofPerson(world, 'skill', bard.id).find((s) => s['skill'] === skill);
   if (row) return row;
   const learn = content.abilities.find((a) => a.id === skill)?.learnAttributes ?? [];
   const aptitude = Math.round(
@@ -66,9 +64,7 @@ function makeSong(ctx: SystemContext, bard: EntityRow, day: number): boolean {
   if (under) {
     Object.assign(under, { evenings: (under['evenings'] as number) + 1, day });
     if ((under['evenings'] as number) < content.tavern.bard.evenings) return true;
-    const mine = (world.entities['tale'] ?? []).find(
-      (t) => t['person'] === bard.id && t['story'] === under['story'],
-    );
+    const mine = ofPerson(world, 'tale', bard.id).find((t) => t['story'] === under['story']);
     under['made'] = ctx.emit('song.made', {
       causes: mine ? [mine['line'] as number] : [],
       actors: [bard.id],
@@ -79,8 +75,8 @@ function makeSong(ctx: SystemContext, bard: EntityRow, day: number): boolean {
   if (madeThisSeason(ctx)) return false;
   const sung = new Set(songsOf(ctx.world).map((s) => s['story'] as number));
   const stories = storiesOf(world);
-  const pick = (world.entities['tale'] ?? [])
-    .filter((t) => t['person'] === bard.id && !sung.has(t['story'] as number))
+  const pick = ofPerson(world, 'tale', bard.id)
+    .filter((t) => !sung.has(t['story'] as number))
     .map((t) => ({ t, story: stories.find((s) => s.id === t['story']) }))
     .filter(({ story }) => story && taleDef(content, story['tale'] as string)?.song)
     .sort((a, b) => b.story!.id - a.story!.id)[0];
@@ -123,9 +119,7 @@ function hear(
   const { world, content } = ctx;
   const day = today(world);
   const def = taleDef(content, story['tale'] as string)!;
-  const held = (world.entities['tale'] ?? []).find(
-    (t) => t['person'] === p.id && t['story'] === story.id,
-  );
+  const held = ofPerson(world, 'tale', p.id).find((t) => t['story'] === story.id);
   const version = { level, teller: bard.id, line, day };
   if (held) Object.assign(held, version);
   else addEntity(world, 'tale', { person: p.id, story: story.id, ...version, heard: day });

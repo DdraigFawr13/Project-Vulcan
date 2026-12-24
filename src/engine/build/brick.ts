@@ -4,7 +4,7 @@
 // bricks while the planned walls want more than the colony has (crafts/potter.ts).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { haveOf } from '../goods/index.ts';
-import { planPart, plansOf } from './plans.ts';
+import { planPart, openPlans } from './plans.ts';
 import { stationOf } from './station.ts';
 
 /** The built kiln, if there is one. */
@@ -29,7 +29,7 @@ export function bricksWanted(
   const brick = content.work.potter.brick.item;
   let need = 0;
   let plan: EntityRow | undefined;
-  for (const p of plansOf(world)) {
+  for (const p of openPlans(world)) {
     const part = planPart(content, p);
     if (p['state'] !== 'plan' || part.material !== brick) continue;
     need += Math.max(0, part.cost - (p['have'] as number));

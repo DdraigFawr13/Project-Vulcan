@@ -34,6 +34,8 @@ interface Index {
   seen: string;
   /** Line id to the owners it carries on, each with its depth. */
   by: Map<number, Map<Owner, number>>;
+  /** Lines given an owner since the index was last put in the tables' order (`tidy`). */
+  fresh: Set<number>;
 }
 const indexes = new WeakMap<WorldState, Index>();
 const notables = new WeakMap<EngineContent, Notable>();
@@ -44,7 +46,8 @@ let tableCount = 0;
 /** The tables' identity and versions, as one key. */
 function seenOf(world: WorldState): string {
   return TABLES.map((t) => {
-    const rows = tableOf(world, t);
+    const rows = world.entities[t];
+    if (!rows) return '';
     if (!tableRows.has(rows)) tableRows.set(rows, ++tableCount);
     return `${tableRows.get(rows)}.${rowsVersion(rows)}`;
   }).join(':');
@@ -58,7 +61,7 @@ function indexOf(world: WorldState): Index {
   for (const t of TABLES)
     for (const r of tableOf(world, t))
       if (r['pass']) carry(by, r['line'] as number, r['owner'] as string, r['depth'] as number);
-  const index = { seen, by };
+  const index = { seen, by, fresh: new Set<number>() };
   indexes.set(world, index);
   return index;
 }
@@ -102,7 +105,9 @@ function keep(
   addEntity(world, tableFor(owner), row);
   // The index follows the row it was built from, so it is not built again for every row.
   index.seen = seenOf(world);
-  if (pass) carry(index.by, id, owner, depth);
+  if (!pass) return;
+  carry(index.by, id, owner, depth);
+  index.fresh.add(id);
 }
 
 /** A choice's root: its `card.chosen` line, or the card's own line for Say nothing. */
@@ -165,12 +170,41 @@ function byCommand(world: WorldState, id: number): boolean {
   return cause !== undefined && findEvent(world.log, cause)?.type === 'command.applied';
 }
 
-/** Removes the `came` rows `gone` picks. */
+/** Removes the `came` rows `gone` picks, from the index too: it is long, and most of it stays. */
 function drop(world: WorldState, gone: (r: EntityRow) => boolean): void {
+  const index = indexOf(world);
+  let dropped = false;
   for (const t of TABLES) {
     const rows = tableOf(world, t);
-    if (rows.some(gone)) world.entities[t] = rows.filter((r) => !gone(r));
+    const kept: EntityRow[] = [];
+    for (const r of rows)
+      if (!gone(r)) kept.push(r);
+      else if (r['pass']) uncarry(index.by, r['line'] as number, r['owner'] as string);
+    if (kept.length === rows.length) continue;
+    world.entities[t] = kept;
+    dropped = true;
   }
+  if (dropped) tidy(world, index);
+}
+
+function uncarry(by: Index['by'], line: number, owner: Owner): void {
+  const m = by.get(line);
+  m?.delete(owner);
+  if (m && !m.size) by.delete(line);
+}
+
+/** After a drop the index reads as one built from the tables would: a line's owners in the tables'
+ * order, laws before choices (results are written in that order). */
+function tidy(world: WorldState, index: Index): void {
+  for (const line of index.fresh) {
+    const m = index.by.get(line);
+    if (!m || m.size < 2) continue;
+    const owners = [...m];
+    const of = (t: string) => owners.filter(([o]) => tableFor(o) === t);
+    index.by.set(line, new Map(TABLES.flatMap(of)));
+  }
+  index.fresh.clear();
+  index.seen = seenOf(world);
 }
 
 /** Each minute: the new lines followed from every live root. */

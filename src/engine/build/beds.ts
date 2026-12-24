@@ -1,6 +1,7 @@
 // Where people sleep (P3.7, P3.8, P5.14): which house a tile is in, whose home a house is, and the
 // free floor a bedroll is laid on. A home (P5.14) is a house with an `owner`: its owner and their
 // partner sleep there, and nobody else lays a bedroll in it.
+import { ownItems, entityOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { itemsOf } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -11,7 +12,7 @@ import { isRuin } from './ruins.ts';
 
 /** The house a row belongs to: itself, or the house a room was added to. */
 export const mainOf = (world: WorldState, h: EntityRow): EntityRow =>
-  h['of'] ? (housesOf(world).find((o) => o.id === h['of']) ?? h) : h;
+  h['of'] ? (entityOf(world, 'house', h['of'] as number) ?? h) : h;
 
 /** The rows of a house: the house and the rooms added to it. */
 export const rowsOf = (world: WorldState, main: EntityRow): EntityRow[] =>
@@ -25,7 +26,7 @@ export function houseAt(world: WorldState, x: number, y: number): EntityRow | un
 }
 
 const person = (world: WorldState, id: number): EntityRow | undefined =>
-  (world.entities['person'] ?? []).find((p) => p.id === id);
+  entityOf(world, 'person', id);
 
 /** A person's household, living, ids in order: the person and their partner, and the children
  * not yet grown who share their home (P6.1); a child's is their parents'. */
@@ -68,12 +69,8 @@ export function sleepsIn(
 ): EntityRow | undefined {
   const bed =
     bedOwnedBy(world, id) ??
-    itemsOf(world).find(
-      (i) =>
-        i['owner'] === id &&
-        i['kind'] === content.life.cart.bedroll &&
-        i['state'] === 'laid' &&
-        !i['holder'],
+    ownItems(world, id).find(
+      (i) => i['kind'] === content.life.cart.bedroll && i['state'] === 'laid' && !i['holder'],
     );
   if (!bed || bed['z'] !== 0) return undefined;
   const h = houseAt(world, bed['x'] as number, bed['y'] as number);

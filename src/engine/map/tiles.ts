@@ -147,7 +147,7 @@ export function setTile(
   layer.tileCauses[i] = cause;
   if (z > 0 && !def.stone) layer.features[i] = 0;
   layer.chunkVersions[Math.floor(y / CHUNK) * chunksAcross(map) + Math.floor(x / CHUNK)]! += 1;
-  chunkEpochs.set(map, chunkEpoch(map) + 1);
+  raised(map, layer);
 }
 
 const chunkEpochs = new WeakMap<MapState, number>();
@@ -157,13 +157,23 @@ const chunkEpochs = new WeakMap<MapState, number>();
  * none has changed. */
 export const chunkEpoch = (map: MapState): number => chunkEpochs.get(map) ?? 0;
 
+const layerEpochs = new WeakMap<MapState | LevelState, number>();
+
+/** As `chunkEpoch`, of one level alone: its ground, what is known of it and what lies in it. */
+export const layerEpoch = (layer: MapState | LevelState): number => layerEpochs.get(layer) ?? 0;
+
+const raised = (map: MapState, layer: MapState | LevelState): void => {
+  chunkEpochs.set(map, chunkEpoch(map) + 1);
+  layerEpochs.set(layer, layerEpoch(layer) + 1);
+};
+
 /** Raises the version of the chunk holding (x, y) on level `z`, so the worker resends it: for
  * changes that are not a new kind, such as a lake tile freezing. */
 export function raiseChunk(map: MapState, x: number, y: number, z = 0): void {
   const layer = layerOf(map, z);
   if (!layer) return;
   layer.chunkVersions[Math.floor(y / CHUNK) * chunksAcross(map) + Math.floor(x / CHUNK)]! += 1;
-  chunkEpochs.set(map, chunkEpoch(map) + 1);
+  raised(map, layer);
 }
 
 /** The only writer of what is built on a surface tile (P3.1): 0 for nothing, else 1 + a part

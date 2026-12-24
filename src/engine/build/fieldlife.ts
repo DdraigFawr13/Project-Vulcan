@@ -7,7 +7,7 @@
 // `finishReaping`, which write the lines.
 import { strawOf } from './straw.ts';
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity, rowBlessings } from '../entity/index.ts';
+import { addEntity, rowBlessings, entityOf } from '../entity/index.ts';
 import { broughtIn, haveOf, isTree, marksOf, stockOf } from '../goods/index.ts';
 import { addMemories } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -72,7 +72,7 @@ export function finishReaping(ctx: SystemContext, f: EntityRow, cause: number): 
   // The lord's share is of what was brought in, less the seed kept (6C Slice 2, V-222).
   broughtIn(world, content, crop.item, f['got'] as number, harvested);
   const reapers = (f['reapers'] as number[])
-    .map((id) => (world.entities['person'] ?? []).find((p) => p.id === id))
+    .map((id) => entityOf(world, 'person', id))
     .filter((p): p is EntityRow => !!p);
   const home = ctx.emit('farm.harvestHome', {
     causes: [harvested],

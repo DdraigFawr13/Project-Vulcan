@@ -2,7 +2,14 @@
 // it and the work left. Builders take plans up themselves (crafts/build.ts); this file owns the
 // rows and what happens to the map when a part is finished or taken down.
 import type { EngineContent, EntityRow, PartDef, WorldState } from '../core/index.ts';
-import { addEntity, removeEntity, wayEffect, type Schemas } from '../entity/index.ts';
+import {
+  addEntity,
+  removeEntity,
+  wayEffect,
+  type Schemas,
+  rowsVersion,
+  rowsBy,
+} from '../entity/index.ts';
 import { cutStairsAt, setBuilt } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -36,6 +43,37 @@ export const BUILD_TABLES: Schemas = {
 };
 
 export const plansOf = (world: WorldState): EntityRow[] => world.entities['plan'] ?? [];
+
+const openRows = new WeakMap<
+  readonly EntityRow[],
+  { rows: number; states: number; open: readonly EntityRow[] }
+>();
+/** How many plans changed state, in any world: one more only means the open ones are listed again. */
+let states = 0;
+
+/** Sets a plan's `state` with its other fields: every write of it comes here, for `openPlans`. */
+export function setPlan(
+  plan: EntityRow,
+  fields: { state: string; [field: string]: number | string },
+): void {
+  states += 1;
+  Object.assign(plan, fields);
+}
+
+/** The plans not built yet, in table order: a few of the many rows a town's built parts keep. */
+export function openPlans(world: WorldState): readonly EntityRow[] {
+  const rows = plansOf(world);
+  let kept = openRows.get(rows);
+  if (kept?.rows !== rowsVersion(rows) || kept.states !== states) {
+    const open = rows.filter((p) => p['state'] !== 'built');
+    openRows.set(rows, (kept = { rows: rowsVersion(rows), states, open }));
+  }
+  return kept.open;
+}
+
+/** The plan rows of house, room or work `owner`. */
+export const plansFor = (world: WorldState, owner: number): readonly EntityRow[] =>
+  rowsBy(world, 'plan', 'house', owner);
 
 export const planAt = (world: WorldState, x: number, y: number, z = 0): EntityRow | undefined =>
   plansOf(world).find((p) => p['x'] === x && p['y'] === y && p['z'] === z);
@@ -119,7 +157,7 @@ export function finishPlan(ctx: SystemContext, plan: EntityRow, cause: number, b
   if (part.kind === 'stair') cutStairsAt(ctx, x, y, z, cause);
   else setBuilt(ctx, x, y, ctx.content.buildings.parts.indexOf(part) + 1, cause);
   if (part.kind === 'wall' && z === 0) setMortar(ctx, x, y, builder);
-  Object.assign(plan, { state: 'built', done: cause, work: 0, waited: 0 });
+  setPlan(plan, { state: 'built', done: cause, work: 0, waited: 0 });
 }
 
 /** A built part falls under `cause` (a flood, 6F Slice 1): the map loses it and the row is a plan
@@ -127,7 +165,7 @@ export function finishPlan(ctx: SystemContext, plan: EntityRow, cause: number, b
 export function fallPlan(ctx: SystemContext, plan: EntityRow, cause: number): void {
   setBuilt(ctx, plan['x'] as number, plan['y'] as number, 0, cause);
   forgetMortar(ctx.world, plan['x'] as number, plan['y'] as number);
-  Object.assign(plan, {
+  setPlan(plan, {
     state: 'plan',
     have: 0,
     also: 0,

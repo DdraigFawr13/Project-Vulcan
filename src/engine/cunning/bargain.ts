@@ -15,7 +15,16 @@
 import type { EntityRow } from '../core/index.ts';
 import { itemName, TICKS_PER_DAY } from '../core/index.ts';
 import { homeName } from '../build/index.ts';
-import { addEntity, alive, darkActs, entityOf, kinOf, pathOf, personOf } from '../entity/index.ts';
+import {
+  addEntity,
+  alive,
+  darkActs,
+  entityOf,
+  kinOf,
+  pathOf,
+  personOf,
+  moveItem,
+} from '../entity/index.ts';
 import { wardOn, type Schemas } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { boutOf, homeHouse } from '../health/index.ts';
@@ -53,8 +62,8 @@ function paid(ctx: SystemContext, w: EntityRow, n: number): string {
     left -= takeFrom(world, s, Math.min(left, s['count'] as number));
   const spot = { x: w['x'] as number, y: w['y'] as number, z: w['z'] as number };
   const id = layItem(world, { kind, count: n, ...spot, made: 0 }, { owner: w.id, state: 'hid' });
-  const laid = (world.entities['item'] ?? []).find((i) => i.id === id);
-  if (laid) laid['holder'] = w.id;
+  const laid = entityOf(world, 'item', id);
+  if (laid) moveItem(laid, { holder: w.id });
   return `${n} ${itemName(content, kind).toLowerCase()}`;
 }
 

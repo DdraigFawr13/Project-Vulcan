@@ -2,7 +2,7 @@
 // stand, the larger people's custom (the first founder's on a tie), with a `law.custom` line, and
 // everyone answers it, founders of another people leaning to their own (`ownCustom`).
 import type { EngineContent, LawDef, LawSettingDef, WorldState } from '../core/index.ts';
-import { addEntity, alive } from '../entity/index.ts';
+import { addEntity, alive, entityOf } from '../entity/index.ts';
 import { recordOf } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { answerAll } from './answer.ts';
@@ -55,7 +55,7 @@ export function ownCustom(
 ): { by: number; word: string } | undefined {
   const def = content.laws.laws.find((l) => l.settings.includes(s));
   if (!def?.customs || !def.own) return undefined;
-  const p = (world.entities['person'] ?? []).find((q) => q.id === person);
+  const p = entityOf(world, 'person', person);
   const culture = content.cultures.find((c) => c.id === p?.['culture']);
   if (!culture) return undefined;
   const mine = customFor(def, culture.id).id === s.id;

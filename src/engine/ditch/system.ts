@@ -2,7 +2,7 @@
 // wanted, the leat a low-water mill wants, and each spring the ditches silting.
 import { clockAt, TICKS_PER_DAY, yearNow } from '../core/index.ts';
 import { ditchesOf } from '../build/index.ts';
-import { removeEntity } from '../entity/index.ts';
+import { removeEntity, entityIf } from '../entity/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { carriesOf, DITCH_TABLES, noteCarrying } from './tables.ts';
@@ -24,9 +24,7 @@ function rememberCarrying(ctx: SystemContext): void {
   for (const person of open as Set<number>) {
     const rows = carriesOf(world).filter((x) => x['person'] === person);
     const minutes = rows.reduce((n, x) => n + (x['minutes'] as number), 0);
-    const alive = (world.entities['person'] ?? []).some(
-      (p) => p.id === person && p['status'] === 'alive',
-    );
+    const alive = !!entityIf(world, 'person', person, (p) => p['status'] === 'alive');
     if (minutes < dial.remember * 60 || !alive) continue;
     const most = [...rows].sort((a, b) => (b['minutes'] as number) - (a['minutes'] as number));
     const cause = most.find((x) => (x['line'] as number) > 0)?.['line'] as number | undefined;

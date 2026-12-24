@@ -5,7 +5,7 @@
 // homes.ts plans one sized for them through the house wants; once it stands they move, and the old
 // home is left free for others. Nobody is told to move (V-041).
 import { TICKS_PER_DAY, type EntityRow, type WorldState } from '../core/index.ts';
-import { alive } from '../entity/index.ts';
+import { alive, moveItem } from '../entity/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { householdOf, rowsOf } from './beds.ts';
@@ -101,6 +101,6 @@ export function leaveOutgrown(ctx: SystemContext): void {
         old: sizeOf(content, old).name,
       },
     });
-    Object.assign(old, { owner: 0, outgrown: 0 });
+    moveItem(old, { owner: 0, outgrown: 0 });
   }
 }

@@ -3,8 +3,9 @@
 // their own bed or bedroll if they can get to it, take their leisure in the evening or when bored, and
 // otherwise stroll near the camp. What they are doing is the `doing` field, which the needs
 // system reads each hour; none of it is a ledger line until a need crosses its warning line.
+import { ownItems, ofKind } from '../entity/index.ts';
 import { clockAt, type EntityRow } from '../core/index.ts';
-import { haveOf, itemsAt, itemsOf } from '../goods/index.ts';
+import { haveOf, itemsAt } from '../goods/index.ts';
 import { armOut } from '../health/index.ts';
 import { needOf } from '../needs/index.ts';
 import { lostMinute } from '../workings/index.ts';
@@ -112,13 +113,19 @@ function nearestFood(
   let far = Infinity;
   let meal: EntityRow | undefined;
   let mealFar = Infinity;
-  for (const i of itemsOf(ctx.world)) {
-    if (i['holder'] || !edible(ctx, i['kind'] as string, desperate) || !ok(i)) continue;
-    const d =
-      Math.max(Math.abs((i['x'] as number) - x), Math.abs((i['y'] as number) - y)) +
-      Math.abs((i['z'] as number) - z) * 100;
-    if (d < far) [best, far] = [i, d];
-    if (cooked(ctx, i) && d < mealFar) [meal, mealFar] = [i, d];
+  // Kind by kind, a tie going to the first in the table (the lower id), as one walk would.
+  for (const kind in ctx.content.life.eat) {
+    const items = ofKind(ctx.world, 'item', kind);
+    if (!items.length || !edible(ctx, kind, desperate)) continue;
+    for (const i of items) {
+      if (i['holder'] || !ok(i)) continue;
+      const d =
+        Math.max(Math.abs((i['x'] as number) - x), Math.abs((i['y'] as number) - y)) +
+        Math.abs((i['z'] as number) - z) * 100;
+      if (d < far || (d === far && i.id < best!.id)) [best, far] = [i, d];
+      if ((d < mealFar || (d === mealFar && i.id < meal!.id)) && cooked(ctx, i))
+        [meal, mealFar] = [i, d];
+    }
   }
   return meal && mealFar <= far + ctx.content.work.cook.prefer ? meal : best;
 }
@@ -148,8 +155,7 @@ const underWater = (ctx: SystemContext, bed: EntityRow): boolean =>
  * left for a dry floor elsewhere (6F Slice 1). */
 function bedFor(ctx: SystemContext, p: EntityRow): Spot | undefined {
   const own =
-    bedOwnedBy(ctx.world, p.id) ??
-    itemsOf(ctx.world).find((i) => i['owner'] === p.id && i['state'] === 'laid');
+    bedOwnedBy(ctx.world, p.id) ?? ownItems(ctx.world, p.id).find((i) => i['state'] === 'laid');
   if (!own) return undefined;
   return underWater(ctx, own) ? bedSpot(ctx.world, ctx.content) : spotOf(own);
 }

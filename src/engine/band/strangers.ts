@@ -5,7 +5,7 @@
 // (verdict.ts). Nobody is placed or admitted by the player (V-041): the Strangers law only settles
 // a split. All numbers are content (strangers.json).
 import { clockAt, heldTownPath, type EntityRow, type WorldState } from '../core/index.ts';
-import { people } from '../entity/index.ts';
+import { entityOf } from '../entity/index.ts';
 import { findEvent } from '../log/index.ts';
 import { neighboursOf } from '../region/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
@@ -133,7 +133,7 @@ function strangersMinute(ctx: SystemContext): void {
       p['status'] = 'gone';
       continue;
     }
-    const mate = people(world).find((q) => q.id === p['partner']);
+    const mate = entityOf(world, 'person', p['partner'] as number);
     // A couple stands together: the first of the two speaks for both, once both are there.
     if (mate && mate.id < p.id && mate['status'] === 'stranger') continue;
     const group = mate?.['status'] === 'stranger' ? [p, mate] : [p];

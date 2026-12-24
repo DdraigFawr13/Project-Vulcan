@@ -4,7 +4,7 @@
 // sleepers lacking one. The bench comes before any of it. A piece is sited by its kind's `place`
 // hint, away from the door and its way in, which always stays clear; it blocks no one's way.
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, ofPerson, ofKind } from '../entity/index.ts';
 import { itemsOf, raiseStock } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { anyBench, bedOwnedBy, furnitureOf } from './furniture.ts';
@@ -179,7 +179,7 @@ function cheb(f: Floor, a: number, b: number): number {
 const apart = (f: Floor, i: number, from: number[]) =>
   Math.min(99, ...from.map((j) => cheb(f, i, j)));
 const awayDoor = (f: Floor, i: number) => Math.min(3, apart(f, i, f.room.doorTiles));
-const ofKind = (f: Floor, k: string) =>
+const tilesOfKind = (f: Floor, k: string) =>
   f.pieces.filter((p) => p['kind'] === k).map((p) => idxOf(f, p));
 
 function best(list: number[], score: (i: number) => number): number | undefined {
@@ -191,7 +191,7 @@ function best(list: number[], score: (i: number) => number): number | undefined 
 
 /** Free tiles beside a piece of kind `k`. */
 function beside(f: Floor, k: string): number[] {
-  const near = ofKind(f, k).flatMap((j) => [j - 1, j + 1, j - f.width, j + f.width]);
+  const near = tilesOfKind(f, k).flatMap((j) => [j - 1, j + 1, j - f.width, j + f.width]);
   return f.free.filter((i) => near.includes(i));
 }
 
@@ -206,7 +206,7 @@ function pickTile(f: Floor, place: string): number | undefined {
   const rolls = f.lying
     .filter((it) => it['kind'] === f.content.life.cart.bedroll)
     .map((e) => idxOf(f, e));
-  const beds = [...ofKind(f, 'bed'), ...rolls];
+  const beds = [...tilesOfKind(f, 'bed'), ...rolls];
   return best(
     walls.length ? walls : f.free,
     (i) => 1000 * awayDoor(f, i) + (f.kind === 'bed' ? 0 : apart(f, i, beds)),
@@ -237,7 +237,7 @@ function facingOf(f: Floor, pick: number): string {
   const wall = wallSide(f, pick);
   if (f.kind === 'bed') return wall && (wall[0] === 'n' || wall[0] === 's') ? 'v' : 'h';
   if (f.kind === 'chair') {
-    const t = ofKind(f, 'table')[0];
+    const t = tilesOfKind(f, 'table')[0];
     return t === undefined ? 's' : dirOf(xyOf(f, t).x - x, xyOf(f, t).y - y);
   }
   return wall ? DIRS[(DIRS.indexOf(wall) + 2) % 4]![0] : 's';
@@ -256,11 +256,8 @@ export function lacks(world: WorldState, content: EngineContent, rr: RoomRow) {
   const inside = new Set(rr.room.tiles);
   const width = world.map.width;
   const have = (k: string) =>
-    furnitureOf(world).filter(
-      (f) =>
-        f['kind'] === k &&
-        f['z'] === 0 &&
-        inside.has((f['y'] as number) * width + (f['x'] as number)),
+    ofKind(world, 'furniture', k).filter(
+      (f) => f['z'] === 0 && inside.has((f['y'] as number) * width + (f['x'] as number)),
     ).length;
   return kinds.map((w) => {
     const need = 'count' in w ? w.count : w.per === 'sleeper' ? rr.room.sleepers : 1;
@@ -279,11 +276,8 @@ function spareBed(
   const inside = new Set(room.tiles);
   const width = world.map.width;
   // Beds here, counting those still planned.
-  const beds = furnitureOf(world).filter(
-    (f) =>
-      f['kind'] === 'bed' &&
-      f['z'] === 0 &&
-      inside.has((f['y'] as number) * width + (f['x'] as number)),
+  const beds = ofKind(world, 'furniture', 'bed').filter(
+    (f) => f['z'] === 0 && inside.has((f['y'] as number) * width + (f['x'] as number)),
   ).length;
   // The sickroom (P5.6) wants its `health.sickroom.beds`, the sick-house (P6.5) its own.
   const need = (h['sick'] === 2 ? content.health.sickhouse : content.health.sickroom).beds;
@@ -335,9 +329,7 @@ export function planBench(ctx: SystemContext): void {
   if (anyBench(world) || !nextWant(world, content)) return;
   const trade = content.jobs.find((j) => j.id === content.buildings.furniture.job)?.skill;
   const skill = (p: EntityRow) =>
-    (world.entities['skill'] ?? []).find((s) => s['person'] === p.id && s['skill'] === trade)?.[
-      'level'
-    ] as number;
+    ofPerson(world, 'skill', p.id).find((s) => s['skill'] === trade)?.['level'] as number;
   const maker = (world.entities['person'] ?? [])
     .filter((p) => p['status'] === 'alive')
     .reduce<EntityRow | undefined>((b, p) => (!b || skill(p) > skill(b) ? p : b), undefined);
@@ -366,8 +358,8 @@ export function planBench(ctx: SystemContext): void {
  * beds owned, people crowded, bedrolls laid. A want searched for in vain need not be searched for again until it
  * changes. Always 1 or more. */
 export function wantSignature(world: WorldState, content: EngineContent): number {
-  const rolls = itemsOf(world).filter(
-    (i) => i['kind'] === content.life.cart.bedroll && i['state'] === 'laid' && !i['holder'],
+  const rolls = ofKind(world, 'item', content.life.cart.bedroll).filter(
+    (i) => i['state'] === 'laid' && !i['holder'],
   );
   const pieces = furnitureOf(world);
   let sig = 1 + rolls.length;

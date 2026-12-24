@@ -3,6 +3,7 @@
 // accident.ts); who finds, carries, binds, dresses and buries them is the people's (people/
 // care.ts, nurse.ts, burial.ts). Illness runs its course hourly first (sick.ts, P5.7). `hurt`
 // and `sicken` are test-mode tools (V-041): a wound or an illness given by hand.
+import { entityOf } from '../entity/index.ts';
 import { clockAt } from '../core/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { buryAtDayEnd, unburiedHour } from './death.ts';
@@ -14,7 +15,7 @@ import { HEALTH_TABLES, partDef, wound } from './wounds.ts';
 /** `hurt {person, part, severity}` (test mode): a cut there, as if it had happened. */
 function hurt(ctx: SystemContext, data: Readonly<Record<string, unknown>>, cause: number): void {
   const { world, content } = ctx;
-  const p = (world.entities['person'] ?? []).find((q) => q.id === data['person']);
+  const p = entityOf(world, 'person', data['person'] as number);
   const sev = content.health.severities.find((s) => s.id === data['severity']);
   const part = partDef(content, data['part'] as string);
   const reason =
@@ -48,7 +49,7 @@ function hurt(ctx: SystemContext, data: Readonly<Record<string, unknown>>, cause
 
 /** `sicken {person, ill}` (test mode, P5.7): the illness, showing now. */
 function sicken(ctx: SystemContext, data: Readonly<Record<string, unknown>>, cause: number): void {
-  const p = (ctx.world.entities['person'] ?? []).find((q) => q.id === data['person']);
+  const p = entityOf(ctx.world, 'person', data['person'] as number);
   const reason =
     !p || p['status'] !== 'alive'
       ? 'no such person alive'

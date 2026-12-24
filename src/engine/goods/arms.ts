@@ -4,14 +4,12 @@
 // arms trades (what someone still lacks).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { itemsByKind, takeFrom } from './stacks.ts';
-import { removeEntity } from '../entity/index.ts';
+import { removeEntity, moveItem, ownItems } from '../entity/index.ts';
 import { HELD } from './tools.ts';
 
 /** The items of `kind` `person` holds. */
 export function armsHeld(world: WorldState, person: number, kind: string): EntityRow[] {
-  return (itemsByKind(world).get(kind) ?? []).filter(
-    (i) => i['owner'] === person && i['state'] === 'held',
-  );
+  return ownItems(world, person).filter((i) => i['kind'] === kind && i['state'] === 'held');
 }
 
 /** How many of `kind` `person` holds (arrows count each). */
@@ -56,7 +54,7 @@ export function giveArms(world: WorldState, item: EntityRow, person: number): vo
     removeEntity(world, 'item', item.id);
     return;
   }
-  Object.assign(item, { owner: person, state: 'held', holder: 0, ...HELD });
+  moveItem(item, { owner: person, state: 'held', holder: 0, ...HELD });
 }
 
 /** Arms set on a weapon rack (P8 Slice 3 part 3, V-386) lie on its tile in this state: nobody's,

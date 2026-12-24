@@ -3,8 +3,9 @@
 // some hours after they would first have gone to eat (`seek` above `low`), so something kept them.
 // The law's, the health system's and the mind's rows are read here as data: those modules import
 // this one.
+import { ofPerson, ofKind } from '../entity/index.ts';
 import type { EntityRow, WorldState } from '../core/index.ts';
-import { foodGoneLine, itemsOf } from '../goods/index.ts';
+import { foodGoneLine } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { hurtLineOf } from './alerts.ts';
 
@@ -17,20 +18,16 @@ export interface Hunger {
 /** Whether any food is left in the valley, but the seed kept for the fields. */
 function foodLeft(ctx: SystemContext): boolean {
   const { eat, lastResort } = ctx.content.life;
-  return itemsOf(ctx.world).some(
-    (i) => eat[i['kind'] as string] !== undefined && !lastResort.includes(i['kind'] as string),
+  return Object.keys(eat).some(
+    (k) => !lastResort.includes(k) && ofKind(ctx.world, 'item', k).length > 0,
   );
 }
 
 /** Their answer to the Rations law when they keep it and have eaten today's share (the law's
  * `rationed`: only a setting with a share is answered). */
 const shareEaten = (world: WorldState, person: number): EntityRow | undefined =>
-  (world.entities['answer'] ?? []).find(
-    (a) =>
-      a['person'] === person &&
-      a['law'] === 'rations' &&
-      a['answer'] !== 'refuses' &&
-      (a['left'] as number) <= 0,
+  ofPerson(world, 'answer', person).find(
+    (a) => a['law'] === 'rations' && a['answer'] !== 'refuses' && (a['left'] as number) <= 0,
   );
 
 /** What keeps `p` hungry now, or none when nothing on record does. `since` is their food need's

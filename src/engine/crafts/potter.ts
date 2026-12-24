@@ -10,9 +10,17 @@
 // (`clayWanted`, clay.ts).
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { atYard, bricksWanted, clayMortarWanted, kilnOf, yardKiln } from '../build/index.ts';
-import { addEntity, wayEffect } from '../entity/index.ts';
+import {
+  addEntity,
+  wayEffect,
+  heldItems,
+  moveItem,
+  ofKind,
+  entityOf,
+  ofKinds,
+} from '../entity/index.ts';
 import { potsAt } from '../keep/index.ts';
-import { depotAt, inStore, itemsOf, layItem, takeFrom } from '../goods/index.ts';
+import { depotAt, inStore, layItem, takeFrom } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, canStandBeside, declineIfUnable, fetchKind, goBeside } from '../band/index.ts';
 import { layAll, outranked, people, practise, priorityLine, reachableOf } from '../band/index.ts';
@@ -38,11 +46,9 @@ const stored =
 
 /** The grain, oats and beans lying in walled stores. */
 const grainIn = (ctx: SystemContext): EntityRow[] =>
-  itemsOf(ctx.world).filter(
+  ofKinds(ctx.world, 'item', ctx.content.work.potter.kinds).filter(
     (i) =>
-      !i['holder'] &&
-      ctx.content.work.potter.kinds.includes(i['kind'] as string) &&
-      !!depotAt(ctx.world, i['x'] as number, i['y'] as number, i['z'] as number),
+      !i['holder'] && !!depotAt(ctx.world, i['x'] as number, i['y'] as number, i['z'] as number),
   );
 
 /** The stack with the most grain beyond what its pots cover, ties in tile order. */
@@ -70,7 +76,7 @@ function potsWanted(ctx: SystemContext): number {
     (n, c) => n + ((c['pots'] as number) ?? 0),
     0,
   );
-  const free = sum(itemsOf(world).filter((i) => i['kind'] === def.pot.item));
+  const free = sum(ofKind(world, 'item', def.pot.item));
   return Math.ceil(sum(grainIn(ctx)) / def.holds) - placed - free;
 }
 
@@ -109,11 +115,8 @@ function kilnFor(ctx: SystemContext, p: EntityRow) {
 /** How many of `kind` `p` holds. */
 const heldOf = (ctx: SystemContext, p: EntityRow, kind: string): number =>
   sum(
-    itemsOf(ctx.world).filter(
-      (i) =>
-        i['holder'] === p.id &&
-        i['kind'] === kind &&
-        !['worn', 'hid'].includes(i['state'] as string),
+    heldItems(ctx.world, p.id).filter(
+      (i) => i['kind'] === kind && !['worn', 'hid'].includes(i['state'] as string),
     ),
   );
 
@@ -134,7 +137,7 @@ function choose(ctx: SystemContext, p: EntityRow): Task | undefined {
   const site = kilnFor(ctx, p);
   if (!site) return undefined;
   const away = (i: EntityRow) => !inYard(ctx)(i);
-  const free = sum(itemsOf(world).filter((i) => i['kind'] === def.pot.item && away(i)));
+  const free = sum(ofKind(world, 'item', def.pot.item).filter((i) => away(i)));
   if (free > 0 && neediest(ctx) && reachableOf(ctx, p, def.pot.item, away) > 0) return 'carry';
   if (fuelOf(ctx, p) < def.fuel) return undefined;
   if (reachableOf(ctx, p, def.clayItem, site.clay) < def.clay) return undefined;
@@ -148,7 +151,7 @@ function whyOf(ctx: SystemContext, task: Task): string {
   if (task !== 'brick')
     return `${sum(grainIn(ctx))} grain and roots in the stores would keep longer in pots`;
   const plan = bricksWanted(world, content).plan;
-  const house = (world.entities['house'] ?? []).find((h) => h.id === plan?.['house']);
+  const house = entityOf(world, 'house', plan?.['house'] as number);
   return `the ${(house?.['size'] as string | undefined) ?? 'house'} wants bricks for its walls`;
 }
 
@@ -265,14 +268,14 @@ export function potting(ctx: SystemContext, p: EntityRow): boolean {
       return true;
     }
     const id = layItem(world, { kind: def.pot.item, count: 1, ...here, made: p['took'] as number });
-    itemsOf(world).find((i) => i.id === id)!['holder'] = p.id;
+    moveItem(entityOf(world, 'item', id)!, { holder: p.id });
     p['make'] = 'carry';
     return true;
   }
   const got = fetchKind(ctx, p, def.pot.item, 1);
   if (got === 'none') return stop(p);
   if (got === 'walking') return true;
-  const pot = itemsOf(world).find((i) => i['holder'] === p.id && i['kind'] === def.pot.item)!;
+  const pot = heldItems(world, p.id).find((i) => i['kind'] === def.pot.item)!;
   const stack = neediest(ctx);
   if (!stack) {
     // No stack wants it now: it is laid down where they stand.

@@ -16,17 +16,8 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { addEntity, removeEntity } from '../entity/index.ts';
-import {
-  inStore,
-  isTree,
-  itemsOf,
-  layItem,
-  marksOf,
-  raiseStock,
-  shortOf,
-  stockOf,
-} from '../goods/index.ts';
+import { addEntity, removeEntity, ofKind, ofKinds } from '../entity/index.ts';
+import { inStore, isTree, layItem, marksOf, raiseStock, shortOf, stockOf } from '../goods/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { PITS_KIND, wantOf } from './houses.ts';
@@ -42,12 +33,9 @@ export const livePits = (world: WorldState): EntityRow | undefined =>
 
 /** How many of these item kinds lie in a store, free of any hand. */
 export const storedOf = (world: WorldState, kinds: readonly string[]): number =>
-  itemsOf(world)
+  ofKinds(world, 'item', kinds)
     .filter(
-      (i) =>
-        kinds.includes(i['kind'] as string) &&
-        !i['holder'] &&
-        inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
+      (i) => !i['holder'] && inStore(world, i['x'] as number, i['y'] as number, i['z'] as number),
     )
     .reduce((n, i) => n + (i['count'] as number), 0);
 
@@ -177,7 +165,7 @@ export function planPits(ctx: SystemContext, green: Spot, sent = 0): void {
   if (state['pitsNoGround'] && !sent && world.tick < (state['pitsTried'] ?? 0) + TICKS_PER_DAY)
     return;
   state['pitsTried'] = world.tick;
-  const first = itemsOf(world).find((i) => i['kind'] === hide && !i['holder']);
+  const first = ofKind(world, 'item', hide).find((i) => !i['holder']);
   const plate = stockOf(world, content.clothes.good);
   const want = wantOf(world, content, PITS_KIND);
   const causes = [

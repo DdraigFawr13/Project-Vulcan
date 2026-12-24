@@ -3,8 +3,8 @@
 // clothes.json `change` per cent, walks to the warmest spare of that slot lying in a store, puts it
 // on and leaves the old one, with one line. A fine new garment leaves the `fine` memory.
 import type { EntityRow } from '../core/index.ts';
-import { removeEntity } from '../entity/index.ts';
-import { garmentOf, itemsOf, leftOf, sparesOf, wornIn } from '../goods/index.ts';
+import { removeEntity, moveItem, entityIf } from '../entity/index.ts';
+import { garmentOf, leftOf, sparesOf, wornIn } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { people, same, spotOf, walkTo } from '../band/index.ts';
@@ -45,13 +45,13 @@ export function takeUpChange(ctx: SystemContext, p: EntityRow): boolean {
 /** One minute of the errand; false when it is done or the spare has gone. */
 export function changing(ctx: SystemContext, p: EntityRow): boolean {
   const { world, content } = ctx;
-  const spare = itemsOf(world).find((i) => i.id === p['target'] && !i['holder']);
+  const spare = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   const g = spare && garmentOf(content, spare['kind'] as string);
   if (!spare || !g) return stop(p);
   if (!same(spotOf(spare), spotOf(p))) return walkTo(ctx, p, spotOf(spare)) || stop(p);
   const old = wornIn(world, content, p.id, g.slot);
   if (old) removeEntity(world, 'item', old.id);
-  Object.assign(spare, { holder: p.id, owner: p.id, state: 'worn' });
+  moveItem(spare, { holder: p.id, owner: p.id, state: 'worn' });
   const what = itemName(ctx.content, spare['kind'] as string);
   const line = ctx.emit('people.changed', {
     causes: [spare['made'] as number].filter((l) => l > 0),

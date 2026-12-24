@@ -1,4 +1,5 @@
 // What a miner is doing (P4.1): the task, who else is on which tile, starting and stopping it.
+import { moveItem } from '../entity/index.ts';
 import { beginSearch, type SearchBegin } from '../mine/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { loadOf } from '../goods/index.ts';
@@ -58,7 +59,7 @@ export function start(ctx: SystemContext, p: EntityRow, t: Task): void {
  * they stand, not kept. */
 export function stop(ctx: SystemContext, p: EntityRow): false {
   const load = loadOf(ctx.world, p.id);
-  if (load) Object.assign(load, { ...spotOf(p), holder: 0 });
+  if (load) moveItem(load, { ...spotOf(p), holder: 0 });
   p['job'] = '';
   p['task'] = '';
   p['target'] = -1;

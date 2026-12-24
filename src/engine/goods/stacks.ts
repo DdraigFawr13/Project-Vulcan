@@ -2,7 +2,7 @@
 // it) and the ledger line that made or brought it. One stack of a kind and quality a tile, up to
 // the kind's stack size (life.json `stacks`); an item used up is removed (entity MODULE.md).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { addEntity, removeEntity, rowsVersion, type Schemas } from '../entity/index.ts';
+import { addEntity, removeEntity, rowsVersion, type Schemas, heldItems } from '../entity/index.ts';
 import { noteUse } from './trips.ts';
 
 export const GOODS_TABLES: Schemas = {
@@ -119,7 +119,7 @@ export function layItem(
 /** What `person` is carrying to put down somewhere: the item they hold, not the clothes they wear. */
 const NOT_LOADS = new Set(['worn', 'hid', 'hoard']);
 export const loadOf = (world: WorldState, person: number): EntityRow | undefined =>
-  itemsOf(world).find((i) => i['holder'] === person && !NOT_LOADS.has(i['state'] as string));
+  heldItems(world, person).find((i) => !NOT_LOADS.has(i['state'] as string));
 
 /** Takes up to `count` from a stack; the stack goes when emptied. Returns how many were taken. A
  * carried load used up by someone not hauling it is a trip's end (trips.ts). */

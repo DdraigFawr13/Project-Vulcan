@@ -10,7 +10,7 @@
 import type { CallingTest, EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { lower } from '../core/index.ts';
 import { piecesOf } from '../build/index.ts';
-import { holyStone, pathOf, personOf, skyNeed, stoneName } from '../entity/index.ts';
+import { holyStone, pathOf, personOf, skyNeed, stoneName, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { giftOf, isGifted } from '../gift/index.ts';
 import type { Measure } from './bar.ts';
@@ -47,8 +47,8 @@ const cursesBy = (world: WorldState, p: EntityRow): EntityRow[] =>
 function kindnessTest(world: WorldState, p: EntityRow, t: CallingTest): Measure {
   const cursed = new Set(cursesBy(world, p).map((r) => r['target'] as number));
   const ids = (t.id ?? '').split('|');
-  const m = (world.entities['memory'] ?? [])
-    .filter((x) => x['person'] === p.id && (x['until'] as number) > world.tick)
+  const m = ofPerson(world, 'memory', p.id)
+    .filter((x) => (x['until'] as number) > world.tick)
     .filter((x) => ids.includes(x['memory'] as string) && cursed.has(x['about'] as number))
     .sort((a, b) => (b['line'] as number) - (a['line'] as number))[0];
   const who = m && personOf(world, m['about']);

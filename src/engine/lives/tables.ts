@@ -1,7 +1,7 @@
 // The lives table and its reads (Phase 8P Slice 6, V-420).
 import type { EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
-import { tableOf } from '../entity/index.ts';
+import { ofPerson } from '../entity/index.ts';
 
 export const LIVES_TABLES: Schemas = {
   /** One person's life in short: the line they came by, each moment's ledger line with the entry of
@@ -13,7 +13,7 @@ export const LIVES_TABLES: Schemas = {
 
 /** The life kept of `person`. */
 export const lifeRow = (world: WorldState, person: number): EntityRow | undefined =>
-  tableOf(world, 'life').find((r) => r['person'] === person);
+  ofPerson(world, 'life', person)[0];
 
 const HERE = new Set(['alive', 'away', 'outlaw']);
 

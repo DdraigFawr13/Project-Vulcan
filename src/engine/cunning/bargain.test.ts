@@ -19,6 +19,7 @@ import { mootTrace } from './trace.ts';
 import { doHarm, lameHour, pickHarm } from './harm.ts';
 import { tileYield } from '../build/index.ts';
 import { byTrust, measure } from '../calling/index.ts';
+import { moveItem } from '../entity/index.ts';
 
 const content = withoutAccidents(game);
 const sim = createSim(content);
@@ -180,7 +181,7 @@ describe('the bargain-witch', () => {
       { owner: b.id, state: 'hid' },
     );
     const stash = itemsOf(w).find((i) => i['kind'] === 'bread' && i['owner'] === b.id)!;
-    stash['holder'] = b.id;
+    moveItem(stash, { holder: b.id });
     run(w);
     const found = lines(w, 'cunning.eased')[0]!;
     expect(String(found.data['deed'])).toContain('4 loaves of bread');

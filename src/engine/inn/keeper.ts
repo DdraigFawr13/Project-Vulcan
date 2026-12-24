@@ -5,7 +5,7 @@
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { levelOf } from '../band/index.ts';
 import { tavernHouse } from '../build/index.ts';
-import { addEntity } from '../entity/index.ts';
+import { addEntity, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { tavernOf } from './tables.ts';
@@ -23,7 +23,7 @@ export function nameTavern(ctx: SystemContext): void {
 }
 
 const hasTrait = (world: WorldState, p: EntityRow, trait: string): boolean =>
-  (world.entities['trait'] ?? []).some((t) => t['person'] === p.id && t['trait'] === trait);
+  ofPerson(world, 'trait', p.id).some((t) => t['trait'] === trait);
 
 /** The roles one person should not hold all at once while others tie: the innkeeper, the
  * schoolroom's teacher (engine teach's `school` rows, read here as teach reads this module) and
@@ -70,9 +70,7 @@ export function chooseKeeper(ctx: SystemContext): void {
   t['keeper'] = id;
   if (!best) return;
   const first = levelOf(world, content, best.id, job) < content.work.priority.start;
-  const prio = (world.entities['priority'] ?? []).find(
-    (r) => r['person'] === best.id && r['job'] === job,
-  );
+  const prio = ofPerson(world, 'priority', best.id).find((r) => r['job'] === job);
   t['kept'] = ctx.emit('tavern.keeper', {
     causes: [t['line'] as number, ...(prio ? [prio['line'] as number] : [])],
     actors: [best.id],

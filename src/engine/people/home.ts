@@ -4,6 +4,7 @@
 // has space (P3.8). Once their own home stands (P5.14) they carry their bedroll there, one
 // taken from the store if they slept in a bed; the bed left behind is free. One line each, citing the house built. Claiming beds properly
 // comes with furniture and ownership (P3.4, P3.5).
+import { ownItems, moveItem, ofKind } from '../entity/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { bedOwnedBy, bedSpot, builtHome, homeOf, houseAt, mainOf, roomAt } from '../build/index.ts';
 import { itemsOf, layItem } from '../goods/index.ts';
@@ -12,9 +13,8 @@ import type { SystemContext } from '../sim/index.ts';
 import { same, spotOf, walkTo } from '../band/index.ts';
 
 const ownBed = (ctx: SystemContext, p: EntityRow, held: boolean): EntityRow | undefined =>
-  itemsOf(ctx.world).find(
+  ownItems(ctx.world, p.id).find(
     (i) =>
-      i['owner'] === p.id &&
       i['kind'] === ctx.content.life.cart.bedroll &&
       (held ? i['holder'] === p.id : !i['holder'] && i['state'] === 'laid'),
   );
@@ -31,8 +31,8 @@ function rollFromStore(ctx: SystemContext, p: EntityRow, home: EntityRow): void 
   if (!owned || ownBed(ctx, p, false) || ownBed(ctx, p, true)) return;
   const at = houseAt(world, owned['x'] as number, owned['y'] as number);
   if (at && mainOf(world, at).id === home.id) return;
-  const roll = itemsOf(world).find(
-    (i) => i['kind'] === content.life.cart.bedroll && !i['owner'] && !i['holder'] && i['z'] === 0,
+  const roll = ofKind(world, 'item', content.life.cart.bedroll).find(
+    (i) => !i['owner'] && !i['holder'] && i['z'] === 0,
   );
   if (!roll) return;
   const spot = spotOf(roll);
@@ -46,7 +46,7 @@ function rollFromStore(ctx: SystemContext, p: EntityRow, home: EntityRow): void 
         state: 'laid',
       },
     );
-  } else Object.assign(roll, { owner: p.id, state: 'laid' });
+  } else moveItem(roll, { owner: p.id, state: 'laid' });
 }
 
 /** At bedtime: sets off to carry their bedroll into a house when it lies outside one and a
@@ -83,7 +83,7 @@ export function movesIn(ctx: SystemContext, p: EntityRow): boolean {
 function layDown(ctx: SystemContext, p: EntityRow, bed: EntityRow): void {
   const { world, content } = ctx;
   const was = houseAt(world, bed['x'] as number, bed['y'] as number);
-  Object.assign(bed, { ...spotOf(p), holder: 0, state: 'laid' });
+  moveItem(bed, { ...spotOf(p), holder: 0, state: 'laid' });
   const h = houseAt(world, p['x'] as number, p['y'] as number);
   const home = h && homeOf(world, content, bed) ? mainOf(world, h) : undefined;
   const name = content.buildings.house.sizes.find((s) => s.id === home?.['size'])?.name ?? '';
@@ -125,7 +125,7 @@ export function carryBed(ctx: SystemContext, p: EntityRow): void {
       p['bedTo'] = 0;
       return;
     }
-    Object.assign(bed, { holder: p.id, state: '' });
+    moveItem(bed, { holder: p.id, state: '' });
     return carryBed(ctx, p);
   }
   // The tile they set off for, unless something now lies there; else another that will do

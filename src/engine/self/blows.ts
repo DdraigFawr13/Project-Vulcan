@@ -6,7 +6,7 @@
 // skill ambitions only, as a wedding or the title is already settled in `lines.ts`). Both close
 // with `failed` `gone` (given up) or `lost`, as other endings do.
 import { TICKS_PER_DAY, type BlowDef, type EntityRow, type SimEvent } from '../core/index.ts';
-import { personOf } from '../entity/index.ts';
+import { personOf, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { defOf, giveUp, lose } from './ends.ts';
 import { openAmbition } from './tables.ts';
@@ -42,9 +42,7 @@ function strike(ctx: SystemContext, b: BlowDef, e: SimEvent): void {
 function rivalsOf(ctx: SystemContext, e: SimEvent): void {
   const { rivals } = ctx.content.self;
   const winner = e.actors[0] ?? 0;
-  const won = (ctx.world.entities['ambition'] ?? []).find(
-    (a) => a['person'] === winner && a['end'] === e.id,
-  );
+  const won = ofPerson(ctx.world, 'ambition', winner).find((a) => a['end'] === e.id);
   if (!won || !rivals.kinds.includes(defOf(ctx, won)?.kind ?? 'house')) return;
   const mems = new Set(rivals.memories);
   const grudges = new Set(

@@ -15,7 +15,15 @@ import {
   type SentenceDef,
 } from '../core/index.ts';
 import { cameTo, mootsOf } from '../colony/index.ts';
-import { addEntity, alive, kinOf, personOf, removeEntity, tableOf } from '../entity/index.ts';
+import {
+  addEntity,
+  alive,
+  kinOf,
+  personOf,
+  removeEntity,
+  tableOf,
+  ofPerson,
+} from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { boutOf, isDown, openWounds, wound } from '../health/index.ts';
 import { settingOf } from '../law/index.ts';
@@ -81,7 +89,7 @@ function answersAt(ctx: SystemContext, law: string, came: readonly number[], p: 
     const q = personOf(world, id);
     if (!q || q.id === p.id || q['status'] !== 'alive' || !grown(world, content, q)) continue;
     if (leavingOf(world, id)) continue;
-    const a = tableOf(world, 'answer').find((r) => r['person'] === id && r['law'] === law);
+    const a = ofPerson(world, 'answer', id).find((r) => r['law'] === law);
     (a?.['answer'] === 'refuses' ? refuse : keep).push(q);
   }
   return { keep: keep.sort((a, b) => a.id - b.id), refuse: refuse.sort((a, b) => a.id - b.id) };

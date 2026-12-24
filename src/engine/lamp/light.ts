@@ -7,9 +7,9 @@
 // candle in store, or a workplace in no room, the room goes dark with one line a day and the
 // work waits for morning. Candles come from the store without the walk being modelled.
 import { the, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
-import { addEntity, type Schemas } from '../entity/index.ts';
+import { addEntity, type Schemas, ofKind } from '../entity/index.ts';
 import { houseAt, inRockHome, piecesOf, roomAt, roomName, type Room } from '../build/index.ts';
-import { inStore, itemsOf, stockOf, takeFrom } from '../goods/index.ts';
+import { inStore, stockOf, takeFrom } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isDark } from './daylight.ts';
 
@@ -53,9 +53,8 @@ const day = (tick: number) => Math.floor(tick / 1440);
 /** Candles in the stores, in `candles` order (cheapest first). */
 export function storeCandle(world: WorldState, content: EngineContent): EntityRow | undefined {
   for (const c of content.lamp.candles) {
-    const item = itemsOf(world).find(
+    const item = ofKind(world, 'item', c.item).find(
       (i) =>
-        i['kind'] === c.item &&
         !i['holder'] &&
         (i['state'] === 'kept' ||
           inStore(world, i['x'] as number, i['y'] as number, i['z'] as number)),

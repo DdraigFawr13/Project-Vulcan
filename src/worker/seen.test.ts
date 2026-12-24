@@ -5,13 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
 import { createSim, createWorld, itemsOf } from '../engine/index.ts';
 import { seenOf } from './seen.ts';
+import { moveItem } from '../engine/entity/index.ts';
 
 function felling() {
   const w = createWorld(createSim(content), 'anvil');
   const p = (w.entities['person'] ?? []).find((q) => q['status'] === 'alive')!;
   const axe = itemsOf(w).find((i) => i['kind'] === 'stone-axe')!;
-  Object.assign(axe, { state: 'held', owner: p.id });
-  for (const i of itemsOf(w)) if (i['holder'] === p.id) i['holder'] = 0;
+  moveItem(axe, { state: 'held', owner: p.id });
+  for (const i of itemsOf(w)) if (i['holder'] === p.id) moveItem(i, { holder: 0 });
   Object.assign(p, { doing: 'work', job: 'fell', task: '', path: [] });
   return { w, p };
 }
@@ -32,7 +33,7 @@ describe('what the map shows of work', () => {
     p['path'] = [1, 2];
     expect(seenOf(w, p)).toEqual({ held: 'item.stone-axe' });
     const logs = itemsOf(w).find((i) => i['kind'] !== 'stone-axe' && i['state'] !== 'held')!;
-    logs['holder'] = p.id;
+    moveItem(logs, { holder: p.id });
     expect(seenOf(w, p)).toEqual({ load: `item.${logs['kind'] as string}` });
   });
 

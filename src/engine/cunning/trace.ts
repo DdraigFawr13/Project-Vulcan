@@ -9,7 +9,7 @@
 // `kin-cursed` about both (bad blood: colony `moot.badBlood`).
 import { TICKS_PER_DAY, today, type EntityRow } from '../core/index.ts';
 import { charge } from '../defy/index.ts';
-import { alive, kinOf, personOf, tableOf } from '../entity/index.ts';
+import { alive, kinOf, personOf, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { inTavern, tavernName } from '../inn/index.ts';
 import { linesAfter } from '../log/index.ts';
@@ -51,7 +51,7 @@ export function traced(
   charge(ctx, buyer, 'cursed', { caught: line, deed: r['line'] as number }, saw, {
     victim: target.id,
   });
-  const g = tableOf(world, 'gift').find((x) => x['person'] === w.id);
+  const g = ofPerson(world, 'gift', w.id)[0];
   if (g && line > ((g['outsideLine'] as number) ?? 0)) g['outsideLine'] = line;
   addMemory(ctx, w.id, 'curse-traced', line, target.id);
   const wronged = alive(world).filter(
@@ -71,7 +71,7 @@ export function boastHour(ctx: SystemContext): void {
   for (const r of open(ctx)) {
     const buyer = personOf(world, r['buyer']);
     if (buyer?.['status'] !== 'alive' || !inTavern(world, buyer)) continue;
-    const night = tableOf(world, 'night').find((n) => n['person'] === buyer.id);
+    const night = ofPerson(world, 'night', buyer.id)[0];
     if (!night || night['day'] !== today(world) || !((night['cups'] as number) > 0)) continue;
     if (!((night['line'] as number) > 0)) continue;
     const key = `boast#${r.id}`;

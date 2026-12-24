@@ -4,10 +4,11 @@
 // a rack (the Defences row) once a Militia law stands and any of them is above None, and the arms
 // trades make what the racks lack (crafts `arms.ts`). At the bell each militia member first takes
 // up, from the nearest rack holding any, what they lack (`defence.armed`), else keeps what they hold.
+import { ofKind, entityOf } from '../entity/index.ts';
 import { cheb, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { greenOf, hallOf, houseAt, housesOf, mainOf, openNear, piecesOf } from '../build/index.ts';
 import { roomsOf, siteFor } from '../build/index.ts';
-import { furnitureOf, planWork } from '../build/index.ts';
+import { planWork } from '../build/index.ts';
 import { goBeside, spotOf } from '../band/index.ts';
 import { armsHeld, arrowsHeld, giveArms, heldBy, rackedOf, toolOf } from '../goods/index.ts';
 import { wantOf } from '../goods/index.ts';
@@ -61,7 +62,7 @@ export function rackWanted(
 ): { id: number; where: string } | undefined {
   if (!racksAsked(world, content)) return undefined;
   const piece = content.fight.defence.rack.piece;
-  const racks = furnitureOf(world).filter((f) => f['kind'] === piece);
+  const racks = ofKind(world, 'furniture', piece);
   return rackHouses(world, content).find(
     (h) => !racks.some((r) => houseOf(world, content, r) === h.id),
   );
@@ -76,7 +77,7 @@ function rackSite(ctx: SystemContext, id: number): { x: number; y: number } | un
     const at = siteFor(world, content, rr, piece);
     if (at) return at;
   }
-  const h = housesOf(world).find((r) => r.id === id)!;
+  const h = entityOf(world, 'house', id)!;
   const c = { x: (h['x'] as number) + 1, y: (h['y'] as number) + (h['h'] as number) };
   return openNear(ctx, c, content.fight.defence.post.near, greenOf(world));
 }
