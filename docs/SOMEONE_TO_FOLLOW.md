@@ -77,4 +77,14 @@ Each founder is dealt one mark no other founder in the valley has: face paint in
 - **Who comes next** also names a killer ahead of any memory. Memories that only say who someone was (married, taught, lost) are not offered as a reason of their own.
 - **For the screens:** `lifeStory`, `momentsOf` (the news line and Alerts ask it for the followed one's newest), `nextAfter`, `mostToTell`.
 
-MEASURED
+Measured with no input, against main `dff1510` on the same machine:
+
+| | Anvil 1 | Smoke 2 | Tallow 1 |
+| --- | --- | --- | --- |
+| Moments kept by day 504 | 69 | 82 | 135 |
+| The rows holding them | 0.9 KB | 1.0 KB | 1.8 KB |
+| Old lines kept whole, all systems | 148 KB (main 142) | 213 KB (main 228) | 305 KB (main 310) |
+| Simulating 504 days | 209 s (main 213) | 255 s (main 245) | 252 s (main 243) |
+
+- Those runs shared the machine, so the times say only that nothing got clearly slower.
+- For the first 168 days Anvil is line for line as on main. Life rows take numbers from the one entity counter, and a song's title and a pupil's bench are picked by such numbers, so small differences come in later and the valleys drift apart. Nothing in a life moves a person or a die.

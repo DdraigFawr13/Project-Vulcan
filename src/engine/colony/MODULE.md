@@ -1,6 +1,6 @@
 # colony
 
-The colony as a whole (P6.6, V-146, V-158, V-159): its standing, the elder, factions and their petitions, and the mood in one word.
+The colony as a whole (P6.6): its standing, the elder, factions and their petitions, and the mood in one word.
 
 - **Public API:** `index.ts`: `colonySystem`, `COLONY_TABLES`, `colonyRow`, `standingOf(world, content)`, `standingWord(content, n)`, `causesOf(world)` (biggest first), `elderOf(world)` (0 for none), `trustOf(world, content, p)`, `talkersOf(world, content, p)` (told or heard a tale in `friendDays`), `factionsOf(world)`, `factionOf(world, person, law)`, `hardTimes(world, content)`, `addCause(ctx, kind, cause, text, causes)` (engine defy's leaving), `easeCause` (engine purpose: a cause's weight eased), `askOf`, `troubleFaction`, `colonyMood(world, content)` (word, rank, the biggest causes), `chairCool`, `mootTonight`, `mootsOf`, `cameTo`, `nextMoot(world, content)` (the day of the next moot, for the hall page).
 - **Content:** `colony.json` (`standing` start, `per`, words and causes; `elder`; `faction`; `petition.days`; `moot`; `mood.causes`); laws.json settings' `harsh` and `faction` names; tales.json tale `store-out`.

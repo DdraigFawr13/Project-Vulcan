@@ -5,6 +5,7 @@
 import { TICKS_PER_DAY, TICKS_PER_HOUR } from '../core/index.ts';
 import type { System } from '../sim/index.ts';
 import { fadeBeliefs } from './belief.ts';
+import { markDeaths } from './fate.ts';
 import { learn } from './learn.ts';
 import { TALES_TABLES } from './tables.ts';
 import { forget, tellings } from './tell.ts';
@@ -26,6 +27,7 @@ export const talesSystem: System = {
     // Half past each hour, so tellings and the day's fading never share a minute with the hour's.
     const half = TICKS_PER_HOUR / 2;
     if (ctx.world.tick % TICKS_PER_HOUR !== half) return;
+    markDeaths(ctx);
     songs(ctx);
     tellings(ctx);
     if (ctx.world.tick % TICKS_PER_DAY === half) {
