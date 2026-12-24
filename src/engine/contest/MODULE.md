@@ -1,6 +1,6 @@
 # contest
 
-Contests at the harvest home (6C Slice 7 part 3, V-236, V-241): who wins, a byname after three, rivals.
+Contests at the harvest home (6C Slice 7): who wins, a byname after three, rivals.
 
 - **Public API:** `index.ts`: `contestSystem` (every minute, before `lordSystem`, stream `contest`), `CONTEST_TABLES`, `contestsAt(world, feast)` (the contests held at a supper, in order; the lord reads it for what pleases a bold lord and his prize), `contestsOf(world)`, `rivals(world, a, b)`.
 - **Content:** `contests.json` (schema `schemas-contests.ts`): `each` a harvest home, `lord` with the lord there, `least` contestants; `enter` (`base`, `traits`, `rival`, `won`, in 100); `roll`; `wins` for a byname; `beaten` for a rival; `memories` (`contest-won`, `contest-lost`, `contest-rival`); `kinds` (needs `none` / `field` / `brewer`, `skill` and `least`, `attribute`, the winner's words, `byname`, `m`, `spares`, the lord's `prize` tool kind).

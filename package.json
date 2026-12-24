@@ -27,6 +27,7 @@
     "budget": "node tools/budget.mjs",
     "balance": "node tools/balance.mjs",
     "annals": "node tools/annals.mjs",
+    "life": "node tools/lives.mjs",
     "families": "node tools/families.mjs",
     "heat": "node tools/heat.mjs",
     "paths": "node tools/paths.mjs",

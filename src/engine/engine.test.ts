@@ -36,6 +36,7 @@ const fixtureContent: EngineContent = {
   storyteller: content.storyteller,
   cards: content.cards,
   purpose: content.purpose,
+  lives: content.lives,
   pastimes: content.pastimes,
   leans: content.leans,
   works: content.works,

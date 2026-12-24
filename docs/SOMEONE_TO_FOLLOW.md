@@ -64,3 +64,27 @@ Each founder is dealt one mark no other founder in the valley has: face paint in
 - Tests: the same seed gives the same ledger and save with and without following; every told moment opens its "why?" a year later; no secret on a child's page; on 24 valleys no two founders share a face.
 - Sizes: the save's growth and the time of a town year with lives kept, against main.
 - Morgan signs off one followed life on one page (the slice's done-when).
+
+## Build: the engine (V-421)
+
+`src/engine/lives/` and `lives.json`; `npm run life -- <seed>` prints every life of a game with no input.
+
+- **One row a person, not a row a moment.** A life is a row with the line they came by, its moments' lines and which content entry made each one. It holds its lines as `annalLine` does. Words are made when read, so the save holds line ids only.
+- **Whose moment.** An entry names the line's first, second or third actor, all of them, the rest but the first, or the first's partner, parents or children. A partner's, parent's or child's death is in both lives. An entry can give way to another within two days (the bite to the wolf, burying a wife to losing her, leaving by the road to camping in the woods).
+- **Children.** A secret is not kept at all about anyone not grown for their people or under 18, so no page can show one later; nor is the end of a dark path that opened before then.
+- **Secrets.** Each dark path has its opening and ends in words of its own. One that ended, or was cut by death, with the valley none the wiser, says "and nobody ever knew".
+- **The dead.** Kept a year (336 days) after their last moment; for good if a byname, a song, a carved stone or a turning point is about them. A song or stone made after that year finds no life to keep. One the Fair Folk hold is kept while awaited.
+- **Who comes next** also names a killer ahead of any memory. Memories that only say who someone was (married, taught, lost) are not offered as a reason of their own.
+- **For the screens:** `lifeStory`, `momentsOf` (the news line and Alerts ask it for the followed one's newest), `nextAfter`, `mostToTell`.
+
+Measured with no input, against main `dff1510` on the same machine:
+
+| | Anvil 1 | Smoke 2 | Tallow 1 |
+| --- | --- | --- | --- |
+| Moments kept by day 504 | 69 | 82 | 135 |
+| The rows holding them | 0.9 KB | 1.0 KB | 1.8 KB |
+| Old lines kept whole, all systems | 148 KB (main 142) | 213 KB (main 228) | 305 KB (main 310) |
+| Simulating 504 days | 209 s (main 213) | 255 s (main 245) | 252 s (main 243) |
+
+- Those runs shared the machine, so the times say only that nothing got clearly slower.
+- For the first 168 days Anvil is line for line as on main. Life rows take numbers from the one entity counter, and a song's title and a pupil's bench are picked by such numbers, so small differences come in later and the valleys drift apart. Nothing in a life moves a person or a die.
