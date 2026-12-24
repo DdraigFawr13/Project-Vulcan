@@ -59,7 +59,7 @@ export class Alerts {
   /** Newest first. */
   private list: LedgerLine[] = [];
   private unread = new Set<number>();
-  /** The line the last jump stopped for. */
+  /** The line a jump stopped for, while play stands there. */
   private stop = 0;
   private readonly deps: AlertDeps;
 
@@ -90,8 +90,9 @@ export class Alerts {
     );
   }
 
-  /** A jump stopped for line `id`: it heads the news until something graver comes. */
-  stopped(id: number): void {
+  /** A jump stopped for line `id`: it heads the news until play goes on (none). */
+  stopped(id = 0): void {
+    if (id === this.stop) return;
     this.stop = id;
     this.draw();
   }

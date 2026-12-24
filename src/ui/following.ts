@@ -61,7 +61,8 @@ export class Following {
   snapshot(m: Extract<FromWorker, { type: 'snapshot' }>, busy: boolean): void {
     const { alerts } = this.deps.play();
     if (m.quiet) alerts.quiet(m.quiet);
-    if (m.jumpEnd?.line) alerts.stopped(m.jumpEnd.line.id);
+    if (m.jumpEnd) alerts.stopped(m.jumpEnd.line?.id);
+    else if (m.speed !== 0 || m.skipping) alerts.stopped(undefined);
     if (m.people) alerts.draw();
     const { lost } = this;
     this.lost = false;
