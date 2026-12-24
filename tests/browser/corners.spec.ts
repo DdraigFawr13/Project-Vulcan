@@ -168,6 +168,46 @@ test('a page on a phone held sideways has room to read', async () => {
   }
 });
 
+test('Valley goes back to the map from another page, and opens its own from the map', async () => {
+  await openSheet(page, 'laws');
+  const valley = page.getByTestId('menu-valley');
+  await valley.click();
+  await expect(panel()).toBeHidden();
+  await valley.click();
+  await expect(panel()).toHaveAttribute('data-kind', 'town');
+  await valley.click();
+  await expect(panel()).toBeHidden();
+});
+
+test('Next event names what it stopped for when a page covers the news', async () => {
+  const stopFor = (text: string) =>
+    page.evaluate((said) => {
+      let told = false;
+      window.hooks.change = (s) => {
+        const line = { id: 1, tick: 1, type: 'x', text: said, causes: [], why: false };
+        if (!told) s['jumpEnd'] = { span: 'next', to: 'the next event', landed: true, line };
+        told = true;
+      };
+    }, text);
+  const told = page.getByTestId('jump-told');
+  await openSheet(page, 'laws');
+  await stopFor('Shagra was hurt when the rock fell in the deep end of the old copper mine.');
+  await expect(told).toContainText('Shagra was hurt');
+  // Clear of the page above it and of the menu below.
+  expect(await overlap('[data-testid=jump-told]', '.panel')).toBe(false);
+  expect(await overlap('[data-testid=jump-told]', '.menuwords')).toBe(false);
+  expect(await phoneRules(page)).toEqual([]);
+  await page.screenshot({ path: 'test-results/corners-told.png' });
+  await page.getByTestId('told-alerts').click();
+  await expect(panel()).toHaveAttribute('data-kind', 'alerts');
+  await expect(told).toBeHidden();
+  // Over the map the line of news says it.
+  await page.keyboard.press('Escape');
+  await stopFor('The harvest is in.');
+  await page.waitForTimeout(300);
+  await expect(told).toBeHidden();
+});
+
 test('who asks on a card stands whole, whoever is tallest', async () => {
   await page.evaluate(() => {
     window.hooks.change = (s) => {

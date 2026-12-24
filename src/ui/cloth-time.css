@@ -125,6 +125,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* What a jump stopped for, in the event's own words: two lines at most. */
+.jumpline.told .words {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 400 15px/1.3 var(--text);
+  color: var(--cream);
+}
 /* The season or year it lands in, before the bar. */
 .jumpline .under {
   display: flex;

@@ -21,8 +21,8 @@ The worker settles it, because the page's list drops the gone and would settle i
 
 - One art pixel is one map pixel, hard edged, one dark outline. A grown human is 40 px tall, 1¼ tiles, feet near the tile's foot, on a 72 by 76 canvas with the ground at 36, 70. Under it a soft shadow.
 - **Facings:** front is the band's own table; side and back heads are in `mapheads.ts`; west mirrors east.
-- **Walking:** four steps, chosen by the trail's distance as today's are.
-- **Working:** today's `poseAt` and beats (V-194) stay. The arm follows the tool: about 70° forward less 0.55 of the tool's angle, at most 150°, drawn over the head once raised. Gathering kneels; stirring and bench work move the arm. Chips, sparks and clods stay as they are.
+- **Walking:** four steps, chosen by the trail's distance as before.
+- **Working:** `poseAt` and beats (V-194) stay. The arm follows the tool: about 70° forward less 0.55 of the tool's angle, at most 150°, drawn over the head once raised. Gathering kneels; stirring and bench work move the arm. Chips, sparks and clods stay as they are.
 - **Carrying:** a load is held in both arms at the belly, behind the body when they walk away.
 - **Eyes** open are never one pixel row tall, or a small child looks asleep.
 - **Lying:** the hurt and dead head east, sleepers head west, as `asleep.ts` does now. In a bed only the head shows, inside the bed's width, with the quilt drawn over the shoulders. `asleep.ts` assumes a 32 px frame, so its numbers change with the figure.

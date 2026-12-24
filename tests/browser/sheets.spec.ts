@@ -172,7 +172,7 @@ test('the Building page and the Laws page are levels and laws, 44 px each', asyn
   await expect(p.getByTestId('build-field-need')).toContainText('tiles of crops');
   const houses = p.getByTestId('build-houses');
   await expect(houses).toContainText('Houses');
-  await expect(p.getByTestId('build-need')).toContainText('Need:');
+  await expect(p.getByTestId('build-need')).toContainText('Beds:');
   await expect(p.getByTestId('build-pasture-need')).toContainText('Need:');
   const at = (level: string) => houses.getByRole('button', { name: `Houses: ${level}` });
   await expect(at('first')).toHaveAttribute('aria-pressed', 'true');

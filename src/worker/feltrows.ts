@@ -19,6 +19,7 @@ import {
   type Felt,
   type WorldState,
 } from '../engine/index.ts';
+import { times } from './darkview.ts';
 import type { FeltNote, MarketRow, SlackNote, WorkNote } from './protocol-build.ts';
 
 /** The Build sheet rows a strain's `row` may name, as the sheet's kinds. */
@@ -44,7 +45,7 @@ function note(f: Felt, shown: ReadonlySet<string>): FeltNote | undefined {
   return {
     row: rowOf(def.row, shown),
     what: fill(def.note, f.data),
-    count: fill(def.count, { ...f.data, n: f.n }),
+    count: fill(def.count, { ...f.data, n: f.n, times: times(f.n) }),
     mark: fill(def.mark, { line: f.line }),
     // The bar runs to twice the mark, so the mark sits half way.
     fill: Math.min(100, Math.round((f.n * 50) / f.line)),

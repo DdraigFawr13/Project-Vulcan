@@ -7,8 +7,8 @@ import type { JumpSpan, RecapSettings, StopAct, StopSettings } from './protocol-
 import { recapCount, recapPauses } from './recaps.ts';
 import { stopOf } from './stops.ts';
 
-/** How a jump ended, until the next snapshot tells the page: it landed, it stopped early on a
- * Pause line (`line`), or the player stopped it (neither). */
+/** How a jump ended, until the next snapshot tells the page: it landed (Next event on its
+ * `line`), it stopped early on a Pause line (`line`), or the player stopped it (neither). */
 export interface JumpEnd {
   span: JumpSpan;
   /** The tick the jump set out from, so the page can name where it was going. */
@@ -62,7 +62,8 @@ export function runTicks(
         span: pace.span ?? 'next',
         from: pace.from ?? w.tick,
         landed: !early,
-        ...(early && line && { line }),
+        // Next event always lands, on the line it was looking for.
+        ...((early || pace.until === undefined) && line && { line }),
       };
       stopSkip(pace);
     }

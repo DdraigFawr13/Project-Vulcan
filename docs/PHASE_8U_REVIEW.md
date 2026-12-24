@@ -73,4 +73,4 @@ Morgan, 2026-12-23: "Go with all as recommended". Every recommendation, no defau
 
 Then 8P Slice 5.
 
-The blind phone tester finished all four goals in 36 steps. Its report, `docs/playtest/2026-12-23-2358-phone/report.md`, adds two bugs to this list (its F3 and F4, each with a repro file); its F9 is finding 4 above. Its other action items wait for Morgan's picks on round `review-playtest-8u-1`.
+The blind phone tester finished all four goals in 36 steps. Its report, `docs/playtest/2026-12-23-2358-phone/report.md`, adds two bugs to this list (its F3 and F4, each with a repro file); its F9 is finding 4 above. Its other four action items (F2, F6, F7, F11) join the list too: Morgan's "Go", 2026-12-24, on round `review-playtest-8u-1`.

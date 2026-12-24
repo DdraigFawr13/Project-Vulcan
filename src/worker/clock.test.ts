@@ -87,6 +87,15 @@ describe('the clock at a season turn', () => {
     ]);
   });
 
+  it('Next event says which line it stopped on', () => {
+    const w = structuredClone(eve);
+    const clock = clockOf();
+    jump(clock.pace, 'next', w.tick);
+    wakes(w, clock, 0, () => !clock.pace.skip);
+    expect(clock.ended).toMatchObject({ span: 'next', landed: true });
+    expect(clock.ended?.line?.tick).toBe(w.tick);
+  });
+
   it('a year jump stops early on a death, and Jump on lands on the new year', () => {
     const w = structuredClone(eve);
     const clock = clockOf();

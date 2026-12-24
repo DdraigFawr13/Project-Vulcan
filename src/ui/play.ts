@@ -7,7 +7,7 @@ import { el } from './dom.ts';
 
 export class Play {
   readonly band: Band;
-  private readonly alerts: Alerts;
+  readonly alerts: Alerts;
 
   constructor(root: HTMLElement, alerts: Alerts, menu: HTMLElement, actions: BandActions) {
     this.alerts = alerts;
