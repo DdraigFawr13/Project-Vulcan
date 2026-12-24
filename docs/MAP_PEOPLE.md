@@ -33,7 +33,7 @@ The worker settles it, because the page's list drops the gone and would settle i
 - **Layers.** `render` may not import `ui` (`npm run boundaries`), so the parts table lives in `src/render/folk/` since part 1, and `ui` reads it there.
 - **Bound or not.** A walker's `health.parts` says `bleeding` or `healing`, which also covers a wound nobody has bound; its `shows` says blood or bandage.
 - **Speed.** A drawing took 5 to 9 ms in headless Chromium, unoptimised. Draw on demand, keep it, and spread a crowd's first drawings over frames. Kept pictures are per person, facing, step, coat and wound, so drop them when any of those change or the person is gone. Frame time as in Slice 1: within 10% of main's at 18 people. Never tried on a real phone.
-- **Old sheet.** `sprites-people` is gone from the game (V-416): 1,461 frames, 223 KB of picture and 554 KB of frame list. The drawings paid for stay in `art/final/sprites-people`, unused.
+- **Old sheet.** `sprites-people` is gone from the game (V-416): 1,461 frames, 223 KB of picture and 554 KB of frame list. Its drawings were deleted later (V-423); git history keeps them.
 - **Stays:** trails, specks, the "!", finder rings, thought bubbles, overview dots.
 
 ## Two builds

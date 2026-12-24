@@ -104,6 +104,30 @@ const slowFiles = [
   'src/engine/ditch/drain.test.ts',
   'src/engine/build/pains.test.ts',
   'src/engine/build/shape.test.ts',
+  // Colony runs from Phases 7 and 8 (8U fixes, V-423): the quick tier's nine slowest but the cloth
+  // contrast check, 4 to 10 s each and 58 s of its 179 s of test time as measured 2026-12-24.
+  'src/engine/cunning/relic.test.ts',
+  'src/engine/asks/villages.test.ts',
+  'src/engine/gift/cast.test.ts',
+  'src/engine/band/notice.test.ts',
+  'src/engine/story/story.test.ts',
+  'src/engine/purpose/purpose.test.ts',
+  'src/engine/defence/works.test.ts',
+  'src/engine/cunning/bargain.test.ts',
+  'src/engine/herding/arms.test.ts',
+  // Then the next twelve, 2 to 5 s each, to bring the quick check under 40 s.
+  'src/engine/asks/witch.test.ts',
+  'src/engine/defence/rack.test.ts',
+  'src/engine/gift/everyday.test.ts',
+  'src/engine/defence/defence.test.ts',
+  'src/engine/herding/fight.test.ts',
+  'src/engine/dark/trick.test.ts',
+  'src/engine/people/evening.test.ts',
+  'src/engine/rite/fey.test.ts',
+  'src/engine/defy/hear.test.ts',
+  'src/worker/magicmarks.test.ts',
+  'src/engine/cunning/still.test.ts',
+  'src/engine/self/ambitions.test.ts',
 ];
 
 // The longest files (6T fix A, P5, 2026-11-21): 25 files of 8 to 40 s each, 400 s of the full
