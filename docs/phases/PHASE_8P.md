@@ -14,7 +14,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Gate dropped by Morgan 2026-12-22: "continue without the play test and just go with recommended" (V-399)
 - [x] Slice 4, a world that notices (engine): built (V-403, `docs/WORLD_NOTICES.md` "Build"; arrivals shared 60%, 67%, 50% against the aim of 50%)
 - [x] Slice 5, a valley with a purpose (UI): built (V-418, `docs/VALLEY_PURPOSE.md` "Build")
-- [ ] Slice 6, someone to follow (UI)
+- [ ] Slice 6, someone to follow (UI): decided (V-420)
 - [ ] Speed pass (`PHASE_8.md` Slice 12, moved here)
 - [ ] Balance and review
 
@@ -72,6 +72,6 @@ Arrival ends with a founding promise the player chooses from three drawn from th
 
 ### Slice 6: someone to follow
 
-Follow one colonist: their lines come first in the alerts and the chronicle; at their death their life is told in order and kin, a rival or an apprentice is offered next. Founders' faces differ clearly. Takes the "lives of the notable dead" from Phase 8 Slice 11. The followed one's lines are held like a memory (V-177). Done when: a followed life reads as a story on one page (Morgan's sign-off).
+Follow one colonist: their lines come first in the alerts and the chronicle; at their death their life is told in order and who comes next is offered. Founders' faces differ. Takes "lives of the notable dead" from Phase 8 Slice 11. Everyone's life is kept in short (V-420). Done when: a followed life reads as a story on one page (Morgan's sign-off).
 
-- Reading list: `docs/PLAY_PASS.md`; `docs/UI_STYLE.md`; `src/engine/tales/MODULE.md`; `src/engine/annals/MODULE.md`; `src/engine/self/MODULE.md`
+- Reading list: `docs/SOMEONE_TO_FOLLOW.md`; `docs/UI_STYLE.md`; `src/engine/tales/MODULE.md`; `src/engine/annals/MODULE.md`; `src/engine/self/MODULE.md`
