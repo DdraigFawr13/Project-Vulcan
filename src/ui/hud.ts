@@ -38,7 +38,7 @@ export type PanelButton =
 
 export interface HudActions
   extends
-    Pick<TimeActions, 'command' | 'why' | 'about' | 'face'>,
+    Pick<TimeActions, 'command' | 'why' | 'about' | 'face' | 'stand'>,
     Omit<MapActions, 'book' | 'opened' | 'bell'> {
   setSpeed(speed: Speed): void;
   /** Jump ahead (V-191): to the next Pause or Slow line, or a month, a season or a year. */

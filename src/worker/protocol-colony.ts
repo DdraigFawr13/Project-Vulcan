@@ -12,6 +12,9 @@ export interface ColonyView {
   /** "Eadgyth is the elder: one of the founding band and steady. 4 friends lean their way." */
   elder?: { person: number; text: string; why: number };
   factions: FactionView[];
+  /** Settings that would break the founding promise now, by "law:setting", each with its warning
+   * (8P Slice 5). */
+  warns: Record<string, string>;
   /** The colony's mood word under the clock, and its causes. */
   mood: MoodView;
   /** The valley's name by its charter, for the top bar, once the lord has granted one (V-242). */

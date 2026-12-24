@@ -2,18 +2,18 @@
   "note": "Ratchet for tools/check-shape.mjs (npm run shape): numbers may fall, never rise. Measured on main 2026-11-19 after #114.",
   "counts": {
     "longFunctions": 24,
-    "complexOver25": 19,
-    "complexOver15": 119,
+    "complexOver25": 17,
+    "complexOver15": 117,
     "copiedHelpers": 0
   },
   "modules": {
     "src/engine/build/MODULE.md": 12844,
     "src/engine/flock/MODULE.md": 7708,
-    "src/engine/health/MODULE.md": 8064,
-    "src/engine/map/MODULE.md": 10496,
+    "src/engine/health/MODULE.md": 8056,
+    "src/engine/map/MODULE.md": 10492,
     "src/engine/wild/MODULE.md": 6948,
-    "src/render/MODULE.md": 9049,
-    "src/ui/MODULE.md": 12773,
-    "src/worker/MODULE.md": 15875
+    "src/render/MODULE.md": 9045,
+    "src/ui/MODULE.md": 12772,
+    "src/worker/MODULE.md": 15871
   }
 }

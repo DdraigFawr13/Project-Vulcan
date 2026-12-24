@@ -16,6 +16,7 @@ import { BuildSheet } from './build.ts';
 import { Dawn } from './dawn.ts';
 import type { Panel } from './panel.ts';
 import { LawSheet } from './laws.ts';
+import { standing } from './folkfigure.ts';
 import { HomesPage } from './homes.ts';
 import { petitionsOpen } from './standingrows.ts';
 import { PersonSheet } from './personsheet.ts';
@@ -163,6 +164,7 @@ export class Sheets {
       speed: deps.speed,
       opened: () => this.turned(),
       whose: this.whose,
+      back: (aim) => command('backAim', { aim }),
       lost: (p) => {
         const walker = this.walkers.find((w) => w.id === p.id);
         return !walker || isLost(p, walker);
@@ -225,6 +227,12 @@ export class Sheets {
         64,
       )
     );
+  }
+
+  /** Person `id` standing, for what they ask on a card. */
+  stand(id: number): HTMLElement | undefined {
+    const p = this.known(id);
+    return p && standing(p, 0.6);
   }
 
   /** People by home, behind the menu's word and the band's "N more". */

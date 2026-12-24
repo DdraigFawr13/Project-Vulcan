@@ -81,7 +81,7 @@ The Moot page opens with the promise (kept or broken so far, what breaks it) and
 
 ## Build (V-418, 2026-12-24)
 
-Engine `src/engine/purpose/`, content `purpose.json`. With no promise and no aim, Smoke 2's first 168 days match main line for line.
+Engine `src/engine/purpose/`, content `purpose.json`; screens `worker/purposeview.ts`, `ui/purposerows.ts` (Moot, recap), the card `ui/decision.ts`. The card is the decision card, so it obeys the Decisions stop. One warning a tap: on the law's setting, a petition's "Make it", and under a card's choice, where Go on is the second tap. With no promise and no aim, Smoke 2's first 168 days match main line for line.
 
 Measured, a year each on Smoke 2, Tallow 1 and Anvil 1 with nothing chosen and with three sets of choices, then trials of the aims not reached (Crow 1 and Glen 1 beside them). 38 backed, 26 met.
 

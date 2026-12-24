@@ -20,6 +20,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../engine/index.ts';
+import { warnings } from './purposeview.ts';
 import type { ColonyView, FactionView, MoodView } from './protocol-colony.ts';
 
 const nameOf = (world: WorldState, id: number): string =>
@@ -108,6 +109,7 @@ export function colonyView(world: WorldState): ColonyView {
     ...(charter && { charter: { name: charter.name, why: charter.line } }),
     ...(known && { known }),
     ...(once && { once }),
+    warns: warnings(world),
     factions: factionsOf(world)
       .filter((f) => settingOf(world, content, f['law'] as string).id === f['setting'])
       .map((f) => factionView(world, f)),

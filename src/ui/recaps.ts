@@ -10,14 +10,16 @@ import type {
   JumpEndView,
   LedgerLine,
   PersonView,
+  PurposeView,
   RecapSettings,
   RecapView,
   Speed,
   ToWorker,
 } from '../worker/index.ts';
 import { el } from './dom.ts';
-import { figure } from './folkfigure.ts';
+import { standing } from './folkfigure.ts';
 import type { Panel } from './panel.ts';
+import { keepAims, recapAims } from './purposerows.ts';
 import { stopRow } from './stops.ts';
 import { threadTop } from './thread.ts';
 
@@ -98,6 +100,8 @@ export interface RecapDeps {
   opened(kind?: string): void;
   /** The first person a line is about, gone or not. */
   whose(line: LedgerLine): PersonView | undefined;
+  /** Backs an aim, from the recap that opens with those on offer (8P Slice 5). */
+  back(aim: string): void;
   /** Whether they are dead, taken or away, and so stand grey. */
   lost(p: PersonView): boolean;
 }
@@ -112,6 +116,8 @@ export class Recaps {
   private before: { speed: Speed; skipping: boolean } = { speed: 0, skipping: false };
   private on = loadRecaps();
   private readonly deps: RecapDeps;
+  /** The aims on the recap last shown at its turn, while none is backed. */
+  private aims: HTMLElement | undefined;
 
   constructor(deps: RecapDeps) {
     this.deps = deps;
@@ -133,6 +139,7 @@ export class Recaps {
     speed: Speed;
     skipping: boolean;
     jumpEnd?: JumpEndView;
+    asks: { purpose: PurposeView };
   }): boolean {
     const before = this.before;
     this.before = { speed: m.speed, skipping: m.skipping };
@@ -142,16 +149,22 @@ export class Recaps {
       this.fresh = false;
     }
     const shown = recapNow(this.held, m, this.on);
-    if (!shown) return false;
-    this.show(shown, resumeAt(before));
+    if (!shown) {
+      if (this.aims?.isConnected) keepAims(this.aims, m.asks.purpose.offers);
+      return false;
+    }
+    this.show(shown, resumeAt(before), m.asks.purpose.offers);
     return true;
   }
 
   /** The recap page: at its turn with Turn off recaps and Carry on (resuming at `resume`), or from
    * the Chronicle with Back to the Chronicle. */
-  show(r: RecapView, resume?: Speed): void {
+  show(r: RecapView, resume?: Speed, offers?: PurposeView['offers']): void {
     const { panel } = this.deps;
     const rows: HTMLElement[] = this.frieze(r);
+    // First, for a recap is several screens long (V-417).
+    this.aims = offers && recapAims(offers, (aim) => this.deps.back(aim));
+    if (this.aims) rows.push(this.aims);
     for (const s of r.sections) {
       if (s.head) rows.push(el('h4', {}, s.head));
       const p = el('p', { 'data-section': s.id }, s.sentences.map((t) => t.text).join(' '));
@@ -200,8 +213,8 @@ export class Recaps {
     const row = el('div', { class: 'frieze', 'aria-hidden': 'true' });
     // Not the band's own canvases, which it keeps in place: the bigger ones of the Health tab.
     for (const p of people) {
-      const stand = el('span', { class: this.deps.lost(p) ? 'lost' : '' });
-      stand.append(figure(p, 1.5).canvas);
+      const stand = standing(p, 1.5);
+      stand.classList.toggle('lost', this.deps.lost(p));
       row.append(stand);
     }
     return [row];

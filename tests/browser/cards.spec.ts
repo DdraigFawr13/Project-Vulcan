@@ -21,8 +21,12 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(() => page.context().close());
 
 test('Next event stops on a decision card that fits a phone', async () => {
+  // The founders' own card is up first (purpose.spec.ts); running on past it promises nothing.
+  const promise = 'What do we promise each other?';
+  await expect(page.getByTestId('card-title')).toHaveText(promise);
   await page.getByTestId('jump-open').click();
   await page.getByTestId('jump-next').click();
+  await expect(page.getByTestId('card-title')).not.toHaveText(promise, { timeout: 90_000 });
   await expect(card()).toBeVisible({ timeout: 90_000 });
   await expect(page.getByTestId('speed-0')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('jump-stopped')).toBeHidden();

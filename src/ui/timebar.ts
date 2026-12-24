@@ -16,7 +16,10 @@ import {
 import { DecisionCard, type DecisionActions } from './decision.ts';
 import { el } from './dom.ts';
 
-export interface TimeActions extends Pick<DecisionActions, 'command' | 'why' | 'about' | 'face'> {
+export interface TimeActions extends Pick<
+  DecisionActions,
+  'command' | 'why' | 'about' | 'face' | 'stand'
+> {
   setSpeed(speed: Speed): void;
   jump(span: JumpSpan): void;
   /** The tray's "Change what stops play". */

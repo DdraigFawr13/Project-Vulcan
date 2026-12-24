@@ -90,6 +90,7 @@ const hud = new Hud(
     stay: () => sheets.stay(),
     about: (id, below) => find.about(id, below, sheets.selected),
     face: (id) => sheets.face(id),
+    stand: (id) => sheets.stand(id),
   },
   debug,
 );

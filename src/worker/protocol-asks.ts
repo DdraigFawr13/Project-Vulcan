@@ -1,5 +1,6 @@
 // The wire shapes of the Asks sheet (6C Slice 4, V-237): every ask the colony has not settled, in
 // words, and the last few settled.
+import type { PurposeView } from './protocol-purpose.ts';
 import type { LedgerLine } from './protocol.ts';
 
 /** One ask on the sheet: who asks and why, what and by when, what answering costs or brings, how
@@ -41,4 +42,6 @@ export interface AsksView {
   taken: AskCardView[];
   passed: AskCardView[];
   closed: LedgerLine[];
+  /** The promise and the season's aim, at the page's head (8P Slice 5). */
+  purpose: PurposeView;
 }
