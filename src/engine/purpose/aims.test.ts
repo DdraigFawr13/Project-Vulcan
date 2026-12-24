@@ -12,6 +12,7 @@ import {
   allLines,
   createSim,
   createWorld,
+  entityOf,
   layItem,
   purposeSystem,
   restOf,
@@ -78,10 +79,11 @@ describe("the season's aims", () => {
     expect(level(w, 'firewood')).toBe('plenty');
     expect(lines(w, 'goods.stockSet').at(-1)!.causes).toEqual([backed!.id]);
     expect(aimOffers(w, content)).toEqual([]);
+    // Counted on autumn's last day, so sixty stacked early do not end it.
+    give('firewood', 60);
     night(170);
     expect(aimNow(w, content)).toBeDefined();
-    give('firewood', 60);
-    night(171);
+    night(251);
     expect(lines(w, 'aim.met')).toHaveLength(1);
     expect((w.entities['memory'] ?? []).some((m) => m['memory'] === 'aim-met')).toBe(true);
     expect(aimNow(w, content)).toBeUndefined();
@@ -90,6 +92,18 @@ describe("the season's aims", () => {
     expect(level(w, 'firewood')).toBe('plenty');
     night(335);
     expect(level(w, 'firewood')).toBe('some');
+  });
+
+  it('counted on the last day: a store that ran down again by then is a miss', () => {
+    const { w, order, night, give } = valley(2);
+    order('backAim', { aim: 'wood' });
+    const pile = give('firewood', 60);
+    night(170);
+    expect(lines(w, 'aim.met')).toEqual([]);
+    entityOf(w, 'item', pile)!['count'] = 1;
+    night(251);
+    expect(lines(w, 'aim.met')).toEqual([]);
+    expect(lines(w, 'aim.missed')).toHaveLength(1);
   });
 
   it('missed at the season, or let go, say so; a lever the player moved since stays', () => {
@@ -142,11 +156,17 @@ describe("the season's aims", () => {
   });
 
   it('are no longer offered once met, and never lower a lever that asks for more', () => {
-    const { w, ctx, give } = valley(2);
+    const { w, ctx, give, turn } = valley(3);
+    // An iron seam found, so there is something to smelt.
+    w.map.places.push({
+      ...w.map.places[0]!,
+      ...{ kind: 'seam', what: 'iron', line: w.begunEvent },
+    });
+    turn(3);
     const ids = () => aimOffers(w, content).map((o) => o.id);
-    expect(ids()).toContain('wood');
-    give('firewood', 60);
-    expect(ids()).not.toContain('wood');
+    expect(ids()).toContain('iron');
+    give('iron-ingot', 10);
+    expect(ids()).not.toContain('iron');
     stockOf(w, 'spears')!['level'] = 'plenty';
     const { levers } = content.purpose.aim.kinds.find((k) => k.id === 'arms')!;
     const moved = pull(ctx, levers, w.begunEvent);

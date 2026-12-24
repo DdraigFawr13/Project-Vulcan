@@ -58,11 +58,11 @@ Offered at each season's turn from the first summer: two or three, fewer or none
 | Aim | Offered when | Lever | Met when (first guess) |
 | --- | --- | --- | --- |
 | A home for every household | someone has none and none is being built | houses first, wood Plenty | everyone has one |
-| Sixty firewood before the snow | autumn, under 60 | firewood Plenty, kept until spring | 60 ready |
-| Thirty herbs on the shelf | summer, under 30 | herbs Plenty | 30 ready |
-| Five warm sets of clothes | 3 spare or fewer | clothes Plenty | 5 ready |
+| Sixty firewood before the snow | autumn, under 60 | firewood Plenty, kept until spring | 60 ready on autumn's last day (V-426) |
+| Thirty herbs on the shelf | summer, under 30 | herbs Plenty | 30 ready on summer's last day (V-426) |
+| Five warm sets of clothes | autumn or winter (V-426), 3 spare or fewer | clothes Plenty | 5 ready |
 | Give a village or shrine what it asks | an open ask the valley can hand over in time | `takeAsk` first; stays taken up after the season | handed over |
-| Fill an empty bed | 4 beds free and food in store | Strangers Open door | one newcomer stays |
+| Fill an empty bed | not winter (V-426), 4 beds free and food in store | Strangers Open door | one newcomer stays |
 | A tavern on the green | a hamlet with none | tavern first, ale Some | it opens |
 | A pupil for every trade | few are learning | Apprentices Every master takes one | half the grown-ups learn |
 | Ten iron ingots | ore found, none smelted | iron ingots Some, smithy first | 10 ready |

@@ -62,5 +62,5 @@
   },
   "kinds": [{ "id": "raid", "weight": 3, "cause": "neighbour", "defences": true }],
   "wait": 7,
-  "turning": { "perYear": 1.6 }
+  "turning": { "perYear": 2.4 }
 }
