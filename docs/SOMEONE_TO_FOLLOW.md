@@ -95,6 +95,7 @@ On the page `src/ui/follow.ts` (who, kept on the device), `following.ts` (wiring
 
 - **When the page opens by itself.** At a death that stopped time; at a leaving or a taking, whether or not time stopped, as those only slow it. It opens then or not at all: during a jump, with a season's page open, or after a reload it waits, and the news line says "read their life".
 - **What a jump stopped for** stands in the news line over an older unread death, so the line says why time stopped, until play goes on; a newer death comes first.
+- **Deaths and attacks only** head the news. A bad wound or a fever stops play as a death does, but stands among the rest, or one rock fall would hide the followed one's news for seasons.
 - **Whose news.** A line that names them, or a kept moment of theirs that does not (a wife's death).
 - **Alerts** shows all their unread news on top, or their last line when none is unread, so an old story never hides a new death.
 - **Asked once.** The first recap in a valley with nobody followed suggests up to three; following anyone before that counts as asked.
