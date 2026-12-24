@@ -1,6 +1,6 @@
 # Map people (Phase 8U Slice 8 detail)
 
-What the people on the map become, for the two builds of `docs/phases/PHASE_8U.md` Slice 8. Decided by V-413. Pictures: https://claude.ai/artifact/UrxDtnQeTEhXsBXNjs5Hp7. Round `questions-8u-s8-1` on the form inbox: every recommendation taken 2026-12-23, open for changes; read it before building. Source to build from: project files `vulcan/8u-s8-mockup/src/` (`mapfolk.ts` draws, `mapheads.ts` holds the side and back heads and closed eyes, `lib.js` the poses and the dress rule).
+What the people on the map become, for the two builds of `docs/phases/PHASE_8U.md` Slice 8. Decided by V-413. Pictures: https://claude.ai/artifact/UrxDtnQeTEhXsBXNjs5Hp7. Round `questions-8u-s8-1` on the form inbox: every recommendation taken; answered 2026-12-23, no change. Source to build from: project files `vulcan/8u-s8-mockup/src/` (`mapfolk.ts` draws, `mapheads.ts` holds the side and back heads and closed eyes, `lib.js` the poses and the dress rule).
 
 ## Decided
 
