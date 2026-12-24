@@ -27,7 +27,7 @@ import { WindowPicture } from './window-picture.ts';
 const SHADE_DEPTH = 8.5;
 const GLOW_DEPTH = 8.6;
 /** The night's colour, and full firelight's, both multiplied over the map. */
-const NIGHT = [42, 49, 86] as const;
+const NIGHT = [88, 96, 140] as const;
 const WARM = [255, 188, 114] as const;
 const EMBER = '#ff7a20';
 /** The ember glow's strength at night and by day, its size on the picture, and its shimmer. */
@@ -38,7 +38,7 @@ const CANDLE = { reach: 3.8, strength: 0.72 };
 const OPEN = { reach: 1.5, strength: 1 };
 const BANKED = 0.4;
 /** How dark the view's edges go at night. */
-const CORNERS = 0.5;
+const CORNERS = 0.4;
 /** Sparks over an open fire at night: how many, how high in map px, and how long each lives. */
 const SPARKS = { count: 16, rise: 64, life: 1700 };
 

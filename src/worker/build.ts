@@ -94,10 +94,10 @@ function matsOf(world: WorldState, h: EntityRow): BuildRow['mats'] {
   return [...mats].map(([good, m]) => ({ good: itemName(content, good), ...m }));
 }
 
-/** "5 people sleep under the open sky" (the event's words), or "none now". */
+/** "5 people sleep under the open sky" (the event's words), or that nobody does. */
 function needOf(world: WorldState): string {
   const n = homeless(world, content).length;
-  if (!n) return 'none now';
+  if (!n) return 'everyone has a bed';
   return `${n} ${n > 1 ? 'people sleep' : 'person sleeps'} under the open sky`;
 }
 

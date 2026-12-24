@@ -41,3 +41,5 @@ export function grouped(
 /** The value a heading's stepper shows: the rows' common level, or the lowest (nearest first)
  * if they differ. */
 export const commonLevel = (levels: readonly number[]): number => Math.min(...levels);
+/** Whether several jobs set as one stand at different levels, so none of the beads is all of them. */
+export const levelsDiffer = (levels: readonly number[]): boolean => new Set(levels).size > 1;

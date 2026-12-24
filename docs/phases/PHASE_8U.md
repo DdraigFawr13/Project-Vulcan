@@ -17,7 +17,7 @@ Morgan asked for "mockups on completely reworking the UI and new graphic designs
 - [x] Slice 7, light, night, snow and fire on the map (UI), 2026-12-23 (V-414)
 - [x] Slice 8, map people: round `questions-8u-s8-1` (V-413), recommendations taken; part 1, standing and walking (V-415); part 2, work and hurts (V-416), 2026-12-23
 - [x] Review (V-419)
-- [ ] Fixes: `PHASE_8U_REVIEW.md` §4, §7
+- [ ] Fixes: part 1 (V-422), 2026-12-24
 
 ## What stays
 

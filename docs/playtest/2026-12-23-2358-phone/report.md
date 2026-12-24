@@ -153,3 +153,7 @@ Second round with these goals. On 2026-12-22, before the new look, the phone tes
 5. Make the Houses row say when everyone has a bed, and write "once" for "1 times": F11 (seen once).
 6. Let the lit Valley tab go back to the map from another page: F2.
 7. Say on the law page what a faith's reason has to do with that law: F6 (seen once).
+
+## Picks
+
+Morgan, 2026-12-24, on the project chat's post that recommended keeping all seven: "Go". Read as Keep (fix now) for all seven action items on round `review-playtest-8u-1`. No answers were saved on the form itself, so the triage has no finding-by-finding score. All seven are built in PR #433 (V-422).

@@ -20,21 +20,26 @@ export const threadHeld = (): boolean => !!held?.isConnected;
 /** How far a finger moves (px) before a tap is a slide. */
 const SLIDE = 10;
 
-/** The cord `label`, its knob at bead `on`; `pick` sends the lever for another bead. */
+/** The cord `label`, its knob at bead `on`; `pick` sends the lever for another bead. One thread over
+ * several levers that differ (`mixed`) shows a faint knob and sends for the bead under it too: a tap there
+ * evens them. */
 export function thread(
   label: string,
   stops: readonly Stop[],
   on: number,
   pick: (bead: number) => void,
+  mixed = false,
 ): HTMLElement {
-  const box = el('div', { class: 'thread', role: 'group', 'aria-label': label });
+  const kind = mixed ? 'thread mixed' : 'thread';
+  const box = el('div', { class: kind, role: 'group', 'aria-label': label });
   box.style.setProperty('--beads', String(stops.length));
   const knob = el('span', { class: 'knob', 'aria-hidden': 'true' });
   const put = (bead: number) => knob.style.setProperty('--bead', String(bead));
   put(on);
-  const set = (bead: number) => bead !== on && pick(bead);
+  const set = (bead: number) => (mixed || bead !== on) && pick(bead);
   stops.forEach((s, i) => {
-    const b = el('button', { type: 'button', class: 'bead', 'aria-pressed': String(i === on) });
+    const pressed = mixed && i === on ? 'mixed' : String(i === on);
+    const b = el('button', { type: 'button', class: 'bead', 'aria-pressed': pressed });
     b.setAttribute('aria-label', s.name);
     if (s.test) b.dataset['testid'] = s.test;
     if (s.under) b.append(el('small', {}, s.under));

@@ -122,7 +122,10 @@ describe('who needs the player', () => {
       alert: true,
     });
     const mood = w.entities['mood']!.find((m) => m['person'] === calmOne)!;
+    const moodNow = () => walkersOf(w).find((x) => x.id === calmOne)!.mood;
+    expect(moodNow().worst).toBeUndefined();
     mood['word'] = calm.life.alerts.miserable;
+    expect(moodNow().worst).toBe(true); // the band's red thread
     expect(flagged(w)).toContainEqual([calmOne, calm.life.alerts.miserable]);
   });
 });

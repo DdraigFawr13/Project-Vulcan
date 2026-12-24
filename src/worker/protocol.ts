@@ -74,8 +74,9 @@ export type ToWorker =
   | { type: 'save'; auto: boolean; standby?: boolean }
   /** The whole ledger as NDJSON. */
   | { type: 'export'; kind: 'ndjson' }
-  /** The inspector: one tile's record on level `z` (0 surface, 1 to 4 below) and its last line. */
-  | { type: 'inspect'; x: number; y: number; z?: number }
+  /** The inspector: one tile's record on level `z` (0 surface, 1 to 4 below) and its last line;
+   * `again` for the page already up, so its answer never opens one closed meanwhile. */
+  | { type: 'inspect'; x: number; y: number; z?: number; again?: true }
   /** "why?": a ledger line's causes back to the world's first line. */
   | { type: 'why'; id: number }
   /** The item page (P4.6): one tool or ingot stack and where it came from. */
@@ -372,7 +373,7 @@ export type FromWorker =
   | { type: 'exported'; kind: 'ndjson'; name: string; segments: string[]; text: string }
   /** Days the engine sealed since the last run, for the page to archive (P2.0). */
   | { type: 'segments'; items: { key: string; text: string }[] }
-  | { type: 'inspected'; tile: TileView | undefined }
+  | { type: 'inspected'; tile: TileView | undefined; again?: true }
   /** The item page for an `item` request; none when the item is gone. */
   | { type: 'item'; item: ItemView | undefined }
   /** The animal page for an `animal` request; none when the animal is gone. */

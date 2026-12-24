@@ -242,7 +242,10 @@ export class Sheets {
   }
 
   /** A page of the menu's words, the top line's or the book's Yesterday. */
-  open(kind: 'asks' | 'work' | 'people' | 'build' | 'laws' | 'dawn' | 'town' | 'river'): void {
+  open(
+    kind: 'asks' | 'work' | 'people' | 'build' | 'laws' | 'dawn' | 'town' | 'river' | 'alerts',
+  ): void {
+    if (kind === 'alerts') return this.play.alerts.open();
     if (kind === 'asks') return this.refreshAsks(true);
     if (kind === 'people') return this.showHomes(true);
     if (kind === 'town' || kind === 'river') return this.town.open(kind);

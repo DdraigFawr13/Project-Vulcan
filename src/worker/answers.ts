@@ -62,6 +62,7 @@ export const ANSWERS: Answers = {
   inspect: (world, m, line) => ({
     type: 'inspected',
     tile: tileView(world, m.x, m.y, m.z ?? 0, line),
+    ...(m.again && { again: true }),
   }),
   item: (world, m, line) => ({ type: 'item', item: itemView(world, m.id, line) }),
   animal: (world, m, line) => ({ type: 'animalPage', page: animalPage(world, m.id, line) }),

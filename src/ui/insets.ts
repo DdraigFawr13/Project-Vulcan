@@ -5,7 +5,9 @@ import type { Renderer } from '../render/index.ts';
 export function keepClear(renderer: Renderer, hud: HTMLElement, bar: HTMLElement): void {
   const foot = hud.querySelector<HTMLElement>('.lower')!;
   const seen = new ResizeObserver(() => {
-    renderer.setInsets(bar.offsetHeight, foot.offsetHeight);
+    // The band is whole cloth: across the full view, nothing under it needs drawing.
+    const shut = foot.offsetWidth >= hud.offsetWidth ? foot.offsetHeight : 0;
+    renderer.setInsets(bar.offsetHeight, foot.offsetHeight, shut);
     hud.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
     hud.style.setProperty('--foot-h', `${foot.offsetHeight}px`);
   });

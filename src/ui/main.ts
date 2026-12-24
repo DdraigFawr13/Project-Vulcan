@@ -88,6 +88,7 @@ const hud = new Hud(
     togglePanel: (kind) => (panel.kind === kind ? closePanel() : openPanel(kind)),
     dismissed: () => saves.dismissed(),
     stay: () => sheets.stay(),
+    recapUp: () => panel.kind === 'recap',
     about: (id, below) => find.about(id, below, sheets.selected),
     face: (id) => sheets.face(id),
     stand: (id) => sheets.stand(id),
@@ -269,8 +270,8 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       orders.lines(message.batch);
       sheets.lines(message.batch);
     } else if (message.type === 'inspected') {
-      // A reply about a level the player has since left is dropped.
-      if (message.tile && message.tile.z === level) {
+      // A reply about a level the player has since left, or a page closed since, is dropped.
+      if (message.tile?.z === level && (!message.again || panel.kind === 'tile')) {
         shown = message.tile;
         if (!sheets.town.inspected(message.tile))
           panel.showTile(message.tile, depth, orders.noticeFor(message.tile));

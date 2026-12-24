@@ -28,6 +28,8 @@ export interface Picture {
 
 type Rgb = readonly [number, number, number];
 const INK: Rgb = [28, 18, 24];
+/** The pale rim round someone seen from far off, and its width: thinner, it breaks up out there. */
+const RIM = { rgb: [226, 208, 176], wide: 2 } as const;
 /** The soft shadow: its colour with its strength, and half its width and height for a human. */
 const SHADOW = { rgba: [16, 8, 20, 97], rx: 10.5, ry: 3.4 } as const;
 /** How much of a pixel a part must cover to have it; the most covered one counts from `SPECK`. */
@@ -94,13 +96,13 @@ function lay(px: Uint8ClampedArray, part: Laid, dyes: Readonly<Record<string, st
   mask.fill(0, Math.max(0, first * W), (last + 1) * W);
 }
 
-/** One dark line round the whole figure. */
-function outline(px: Uint8ClampedArray): void {
+/** One line round the whole figure as it is so far. */
+function outline(px: Uint8ClampedArray, c: Rgb): void {
   const full = mask;
   for (let i = 0; i < W * H; i += 1) full[i] = px[i * 4 + 3] ? 1 : 0;
   for (let i = 0; i < W * H; i += 1)
     if (!full[i] && (full[i - 1] || full[i + 1] || full[i - W] || full[i + W]))
-      px.set([...INK, 255], i * 4);
+      px.set([...c, 255], i * 4);
   full.fill(0);
 }
 
@@ -139,17 +141,18 @@ function drain(px: Uint8ClampedArray): void {
 }
 
 /** Draws the parts in order, in these dyes; `shadow` is how broad theirs is beside a human's, none
- * for someone lying down; the `dead` are grey. */
+ * for someone lying down; the `dead` are grey, and a `rim` runs round the dark outline. */
 export function paint(
   parts: readonly Laid[],
   dyes: Readonly<Record<string, string>>,
   shadow: number | undefined,
-  dead = false,
+  { dead, rim }: { dead?: boolean; rim?: boolean | undefined } = {},
 ): Picture {
   const px = new Uint8ClampedArray(W * H * 4);
   for (const part of parts) lay(px, part, dyes);
-  outline(px);
+  outline(px, INK);
   if (dead) drain(px);
+  for (let k = 0; rim && k < RIM.wide; k += 1) outline(px, RIM.rgb);
   if (shadow) shade(px, shadow);
   return trim(px);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
-import { commonLevel, grouped, visibleJobs } from './workheads.ts';
+import { commonLevel, grouped, levelsDiffer, visibleJobs } from './workheads.ts';
 
 const job = (id: string, level = 3) => ({ job: id, name: id, level, word: '' });
 const all = content.work.priority.jobs.map((id) => job(id));
@@ -60,5 +60,7 @@ describe('Work sheet headings', () => {
   it('show the rows’ common level, or the lowest when they differ', () => {
     expect(commonLevel([3, 3])).toBe(3);
     expect(commonLevel([3, 1, 4])).toBe(1);
+    expect(levelsDiffer([3, 3])).toBe(false);
+    expect(levelsDiffer([3, 1, 4])).toBe(true);
   });
 });

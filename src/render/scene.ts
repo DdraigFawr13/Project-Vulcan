@@ -11,7 +11,7 @@ import { storeChunk, type LevelArrays } from './chunk-store.ts';
 import { frameIndex, groundFrame, TILE, variantOf } from './frames.ts';
 import { BUILDINGS, ITEMS, WILD } from './sheets.ts';
 import type { Spot } from './spot.ts';
-import { cullEachFrame } from './cull.ts';
+import { cullEachFrame, type Under } from './cull.ts';
 import { Backdrop, FADE } from './fade.ts';
 import { HoverMark, tileUnder } from './hover.ts';
 import { Overview } from './overview.ts';
@@ -40,6 +40,8 @@ export class ValleyScene extends Phaser.Scene {
   controls?: CameraControls;
   /** Screen px the page covers at the top and the bottom of the view. */
   private insets: [number, number] = [0, 0];
+  /** How much of the view lies under the bar's words, and wholly hidden at the foot, in px. */
+  under: Under = { bar: 0, shut: 0 };
   /** Tile index in the tilesets for each terrain kind's pictures, by kind then variant. */
   private frames: number[][] = [];
   /** Tile index in the nature tileset for each feature, by content index. */
@@ -107,7 +109,7 @@ export class ValleyScene extends Phaser.Scene {
     this.snowFrame = ground(`${content.terrain.generator.rock.snowArt}.1`);
     const { fogArt } = content.terrain.generator.underground;
     this.dark = ground(`${fogArt}.1`);
-    cullEachFrame(this);
+    cullEachFrame(this, () => this.under);
     this.iceFrame = ground('tile.ice.1');
     this.featureFrames = content.features.map((f) => nature(f.art));
     const { kinds } = content.terrain;

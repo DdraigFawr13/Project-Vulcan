@@ -12,6 +12,14 @@ describe('content', () => {
     expect(content.races.map((r) => r.id)).toContain('elf');
   });
 
+  it('has no one think of themselves as someone else', () => {
+    // A memory with no thoughts of its own is quoted in "I keep going back to it: ...", so its words
+    // must not call whoever holds it "they" ("against their will", playtest F3).
+    const self = /\b(their will|they (set|sowed|wanted|could|had))\b/;
+    const quoted = content.memories.flatMap((m) => (m.thoughts?.length ? m.thoughts : [m.text]));
+    expect(quoted.filter((t) => self.test(t))).toEqual([]);
+  });
+
   it('names every problem in a broken sample', () => {
     const broken = copy();
     broken.cultures[0].raceId = 'elfkin';

@@ -6,7 +6,7 @@
 import Phaser from 'phaser';
 import type { ReeveView } from '../worker/index.ts';
 import { lookOf, type Look } from './folk/index.ts';
-import { FolkPictures, GROUND } from './folkpictures.ts';
+import { FolkPictures, GROUND, rimmed } from './folkpictures.ts';
 import { headingOf, stepAt, type Facing } from './gait.ts';
 import { ITEMS } from './sheets.ts';
 import { Trails, type TrailClock } from './trail.ts';
@@ -139,7 +139,10 @@ export class ReeveSprite {
       who: typeof REEVE | typeof LORD,
       at = { x: 0, y: 0 },
     ) => {
-      const stance = { facing: this.facing, step: stepAt(this.walked), coat: who.coat };
+      const stance = {
+        ...{ facing: this.facing, step: stepAt(this.walked), coat: who.coat },
+        rim: rimmed(this.scene),
+      };
       const drawn = pictures.show(image, manOf(view.race, who), stance, true);
       image
         .setPosition((x + at.x) * TILE + GROUND.x, (y + at.y) * TILE + GROUND.y)

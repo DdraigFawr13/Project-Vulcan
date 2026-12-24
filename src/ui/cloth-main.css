@@ -376,9 +376,19 @@
   }
 }
 /* A tablet's width: the page stops above the news and the band. */
-@media (min-width: 641px) and (max-width: 999px) {
+@media (min-width: 641px) and (max-width: 999px) and (min-height: 561px) {
   #hud .panel {
     bottom: var(--foot-h, 0px);
+  }
+}
+/* A phone held sideways has no room for that: its page runs from the top of the screen to the menu,
+   over some of the band, and the top line moves over. */
+@media (min-width: 641px) and (max-width: 999px) and (max-height: 560px) {
+  #hud .panel {
+    top: 0;
+  }
+  #hud:has(.panel:not([hidden])) .bar {
+    right: min(400px, 46vw);
   }
 }
 /* A stopped jump's card waits behind a page, and is there when it closes. A page folds the

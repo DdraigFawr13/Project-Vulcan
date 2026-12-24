@@ -31,7 +31,7 @@ Ornament never costs readability.
 | `bang`, `bang-ground` | "needs an answer": red on white in a red ring, always with a mark or count |
 | `mood-ok`, `mood-low`, `mood-bad` | moss, amber and red threads: mood, need, memory, health and progress |
 | `gilt`, `gilt-leaf` | magic's school marks only, never text (V-338) |
-| `map-*`, `blood` | marks drawn on the map, which keep their look until Phase 8U Slice 7 |
+| `map-*`, `blood` | marks drawn on the map, which keep their own look |
 
 Text is at least 4.5 to 1 on every cloth it can lie on, measured under the weave's lightest thread; seams and mood threads are at least 3 to 1 on plum. The test measures both, so a new colour or cloth goes in its lists.
 
@@ -61,7 +61,7 @@ Drawn by `tools/draw-ui.mjs` at 2 art pixels to 1 CSS pixel, baked to small imag
 - **Tap targets are at least 44 px** in both directions, including a sheet's round ✕ and the speed buttons (V-077). The browser smoke checks it at 390 px.
 - The top line lies on the map: name, date, one line of weather and mood; then ❚❚ (lit, it plays on), the speed (a list) and » (Jump ahead), round. The foot has five words: Valley, People, Laws, Stores, Moot. On the map: the book, the bell, the map.
 - Under the map: the band (four sewn figures and "N more"; nine from 641 px), then the news, two lines at most. Marks keep their corners: "!", pin or "†" top right, dark path top left, "+" bottom left, gift bottom right; mood is the thread under the name. Under 740 px high the figures show to the waist, so the map keeps 40%.
-- A word's page is tall, from the top line to the menu. A tapped thing (tile, item, animal, hall, market) is a low sheet, 40% at most: picture, name, a soft line, rows. Title and ✕ are pinned.
+- A word's page is tall, top line to menu (sideways, all but the menu). A tapped thing (tile, item, animal, hall, market) is a low sheet, 40% at most: picture, name, a soft line, rows. Title, ✕ pinned.
 - The selected tile gets a pale gold outline with a dark edge, visible on every ground.
 - From 641 px the page docks on the right; from 1000 px all else moves over for it.
 

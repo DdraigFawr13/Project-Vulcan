@@ -107,7 +107,7 @@
         "row": "house",
         "felt": "{who} took the flux from the {water} by {whose} home, where the slops go",
         "note": "The flux taken from water by the homes this month",
-        "count": "{n} times",
+        "count": "{times}",
         "mark": "Cesspits are wanted from {line}"
       },
       {
@@ -119,7 +119,7 @@
         "row": "roads",
         "felt": "the {water} there is waded about {n} times a day, at a third of a walker's pace",
         "note": "The busiest ford, across the {water}",
-        "count": "waded {n} times a day",
+        "count": "waded {times} a day",
         "mark": "Stepping stones are wanted from {line}"
       },
       {
@@ -131,7 +131,7 @@
         "row": "roads",
         "felt": "the stones there are crossed about {n} times a day, one at a time",
         "note": "The stepping stones across the {water}",
-        "count": "crossed {n} times a day",
+        "count": "crossed {times} a day",
         "mark": "A wooden bridge is wanted from {line}"
       },
       {
@@ -167,7 +167,7 @@
         "row": "pasture",
         "felt": "{n} times this month a beast got out of the pasture into the crops",
         "note": "Beasts out of the pasture into the crops this month",
-        "count": "{n} times",
+        "count": "{times}",
         "mark": "A pound is wanted from {line}"
       }
     ],

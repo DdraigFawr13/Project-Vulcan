@@ -27,7 +27,7 @@ describe('build view', () => {
     const built = buildView(world).houses.find((h) => !h.of)!;
     expect(built.state).toBe('built');
     expect(built.back).toBe(false);
-    expect(buildView(world).need).toBe('none now');
+    expect(buildView(world).need).toBe('everyone has a bed');
     const inside = tileHouse(world, built.x + 1, built.y + 1, () => ({}) as never);
     expect(inside.house?.roof).toMatch(
       /^(thatch, laid this year \(not drawn\)|none yet: it waits for a thatcher)/,

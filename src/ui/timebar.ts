@@ -15,6 +15,7 @@ import {
 } from '../worker/index.ts';
 import { DecisionCard, type DecisionActions } from './decision.ts';
 import { el } from './dom.ts';
+import type { PanelKind } from './panel.ts';
 
 export interface TimeActions extends Pick<
   DecisionActions,
@@ -26,6 +27,10 @@ export interface TimeActions extends Pick<
   stops(): void;
   /** The speed list or the tray opened: the map's lists fold. */
   opened(): void;
+  /** Whether a recap is on the screen. */
+  recapUp(): boolean;
+  /** The Alerts page. */
+  alerts(): void;
   /** Stay here, on the card of a jump that stopped early. */
   stay(): void;
 }
@@ -36,6 +41,11 @@ const SPANS: readonly [JumpSpan, string][] = [
   ['season', 'A season'],
   ['year', 'A year'],
 ];
+
+/** Where a page lies over the news (cloth-main.css): elsewhere the news line says it. */
+const COVERS = '(max-width: 640px), (max-width: 999px) and (max-height: 560px)';
+/** Pages that say themselves what just happened. */
+const TELLS: ReadonlySet<PanelKind> = new Set(['alerts', 'recap']);
 
 /** "a, b or c". */
 const listed = (words: readonly string[]): string =>
@@ -63,6 +73,11 @@ export class TimeBar {
   private asked: number | undefined;
   /** Shown only while a jump runs, in place of the alert line. */
   readonly line = el('div', { class: 'jumpline', 'data-testid': 'jump-line', hidden: '' });
+  /** With a page up: what a jump just stopped for, in the jump line's place, with a door to Alerts. */
+  readonly told = el('div', { class: 'jumpline told', 'data-testid': 'jump-told', hidden: '' });
+  private readonly toldText = el('span', { class: 'words' });
+  /** The page over the map, if any. */
+  private page: PanelKind | undefined;
   private readonly pause = plate({ 'aria-label': 'Pause', 'data-testid': 'speed-0' }, '❚❚');
   private readonly plate = plate(
     { class: 'speedplate', 'aria-expanded': 'false', 'data-testid': 'speed-plate' },
@@ -130,6 +145,9 @@ export class TimeBar {
     under.append(this.into, this.track);
     words.append(this.to, under);
     this.line.append(words, stop);
+    const alerts = plate({ class: 'stopbtn', 'data-testid': 'told-alerts' }, 'Alerts');
+    alerts.addEventListener('click', () => actions.alerts());
+    this.told.append(this.toldText, alerts);
     this.drawCard();
   }
 
@@ -206,7 +224,7 @@ export class TimeBar {
 
   /** The newest open decision card, up only while paused, over the stop card's place. */
   private showDecision(card: CardView | undefined, paused: boolean): void {
-    this.decision.show(card, paused);
+    this.decision.show(card, paused, this.actions.recapUp());
     if (this.decision.open) this.card.hidden = true;
   }
 
@@ -222,6 +240,7 @@ export class TimeBar {
   /** The decision card folded or opened by hand: a jump's stop card, if any, shows beside a folded
    * one. Not when a page folded it: the stop card would cover that page. */
   private uncover(folded: boolean): void {
+    if (!folded) this.told.hidden = true;
     this.card.hidden = !folded || !this.stopped;
   }
 
@@ -236,6 +255,7 @@ export class TimeBar {
   /** A world began or loaded: no stop card from the last one. */
   reset(): void {
     this.card.hidden = true;
+    this.told.hidden = true;
     this.stopped = false;
     this.decision.reset();
   }
@@ -266,18 +286,11 @@ export class TimeBar {
     card?: CardView;
   }): void {
     const { speed, skipping, jump, jumpEnd, landings } = s;
-    if (jumpEnd?.line && !jumpEnd.landed) {
-      this.again = jumpEnd.span;
-      this.drawStop(jumpEnd.line);
-      this.cardTo.textContent = `to ${jumpEnd.to}`;
-      this.card.hidden = false;
-      this.stopped = true;
-      this.fold();
-    } else if (skipping || speed !== 0) {
-      this.card.hidden = true;
-      this.stopped = false;
-    }
-    this.showDecision(s.card, speed === 0 && !skipping);
+    const running = skipping || speed !== 0;
+    this.showStop(jumpEnd, running);
+    this.showDecision(s.card, !running);
+    if (jumpEnd?.line) this.tell(jumpEnd.line);
+    else if (running) this.told.hidden = true;
     if (speed !== 0) this.shown = speed;
     this.pause.setAttribute('aria-pressed', String(!skipping && speed === 0));
     this.plate.setAttribute('aria-pressed', String(!skipping && speed !== 0));
@@ -289,6 +302,34 @@ export class TimeBar {
       this.lands.get(span)!.textContent = `to ${landings[span]}`;
     this.line.hidden = !skipping;
     if (jump) this.drawJump(jump);
+  }
+
+  /** The stop card comes up where a jump stopped early, and goes once time runs again. */
+  private showStop(end: JumpEndView | undefined, running: boolean): void {
+    if (end?.line && !end.landed) {
+      this.again = end.span;
+      this.drawStop(end.line);
+      this.cardTo.textContent = `to ${end.to}`;
+      this.card.hidden = false;
+      this.stopped = true;
+      this.fold();
+    } else if (running) {
+      this.card.hidden = true;
+      this.stopped = false;
+    }
+  }
+
+  /** Another page is up, or none: what a jump stopped for is said once. */
+  turned(page: PanelKind | undefined): void {
+    if (page !== this.page) this.told.hidden = true;
+    this.page = page;
+  }
+
+  /** Names the line a jump stopped on, where a page hides both the news and the stop card. */
+  private tell(line: LedgerLine): void {
+    this.toldText.textContent = line.text;
+    const covered = this.page && !TELLS.has(this.page) && matchMedia(COVERS).matches;
+    this.told.hidden = !covered || this.decision.open;
   }
 
   /** Where a jump is going, the season or year it lands in, and how far it has come. */

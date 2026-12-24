@@ -52,7 +52,7 @@ test('the market page opens from the town page; a strain shows on the Build shee
   // Any strain's note: its count and the mark its work comes from (every `town.json` mark ends
   // "from {line}"; smoke's first was beasts' "wanted from", and thatched roofs' "wider gap from"
   // once the idle looked for work hourly, V-323).
-  await expect(felt.first()).toContainText(/Felt.*: \d+[^.]*\. .+ from \d+\./);
+  await expect(felt.first()).toContainText(/Felt.*: (\d+|once|twice)[^.]*\. .+ from \d+\./);
   await expect(felt.first().locator('.feltbar .fill')).toBeVisible();
   expect(await phoneRules(page)).toEqual([]);
   await page.keyboard.press('Escape');

@@ -162,7 +162,9 @@ describe('faith: what a faith holds sacred leans the law', () => {
     faithOf(w, p.id)!['devotion'] = 10;
     const warm = weigh(w, content, p.id, away);
     expect(cold.will - warm.will).toBe(content.worship.lean);
-    expect(warm.against).toContain('the Wells holds kin sacred');
+    expect(warm.against).toContain(
+      'the Wells holds kin sacred and sees none in sending the sick away',
+    );
     expect(settingOf(w, content, 'feasts').id).toBe('customary');
   });
 });

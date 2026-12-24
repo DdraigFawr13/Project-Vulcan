@@ -38,6 +38,8 @@ export interface BuildActions {
   refresh(): void;
 }
 
+const NONE_YET = 'None planned yet. People house themselves in time.';
+
 export class BuildSheet {
   /** Levels sent and not yet seen in a snapshot, by kind. */
   private readonly levels = new Map<BuildKind, number>();
@@ -182,14 +184,14 @@ export class BuildSheet {
     const homes = view.houses.filter((h) => !h.inn);
     const open = homes.filter((h) => h.state === 'plan');
     const rows: HTMLElement[] = [
-      el('p', { 'data-testid': 'build-need' }, `Need: ${view.need}.`),
+      el('p', { 'data-testid': 'build-need' }, `Beds: ${view.need}.`),
       ...(view.homes
         ? [el('p', { 'data-testid': 'build-homes' }, `Homes: ${view.homes.need}`)]
         : []),
     ];
     if (view.noGround) rows.push(el('p', { class: 'problem', role: 'alert' }, NO_GROUND));
     if (!open.length && !view.noGround)
-      rows.push(el('p', { class: 'muted' }, 'None planned yet. People house themselves in time.'));
+      rows.push(el('p', { class: 'muted' }, homes.length ? 'No more planned now.' : NONE_YET));
     for (const h of open) rows.push(...this.plan(h));
     rows.push(...homes.filter((h) => h.state === 'built').map(planLine));
     if (view.homes?.next) rows.push(el('p', { class: 'aside' }, view.homes.next));

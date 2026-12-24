@@ -20,6 +20,12 @@ function heldFaith(world: WorldState, content: EngineContent, person: number) {
   return { creed, def, lean: Math.round((content.worship.lean * (f['devotion'] as number)) / 10) };
 }
 
+/** What a faith says of a setting that serves (`sign` over 0) or harms a value it takes a side on. */
+function saysOf(value: string, sacred: boolean, sign: number, days: string): string {
+  const holds = sacred ? `holds ${value} sacred` : `abhors ${value}`;
+  return `${holds} and sees ${sign > 0 ? 'it' : 'none'} in ${days}`;
+}
+
 export function faithLeans(
   world: WorldState,
   content: EngineContent,
@@ -42,7 +48,7 @@ export function faithLeans(
     if (!sacred && def.abhors !== value) continue;
     out.push({
       by: (sacred ? sign : -sign) * lean,
-      word: `${name} ${sacred ? 'holds' : 'abhors'} ${value}${sacred ? ' sacred' : ''}`,
+      word: `${name} ${saysOf(value, sacred, sign, s.days)}`,
       key: `faith.${creed.id}.${value}`,
     });
   }

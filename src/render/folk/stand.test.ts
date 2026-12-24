@@ -152,6 +152,32 @@ describe('stand', () => {
     expect(middle('n')).toBeLessThan(0);
   });
 
+  it('has a pale rim outside the dark line for seeing from far off, on the sheet for everyone', () => {
+    for (const look of everyone)
+      for (const facing of SIDES) {
+        const [plain, rimmed] = [false, true].map((rim) => stand(look, { facing, rim })) as [
+          Stood,
+          Stood,
+        ];
+        const at = (p: Stood, x: number, y: number) => {
+          const [dx, dy] = [x - p.x, y - p.y];
+          const inside = dx >= 0 && dy >= 0 && dx < p.w && dy < p.h;
+          return inside
+            ? [...p.pixels.subarray((dy * p.w + dx) * 4, (dy * p.w + dx) * 4 + 4)]
+            : [0, 0, 0, 0];
+        };
+        expect(rimmed.y).toBeLessThan(plain.y);
+        expect(rimmed.x).toBeGreaterThan(0);
+        expect(rimmed.x + rimmed.w).toBeLessThan(SHEET.w);
+        expect(rimmed.y).toBeGreaterThan(0);
+        for (let y = 0; y < SHEET.h; y += 1)
+          for (let x = 0; x < SHEET.w; x += 1) {
+            const was = at(plain, x, y);
+            if (was[3] === 255) expect(at(rimmed, x, y)).toEqual(was);
+          }
+      }
+  });
+
   it('draws the dead without colour', () => {
     const { pixels } = stand(lookOf(who()), { facing: 's', lying: 'dead' });
     for (let i = 0; i < pixels.length; i += 4)

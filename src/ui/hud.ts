@@ -34,11 +34,12 @@ export type PanelButton =
   | 'town'
   | 'river'
   | 'stops'
+  | 'alerts'
   | 'people';
 
 export interface HudActions
   extends
-    Pick<TimeActions, 'command' | 'why' | 'about' | 'face' | 'stand'>,
+    Pick<TimeActions, 'command' | 'why' | 'about' | 'face' | 'stand' | 'recapUp'>,
     Omit<MapActions, 'book' | 'opened' | 'bell'> {
   setSpeed(speed: Speed): void;
   /** Jump ahead (V-191): to the next Pause or Slow line, or a month, a season or a year. */
@@ -114,7 +115,8 @@ export class Hud {
     document.addEventListener('touchstart', () => {}, { passive: true });
     this.debug.hidden = !debug;
     const stops = () => actions.togglePanel('stops');
-    this.time = new TimeBar({ ...actions, stops, opened: () => this.map.fold() });
+    const alerts = () => actions.togglePanel('alerts');
+    this.time = new TimeBar({ ...actions, stops, alerts, opened: () => this.map.fold() });
     this.map = new MapTools({
       ...actions,
       book: (page) => actions.togglePanel(page),
@@ -135,7 +137,7 @@ export class Hud {
     const words = el('div', { class: 'topline' });
     words.append(this.title, under);
     bar.append(words, this.time.group, this.time.tray, this.time.decision.root);
-    this.over.append(this.time.line, this.time.card);
+    this.over.append(this.time.line, this.time.told, this.time.card);
     const { root: buttons, levels, zoom, unreached } = this.map;
     this.screen.addEventListener('click', (e) => {
       const action = (e.target as HTMLElement).dataset['action'];
@@ -237,6 +239,7 @@ export class Hud {
   /** Marks which page is up on the button that opens it. */
   showPanel(kind: PanelKind | undefined): void {
     this.menu.show(kind);
+    this.time.turned(kind);
     this.map.showPage(kind);
     this.sky.setAttribute('aria-pressed', String(kind === 'river'));
   }

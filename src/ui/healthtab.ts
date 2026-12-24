@@ -11,7 +11,7 @@ import { sewnLine } from './ledgerlines.ts';
 import { needRow } from './person.ts';
 
 /** The figure as sewn in the band, half as big again, with a stitched mark on each part that is hurt:
- * a red cross bleeding, an ember one healing, two cream stitches where a mark is left for life. */
+ * a red cross bleeding, ember stitches over a closed cut healing, two cream stitches where a mark is left for life. */
 function sewnFigure(p: PersonView, parts: HealthView['parts'] | undefined): HTMLElement {
   const box = el('div', { class: 'figure', role: 'img', 'data-testid': 'figure' });
   const status = (id: string) => parts?.find((q) => q.id === id)?.status ?? 'none';

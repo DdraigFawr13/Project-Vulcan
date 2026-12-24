@@ -299,7 +299,7 @@ export interface BuildView {
   defence: DefenceRow;
   green: { x: number; y: number };
   want: { level: number; word: string };
-  /** "5 people sleep under the open sky", or "none now". */
+  /** "5 people sleep under the open sky", or "everyone has a bed". */
   need: string;
   /** No ground near the green fits a house. */
   noGround: boolean;
