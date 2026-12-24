@@ -14,6 +14,9 @@ let made = 0;
 /** Where the ground between someone's feet is on their tile. */
 export const GROUND = { x: 16, y: 31 } as const;
 
+/** Whether people are drawn small enough now to need a pale rim to be found. */
+export const rimmed = (scene: Phaser.Scene): boolean => scene.cameras.main.zoom < 1;
+
 /** A hurt on the other side of them, for the picture that is mirrored. */
 const mirrored = (w: Wound): Wound => ({
   ...w,

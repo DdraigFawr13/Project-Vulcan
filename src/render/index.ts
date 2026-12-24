@@ -69,7 +69,7 @@ export interface Renderer {
   /** Centres the view on a tile, below the bar; moves the camera only. */
   lookAt(x: number, y: number): void;
   /** The page's bar covers the top `px` of the view; fitting and scrolling keep clear of it. */
-  setInsets(top: number, bottom: number): void;
+  setInsets(top: number, bottom: number, shut: number): void;
   /** Shows level `z`: 0 the surface, 1 to 4 below. */
   setLevel(z: number): void;
   /** Finds a person: their tile and level now, or undefined if not drawn. */
@@ -214,8 +214,9 @@ function viewHandle(l: Layers) {
     setAura: (spots: readonly AuraView[]) => scene.setAura(spots),
     zoomStep: (direction: 1 | -1) => scene.zoomStep(direction),
     lookAt: (x: number, y: number) => scene.controls?.lookAt((x + 0.5) * TILE, (y + 0.5) * TILE),
-    setInsets: (top: number, bottom: number) => {
+    setInsets: (top: number, bottom: number, shut: number) => {
       scene.setInsets(top, bottom);
+      scene.under = { bar: top, shut };
       bubbles.setInsets(top, bottom);
     },
     setLevel: (z: number) => {

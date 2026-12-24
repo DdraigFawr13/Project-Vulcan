@@ -22,7 +22,8 @@ export interface Wound {
  * whether they lie: `down` hurt, `dead` and grey, `asleep` on the ground, or in a `bed`, where a
  * head is as big as the pillow whoever it is. The lying shut their eyes and sleepers take their hats
  * off. From the side, at work: how far forward the near `arm` is in degrees, how far they `lean`, and
- * whether they `kneel`; `hug` holds a load in both arms. */
+ * whether they `kneel`; `hug` holds a load in both arms. Seen from far off, a pale `rim` lifts them
+ * off ground of their own colour. */
 export interface Stance {
   facing: 's' | 'n' | 'e';
   step?: number | undefined;
@@ -33,6 +34,7 @@ export interface Stance {
   kneel?: boolean | undefined;
   hug?: boolean | undefined;
   wounds?: readonly Wound[] | undefined;
+  rim?: boolean | undefined;
 }
 
 /** The picture, and where the hand that holds a tool is on its sheet. */
@@ -138,7 +140,10 @@ export function stand(look: Look, v: Stance): Stood {
   const shadow = v.lying ? undefined : Math.min(1.25, heightOf(l) + 0.1);
   const { x, y, sx, sy } = at.body;
   return {
-    ...paint(parts, { ...dyes(l), ...coat?.dyes }, shadow, v.lying === 'dead'),
+    ...paint(parts, { ...dyes(l), ...coat?.dyes }, shadow, {
+      dead: v.lying === 'dead',
+      rim: v.rim && v.lying !== 'bed',
+    }),
     hand: { x: x + sx * arms.hand.x, y: y + sy * arms.hand.y },
   };
 }

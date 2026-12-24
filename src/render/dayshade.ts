@@ -46,7 +46,7 @@ export class DayShade {
     this.shadows = new WindowPicture(
       scene,
       'dayshade.shadows',
-      { scale: TEXELS, side: 2 },
+      { scale: TEXELS, side: 1 },
       (image) => image.setDepth(SHADOW_DEPTH),
     );
     game.events.once(Phaser.Core.Events.READY, () =>

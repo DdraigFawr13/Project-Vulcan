@@ -8,7 +8,7 @@ import type { CoatView, PersonView, WalkerView } from '../worker/index.ts';
 import { lieAt } from './asleep.ts';
 import { AtWork, type Dressed, type Seen } from './at-work.ts';
 import { heightOf, lookOf, type Look, type Stance, type Wound } from './folk/index.ts';
-import { FolkPictures, GROUND } from './folkpictures.ts';
+import { FolkPictures, GROUND, rimmed } from './folkpictures.ts';
 import { headingOf, stepAt, type Facing } from './gait.ts';
 import { glintOn } from './magicsigns.ts';
 import { pilesOf } from './piles.ts';
@@ -360,6 +360,7 @@ export class PeopleSprites {
         coat: this.tried ?? this.coat.get(s.id),
         lying,
         wounds: this.wounds.get(s.id),
+        rim: rimmed(this.scene),
       },
       now,
     );
