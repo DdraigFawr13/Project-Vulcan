@@ -1,6 +1,6 @@
 # Phase 8U review (Firelit cloth), 2026-12-23
 
-The `phase-review` for Phase 8U, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Data, scripts and pictures: `/mnt/project-files/vulcan/8u-review/`. Morgan's page: https://claude.ai/artifact/L48dDGGkt5XUHFATuBNgrd. Round: `questions-8u-review-1` on the form inbox.
+The `phase-review` for Phase 8U, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Data, scripts and pictures: `/mnt/project-files/vulcan/8u-review/`. Morgan's page: https://claude.ai/artifact/L48dDGGkt5XUHFATuBNgrd. Round: `questions-8u-review-1` on the form inbox. Decision row: V-418.
 
 ## 1. State
 
@@ -13,7 +13,7 @@ Met or recorded in each slice's row, with these gaps:
 - Slice 4's 60 people as one line a home: seen working at 41 people, not at 60.
 - Slice 5's dark path, stranger, taken and dead pages, and Slice 6's item and grave taps: covered by the browser specs, not opened by hand here.
 - Slices 7 and 8's frame time at 18 people: no save of that size; measured at 5, 11 and 41 instead (section 3).
-- Not run: the blind `playtest` (asked of Morgan on a card), and any try on a real phone.
+- Not run before the round: the blind `playtest` (phone view booked on Morgan's answer; its findings follow in their own report), and any try on a real phone.
 
 Played at 390 px on the production build, on fresh valleys and saves of 11 and 41 people: every menu page and a person's six tabs. No page error, no tap under 44 px, no sideways overflow. 390 by 664 and 1280 by 800 hold too.
 
@@ -59,3 +59,16 @@ From thread-times: `npm run check` 47 to 123 s against 40 s, `check:all` 303 to 
 5. Next: one fix thread, then 8P Slice 5.
 
 Defaults, vetoable: fix findings 1 to 8; small valleys back within 10%; time the checks on a quiet container, then trim; close `questions-8u-s8-1` on its recommendations; no full audit now (VER-09 offer).
+
+## 7. Answers (V-418)
+
+Morgan, 2026-12-23: "Go with all as recommended". Every recommendation, no default vetoed, nothing added; for question 4 that means a real phone is still untried. One fresh thread builds:
+
+- section 4's findings 1 to 8, each bug with a regression test that fails first;
+- nights lifted part of the way: show Morgan a before and after picture in the PR;
+- the zoomed-out outline, checked for frame time;
+- a frame within 10% of the old look at 5 people, clear and in snow (15.2 and 14.6 ms before; scripts in the data folder);
+- `art/final/sprites-people` deleted, with its lines in the art and provenance docs;
+- `npm run check` and `check:all` timed on a quiet container, then trimmed without removing a test.
+
+Then 8P Slice 5. The blind playtest's confirmed findings may add to this list.
