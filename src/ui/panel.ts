@@ -27,6 +27,7 @@ import type { TestOrder } from './testtools.ts';
 export type PanelKind =
   | 'tile'
   | 'person'
+  | 'life'
   | 'people'
   | 'ledger'
   | 'saves'
@@ -95,6 +96,8 @@ export interface PanelActions {
   go(tile: TileView, z: number): void;
   /** Another page of the same menu word (a tab under the title) or of the book (at the foot). */
   page(kind: TabPage | BookPage): void;
+  /** Opens the life of whoever lies in a grave (8P Slice 6). */
+  life(id: number): void;
   /** Person `id`, for their face. */
   person(id: number): PersonView | undefined;
   /** Whose face a ledger line wears: the first person it is about. */

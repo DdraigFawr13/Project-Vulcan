@@ -1,0 +1,76 @@
+/* Firelit cloth: someone to follow (Phase 8P Slice 6, docs/SOMEONE_TO_FOLLOW.md): the eye of whoever is
+   followed, the two patches on a person's page, their life, and the strips of whom to follow next.
+   Tokens only (tokens.css). */
+
+/* An almond eye, cream with a dark middle. */
+.eye {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 12px;
+  border: 2px solid var(--night);
+  border-radius: 80% 0;
+  background: radial-gradient(circle, var(--night) 0 3px, var(--cream) 3.5px);
+  transform: skew(-12deg) rotate(8deg);
+}
+/* In the band it stands where the pin would, on ember; their name is in ember too. */
+.pslot .eyemark {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+  background: var(--main);
+}
+.pslot .eyemark[hidden] {
+  display: none;
+}
+.pslot .eyemark .eye {
+  width: 14px;
+  height: 9px;
+  border-width: 1.5px;
+  background: radial-gradient(circle, var(--night) 0 2px, var(--cream) 2.5px);
+}
+.pslot.fol .pname {
+  color: var(--ember-text);
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+#hud .duo button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 4px 6px;
+  font: 700 17px/1.1 var(--display);
+}
+#hud .duo button[aria-pressed='true'] {
+  border-image-source: var(--stitch-on);
+  background-color: var(--main);
+  color: var(--cream-on);
+}
+
+.lifecame {
+  font-style: italic;
+}
+.comes .cardplate {
+  --dye: var(--button);
+}
+.comes .cardplate .face {
+  flex: none;
+}
+#hud .comes > .cardplate {
+  min-height: 52px;
+  padding: 2px 12px;
+}

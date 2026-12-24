@@ -22,6 +22,11 @@ export function stopSettings(player: StopSettings = {}): StopSettings {
 /** What a line for the page is drawn with: its templates, and whether it is an alert. */
 export type LineSim = Pick<Sim, 'templates'> & { notable: (e: SimEvent) => boolean };
 
+/** Whether an alert is of a death or an attack (V-420 q2). Wounds and fevers stop play as a death
+ * does, but don't head the news. */
+export const isDire = (type: string): boolean =>
+  type === 'health.died' || kindOf.get(type) === 'attack';
+
 /** The sim as the page's lines see it: a line is an alert (`notable`) only when its kind is not
  * set to Quiet under `stops` (V-391). One whose card was `held` back is an alert too (V-406), unless
  * Decisions are Quiet; it stops nothing. */

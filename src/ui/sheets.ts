@@ -14,6 +14,7 @@ import type {
 import { AsksSheet } from './askssheet.ts';
 import { BuildSheet } from './build.ts';
 import { Dawn } from './dawn.ts';
+import { Following } from './following.ts';
 import type { Panel } from './panel.ts';
 import { LawSheet } from './laws.ts';
 import { standing } from './folkfigure.ts';
@@ -96,6 +97,8 @@ export class Sheets {
     this.deps.send({ type: 'setPins', people: [...people] });
     this.play.band.setPins(people);
   });
+  /** Whom the player follows, and lives told (8P Slice 6). */
+  readonly following: Following;
   /** The mood, town and hall pages, opened by the words by the clock (6D Slice 4). */
   readonly town: TownSheet;
   /** The pages of an item, an animal and the reeve. */
@@ -106,6 +109,7 @@ export class Sheets {
   readonly known = (id: number) => this.homes.everyone.find((p) => p.id === id);
   /** The first person a line is about, whose face it wears. */
   readonly whose = (line: LedgerLine) => line.actors?.map(this.known).find((p) => p);
+  private readonly walker = (id: number) => this.walkers.find((w) => w.id === id);
   private readonly deps: SheetDeps;
 
   constructor(deps: SheetDeps) {
@@ -130,18 +134,26 @@ export class Sheets {
       letStand: (faction) => command('letStand', { faction }),
       law: (id) => this.openLaw(id),
     });
-    this.town = new TownSheet({
-      ...deps,
-      opened: () => this.turned(),
-    });
+    const opened = () => this.turned();
+    this.town = new TownSheet({ ...deps, opened });
     this.laws = new LawSheet({
       lineRow: (line) => deps.panel.lineRow(line),
       setLaw: (law, setting) => command('setLaw', { law, setting }),
       setSafe: (house) => command('setSafe', { house }),
       refresh: () => this.refreshLaws(),
     });
+    this.following = new Following({
+      ...deps,
+      person: this.known,
+      open: (p) => this.showPerson(p),
+      opened: () => this.turned(),
+      came: () => this.person.setWalkers(this.walkers),
+      play: () => this.play,
+    });
     this.person = new PersonSheet(deps.panel, {
       folk: this.homes,
+      follow: this.following.patches,
+      life: this.following.lives,
       work: (p, w) => this.work.personRows(p, w),
       lines: deps.lines,
       item: (id) => this.openItem(id),
@@ -152,11 +164,7 @@ export class Sheets {
         sicken: (person: number, ill: string) => command('sicken', { person, ill }),
       }),
     });
-    this.tapped = new TapPages({
-      ...deps,
-      open: (id) => this.openItem(id),
-      opened: () => this.turned(),
-    });
+    this.tapped = new TapPages({ ...deps, opened, open: (id) => this.openItem(id) });
     this.dawn = new Dawn(deps.panel, deps.lines, (l) => this.whose(l), deps.opened);
     this.recaps = new Recaps({
       panel: deps.panel,
@@ -164,9 +172,10 @@ export class Sheets {
       speed: deps.speed,
       opened: () => this.turned(),
       whose: this.whose,
+      suggest: this.following.suggest,
       back: (aim) => command('backAim', { aim }),
       lost: (p) => {
-        const walker = this.walkers.find((w) => w.id === p.id);
+        const walker = this.walker(p.id);
         return !walker || isLost(p, walker);
       },
     });
@@ -175,6 +184,8 @@ export class Sheets {
       show: (x, y, z) => deps.show(x, y, z),
       opened: () => this.turned(),
       why: (id) => deps.send({ type: 'why', id }),
+      followed: () => this.following.now,
+      life: () => this.following.lives.end(),
     });
     this.play = new Play(deps.root, alerts, deps.menu, {
       person: (p) => (this.showPerson(p), deps.find(p.id)),
@@ -193,6 +204,7 @@ export class Sheets {
     this.play.setPeople(people);
     this.homes.setPeople(people);
     this.pins.open(valley, people);
+    this.following.open(valley, people);
   }
 
   /** Someone came, stayed or left (P5.9): the band follows, the alerts stay. */
@@ -202,10 +214,12 @@ export class Sheets {
     this.play.setPeople(people, true);
     this.homes.setPeople(people, true);
     this.pins.people(people);
+    this.following.people(people);
     this.person.people(people);
   }
 
   showPerson(p: PersonView): void {
+    this.following.lives.ask(p.id);
     this.person.show(p);
     this.select(p.id);
     this.deps.opened();
@@ -219,14 +233,7 @@ export class Sheets {
   /** The face of person `id`, with the marks it wears in the band (a decision card's). */
   face(id: number): HTMLElement | undefined {
     const p = this.known(id);
-    return (
-      p &&
-      bigFace(
-        p,
-        this.walkers.find((w) => w.id === id),
-        64,
-      )
-    );
+    return p && bigFace(p, this.walker(id), 64);
   }
 
   /** Person `id` standing, for what they ask on a card. */
@@ -281,6 +288,7 @@ export class Sheets {
   /** The band lights and the map rings the person whose sheet is open; a newly opened one pulses. */
   private select(id: number | undefined): void {
     this.play.band.select(id);
+    this.following.lives.leave();
     this.deps.follow(id, id !== this.selected);
     this.selected = id;
   }
@@ -306,7 +314,7 @@ export class Sheets {
     this.asksView = message.asks;
     this.deps.asks(message.asks.waiting + petitionsOpen(law.colony));
     // A recap opening at a season's turn holds the dawn page back that night (V-191).
-    this.recaps.snapshot(message);
+    const recap = this.recaps.snapshot(message);
     this.dawn.snapshot(message.yesterday, message.speed === 1 && !message.skipping);
     this.play.snapshot(walkers, message.band);
     this.homes.snapshot(walkers, message.homes);
@@ -322,6 +330,7 @@ export class Sheets {
     this.town.snapshot(law.colony.mood, message.town, message.river);
     this.refreshAsks();
     this.tapped.snapshot();
+    this.following.snapshot(message, recap);
   }
 
   lines(batch: readonly LedgerLine[]): void {

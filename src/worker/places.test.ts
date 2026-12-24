@@ -63,6 +63,8 @@ describe('grave and burial ground views', () => {
       { x: gx, y: gy, z: 0, dug: false, marker: grave['marker'] === 1 },
     ]);
     const page = tilePlace(w, gx, gy, lineOf).place!;
+    // Their life is read from the grave while the valley keeps it (8P Slice 6).
+    expect(page.life).toEqual({ id: p.id, words: expect.stringMatching(/^Read (his|her) life$/) });
     expect(page.name).toBe('Grave');
     expect(page.who).toContain(p['name'] as string);
     expect(page.about).toContain('Lies here since 4 Leaffall, year 1.');

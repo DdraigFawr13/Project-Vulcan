@@ -16,7 +16,7 @@ import {
 } from '../engine/index.ts';
 import { orderWords } from './orderwords.ts';
 import type { LedgerLine } from './protocol.ts';
-import type { LineSim } from './stops.ts';
+import { isDire, type LineSim } from './stops.ts';
 import { clockView, placeWords } from './views.ts';
 
 /** Where the person a notable line is about stands as it is sent, in words from the camp; for a
@@ -73,6 +73,7 @@ export function lineOf(
     clock,
     ...(e.actors.length > 0 && { actors: [...e.actors] }),
     ...(sim.notable(e) && { notable: true as const, ...whereOf(world, e) }),
+    ...(sim.notable(e) && isDire(e.type) && { dire: true as const }),
     ...markOf(world, e),
     ...choseOf(world, e),
   };

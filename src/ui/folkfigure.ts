@@ -12,6 +12,7 @@ import {
   heightOf,
   isChild,
   lookOf,
+  markParts,
   TOYS,
   worn,
   type Look,
@@ -32,7 +33,7 @@ export interface Piece {
 export function figureOf(l: Look): Piece[] {
   const feet = feetOf(l);
   const body = worn(l.race === 'dwarf' ? DWARF_BODY : BODY, l);
-  const head = worn(HEADS[l.race], l);
+  const head = [...worn(HEADS[l.race], l), ...markParts(l, 's')];
   const [wide, big] = [breadthOf(l), headOf(l)];
   if (!isChild(l))
     return [

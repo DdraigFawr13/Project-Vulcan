@@ -1,5 +1,5 @@
 // The page's questions that only read the world, between ticks: save, export, inspect, item,
-// animal, reeve, why and trips. Each is one row here; none steps the world, writes a line or draws from an RNG
+// animal, reeve, why, trips and life. Each is one row here; none steps the world, writes a line or draws from an RNG
 // stream. With no world (stopped) the worker leaves them unanswered.
 import { content, contentHash } from '../content/index.ts';
 import {
@@ -13,6 +13,7 @@ import {
   type Stub,
   type WorldState,
 } from '../engine/index.ts';
+import { lifeView } from './followview.ts';
 import { itemView } from './items.ts';
 import type { FromWorker, LedgerLine, ToWorker } from './protocol.ts';
 import { saveOf } from './save.ts';
@@ -23,7 +24,7 @@ import { animalPage } from './wild.ts';
 
 type Read = Extract<
   ToWorker,
-  { type: 'save' | 'export' | 'inspect' | 'item' | 'animal' | 'reeve' | 'why' | 'trips' }
+  { type: 'save' | 'export' | 'inspect' | 'item' | 'animal' | 'reeve' | 'why' | 'trips' | 'life' }
 >;
 type LineOf = (e: SimEvent | Stub) => LedgerLine;
 type Answers = {
@@ -68,6 +69,7 @@ export const ANSWERS: Answers = {
   animal: (world, m, line) => ({ type: 'animalPage', page: animalPage(world, m.id, line) }),
   reeve: (world, _m, line) => ({ type: 'reevePage', page: reevePage(world, line) }),
   trips: (world, _m, line) => ({ type: 'trips', trips: tripsView(world, line) }),
+  life: (world, m) => ({ type: 'lifePage', person: m.person, life: lifeView(world, m.person) }),
   why: (world, m, line) => ({
     type: 'causes',
     id: m.id,

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { rawContent, validateContent } from '../content/index.ts';
 import type { SimEvent } from '../engine/index.ts';
 import { createPace, jump, skipEnds, stopSkip } from './pace.ts';
-import { actOf, alertsSim, landing, landingWords, stopSettings } from './stops.ts';
+import { actOf, alertsSim, isDire, landing, landingWords, stopSettings } from './stops.ts';
 
 const line = (type: string): SimEvent => ({ type, data: {} }) as unknown as SimEvent;
 const always = (): boolean => true;
@@ -25,6 +25,15 @@ describe('stops', () => {
     expect(actOf([line('health.died')], always, mine)).toBe('note');
     expect(actOf([line('need.lasting')], always, mine)).toBe('pause');
     expect(Object.keys(mine)).not.toContain('nonsense');
+  });
+
+  it('only a death or an attack heads the news, not a wound that stops play as a death does', () => {
+    expect(['health.died', 'wild.attacked'].map(isDire)).toEqual([true, true]);
+    expect(['health.hurt', 'health.festered', 'need.lasting'].map(isDire)).toEqual([
+      false,
+      false,
+      false,
+    ]);
   });
 
   it('alerts a line whose card was held back, though its kind never alerts, and stops for nothing', () => {

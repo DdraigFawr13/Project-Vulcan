@@ -7,7 +7,7 @@ import { bigFace } from './persontop.ts';
 /** What being able in a must-have skill is called on a card; other skills say "good at". */
 const ABLE: Readonly<Record<string, string>> = { building: 'can build', cooking: 'can cook' };
 /** The words for a person: she, her, her or he, him, his. */
-export const they = (p: PersonView) =>
+export const they = (p: Pick<PersonView, 'sex'>) =>
   p.sex === 'm'
     ? { they: 'he', them: 'him', their: 'his', Their: 'His' }
     : { they: 'she', them: 'her', their: 'her', Their: 'Her' };

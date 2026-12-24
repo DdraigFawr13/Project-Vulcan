@@ -6,7 +6,7 @@ import { el } from './dom.ts';
 
 const KEY = 'vulcan.pins.';
 /** Still of the valley: at home, away, outlawed, or taken and awaited. */
-const kept = (p: PersonView | undefined): boolean =>
+export const kept = (p: PersonView | undefined): boolean =>
   !!p && (['alive', 'away', 'outlaw'].includes(p.status) || p.taken !== undefined);
 
 export class Pins {

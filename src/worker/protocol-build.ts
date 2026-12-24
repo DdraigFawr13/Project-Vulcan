@@ -126,6 +126,7 @@ export interface PlaceView {
   /** "Gwallog of Dalig", and one line about them. */
   who?: string;
   about?: string;
+  life?: { id: number; words: string }; // who lies here, if their life is still told
   rows: [string, string][];
   lines: { label: string; line: LedgerLine }[];
 }

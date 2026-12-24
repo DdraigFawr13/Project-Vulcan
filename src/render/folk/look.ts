@@ -4,6 +4,7 @@
 // read it; nothing here is a game rule and nothing is kept.
 import { content } from '../../content/index.ts';
 import { ownPick, type PersonView } from '../../worker/index.ts';
+import { BARE } from './facemarks.ts';
 
 export type Race = 'human' | 'elf' | 'dwarf' | 'orc' | 'giant' | 'halfling' | 'goblin';
 export type Tool =
@@ -26,6 +27,8 @@ export interface Look {
   beard: string;
   hat: string;
   tool: Tool;
+  /** A founder's face mark (facemarks.ts), '' for everyone else. */
+  mark: string;
 }
 
 export const isChild = (l: Look): boolean => l.grown < 1;
@@ -91,6 +94,9 @@ export function lookOf(p: Who): Look {
   const elder = p.age > years.lifespanYears * 0.8;
   const child = grown < 1;
   const dress = dressed(id, race, p.sex === 'f', elder);
+  const mark = p.look.mark ?? '';
+  // A plain band would pass for the marked one's.
+  const bare = child || BARE.has(mark) || (mark && dress.hat === 'band');
   return {
     id,
     race,
@@ -104,8 +110,9 @@ export function lookOf(p: Who): Look {
     trim: ownPick(id, 2, TRIMS),
     skin: ownPick(id, 3, SKINS[race]),
     beard: child ? 'none' : dress.beard,
-    hat: child ? 'none' : dress.hat,
+    hat: bare ? 'none' : dress.hat,
     tool: child ? 'none' : (CARRIES[trade] ?? 'none'),
+    mark,
   };
 }
 

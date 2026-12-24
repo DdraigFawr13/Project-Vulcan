@@ -3,7 +3,6 @@
 import type { LedgerLine, PersonView, StrangerView, WalkerView } from '../worker/index.ts';
 import { el, kvList, whyButton } from './dom.ts';
 import { healthBody } from './healthtab.ts';
-import { ownLedger } from './memorytab.ts';
 import { they } from './person.ts';
 import { bigFace, topRow } from './persontop.ts';
 import { tieFace, tiesOf, type Folk } from './tiestab.ts';
@@ -47,12 +46,13 @@ export function takenPage(p: PersonView, t: NonNullable<PersonView['taken']>): H
   ];
 }
 
-/** What took them, their ties, their wounds and the last lines about them. */
+/** What took them, their `life` (lifepage.ts), their ties and their wounds. */
 export function deadPage(
   p: PersonView,
   w: WalkerView,
   folk: Folk,
   lines: () => readonly LedgerLine[],
+  life: readonly HTMLElement[],
 ): HTMLElement[] {
   const { they: she, Their } = they(p);
   const h = w.health;
@@ -61,8 +61,8 @@ export function deadPage(
   faces.append(...ties.map((t) => tieFace(t, folk, 56)));
   return [
     topRow(bigFace(p, w, 96), [said(h?.text ?? '', h?.death)]),
+    ...life,
     ...(ties.length ? [el('h3', { class: 'seamed' }, `${Their} ties`), faces] : []),
-    ...ownLedger(p, lines(), folk.everyone, undefined, `${Their} last lines`),
     el('h3', { class: 'seamed' }, `${Their} wounds`),
     ...healthBody(p, h && { ...h, death: 0 }, { lines }),
     ...(h?.buried

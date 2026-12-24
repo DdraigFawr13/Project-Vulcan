@@ -13,6 +13,7 @@ import { showArrival } from './arrival.ts';
 import { finding, tapped } from './finding.ts';
 import { HiddenTab } from './hiddentab.ts';
 import { keepClear } from './insets.ts';
+import { drawAbout } from './drawabout.ts';
 import { gameKey } from './keys.ts';
 import { Hud, type PanelButton } from './hud.ts';
 import { Orders } from './orders.ts';
@@ -117,6 +118,7 @@ const panel = new Panel(
     trips: () => send({ type: 'trips' }),
     showAt: (x, y) => find.focus(x, y),
     person: (id) => sheets.known(id),
+    life: (id) => sheets.following.lives.show(id),
     whose: (line) => sheets.whose(line),
     page: (kind) => openPanel(kind),
     close: () => closePanel(),
@@ -231,12 +233,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       worldTick = message.tick;
       orders.snapshot(panel.kind === 'tile' ? shown : undefined);
       reached = message.reached;
-      renderer.applyChunks(message.chunks, message.river.floodLine);
-      renderer.movePeople(message.walkers, message);
-      if (message.animals) renderer.setAnimals(message.animals);
-      renderer.setReeve(message.reeve);
-      renderer.setFight(message.fight);
-      if (message.finds) renderer.setFinds(message.finds);
+      drawAbout(renderer, message);
       // The worker changes speed itself (a jump ends, a line stops play); the bar follows it.
       pace.snapshot(message);
       sheets.snapshot(message);
@@ -281,6 +278,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
     } else if (message.type === 'item') sheets.tapped.showItem(message.item);
     else if (message.type === 'animalPage') sheets.tapped.showAnimal(message.page);
     else if (message.type === 'reevePage') sheets.tapped.showReeve(message.page);
+    else if (message.type === 'lifePage') sheets.following.lives.arrived(message);
     else if (message.type === 'trips') panel.ledger.showTrips(message.trips);
     else if (message.type === 'picker') {
       hud.hideScreen();

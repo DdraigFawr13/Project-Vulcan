@@ -4,6 +4,7 @@
 // page; "N more" opens everyone.
 import type { PersonView, WalkerView } from '../worker/index.ts';
 import { el } from './dom.ts';
+import { eye } from './follow.ts';
 import { figure } from './folkfigure.ts';
 import { giftMark } from './giftmarks.ts';
 
@@ -37,6 +38,7 @@ export class Band {
   /** The worker's order; undefined until a world's first snapshot. */
   private order: readonly number[] | undefined;
   private pins: readonly number[] = [];
+  private followed: number | undefined;
   private selected: number | undefined;
   /** What is laid out now, so places move only when the layout does. */
   private laid = '';
@@ -79,6 +81,12 @@ export class Band {
   setPins(ids: readonly number[]): void {
     this.pins = ids;
     for (const id of this.shown()) this.dress(id);
+  }
+
+  /** Whom the player follows wears an eye, and their name in ember (8P Slice 6). */
+  setFollow(id: number | undefined): void {
+    this.followed = id;
+    for (const one of this.shown()) this.dress(one);
   }
 
   /** The person whose page is open is lit. */
@@ -129,10 +137,13 @@ export class Band {
     slot.style.setProperty('--head', `${Math.round(head)}px`);
     const stand = el('span', { class: 'stand' });
     stand.append(canvas);
+    const followed = mark('eyemark');
+    followed.append(eye());
     slot.append(
       stand,
       mark('bang', '!'),
       mark('pinmark'),
+      followed,
       mark('darkmark'),
       mark('hbadge', '+'),
       el('span', { class: 'ntag', 'data-testid': 'need-tag', hidden: '' }),
@@ -177,8 +188,12 @@ export class Band {
     if (p.taken) said.push('taken by the Fair Folk');
     else if (w) said.push(...worn(slot, w));
     if (pinned) said.push('pinned');
+    const followed = this.followed === id;
+    if (followed) said.push('followed');
+    slot.classList.toggle('fol', followed);
     const bang = slot.querySelector<HTMLElement>('.bang')!;
-    slot.querySelector<HTMLElement>('.pinmark')!.hidden = !pinned || !bang.hidden;
+    slot.querySelector<HTMLElement>('.pinmark')!.hidden = !pinned || followed || !bang.hidden;
+    slot.querySelector<HTMLElement>('.eyemark')!.hidden = !followed || !bang.hidden;
     const label = said.join(', ');
     if (slot.getAttribute('aria-label') !== label) slot.setAttribute('aria-label', label);
   }

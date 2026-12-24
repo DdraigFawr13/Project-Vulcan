@@ -151,7 +151,7 @@ function waysOf(tile: TileView, actions: PanelActions): HTMLElement[] {
   return [go];
 }
 
-/** Send back, once, for a house, a shaft or the mill here. */
+/** Send back, once, for a house, a shaft or the mill here; the life of whoever lies here. */
 function backsOf(tile: TileView, actions: PanelActions): HTMLElement[] {
   const rows: HTMLElement[] = [];
   if (tile.house?.back) {
@@ -160,6 +160,12 @@ function backsOf(tile: TileView, actions: PanelActions): HTMLElement[] {
     const row = el('div', { class: 'row' });
     row.append(back);
     rows.push(row);
+  }
+  const life = tile.place?.life;
+  if (life) {
+    const read = el('button', { type: 'button', 'data-testid': 'grave-life' }, life.words);
+    read.addEventListener('click', () => actions.life(life.id));
+    rows.push(el('div', { class: 'row' }, read));
   }
   return [
     ...rows,
