@@ -21,6 +21,7 @@ import {
   stockOf,
   submitCommand,
   TICKS_PER_DAY,
+  wantedOf,
   wantOf,
 } from '../index.ts';
 import { addAsk } from '../asks/index.ts';
@@ -86,6 +87,8 @@ describe("the season's aims", () => {
     expect(asks()).toBe(`${of} firewood before the snow`);
     order('backAim', { aim: 'wood' });
     expect(wantOf(w, content, 'firewood')).toBe(of);
+    // What is gathered past the plate cites the aim, not the plate.
+    expect(wantedOf(w, content, 'firewood').line).toBe(lines(w, 'aim.backed')[0]!.id);
     // The player's own level stands, and once the aim is over the plate is all it keeps.
     order('setStock', { good: 'firewood', level: 'some' });
     expect(wantOf(w, content, 'firewood')).toBe(20);

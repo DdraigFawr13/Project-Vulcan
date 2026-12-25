@@ -32,12 +32,8 @@ const engineStamp = once(() =>
 const packageStamp = once(() =>
   hashFiles(['node_modules/story-generator/src', 'tools/disk-memo.ts']),
 );
-const contents = new WeakMap<object, string>();
-function contentHash(content: object): string {
-  let hash = contents.get(content);
-  if (!hash) contents.set(content, (hash = hashOf(JSON.stringify(content))));
-  return hash;
-}
+// Worked out each time a world is made or read, never kept by object: a test may edit its content.
+const contentHash = (content: object): string => hashOf(JSON.stringify(content));
 
 /** The Story Generator's `make(...given)`, all of it plain data, from disk when it is there. */
 export function rememberedStory<A extends readonly unknown[], W>(

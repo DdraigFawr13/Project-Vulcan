@@ -2,7 +2,7 @@
 // its lever was moved by hand, so the later order stands.
 import { describe, expect, it } from 'vitest';
 import type { CardView } from '../worker/index.ts';
-import { keptChoice } from './decision.ts';
+import { Behind, keptChoice } from './decision.ts';
 
 const card = (at: string, id = 'short') =>
   ({
@@ -18,5 +18,21 @@ describe('a choice held until time runs', () => {
     expect(keptChoice(undefined, chosen)).toBeUndefined();
     // Say nothing has no lever to move.
     expect(keptChoice(card('hunger'), card('full').plates[1])).toMatchObject({ id: 'none' });
+  });
+});
+
+describe('a second card behind the one answered', () => {
+  it('holds time until it shows, and never for good', () => {
+    const b = new Behind();
+    b.answered({});
+    expect(b.waits).toBe(false);
+    b.answered({ more: true });
+    b.seen(true);
+    expect(b.waits).toBe(true);
+    b.seen(false);
+    expect(b.waits).toBe(false);
+    b.answered({ more: true });
+    for (let k = 0; k < 10; k++) b.seen(true);
+    expect(b.waits).toBe(false);
   });
 });

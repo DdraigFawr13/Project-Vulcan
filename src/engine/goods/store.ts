@@ -335,13 +335,18 @@ export function haveOf(world: WorldState, content: EngineContent, good: string):
 export const stockOf = (world: WorldState, good: string): EntityRow | undefined =>
   tableOf(world, 'stock').find((s) => s['good'] === good);
 
-/** How much of a good the colony wants now: its plate's count, or what the season's aim asks. */
-export function wantOf(world: WorldState, content: EngineContent, good: string): number {
+/** How much of a good is wanted now and by which line: its plate's, or the season's aim's when more. */
+export function wantedOf(world: WorldState, content: EngineContent, good: string) {
   const def = content.work.stock.find((s) => s.good === good);
-  const level = stockOf(world, good)?.['level'];
-  const kept = def?.levels.find((l) => l.id === level)?.count ?? 0;
-  return Math.max(kept, aimedOf(world, content, good, level));
+  const row = stockOf(world, good);
+  const count = def?.levels.find((l) => l.id === row?.['level'])?.count ?? 0;
+  const aim = aimedOf(world, content, good, row?.['level']);
+  return aim && aim.count > count ? aim : { count, line: row?.['line'] as number | undefined };
 }
+
+/** How much of a good the colony wants now. */
+export const wantOf = (world: WorldState, content: EngineContent, good: string): number =>
+  wantedOf(world, content, good).count;
 
 /** Each good's starting level, one line each, citing the unloading. */
 export function setUpStock(ctx: SystemContext, cause: number): void {

@@ -52,6 +52,7 @@ export {
   stockOf,
   storeOf,
   STORE_TABLES,
+  wantedOf,
   wantOf,
 } from './store.ts';
 export {

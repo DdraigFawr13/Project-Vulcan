@@ -59,7 +59,7 @@ let titleWaits = false;
 const cover = (on: boolean): void => void hudRoot.classList.toggle('covered', on);
 const pace = new SpeedState(send, () => !stopped && ready && !saves.loading);
 const setSpeed = pace.set;
-pace.beforeRun = () => hud.time.decision.commit(); // a card's choice goes before time runs
+pace.beforeRun = (speed) => hud.time.holds({ speed }); // a card's choice goes before time runs
 const renderer = startRenderer(parent, {
   onHover: (tile) => hud.showTile(tile),
   onSelect: (tile) => {

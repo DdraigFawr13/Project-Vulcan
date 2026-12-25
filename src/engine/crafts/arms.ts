@@ -9,11 +9,11 @@
 // they lived through).
 import { moveItem, ofPerson, entityIf, entityOf } from '../entity/index.ts';
 import type { ArmsMake, EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { hallOf, piecesOf } from '../build/index.ts';
+import { piecesOf } from '../build/index.ts';
 import { grown } from '../family/index.ts';
 import { arrowsHeld, armsHeld, giveArms, layItem, RACKED, rackedCount } from '../goods/index.ts';
 import { haveOf, rackGoodOf, stockOf, wantOf } from '../goods/index.ts';
-import { rackWhere } from '../defence/index.ts';
+import { keepsRacks, rackWhere } from '../defence/index.ts';
 import { pronouns } from '../health/index.ts';
 import { heldMemoriesOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -109,7 +109,7 @@ function placeOf(
 }
 
 /** Whether the racks hold `count` of rack good `good`, or the rest could be made with what is here:
- * a built hall to keep them in, the trade's workplace, and the inputs of one of its makes. */
+ * a house that keeps racks, the trade's workplace, and the inputs of one of its makes. */
 export function canRack(
   world: WorldState,
   content: EngineContent,
@@ -118,7 +118,7 @@ export function canRack(
 ): boolean {
   const short = count - rackedCount(world, content, good);
   if (short <= 0) return true;
-  if (hallOf(world)?.['state'] !== 'built') return false;
+  if (!keepsRacks(world, content)) return false;
   return content.fight.arms.makes
     .filter((m) => rackGoodOf(content, m.item)?.good === good && placeOf({ world, content }, m.job))
     .some((m) =>

@@ -65,6 +65,23 @@ export function keptChoice(
   return now && now.at === chosen!.at ? now : undefined;
 }
 
+/** Whether a card waits behind the one just answered. Until a snapshot shows it (or shows none),
+ * time does not run, but only for `PATIENCE` snapshots, so it can never be held for good. */
+const PATIENCE = 10;
+export class Behind {
+  private left = 0;
+  get waits(): boolean {
+    return this.left > 0;
+  }
+  answered(card: { more?: boolean }): void {
+    this.left = card.more ? PATIENCE : 0;
+  }
+  /** A snapshot came: `stale` while it still sends the card answered. */
+  seen(stale: boolean): void {
+    this.left = stale ? Math.max(0, this.left - 1) : 0;
+  }
+}
+
 export class DecisionCard {
   readonly root = el('div', { class: 'tray decision', 'data-testid': 'decision', hidden: '' });
   private card: CardView | undefined;
@@ -72,6 +89,7 @@ export class DecisionCard {
   private chosen: Plate | undefined;
   /** Cards already answered here, until the worker stops sending them. */
   private readonly answered = new Set<number>();
+  private readonly behind = new Behind();
   /** The card folded to its line in the bar; another card comes up open. */
   private foldedId = -1;
   /** "why?" was tapped and its answer is awaited; then the chain it opened. */
@@ -88,6 +106,7 @@ export class DecisionCard {
   /** The snapshot's card, and whether play is paused (the card shows only then). One that comes up
    * as a page opens by itself (`under`, a recap) comes up as its line, in sight over that page. */
   show(card: CardView | undefined, paused: boolean, under = false): void {
+    this.behind.seen(!!card && this.answered.has(card.id));
     if (card && this.answered.has(card.id)) card = undefined;
     if (card?.id !== this.card?.id) this.forget();
     const folds = under && paused && this.foldsUnder(card);
@@ -111,6 +130,7 @@ export class DecisionCard {
   /** A world began or loaded: nothing answered yet. */
   reset(): void {
     this.answered.clear();
+    this.behind.seen(false);
     this.foldedId = -1;
     this.card = undefined;
     this.forget();
@@ -165,12 +185,13 @@ export class DecisionCard {
     const card = this.card;
     // Only a card the player saw, open or folded (a card raised while play ran on, with Decisions
     // set to Slow or Note, is left to lapse).
-    if (!card || this.answered.has(card.id) || this.root.hidden) return false;
+    if (!card || this.answered.has(card.id) || this.root.hidden) return this.behind.waits;
     const plate = this.chosen ?? card.plates.find((p) => !p.command);
     this.answered.add(card.id);
     this.root.hidden = true;
     this.point();
-    if (!plate) return !!card.more;
+    if (!plate) return false;
+    this.behind.answered(card);
     // The choice first, then its lever naming the card, so what the lever changes cites the
     // choice (Slice 3, V-395).
     const own = promises(card);
@@ -182,7 +203,7 @@ export class DecisionCard {
       });
     // Passed over, the promise is not asked again after a save either.
     else if (own) this.actions.command('passPromise', {});
-    return !!card.more;
+    return this.behind.waits;
   }
 
   private dye(p: Plate): string {

@@ -2,8 +2,8 @@
 // newest notable line with its hour, "why?" and how many others are unread; among the unread, a death
 // or an attack comes first, then news of the one the player follows (8P Slice 6). Notable is the worker's
 // word (content `events`), never worked out here (GAME-02). Show moves the camera to where it
-// happened, never a person (V-015). A line older than `FRESH` heads nothing and is not counted: it waits on
-// the page, and a line from another day says its date.
+// happened, never a person (V-015). A line older than `FRESH` gives way to anything newer and is not
+// counted; with nothing newer the last one stays, saying its date.
 import type { LedgerLine } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { dayOf } from './ledgerlines.ts';
@@ -34,8 +34,8 @@ const about = (l: LedgerLine, id: number | undefined): boolean =>
 /** Which of `list`, newest first, the line of news shows (V-420 q2): of the unread, a death or an
  * attack, then news of the one followed, then the newest; with none unread, the newest. What a jump just
  * stopped for (`stop`) comes before a death older than it. Only what is `since` that tick or later is
- * news still. While their life waits to be read, their
- * own last line, if it is still held. */
+ * news still; with none, the newest line stays. While their life waits to be read, their own last
+ * line, if it is still held. */
 export function topNews(
   list: readonly LedgerLine[],
   unread: ReadonlySet<number>,
