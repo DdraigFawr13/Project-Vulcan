@@ -89,7 +89,7 @@ export interface CardsDef {
   first: readonly string[];
   level: number;
   winter: { month: string };
-  feud: { days: number; hour: number };
+  feud: { days: number; hour: number; dry: string; none: string };
   /** What came of a choice (Slice 3, V-395): followed `seasons` season ends; up to `shown`
    * results on a law; kinds that do not carry a result on (`stop`) or are not counted (`echo`). */
   came: {

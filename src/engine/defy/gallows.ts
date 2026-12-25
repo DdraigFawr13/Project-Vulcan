@@ -7,6 +7,7 @@ import { addCause } from '../colony/index.ts';
 import { alive, kinOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { die } from '../health/index.ts';
+import { lawlessFold } from '../log/index.ts';
 import { raiseGibbet } from '../marks/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -27,7 +28,12 @@ export function refusedRope(
   const line = ctx.emit('defy.ropeRefused', {
     causes,
     actors: [p.id, ...refuse.map((q) => q.id)],
-    data: { name, names: list(refuse.map((q) => q['name'] as string)), n: refuse.length },
+    data: {
+      name,
+      names: list(refuse.map((q) => q['name'] as string)),
+      n: refuse.length,
+      fold: lawlessFold(ctx.world),
+    },
   });
   noteHeard(ctx, k.law, 'spared', line);
   const away = ctx.content.defy.punish['away'];

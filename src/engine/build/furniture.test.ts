@@ -230,7 +230,7 @@ describe('carpentry and furniture', () => {
       // Decision cards (8P Slice 2, V-390): an answer kept, and a secret the valley hears; nobody acts.
       ...['chooseCard', 'hearSecret'],
       // The founding promise and a season's aim (8P Slice 5, V-418): the valley's word and its levers; nobody named.
-      ...['makePromise', 'backAim', 'dropAim'],
+      ...['makePromise', 'passPromise', 'backAim', 'dropAim'],
     ];
     const tools = [
       'placeBuilding',

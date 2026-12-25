@@ -93,7 +93,7 @@
   ]
 },
 "dreams": {
-  "days": 56, "answer": 28, "backed": "dream-backed", "unbacked": "dream-unbacked",
+  "days": 56, "answer": 28, "backed": "dream-backed", "unbacked": "dream-unbacked", "late": "dream-late",
   "house": {"what": "timber for {name}'s own house", "good": "logs", "count": 30},
   "skills": {
     "smithing": {"what": "ingots for {name} to work at the forge", "good": "copper-ingot|tin-ingot|bronze-ingot|iron-ingot", "count": 4},

@@ -41,7 +41,7 @@ describe('what came of it on screen', () => {
     step(w, sim, 1);
     const set = w.log.findLast((e) => e.type === 'law.set')!;
     const [a, b] = (w.entities['person'] ?? []).filter((p) => p['status'] === 'alive');
-    const data = { a: a!['name'] as string, b: b!['name'] as string };
+    const data = { a: a!['name'] as string, b: b!['name'] as string, dry: 'it is dry' };
     const dry = () => ctx.emit('card.feudDry', { causes: [set.id], actors: [a!.id], data });
     const [one, two] = [dry(), dry()];
     step(w, sim, 1);

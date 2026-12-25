@@ -1,7 +1,7 @@
 // Which recap opens as a run or a jump passes a turn, and the speed Carry on resumes at (V-191).
 import { describe, expect, it } from 'vitest';
 import type { JumpEndView, LedgerLine, RecapView } from '../worker/index.ts';
-import { recapNow, recapToShow, resumeAt, type Held } from './recaps.ts';
+import { paragraphsOf, recapNow, recapToShow, resumeAt, type Held } from './recaps.ts';
 
 const recap = (id: number, kind: RecapView['kind']): RecapView => ({
   id,
@@ -19,6 +19,12 @@ describe('recaps on screen', () => {
     expect(recapToShow(year, { season: true, year: false })?.id).toBe(4);
     expect(recapToShow(year, { season: false, year: false })).toBeUndefined();
     expect(recapToShow(year.slice(0, 1), { season: false, year: true })).toBeUndefined();
+  });
+
+  it('gives each choice its own line and reasons, and the rest one paragraph', () => {
+    const sentences = ['a', 'b', 'c'].map((text) => ({ text, lines: [] }));
+    const told = (id: string) => paragraphsOf({ id, sentences }).map((p) => p.length);
+    expect([told('decided'), told('coming'), told('came')]).toEqual([[1, 1, 1], [1, 1, 1], [3]]);
   });
 
   it('carries on at the speed play ran at, and stays paused after a jump', () => {

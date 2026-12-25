@@ -1,14 +1,14 @@
 // The purpose system (Phase 8P Slice 5, V-417, V-418; docs/VALLEY_PURPOSE.md): the founding promise
 // and the season's aims. Each minute it follows the promise's lines (nothing to do while none is
 // made); each midnight it hands the promise on, ends the aim taken, judges the year and offers the
-// season's aims. Commands: `makePromise`, `backAim`, `dropAim`. It draws no dice, and a valley where
+// season's aims. Commands: `makePromise`, `passPromise`, `backAim`, `dropAim`. It draws no dice, and a valley where
 // none of them is given runs as it always did.
 import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
 import type { System } from '../sim/index.ts';
 import { aimDay, backAim, dropAim, OFFER_REFS, setOffers } from './aims.ts';
 import { judgeYear } from './judge.ts';
 import { LEVER_LINES } from './levers.ts';
-import { followPromise, handOn, makePromise } from './promise.ts';
+import { followPromise, handOn, makePromise, passPromise } from './promise.ts';
 import { PURPOSE_TABLES } from './tables.ts';
 
 export const purposeSystem: System = {
@@ -23,7 +23,7 @@ export const purposeSystem: System = {
   initialState: { seen: 0, turned: 0, season: 0 },
   refs: OFFER_REFS,
   tables: PURPOSE_TABLES,
-  commands: { makePromise, backAim, dropAim },
+  commands: { makePromise, passPromise, backAim, dropAim },
   run(ctx) {
     const { world, content } = ctx;
     followPromise(ctx);

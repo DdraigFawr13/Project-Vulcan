@@ -56,6 +56,8 @@ export interface AimKindDef {
   seam?: string;
   under?: number;
   target: number;
+  /** `target` is for each person living here, counted when offered. */
+  each?: boolean;
   food?: number;
   last?: boolean;
   levers: readonly AimLever[];

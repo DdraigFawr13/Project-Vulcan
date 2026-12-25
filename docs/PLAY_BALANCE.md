@@ -59,3 +59,18 @@ The rows were measured over the second and third tries. The third added only the
 - Herbs and firewood are met every time they are backed: they now last the season, but may still ask too little. The tavern was never met, and pupils and spears seldom.
 - Alerts are limited only for Smoke's harsh year; Tallow harsh raised 359 and Anvil harsh 192. With an aim backed, year 1 raised 45 to 159.
 - Test time over budget: `check:all` 305 s of 300, CI core 8.1 and browser 7.0 minutes of 5.
+
+## After the review (V-428, 2026-12-25)
+
+One run each from a frozen copy: a harsh year, or two years with an aim backed each season. Runs: project files `vulcan/8p-review/fixes-runs/`.
+
+| Harsh laws, year-1 alerts | Before | After |
+| --- | --- | --- |
+| Tallow 1 | 351 | 267 |
+| Crow 1 | 256 | 211 |
+| Anvil 1 | 181 | 178 |
+
+- Smoke 2 at starting laws: 79 alerts (aim 80), as before.
+- **Firewood and herbs by the head:** 5 people are asked for 60 and 30, as before; 9 for 108 firewood, 12 for 72 herbs. Backed 12 times and met 12 times, the biggest at 120 firewood. They cost more work as the valley grows, but are still always met.
+- **Not offered when they cannot be met:** no spears aim came in the six aim runs. Beasts hurt someone on Anvil 1 A, Smoke 2 A and B; each had its hall and forge but no ingot in store when the season turned. A tavern came once, after the first harvest home. In three of the six the second spring had no aim to offer.
+- **Tests, here on 4 cores:** the quick tier's tests 50 s, then 26 s when the engine has not changed since the last run; every test file 276 s before, 259 s with an empty cache and 207 s with a full one. CI starts empty, so it gains least.

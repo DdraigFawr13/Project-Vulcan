@@ -15,7 +15,7 @@ import { wetMinutes } from '../keep/index.ts';
 import { occupied } from './hearth.ts';
 import { fedPastLaw, tendRule } from './hearthlaw.ts';
 import { isWatchFire } from '../herding/index.ts';
-import { haveOf, inStore, layItem, loadOf, stockOf, takeFrom, wantOf } from '../goods/index.ts';
+import { haveOf, inStore, layItem, loadOf, takeFrom, wantedOf, wantOf } from '../goods/index.ts';
 import { needOf } from '../needs/index.ts';
 import { canReach } from '../paths/index.ts';
 import { tileTemperature } from '../weather/index.ts';
@@ -163,12 +163,11 @@ function pick(ctx: SystemContext, p: EntityRow, cold = false): Pick | undefined 
       logs['count'] as number,
       Math.max(1, Math.floor(content.work.haul.load / split.per)),
     );
-    const plate = stockOf(world, fuel.item);
     return {
       logs,
       n,
       why: `the colony wants more ${fuel.item} (${have} of ${want})`,
-      cause: (plate?.['line'] as number) || world.begunEvent,
+      cause: wantedOf(world, content, fuel.item).line || world.begunEvent,
     };
   }
   for (const { f, piece } of fires)

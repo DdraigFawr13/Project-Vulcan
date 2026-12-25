@@ -1,8 +1,8 @@
 // What each aim reads (Phase 8P Slice 5, V-418): the count now, the count it is for, whether the
 // valley's state calls for it (`open`), whether it is met, and the lines that state came from. An
 // aim is offered only when its lever could still do something: herbs in the months they grow, an ask
-// for what lies in store, masters free to take a pupil.
-import { builtHome, housesOf } from '../build/index.ts';
+// for what lies in store, masters free to take a pupil, a tavern once one may be planned.
+import { builtHome, harvestHome, housesOf } from '../build/index.ts';
 import { TICKS_PER_DAY } from '../core/index.ts';
 import type {
   AimKindDef,
@@ -11,6 +11,7 @@ import type {
   EntityRow,
   WorldState,
 } from '../core/index.ts';
+import { canRack } from '../crafts/index.ts';
 import { alive, tableOf, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import {
@@ -73,11 +74,13 @@ function linesAfter(world: WorldState, type: string, since: number): number[] {
 const stockLine = (world: WorldState, good: string): number[] =>
   [(stockOf(world, good)?.['line'] as number | undefined) ?? 0].filter((l) => l > 0);
 
-function stock({ world, content, def }: Args): Reading {
+/** What lies in store of its good, for the count it asks: so much a head for an `each`. */
+function stock({ world, content, def, taken }: Args): Reading {
   const good = def.good!;
+  const of = taken?.of ?? def.target * (def.each ? alive(world).length : 1);
   const n = haveOf(world, content, good);
-  const open = def.under === undefined ? n < def.target : n <= def.under;
-  return { n, of: def.target, open, met: n >= def.target, cites: stockLine(world, good) };
+  const open = def.under === undefined ? n < of : n <= def.under;
+  return { n, of, open, met: n >= of, cites: stockLine(world, good) };
 }
 
 /** People with no home of their own standing; open while none is being built. */
@@ -149,12 +152,19 @@ function beds({ world, content, def, taken }: Args): Reading {
   return { n, of: def.target, open, met: false, cites: [] };
 }
 
+/** Open once the first harvest home is eaten, for no tavern is planned before it. */
 function tavern({ world, content, def }: Args): Reading {
   const stage = stageOf(world, content);
   const stands = !!tavernOf(world);
   const n = stands ? 1 : 0;
   const cites = stage.line ? [stage.line] : [];
-  return { n, of: def.target, open: stage.index > 0 && !stands, met: stands, cites };
+  return {
+    n,
+    of: def.target,
+    open: stage.index > 0 && !stands && !!harvestHome(world),
+    met: stands,
+    cites,
+  };
 }
 
 /** Learners now, for half the grown-ups; open while masters with no pupil could make it up. */
@@ -181,14 +191,16 @@ function iron(args: Args): Reading {
   return { ...read, open: !!seam && !read.n, cites: seam ? [seam.line] : [] };
 }
 
-/** Beasts that came for someone last season, or since the aim was taken. */
+/** Beasts that came for someone last season, or since the aim was taken; open only while the spears
+ * it asks are racked or can be made. */
 function arms({ world, content, def, taken }: Args): Reading {
   const seasons = tableOf(world, 'annal').filter((a) => a['kind'] === 'season');
   const since = taken?.line ?? ((seasons.at(-1)?.['line'] as number | undefined) || 0);
   const cites = linesAfter(world, 'wild.attacked', since);
   const n = rackedCount(world, content, def.good!);
   const met = n >= def.target && !cites.length;
-  return { n, of: def.target, open: cites.length > 0, met, cites, bites: cites.length };
+  const open = cites.length > 0 && canRack(world, content, def.good!, def.target);
+  return { n, of: def.target, open, met, cites, bites: cites.length };
 }
 
 const MEASURES: Record<AimMeasure, (a: Args) => Reading> = {

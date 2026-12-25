@@ -9,6 +9,7 @@ import {
   aimNow,
   aimOffers,
   aimsFor,
+  alive,
   allLines,
   createSim,
   createWorld,
@@ -20,9 +21,12 @@ import {
   stockOf,
   submitCommand,
   TICKS_PER_DAY,
+  wantedOf,
+  wantOf,
 } from '../index.ts';
 import { addAsk } from '../asks/index.ts';
 import { pull } from './levers.ts';
+import { readingOf } from './measures.ts';
 import { contextFor } from '../sim/system.ts';
 
 type World = ReturnType<typeof createWorld>;
@@ -70,6 +74,59 @@ describe("the season's aims", () => {
     // They wait two weeks, then are gone.
     w.tick += 14 * TICKS_PER_DAY;
     expect(aimOffers(w, content)).toEqual([]);
+  });
+
+  it('ask firewood and herbs by the head, and gather to it past what Plenty keeps', () => {
+    const { w, turn, order, night } = valley(2);
+    const five = alive(w).length;
+    const asks = () => aimOffers(w, content).find((o) => o.id === 'wood')!.name;
+    expect(asks()).toBe(`${12 * five} firewood before the snow`);
+    for (let k = 0; k < 5; k++) addEntity(w, 'person', { ...alive(w)[0]! });
+    turn(2);
+    const of = 12 * (five + 5);
+    expect(asks()).toBe(`${of} firewood before the snow`);
+    order('backAim', { aim: 'wood' });
+    expect(wantOf(w, content, 'firewood')).toBe(of);
+    // What is gathered past the plate cites the aim, not the plate.
+    expect(wantedOf(w, content, 'firewood').line).toBe(lines(w, 'aim.backed')[0]!.id);
+    // The player's own level stands, and once the aim is over the plate is all it keeps.
+    order('setStock', { good: 'firewood', level: 'some' });
+    expect(wantOf(w, content, 'firewood')).toBe(20);
+    order('setStock', { good: 'firewood', level: 'plenty' });
+    night(251);
+    expect(wantOf(w, content, 'firewood')).toBe(60);
+  });
+
+  it('are offered only when backing them can work', () => {
+    const { w, turn, give } = valley(1);
+    const ids = () => {
+      turn(1);
+      return aimsFor(w, content).map((a) => a.def.id);
+    };
+    const reads = (id: string) =>
+      readingOf(
+        w,
+        content,
+        content.purpose.aim.kinds.find((k) => k.id === id)!,
+      ).open;
+    // A tavern: only once the first harvest home is eaten, for none is planned before it.
+    (w.systems['town'] ??= {})['stage'] = 1;
+    expect(reads('tavern')).toBe(false);
+    addEntity(w, 'feast', { eaten: 1, couple: [], holy: 0, line: w.begunEvent });
+    expect(reads('tavern')).toBe(true);
+    // Spears: only with a hall, a forge and the metal for them.
+    w.log.push({ ...w.log.at(-1)!, id: w.log.at(-1)!.id + 1, type: 'wild.attacked' });
+    expect(reads('arms')).toBe(false);
+    addEntity(w, 'house', { x: 0, y: 0, w: 4, h: 4, hall: 1, state: 'built' });
+    addEntity(w, 'furniture', { kind: 'forge', x: 1, y: 1, z: 0, state: 'built' });
+    expect(reads('arms')).toBe(false);
+    give('iron-ingot', 2);
+    give('charcoal', 2);
+    expect(reads('arms')).toBe(true);
+    // Anything whose levers all stand there already: herbs at Plenty that keeps all it asks.
+    expect(ids()).toContain('herbs');
+    stockOf(w, 'herbs')!['level'] = 'plenty';
+    expect(ids()).not.toContain('herbs');
   });
 
   it('taken, move their levers and put them back when met, firewood only at spring', () => {

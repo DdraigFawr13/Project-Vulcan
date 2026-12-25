@@ -2,13 +2,18 @@
 // newest notable line with its hour, "why?" and how many others are unread; among the unread, a death
 // or an attack comes first, then news of the one the player follows (8P Slice 6). Notable is the worker's
 // word (content `events`), never worked out here (GAME-02). Show moves the camera to where it
-// happened, never a person (V-015).
+// happened, never a person (V-015). A line older than `FRESH` gives way to anything newer and is not
+// counted; with nothing newer the last one stays, saying its date.
 import type { LedgerLine } from '../worker/index.ts';
 import { el } from './dom.ts';
+import { dayOf } from './ledgerlines.ts';
 import { pad, type Panel } from './panel.ts';
 
 /** The Alerts page keeps this many newest alerts. */
 const KEPT = 100;
+const DAY = 1440;
+/** How long a line stays news, in ticks: three days (8P review: a death headed it for a season). */
+export const FRESH = 3 * DAY;
 
 export interface AlertDeps {
   panel: Panel;
@@ -28,17 +33,19 @@ const about = (l: LedgerLine, id: number | undefined): boolean =>
 
 /** Which of `list`, newest first, the line of news shows (V-420 q2): of the unread, a death or an
  * attack, then news of the one followed, then the newest; with none unread, the newest. What a jump just
- * stopped for (`stop`) comes before a death older than it. While their life waits to be read, their
- * own last line, if it is still held. */
+ * stopped for (`stop`) comes before a death older than it. Only what is `since` that tick or later is
+ * news still; with none, the newest line stays. While their life waits to be read, their own last
+ * line, if it is still held. */
 export function topNews(
   list: readonly LedgerLine[],
   unread: ReadonlySet<number>,
   followed?: { id: number; over: boolean },
   stop = 0,
+  since = 0,
 ): LedgerLine | undefined {
   const theirs = (l: LedgerLine) => about(l, followed?.id);
   if (followed?.over) return list.find(theirs);
-  const news = list.filter((l) => unread.has(l.id));
+  const news = list.filter((l) => unread.has(l.id) && (l.id === stop || l.tick >= since));
   const ahead = (l: LedgerLine) => l.id === stop || (l.dire && l.id > stop);
   return news.find(ahead) ?? news.find((l) => l.dire) ?? news.find(theirs) ?? news[0] ?? list[0];
 }
@@ -61,6 +68,8 @@ export class Alerts {
   private unread = new Set<number>();
   /** The line a jump stopped for, while play stands there. */
   private stop = 0;
+  /** The tick play stands at. */
+  private now = 0;
   private readonly deps: AlertDeps;
 
   constructor(deps: AlertDeps) {
@@ -79,6 +88,7 @@ export class Alerts {
     this.list = [];
     this.unread.clear();
     this.stop = 0;
+    this.now = 0;
     this.draw();
   }
 
@@ -95,6 +105,13 @@ export class Alerts {
     if (id === this.stop) return;
     this.stop = id;
     this.draw();
+  }
+
+  /** Play stands at `tick`: on a new day the news may be old, or need its date. */
+  at(tick: number): void {
+    const turned = Math.floor(tick / DAY) !== Math.floor(this.now / DAY);
+    this.now = tick;
+    if (turned) this.draw();
   }
 
   /** Quiet moments of the one followed, which join the alerts and stop nothing. */
@@ -117,7 +134,15 @@ export class Alerts {
     this.draw();
   }
 
-  private top = () => topNews(this.list, this.unread, this.deps.followed(), this.stop);
+  private top = () =>
+    topNews(this.list, this.unread, this.deps.followed(), this.stop, this.now - FRESH);
+
+  /** When `l` happened: its hour, with the day unless that is today. */
+  private when(l: LedgerLine): string {
+    const { hour, minute } = l.clock;
+    const today = Math.floor(l.tick / DAY) === Math.floor(this.now / DAY);
+    return `${today ? '' : `${dayOf(l, l.clock.year)}, `}${pad(hour)}:${pad(minute)}`;
+  }
 
   /** The Alerts page, newest first; those not read before on ember cloth. News of the one followed
    * stands in a group at the top: all that is unread, or their last. Reading clears the count. */
@@ -183,9 +208,10 @@ export class Alerts {
     }
     if (!top) return;
     const text = el('span', { class: 'txt' });
-    const at = `${pad(top.clock.hour)}:${pad(top.clock.minute)}`;
+    const at = this.when(top);
     text.append(el('b', {}, at), ` ${top.text}`);
-    const others = Math.min(this.unread.size - 1, 99);
+    const fresh = (l: LedgerLine) => this.unread.has(l.id) && l.tick >= this.now - FRESH;
+    const others = this.list.filter((l) => l !== top && fresh(l)).length;
     this.line.replaceChildren(text);
     if (others > 0) this.line.append(el('span', { class: 'count' }, `${others} more`));
     this.line.setAttribute(

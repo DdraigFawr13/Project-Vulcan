@@ -9,7 +9,10 @@
 // missing, so builders never built and 2 to 47 colony tests failed in other files
 // (2026-11-28, LESSONS). Loading the engine's own entry first gives every worker the app's order.
 import { expect } from 'vitest';
-import '../src/engine/index.ts';
+import { SYSTEMS } from '../src/engine/index.ts';
+import { keepWorldsOf } from './world-memo.ts';
+
+keepWorldsOf(SYSTEMS);
 
 // Typed arrays compared byte for byte (2026-11-30): `toEqual` on a world walked its map layers one
 // element at a time, 3.6 s of one engine test's 4.1 s. Same answer as vitest's own check: equal

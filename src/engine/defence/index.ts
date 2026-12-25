@@ -7,4 +7,4 @@ export { drilling } from './drill.ts';
 export { guarding, guardOn, postOf } from './guard.ts';
 export { GUARD_POST, nextDefence, postsOf, WATCH_POST, type NextWork } from './works.ts';
 export { FENCE, GATE, TRAP } from './fence.ts';
-export { armUp, rackWanted, rackWhere, racksAsked } from './rack.ts';
+export { armUp, keepsRacks, rackWanted, rackWhere, racksAsked } from './rack.ts';

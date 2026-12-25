@@ -137,7 +137,7 @@ export function aimOffers(world: WorldState, content: EngineContent): AimOffer[]
     id: o.def.id,
     name: aimWords(world, content, o.def.name, o),
     why: aimWords(world, content, o.def.why, o),
-    says: o.def.says,
+    says: aimWords(world, content, o.def.says, o),
     art: o.def.art,
     lines: [...new Set([o.cite, season])].filter((l) => l > 0),
   }));
@@ -155,7 +155,7 @@ export function aimNow(world: WorldState, content: EngineContent): AimNow | unde
     now: nowWords(world, content, row),
     until: dayMonth(content.calendar, (row['until'] as number) - TICKS_PER_DAY),
     since: dayMonth(content.calendar, row['at'] as number),
-    says: def.says,
+    says: fill(def.says, { of: row['of'] as number }),
     back: def.back,
     art: def.art,
     lines: [row['line'] as number],

@@ -8,6 +8,7 @@ import { robbable } from '../build/index.ts';
 import { alive, darkActs, pathOf, personOf, moveItem, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { layItem } from '../goods/index.ts';
+import { lawlessFold } from '../log/index.ts';
 import { seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { caught } from './acts.ts';
@@ -45,6 +46,7 @@ function robGrave(ctx: SystemContext, p: EntityRow, g: EntityRow): void {
     data: {
       ...{ name: p['name'] as string, dead: String(dead?.['name'] ?? 'someone') },
       goods: list(goods),
+      fold: lawlessFold(world),
     },
   });
   g['robbed'] = line;

@@ -546,8 +546,8 @@
           "id": "puts-by",
           "sign": "puts food by at home, more than they need",
           "bar": [
-            { "test": "memory", "id": "went-hungry", "from": 4, "must": true, "word": "never forgot the hunger" },
             { "test": "trait", "any": ["greedy"], "word": "{n}" },
+            { "test": "memory", "id": "went-hungry", "from": 4, "must": true, "word": "still afraid of going hungry" },
             { "test": "memory", "id": "went-straight", "not": true, "must": true, "word": "" }
           ],
           "feed": { "event": "defy.took", "actor": 0, "word": "more put by", "lack": "has put nothing by in {n} days" },

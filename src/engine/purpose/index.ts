@@ -3,3 +3,4 @@ export { purposeSystem } from './system.ts';
 export { aimNow, aimOffers, judgedLine, promiseCard, promiseNow, wouldBreak } from './view.ts';
 export { askedPromises } from './draw.ts';
 export { aimsFor } from './aims.ts';
+export { standsAt } from './levers.ts';

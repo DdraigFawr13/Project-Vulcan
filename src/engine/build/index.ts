@@ -98,7 +98,7 @@ export {
   type Want,
 } from './wants.ts';
 export { HEARTH, openGround } from './hearths.ts';
-export { tavernHouse } from './tavern.ts';
+export { harvestHome, tavernHouse } from './tavern.ts';
 export { askSpot, barnHouse, barnSpot } from './tithebarn.ts';
 export { schoolHouse, schoolRoom } from './school.ts';
 export {

@@ -1,6 +1,7 @@
 // The asks' levers (6C Slice 3, V-225, V-041): `takeAsk {ask, level}` takes an ask up at a
 // priority of 1 to 4 (or moves a taken one), `passAsk {ask}` lets it pass. Both answer as the
 // colony and name nobody; both work while paused, as every lever does.
+import { TICKS_PER_DAY } from '../core/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { liveAsks } from '../goods/index.ts';
 import { giveBack } from './asks.ts';
@@ -32,6 +33,9 @@ export function takeAsk(
       word: words[level - 1]!,
     },
   });
+  // A dream backed on its last day still has as long as it was open to be made good (asks `dreams`).
+  if (a['source'] === 'dream' && a['state'] === 'open')
+    a['due'] = ctx.world.tick + ctx.content.asks.dreams.answer * TICKS_PER_DAY;
   Object.assign(a, { state: 'taken', level, answer: line });
 }
 

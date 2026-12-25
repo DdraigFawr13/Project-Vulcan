@@ -54,6 +54,9 @@ const listed = (words: readonly string[]): string =>
 const plate = (attrs: Record<string, string>, text: string): HTMLButtonElement =>
   el('button', { type: 'button', ...attrs }, text);
 
+/** A jump or a speed the player asked for. */
+type Held = { span: JumpSpan } | { speed: Exclude<Speed, 0> };
+
 export class TimeBar {
   /** ❚❚, the speed and », round, for the bar. */
   readonly group = el('div', { class: 'speeds', role: 'group', 'aria-label': 'Speed' });
@@ -103,6 +106,8 @@ export class TimeBar {
   private readonly fill = el('span', { class: 'fill' });
   /** The speed the plate names: the running one, or the last one while paused. */
   private shown: Exclude<Speed, 0> = 1;
+  /** What the player asked for that a second card held up: its Go on takes it up again. */
+  private held: Held | undefined;
   private readonly actions: TimeActions;
 
   constructor(actions: TimeActions) {
@@ -154,11 +159,7 @@ export class TimeBar {
   private drawCard(): void {
     const on = plate({ class: 'go jumpon', 'data-testid': 'jump-on' }, '');
     on.append(el('b', {}, 'Jump on'), this.cardTo);
-    on.addEventListener('click', () => {
-      this.card.hidden = true;
-      this.stopped = false;
-      this.jumpTo(this.again);
-    });
+    on.addEventListener('click', () => this.goOn());
     const stay = plate({ 'data-testid': 'jump-stay' }, 'Stay here');
     stay.addEventListener('click', () => {
       this.card.hidden = true;
@@ -216,25 +217,33 @@ export class TimeBar {
     this.tray.append(head, grid, about);
   }
 
-  /** A jump sets out; an open decision card's choice (or its Say nothing) goes first. */
-  private jumpTo(span: JumpSpan): void {
-    this.decision.commit();
-    this.actions.jump(span);
+  /** Time is asked to run: an open decision card's choice (or its Say nothing) goes first. True
+   * when another card asks before that; its Go on then does what was asked. */
+  holds(asked: Held): boolean {
+    this.held = this.decision.commit() ? asked : undefined;
+    return !!this.held;
   }
 
-  /** The newest open decision card, up only while paused, over the stop card's place. */
+  /** A jump sets out, unless a card holds it. */
+  private jumpTo(span: JumpSpan): void {
+    if (!this.holds({ span })) this.actions.jump(span);
+  }
+
+  /** The open decision card, up only while paused, over the stop card's place. */
   private showDecision(card: CardView | undefined, paused: boolean): void {
     this.decision.show(card, paused, this.actions.recapUp());
     if (this.decision.open) this.card.hidden = true;
   }
 
-  /** A decision card's Go on: Jump on where a jump stopped early, else play at the last speed. */
+  /** A decision card's Go on: what an earlier card held up, else Jump on where a jump stopped
+   * early, else play at the last speed. */
   goOn(): void {
-    if (this.stopped) {
-      this.stopped = false;
-      this.card.hidden = true;
-      this.jumpTo(this.again);
-    } else this.actions.setSpeed(this.shown);
+    const next = this.held ?? (this.stopped ? { span: this.again } : { speed: this.shown });
+    if ('span' in next) this.jumpTo(next.span);
+    else this.actions.setSpeed(next.speed);
+    if (this.held) return;
+    this.stopped = false;
+    this.card.hidden = true;
   }
 
   /** The decision card folded or opened by hand: a jump's stop card, if any, shows beside a folded
@@ -257,6 +266,7 @@ export class TimeBar {
     this.card.hidden = true;
     this.told.hidden = true;
     this.stopped = false;
+    this.held = undefined;
     this.decision.reset();
   }
 

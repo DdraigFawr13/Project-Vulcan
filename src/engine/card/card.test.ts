@@ -16,6 +16,8 @@ import {
 } from '../index.ts';
 import { tablesProblem } from '../entity/index.ts';
 import { contextFor } from '../sim/system.ts';
+import { addAsk } from '../asks/index.ts';
+import { INN_TAVERN } from '../build/index.ts';
 import { darkDefs } from '../dark/index.ts';
 import { open } from '../dark/open.ts';
 import { knowing } from '../dark/watch.ts';
@@ -178,8 +180,40 @@ describe('decision cards', () => {
     expect(lines(v.w, 'command.refused')).toHaveLength(2);
   });
 
-  it("acts a feud on its day at its hour, though the turning point's line has gone from the log", () => {
-    const v = valley();
+  it('opens an ask with a capital and says when it is wanted, and one stranger asks for a bed', () => {
+    const seen = (type: string, data: Record<string, string>) => {
+      const v = valley();
+      const line = v.ctx.emit(type, { data });
+      const what = data['what']!;
+      const asker = data['names'] ?? 'the shrine of Weeping Elm';
+      const ask = {
+        source: 'faith',
+        asker,
+        what,
+        count: 1,
+        good: 'candles',
+        cite: line,
+        line,
+        due: 0,
+      };
+      addAsk(v.ctx, ask);
+      raiseCards(v.ctx);
+      const { title, body } = cardOf(v.w, content, openCards(v.w).at(-1)!)!;
+      return [title, body];
+    };
+    const shrine = { priest: 'Ann', title: 'priest', faith: 'the Elm', what: 'ten candles' };
+    expect(seen('faith.asked', shrine)).toEqual([
+      'The shrine of Weeping Elm asks for ten candles',
+      'It is wanted by the next harvest home.',
+    ]);
+    const guest = (names: string, s: string) =>
+      seen('guest.asked', { names, s, what: 'a bed for the season' })[0];
+    expect(guest('Orcan of Toraighboll', 's')).toBe('Orcan of Toraighboll asks for a bed');
+    expect(guest('Orcan and Muirne', '')).toBe('Orcan and Muirne ask for a bed');
+  });
+
+  /** A feud's turning point, then its hour `days` later; the lines it acted with. */
+  function feudOn(v: ReturnType<typeof valley>) {
     const [a, b] = living(v.w) as [EntityRow, EntityRow];
     const line = v.ctx.emit('turning.point', {
       actors: [a.id, b.id],
@@ -197,15 +231,42 @@ describe('decision cards', () => {
       v.w.tick += 60;
       feudActs(v.ctx);
     }
-    expect(acted()).toHaveLength(1);
     expect(Math.floor(acted()[0]!.tick / 60) % 24).toBe(hour);
-    // The dry tavern cites the ale's stock level too (V-395); a brawl only the feud.
-    const ale = v.w.entities['stock']!.find((r) => r['good'] === 'ale')!['line'] as number;
-    const dry = acted()[0]!.type === 'card.feudDry';
-    expect(acted()[0]!.causes).toEqual(dry ? [line, ale] : [line]);
     // Once only.
     v.w.tick += TICKS_PER_DAY;
     feudActs(v.ctx);
     expect(acted()).toHaveLength(1);
+    return { line, act: acted()[0]! };
+  }
+
+  /** A standing tavern with one cask holding `cups` of ale. */
+  function tavern({ w }: ReturnType<typeof valley>, cups: number) {
+    const line = w.begunEvent;
+    const at = { x: 1, y: 1, z: 0 };
+    const house = addEntity(w, 'house', {
+      ...{ ...at, w: 5, h: 5, state: 'built', inn: INN_TAVERN, line },
+    });
+    addEntity(w, 'tavern', { house, name: 'The Ram', line, keeper: 0, kept: 0, noGrain: 0 });
+    const piece = addEntity(w, 'furniture', { ...at, kind: 'ale-cask', state: 'built', line });
+    addEntity(w, 'keg', { piece, drink: 'ale', cups, ready: w.tick, line });
+  }
+
+  it('brings a feud to blows on its day at its hour where the tavern has ale to pour', () => {
+    const v = valley();
+    tavern(v, 20);
+    const { line, act } = feudOn(v);
+    expect([act.type, act.causes]).toEqual(['tavern.brawled', [line]]);
+  });
+
+  it('keeps a feud from blows at a dry tavern, citing the ale level, or with no tavern', () => {
+    const v = valley();
+    tavern(v, 0);
+    const { line, act } = feudOn(v);
+    const ale = v.w.entities['stock']!.find((r) => r['good'] === 'ale')!['line'] as number;
+    expect([act.type, act.causes]).toEqual(['card.feudDry', [line, ale]]);
+    expect(act.data['dry']).toBe(content.cards.feud.dry);
+    const bare = feudOn(valley());
+    expect([bare.act.type, bare.act.causes]).toEqual(['card.feudDry', [bare.line]]);
+    expect(bare.act.data['dry']).toBe(content.cards.feud.none);
   });
 });

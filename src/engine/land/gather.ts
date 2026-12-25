@@ -7,7 +7,7 @@ import { clearFace, deepFace, eachKnown, raiseChunk, seamAt } from '../map/index
 import { setTile, workAreas } from '../map/index.ts';
 import { noteFelled } from './regrow.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
-import { haveOf, markedTree, stockOf, storeOf, unmark, wantOf } from '../goods/index.ts';
+import { haveOf, markedTree, storeOf, unmark, wantedOf, wantOf } from '../goods/index.ts';
 import { canReach, walkAt } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { able, busy, declineIfUnable, goBeside, layAround, outranked } from '../band/index.ts';
@@ -285,10 +285,9 @@ export function takeUpGathering(ctx: SystemContext, p: EntityRow, job: 'fell' | 
     p['took'] = ctx.emit('work.tookUp', {
       // The stock level that wants it, and the priority that put them to it if the player set one.
       causes: [
-        ...[
-          stockOf(world, g.good)?.['line'] as number | undefined,
-          priorityLine(world, p.id, g.def.job),
-        ].filter((l): l is number => l !== undefined),
+        ...[wantedOf(world, content, g.good).line, priorityLine(world, p.id, g.def.job)].filter(
+          (l): l is number => l !== undefined,
+        ),
       ],
       actors: [p.id],
       data: { name: p['name'] as string, work: g.word, good, ...short },

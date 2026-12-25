@@ -90,10 +90,15 @@ export interface CardView {
     command?: { kind: string; data: EventData };
     /** Whose figure it shows: the founder who asks for a promise (8P Slice 5). */
     person?: number;
+    /** Where its lever stands now (a law's setting, a stock's level, a Build row's), so a choice
+     * made is not sent over an order given since. */
+    at?: string;
     /** It would break the founding promise: the words that say so. */
     warn?: string;
   }[];
   line: number;
   /** The person it is about, for their face on the card. */
   about?: number;
+  /** Another card is open behind it, asked once this one is answered. */
+  more?: true;
 }

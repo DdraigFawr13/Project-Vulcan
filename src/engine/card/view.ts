@@ -3,6 +3,7 @@
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { tableOf } from '../entity/index.ts';
 import { findEvent } from '../log/index.ts';
+import { cap } from './fields.ts';
 import { kindFor } from './raise.ts';
 import { wordsOf, type CardWords } from './plates.ts';
 
@@ -23,5 +24,7 @@ export function cardOf(
   const e = findEvent(world.log, row['line'] as number);
   const def = e && kindFor(content, e);
   if (!e || !def) return undefined;
-  return { ...wordsOf(world, content, def, e), id: row.id, line: e.id };
+  // A name may open with "the" ("the shrine of ..."); in the ledger the title stands mid-sentence.
+  const words = wordsOf(world, content, def, e);
+  return { ...words, title: cap(words.title), id: row.id, line: e.id };
 }

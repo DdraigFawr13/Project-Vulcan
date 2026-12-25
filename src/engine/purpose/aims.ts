@@ -16,7 +16,7 @@ import { addEntity, alive, tableOf } from '../entity/index.ts';
 import { asksOf } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { refuse, type SystemContext } from '../sim/index.ts';
-import { pull, putBack, standsAt, type Moved } from './levers.ts';
+import { pull, putBack, standsAt, wouldMove, type Moved } from './levers.ts';
 import { readingOf, seasonDays, type Reading, type Taken } from './measures.ts';
 import { aimDef, aimRow, fill, promiseDef, promiseRow } from './tables.ts';
 
@@ -52,6 +52,10 @@ function crossesPromise(world: WorldState, content: EngineContent, def: AimKindD
   );
 }
 
+/** Whether backing it would change anything: one whose levers all stand there already is not asked. */
+const helps = (world: WorldState, content: EngineContent, def: AimKindDef, of: number) =>
+  wouldMove(world, content, def.levers, def.each ? of : 0);
+
 /** Taken at a season's turn (`until` less a season), it is offered again a year on. */
 const resting = (world: WorldState, content: EngineContent, def: AimKindDef): boolean =>
   tableOf(world, 'aim').some(
@@ -72,7 +76,9 @@ export function aimsFor(
     .filter((d) => !d.seasons || d.seasons.includes(season))
     .filter((d) => !resting(world, content, d) && !crossesPromise(world, content, d))
     .map((def) => ({ def, reading: readingOf(world, content, def) }))
-    .filter(({ reading }) => reading.open && !reading.met)
+    .filter(
+      ({ def, reading }) => reading.open && !reading.met && helps(world, content, def, reading.of),
+    )
     .sort((a, b) => b.def.weight - a.def.weight);
   const out: typeof fit = [];
   for (const f of fit)
@@ -108,14 +114,15 @@ export function offersOf(world: WorldState, content: EngineContent): Offer[] {
   if (tableOf(world, 'aim').some((a) => (a['at'] as number) >= turned)) return [];
   return SLOTS.flatMap((k) => {
     const def = kinds[(state[`aim${k}`] ?? 0) - 1];
-    if (!def || crossesPromise(world, content, def)) return [];
+    const of = state[`of${k}`] ?? 0;
+    if (!def || crossesPromise(world, content, def) || !helps(world, content, def, of)) return [];
     // One met by itself while it waited is no longer asked; one judged at the season's end stays.
     if (!def.last && readingOf(world, content, def).met) return [];
     const ask = state[`ask${k}`] ?? 0;
     if (ask && asksOf(world).find((a) => a.id === ask)?.['state'] !== 'open') return [];
     return [
       {
-        ...{ def, ask, n: state[`n${k}`] ?? 0, of: state[`of${k}`] ?? 0 },
+        ...{ def, ask, n: state[`n${k}`] ?? 0, of },
         ...{ bites: state[`bites${k}`] ?? 0, cite: state[`cite${k}`] || state['season'] || 0 },
       },
     ];

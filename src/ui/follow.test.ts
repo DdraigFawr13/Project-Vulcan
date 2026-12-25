@@ -78,7 +78,7 @@ describe('another game of the same valley', () => {
 
 describe('the line of news', () => {
   const line = (id: number, actor: number, dire = false) =>
-    ({ id, actors: [actor], ...(dire && { dire }) }) as LedgerLine;
+    ({ id, tick: id, actors: [actor], ...(dire && { dire }) }) as LedgerLine;
   // Newest first: small news of 3, of 1; a death of 2; old news of 1.
   const list = [line(9, 3), line(8, 1), line(7, 2, true), line(6, 1)];
   const top = (unread: number[], followed?: { id: number; over: boolean }) =>
@@ -98,6 +98,16 @@ describe('the line of news', () => {
     expect(stop(8, 9, 8, 7, 6)).toBe(8);
     expect(stop(6, 9, 8, 7, 6)).toBe(7);
     expect(stop(8, 9, 7)).toBe(7); // read since
+  });
+
+  it('lets a death or their news go once it is old, but not what a jump stopped for', () => {
+    const aged = list.map((l) => ({ ...l, tick: l.id * 100 }));
+    const since = (tick: number, stop = 0, id?: number) =>
+      topNews(aged, new Set([9, 8, 7, 6]), id ? { id, over: false } : undefined, stop, tick)?.id;
+    expect([since(700), since(701)]).toEqual([7, 9]);
+    expect([since(800, 0, 1), since(801, 0, 1)]).toEqual([8, 9]);
+    expect(since(1000, 7)).toBe(7);
+    expect(since(1000)).toBe(9);
   });
 
   it('knows a death as their news when the worker says whose moment it is', () => {

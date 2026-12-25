@@ -29,6 +29,15 @@ const ABOUT =
 /** The dyes of the Chronicle's cards, in turn. */
 const DYES = 6;
 const FRIEZE = 5;
+/** The sections whose sentences each stand on their own line: the player's choices. */
+const APART = new Set(['decided', 'coming']);
+
+type Section = RecapView['sections'][number];
+
+/** Section `s` as its paragraphs, each with its own "why?": a choice is one of its own, the rest read
+ * as one. */
+export const paragraphsOf = (s: Section): Section['sentences'][] =>
+  APART.has(s.id) ? s.sentences.map((t) => [t]) : [s.sentences];
 
 /** "Spring, year 1": the page of the chronicle it is. */
 const when = (r: RecapView): string => r.kicker.replace('The chronicle · ', '');
@@ -170,20 +179,7 @@ export class Recaps {
     if (resume !== undefined) rows.push(...this.deps.suggest(r));
     for (const s of r.sections) {
       if (s.head) rows.push(el('h4', {}, s.head));
-      const p = el('p', { 'data-section': s.id }, s.sentences.map((t) => t.text).join(' '));
-      rows.push(p);
-      const lines = [...new Map(s.sentences.flatMap((t) => t.lines).map((l) => [l.id, l]))];
-      if (!lines.length) continue;
-      const cited = el('div', { class: 'cited', 'data-testid': 'recap-cited', hidden: '' });
-      cited.append(...lines.map(([, l]) => panel.lineRow(l)));
-      const why = el(
-        'button',
-        { type: 'button', class: 'why', 'data-testid': 'recap-why' },
-        'why?',
-      );
-      why.addEventListener('click', () => void (cited.hidden = !cited.hidden));
-      p.append(' ', why);
-      rows.push(cited);
+      for (const told of paragraphsOf(s)) rows.push(...this.paragraph(s.id, told));
     }
     const foot = el('div', { class: 'row recapfoot' });
     if (resume === undefined) {
@@ -206,6 +202,19 @@ export class Recaps {
     }
     panel.showView('recap', r.title, [...rows, foot], { sub: when(r) });
     this.deps.opened();
+  }
+
+  /** `told` as one paragraph of section `id`, with the lines it cites under its "why?". */
+  private paragraph(id: string, told: Section['sentences']): HTMLElement[] {
+    const p = el('p', { 'data-section': id }, told.map((t) => t.text).join(' '));
+    const lines = [...new Map(told.flatMap((t) => t.lines).map((l) => [l.id, l])).values()];
+    if (!lines.length) return [p];
+    const cited = el('div', { class: 'cited', 'data-testid': 'recap-cited', hidden: '' });
+    cited.append(...lines.map((l) => this.deps.panel.lineRow(l)));
+    const why = el('button', { type: 'button', class: 'why', 'data-testid': 'recap-why' }, 'why?');
+    why.addEventListener('click', () => void (cited.hidden = !cited.hidden));
+    p.append(' ', why);
+    return [p, cited];
   }
 
   /** Up to five of the people its lines tell of, standing on the green over the words. */

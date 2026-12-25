@@ -10,6 +10,7 @@ export {
   inTavern,
   keeperOf,
   kegsOf,
+  readyKeg,
   tavernName,
   tavernOf,
 } from './tables.ts';

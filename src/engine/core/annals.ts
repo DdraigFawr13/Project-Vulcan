@@ -69,14 +69,16 @@ export interface AnnalsDef {
   };
   page: { kicker: string; kickerYear: string; heads: Readonly<Record<string, string>> };
   /** What you decided (8P Slice 3, V-395): a choice's sentence (`chose`, `said`, `more`), then what
-   * came of it (`best`, `many`, `followed`, `none`) and `until` a law set again. */
+   * came of it (`best`, `many`, `followed`, `none`); `much` and `muchMore` past the counts in words; and `until` a law set again. */
   decided: Readonly<
     Record<
       | 'chose'
       | 'said'
       | 'more'
+      | 'muchMore'
       | 'best'
       | 'many'
+      | 'much'
       | 'followed'
       | 'none'
       | 'until'

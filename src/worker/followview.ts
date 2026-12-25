@@ -91,6 +91,8 @@ export function followFeed() {
   /** The newest line of their life the page has had, and how many lines it held then; none until
    * the first look, which is not news. */
   let seen: { line: number; count: number } | undefined;
+  /** The first send was made: a loaded valley's old recaps, which stay as they were read. */
+  let begun = false;
   return {
     /** The page follows `id` now, or nobody. */
     follow(id: number | undefined): void {
@@ -99,7 +101,7 @@ export function followFeed() {
     },
     /** A world began or loaded: the page says afresh whom it follows. */
     reset(): void {
-      [person, seen] = [undefined, undefined];
+      [person, seen, begun] = [undefined, undefined, false];
     },
     /** Moments of theirs since the last look that made no alert, or one that doesn't name them (a
      * wife's death), so the page knows it for their news. */
@@ -122,13 +124,15 @@ export function followFeed() {
       return fresh.length ? { quiet: fresh } : undefined;
     },
     /** `recaps` as the page gets them: what became of the one followed first, or, with nobody
-     * followed, whom to follow. */
+     * followed, whom to follow. Those a loaded valley came with stay as they are. */
     recaps(
       world: WorldState,
       recaps: RecapView[] | undefined,
       line: LineOf,
     ): RecapView[] | undefined {
-      if (!recaps?.length) return recaps;
+      const old = !begun;
+      begun = true;
+      if (old || !recaps?.length) return recaps;
       if (person === undefined) {
         const suggest = suggestions(world);
         return recaps.map((r) => ({ ...r, ...(suggest.length && { suggest }) }));

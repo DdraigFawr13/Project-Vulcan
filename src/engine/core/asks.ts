@@ -91,6 +91,7 @@ export interface AsksDef {
     answer: number;
     backed: string;
     unbacked: string;
+    late: string;
     house: GoodAskDef;
     skills: Readonly<Record<string, GoodAskDef>>;
   };

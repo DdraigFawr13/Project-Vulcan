@@ -10,7 +10,7 @@
 import { clockAt, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { addEntity, type Schemas } from '../entity/index.ts';
 import { fieldsOf } from '../build/index.ts';
-import { haveOf, stockOf, storeOf, wantOf } from '../goods/index.ts';
+import { haveOf, storeOf, wantedOf, wantOf } from '../goods/index.ts';
 import { inAreas, isKnown, workAreas } from '../map/index.ts';
 import { reachFrom } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -196,10 +196,9 @@ export function takeUpForaging(ctx: SystemContext, p: EntityRow): boolean {
       const stock = content.work.stock.find((s) => s.good === good);
       p['took'] = ctx.emit(crop === 'herb' ? 'work.tookUpHerbs' : 'work.tookUp', {
         causes: [
-          ...[
-            stockOf(world, good)?.['line'] as number | undefined,
-            priorityLine(world, p.id, def.job),
-          ].filter((l): l is number => l !== undefined),
+          ...[wantedOf(world, content, good).line, priorityLine(world, p.id, def.job)].filter(
+            (l): l is number => l !== undefined,
+          ),
         ],
         actors: [p.id],
         data: {

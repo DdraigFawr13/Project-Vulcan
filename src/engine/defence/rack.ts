@@ -28,6 +28,10 @@ function rackHouses(world: WorldState, content: EngineContent): { id: number; wh
   return out;
 }
 
+/** Whether some house keeps racks: the built hall, or a named safe place. */
+export const keepsRacks = (world: WorldState, content: EngineContent): boolean =>
+  rackHouses(world, content).length > 0;
+
 /** The rack house a piece belongs to: the one it stands in, else the nearest rack house within
  * `post.near` tiles of its walls (a rack set outside a full hall). */
 function houseOf(world: WorldState, content: EngineContent, piece: EntityRow): number | undefined {
