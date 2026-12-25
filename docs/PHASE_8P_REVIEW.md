@@ -1,6 +1,6 @@
 # Phase 8P review (the play pass), 2026-12-24
 
-The `phase-review` for Phase 8P, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Data, scripts and pictures: `/mnt/project-files/vulcan/8p-review/`. Morgan's page: https://claude.ai/artifact/BCdQpK4kYzfFuqQK59U3zh. Round: `questions-8p-review-1` on the form inbox, **waiting for Morgan's own answers**. The decision row is added with them.
+The `phase-review` for Phase 8P, run as a design thread: findings, numbers and proposals only, no fixes in this PR (VR-74). Data, scripts and pictures: `/mnt/project-files/vulcan/8p-review/`. Morgan's page: https://claude.ai/artifact/BCdQpK4kYzfFuqQK59U3zh. Round: `questions-8p-review-1` on the form inbox, answered 2026-12-25. Decision row: V-427.
 
 ## 1. State
 
@@ -79,6 +79,16 @@ Checked and right: a followed person who leaves the valley opens on their life p
 
 Defaults, vetoable: fix findings 1 to 8 and 10; story order stays measured, not chased; accept 65% on Smoke harsh; a test-speed pass in the fix thread, removing no test; no full audit now (VER-09 offer).
 
-## 7. Answers
+## 7. Answers (V-427)
 
-Waiting for Morgan. Nothing in section 6 is decided.
+Morgan, 2026-12-25: "Go with all as recommended". Every recommendation, no default vetoed, nothing added. For question 5 that means Morgan plays 20 to 30 minutes on a phone; that try has not happened yet. In order:
+
+1. One fresh thread builds:
+   - section 4's findings 1 to 8, each bug with a regression test that fails first; finding 10's five, each reproduced before it is fixed;
+   - herbs and firewood aims that ask by the number of people; tavern, spears and bed offered only when backing them can work;
+   - theft, brawl and punishment alerts (`defy.*`) folded into one line a day, with no overall limit;
+   - the test-speed pass, removing no test.
+2. Then a small "harder choices" design slice (finding 9): every card gets a second real option or a stated price. Morgan sees the new cards before they are built.
+3. Then Phase 8 Slice 5, raids.
+
+Accepted as they are: about 14 minutes a year at 30 people, until Morgan has tried a big valley on a phone; 65% on Smoke harsh; story order measured, not chased (V-331, V-372); no full audit now.
