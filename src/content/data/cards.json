@@ -7,7 +7,7 @@
   "first": ["winter", "attack"],
   "level": 2,
   "winter": { "month": "Leaffall" },
-  "feud": { "days": 14, "hour": 20 },
+  "feud": { "days": 14, "hour": 20, "dry": "the tavern is dry", "none": "there is no tavern to meet at" },
   "came": {
     "seasons": 2,
     "shown": 3,
@@ -89,7 +89,7 @@
       "name": "a stranger turned away",
       "lines": ["guest.asked"],
       "kicker": "At the gate",
-      "title": "{names} ask for a bed",
+      "title": "{names} ask{s} for a bed",
       "body": "They were turned away, and ask the valley for {what}.",
       "plates": [
         { "id": "take", "lever": "ask", "name": "Give them a bed for a season", "cost": "They eat from the store and work a little. Those who spoke against them will resent it." },
@@ -126,7 +126,7 @@
       "lines": ["faith.asked", "lord.asked", "master.asked"],
       "kicker": "An ask",
       "title": "{asker} asks for {what}",
-      "body": "",
+      "body": "It is wanted {when}.",
       "plates": [
         { "id": "take", "lever": "ask", "name": "Take it up", "cost": "It is worked and set apart before it is due. Hands for it." },
         { "id": "none", "name": "Say nothing", "cost": "It passes on its day, unanswered." }

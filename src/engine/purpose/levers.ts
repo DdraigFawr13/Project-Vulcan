@@ -4,7 +4,7 @@
 import { buildWantOf, setBuildWant } from '../build/index.ts';
 import { takeAsk } from '../asks/index.ts';
 import type { AimLever, EngineContent, WorldState } from '../core/index.ts';
-import { setStock, stockOf } from '../goods/index.ts';
+import { setStock, stockOf, wantOf } from '../goods/index.ts';
 import { decree, settingOf } from '../law/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -41,6 +41,21 @@ function move(ctx: SystemContext, lever: Kept, id: string, to: string, cause: nu
   else if (lever === 'build') setBuildWant(ctx, { kind: id, level: Number(to) }, cause);
   else setStock(ctx, { good: id, level: to }, cause);
 }
+
+/** Whether pulling `levers` would change anything: an ask always, a stock already where it is asked
+ * only while the aim asks `of`, more than its plate keeps. */
+export const wouldMove = (
+  world: WorldState,
+  content: EngineContent,
+  levers: readonly AimLever[],
+  of = 0,
+): boolean =>
+  levers.some(({ lever, id, to, unless }) => {
+    if (lever === 'ask') return true;
+    const at = standsAt(world, content, lever, id);
+    if (at !== to && !unless?.includes(at)) return true;
+    return lever === 'stock' && of > wantOf(world, content, id);
+  });
 
 /** Moves each lever not there already (nor at one of its `unless`, which ask for more), citing `cause`; an ask is taken up and stays so. Returns
  * those to put back. */

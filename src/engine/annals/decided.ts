@@ -32,6 +32,19 @@ function wordsOfLine(world: WorldState, content: EngineContent, id: number): str
   return renderEvent(e, t);
 }
 
+/** The words for what came of choice `c`; `again` in the season after it was made. */
+function tailOf(
+  w: EngineContent['annals']['decided'],
+  c: Choice,
+  again: boolean,
+  much: boolean,
+): string {
+  if (!c.best) return w.none;
+  if (again) return w.among;
+  if (c.said) return w.followed;
+  return c.came === 1 ? w.best : much ? w.much : w.many;
+}
+
 /** One choice as a sentence: what was chosen and when, then what came of it (`came` from `since`). */
 function sentenceOf(
   world: WorldState,
@@ -48,20 +61,12 @@ function sentenceOf(
     best: wordsOfLine(world, content, c.best),
     count: countWord(content, more ?? c.came),
   };
-  const head = more !== undefined ? w.more : c.said ? w.said : w.chose;
-  const once = more !== undefined || c.came === 1;
-  const tail = !c.best
-    ? w.none
-    : more !== undefined
-      ? w.among
-      : c.said
-        ? w.followed
-        : once
-          ? w.best
-          : w.many;
+  // Past the counts in words a number says little (8P review: "1948 things came of it").
+  const much = (more ?? c.came) >= content.annals.counts.length;
+  const head = more !== undefined ? (much ? w.muchMore : w.more) : c.said ? w.said : w.chose;
   const by = c.undoneYou ? w.until : w.changed;
   const until = c.undone ? ` ${fill(by, { date: dayMonth(content.calendar, c.undone) })}` : '';
-  const text = `${fill(head, words)} ${fill(tail, words)}${until}`;
+  const text = `${fill(head, words)} ${fill(tailOf(w, c, more !== undefined, much), words)}${until}`;
   return {
     section,
     text,

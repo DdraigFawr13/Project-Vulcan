@@ -74,7 +74,7 @@ export const PURPOSE_SCHEMAS = {
             under: opt(count),
             target: count,
           },
-          ...{ food: opt(count), last: opt(bool()) },
+          ...{ each: opt(bool()), food: opt(count), last: opt(bool()) },
           levers: list(
             obj({
               lever: oneOf('stock', 'build', 'law', 'ask'),

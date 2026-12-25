@@ -71,6 +71,16 @@ describe('the founding promise', () => {
     }
   });
 
+  it('passed over, is not asked again, and sets nothing', () => {
+    const { w, order } = valley();
+    const laws = content.laws.laws.map((l) => settings(w, l.id));
+    order('passPromise');
+    expect(promiseCard(structuredClone(w), content)).toBeUndefined();
+    order('makePromise', { promise: 'wrongs' });
+    expect(lines(w, 'promise.made')).toEqual([]);
+    expect(content.laws.laws.map((l) => settings(w, l.id))).toEqual(laws);
+  });
+
   it('made, sets its law citing the promise; one not asked for, a second or a late one is refused', () => {
     const { w, order } = valley();
     order('makePromise', { promise: 'land' });

@@ -20,6 +20,7 @@ import {
 import { grown } from '../family/index.ts';
 import { barnOf, fromBarn, inStore, layItem, takeFrom } from '../goods/index.ts';
 import { wound } from '../health/index.ts';
+import { lawlessFold } from '../log/index.ts';
 import { addMemory, memoriesOf, seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { hurtOf, settleBlows } from './blows.ts';
@@ -44,7 +45,7 @@ export function caught(
     actors: [p.id, ...saw.map((q) => q.id)],
     data: {
       ...{ names: list(saw.map((q) => q['name'] as string)), name: p['name'] as string },
-      ...{ did: d.hear.did[act] ?? 'brawling', act, heard },
+      ...{ did: d.hear.did[act] ?? 'brawling', act, heard, fold: lawlessFold(ctx.world) },
     },
   });
   const memory = act === 'brawled' ? d.memories['sawBrawl']! : d.memories['sawTheft']!;
@@ -188,7 +189,7 @@ export function hideFromBarn(ctx: SystemContext, p: EntityRow): void {
     causes: reason.cites,
     actors: [p.id],
     data: {
-      ...{ name: p['name'] as string, count: n },
+      ...{ name: p['name'] as string, count: n, fold: lawlessFold(world) },
       food: (content.items.find((d) => d.id === kind)?.name ?? kind).toLowerCase(),
       why: whyWords(world, content, reason.why),
     },
@@ -243,6 +244,7 @@ export function brawls(ctx: SystemContext): void {
         other: other['name'] as string,
         days: g.setting.days,
         why: whyWords(world, content, why),
+        fold: lawlessFold(world),
       },
     });
     row['brawled'] = world.tick;

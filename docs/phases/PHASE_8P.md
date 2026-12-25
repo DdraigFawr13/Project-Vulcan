@@ -15,9 +15,10 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Slice 4, a world that notices (engine): built (V-403, `docs/WORLD_NOTICES.md` "Build"; arrivals shared 60%, 67%, 50% against the aim of 50%)
 - [x] Slice 5, a valley with a purpose (UI): built (V-418, `docs/VALLEY_PURPOSE.md` "Build")
 - [x] Slice 6, someone to follow (UI): built (V-421, V-424); signed off 2026-12-24
-- [x] Speed pass: built (V-425); 14 min a year at 30 accepted (V-427)
+- [x] Speed pass (V-425); 14 min a year at 30 accepted (V-427)
 - [x] Balance and review (V-426, V-427, `docs/PHASE_8P_REVIEW.md`)
-- [ ] Fixes, harder choices
+- [x] Fixes (V-428)
+- [ ] Choices
 
 ## The rule all of this keeps (V-015, V-041)
 

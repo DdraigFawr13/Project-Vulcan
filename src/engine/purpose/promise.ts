@@ -23,9 +23,11 @@ import { askedPromises } from './draw.ts';
 import { pull } from './levers.ts';
 import { fill, promiseDef, promiseRow } from './tables.ts';
 
-/** Whether the valley may still make a promise: none made, in its first days. */
+/** Whether the valley may still make a promise: none made nor passed over, in its first days. */
 export const mayPromise = (world: WorldState, content: EngineContent): boolean =>
-  !promiseRow(world) && world.tick < content.purpose.promise.days * TICKS_PER_DAY;
+  !promiseRow(world) &&
+  !world.systems['purpose']?.['passed'] &&
+  world.tick < content.purpose.promise.days * TICKS_PER_DAY;
 
 /** `makePromise {promise}`: one of those the founders ask for, in the first days, once. */
 export function makePromise(ctx: SystemContext, command: Command, cause: number): void {
@@ -46,6 +48,13 @@ export function makePromise(ctx: SystemContext, command: Command, cause: number)
   });
   state['seen'] = line;
   if (!def.waits) setLaws(ctx, promiseRow(world)!, line);
+}
+
+/** `passPromise {}`: the valley promises nothing, and is not asked again (state `passed`). */
+export function passPromise(ctx: SystemContext, _command: Command, cause: number): void {
+  if (!mayPromise(ctx.world, ctx.content))
+    return refuse(ctx, 'passPromise', 'no promise asked', cause);
+  ctx.state['passed'] = 1;
 }
 
 /** Sets the promise's laws, citing `cause`. */

@@ -9,6 +9,7 @@ import { darkActs, far, ofPerson, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { hurtOf, settleBlows } from '../defy/index.ts';
 import { wound } from '../health/index.ts';
+import { lawlessFold } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { drinkersIn } from './evening.ts';
@@ -48,7 +49,12 @@ export function blows(
   const line = ctx.emit('tavern.brawled', {
     causes: causes.filter((l) => l > 0),
     actors: [p.id, other.id],
-    data: { name: p['name'] as string, other: other['name'] as string, tavern },
+    data: {
+      name: p['name'] as string,
+      other: other['name'] as string,
+      tavern,
+      fold: lawlessFold(ctx.world),
+    },
   });
   // A tavern brawl is fists and cups: never a deep wound (6B), but one may come away unhurt.
   const hurts = [hurtOf(ctx, 0), hurtOf(ctx, 0)] as const;

@@ -60,6 +60,7 @@ export class Following {
    * waits behind the news. */
   snapshot(m: Extract<FromWorker, { type: 'snapshot' }>, busy: boolean): void {
     const { alerts } = this.deps.play();
+    alerts.at(m.tick);
     if (m.quiet) alerts.quiet(m.quiet);
     if (m.jumpEnd) alerts.stopped(m.jumpEnd.line?.id);
     else if (m.speed !== 0 || m.skipping) alerts.stopped(undefined);

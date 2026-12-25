@@ -65,6 +65,8 @@ describe('following one person', () => {
     const row = { id: 900, kind: 'season', year: 1, season: 0 } as unknown as EntityRow;
     w.entities['annal'] = [row];
     const feed = followFeed();
+    // Those a valley loads with are old news: whoever is followed now is not in them.
+    expect(feed.recaps(w, [recap(900)], line)).toEqual([recap(900)]);
     const [none] = feed.recaps(w, [recap(900)], line)!;
     expect(none!.suggest).toEqual([
       { person: a.id, text: expect.stringContaining('a pot'), why: at },

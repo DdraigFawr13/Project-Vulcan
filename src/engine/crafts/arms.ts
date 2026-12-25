@@ -8,11 +8,11 @@
 // (skilled + level)`, and the piece is given to the one it was made for (`arms.made`, citing what
 // they lived through).
 import { moveItem, ofPerson, entityIf, entityOf } from '../entity/index.ts';
-import type { ArmsMake, EntityRow } from '../core/index.ts';
-import { piecesOf } from '../build/index.ts';
+import type { ArmsMake, EngineContent, EntityRow, WorldState } from '../core/index.ts';
+import { hallOf, piecesOf } from '../build/index.ts';
 import { grown } from '../family/index.ts';
 import { arrowsHeld, armsHeld, giveArms, layItem, RACKED, rackedCount } from '../goods/index.ts';
-import { rackGoodOf, stockOf, wantOf } from '../goods/index.ts';
+import { haveOf, rackGoodOf, stockOf, wantOf } from '../goods/index.ts';
 import { rackWhere } from '../defence/index.ts';
 import { pronouns } from '../health/index.ts';
 import { heldMemoriesOf } from '../needs/index.ts';
@@ -100,9 +100,32 @@ function rackWant(
 }
 
 /** The workplace of the trade `job` (its jobs.json `workplace` piece, built). */
-function placeOf(ctx: SystemContext, job: string): EntityRow | undefined {
-  const where = ctx.content.jobs.find((j) => j.id === job)?.workplace ?? '';
-  return piecesOf(ctx.world, where)[0];
+function placeOf(
+  { world, content }: { world: WorldState; content: EngineContent },
+  job: string,
+): EntityRow | undefined {
+  const where = content.jobs.find((j) => j.id === job)?.workplace ?? '';
+  return piecesOf(world, where)[0];
+}
+
+/** Whether the racks hold `count` of rack good `good`, or the rest could be made with what is here:
+ * a built hall to keep them in, the trade's workplace, and the inputs of one of its makes. */
+export function canRack(
+  world: WorldState,
+  content: EngineContent,
+  good: string,
+  count: number,
+): boolean {
+  const short = count - rackedCount(world, content, good);
+  if (short <= 0) return true;
+  if (hallOf(world)?.['state'] !== 'built') return false;
+  return content.fight.arms.makes
+    .filter((m) => rackGoodOf(content, m.item)?.good === good && placeOf({ world, content }, m.job))
+    .some((m) =>
+      m.from.some((ins) =>
+        ins.every((i) => haveOf(world, content, i.kind) >= i.count * Math.ceil(short / m.count)),
+      ),
+    );
 }
 
 const stop = (p: EntityRow): false => {

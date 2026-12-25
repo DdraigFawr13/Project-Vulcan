@@ -101,7 +101,7 @@ describe('what came of it', () => {
     const [set] = lines(v.w, 'law.set').slice(-1);
     expect(set!.data['setting']).toBe('Short rations');
     const [a, b] = living(v.w) as [EntityRow, EntityRow];
-    const pair = { a: a['name'] as string, b: b['name'] as string };
+    const pair = { a: a['name'] as string, b: b['name'] as string, dry: 'it is dry' };
     followCame(v.ctx);
     const came = choicesOf(v.w, content)[0]!.came;
     const count = lawResults(v.w, content, 'rations').count;
@@ -133,7 +133,7 @@ describe('what came of it', () => {
     answered(v, 'short');
     const answer = lines(v.w, 'law.answered').at(-1)!;
     const [a, b] = living(v.w) as [EntityRow, EntityRow];
-    const pair = { a: a['name'] as string, b: b['name'] as string };
+    const pair = { a: a['name'] as string, b: b['name'] as string, dry: 'it is dry' };
     v.w.tick += 336 * TICKS_PER_DAY;
     pruneCame(v.ctx);
     const count = lawResults(v.w, content, 'rations').count;
@@ -152,7 +152,7 @@ describe('what came of it', () => {
     const [choice] = choicesOf(v.w, content);
     expect(choice).toMatchObject({ said: true, came: 0 });
     const [a, b] = living(v.w) as [EntityRow, EntityRow];
-    const pair = { a: a['name'] as string, b: b['name'] as string };
+    const pair = { a: a['name'] as string, b: b['name'] as string, dry: 'it is dry' };
     const dry = v.ctx.emit('card.feudDry', { causes: [choice!.event], actors: [a.id], data: pair });
     followCame(v.ctx);
     expect(choicesOf(v.w, content)[0]).toMatchObject({ came: 1, best: dry });

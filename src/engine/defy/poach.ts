@@ -6,6 +6,7 @@
 import type { EntityRow } from '../core/index.ts';
 import { addEntity } from '../entity/index.ts';
 import { inForest } from '../goods/index.ts';
+import { lawlessFold } from '../log/index.ts';
 import { seenBy } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { takeWhy } from './acts.ts';
@@ -45,6 +46,7 @@ export function poached(
       name: p['name'] as string,
       deed,
       why: reason ? whyWords(world, content, reason.why) : 'no reason they would give',
+      fold: lawlessFold(world),
     },
   });
   const saw = seenBy(world, content, p).map((q) => q.id);

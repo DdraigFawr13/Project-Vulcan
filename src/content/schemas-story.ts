@@ -51,7 +51,7 @@ export const STORY_SCHEMAS = {
   // trouble's asked law (`trouble`) or the valley hearing a secret (`secret`); one with no lever is
   // Say nothing. `paths` limits a plate to those dark paths; `for` gives a path its own cost line.
   // `winter`: on the first day of `month` at `hour`, the store's outlook; `feud`: a feud's act
-  // `days` after its turning point, at `hour`, unless the tavern is dry. `came` (Slice 3): what
+  // `days` after its turning point, at `hour`, unless the tavern is `dry` or there is `none`. `came` (Slice 3): what
   // came of a choice is followed `seasons` season ends; `stop` kinds carry nothing on, `echo`
   // kinds are not counted; a law shows up to `shown` results.
   cards: obj({
@@ -63,7 +63,7 @@ export const STORY_SCHEMAS = {
     first: texts,
     level: num({ min: 1, max: 4 }),
     winter: obj({ month: text }),
-    feud: obj({ days: num({ min: 1 }), hour: num({ min: 0, max: 23 }) }),
+    feud: obj({ days: num({ min: 1 }), hour: num({ min: 0, max: 23 }), dry: text, none: text }),
     came: obj({
       ...{ seasons: num({ min: 1 }), shown: num({ min: 1 }), stop: texts, echo: texts },
       ...{ because: text, caused: text, nothing: text },

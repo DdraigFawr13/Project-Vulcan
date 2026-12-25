@@ -55,6 +55,16 @@ function patchOf(picture: string, dye?: string): HTMLElement {
 /** The founding promise's card (8P Slice 5): its choice is an order of its own, not a card's answer. */
 const promises = (card: CardView): boolean => card.kind === 'promise';
 
+/** The choice `chosen` as `card` offers it now, or none: gone from the card, or its lever was moved by
+ * hand since it was made, so the later order stands and the card asks again. */
+export function keptChoice(
+  card: CardView | undefined,
+  chosen: Plate | undefined,
+): Plate | undefined {
+  const now = card?.plates.find((p) => p.id === chosen?.id);
+  return now && now.at === chosen!.at ? now : undefined;
+}
+
 export class DecisionCard {
   readonly root = el('div', { class: 'tray decision', 'data-testid': 'decision', hidden: '' });
   private card: CardView | undefined;
@@ -84,7 +94,7 @@ export class DecisionCard {
     const changed = folds || JSON.stringify(card) !== JSON.stringify(this.card);
     this.card = card;
     // The choice made keeps up with its card: its words, and whether it breaks the promise now.
-    this.chosen = card?.plates.find((p) => p.id === this.chosen?.id);
+    this.chosen = keptChoice(card, this.chosen);
     const was = this.open;
     this.root.hidden = !card || !paused;
     if (changed && card) this.draw();
@@ -149,17 +159,18 @@ export class DecisionCard {
     this.draw();
   }
 
-  /** Time is about to run: the choice, or Say nothing, goes to the game. */
-  commit(): void {
+  /** Time is about to run: the choice, or Say nothing, goes to the game. True when another card is
+   * open behind it: time waits for that one too. */
+  commit(): boolean {
     const card = this.card;
     // Only a card the player saw, open or folded (a card raised while play ran on, with Decisions
     // set to Slow or Note, is left to lapse).
-    if (!card || this.answered.has(card.id) || this.root.hidden) return;
+    if (!card || this.answered.has(card.id) || this.root.hidden) return false;
     const plate = this.chosen ?? card.plates.find((p) => !p.command);
     this.answered.add(card.id);
     this.root.hidden = true;
     this.point();
-    if (!plate) return;
+    if (!plate) return !!card.more;
     // The choice first, then its lever naming the card, so what the lever changes cites the
     // choice (Slice 3, V-395).
     const own = promises(card);
@@ -169,6 +180,9 @@ export class DecisionCard {
         ...plate.command.data,
         ...(!own && { card: card.id }),
       });
+    // Passed over, the promise is not asked again after a save either.
+    else if (own) this.actions.command('passPromise', {});
+    return !!card.more;
   }
 
   private dye(p: Plate): string {

@@ -154,11 +154,7 @@ export class TimeBar {
   private drawCard(): void {
     const on = plate({ class: 'go jumpon', 'data-testid': 'jump-on' }, '');
     on.append(el('b', {}, 'Jump on'), this.cardTo);
-    on.addEventListener('click', () => {
-      this.card.hidden = true;
-      this.stopped = false;
-      this.jumpTo(this.again);
-    });
+    on.addEventListener('click', () => this.goOn());
     const stay = plate({ 'data-testid': 'jump-stay' }, 'Stay here');
     stay.addEventListener('click', () => {
       this.card.hidden = true;
@@ -216,13 +212,15 @@ export class TimeBar {
     this.tray.append(head, grid, about);
   }
 
-  /** A jump sets out; an open decision card's choice (or its Say nothing) goes first. */
-  private jumpTo(span: JumpSpan): void {
-    this.decision.commit();
+  /** A jump sets out; an open decision card's choice (or its Say nothing) goes first.
+   * False when another card asks before time runs. */
+  private jumpTo(span: JumpSpan): boolean {
+    if (this.decision.commit()) return false;
     this.actions.jump(span);
+    return true;
   }
 
-  /** The newest open decision card, up only while paused, over the stop card's place. */
+  /** The open decision card, up only while paused, over the stop card's place. */
   private showDecision(card: CardView | undefined, paused: boolean): void {
     this.decision.show(card, paused, this.actions.recapUp());
     if (this.decision.open) this.card.hidden = true;
@@ -231,9 +229,9 @@ export class TimeBar {
   /** A decision card's Go on: Jump on where a jump stopped early, else play at the last speed. */
   goOn(): void {
     if (this.stopped) {
+      if (!this.jumpTo(this.again)) return;
       this.stopped = false;
       this.card.hidden = true;
-      this.jumpTo(this.again);
     } else this.actions.setSpeed(this.shown);
   }
 

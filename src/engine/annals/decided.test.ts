@@ -46,7 +46,7 @@ function answeredWinter(plate: string) {
     const id = cards.emit('card.feudDry', {
       causes: [cause],
       actors: [a.id],
-      data: { a: a['name'] as string, b: b['name'] as string },
+      data: { a: a['name'] as string, b: b['name'] as string, dry: 'it is dry' },
     });
     followCame(cards);
     return id;
@@ -76,6 +76,17 @@ describe('what you decided', () => {
     v.w.tick = 3 * SEASON;
     expect(decidedSeason(v.annals)).toEqual([]);
     expect(decidedYear(v.w, content, 1).map((s) => s.section)).toEqual(['decided']);
+  });
+
+  it('counts what came in words, and past them says much came of it', () => {
+    const v = answeredWinter('short');
+    const set = allLines(v.w).findLast((e) => e.type === 'law.set')!;
+    const told = () => decidedYear(v.w, content, 1)[0]!.text;
+    for (let k = 0; k < 2; k += 1) v.result(set.id);
+    expect(told()).toMatch(/\. (Two|Three) things came of it, the weightiest: /);
+    for (let k = 0; k < content.annals.counts.length; k += 1) v.result(set.id);
+    expect(told()).toContain('. Much came of it, the weightiest: ');
+    expect(told()).not.toMatch(/\d+ things/);
   });
 
   it('lists Say nothing, with nothing come of it yet', () => {

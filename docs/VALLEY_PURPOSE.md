@@ -53,20 +53,20 @@ Asked as Arrive ends, on the decision card's cloth, with time stopped: three pla
 
 ## Aims
 
-Offered at each season's turn from the first summer: two or three, fewer or none if fewer fit. One is backed; it ends when met or at the season's end (stocks and spears are counted only on its last day), or when let go on the Moot page. Met: a small good memory and a chronicle line. Missed: a line saying why, no penalty. One backed rests a year. An aim whose lever moves a law the promise set or rests on is not offered.
+Offered at each season's turn from the first summer: two or three, fewer or none if fewer fit. One is backed; it ends when met or at the season's end (stocks and spears are counted only on its last day), or when let go on the Moot page. Met: a small good memory and a chronicle line. Missed: a line saying why, no penalty. One backed rests a year. An aim whose lever moves a law the promise set or rests on is not offered, nor one whose levers all stand there already (V-428).
 
 | Aim | Offered when | Lever | Met when (first guess) |
 | --- | --- | --- | --- |
 | A home for every household | someone has none and none is being built | houses first, wood Plenty | everyone has one |
-| Sixty firewood before the snow | autumn, under 60 | firewood Plenty, kept until spring | 60 ready on autumn's last day (V-426) |
-| Thirty herbs on the shelf | summer, under 30 | herbs Plenty | 30 ready on summer's last day (V-426) |
+| Firewood before the snow | autumn, under 12 for each person (V-428) | firewood Plenty, kept until spring | that many ready on autumn's last day (V-426) |
+| Herbs on the shelf | summer, under 6 for each person (V-428) | herbs Plenty | that many ready on summer's last day (V-426) |
 | Five warm sets of clothes | autumn or winter (V-426), 3 spare or fewer | clothes Plenty | 5 ready on the season's last day (V-426) |
 | Give a village or shrine what it asks | an open ask the valley can hand over in time | `takeAsk` first; stays taken up after the season | handed over |
-| Fill an empty bed | not winter (V-426), 4 beds free and food in store | Strangers Open door | one newcomer stays |
-| A tavern on the green | a hamlet with none | tavern first, ale Some | it opens |
+| Fill an empty bed | not winter (V-426), 4 beds free, food in store and the door not open already (V-428) | Strangers Open door | one newcomer stays |
+| A tavern on the green | a hamlet with none, its first harvest home eaten (V-428) | tavern first, ale Some | it opens |
 | A pupil for every trade | few are learning | Apprentices Every master takes one | half the grown-ups learn |
 | Ten iron ingots | ore found, none smelted | iron ingots Some, smithy first | 10 ready |
-| Make the doors safe | beasts came last season | Militia The willing, spears Some, defences first | 2 spears racked and nobody bitten since |
+| Make the doors safe | beasts came last season, and 2 spears are racked or can be made: a hall, a forge and the metal (V-428) | Militia The willing, spears Some, defences first | 2 spears racked and nobody bitten since |
 
 The Moot page opens with the promise (kept or broken so far, what breaks it) and the aim (its count, its last day, Let it go), each with "why?".
 

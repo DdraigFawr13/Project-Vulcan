@@ -9,5 +9,5 @@ export type { Cause } from './why.ts';
 export { allLines, RECENT_DAYS, sealDays } from './seal.ts';
 export { notableOf } from './notable.ts';
 export type { Notable } from './notable.ts';
-export { FOOD_FOLD, foldOf } from './fold.ts';
+export { FOOD_FOLD, foldOf, LAWLESS, lawlessFold } from './fold.ts';
 export type { Fold } from './fold.ts';

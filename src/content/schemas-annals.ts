@@ -80,7 +80,15 @@ export const ANNALS_SCHEMAS = {
     page: obj({ kicker: text, kickerYear: text, heads: map(text) }),
     // What you decided (8P Slice 3, V-395): a choice, then what came of it.
     decided: obj({
-      ...{ chose: text, said: text, more: text, best: text, many: text },
+      ...{
+        chose: text,
+        said: text,
+        more: text,
+        muchMore: text,
+        best: text,
+        many: text,
+        much: text,
+      },
       ...{ followed: text, none: text, until: text, changed: text, among: text },
     }),
     year: obj({

@@ -9,8 +9,8 @@
 import { clockAt, TICKS_PER_DAY, type Command, type EntityRow } from '../core/index.ts';
 import { addEntity, alive, tableOf, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { daysToHarvest, foodDays, haveOf, stockOf, storeLasts } from '../goods/index.ts';
-import { blows } from '../inn/index.ts';
+import { daysToHarvest, foodDays, stockOf, storeLasts } from '../goods/index.ts';
+import { blows, readyKeg, tavernOf } from '../inn/index.ts';
 import { refuse, type SystemContext } from '../sim/index.ts';
 import type { Fields } from './fields.ts';
 import { followChoice } from './came.ts';
@@ -92,7 +92,7 @@ export function winterOutlook(ctx: SystemContext): void {
 }
 
 /** A feud's turning point waits `feud.days`; then, at `feud.hour`, its two come to blows at the
- * tavern unless it is dry (no ale in the valley's store). */
+ * tavern unless it is dry (no cask there with a cup to pour) or there is none yet. */
 export function feudActs(ctx: SystemContext): void {
   const { world, content } = ctx;
   const f = content.cards.feud;
@@ -109,15 +109,17 @@ function act(ctx: SystemContext, t: EntityRow): void {
   const [a, b] = [t['a'], t['b']].map((id) => alive(world).find((p) => p.id === id));
   if (!a || !b || !grown(world, content, a) || !grown(world, content, b)) return;
   const cause = t['line'] as number;
-  if (haveOf(world, content, 'ale') > 0) {
+  if (readyKeg(world)) {
     blows(ctx, a, b, [cause]);
     return;
   }
   // The dry tavern cites what keeps it dry: the ale's stock level (V-395).
-  const stock = stockOf(world, 'ale')?.['line'] as number | undefined;
+  const stands = !!tavernOf(world);
+  const stock = stands ? (stockOf(world, 'ale')?.['line'] as number | undefined) : 0;
+  const { dry, none } = content.cards.feud;
   ctx.emit('card.feudDry', {
     causes: [cause, stock ?? 0].filter((c) => c > 0),
     actors: [a.id, b.id],
-    data: { a: a['name'] as string, b: b['name'] as string },
+    data: { a: a['name'] as string, b: b['name'] as string, dry: stands ? dry : none },
   });
 }

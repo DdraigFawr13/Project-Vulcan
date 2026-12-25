@@ -98,6 +98,7 @@ export const ASKS_SCHEMAS = {
     // the dream's skill ({name} the dreamer); the dreamer's memories.
     dreams: obj({
       ...{ days: num({ min: 1 }), answer: num({ min: 1 }), backed: str(), unbacked: str() },
+      late: str(),
       ...{ house: obj(want), skills: map(obj(want)) },
     }),
   }),

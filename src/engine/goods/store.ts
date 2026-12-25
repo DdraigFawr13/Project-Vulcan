@@ -2,6 +2,7 @@
 // a block of open tiles, one stack a tile, that grows onto open ground beside it when a carried
 // load finds no room. The player's lever is how much of each good the colony wants kept (V-015);
 // it is a row per good, and every change is a ledger line that later work cites.
+import { aimedOf } from './aimed.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { addEntity, type Schemas, tableOf, ofKind, ofKinds } from '../entity/index.ts';
 import { canReach, reachFrom, walkAt, type Spot } from '../paths/index.ts';
@@ -334,11 +335,12 @@ export function haveOf(world: WorldState, content: EngineContent, good: string):
 export const stockOf = (world: WorldState, good: string): EntityRow | undefined =>
   tableOf(world, 'stock').find((s) => s['good'] === good);
 
-/** How much of a good the colony wants now. */
+/** How much of a good the colony wants now: its plate's count, or what the season's aim asks. */
 export function wantOf(world: WorldState, content: EngineContent, good: string): number {
   const def = content.work.stock.find((s) => s.good === good);
   const level = stockOf(world, good)?.['level'];
-  return def?.levels.find((l) => l.id === level)?.count ?? 0;
+  const kept = def?.levels.find((l) => l.id === level)?.count ?? 0;
+  return Math.max(kept, aimedOf(world, content, good, level));
 }
 
 /** Each good's starting level, one line each, citing the unloading. */

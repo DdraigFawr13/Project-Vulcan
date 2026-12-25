@@ -2,7 +2,7 @@
 // first is the alert (`fold: 'first'`, events.json `notable`) and the rest are ledger lines only
 // (`'more'`). Food running out alerts at most once in seven days, even if some came in between
 // (`FOOD_FOLD`, V-426). The day is kept in the emitting system's own state, under `fold:<key>`.
-import { TICKS_PER_DAY } from '../core/index.ts';
+import { TICKS_PER_DAY, type SimEvent } from '../core/index.ts';
 
 export type Fold = 'first' | 'more';
 
@@ -20,5 +20,23 @@ export function foldOf(
   const last = ctx.state[`fold:${key}`];
   if (last && day - last < days) return 'more';
   ctx.state[`fold:${key}`] = day;
+  return 'first';
+}
+
+/** Thefts, brawls and punishments: the lines that share one alert a day (8P review q4). */
+export const LAWLESS: ReadonlySet<string> = new Set([
+  ...['defy.robbed', 'defy.caught', 'defy.poached', 'defy.hidTithe', 'defy.brawled'],
+  ...['defy.punished', 'defy.unpunished', 'defy.fled', 'defy.ropeRefused', 'tavern.brawled'],
+]);
+
+/** Whether a lawless line written now is the day's first. Several systems write them, so it is read
+ * from the ledger's own day, never kept in one system's state. */
+export function lawlessFold({ log, tick }: { log: readonly SimEvent[]; tick: number }): Fold {
+  const day = Math.floor(tick / TICKS_PER_DAY);
+  for (let k = log.length - 1; k >= 0; k -= 1) {
+    const e = log[k]!;
+    if (Math.floor(e.tick / TICKS_PER_DAY) < day) break;
+    if (LAWLESS.has(e.type)) return 'more';
+  }
   return 'first';
 }

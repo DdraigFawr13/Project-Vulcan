@@ -2,6 +2,7 @@
 // read from the line that raised it and the valley now. Only what the player may know: names in
 // the line, stores on the Stock sheet, the laws, the ask's words.
 import {
+  dayMonth,
   pronouns,
   TICKS_PER_DAY,
   type CardKindDef,
@@ -17,7 +18,7 @@ import { lawDef, settingOf } from '../law/index.ts';
 
 export type Fields = Record<string, string>;
 
-const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** `{key}` filled from `fields`; a key starting with a capital fills its field capitalised. */
 export const fillCard = (text: string, fields: Fields): string =>
@@ -146,6 +147,9 @@ export function fieldsOf(
   if (ask) {
     f['what'] = ask['what'] as string;
     f['asker'] = ask['asker'] as string;
+    const due = ask['due'] as number;
+    f['when'] =
+      f['due'] ?? (due ? `by ${dayMonth(content.calendar, due)}` : 'by the next harvest home');
   }
   factionFields(world, content, e, f);
   turningFields(world, content, e, f);

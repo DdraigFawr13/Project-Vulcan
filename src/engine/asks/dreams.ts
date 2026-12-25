@@ -2,7 +2,8 @@
 // it: goods for a house of their own, or by the dream's skill (`dreams.skills`), open
 // `dreams.answer` days. Taken up, the dreamer and their trade-mates set it aside at its priority
 // (crafts askmade.ts `willWork`); once all is set apart the dream is backed (`dreams.backed`) and
-// the goods are laid out again for the dreamer's work. Let pass or unanswered, the dreamer gains
+// the goods are laid out again for the dreamer's work; still short `dreams.answer` days after it was
+// taken up, it is late (`dreams.late`). Let pass or unanswered, the dreamer gains
 // `dreams.unbacked`. A dream fulfilled first closes its ask with no line.
 import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { alive } from '../entity/index.ts';
@@ -57,8 +58,8 @@ function settleDream(ctx: SystemContext, a: EntityRow, row: EntityRow, cause: nu
   const { how, line } = settleAsk(ctx, a, [cause], { who: 'The colony' });
   a['held'] = held;
   giveBack(ctx, a, line);
-  const memory = how === 'done' ? d.backed : how === 'passed' ? d.unbacked : '';
-  if (memory) addMemory(ctx, row['person'] as number, memory, line);
+  const memory = { done: d.backed, late: d.late, passed: d.unbacked }[how];
+  addMemory(ctx, row['person'] as number, memory, line);
 }
 
 /** Each hour: dreams ask, and dream asks are settled as they are answered. */
@@ -72,7 +73,8 @@ export function dreamsHour(ctx: SystemContext): void {
       giveBack(ctx, a, a['line'] as number);
       Object.assign(a, { state: 'done', settled: a['line'], going: [] });
     } else if (a['state'] === 'taken') {
-      if ((a['got'] as number) >= (a['count'] as number))
+      const all = (a['got'] as number) >= (a['count'] as number);
+      if (all || ctx.world.tick >= (a['due'] as number))
         settleDream(ctx, a, row, a['line'] as number);
     } else if (a['state'] === 'passed') settleDream(ctx, a, row, a['answer'] as number);
     else if (ctx.world.tick >= (a['due'] as number)) settleDream(ctx, a, row, a['line'] as number);

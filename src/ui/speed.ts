@@ -9,8 +9,9 @@ export class SpeedState {
   lastRunning: Exclude<Speed, 0> = 1;
   /** Jumping ahead, as of the last snapshot. */
   skipping = false;
-  /** Called just before time runs again (8P Slice 2: an open decision card sends its choice). */
-  beforeRun: () => void = () => {};
+  /** Called just before time runs again (8P Slice 2: an open decision card sends its choice).
+   * True holds it: another card asks first. */
+  beforeRun: () => boolean = () => false;
   private asked = 0;
   private askedAt = 0;
   private readonly send: (m: ToWorker) => void;
@@ -25,7 +26,7 @@ export class SpeedState {
   set = (next: Speed): void => {
     // Until a world is ready, or while a save loads, the worker resets the speed itself.
     if (!this.can()) return;
-    if (next !== 0) this.beforeRun();
+    if (next !== 0 && this.beforeRun()) return;
     this.speed = next;
     if (next !== 0) this.lastRunning = next;
     this.asked += 1;

@@ -6,6 +6,7 @@ import { content as game } from '../../content/index.ts';
 import {
   addEntity,
   allLines,
+  applyDue,
   createSim,
   createWorld,
   emit,
@@ -20,6 +21,7 @@ import {
 } from '../index.ts';
 import { contextFor } from '../sim/system.ts';
 import { willWork } from '../crafts/askmade.ts';
+import { dreamsHour } from './dreams.ts';
 import { asksSystem } from './system.ts';
 import { sendBack } from '../band/index.ts';
 
@@ -176,5 +178,31 @@ describe('a dream long unfulfilled', () => {
     );
     expect(backed?.['person']).toBe(mate!.id);
     expect(itemsOf(w).some((i) => i['made'] === done.id && i['kind'] === 'logs')).toBe(true);
+  });
+
+  it('taken up but never found is late after as long as it was open, and is remembered', () => {
+    const { sim, w, ctx } = start();
+    const [dreamer] = people(w);
+    const { days, answer, late } = content.asks.dreams;
+    addEntity(w, 'ambition', {
+      ...{ person: dreamer!.id, ambition: 'house', skill: '', since: w.tick - (days + 1) * 1440 },
+      ...{ done: 0, line: w.begunEvent },
+    });
+    dreamsHour(ctx);
+    const ask = asks(w).find((x) => x['source'] === 'dream')!;
+    // Backed on its last day.
+    w.tick = (ask['due'] as number) - 1;
+    submitCommand(w, { tick: w.tick + 1, kind: 'takeAsk', data: { ask: ask.id, level: 1 } });
+    applyDue(w, sim);
+    const taken = w.tick;
+    w.tick = taken + answer * 1440;
+    dreamsHour(ctx);
+    expect(ask['state']).toBe('taken');
+    w.tick += 1;
+    dreamsHour(ctx);
+    expect(ask['state']).toBe('late');
+    const [line] = lines(w, 'ask.late');
+    const sore = (w.entities['memory'] ?? []).filter((m) => m['memory'] === late);
+    expect(sore.map((m) => [m['person'], m['line']])).toEqual([[dreamer!.id, line!.id]]);
   });
 });

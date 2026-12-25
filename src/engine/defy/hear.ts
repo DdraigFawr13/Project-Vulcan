@@ -27,6 +27,7 @@ import {
 import { grown } from '../family/index.ts';
 import { boutOf, isDown, openWounds, wound } from '../health/index.ts';
 import { settingOf } from '../law/index.ts';
+import { lawlessFold } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { payFine, setAside } from './fine.ts';
@@ -171,7 +172,9 @@ function absent(
 ): boolean {
   const data = { name: p['name'] as string, did, law };
   if (leavingOf(ctx.world, p.id) || p['status'] === 'gone') {
-    noteHeard(ctx, law, 'fled', ctx.emit('defy.fled', { causes, actors: [p.id], data }));
+    const told = { ...data, fold: lawlessFold(ctx.world) };
+    const line = ctx.emit('defy.fled', { causes, actors: [p.id], data: told });
+    noteHeard(ctx, law, 'fled', line);
     return true;
   }
   if (p['status'] !== 'alive' && p['status'] !== 'outlaw') return true;
@@ -206,7 +209,8 @@ function hearOne(ctx: SystemContext, p: EntityRow, rows: EntityRow[], m: EntityR
   const took = rows.some((r) => r['act'] === 'took' || r['act'] === 'hid' || r['act'] === 'robbed')
     ? 1
     : 0;
-  const data = { name: p['name'] as string, did, days: law.s.days, took, law: law.def.id };
+  const words = { name: p['name'] as string, did, days: law.s.days, took, law: law.def.id };
+  const data = { ...words, fold: lawlessFold(world) };
   if (set > 0) causes.push(set);
   if (!keep.length) {
     const actors = [p.id, ...refuse.map((q) => q.id)];

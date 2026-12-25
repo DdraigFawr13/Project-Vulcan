@@ -29,7 +29,13 @@ interface Asks {
   gifts: Record<string, { kind: string }>;
   shrine: { done: string; passed: string; asks: Record<string, Want> };
   guests: { against: string };
-  dreams: { backed: string; unbacked: string; house: Want; skills: Record<string, Want> };
+  dreams: {
+    backed: string;
+    unbacked: string;
+    late: string;
+    house: Want;
+    skills: Record<string, Want>;
+  };
   masters: {
     level: number[];
     trades: { noun: string; skill?: string; ways?: string[]; book?: boolean }[];
@@ -136,7 +142,7 @@ export function checkAsks(files: Files): string[] {
   for (const [skill, a] of Object.entries(asks.dreams.skills))
     errors.push(...wantErrors(files, `asks.dreams.skills.${skill}`, a));
   const mems = [asks.shrine.done, asks.shrine.passed, asks.guests.against];
-  for (const m of [...mems, asks.dreams.backed, asks.dreams.unbacked])
+  for (const m of [...mems, asks.dreams.backed, asks.dreams.unbacked, asks.dreams.late])
     if (!memories.includes(m)) errors.push(`asks: "${m}" is no memory`);
   errors.push(...masterErrors(files, asks));
   return errors;
