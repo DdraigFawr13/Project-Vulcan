@@ -62,7 +62,8 @@
   },
   "kinds": [
     { "id": "raid", "weight": 3, "cause": "neighbour", "defences": true },
-    { "id": "fire", "weight": 2, "cause": "dry", "defences": false }
+    { "id": "fire", "weight": 2, "cause": "dry", "defences": false },
+    { "id": "outbreak", "weight": 2, "cause": "crowd", "defences": false }
   ],
   "wait": 7,
   "lured": { "times": 2, "years": 2 },

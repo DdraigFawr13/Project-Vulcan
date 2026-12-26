@@ -46,6 +46,16 @@ function household(ctx: SystemContext, p: EntityRow, law: string): EntityRow[] {
   });
 }
 
+/** A reason of their own with its line, for one who leaves over no law (famine, V-383). */
+interface Own {
+  why: string;
+  line: number;
+}
+
+/** Why they go: their own reason, the sentence, or what weighs on them. */
+const leftWords = (ctx: SystemContext, why: Why, sent: number, own?: Own): string =>
+  own?.why ?? (sent ? 'sent away' : whyWords(ctx.world, ctx.content, why));
+
 /** `p` leaves the valley over grievance `g` (or is sent away, `sent` the sentence's line, for
  * `act`); returns the line. */
 export function leave(
@@ -55,13 +65,13 @@ export function leave(
   why: Why,
   sent = 0,
   act = '',
+  own?: Own,
 ): number {
   const { world, content } = ctx;
   const already = leavingOf(world, p.id);
   if (already) return already;
   const going = g ? household(ctx, p, g.law) : [];
-  const causes = g ? citesOf(g, why) : [];
-  if (sent) causes.unshift(sent);
+  const causes = [own?.line ?? 0, sent, ...(g ? citesOf(g, why) : [])].filter((c) => c > 0);
   const line = ctx.emit('defy.left', {
     causes,
     actors: [p.id, ...going.map((q) => q.id)],
@@ -70,7 +80,7 @@ export function leave(
       dir: (p['homeDir'] as string) || 'south',
       with: going.length ? `, and ${list(going.map((q) => q['name'] as string))} with them` : '',
       goods: goodsWords(ctx, p),
-      why: sent ? 'sent away' : whyWords(world, content, why),
+      why: leftWords(ctx, why, sent, own),
     },
   });
   const law = g?.law ?? '';

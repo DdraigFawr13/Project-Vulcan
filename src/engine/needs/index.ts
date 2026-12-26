@@ -24,4 +24,5 @@ export {
   seedPerson,
 } from './needs.ts';
 export { sees, seenBy } from './sight.ts';
+export { foodLeft } from './hunger.ts';
 export { hurtLineOf, sickOrHurt } from './alerts.ts';

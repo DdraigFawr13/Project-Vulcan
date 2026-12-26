@@ -44,6 +44,7 @@ import { lateUntil, watching } from '../herding/index.ts';
 import { drilling, guarding } from '../defence/index.ts';
 import { sleptUntil } from '../cunning/index.ts';
 import { pilfer } from '../defy/index.ts';
+import { eatsSeed, yieldsFood } from '../famine/index.ts';
 import { eatCarried, packForDay, setOffToEat, takeBite } from './bite.ts';
 import { departing, extraWork, inStocks, raiding, slacking } from './defy.ts';
 import { atMarket } from './market.ts';
@@ -73,10 +74,11 @@ const valueOf = (ctx: SystemContext, p: EntityRow, need: string): number =>
 
 /** Food of last resort (seed grain, P4.7) is eaten only when `desperate`: Food at `life.seedAt`,
  * and (Phase 6 Bundle 0) only seed beyond what the colony's fields need to sow: the seed corn is
- * kept back, whoever goes hungry. */
-const edible = (ctx: SystemContext, kind: string, desperate: boolean): boolean =>
+ * kept back, whoever goes hungry, but in a famine by those not careful (V-383). */
+const edible = (ctx: SystemContext, p: EntityRow, kind: string, desperate: boolean): boolean =>
   ctx.content.life.eat[kind] !== undefined &&
-  (!ctx.content.life.lastResort.includes(kind) || (desperate && seedSpare(ctx) > 0));
+  (!ctx.content.life.lastResort.includes(kind) ||
+    (desperate && (seedSpare(ctx) > 0 || eatsSeed(ctx, p))));
 
 /** Seed grain in the valley beyond one a tile of every live field. */
 const seedSpare = (ctx: SystemContext): number => {
@@ -85,14 +87,19 @@ const seedSpare = (ctx: SystemContext): number => {
   return haveOf(world, content, content.buildings.field.seed) - tiles;
 };
 
+/** Keeping the Rations law (P6.5), they eat no more once today's share is eaten; in a famine they
+ * leave what little there is to a hungry child (V-383). */
+const holdsBack = (ctx: SystemContext, p: EntityRow): boolean =>
+  rationed(ctx.world, ctx.content, p) || yieldsFood(ctx, p);
+
 /** Food on their tile: a cooked meal, then ordinary food, then (only when `desperate`) food of
  * last resort. */
 const foodHere = (ctx: SystemContext, p: EntityRow, desperate: boolean): EntityRow | undefined => {
   const here = itemsAt(ctx.world, p['x'] as number, p['y'] as number, p['z'] as number);
   return (
-    here.find((i) => cooked(ctx, i) && edible(ctx, i['kind'] as string, false)) ??
-    here.find((i) => edible(ctx, i['kind'] as string, false)) ??
-    here.find((i) => edible(ctx, i['kind'] as string, desperate))
+    here.find((i) => cooked(ctx, i) && edible(ctx, p, i['kind'] as string, false)) ??
+    here.find((i) => edible(ctx, p, i['kind'] as string, false)) ??
+    here.find((i) => edible(ctx, p, i['kind'] as string, desperate))
   );
 };
 
@@ -124,7 +131,7 @@ function nearestFood(
   // Kind by kind, a tie going to the first in the table (the lower id), as one walk would.
   for (const kind in ctx.content.life.eat) {
     const items = ofKind(ctx.world, 'item', kind);
-    if (!items.length || !edible(ctx, kind, desperate)) continue;
+    if (!items.length || !edible(ctx, p, kind, desperate)) continue;
     for (const i of items) {
       if (i['holder'] || !ok(i)) continue;
       const d =
@@ -234,8 +241,7 @@ export function think(ctx: SystemContext, p: EntityRow, hour: number): void {
   // A tamer sits far from the store, so goes back sooner (flock.json `tame.back`, herdtask.ts).
   const taming = p['job'] === content.flock.job && p['task'] === 'tame';
   const seek = taming ? content.flock.tame.back : lineOf(ctx, p, 'food');
-  // Keeping the Rations law (P6.5), they eat no more once today's share is eaten.
-  const held = rationed(world, content, p);
+  const held = holdsBack(ctx, p);
   const near = (): EntityRow | undefined => nearestFood(ctx, p, false, () => true);
   // A stash pocketed from the store is eaten first, where they stand (P6.7).
   // So is food in the pack, taken along from the store (V-230).

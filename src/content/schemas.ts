@@ -41,6 +41,8 @@ import { PURPOSE_SCHEMAS } from './schemas-purpose';
 import { LIVES_SCHEMAS } from './schemas-lives';
 import { RAID_SCHEMAS } from './schemas-raid';
 import { BLAZE_SCHEMAS } from './schemas-blaze';
+import { FAMINE_SCHEMAS } from './schemas-famine';
+import { OUTBREAK_SCHEMAS } from './schemas-outbreak';
 import { WORLD_SCHEMAS } from './schemas-world';
 
 export const SCHEMAS = {
@@ -61,6 +63,8 @@ export const SCHEMAS = {
   ...LIVES_SCHEMAS,
   ...RAID_SCHEMAS,
   ...BLAZE_SCHEMAS,
+  ...OUTBREAK_SCHEMAS,
+  ...FAMINE_SCHEMAS,
   ...FLOCK_SCHEMAS,
   ...STRANGERS_SCHEMAS,
   ...LAMP_SCHEMAS,

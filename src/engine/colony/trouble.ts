@@ -134,6 +134,12 @@ function barOf(world: WorldState, content: EngineContent, t: TroubleDef) {
   return ownTrouble(world, t) ? tr.land : { least: fd.least, share: fd.share, days: tr.days };
 }
 
+/** Whether trouble `id` stands now: felt over its bar for its days, said or waiting its turn. */
+export function troubled(world: WorldState, content: EngineContent, id: string): boolean {
+  const t = content.colony.troubles.kinds.find((k) => k.id === id)!;
+  return (world.systems['colony']?.[`trouble:${id}`] ?? 0) >= barOf(world, content, t).days;
+}
+
 /** Daily, after the law factions: each trouble's run of days over the bar; on its `days`th, its
  * line, and a faction if it asks a step no faction already stands on. State `trouble:<id>`: the
  * days running; `said:<id>`: 1 once this run has its line. */

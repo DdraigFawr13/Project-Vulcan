@@ -9,7 +9,8 @@
 // garden reads (build/herbs.ts). Nursing a catching illness may give it to the healer.
 import { ofKind, entityOf } from '../entity/index.ts';
 import type { EntityRow, WorldState } from '../core/index.ts';
-import { boutOf, bodyOf, expose, illDef } from '../health/index.ts';
+import { grown } from '../family/index.ts';
+import { boutOf, bodyOf, expose, illDef, likelier } from '../health/index.ts';
 import { inStore, takeFrom } from '../goods/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -37,10 +38,14 @@ export function takeUpDraught(ctx: SystemContext, p: EntityRow): boolean {
       .filter((q) => q.id !== p.id && q['job'] === 'draught')
       .map((q) => q['target'] as number),
   );
+  // Children are nursed first (P8 Slice 6).
+  const young = (q: EntityRow) => (grown(world, content, q) ? 1 : 0);
   const q = people(world)
     .filter((q) => q.id !== p.id && !busy.has(q.id) && due(ctx, q))
     .filter((q) => canReach(content, world.map, from, spotOf(q)))
-    .sort((a, b) => far(spotOf(a), from) - far(spotOf(b), from) || a.id - b.id)[0];
+    .sort(
+      (a, b) => young(a) - young(b) || far(spotOf(a), from) - far(spotOf(b), from) || a.id - b.id,
+    )[0];
   if (!q || !walkTo(ctx, p, spotOf(q))) return false;
   Object.assign(p, { job: 'draught', target: q.id, work: -1 });
   return true;
@@ -116,7 +121,7 @@ export function dosing(ctx: SystemContext, h: EntityRow): boolean {
     cut: Math.max(bout['cut'] as number, cut),
   });
   // Close to a catching illness, the healer may take it.
-  if (def.spread && ctx.rng().int(s.per) < def.spread)
+  if (def.spread && ctx.rng().int(s.per) < def.spread * likelier(world, content, h.id, def.id))
     expose(ctx, h, def.id, `nursed ${p['name']}`, causes, { sure: true, from: p.id });
   return stop(h) || true;
 }

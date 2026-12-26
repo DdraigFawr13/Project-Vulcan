@@ -8,6 +8,8 @@ import type { PurposeDefs } from './purpose.ts';
 import type { LivesDefs } from './lives.ts';
 import type { RaidDefs } from './raid.ts';
 import type { BlazeDefs } from './blaze.ts';
+import type { FamineDefs } from './famine.ts';
+import type { OutbreakDefs } from './outbreak.ts';
 import type { StrangersDefs } from './strangers.ts';
 import type { LampDefs } from './lamp.ts';
 import type { ClothesDefs } from './clothes.ts';
@@ -49,6 +51,8 @@ export interface EngineContent
     LivesDefs,
     RaidDefs,
     BlazeDefs,
+    FamineDefs,
+    OutbreakDefs,
     FlockDefs,
     StrangersDefs,
     LampDefs,

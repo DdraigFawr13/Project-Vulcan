@@ -15,7 +15,6 @@ export const STREAMS = [
   'worldgen',
   'veins',
   'weather',
-  'wildlife',
   'wild',
   'flock',
   'jobs',
@@ -27,7 +26,6 @@ export const STREAMS = [
   'combat',
   'threats',
   'storyteller',
-  'trade',
   'people',
   'craft',
   'smithing',
@@ -54,6 +52,8 @@ export const STREAMS = [
   'calls',
   'raid',
   'blaze',
+  'outbreak',
+  'famine',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 

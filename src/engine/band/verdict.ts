@@ -7,7 +7,7 @@
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { greenOf, hallOf, housesOf, sizeOf } from '../build/index.ts';
 import { bringIn } from '../flock/index.ts';
-import { itemsOf, layItem, storeLasts, takeFrom } from '../goods/index.ts';
+import { famineNow, itemsOf, layItem, storeLasts, takeFrom } from '../goods/index.ts';
 import { pronouns } from '../health/index.ts';
 import { answerNow, settingOf } from '../law/index.ts';
 import { addMemory, seedPerson } from '../needs/index.ts';
@@ -147,6 +147,20 @@ function roadFood(world: WorldState, ctx: SystemContext, count: number): number 
   return took;
 }
 
+/** What decided it, when the band's own word did not: a famine, or a split band and the law. */
+function whyWords(ctx: SystemContext, reason: string, stays: boolean, split: boolean): string {
+  const { world, content } = ctx;
+  if (famineNow(world)) return content.famine.words['gate']!;
+  if (!split) return '';
+  const s = settingOf(world, content, content.strangers.law);
+  const kind = content.strangers.kinds.find((k) => k.id === reason);
+  const lets = kind?.need ? `lets in someone fleeing ${kind.name}` : 'lets in whoever comes';
+  const bars = s.lets?.length
+    ? 'turns away someone with no trouble to flee'
+    : 'turns every stranger away';
+  return `The band was split, and the Strangers law, ${s.name}, ${stays ? lets : bars}.`;
+}
+
 /** The band speaks on `lead` (and a partner), then they stay or are turned away. */
 export function decide(ctx: SystemContext, lead: EntityRow, group: EntityRow[]): void {
   const { world, content, state } = ctx;
@@ -158,25 +172,23 @@ export function decide(ctx: SystemContext, lead: EntityRow, group: EntityRow[]):
   const split = fors > 0 && fors < stances.length;
   const s = settingOf(world, content, def.law);
   const reason = lead['reason'] as string;
-  const kind = def.kinds.find((k) => k.id === reason);
-  const stays = split ? (s.lets ?? []).includes(reason) : fors > 0 || !stances.length;
+  // Nobody new stays in a famine, whatever the law or the band says (P8 Slice 6, V-383).
+  const famine = famineNow(world);
+  const heard = split ? (s.lets ?? []).includes(reason) : fors > 0 || !stances.length;
+  const stays = heard && !famine;
   const w = words(group);
   const law = (world.entities['law'] ?? []).find((r) => r['law'] === def.law);
-  const what = stays
-    ? kind?.need
-      ? `lets in someone fleeing ${kind.name}`
-      : 'lets in whoever comes'
-    : s.lets?.length
-      ? `turns away someone with no trouble to flee`
-      : 'turns every stranger away';
-  const why = split ? `The band was split, and the Strangers law, ${s.name}, ${what}.` : '';
+  const why = whyWords(ctx, reason, stays, split);
   const hall = hallOf(world) ?? housesOf(world).find((h) => !h['of'] && h['state'] === 'built');
   const room = hall
     ? hall['hall']
       ? 'the hall'
       : `the first ${sizeOf(content, hall).name}`
     : 'the open';
-  const causes = [lead['stranger'] as number, ...(split && law ? [law['line'] as number] : [])];
+  const causes = [
+    lead['stranger'] as number,
+    ...(famine ? [famine['line'] as number] : split && law ? [law['line'] as number] : []),
+  ];
   // Who spoke for, by id, and the counts: the Laws page's verdict (P5.9).
   const data = {
     names: namesOf(group),
@@ -211,7 +223,8 @@ export function decide(ctx: SystemContext, lead: EntityRow, group: EntityRow[]):
         },
       });
   // A split is settled by the law: everyone answers it, those it overrode the less willing.
-  if (split)
+  // In a famine the law had no say.
+  if (split && !famine)
     for (const { q, st } of stances) {
       const by = st.for === stays ? 0 : def.dissent;
       // What speaks for letting them in speaks against a law that turned them away (V-406).

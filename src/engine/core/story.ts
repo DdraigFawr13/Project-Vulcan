@@ -15,7 +15,7 @@ export interface TemperDef {
 export interface ThreatKindDef {
   id: string;
   weight: number;
-  cause: 'neighbour' | 'dry';
+  cause: 'neighbour' | 'dry' | 'crowd';
   defences: boolean;
 }
 

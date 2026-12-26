@@ -1,0 +1,20 @@
+{
+  "drunk": 7,
+  "fresh": 7,
+  "warm": 14,
+  "ills": { "warm": "flux", "cold": "chill" },
+  "cart": 4,
+  "catching": 3,
+  "over": 2,
+  "ends": 14,
+  "memory": "sickness-year",
+  "words": {
+    "crowd": "slept in {house}, where {count} share {room} places",
+    "cart": "dealt with the cart from {place}, where {ill} was lately",
+    "stranger": "came from {place}, where {ill} was lately",
+    "one": "{name} alone fell ill",
+    "many": "{count} fell ill, {name} first",
+    "none": "nobody died of it",
+    "died": "{names} died of it"
+  }
+}

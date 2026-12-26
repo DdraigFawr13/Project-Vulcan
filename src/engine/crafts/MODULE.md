@@ -15,4 +15,4 @@ Building and the workshop trades: building, carpentry, hearths, cooking, milling
 - **Thatch, mason, lime (6B):** `thatch.ts`, `mason.ts`, `lime.ts`, `quarrying.ts`: `docs/ROOFS_AND_STAGES.md`.
 - **Events:** `work.tookUp*`, `food.cooked`, `food.firstFine`, `furniture.made`, `lamp.tookUp`, `lamp.dipped`, `fire.lit`, `fire.banked`, `build.waiting` (content `events.json`).
 - **Brewer (6B):** `brew.ts`, `docs/TAVERN_AND_SONGS.md`.
-- **Tests:** `smelt.test.ts`; `cook.test.ts` (cooked meals raise the mood; priority moves who cooks); `cure.test.ts` (smokehouse from need, curing, coopering); `larder.test.ts`; `potter.test.ts`; `loom.test.ts` (P5.5); `chandle.test.ts`; `mason.test.ts`.
+- **Tests:** `*.test.ts` beside each trade.

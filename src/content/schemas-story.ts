@@ -9,7 +9,7 @@
 // loose items by their good's worth (`goods`), by kind (`items`), never `skip`; `beast` each kept
 // animal. `defences`: built works cut raid odds by `cut` each, a rack good held by `racked`, at
 // most `most`. `kinds`: a threat kind's weight and the cause it needs (a hostile `neighbour`), and
-// whether `defences` cut it; a drawn threat waits `wait` days for its own system to take it.
+// `dry` weather, a `crowd`ed house or foul water), whether `defences` cut it; a drawn threat waits `wait` days for its own system to take it.
 // `turning`: turning points a year, drawn by odds on a calm day (amends V-298).
 import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, id, share, text, texts } from './schema-fields';
@@ -42,7 +42,12 @@ export const STORY_SCHEMAS = {
       racked: share,
     }),
     kinds: list(
-      obj({ id, weight: num({ min: 1 }), cause: oneOf('neighbour', 'dry'), defences: bool() }),
+      obj({
+        id,
+        weight: num({ min: 1 }),
+        cause: oneOf('neighbour', 'dry', 'crowd'),
+        defences: bool(),
+      }),
     ),
     wait: num({ min: 1 }),
     // Tribute paid brings that neighbour back `times` as likely for `years` (P8 Slice 5, V-381).

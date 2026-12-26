@@ -100,7 +100,7 @@ export {
 export { armsHeld, arrowFor, arrowsHeld, giveArms, heldCount, useArrow } from './arms.ts';
 export { RACKED, rackedCount, rackedOf, rackGoodOf } from './arms.ts';
 export { fromStore, storeCounts } from './stored.ts';
-export { daysToHarvest, eatFrom, foodDays, foodGoneLine, storeLasts } from './food.ts';
+export { daysToHarvest, eatFrom, famineNow, foodDays, foodGoneLine, storeLasts } from './food.ts';
 export { isTree, markedTree, marksOf, unmark } from './marks.ts';
 export {
   charcoalNeeded,

@@ -4,7 +4,7 @@
   "more": "{n} more",
   "times": ["never", "once", "twice", "{n} times"],
   "counts": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
-  "skip": ["blaze.began", "raid.asked", "raid.answered", "raid.offered", "raid.stormed", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
+  "skip": ["blaze.began", "outbreak.began", "famine.began", "raid.asked", "raid.answered", "raid.offered", "raid.stormed", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
   "titles": { "season": "{Season} of year {year}: {title}", "year": "Year {year}: {title}", "quiet": "a quiet season", "quietYear": "a quiet year" },
   "sections": [
     { "id": "came", "max": 3, "lines": [
@@ -181,6 +181,8 @@
       { "event": "weather.gale", "weight": 6, "title": "a gale", "one": "A gale blew down {trees} trees.", "many": "{Times} gales blew through the valley.", "item": "one" },
       { "event": "build.roofStripped", "weight": 4, "title": "the gale took the thatch off {house}", "many": "Gales took the thatch off {count} homes: {list}.", "item": "{house}" },
       { "event": "blaze.out", "weight": 8, "title": "fire at {at}: {burned}", "many": "{Times} there was a fire: {list}.", "item": "{at}" },
+      { "event": "outbreak.over", "weight": 8, "title": "an outbreak of {ill}", "one": "An outbreak of {ill}: {fell}, and {died}.", "many": "{Times} sickness went through the valley: {list}.", "item": "{ill}" },
+      { "event": "famine.over", "weight": 9, "title": "the hungry year", "one": "A famine of {days} days: {died}{went}.", "many": "{Times} famine held the valley.", "item": "one" },
       { "event": "build.roofBurned", "weight": 7, "title": "lightning burned the roof of {house}", "many": "Lightning burned the roofs of {count} homes: {list}.", "item": "{house}" },
       { "event": "field.hailed", "weight": 5, "title": "hail flattened the {crop}", "many": "Hail flattened {count} crops: {list}.", "item": "the {crop}" },
       { "event": "weather.snowedIn", "weight": 6, "title": "the valley was snowed in", "one": "Snow shut the pass for the winter.", "many": "{Times} snow shut the pass.", "item": "one" },

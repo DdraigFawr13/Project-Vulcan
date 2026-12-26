@@ -11,13 +11,14 @@ import { wellsOf } from '../build/index.ts';
 import { householdOf, sloppedBy, whoseOf } from '../build/index.ts';
 import { DRAIN, drainedWater, piecesOf } from '../build/index.ts';
 import { expose } from '../health/index.ts';
+import { foulDrink } from '../outbreak/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 /** Why a drink at surface tile `tile` is foul, in words, with the line behind it; or undefined. */
 function foulness(
   ctx: SystemContext,
   tile: number,
-): { how: string; cause: number; slops?: boolean } | undefined {
+): { how: string; cause: number; slops?: boolean; lake?: boolean } | undefined {
   const { world, content } = ctx;
   const map = world.map;
   const [x, y] = [tile % map.width, Math.floor(tile / map.width)];
@@ -47,6 +48,7 @@ function foulness(
   const temp = (world.systems['weather']?.['temp'] as number | undefined) ?? 0;
   if (water === 'lake' && temp >= content.health.sick.warmLake)
     return {
+      lake: true,
       how: 'drank from the lake in the warm weather',
       cause: (world.systems['weather']?.['spell'] as number | undefined) ?? 0,
     };
@@ -57,6 +59,8 @@ function foulness(
 export function drankAt(ctx: SystemContext, p: EntityRow, tile: number): void {
   const foul = foulness(ctx, tile);
   if (!foul) return;
+  // With an outbreak due, this is its first case (P8 Slice 6); a warm lake is nobody's fouling.
+  if (!foul.lake && foulDrink(ctx, p, foul.how, foul.cause, tile)) return;
   const bout = expose(ctx, p, ctx.content.health.sick.foulIll, foul.how, [foul.cause], {
     water: tile + 1,
   });
