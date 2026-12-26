@@ -261,7 +261,7 @@ export const FIGHT_SCHEMAS = {
       }),
       next: obj({
         ...{ none: text, calm: text, post: text, watch: text, done: text },
-        ...{ low: text, rack: text, fence: text, trap: text },
+        ...{ low: text, rack: text, fence: text, trap: text, mouth: text },
       }),
       // Part 3 (V-386): the weapon rack piece, the Stock rows it keeps (each its item kinds) and
       // its words (where it stands, what was made for it, what a militia member took up).

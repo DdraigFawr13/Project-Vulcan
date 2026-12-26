@@ -11,6 +11,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
+import { wallNeed } from '../below/index.ts';
 import { halfOf, heldGoods } from '../asks/index.ts';
 import { fitForArms, inMilitia, MILITIA } from '../defence/index.ts';
 import { alive } from '../entity/index.ts';
@@ -41,6 +42,18 @@ export function bedPrice(world: WorldState, content: EngineContent, n: number): 
     days: String(foodDays(world, content, mouths).days),
     left: String(foodDays(world, content, mouths + n).days),
   });
+}
+
+/** What walling up every open cave costs: its gaps, and the stone of what is held. */
+export function wallPrice(world: WorldState, content: EngineContent) {
+  const { gaps, stone } = wallNeed(world, content);
+  const have = haveOf(world, content, content.below.wall.item);
+  const { held, short, lack } = content.cards.words;
+  const words = have >= stone ? held : have ? short : lack;
+  return {
+    gaps: gaps === 1 ? 'one gap' : `${gaps} gaps`,
+    price: fillCard(words, { count: String(stone), have: String(have) }),
+  };
 }
 
 /** What giving ask `a`, or `half` of it, costs. */

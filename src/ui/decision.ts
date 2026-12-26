@@ -41,7 +41,7 @@ function pictureOf({ command }: Plate): string {
   if (kind === 'setStock') return `good-${data['good'] as string}`;
   if (kind === 'setLaw') return data['law'] === 'sickness' ? 'choice-bed' : 'choice-law';
   if (kind === 'letStand') return 'choice-law';
-  if (kind === 'setBuild') return 'choice-build';
+  if (kind === 'setBuild' || kind === 'setCaves') return 'choice-build';
   return kind === 'hearSecret' || kind === 'ringBell' ? 'bell' : 'choice-ask';
 }
 

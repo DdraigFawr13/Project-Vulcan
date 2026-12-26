@@ -62,7 +62,7 @@ export function sinking(ctx: SystemContext, p: EntityRow): boolean {
   }
   // Fetch until the ladder's count is held, however small the stacks lying about.
   if (ladder && (!held || (held['count'] as number) < ladder.count))
-    return fetchLadder(ctx, p, ladder.kind, ladder.count);
+    return fetchUp(ctx, p, ladder.kind, ladder.count);
   const here = spotOf(p);
   const there =
     depth === 0
@@ -146,10 +146,12 @@ function nextLevel(ctx: SystemContext, p: EntityRow, shaft: EntityRow): boolean 
   return true;
 }
 
-/** Goes for the ladder's wood and picks it up: the nearest stack, up to what the ladder still
- * lacks, added to what is already held. */
-function fetchLadder(ctx: SystemContext, p: EntityRow, kind: string, count: number): boolean {
+/** Goes for `count` of `kind` (a ladder's logs, a cave wall's stone) and picks it up: the nearest
+ * stack, up to what is still lacking, added to what is already held. */
+export function fetchUp(ctx: SystemContext, p: EntityRow, kind: string, count: number): boolean {
   const { world } = ctx;
+  const other = loadOf(world, p.id);
+  if (other && other['kind'] !== kind) moveItem(other, { ...spotOf(p), holder: 0 });
   let item = entityIf(world, 'item', p['target'] as number, (i) => !i['holder']);
   if (!item) {
     item = stackOf(ctx, p, kind);

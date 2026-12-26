@@ -1,5 +1,6 @@
 // What makes each threat kind possible now (V-380: a kind is drawn only if its cause stands).
 import { TICKS_PER_DAY, type EngineContent, type WorldState } from '../core/index.ts';
+import { breachNow, densOf, wallsOrdered, wayDown } from '../below/index.ts';
 import { bedsOf } from '../build/index.ts';
 import { tableOf } from '../entity/index.ts';
 import { hostileOf } from '../region/index.ts';
@@ -33,10 +34,20 @@ function crowdNow(world: WorldState, content: EngineContent) {
   return out;
 }
 
+/** Opened caves with something in them and a way up (breach, V-434): none while one breach is under
+ * way or the miners are to wall them up. */
+function cavesNow(world: WorldState, content: EngineContent) {
+  if (breachNow(world) || wallsOrdered(world)) return [];
+  return densOf(world)
+    .filter((d) => d['state'] === 'quiet' && wayDown({ world, content }, d))
+    .map((d) => ({ neighbour: '', kind: 'cave', line: '', settled: d['line'] as number }));
+}
+
 /** A kind's cause standing now (V-380 "a kind is chosen only if its cause stands"), else none. */
 export function causeOf(world: WorldState, content: EngineContent, cause: string) {
   if (cause === 'dry') return dryNow(world, content);
   if (cause === 'crowd') return crowdNow(world, content);
+  if (cause === 'cave') return cavesNow(world, content);
   const settled = (tableOf(world, 'colony')[0]?.['settled'] as number) ?? 0;
   if (!settled) return [];
   // A neighbour broken or forbidden by the lord raids no more for a while (raid `raidBar`, V-381).

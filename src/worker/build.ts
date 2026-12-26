@@ -36,6 +36,7 @@ import {
   itemName,
 } from '../engine/index.ts';
 import { buildFields } from './fields.ts';
+import { cavesRow } from './cavesrow.ts';
 import { defenceRow } from './defencerow.ts';
 import { burialRow, sickBeds, word } from './places.ts';
 import { roomWarmth } from './fires.ts';
@@ -147,6 +148,7 @@ export function buildView(world: WorldState, line?: (e: SimEvent | Stub) => Ledg
   return {
     green: { x: green.x, y: green.y },
     defence: defenceRow(world),
+    ...cavesRow(world),
     want: { level, word: content.work.priority.words[level - 1] ?? '' },
     ...buildFields(world),
     ...(smithy && { smithy }),

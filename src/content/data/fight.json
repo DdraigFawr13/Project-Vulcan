@@ -36,6 +36,7 @@
   ],
   "weapons": [
     {"id": "bite", "wound": "bite", "reach": 1, "severities": [55, 38, 7], "parts": [{"id": "left-leg", "weight": 25}, {"id": "right-leg", "weight": 25}, {"id": "left-arm", "weight": 18}, {"id": "right-arm", "weight": 17}, {"id": "body", "weight": 10}, {"id": "head", "weight": 5}]},
+    {"id": "tusks", "wound": "pierced", "reach": 1, "severities": [40, 45, 15]},
     {"id": "fists", "wound": "break", "reach": 1, "severities": [90, 10, 0]},
     {"id": "axe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
     {"id": "sickle", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
@@ -125,6 +126,7 @@
       "none": "No militia: with nobody keeping arms there is nobody to keep a post.",
       "calm": "Nothing yet: no foe has come near the town.",
       "post": "A guard post {where}, because {why}.",
+      "mouth": "A guard post {where}, because {why}.",
       "rack": "A weapon rack {where}, {why}.",
       "fence": "A stake fence and gate {where}, because {why}.",
       "trap": "A pit trap {where}, {why}.",

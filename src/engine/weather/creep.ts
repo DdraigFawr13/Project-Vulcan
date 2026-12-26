@@ -8,7 +8,7 @@
 // on is never taken. No change that would leave any water short of the map's edge or a lake is
 // made (map course.ts). Each changed tile cites the line; the corridor is worked out anew.
 import { WATER, type EngineContent, type WorldState } from '../core/index.ts';
-import { setWater, stillReaches, strandedWater } from '../map/index.ts';
+import { setWater, stillReaches, strandedWater, tileKind } from '../map/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { forgetCorridor, sides, underWater, type Corridor } from './corridor.ts';
 
@@ -252,9 +252,6 @@ function stretchOf(
   return [...seen];
 }
 
-const kindOf = (content: EngineContent, id: string): number =>
-  content.terrain.kinds.findIndex((k) => k.id === id);
-
 /** At a great flood's top (`top`, its line), `above` cm over the banks: the banks it takes, the
  * sand it leaves, a neck it cuts, each with a line; the corridor is worked out anew. */
 export function greatFlood(
@@ -267,7 +264,7 @@ export function greatFlood(
   const { world, content, state } = ctx;
   const held = standing(world);
   const under = underWater(world.map, corridor, above, banks);
-  const shallow = kindOf(content, 'water-shallow');
+  const shallow = tileKind(content, 'water-shallow');
   const wet = new Set(under);
   const base = strandedWater(world.map);
   const { take, sand } = creepOf(world, content, under, held, base);
@@ -278,7 +275,7 @@ export function greatFlood(
       data: { tiles: take.length, sand: sand.length },
     });
     for (const i of take) setWater(ctx, i, RIVER, shallow, line);
-    for (const i of sand) setWater(ctx, i, 0, kindOf(content, 'sand'), line);
+    for (const i of sand) setWater(ctx, i, 0, tileKind(content, 'sand'), line);
     for (const i of take) world.map.wet[i] = state['spate'] ? 1 : 0;
     moved = line;
   }
@@ -307,7 +304,7 @@ function cutNeck(ctx: SystemContext, wet: Set<number>, held: Set<number>, top: n
       ...{ tiles: found.cut.length, pond: found.pond.length },
     },
   });
-  const shallow = kindOf(content, 'water-shallow');
+  const shallow = tileKind(content, 'water-shallow');
   for (const i of found.cut) setWater(ctx, i, RIVER, shallow, line);
   for (const i of found.pond) setWater(ctx, i, LAKE, map.tiles[i]!, line);
   for (const i of found.cut) map.wet[i] = state['spate'] ? 1 : 0;

@@ -13,6 +13,7 @@ export {
   raiseChunk,
   setBuilt,
   setTile,
+  tileKind,
   withBuilt,
   withBuiltAll,
 } from './tiles.ts';
@@ -20,7 +21,7 @@ export { auraAt } from './aura.ts';
 export { setWater, stillReaches } from './course.ts';
 export { strandedWater } from './checks.ts';
 export { tread, walksADay, wearStage } from './wear.ts';
-export { cutStairsAt, openAround, sinkShaftAt } from './levels.ts';
+export { cutStairsAt, openAround, reachLevel, sinkShaftAt } from './levels.ts';
 export { makeLevel } from './underground.ts';
 export { compass } from './green.ts';
 export { atLookout, bankTiles, foundAreas, placeKind } from './places.ts';

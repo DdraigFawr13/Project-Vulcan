@@ -1,0 +1,120 @@
+// The beasts met and fed (V-434 q2, q3): those mustered at the mine's mouth meet them as they come
+// out, else those near when they reach what they came for weigh standing, as with raiders. Any
+// deep wound finishes a small beast; a great one takes several. With nobody holding them back
+// they take beasts from the fold or food from the store.
+import { cheb, type CaveBeastDef, type EntityRow } from '../core/index.ts';
+import { layAround, spotOf } from '../band/index.ts';
+import { alive, removeEntity } from '../entity/index.ts';
+import { fightRaiders, type FoeKind } from '../herding/index.ts';
+import type { Spot } from '../paths/index.ts';
+import { driveOff, foodFrom, goodsWords, seersOf } from '../raid/index.ts';
+import type { SystemContext } from '../sim/index.ts';
+import { beastDef, beastWords, cavebeastsOf, denOf } from './tables.ts';
+
+/** The words of a fight with `n` of a beast, its own names and verbs filled in. */
+function foeKind(ctx: SystemContext, def: CaveBeastDef, n: number): FoeKind {
+  const names = beastWords(def, n);
+  const fill = (t: string) => t.replace(/\{(\w+)\}/g, (s, k: string) => names[k] ?? s);
+  const words = Object.fromEntries(
+    Object.entries(ctx.content.below.words).map(([k, t]) => [k, fill(t)]),
+  );
+  return {
+    ...{ event: 'below.fought', kind: 'below', words, counts: def.counts, tough: def.tough },
+    harm: words['harm']!.replace(names['who']!, def.one),
+  };
+}
+
+const outOf = (ctx: SystemContext, b: EntityRow): EntityRow[] =>
+  cavebeastsOf(ctx.world, b).filter((x) => x['state'] === 'in');
+
+/** Those near `at` weigh standing against the beasts; how it went, and who came and ran. */
+function fight(ctx: SystemContext, b: EntityRow, at: Spot, folk: readonly EntityRow[]) {
+  const d = denOf(ctx.world, b);
+  const def = beastDef(ctx.content, d);
+  const beasts = outOf(ctx, b);
+  const fought = fightRaiders(
+    ctx,
+    ctx.rng(),
+    {
+      ...{ neighbour: '', raiders: beasts, weapon: def.weapon, strike: def.strike, at },
+      ...{ cause: b['up'] as number, foe: foeKind(ctx, def, beasts.length) },
+    },
+    folk,
+  );
+  if (fought.ended === 'none') return fought;
+  b['fought'] = fought.line;
+  // One down is one dead: nobody tends a beast.
+  const fallen = beasts.filter((x) => x['state'] !== 'in');
+  for (const x of fallen) removeEntity(ctx.world, 'cavebeast', x.id);
+  d['left'] = beasts.length - fallen.length;
+  if (!d['left']) killed(ctx, b, d, def, at, beasts.length);
+  return fought;
+}
+
+/** The last of them is dead: what it leaves lies there, and the cave is empty. */
+function killed(
+  ctx: SystemContext,
+  b: EntityRow,
+  d: EntityRow,
+  def: CaveBeastDef,
+  at: Spot,
+  n: number,
+): void {
+  const { content } = ctx;
+  const goods = def.gives.map((g) => [g.item, g.count] as [string, number]);
+  const gives = goods.length
+    ? content.below.words['gives']!.replace('{goods}', goodsWords(content, goods))
+    : '';
+  const line = ctx.emit('below.killed', {
+    causes: [b['fought'] as number],
+    data: { ...beastWords(def, n), gives, level: d['z'] as number },
+  });
+  for (const [kind, count] of goods) layAround(ctx, kind, count, at, line);
+  d['state'] = 'empty';
+  Object.assign(b, { state: 'over', ended: 'killed' });
+}
+
+/** As the first comes near those waiting with arms at the mouth, they meet there; true when the
+ * beasts go no farther. */
+export function meet(ctx: SystemContext, b: EntityRow): boolean {
+  const near = ctx.content.below.meet;
+  const mouth = { x: b['mx'] as number, y: b['my'] as number, z: 0 };
+  const lead = outOf(ctx, b).find((x) => x['z'] === 0 && cheb(spotOf(x), mouth) <= near);
+  if (!lead) return false;
+  const waiting = alive(ctx.world).filter(
+    (p) => p['doing'] === 'muster' && cheb(spotOf(p), spotOf(lead)) <= near,
+  );
+  if (!waiting.length) return false;
+  const fought = fight(ctx, b, spotOf(lead), waiting);
+  if (fought.ended === 'none') return false;
+  b['met'] = 1;
+  return fought.ended === 'broke';
+}
+
+/** At what they came for: whoever is near may stand, if nobody has yet; unbroken they feed. */
+export function settle(ctx: SystemContext, b: EntityRow): void {
+  const at = { x: b['x'] as number, y: b['y'] as number, z: 0 };
+  const seers = seersOf(ctx, at);
+  const fought = b['met'] ? undefined : fight(ctx, b, at, seers);
+  if (fought?.ended === 'broke' || b['state'] === 'over') return;
+  feed(ctx, b, seers.length > 0, fought?.ended === 'none' ? fought.ran : '');
+}
+
+/** What they take: beasts from the fold, or food when there are none or they eat none. */
+function feed(ctx: SystemContext, b: EntityRow, seen: boolean, ran: string): void {
+  const { world, content } = ctx;
+  const d = denOf(world, b);
+  const def = beastDef(content, d);
+  const n = d['left'] as number;
+  const beasts = b['goal'] === 'fold' ? driveOff(ctx, def.takes.beasts) : 0;
+  const goods = beasts ? [] : foodFrom(ctx, def.takes.food * n);
+  ctx.emit('below.fed', {
+    causes: [(b['fought'] as number) || (b['up'] as number)],
+    data: {
+      ...beastWords(def, n),
+      goods: goodsWords(content, goods, beasts),
+      unseen: seen ? '' : content.below.words['unseen']!,
+      ran: ran ? ` ${ran}.` : '',
+    },
+  });
+}

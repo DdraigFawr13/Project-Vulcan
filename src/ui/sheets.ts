@@ -126,6 +126,7 @@ export class Sheets {
       setBuild: (kind, level) => command('setBuild', { kind, level }),
       sendBack: (kind, id) => command('sendBack', { [kind]: id }),
       sendBackWork: (work) => command('sendBackWork', { work }),
+      setCaves: (order) => command('setCaves', { order }),
       focus: (x, y) => deps.focus(x, y),
       refresh: () => this.refreshBuild(),
     });
@@ -143,10 +144,9 @@ export class Sheets {
       refresh: () => this.refreshLaws(),
     });
     this.following = new Following({
-      ...deps,
+      ...{ ...deps, opened },
       person: this.known,
       open: (p) => this.showPerson(p),
-      opened: () => this.turned(),
       came: () => this.person.setWalkers(this.walkers),
       play: () => this.play,
     });

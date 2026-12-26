@@ -29,6 +29,7 @@
   "beliefs": [
     { "id": "woods-dangerous", "about": "place", "text": "the woods around the valley are dangerous" },
     { "id": "lord-greedy", "about": "colony", "text": "the lord takes the bread from our mouths" },
+    { "id": "things-below", "about": "colony", "text": "something lives under our mine" },
     { "id": "neighbours-raid", "about": "colony", "text": "our neighbours will come for what is ours" },
     { "id": "fire-takes", "about": "colony", "text": "fire takes what is left unwatched" },
     { "id": "arts-lost", "about": "colony", "text": "the old skills are dying out here" },
@@ -155,6 +156,21 @@
       "There is smoke in the {where}, where {names} camp.",
       "{names}, outlaws, camp in the {where}.",
       "Outlaws haunt the {where}: {names}, and who knows how many more."
+    ] },
+    { "id": "below-sign", "event": "below.sign", "truth": 1, "belief": "things-below", "from": 1, "word": true, "levels": [
+      "{name} found {sign} down on level {level}.",
+      "{name} saw {kin} looking back out of the dark on level {level}.",
+      "{name} put a hand on the rock on level {level}, and it was breathing."
+    ] },
+    { "id": "below-killed", "event": "below.killed", "truth": 1, "belief": "things-below", "from": 2, "song": ["The Night They Came Up", "Out of the Mine"], "levels": [
+      "We killed {the} from the mine.",
+      "We stood in the dark and killed {the} from under the mine.",
+      "{The} came up as big as houses, and we killed the last with our hands."
+    ] },
+    { "id": "below-walled", "event": "below.walled", "truth": 1, "belief": "things-below", "from": 1, "levels": [
+      "The miners walled up a cave with {the} inside.",
+      "Put your ear to the wall on level {level} and you will hear {them}.",
+      "The wall on level {level} moves a finger's width each year."
     ] },
     { "id": "raid-paid", "event": "raid.paid", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "levels": [
       "We paid the folk of {neighbour} to go home.",

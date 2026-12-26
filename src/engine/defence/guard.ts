@@ -11,7 +11,7 @@ import { isDown } from '../health/index.ts';
 import { isNight, upAndAbout } from '../herding/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { inMilitia } from './militia.ts';
-import { builtPost, GUARD_POST, WATCH_POST } from './works.ts';
+import { builtPost, GUARD_POST, mouthPosts, WATCH_POST } from './works.ts';
 
 const minuteOf = (world: WorldState): number => world.tick % TICKS_PER_DAY;
 
@@ -26,9 +26,11 @@ function guardHours(ctx: SystemContext): boolean {
 const nightOf = (ctx: SystemContext): number =>
   Math.floor((ctx.world.tick - ctx.content.wild.pack.night.to * 60) / TICKS_PER_DAY);
 
-/** Where the guard stands: the watch post once it stands, else the guard post. */
-export function postOf(world: WorldState): EntityRow | undefined {
-  return builtPost(world, WATCH_POST) ?? builtPost(world, GUARD_POST);
+/** Where the guard stands: the guard post by the mouth of a mine something may come up out of,
+ * else the watch post once it stands, else the guard post. */
+export function postOf({ world, content }: SystemContext): EntityRow | undefined {
+  const by = mouthPosts(world, content).find((f) => f['state'] === 'built');
+  return by ?? builtPost(world, WATCH_POST) ?? builtPost(world, GUARD_POST);
 }
 
 /** Who may stand guard tonight: keeping arms, awake to it, not hurt, not at a fold's watch fire,
@@ -81,7 +83,7 @@ function endGuard(ctx: SystemContext, p: EntityRow | undefined): void {
 /** One minute of the night's guard for `p` (mind.ts): true while `p` stands guard. */
 export function guarding(ctx: SystemContext, p: EntityRow): boolean {
   const { world, state } = ctx;
-  const post = postOf(world);
+  const post = postOf(ctx);
   if (!post || !guardHours(ctx)) {
     if (state['guardBy']) endGuard(ctx, entityOf(world, 'person', state['guardBy'] as number));
     return false;
@@ -113,7 +115,7 @@ export function guardOn(
 ): { p: EntityRow; sight: number; line: number } | undefined {
   const { world, content } = ctx;
   const ps = world.systems['people'] ?? {};
-  const post = postOf(world);
+  const post = postOf(ctx);
   const p = entityOf(world, 'person', ps['guardBy'] as number);
   if (!post || !p || !upAndAbout(ctx, p)) return undefined;
   const d = content.fight.defence;

@@ -4,6 +4,7 @@
 // shaft's foot, the way that holds most of the rock the ore likes (`vein.rocks`) among the tiles
 // they know. A tunnel ends at its length, at water or the map's edge; the next goes another way.
 // A vein it passes is shown by the digging (map `openAround`), and then mined as any other.
+import { lostTiles } from '../below/index.ts';
 import type { EngineContent, EntityRow, LevelState, WorldState } from '../core/index.ts';
 import { compass, diggable, layerEpoch } from '../map/index.ts';
 import { reachFrom, walkAt } from '../paths/index.ts';
@@ -134,7 +135,8 @@ function rockAlong(
   return n;
 }
 
-/** The next tile of the way; 'done' when it is all open or ends at water, 'wait' while someone
+/** The next tile of the way; 'done' when it is all open or ends at water or a cave lost behind
+ * walls (below `lostTiles`), 'wait' while someone
  * else digs it. */
 function nextOn(
   world: WorldState,
@@ -147,7 +149,10 @@ function nextOn(
   const map = world.map;
   const layer = map.levels[z - 1]!;
   let from = start;
+  const lost = lostTiles(world, content, z);
+  if (lost.has(start)) return 'done';
   for (const i of wayFrom(map, start, way, content.work.mine.search)) {
+    if (lost.has(i)) return 'done';
     if (layer.known[i] && walkAt(content, map, z, i)) {
       from = i;
       continue;

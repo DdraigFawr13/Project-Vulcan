@@ -1,5 +1,5 @@
 // The wire shapes of plans, houses, rooms and the Build sheet (P3.1, P3.7, P3.3, P3.8), split from protocol.ts.
-import type { DefenceRow } from './protocol-defence.ts';
+import type { DefenceRows } from './protocol-defence.ts';
 import type { LedgerLine } from './protocol.ts';
 import type { PastureRow } from './protocol-flock.ts';
 import type { GreatWorkRow, WorkMark } from './protocol-work.ts';
@@ -253,7 +253,7 @@ export interface LandMark {
   y: number;
 }
 
-export interface BuildView {
+export interface BuildView extends DefenceRows {
   /** The great work's row, first on the sheet (6U Slice 8), and every sited work for the map. */
   work?: GreatWorkRow;
   workMarks: WorkMark[];
@@ -296,8 +296,6 @@ export interface BuildView {
   wards: WardMark[];
   /** The marks on the land (6E Slice 8): the gibbet, stocks, cairns, carved stones, camp, cells. */
   land: LandMark[];
-  /** The Defences row (P8 Slice 3 part 2). */
-  defence: DefenceRow;
   green: { x: number; y: number };
   want: { level: number; word: string };
   /** "5 people sleep under the open sky", or "everyone has a bed". */

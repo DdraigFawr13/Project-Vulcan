@@ -27,6 +27,11 @@ function buildWords(d: Data): string | undefined {
   return word && `You put ${sheetDef(content, String(d['kind'])).name} ${word}.`;
 }
 
+function cavesWords(d: Data): string | undefined {
+  const to = content.below.row.settings.find((s) => s.id === d['order']);
+  return to && `You set the caves to ${to.name}.`;
+}
+
 function priorityWords(d: Data, world: WorldState): string | undefined {
   const name = entityOf(world, 'person', Number(d['person']))?.['name'] as string | undefined;
   const job = content.jobs.find((j) => j.id === d['job'])?.name.toLowerCase();
@@ -40,6 +45,7 @@ const WORDS: Readonly<Record<string, (d: Data, world: WorldState) => string | un
   setStock: stockWords,
   setBuild: buildWords,
   setPriority: priorityWords,
+  setCaves: cavesWords,
   ringBell: (d) => (d['on'] === 0 ? 'You called off the alarm.' : 'You rang the bell.'),
 };
 
@@ -48,6 +54,7 @@ const PLAIN: Readonly<Record<string, string>> = {
   setStock: 'You changed what the store should hold.',
   setBuild: 'You changed what to build first.',
   setPriority: 'You changed what someone puts first.',
+  setCaves: 'You sent the miners word about the caves.',
   ringBell: 'You sent word about the bell.',
   sendBack: 'You sent a plan back.',
   sendBackShaft: 'You sent the shaft plan back.',

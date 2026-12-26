@@ -1,7 +1,7 @@
 // Raiders come in (P8 Slice 5, V-381 defaults): hungry folk slip in at `night.hour` the night
 // after the threat; warlike folk refused (or the deadline passed unpaid) come in from the camp.
 // They walk in to the store, never a house, and stay `stay` minutes; all that while they are foes the bell, the guard and
-// the fight's look see (herding `raidersIn`; whoever sees them first raises the cry, defence).
+// the fight's look see (herding `foesIn`; whoever sees them first raises the cry, defence).
 // Then those near weigh standing (herding `fightRaiders`); unbroken, the raiders take food and
 // beasts (by night) or what they asked, and go. Unseen, the morning finds what the night took.
 import {
@@ -38,7 +38,7 @@ export function storeSpot(world: WorldState, eat: Readonly<Record<string, number
 }
 
 /** Those up and about who see `at` now. */
-function seersOf(ctx: SystemContext, at: { x: number; y: number }): EntityRow[] {
+export function seersOf(ctx: SystemContext, at: { x: number; y: number }): EntityRow[] {
   const folk = ctx.content.wild.folk;
   const sight = isNight(ctx) ? folk.sight.night : folk.sight.day;
   return people(ctx.world).filter(
@@ -137,6 +137,22 @@ export function settle(ctx: SystemContext, raid: EntityRow): void {
   leftBehind(ctx, raid);
 }
 
+/** Takes up to `want` food from the store, the most plentiful kind first; what was taken. */
+export function foodFrom({ world, content }: SystemContext, want: number): [string, number][] {
+  const counts = [...storeCounts(world, Object.keys(content.life.eat))].sort(
+    (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1),
+  );
+  const goods: [string, number][] = [];
+  let left = want;
+  for (const [k] of counts) {
+    if (left <= 0) break;
+    const got = fromStore(world, k, left);
+    goods.push([k, got]);
+    left -= got;
+  }
+  return goods;
+}
+
 /** What they carry off: food and beasts by night, else the ask; one line, naming those who keep
  * arms and would not stand (`ran`). */
 function take(ctx: SystemContext, raid: EntityRow, seen: boolean, ran: string): void {
@@ -146,17 +162,7 @@ function take(ctx: SystemContext, raid: EntityRow, seen: boolean, ran: string): 
   let goods: [string, number][];
   let beasts: number;
   if (raid['temper'] === 'hungry') {
-    const counts = [...storeCounts(world, Object.keys(content.life.eat))].sort(
-      (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1),
-    );
-    let want = r.night.carry * up;
-    goods = [];
-    for (const [k] of counts) {
-      if (want <= 0) break;
-      const got = fromStore(world, k, want);
-      goods.push([k, got]);
-      want -= got;
-    }
+    goods = foodFrom(ctx, r.night.carry * up);
     beasts = driveOff(ctx, Math.floor(up / r.night.beasts));
   } else {
     goods = raidAsk(raid).map(([k, n]) => [k, fromStore(world, k, n)] as [string, number]);

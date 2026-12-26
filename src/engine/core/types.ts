@@ -9,53 +9,7 @@ import type {
 } from './ground.ts';
 import type { RngState } from './rng.ts';
 export type { CalendarDef } from './clock.ts';
-
-/** The named RNG streams (docs/ARCHITECTURE.md "RNG"). A system draws only from its own. */
-export const STREAMS = [
-  'worldgen',
-  'veins',
-  'weather',
-  'wild',
-  'flock',
-  'jobs',
-  'needs',
-  'health',
-  'social',
-  'beliefs',
-  'magic',
-  'combat',
-  'threats',
-  'storyteller',
-  'people',
-  'craft',
-  'smithing',
-  'strangers',
-  'blight',
-  'bees',
-  'kin',
-  'faith',
-  'inn',
-  'lord',
-  'discover',
-  'asks',
-  'contest',
-  'market',
-  'paths',
-  'town',
-  'outlaw',
-  'river',
-  'storms',
-  'cunning',
-  'danger',
-  'cards',
-  'notice',
-  'calls',
-  'raid',
-  'blaze',
-  'outbreak',
-  'famine',
-] as const;
-export type StreamName = (typeof STREAMS)[number];
+export * from './streams.ts';
 
 export type EventData = Readonly<Record<string, string | number>>;
 

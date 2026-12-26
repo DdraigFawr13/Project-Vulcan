@@ -3,9 +3,9 @@
   "week": 7,
   "rest": 84,
   "open": 1,
-  "exempt": ["fire", "outbreak", "famine", "attack", "tribute", "turned", "dream", "village", "ask"],
-  "always": ["fire", "outbreak", "famine", "tribute"],
-  "first": ["fire", "famine", "outbreak", "winter", "tribute", "attack"],
+  "exempt": ["breach", "fire", "outbreak", "famine", "attack", "tribute", "turned", "dream", "village", "ask"],
+  "always": ["breach", "fire", "outbreak", "famine", "tribute"],
+  "first": ["breach", "fire", "famine", "outbreak", "winter", "tribute", "attack"],
   "level": 2,
   "winter": { "month": "Leaffall" },
   "feud": { "days": 14, "hour": 20, "dry": "the tavern is dry", "none": "there is no tavern to meet at" },
@@ -129,6 +129,21 @@
         { "id": "apart", "lever": "law", "law": "sickness", "to": "sickhouse", "from": ["home"], "name": "Tend the sick apart", "cost": "Sickness law to {setting}. It passes to fewer, but the house must be built first. {who}" },
         { "id": "away", "lever": "law", "law": "sickness", "to": "away", "name": "Send the sick away", "cost": "Sickness law to {setting}. It passes to the fewest, and nobody nurses those who go: some may not come back. {who}" },
         { "id": "none", "name": "Say nothing", "cost": "The sick are nursed as now, and those who nurse them may catch it." }
+      ]
+    },
+    {
+      "id": "breach",
+      "name": "something below",
+      "lines": ["below.sign", "below.up"],
+      "match": { "first": "1" },
+      "kicker": "Below",
+      "title": "The mine has met the home of {kin}",
+      "titles": { "up": "{Who} up from the mine" },
+      "body": "{told} {Arms}.",
+      "plates": [
+        { "id": "wall", "lever": "caves", "to": "wall", "name": "Wall the cave up", "cost": "Stone for its {gaps}: {price}. Nobody is hurt, but {they} {live} behind the wall, and what lies beyond is lost to us until it comes down." },
+        { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Let the willing keep arms", "cost": "{who} Racks need wood, and spears must be made." },
+        { "id": "none", "name": "Say nothing", "cost": "The rest of the mine is worked as now. {They} come{s} up by night for food until killed, walled in or gone to the deep." }
       ]
     },
     {

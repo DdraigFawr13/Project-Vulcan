@@ -21,6 +21,7 @@ import {
   workNow,
   type Standing,
 } from './buildnow.ts';
+import { caveRows } from './caverows.ts';
 import { defenceRows } from './defencerows.ts';
 import { underRow } from './feltrows.ts';
 import { lanePlans, roadPlans } from './waylines.ts';
@@ -33,6 +34,8 @@ export interface BuildActions {
   sendBack(kind: BuildKind | 'burial', id: number): void;
   /** The great work's site sent back once, and Show the site (6U Slice 8). */
   sendBackWork(id: number): void;
+  /** The miners' order for the caves (P8 Slice 7). */
+  setCaves(order: string): void;
   focus(x: number, y: number): void;
   /** The sheet changed on its own (a lever sent): draw it again. */
   refresh(): void;
@@ -50,6 +53,8 @@ export class BuildSheet {
   private backSmithy = false;
   private backBurial = false;
   private backWork = false;
+  /** The Caves order sent and not yet seen in a snapshot. */
+  private caves: string | undefined;
   private readonly back = new Set<number>();
   private readonly backFields = new Set<number>();
   private readonly actions: BuildActions;
@@ -66,6 +71,7 @@ export class BuildSheet {
       this.backSmithy,
       this.backBurial,
       this.backWork,
+      this.caves,
       [...this.backSites],
       [...this.back],
       [...this.backFields],
@@ -170,6 +176,11 @@ export class BuildSheet {
       ...this.wayRows(view),
       ...this.marketRows(view),
       this.defence(view.defence),
+      ...caveRows(view.caves, this.open, this.caves, (id) => {
+        this.caves = id;
+        this.actions.setCaves(id);
+        this.actions.refresh();
+      }),
       el(
         'p',
         { class: 'aside' },
@@ -359,6 +370,7 @@ export class BuildSheet {
     if (!view.smithy?.plan?.back) this.backSmithy = false;
     if (!view.burial?.back) this.backBurial = false;
     if (!view.work?.back) this.backWork = false;
+    if (view.caves?.order === this.caves) this.caves = undefined;
     for (const kind of ['pasture', 'tavern', 'school', 'hall'] as const)
       if (!view[kind]?.plan?.back) this.backSites.delete(kind);
     for (const id of this.backFields)

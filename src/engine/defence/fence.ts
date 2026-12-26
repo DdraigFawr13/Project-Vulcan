@@ -11,7 +11,7 @@ import { fieldsOf, fieldTiles, furnitureOf, greenOf, onPastureGround } from '../
 import { openGround, openNear, pasturesOf, planWork, ringOf, roadAt } from '../build/index.ts';
 import { people, spotOf } from '../band/index.ts';
 import { addEntity, removeEntity, tableOf, ofKind } from '../entity/index.ts';
-import { isNight, predatorsOf, upAndAbout } from '../herding/index.ts';
+import { foesIn, isNight, predatorsOf, upAndAbout } from '../herding/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { woundPredator } from '../wild/index.ts';
@@ -177,8 +177,7 @@ function foeSeen(ctx: SystemContext): boolean {
   const folk = ctx.content.wild.folk;
   const sight = isNight(ctx) ? folk.sight.night : folk.sight.day;
   const up = people(ctx.world).filter((p) => upAndAbout(ctx, p));
-  const raiders = tableOf(ctx.world, 'raider').filter((r) => r['state'] === 'in');
-  return [...predatorsOf(ctx), ...raiders].some((f) =>
+  return [...predatorsOf(ctx), ...foesIn(ctx.world)].some((f) =>
     up.some((p) => cheb(spotOf(p), { ...at(f), z: 0 }) <= sight),
   );
 }

@@ -822,5 +822,18 @@
 {"id":"outbreak.began","importance":3,"template":"An outbreak of {ill}, {name} the first: {how}.","stop":"danger","notable":{}},
 {"id":"outbreak.over","importance":3,"template":"The outbreak of {ill} is over: {fell}, and {died}."},
 {"id":"famine.began","importance":3,"template":"A famine: for {days} days there has been nothing left to eat in the valley.","stop":"danger","notable":{}},
-{"id":"famine.over","importance":3,"template":"The famine is over after {days} days: {died}{went}."}
+{"id":"famine.over","importance":3,"template":"The famine is over after {days} days: {died}{went}."},
+{"id":"below.bones","importance":1,"template":"The cave opened on level {level} is small and dry, with old bones on its floor and nothing living."},
+{"id":"below.sign","importance":3,"template":"{name} finds {sign} on level {level}: the cave there is the home of {kin}. Nobody digs near it now, and {they} may come up for food.","stop":"danger","notable":{}},
+{"id":"below.up","importance":3,"template":"In the night {who} {come} up out of the ground{dug} hungry, making for {goal}.","stop":"danger","notable":{}},
+{"id":"below.fought","importance":3,"template":"{told}. {fight}."},
+{"id":"below.fed","importance":3,"template":"{The} took {goods} and went back below.{unseen}{ran}"},
+{"id":"below.killed","importance":3,"template":"{The} {are} dead, and the cave on level {level} is empty.{gives}"},
+{"id":"below.gone","importance":2,"template":"{The} {go} down into the deep, and the cave on level {level} is empty."},
+{"id":"below.order","importance":2,"template":"{what}"},
+{"id":"below.wallLaid","importance":1,"template":"{name} walled up a way into the cave on level {level}."},
+{"id":"below.walled","importance":3,"template":"{name} laid the last stone: the cave on level {level} is walled up, with {the} inside."},
+{"id":"below.wallShort","importance":2,"template":"The cave walls wait: {stone} stone is wanted for {gaps} gaps, and {have} can be reached."},
+{"id":"below.wallTaken","importance":1,"template":"{name} took down a wall of the cave on level {level}."},
+{"id":"below.opened","importance":2,"template":"The cave on level {level} is open again, and {the} {live} in it still."}
 ]

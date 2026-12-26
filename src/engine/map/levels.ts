@@ -187,7 +187,7 @@ export function openAround(
   if (!found.cave && !found.water) return undefined;
   const { cave, water, tiles } = found;
   const what = cave && water ? 'a cave and groundwater' : cave ? 'a cave' : 'groundwater';
-  return ctx.emit('map.opened', { causes: [cause], data: { level: z, what, tiles } });
+  return ctx.emit('map.opened', { causes: [cause], data: { level: z, what, tiles, x, y } });
 }
 
 /** One reveal on one level: which tiles are open, and the chunks whose fog changed. */

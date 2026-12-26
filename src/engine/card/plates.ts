@@ -13,6 +13,7 @@ import type {
   SimEvent,
   WorldState,
 } from '../core/index.ts';
+import { openDens, wallsOrdered } from '../below/index.ts';
 import { tableOf } from '../entity/index.ts';
 import { buildWantOf, WORK_KIND } from '../build/index.ts';
 import { haveOf } from '../goods/index.ts';
@@ -139,6 +140,11 @@ const bellCommand = ({ world }: LeverArgs): Made =>
     data: { on: 1 },
   };
 
+/** The Caves order to `to`, unless it stands there or no cave has anything in it. */
+const cavesCommand = ({ world, plate }: LeverArgs): Made =>
+  wallsOrdered(world) !== (plate.to === 'wall') &&
+  openDens(world).length > 0 && { kind: 'setCaves', data: { order: plate.to! } };
+
 /** Said on a card that offers the moot (V-406): a first-time player does not know the word. */
 const MOOT = ' The moot is where all the grown-ups meet to talk.';
 
@@ -153,6 +159,7 @@ const LEVER_COMMANDS: Record<CardLever, (a: LeverArgs) => Made> = {
   build: buildCommand,
   secret: secretCommand,
   bell: bellCommand,
+  caves: cavesCommand,
 };
 
 /** The command a plate makes now, or undefined when it would change nothing (or is Say nothing). */

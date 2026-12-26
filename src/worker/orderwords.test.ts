@@ -17,6 +17,7 @@ const PLAYER = [
     'passAsk',
     'chooseCard',
     'hearSecret',
+    'setCaves',
   ],
 ];
 
