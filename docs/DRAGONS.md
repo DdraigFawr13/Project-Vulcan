@@ -4,7 +4,7 @@ Detail for Slice 9 of `docs/phases/PHASE_8.md`; the design is `docs/THREATS.md` 
 
 ## Mock-up (2026-12-26)
 
-Round `questions-p8-s9-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/U2VGQzLAqHdy6ACvm8qGVr (a dragon by the green, the proposed card and the Region page in the live game at 390 px, sample lines, a three-valley table). Recommendations taken as answers (Morgan's standing choice for mock-up rounds, 2026-11-28) except q3, which waits for Morgan because it would reverse an answer of theirs; **the build must not start until q3 is answered**. The round stays open for vetoes. A fresh reviewer read the page: 12 findings, all taken as a change to the design, the page or its stated limits.
+Round `questions-p8-s9-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/U2VGQzLAqHdy6ACvm8qGVr (a dragon by the green, the proposed card and the Region page in the live game at 390 px, sample lines, a three-valley table). Morgan answered on 2026-12-26 ("I approve all as recommended"): every recommendation, q3 asked of them directly because it changes an earlier answer; no default vetoed. The round is closed. A fresh reviewer read the page: 12 findings, all taken as a change to the design, the page or its stated limits.
 
 - **The world's record** (180 random worlds, 540 valleys, main `3ff7817`; scripts and data in the project files `vulcan/p8-s9-mockup/`): a world wakes one dragon at a time. Alive at the end: 53 greedy, 35 wrathful, 46 slumbering; 46 worlds have none. Valleys by days' walk to the lair: 8 within 6, 43 within 12, 92 within 21 (36 greedy, 30 wrathful, 26 slumbering). 21 days is the dragon's own `raidRange` (30 world cells) at the region's scale. The lair is on the visible region map in 8 worlds of 180.
 - In 40 worlds people hunted dragons 522 times and killed 7.
@@ -27,11 +27,11 @@ Round `questions-p8-s9-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Nearly all of a young valley's wealth is carvings (10 points each).
 - The store is near empty at the end of the second winter in all three, so a spring visit would find little food.
 
-## Answers (V-439; recommendations)
+## Answers (V-439; Morgan, every recommendation)
 
 - **q1 Which valleys:** a dragon alive in the world's record whose own `raidRange` reaches the valley, about 1 valley in 6 (awake from the start in about 1 in 8). No dragon in range, never one. The picker's valley card and the Region page name it from day one: a lair mark on the map, or an arrow at the edge, and a row with its days, whether it is awake (or the year it wakes) and a line of its record with "why?".
 - **q2 What it wants follows its temper** (`dragons.json`). Greedy: a third (`tributeShare`) of the food, kept beasts and fine things. Wrathful: asks nothing, takes beasts and burns an empty roof, comes about twice as often. Slumbering: nothing until its recorded waking year, then as hungry for beasts, and asleep again after 5 to 15 years. A herdless valley is asked for food in place of beasts.
-- **q3 When: OPEN, waiting for Morgan.** V-374 and V-380 have every threat drawn by chance, and that stands until answered. Proposed (recommended): the first visit is booked, not drawn: the second autumn once the harvest is in (a slumbering one, the autumn of its waking year). The other options: at random like raids and fires, or never before the third year. Whichever is chosen, each visit counts as a threat on the one clock, waits out the quiet spell and the breather, and always lands by day on open ground near the green. Later visits follow the last answer: paid about 2 years, unpaid about half a year (wrathful about half those), hurt about 3 years.
+- **q3 When:** amends V-374 and V-380, which draw every threat by chance, for dragons only: the first visit is booked, not drawn: the second autumn once the harvest is in (a slumbering one, the autumn of its waking year). Each visit still counts as a threat on the one clock, waits out the quiet spell and the breather, and always lands by day on open ground near the green. Later visits follow the last answer: paid about 2 years, unpaid about half a year (wrathful about half those), hurt about 3 years.
 - **q4 A price on its head:** goods set apart (40 carvings, a guess) draw a named hunter from the nearest place, who lives in the valley until the next visit and then meets it on the valley's ground. Whoever keeps arms may choose to stand beside them (V-041). Paid only if the dragon is hurt or killed; one who fails goes home, wounded or dead, and the goods stay. That visit opens with the fight; the card comes only if the dragon wins.
 - **q5 Can it die:** rarely; mostly it is hurt and stays away. A kill is for good, no other takes its place; a few fine things from its hoard and a tale come to the valley.
 
@@ -55,7 +55,7 @@ Paying costs more goods and buys quiet years; silence costs fewer goods, a roof 
 ## For the build
 
 - The region's story keeps no creature today: carry the dragon's name, temper, lair, `born`, `lifespan`, `asleepUntil`, hoard count and a few record lines from the package's history into the region, each line citable by "why?". Temper numbers come from Vulcan's own `dragons.json` and `creatures.json` (`draig`).
-- `storyteller.json` gains kind `dragon`: its cause is a dragon awake and in range; whether its first day is booked or drawn is q3, open. Check it with valleys with no dragon: `anvil/1` never sees one.
+- `storyteller.json` gains kind `dragon`: its cause is a dragon awake and in range; its first day is booked (q3). Check it with valleys with no dragon: `anvil/1` never sees one.
 - The card's acts are new commands, not `setLaw tribute`; the mock-up picture only borrowed that shape. The card shows the dragon's face, not a villager's.
 - The walk-in stranger of `asks/masters.ts` is the pattern for the hunter; the fight by rounds of `herding/raiders.ts` for the stand. A dragon should lose heart to wounds, not to numbers.
 - PixelLab: USD 0, subscription expired (0 of 2,000, checked 2026-12-26). The page's dragon is `page/dragon.py` in the project files (176 by 136 px, about 5 tiles wide).
