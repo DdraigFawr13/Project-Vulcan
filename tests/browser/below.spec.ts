@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { chooseSpeed, clickMap, openSheet, pause, phoneRules, settle, unfold } from './helpers';
+import { clickMap, openSheet, phoneRules, settle, stillAnimal, unfold } from './helpers';
 
 // P8 Slice 7 part 1 (V-434), in its own spec at 390 px. A real breach waits a year on the
 // storyteller, so test mode opens a cave and brings what lives there up ("Bring beasts up"): its
@@ -56,26 +56,10 @@ test('beasts from below ask a card, are drawn and named, and Caves carries the o
   await shot(page, 'breach-card');
   await page.getByTestId('decision').locator('.cardclose').click();
 
-  // The spiders on the map once they are out of the mine, and the page a tap opens.
-  const look = async () => {
-    await map.evaluate(async (g) => {
-      g.dispatchEvent(new CustomEvent('vulcan:find-animal', { detail: 'giant-spider' }));
-      for (let i = 0; i < 2; i += 1) await new Promise((done) => requestAnimationFrame(done));
-    });
-    return map.getAttribute('data-animal-map');
-  };
-  await chooseSpeed(page, 4);
-  await expect.poll(look, { timeout: 40_000 }).not.toBeNull();
-  await pause(page);
-  // It may walk on until the pause lands: look until two looks agree.
-  let last: string | null = '';
-  await expect
-    .poll(async () => {
-      const [before, at] = [last, await look()];
-      last = at;
-      return at !== null && at === before;
-    })
-    .toBe(true);
+  // The spiders on the map once they are out of the mine, and the page a tap opens. At 2x: they are
+  // up for about two hours, which at 4x can be over before a slow page's pause lands.
+  // The card, folded to its line, may not cover the speeds.
+  await stillAnimal(page, 2, 'giant-spider');
   await shot(page, 'spiders');
   const [x, y] = (await map.getAttribute('data-animal-at'))!.split(',').map(Number);
   const box = (await map.locator('canvas').boundingBox())!;
