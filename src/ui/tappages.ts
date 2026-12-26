@@ -1,6 +1,6 @@
 // The low sheets the worker sends by themselves (8U Slice 6, split from sheets.ts): an item's page,
-// kept fresh while it is open, and a tapped animal's or the reeve's. View only (V-015).
-import type { AnimalPage, ItemView, LedgerLine, ReevePage } from '../worker/index.ts';
+// kept fresh while it is open, and a tapped animal's, the reeve's or raiders'. View only (V-015).
+import type { AnimalPage, ItemView, LedgerLine, ReevePage as MetPage } from '../worker/index.ts';
 import { animalRows, goneRows } from './animalsheet.ts';
 import { el } from './dom.ts';
 import type { PageParts } from './foot.ts';
@@ -63,10 +63,12 @@ export class TapPages {
     this.show(page?.title ?? 'Animal', rows, page && { sub: page.who, of: { animal: page.id } });
   }
 
-  /** The lord's reeve (6C Slice 4). */
-  showReeve(page: ReevePage | undefined): void {
-    const rows = page ? reeveRows(page, this.row) : reeveGone();
-    this.show(page?.title ?? 'The reeve', rows, page && { sub: page.who, of: 'reeve' });
+  /** The lord's reeve (6C Slice 4), or raiders (P8 Slice 5). */
+  showMet({ type, page }: { type: 'reevePage' | 'raidPage'; page: MetPage | undefined }): void {
+    const other = type === 'raidPage' ? 'Raiders' : 'The reeve';
+    const rows = page ? reeveRows(page, this.row) : reeveGone(type === 'raidPage');
+    const of = page?.raid ? { raid: page.raid } : ('reeve' as const);
+    this.show(page?.title ?? other, rows, page && { sub: page.who, of });
   }
 
   private readonly row = (line: LedgerLine) => this.deps.panel.lineRow(line);

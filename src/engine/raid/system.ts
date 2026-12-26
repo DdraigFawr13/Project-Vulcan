@@ -11,6 +11,7 @@ import { campMinute } from './siege.ts';
 import { stepOff, walkOff } from './walk.ts';
 import { takeThreats } from './take.ts';
 import { RAID_TABLES, raidsOf } from './tables.ts';
+import { showRaid } from './testraid.ts';
 
 /** One raid's step this minute, by its state. */
 function step(ctx: SystemContext, raid: ReturnType<typeof raidsOf>[number]): void {
@@ -53,6 +54,8 @@ export const raidSystem: System = {
     ...['raid.buried', 'raid.pleaded', 'raid.fought', 'raid.drove'],
   ],
   initialState: { seen: 0 },
+  // Test mode only: a raid begun at once for the screens' check.
+  commands: { showRaid: (ctx, _command, cause) => showRaid(ctx, cause) },
   run(ctx) {
     const { world } = ctx;
     if (world.tick % TICKS_PER_HOUR === 0) {

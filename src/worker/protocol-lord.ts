@@ -2,6 +2,7 @@
 // his favour for the Laws sheet, the tithe block for Stock, the reeve on the map and his page, and
 // the lord and regards for the Region sheet. Every word is the worker's (GAME-02).
 import type { LedgerLine } from './protocol.ts';
+import type { RaidedView } from './protocol-raid.ts';
 
 /** The Lord law's block on the Laws sheet, once the lord is named. */
 export interface LordView {
@@ -50,6 +51,8 @@ export interface ReeveView {
 
 /** The reeve's page (as a stranger's, view only): who, rows and his lines this visit. */
 export interface ReevePage {
+  /** The raid it is of, for raiders (P8 Slice 5), who show the same way. */
+  raid?: number;
   title: string;
   who: string;
   rows: { name: string; text: string; why?: number }[];
@@ -70,6 +73,8 @@ export interface RegardView {
 
 /** What the Region sheet adds: the lord once named, and each village's regard. */
 export interface RegionDetail {
+  /** The raids each neighbour made on the valley (P8 Slice 5). */
+  raided?: RaidedView[];
   lord?: RegionLordView;
   /** The valley's name by its charter (V-242), or the one its folk chose (6D Slice 7): "Kararby",
    * the line it was granted or chosen on, and by whom ("its charter", "its own folk"). */

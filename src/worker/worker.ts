@@ -49,7 +49,8 @@ import { sunOf } from './lampview.ts';
 import { clockView, greenOf, weatherOf } from './views.ts';
 import { dawnView } from './dawnview.ts';
 import { regionDetail } from './lordview.ts';
-import { reeveView, titheView } from './reeveview.ts';
+import { titheView } from './reeveview.ts';
+import { comersView, raidedView } from './raidview.ts';
 import { animalFeed, fightView, leftoversView } from './wild.ts';
 import { findFeed, knownFeed } from './finds.ts';
 
@@ -177,7 +178,7 @@ function snapshot(w: WorldState): void {
   const walkers = withLying(w, walkersOf(w));
   const needy = new Set(walkers.flatMap((p) => (p.needsYou ? [p.id] : [])));
   const band = bandSent.next(w, needy, alertsSim(sim, clock.stops).notable);
-  const [reeve, tithe, fight] = [reeveView(w), titheView(w), fightView(w)];
+  const [tithe, fight] = [titheView(w), fightView(w)];
   post(
     {
       type: 'snapshot',
@@ -206,7 +207,7 @@ function snapshot(w: WorldState): void {
       ...homesSent.next(w),
       ...(moved && { animals: moved }),
       ...(finds && { finds }),
-      ...(reeve && { reeve }),
+      ...comersView(w),
       ...(fight && { fight }),
       leftovers: { ...leftoversView(w), ...(tithe && { tithe }) },
       goods: goodsOf(w),
@@ -292,7 +293,7 @@ const CONTROLS: { [K in Control['type']]: (m: Extract<Control, { type: K }>) => 
     post({
       type: 'region',
       ...(at && { region: regionView(makeRegion(at.region, content, true)) }),
-      ...{ site: at?.site ?? 0, ...regionDetail(world) },
+      ...{ site: at?.site ?? 0, ...regionDetail(world), raided: raidedView(world) },
     });
   },
   load(m) {

@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import type { CoatView } from '../worker/index.ts';
 import type { DarkMarks } from './darkmarks.ts';
 import type { PeopleSprites } from './people.ts';
+import type { RaidSprites } from './raiders.ts';
 import type { ReeveSprite } from './reeve.ts';
 import type { ValleyScene } from './scene.ts';
 import type { WildSprites } from './wild.ts';
@@ -15,6 +16,7 @@ interface Watched {
   people: PeopleSprites;
   wild: WildSprites;
   reeve: ReeveSprite;
+  raid: RaidSprites;
   dark: DarkMarks;
 }
 
@@ -56,6 +58,20 @@ function watchReeveFinder({ game, scene, parent, reeve }: Watched): void {
     game.events.once(Phaser.Core.Events.POST_RENDER, () => {
       const at = reeve.spot();
       if (at) parent.dataset['reeveAt'] = onScreen(scene, at);
+    });
+  });
+}
+
+/** For the raid's browser check: centres on the first camp, else raider, and writes its canvas px to
+ * `data-raid-at`; none drawn clears it. */
+function watchRaidFinder({ game, scene, parent, raid }: Watched): void {
+  parent.addEventListener('vulcan:find-raid', () => {
+    delete parent.dataset['raidAt'];
+    const at = raid.first();
+    if (!at) return;
+    scene.controls?.lookAt(at.x, at.y);
+    game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+      parent.dataset['raidAt'] = onScreen(scene, at);
     });
   });
 }
@@ -106,7 +122,7 @@ function watchCoatTrial({ game, parent, people }: Watched): void {
 export function watchForChecks(l: Watched): void {
   for (const watch of [
     ...[watchAnimalFinder, watchReeveFinder, watchDarkFinder, watchWorkFinder],
-    watchCoatTrial,
+    ...[watchCoatTrial, watchRaidFinder],
   ])
     watch(l);
 }

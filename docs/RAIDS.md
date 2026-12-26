@@ -61,3 +61,11 @@ Measured on the build, 672 days (two years), settings left alone, beside main `7
 - **Fights, with raids drawn often (6 a year):** under Refuse and The willing, all 4 of Smoke's raids ended with the store taken, one of them past the one person who stood. Under Every able, Anvil's 4 who stood broke 7 night raiders: one died and three were tended and walked home a week later.
 - **Misses:** (1) with no guard post nobody sees night raiders, so the loss is found in the morning, and each raid of Anvil's went so. (2) Under Haggle, the start, no valley had as many armed as the raiders, so half was never accepted and the elder paid the whole every time. (3) Every raiding neighbour here is under the valley's own lord, as in the mock-up, and every plea was refused (favour under 60).
 - **Saves** from before do not open (content changed).
+
+## Build, screen (V-433, 2026-12-26)
+
+- **On the map:** raiders are cloaked figures, an iron axe in hand when they come armed; the hurt lie where they fell. A camp is two hide tents and a fire (drawn by code, `render/tents.ts`), its name over it at every zoom.
+- **Their page:** a tap on a raider or the camp opens the reeve's kind of page: who, what they do now, why (the record, with why?), what they want and by when, what the Tribute law and the elder would do or have done, kin here, their lord, and the lines so far.
+- **Region:** a neighbour who raided says how often, when last and how it ended, with why?.
+- **Test mode:** "Bring raiders" begins a hostile neighbour's raid at once (`tests/browser/raid.spec.ts`, 390 px).
+- **Not built:** nothing marks the hungry who come by night on the map; the alert and a tap say who they are. An open raiders' page is not refreshed while time runs, as the reeve's is not.

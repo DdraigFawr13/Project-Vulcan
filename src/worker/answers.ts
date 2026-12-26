@@ -20,11 +20,24 @@ import { saveOf } from './save.ts';
 import { clockView, tileView } from './views.ts';
 import { tripsView } from './trips.ts';
 import { reevePage } from './reeveview.ts';
+import { raidPage } from './raidview.ts';
 import { animalPage } from './wild.ts';
 
 type Read = Extract<
   ToWorker,
-  { type: 'save' | 'export' | 'inspect' | 'item' | 'animal' | 'reeve' | 'why' | 'trips' | 'life' }
+  {
+    type:
+      | 'save'
+      | 'export'
+      | 'inspect'
+      | 'item'
+      | 'animal'
+      | 'reeve'
+      | 'raid'
+      | 'why'
+      | 'trips'
+      | 'life';
+  }
 >;
 type LineOf = (e: SimEvent | Stub) => LedgerLine;
 type Answers = {
@@ -68,6 +81,7 @@ export const ANSWERS: Answers = {
   item: (world, m, line) => ({ type: 'item', item: itemView(world, m.id, line) }),
   animal: (world, m, line) => ({ type: 'animalPage', page: animalPage(world, m.id, line) }),
   reeve: (world, _m, line) => ({ type: 'reevePage', page: reevePage(world, line) }),
+  raid: (world, m, line) => ({ type: 'raidPage', page: raidPage(world, m.id, line) }),
   trips: (world, _m, line) => ({ type: 'trips', trips: tripsView(world, line) }),
   life: (world, m) => ({ type: 'lifePage', person: m.person, life: lifeView(world, m.person) }),
   why: (world, m, line) => ({

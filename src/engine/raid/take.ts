@@ -122,7 +122,8 @@ function nameApart(
   return name;
 }
 
-function begin(ctx: SystemContext, t: EntityRow): void {
+/** Begins the raid of threat row `t`. */
+export function begin(ctx: SystemContext, t: EntityRow): void {
   const { world, content } = ctx;
   const neighbour = t['neighbour'] as string;
   const n = neighboursOf(world.seed, content).find((x) => x.name === neighbour);

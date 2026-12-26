@@ -66,7 +66,8 @@ const renderer = startRenderer(parent, {
     const person = renderer.personAt(tile.x, tile.y);
     const animal = person ? undefined : renderer.animalAt(tile.x, tile.y);
     if (animal !== undefined) return send({ type: 'animal', id: animal });
-    if (!person && renderer.reeveAt(tile.x, tile.y)) return send({ type: 'reeve' });
+    const met = person ? undefined : renderer.metAt(tile.x, tile.y);
+    if (met) return send(met);
     if (!person) return send({ type: 'inspect', ...tile, z: level });
     sheets.showPerson(person);
   },
@@ -277,7 +278,8 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
       }
     } else if (message.type === 'item') sheets.tapped.showItem(message.item);
     else if (message.type === 'animalPage') sheets.tapped.showAnimal(message.page);
-    else if (message.type === 'reevePage') sheets.tapped.showReeve(message.page);
+    else if (message.type === 'reevePage' || message.type === 'raidPage')
+      sheets.tapped.showMet(message);
     else if (message.type === 'lifePage') sheets.following.lives.arrived(message);
     else if (message.type === 'trips') panel.ledger.showTrips(message.trips);
     else if (message.type === 'picker') {

@@ -10,6 +10,7 @@ export function drawAbout(
   renderer.movePeople(message.walkers, message);
   if (message.animals) renderer.setAnimals(message.animals);
   renderer.setReeve(message.reeve);
+  renderer.setRaid(message.raid);
   renderer.setFight(message.fight);
   if (message.finds) renderer.setFinds(message.finds);
 }

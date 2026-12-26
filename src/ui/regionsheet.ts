@@ -21,6 +21,7 @@ function placeRow(
   near: RegionView['valleys'][number]['near'][number],
   site: RegionSite | undefined,
   regard: NonNullable<RegionDetail['regard']>[number] | undefined,
+  raided: NonNullable<RegionDetail['raided']>[number] | undefined,
 ): HTMLElement {
   const box = el('div', { class: 'place', 'data-testid': 'region-place' });
   const name = el('button', { type: 'button', class: 'placename', 'aria-expanded': 'false' });
@@ -32,9 +33,11 @@ function placeRow(
     name.setAttribute('aria-expanded', String(!more.hidden));
   });
   box.append(name);
-  if (regard) {
-    const said = el('p', { class: 'regard', 'data-line': String(regard.why) }, `${regard.text} `);
-    if (regard.why) said.append(whyButton(regard.why));
+  // Its regard, then the raids it made on us (P8 Slice 5).
+  for (const it of [regard, raided]) {
+    if (!it) continue;
+    const said = el('p', { class: 'regard', 'data-line': String(it.why) }, `${it.text} `);
+    if (it.why) said.append(whyButton(it.why));
     box.append(said);
   }
   box.append(more);
@@ -92,6 +95,7 @@ function regionRows(
       n,
       region.sites.find((s) => s.name === n.name),
       detail.regard?.find((r) => r.place === n.name),
+      detail.raided?.find((r) => r.place === n.name),
     ),
   );
   return [map, raceLegend(region), said, own, ...held, ...near];
