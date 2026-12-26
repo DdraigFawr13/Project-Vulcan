@@ -1,6 +1,6 @@
 # Harder choices on the cards (Phase 8P, after the review)
 
-The design for finding 9 of `docs/PHASE_8P_REVIEW.md`: 10 of 15 kinds of decision card offer one act or "Say nothing", and an ask never says what it costs. V-427 asks that every card gets a second real option or a stated price. **Decided (V-429); the engine is built (V-430), the screen is next.**
+The design for finding 9 of `docs/PHASE_8P_REVIEW.md`: 10 of 15 kinds of decision card offer one act or "Say nothing", and an ask never says what it costs. V-427 asks that every card gets a second real option or a stated price. **Decided (V-429); built (V-430, V-431).**
 
 Round `questions-8p-choices-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/V19vMjm5FtoZLQuuJdrxDU. Runners, data and pictures: project files `vulcan/p8p-choices-mockup/`.
 
@@ -110,3 +110,8 @@ Rules in `src/engine/card/` (`price.ts`, `plates.ts`) and `src/engine/asks/` (`l
 - **A feud's blows were never punished:** nothing charged anyone for a tavern brawl, so "Fine brawlers" did nothing. A feud's blows are now heard at the moot like any other, where the Punishment law punishes them; other tavern brawls still are not.
 - A half given stays half: an ask let pass after it is taken up again for that half.
 - Three fresh reviews found 32 points; the ones that held are fixed. The largest: every ale choice said 0 cups were held.
+
+## Build, screen (V-431)
+
+- Opening Jump ahead folds an open card to its line, its choice kept (`src/ui/timebar.ts` `fold`). Closing the tray leaves the line; a jump sends the choice.
+- A card with the longest prices and names the game makes fits 390 by 844 px with every choice in sight (`tests/browser/cardjump.spec.ts`).

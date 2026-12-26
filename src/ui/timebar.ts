@@ -270,12 +270,14 @@ export class TimeBar {
     this.decision.reset();
   }
 
-  /** Opens the speed list or the tray (closing the other), or folds both. */
+  /** Opens the speed list or the tray (closing the other), or folds both. An open card would cover
+   * the tray, so it folds to its line, its choice kept (V-429). */
   fold(which?: 'list' | 'tray'): void {
     this.list.hidden = which !== 'list';
     this.tray.hidden = which !== 'tray';
     this.plate.setAttribute('aria-expanded', String(which === 'list'));
     this.open.setAttribute('aria-expanded', String(which === 'tray'));
+    if (which === 'tray') this.decision.fold();
     if (which) this.actions.opened();
   }
 
