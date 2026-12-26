@@ -53,3 +53,36 @@ Round `questions-p8-s7-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Under The willing, Anvil had one person keeping arms on day 335 (low spirits, a faction against it), so arms alone can't be the answer.
 - Spiders, afanc and walking dead need stand-in art (Slice 10 lists the real art).
 - Anything new on the Laws or Build sheet needs its row wired by hand (the raids build found two laws missing).
+
+## Build, beasts and breaches (V-440, 2026-12-26)
+
+Engine module `below` (`src/engine/below/MODULE.md`), content `below.json`; the wall work is land `cavewall.ts`, the fight herding `raiders.ts`. Built as q1 to q3 and the defaults above, with these points settled in the build:
+
+- **Numbers:** spiders 3 to 5, one boar (counts for 4 in a fight, takes 3 deep wounds), one afanc. They come up at 01:00. Two stone and 90 minutes a gap. One breach at a time, and none begins while Wall up is ordered.
+- **What they make for:** the nearest kept beast, else the food store; the boar always the store.
+- **Wounds:** a great beast keeps its deep wounds between comings, so several nights can finish it. Spiders killed stay dead.
+- **Names:** nobody is told what lives in a cave before a sign or a coming: until then the lines and the Caves row say "something". A cave left for the deep unseen is only said to have gone quiet.
+- **Walls:** the last stone waits while anyone is inside or beyond. A cave reached only through another needs no wall of its own and is shown as "Cut off"; a breach from it ends with that wall. A shaft whose only vein lies behind walls waits for them to come down; no new one is planned. The stone is had back.
+- **The search for ore** passes over a tunnel a breach holds and comes back to it later.
+- **The card** has three plates: Wall the cave up, Let the willing keep arms, Say nothing.
+- **Not built:** real art (stand-ins until Slice 10).
+
+Measured on the build, settings left alone, beside main `3ff7817` (runner and data in the project files `vulcan/p8-s7-build/`):
+
+| 784 days, main / build | `anvil/1` | `smoke/2` | `tallow/1` |
+| --- | --- | --- | --- |
+| Living at the end | 12 / 14 | 14 / 14 | 11 / 11 |
+| Died | 4 / 3 | 1 / 1 | 0 / 0 |
+| Threats drawn | an outbreak / a fire threat that lapsed (both day 430) | none / none | none / none |
+| Times a cave was opened (old bones only) | 8 (4) | 2 (1) | 0 (0) |
+| Breaches | 0 | 0 | 0 |
+
+Breaches brought on by hand in Anvil (days counted from the start of each run):
+
+| | Leave open | The willing keep arms | Wall up |
+| --- | --- | --- | --- |
+| 4 spiders, from day 420, due in 7 days (60 for the willing) | sign on day 2; up on 7 and 36, a beast each time | bell rung on day 60; a beast taken; gone to the deep on 84 | 7 gaps in 3 caves shut by day 29, this one on day 5; never came up |
+| A great boar, from day 560, due in 14 | dug its way up on 14 and 43, 40 turnips each time | sign on 20; up on 47 and 76, 40 vegetables each time | 1 gap shut within the first day; never came up |
+
+- **Misses:** (1) no breach came by itself in these runs, so how often they come rests on the kind's weight and is left to the Phase 8 balance. (2) Nobody stood against any of them: they come at 01:00, few keep arms, and the feeding went unseen even with the bell rung. The tests see them fought and killed; these runs did not. (3) With no levers pulled a breach costs little: a beast or 40 vegetables a month.
+- **Saves** from before do not open (content and tables changed).
