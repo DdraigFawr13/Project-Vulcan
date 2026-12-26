@@ -146,7 +146,9 @@ function burn(g: CanvasRenderingContext2D, fire: Fire, frame: number): void {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, g.canvas.width, g.canvas.height);
   g.translate(ROOM.side, ROOM.up);
-  for (let i = 0; i < 90 * heat; i += 1) smoke(g, w, i, frame);
+  // A rick or a woodpile is a few pixels wide: smoke by its width, up to a house's.
+  const puffs = Math.min(90, w * 2) * heat;
+  for (let i = 0; i < puffs; i += 1) smoke(g, w, i, frame);
   const spots = flameSpots(w, h);
   const lit = Math.max(3, Math.ceil(spots.length * Math.min(1, heat * 1.3)));
   // Back to front, so a flame nearer the viewer stands before one behind it.
@@ -158,7 +160,7 @@ function burn(g: CanvasRenderingContext2D, fire: Fire, frame: number): void {
     const height = (FLAME.low + noise(k, frame >> 1) * FLAME.high) * size;
     flame(g, x, y, height, FLAME.wide * (0.5 + 0.5 * size), frame + k * 5);
   }
-  for (let i = 0; i < 95 * heat; i += 1) {
+  for (let i = 0; i < Math.min(95, w * 2) * heat; i += 1) {
     const at = frame / 14 + noise(i, 7);
     const [age, turn] = [at % 1, Math.floor(at)];
     g.fillStyle = i % 3 ? '#ffb066' : '#ffe9b0';

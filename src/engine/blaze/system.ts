@@ -11,6 +11,7 @@ import { burn, fetchOut, roofFalls } from './rescue.ts';
 import { lightning, takeFireDay } from './spark.ts';
 import { burnDown, douse, spread } from './spread.ts';
 import { BLAZE_TABLES, blazeNow, burningNow } from './tables.ts';
+import { showFire } from './testfire.ts';
 import { called } from './things.ts';
 import { answerFire, fireBell, flowNow, fromFire, hearBell, standDown } from './water.ts';
 
@@ -56,6 +57,8 @@ export const blazeSystem: System = {
   ],
   // The last lightning line looked at.
   initialState: { boltSeen: 0 },
+  // Test mode only: a fire begun at once for the screens' check.
+  commands: { showFire: (ctx, _command, cause) => showFire(ctx, cause) },
   run(ctx) {
     if (ctx.world.tick % TICKS_PER_HOUR === 0) {
       mend(ctx);

@@ -13,4 +13,5 @@ Detail: `docs/FIRE_AND_FAMINE.md`.
 - **State owned:** tables `blaze`, `burning`, `bucket`, `burnt`; state `boltSeen`.
 - **Read by others as data:** build `burntrows.ts`, defence (a ring for a fire shelters nobody), card (`bell` lever), worker `burning.ts`.
 - **Invariants:** no child is caught by a fire or carries water; nobody is ordered (V-041); fields and woods never burn; draws only from `blaze`.
+- **Test tool:** `testfire.ts` (`showFire`, refused outside test mode).
 - **Tests:** `blaze.test.ts`.

@@ -247,6 +247,7 @@ describe('carpentry and furniture', () => {
       'showMagic', // P7 Slice 9: the magic the screens show, test mode only
       'showFight', // P8 Slice 3 part 4: a fight on the map, test mode only
       'showRaid', // P8 Slice 5: a raid begun at once, test mode only
+      'showFire', // P8 Slice 6: a house on fire, test mode only
     ];
     const kinds = SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {}));
     expect(kinds.filter((k) => !levers.includes(k) && !tools.includes(k))).toEqual([]);

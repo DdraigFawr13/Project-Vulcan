@@ -42,7 +42,7 @@ function pictureOf({ command }: Plate): string {
   if (kind === 'setLaw') return data['law'] === 'sickness' ? 'choice-bed' : 'choice-law';
   if (kind === 'letStand') return 'choice-law';
   if (kind === 'setBuild') return 'choice-build';
-  return kind === 'hearSecret' ? 'bell' : 'choice-ask';
+  return kind === 'hearSecret' || kind === 'ringBell' ? 'bell' : 'choice-ask';
 }
 
 function patchOf(picture: string, dye?: string): HTMLElement {
@@ -207,7 +207,8 @@ export class DecisionCard {
   }
 
   private dye(p: Plate): string {
-    const at = this.card!.plates.indexOf(p);
+    // By id: a newer snapshot's card has the same plates as new objects.
+    const at = this.card!.plates.findIndex((other) => other.id === p.id);
     return `var(--dye-${p.command ? DYES[at % DYES.length]! : NOTHING})`;
   }
 

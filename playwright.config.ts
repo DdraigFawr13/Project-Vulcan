@@ -11,7 +11,7 @@ const chromium = {
 
 /** Specs whose jumps run weeks of play at once, or that time the page against the wall clock:
  * they run after the rest (in CI, in a job of their own). */
-const ALONE = /(hunger|discover|loadhitch|asks|lord|felt|magic4|cards|purpose|why)\.spec\.ts$/;
+const ALONE = /(hunger|discover|loadhitch|asks|lord|felt|magic4|cards|purpose|why|fire)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: './tests/browser',
