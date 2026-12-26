@@ -219,5 +219,11 @@
   {"id":"fey-back","mood":-2,"decayDays":33600,"text":"Was a year and a day with the Fair Folk","weight":8,"thoughts":["It was only a night. It was only a night."]},
   {"id":"promise-broken","mood":-5,"decayDays":672,"text":"The valley broke what it promised me","weight":8,"thoughts":["They promised me. They all stood there and promised.","I will not ask this valley for anything again."]},
   {"id":"promise-carried","mood":-3,"decayDays":336,"text":"The valley broke what it promised {about}","weight":6,"thoughts":["{about} would have been ashamed of us."]},
-  {"id":"aim-met","mood":4,"decayDays":14,"text":"We did what we set out to do this season","weight":1,"thoughts":["We said we would, and we did."]}
+  {"id":"aim-met","mood":4,"decayDays":14,"text":"We did what we set out to do this season","weight":1,"thoughts":["We said we would, and we did."]},
+  {"id":"burned-out","mood":-12,"decayDays":84,"text":"The fire took my home","weight":7,"thoughts":["I still smell the smoke.","Everything we had was under that roof."]},
+  {"id":"fought-the-fire","mood":6,"decayDays":28,"text":"Carried water to the fire with the others","weight":2,"thoughts":["We stood in one line, all of us."]},
+  {"id":"pulled-from-fire","mood":8,"decayDays":336,"text":"{about} carried me out of the fire","weight":8,"thoughts":["{about} came in for me."]},
+  {"id":"fire-blamed","mood":-6,"decayDays":336,"text":"{about}'s fire burned us","weight":6,"thoughts":["{about} left it burning. {about} did that."]},
+  {"id":"fire-forgiven","mood":2,"decayDays":28,"text":"Told {about} the fire could have been anyone's","weight":2},
+  {"id":"fire-shame","mood":-10,"decayDays":84,"text":"It was my fire that did it","weight":7,"thoughts":["If I had only banked it."]}
 ]

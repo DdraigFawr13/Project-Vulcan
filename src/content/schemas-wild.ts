@@ -280,6 +280,8 @@ export const FIGHT_SCHEMAS = {
           quiet: text,
           player: text,
           home: text,
+          fire: text,
+          fireOut: text,
         },
         calm: text,
       }),

@@ -131,6 +131,14 @@ function secretCommand({ world, content, e }: LeverArgs): Made {
   return { kind: 'hearSecret', data: { path: row.id } };
 }
 
+/** The bell for a fire still burning, unless it rings or everyone has come already. */
+const bellCommand = ({ world }: LeverArgs): Made =>
+  !world.systems['defence']?.['ring'] &&
+  tableOf(world, 'blaze').some((b) => b['state'] === 'burning' && !b['bell']) && {
+    kind: 'ringBell',
+    data: { on: 1 },
+  };
+
 /** Said on a card that offers the moot (V-406): a first-time player does not know the word. */
 const MOOT = ' The moot is where all the grown-ups meet to talk.';
 
@@ -144,6 +152,7 @@ const LEVER_COMMANDS: Record<CardLever, (a: LeverArgs) => Made> = {
   stand: factionCommand,
   build: buildCommand,
   secret: secretCommand,
+  bell: bellCommand,
 };
 
 /** The command a plate makes now, or undefined when it would change nothing (or is Say nothing). */

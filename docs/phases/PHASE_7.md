@@ -60,7 +60,7 @@ Mock-up: Engine (who taught whom, books read, the hedge-witch's visits and stays
 Mock-up: Engine (casts by spell and trade, rest spent, overcasts, a hard winter's warmed hall). Done when: a warmed room shows in temperature and the caster's rest (P7.3); a cast never exceeds the spell's or the tier's uses a day unless overcast; overcasting can end in the burnt-out path; no child overcasts (V-332).
 
 - Waits for: Slice 2.
-- Reading list: `docs/MAGIC.md`; `docs/SPELLS_AT_WORK.md`; `src/engine/needs/MODULE.md`; `src/engine/fire/MODULE.md`; `src/engine/crafts/MODULE.md`; `src/engine/calling/MODULE.md`; `src/engine/dark/MODULE.md`
+- Reading list: `docs/MAGIC.md`; `docs/SPELLS_AT_WORK.md`; `src/engine/fire/MODULE.md`; `src/engine/crafts/MODULE.md`; `src/engine/calling/MODULE.md`; `src/engine/dark/MODULE.md`
 
 ### Slice 4: magic seen
 

@@ -15,7 +15,7 @@ export interface TemperDef {
 export interface ThreatKindDef {
   id: string;
   weight: number;
-  cause: 'neighbour';
+  cause: 'neighbour' | 'dry';
   defences: boolean;
 }
 
@@ -46,7 +46,8 @@ export interface StorytellerDef {
 }
 
 /** How a decision card's choice acts (Phase 8P Slice 2, V-392): a lever already in the game. */
-export type CardLever = 'law' | 'stock' | 'ask' | 'half' | 'grant' | 'stand' | 'build' | 'secret';
+export type CardLever =
+  'law' | 'stock' | 'ask' | 'half' | 'grant' | 'stand' | 'build' | 'secret' | 'bell';
 
 /** One choice on a card; with no `lever` it is Say nothing. */
 export interface CardPlateDef {

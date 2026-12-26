@@ -3,9 +3,9 @@
   "week": 7,
   "rest": 84,
   "open": 1,
-  "exempt": ["attack", "tribute", "turned", "dream", "village", "ask"],
-  "always": ["tribute"],
-  "first": ["winter", "tribute", "attack"],
+  "exempt": ["fire", "attack", "tribute", "turned", "dream", "village", "ask"],
+  "always": ["fire", "tribute"],
+  "first": ["fire", "winter", "tribute", "attack"],
   "level": 2,
   "winter": { "month": "Leaffall" },
   "feud": { "days": 14, "hour": 20, "dry": "the tavern is dry", "none": "there is no tavern to meet at" },
@@ -103,6 +103,19 @@
         { "id": "haggle", "lever": "law", "law": "tribute", "to": "haggle", "name": "Offer them half", "cost": "Tribute law to {setting}. They take half only if as many of us keep arms as the {count} of them, and {arms}. {voice}" },
         { "id": "refuse", "lever": "law", "law": "tribute", "to": "refuse", "name": "Refuse them", "cost": "Tribute law to {setting}. We give nothing, and on {date} the {count} of them come in to take it. {Arms}. {voice}" },
         { "id": "none", "name": "Say nothing", "cost": "The Tribute law stands at {stands}. {voice}" }
+      ]
+    },
+    {
+      "id": "fire",
+      "name": "a house on fire",
+      "lines": ["blaze.began"],
+      "kicker": "Fire",
+      "title": "Fire: {what}",
+      "body": "{spark}{whose}.{weather} Whoever sees it raises the cry, and the bold of those near carry water.",
+      "plates": [
+        { "id": "bell", "lever": "bell", "name": "Ring the bell", "cost": "Every grown-up who can comes to carry water, woken if asleep. All other work stops until it is out, and some may be scorched." },
+        { "id": "frugal", "lever": "law", "law": "hearths", "to": "frugal", "name": "Keep fewer fires", "cost": "Hearths law to {setting}. It does nothing for this fire, but fewer hearths burn with nobody in. Rooms are colder. {who}" },
+        { "id": "none", "name": "Say nothing", "cost": "Those near fight it by themselves. The bell rings by itself only if it reaches another house." }
       ]
     },
     {

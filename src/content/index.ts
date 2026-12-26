@@ -68,6 +68,7 @@ import cards from './data/cards.json';
 import purpose from './data/purpose.json';
 import lives from './data/lives.json';
 import raids from './data/raids.json';
+import blaze from './data/blaze.json';
 import work from './data/work.json';
 import worship from './data/worship.json';
 import type { Infer } from './schema';
@@ -151,6 +152,7 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
   purpose,
   lives,
   raids,
+  blaze,
   work,
   worship,
 };

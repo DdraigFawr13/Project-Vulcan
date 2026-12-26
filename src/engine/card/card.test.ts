@@ -89,6 +89,7 @@ describe('decision cards', () => {
           'build',
           'half',
           'secret',
+          'bell',
           undefined,
         ]).toContain(p.lever);
     const v = valley();

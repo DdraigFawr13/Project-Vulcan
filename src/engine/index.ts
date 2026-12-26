@@ -43,6 +43,7 @@ import { callingSystem } from './calling/index.ts';
 import { darkSystem } from './dark/index.ts';
 import { storySystem } from './story/index.ts';
 import { raidSystem } from './raid/index.ts';
+import { blazeSystem } from './blaze/index.ts';
 import { turningSystem } from './turning/index.ts';
 import { townPathSystem } from './townpath/index.ts';
 import { giftSystem } from './gift/index.ts';
@@ -171,6 +172,7 @@ export const SYSTEMS: readonly System[] = [
   darkSystem,
   storySystem,
   raidSystem,
+  blazeSystem,
   turningSystem,
   townPathSystem,
   bigworkSystem,
