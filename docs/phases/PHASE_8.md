@@ -12,8 +12,8 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); built in 4 parts (bell, posts, racks, the fight's look) V-384 to V-387
 - [x] Slice 4, the storyteller (engine): mock-up V-380 (`docs/STORYTELLER.md`); built 2026-12-22 (V-388)
 - [x] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); fence, gate, traps built (V-389), raids (V-432, V-433)
-- [ ] Slice 6, fire, outbreak and famine (engine): mock-up round `questions-p8-s6-1` answered by recommendation 2026-12-21 (V-383, `docs/FIRE_AND_FAMINE.md`); waits for 8P
-- [ ] Slice 7, below: cave beasts, breaches, the restless dead (engine)
+- [ ] Slice 6, fire, outbreak and famine (engine): mock-up V-383 (`docs/FIRE_AND_FAMINE.md`)
+- [ ] Slice 7, below: beasts, breaches, the restless dead (engine): mock-up `questions-p8-s7-1` answered by recommendation (V-434, `docs/BELOW.md`)
 - [ ] Slice 8, magic in the fight (engine)
 - [ ] Slice 9, dragons (UI)
 - [ ] Slice 10, threats on screen (UI)
@@ -82,7 +82,7 @@ Mock-up: Engine. Done when: fire spreads by material and weather in a table (P8.
 
 Mock-up: Engine. Done when: breaches happen only where mining opened a cave (P8.4); under Burn the necromancer raises no host; no child's grave is raised.
 
-- Reading list: `docs/THREATS.md`; `docs/INTO_THE_MOUNTAINS.md`; `docs/THE_DEAD_AND_FEY.md`; `src/engine/workings/MODULE.md`; `src/engine/wild/MODULE.md`; `src/engine/dark/MODULE.md`
+- Reading list: `docs/THREATS.md`; `docs/BELOW.md`; `docs/THE_DEAD_AND_FEY.md`; `src/engine/workings/MODULE.md`; `src/engine/wild/MODULE.md`; `src/engine/dark/MODULE.md`
 
 ### Slice 8: magic in the fight
 
