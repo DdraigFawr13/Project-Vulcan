@@ -4,6 +4,7 @@
 // `weigh` now, up to three by name and then a count, and is a guess, since minds change. For the
 // Militia law only those fit to keep arms are counted. Templates are content (`cards.words`).
 import {
+  countWord,
   list,
   type CardWordsDef,
   type EngineContent,
@@ -14,16 +15,18 @@ import { halfOf, heldGoods } from '../asks/index.ts';
 import { fitForArms, inMilitia, MILITIA } from '../defence/index.ts';
 import { alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { foodDays } from '../goods/index.ts';
-import { lawDef, weigh, type Answer } from '../law/index.ts';
+import { foodDays, haveOf } from '../goods/index.ts';
+import { cupsHeld } from '../inn/index.ts';
+import { answered, lawDef, weigh, type Answer } from '../law/index.ts';
 import { keptBooks } from '../teach/index.ts';
 import { fillCard } from './words.ts';
 
 /** More than this many are counted, not named. */
 const NAMED = 3;
 
-export const countWord = (content: EngineContent, n: number): string =>
-  content.annals.counts[n] ?? String(n);
+/** How much of `good` the valley holds: ale as cups in its casks. */
+export const heldOf = (world: WorldState, content: EngineContent, good: string): number =>
+  good === content.tavern.stock ? cupsHeld(world) : haveOf(world, content, good);
 
 /** What the valley holds of what ask `a` wants. */
 const heldFor = (world: WorldState, content: EngineContent, a: EntityRow): number =>
@@ -61,7 +64,8 @@ export function priceOf(
 /** What is kept when ask `a` is let go ("We keep all 22."); '' with none to keep. */
 export function keepOf(world: WorldState, content: EngineContent, a: EntityRow): string {
   const have = a['tool'] || a['good'] === 'guest' ? 0 : heldFor(world, content, a);
-  return have ? fillCard(content.cards.words.keep, { have: String(have) }) : '';
+  const { keep, keepOne } = content.cards.words;
+  return have ? fillCard(have === 1 ? keepOne : keep, { have: String(have) }) : '';
 }
 
 /** Up to three by name, else how many. */
@@ -85,7 +89,7 @@ export function whoWould(
   setting: string,
 ): string {
   const s = lawDef(content, id)?.settings.find((x) => x.id === setting);
-  if (!s) return '';
+  if (!s || !answered(content, id, s)) return '';
   const arms = id === MILITIA;
   const who = arms ? content.cards.words.arms : content.cards.words.who;
   const by: Record<Answer, string[]> = { obeys: [], grumbles: [], refuses: [] };

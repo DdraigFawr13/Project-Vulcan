@@ -10,6 +10,7 @@ import {
   inBook,
   knowersOf,
   knowsOf,
+  countWord,
   list,
   methodDef,
   personName,
@@ -64,8 +65,7 @@ function puzzleView(world: WorldState, p: EntityRow): PersonWaysView['puzzle'] {
 }
 
 /** "two hints", "one hint". */
-const hintsWord = (n: number): string =>
-  `${content.annals.counts[n] ?? n} hint${n === 1 ? '' : 's'}`;
+const hintsWord = (n: number): string => `${countWord(content, n)} hint${n === 1 ? '' : 's'}`;
 
 /** One way `p` knows: how they came by it, when, and what it does. */
 function knownRow(world: WorldState, k: EntityRow): WayRow | undefined {

@@ -46,6 +46,22 @@ describe('content', () => {
     ]);
   });
 
+  it('refuses a card plate for a law, level or case that does not exist', () => {
+    const broken = copy();
+    const plate = (kind: string, id: string) =>
+      broken.cards.kinds.find((k: any) => k.id === kind).plates.find((p: any) => p.id === id);
+    plate('path', 'fine').to = 'fined';
+    plate('path', 'ale').cases = ['drunk'];
+    plate('hard', 'firewood').under = 'heaps';
+    plate('ask', 'take').for.king = 'x';
+    expect(validateContent(broken).sort()).toEqual([
+      'cards.ask.take.for: no "king"',
+      'cards.hard.firewood: no "heaps"',
+      'cards.path.ale.cases: no "drunk"',
+      'cards.path.fine: no "fined"',
+    ]);
+  });
+
   it('refuses a calendar the clock cannot count with', () => {
     const broken = copy();
     broken.calendar.monthsPerYear = 14;

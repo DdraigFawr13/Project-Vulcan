@@ -3,7 +3,13 @@
 // a person (V-041): it takes an ask up at a priority of 1 to 4, or lets it pass. A taken-up ask is
 // work (crafts askwork.ts); what it wants is set apart in the tithe barn (goods asks.ts). On its day
 // the asker's side settles it: done, late, or passed, each a line; what that costs is theirs.
-import type { EngineContent, EntityRow, GoodAskDef, WorldState } from '../core/index.ts';
+import {
+  countWord,
+  type EngineContent,
+  type EntityRow,
+  type GoodAskDef,
+  type WorldState,
+} from '../core/index.ts';
 import { addEntity, alive } from '../entity/index.ts';
 import { askSpot } from '../build/index.ts';
 import { emptyAsk, foodDays, haveOf, heldOf, layItem, layTool, restOf } from '../goods/index.ts';
@@ -47,7 +53,7 @@ export function wantsOf(
   const held = def.share ? heldGoods(world, content, def.good ?? '') : 0;
   const count = Math.max(def.count ?? 1, Math.ceil((held * (def.share ?? 0)) / 100));
   return {
-    what: def.what.replace('{count}', content.annals.counts[count] ?? String(count)),
+    what: def.what.replace('{count}', countWord(content, count)),
     count,
     ...(def.tool && { tool: def.tool }),
     ...(def.good && { good: def.good }),

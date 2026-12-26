@@ -75,6 +75,7 @@ export interface CardWordsDef {
   make: string;
   bed: string;
   keep: string;
+  keepOne: string;
   armed: string;
   unarmed: string;
   who: Readonly<Record<'start' | 'all' | 'obeys' | 'grumbles' | 'refuses', string>>;

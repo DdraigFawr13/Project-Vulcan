@@ -75,7 +75,7 @@ describe("the season's aims", () => {
     expect(aimOffers(w, content)).toEqual([]);
   });
 
-  describe('the store never runs empty before the harvest', () => {
+  describe('the store never runs empty this spring', () => {
     /** A spring with `days` days of food in store, and nothing else to eat. */
     const spring = (days: number) => {
       const v = valley(4);

@@ -153,7 +153,7 @@ export function nowWords(world: WorldState, content: EngineContent, row: EntityR
   });
 }
 
-/** Aim `row`'s name ("Sixty firewood before the snow"). */
+/** Aim `row`'s name ("Five warm sets of clothes"). */
 export const aimName = (world: WorldState, content: EngineContent, row: EntityRow): string =>
   aimWords(world, content, aimDef(content, row['kind']).name, {
     ...{ n: row['from'] as number, of: row['of'] as number, ask: row['ask'] as number },

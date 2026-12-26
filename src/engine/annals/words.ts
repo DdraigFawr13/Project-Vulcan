@@ -1,6 +1,7 @@
 // The recap's small words (V-191): a template filled from a line's data, counts in words, nouns by
 // count, and the sentence each kind of kept line makes.
 import {
+  countWord,
   isName,
   list,
   namesTakeNoThe,
@@ -20,10 +21,6 @@ export const fill = (template: string, words: Words): string =>
     const low = k.charAt(0).toLowerCase() + k.slice(1);
     return low in words ? cap(String(words[low])) : '';
   });
-
-/** `n` in words while content has a word for it. */
-export const countWord = (content: EngineContent, n: number): string =>
-  content.annals.counts[n] ?? String(n);
 
 /** The form of `forms` for count `n`, the last for every larger count. */
 const formOf = (content: EngineContent, forms: readonly string[], n: number): string =>

@@ -58,8 +58,7 @@ Offered at each season's turn from the first summer: two or three, fewer or none
 | Aim | Offered when | Lever | Met when (first guess) |
 | --- | --- | --- | --- |
 | A home for every household | someone has none and none is being built | houses first, wood Plenty | everyone has one |
-| Firewood before the snow | autumn, under 12 for each person (V-428) | firewood Plenty, kept until spring | that many ready on autumn's last day (V-426) |
-| Herbs on the shelf | summer, under 6 for each person (V-428) | herbs Plenty | that many ready on summer's last day (V-426) |
+| The store never runs empty this spring (V-430) | spring, under 28 days of food | Rations Short, Strangers Closed | food in store on spring's last day, and never run out since |
 | Five warm sets of clothes | autumn or winter (V-426), 3 spare or fewer | clothes Plenty | 5 ready on the season's last day (V-426) |
 | Give a village or shrine what it asks | an open ask the valley can hand over in time | `takeAsk` first; stays taken up after the season | handed over |
 | Fill an empty bed | not winter (V-426), 4 beds free, food in store and the door not open already (V-428) | Strangers Open door | one newcomer stays |

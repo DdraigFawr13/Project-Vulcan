@@ -76,6 +76,7 @@ export const STORY_SCHEMAS = {
     }),
     words: obj({
       ...{ held: text, short: text, lack: text, food: text, make: text, bed: text, keep: text },
+      keepOne: text,
       ...{ armed: text, unarmed: text, who: sides, arms: sides },
     }),
     kinds: list(

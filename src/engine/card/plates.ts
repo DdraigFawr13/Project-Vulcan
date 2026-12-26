@@ -28,7 +28,7 @@ import {
   settingName,
   stepTowards,
 } from './fields.ts';
-import { whoWould } from './price.ts';
+import { heldOf, whoWould } from './price.ts';
 import { fillCard, type Fields } from './words.ts';
 
 export interface PlateCommand {
@@ -175,7 +175,7 @@ function leverFields(
   const { law, setting, good, level } = (command?.data ?? {}) as Record<string, string>;
   if (command?.kind === 'setStock')
     return {
-      have: String(haveOf(world, content, good!)),
+      have: String(heldOf(world, content, good!)),
       level: String(stockCount(content, good!, level!)),
     };
   if (command?.kind !== 'setLaw') return {};

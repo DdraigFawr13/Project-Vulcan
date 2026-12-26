@@ -82,22 +82,16 @@ describe('what a card offers', () => {
     for (const k of content.cards.kinds) {
       const acts = k.plates.filter((p) => p.lever);
       const costs = acts.flatMap((p) => [p.cost, ...Object.values(p.for ?? {})]);
-      if (acts.length < 2) for (const c of costs) expect(c, k.id).toMatch(/\{\w+\}/);
+      if (acts.length < 2)
+        for (const c of costs) expect(c, k.id).toMatch(/\{(price|who|have|level|others)\}/);
       expect(k.plates.at(-1), k.id).toMatchObject({ id: 'none' });
       // No more than two acts on any one card.
       const cases = new Set(acts.flatMap((p) => p.cases ?? []));
       for (const c of [...cases, ''])
-        expect(acts.filter((p) => !p.cases || p.cases.includes(c)).length, k.id + c).toBeLessThan(
-          k.id === 'ask' ? 4 : 3,
-        );
-      for (const p of acts) {
-        const { settings } = content.laws.laws.find((l) => l.id === p.law) ?? { settings: [] };
-        if (p.lever === 'law')
-          for (const s of [p.to!, ...(p.from ?? [])])
-            expect(settings.map((x) => x.id)).toContain(s);
-        const stock = content.work.stock.find((x) => x.good === p.good);
-        if (p.lever === 'stock') expect(stock?.levels.map((l) => l.id)).toContain(p.to);
-      }
+        expect(
+          acts.filter((p) => !p.cases || p.cases.includes(c)).length,
+          k.id + c,
+        ).toBeLessThanOrEqual(2);
     }
   });
 
@@ -133,7 +127,7 @@ describe('what a card offers', () => {
     const want = { what: 'a fifth of your food', good: 'food', count: give, kind: 'food' };
     const { by } = card(v, 'village', asks(v, 'neighbour.asked', want));
     const left = Math.floor((days * (food - give)) / food);
-    expect(by['take']!.cost).toContain(`${days} days of eating become ${left}`);
+    expect(by['take']!.cost).toContain(`days of eating go from ${days} to ${left}`);
     const bed = asks(
       v,
       'guest.asked',
@@ -142,7 +136,7 @@ describe('what a card offers', () => {
     );
     const with1 = foodDays(v.w, content, people(v.w).length + 1).days;
     expect(card(v, 'turned', bed).by['take']!.cost).toContain(
-      `${days} days of eating become ${with1}`,
+      `days of eating go from ${days} to ${with1}`,
     );
   });
 
@@ -160,24 +154,56 @@ describe('what a card offers', () => {
     expect(from('lord', 'lord.asked')).toEqual(['take', 'none']);
   });
 
-  it('says who would keep arms, by name up to three, and only of those fit to', () => {
+  it('says who would keep arms, by name up to three, then by count, and only of those fit to', () => {
     const v = valley();
-    const [hurt] = people(v.w) as [EntityRow];
-    const said = whoWould(v.w, content, 'militia', 'willing');
+    const willing = content.laws.laws.find((l) => l.id === 'militia')!.settings[1]!;
+    // Only the willing keep arms under The willing: a grumbler does not.
+    const yes = () =>
+      people(v.w)
+        .filter((p) => fitForArms(v.w, content, p))
+        .filter((p) => weigh(v.w, content, p.id, willing).answer === 'obeys')
+        .map((p) => p['name'] as string);
+    const said = () => whoWould(v.w, content, 'militia', 'willing');
+    /** The first `n` of the grown are for it by nature, the rest against. */
+    const all = people(v.w).filter((p) => fitForArms(v.w, content, p));
+    const lean = (n: number) => {
+      v.w.entities['trait'] = [];
+      all.forEach((p, k) => {
+        for (const trait of k < n ? ['hot-tempered', 'hardy', 'steady'] : ['melancholic'])
+          addEntity(v.w, 'trait', { person: p.id, trait });
+      });
+    };
+    lean(4);
+    expect([all.length > 4, yes().length]).toEqual([true, 4]);
+    expect(said()).toMatch(/^By our guess four would keep arms; /);
+    lean(3);
+    expect(yes()).toEqual(all.slice(0, 3).map((p) => p['name'] as string));
+    for (const name of yes()) expect(said().split(';')[0]).toContain(name);
+    const hurt = all[0]!;
+    expect(said()).toContain(hurt['name'] as string);
     addEntity(v.w, 'ill', {
       ...{ person: hurt.id, ill: 'flux', state: 'sick', line: v.w.begunEvent, how: 'test' },
       ...{ caught: 0, shows: 0, ends: 1e9, crisis: 0, grave: 0, cause: v.w.begunEvent },
     });
-    const willing = content.laws.laws.find((l) => l.id === 'militia')!.settings[1]!;
-    const fit = people(v.w).filter((p) => fitForArms(v.w, content, p));
-    expect(fit).not.toContain(hurt);
-    const yes = fit.filter((p) => weigh(v.w, content, p.id, willing).answer === 'obeys');
-    const now = whoWould(v.w, content, 'militia', 'willing');
-    expect(now).toMatch(/^By our guess /);
-    expect(now).not.toBe(said);
-    expect(now).not.toContain(hurt['name'] as string);
-    if (yes.length && yes.length <= 3)
-      for (const p of yes) expect(now.split(';')[0]).toContain(p['name'] as string);
+    expect(said()).not.toContain(hurt['name'] as string);
+  });
+
+  it('names nobody for a law that is answered only when a case splits the valley, or its start', () => {
+    const { w } = valley();
+    expect(whoWould(w, content, 'strangers', 'closed')).toBe('');
+    expect(whoWould(w, content, 'feasts', 'customary')).toBe('');
+    expect(whoWould(w, content, 'feasts', 'few')).toMatch(/^By our guess /);
+  });
+
+  it('counts the cups in the casks for ale', () => {
+    const v = valley();
+    const at = { x: 1, y: 1, z: 0, line: v.w.begunEvent };
+    const piece = addEntity(v.w, 'furniture', { ...at, kind: 'ale-cask', state: 'built' });
+    addEntity(v.w, 'keg', { piece, drink: 'ale', cups: 14, ready: 0, line: v.w.begunEvent });
+    const line = v.ctx.emit('turning.point', {
+      data: { kind: 'hard', what: 'x', season: 'winter', trouble: 'theft and blows' },
+    });
+    expect(card(v, 'hard', line).by['ale']!.cost).toContain('Cups left in the casks: 14.');
   });
 
   it('of an attack is the willing or everyone, and only everyone once the willing keep arms', () => {

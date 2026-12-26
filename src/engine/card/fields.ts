@@ -6,6 +6,7 @@ import {
   list,
   pronouns,
   TICKS_PER_DAY,
+  countWord,
   type CardKindDef,
   type EngineContent,
   type EntityRow,
@@ -16,7 +17,7 @@ import { alive, tableOf, entityOf } from '../entity/index.ts';
 import { elderOf, factionsOf } from '../colony/index.ts';
 import { grown } from '../family/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
-import { armedNow, bedPrice, countWord, keepOf, priceOf } from './price.ts';
+import { armedNow, bedPrice, keepOf, priceOf } from './price.ts';
 import { cap, type Fields } from './words.ts';
 
 /** The person a card raised by `e` is about: its kind's `actor` for the line, else the first. */

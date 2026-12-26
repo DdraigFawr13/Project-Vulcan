@@ -1,6 +1,6 @@
 // Public surface of the law system.
 export { decree, lawSystem } from './system.ts';
-export { answerNow, grudged, LAW_TABLES } from './answer.ts';
+export { answered, answerNow, grudged, LAW_TABLES } from './answer.ts';
 export {
   customaryHours,
   hoursFor,

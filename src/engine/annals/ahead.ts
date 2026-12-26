@@ -2,7 +2,7 @@
 // already has: the store against the days to the next harvest, who still lies sick, a hungry
 // pack, and a smith with no metal. It gives each season a reason to carry on. Each sentence cites
 // the line that set it going, or the season's turn.
-import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
+import { countWord, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
 import { alive, personName } from '../entity/index.ts';
 import { daysToHarvest, foodDays, haveOf } from '../goods/index.ts';
 import { illDef, illsOf } from '../health/index.ts';
@@ -12,7 +12,7 @@ import { cap, fill, midSentence, sentenceOf, type Words } from './words.ts';
 
 const days = (content: EngineContent, n: number): string =>
   fill(content.annals.ahead.days[Math.min(n, content.annals.ahead.days.length - 1)] ?? '{n}', {
-    n: content.annals.counts[n] ?? String(n),
+    n: countWord(content, n),
   });
 
 /** The store against the harvest: lasts, or runs out so many days short. */

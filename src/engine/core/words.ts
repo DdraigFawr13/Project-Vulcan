@@ -9,6 +9,10 @@ export const list = (items: readonly string[]): string =>
 export const itemName = (content: EngineContent, id: string): string =>
   content.items.find((i) => i.id === id)?.name ?? id;
 
+/** `n` in words while content has a word for it. */
+export const countWord = (content: EngineContent, n: number): string =>
+  content.annals.counts[n] ?? String(n);
+
 /** The same words with a small first letter, to go mid-sentence. */
 export const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 

@@ -7,6 +7,7 @@
 // secret (dark paths never open for a child). The card's own lines: the hungry winter's outlook,
 // and a feud's act `feud.days` after its turning point unless the tavern is dry.
 import { clockAt, TICKS_PER_DAY, type Command, type EntityRow } from '../core/index.ts';
+import { charge } from '../defy/index.ts';
 import { addEntity, alive, tableOf, entityOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { daysToHarvest, foodDays, stockOf, storeLasts } from '../goods/index.ts';
@@ -110,7 +111,9 @@ function act(ctx: SystemContext, t: EntityRow): void {
   if (!a || !b || !grown(world, content, a) || !grown(world, content, b)) return;
   const cause = t['line'] as number;
   if (readyKeg(world)) {
-    blows(ctx, a, b, [cause]);
+    // The one struck speaks of it at the moot, where the Punishment law punishes blows (V-430).
+    const line = blows(ctx, a, b, [cause]);
+    charge(ctx, a, 'brawled', { caught: line, deed: line }, [b], { victim: b.id });
     return;
   }
   // The dry tavern cites what keeps it dry: the ale's stock level (V-395).
