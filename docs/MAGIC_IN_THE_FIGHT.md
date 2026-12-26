@@ -61,3 +61,43 @@ Round `questions-p8-s8-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Spell strengths, the one in three, the courage penalty, the rest and the share turned are guesses to tune.
 - The map already shows a gold glint on a caster and a ring round a fight. The spell's own light is Slice 10's art.
 - `src/engine/gift/MODULE.md` is near its size cap; put new parts in their own file.
+
+## Build (V-443, 2026-12-26)
+
+Who may cast and what it costs is gift `fight.ts`; what a spell does to the foe is herding `magic.ts`; numbers and words are `fight.json` `magic`. Built as the answers and defaults above, with these points settled in the build:
+
+- **Out of the fight, not dead:** a foe that magic drives off or holds fast counts as gone when a side breaks, but it takes nothing from the store and, among the walking dead, is not laid for good. Only fire lays one.
+- **Beasts from below** flee fire. A great beast is harder to hold.
+- **Reaching** comes at the end of a round, once a fight for the side. It turns half the foes, an odd one by a coin. Two gifts let loose in one fight never fall on the same house or field.
+- **Told once:** one `gift.seen` a caster a fight, for the reach if they reached.
+- **The card** comes the first time, within 28 days of the fight, that at least one grown-up fears the caster and one thinks well of them.
+- **Not built:** real art and each spell's own shape (Slice 10).
+
+**Odds**, staged with the real engine: 400 fights a cell, eight spear raiders, one Gifted among those who stand. Fights won in 100, lowest to highest of the six schools:
+
+| Standing | No magic | Taught, Watch | Taught, Welcome | Untaught |
+| --- | --- | --- | --- | --- |
+| 2 | 1 | 18-20 | 15-31 | 8 |
+| 3 | 4 | 19-26 | 20-37 | 14 |
+| 4 | 12 | 42-52 | 43-64 | 24 |
+| 5 | 34 | 54-59 | 59-69 | 50 |
+
+**Staged raids** in the three valleys as they stood on day 300. Staged: the raid (`showRaid`), Tribute at Refuse, Militia at Every able, a spear each and one grown-up made a Gifted. In Tallow nobody was left the raiders' own kin. Fights held of those tried, over all six schools and four dice:
+
+| | `anvil/1`, Ghor, 7 raiders | `smoke/2`, Dvergar, 5 | `tallow/1`, Skarn, 4 |
+| --- | --- | --- | --- |
+| No magic | 0 of 4, nobody stood | 1 of 4, 2 deaths | 4 of 4, 4 deaths |
+| Taught, Welcome | 19 of 24 | 4 of 24 | 23 of 24 |
+| Taught, Watch | 21 of 24 | 14 of 24 | 24 of 24 |
+| Untaught | 0 of 8, nobody stood | 2 of 8 | 8 of 8 |
+| Reached (Welcome, Watch) | 5, 4 | 4, 16 | 9, 11 |
+
+- Nobody died in any staged raid with a Gifted in it.
+- A known spell counts as a weapon, which is why someone stood in Anvil at all.
+- In a wary valley Welcome costs those who would stand: Smoke held 4 of 24 against 14 under Watch.
+- Tallow's Gifted cast no small spell: worn out by the hour of the raid, they could only reach.
+- **Left alone** for 300 days, the three valleys had no raid and one Gifted between them, untaught. No run beside `main` was made.
+
+**For the balance slice:** raids and taught Gifted are both rare, so magic in a fight will be too. The card never came in a staged raid, since each valley is nearly one people; it needs a mixed one. Welcome in a wary valley may cost too much.
+
+Runner and data are in the project files `vulcan/p8-s8-build/`. Saves from before do not open.

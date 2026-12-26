@@ -7,7 +7,6 @@ export {
   burstInFight,
   castInFight,
   castsNow,
-  castsOpenly,
   fearsBeside,
   fightSpellOf,
   reachInFight,

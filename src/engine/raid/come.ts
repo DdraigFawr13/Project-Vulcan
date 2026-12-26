@@ -133,7 +133,7 @@ export function settle(ctx: SystemContext, raid: EntityRow): void {
       raid,
       seers.length > 0 || rung(ctx, raid),
       fought.ended === 'none' ? fought.ran : '',
-      fought.ended === 'none' ? 0 : fought.ran,
+      fought.ended === 'none' ? 0 : fought.off,
     );
   // Refused, those who came for their ask may fire an empty roof as they go (V-383).
   if (raid['answer'] === 'refuse' && raiders.some((x) => x['state'] === 'in'))

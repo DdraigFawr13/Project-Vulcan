@@ -220,7 +220,7 @@ export function lastResort(ctx: SystemContext, bout: Bout): void {
   m.broken = broken.length;
   if (struck && !m.loosed.some((l) => !l.reached))
     for (const p of holding) {
-      const l = burstInFight(ctx, bout.rng, p);
+      const l = burstInFight(ctx, bout.rng, p, m.loosed);
       if (!l) continue;
       letLoose(ctx, bout, l);
       break;
@@ -229,7 +229,7 @@ export function lastResort(ctx: SystemContext, bout: Bout): void {
   const half = holding.length * 2 <= bout.standers.length;
   for (const p of holding) {
     if (!half && !broken.some((q) => dear(ctx, p, q))) continue;
-    const l = reachInFight(ctx, p);
+    const l = reachInFight(ctx, p, m.loosed);
     if (l) return letLoose(ctx, bout, l);
   }
 }
@@ -246,9 +246,14 @@ export function settleMagic(ctx: SystemContext, bout: Bout, line: number): void 
     seenFighting(ctx, { p: l.p, g: l.g, spell, ...seen }, bout.standers, line);
   }
   for (const { c, ...how } of m.casts) {
-    if (m.loosed.some((l) => l.p.id === c.p.id)) continue;
-    told(ctx, c, how, bout.standers, bout.side.at, line);
+    if (m.loosed.some((l) => l.p.id === c.p.id)) stray(ctx, c, bout.side.at, line);
+    else told(ctx, c, how, bout.standers, bout.side.at, line);
   }
+}
+
+/** A flame lash cast at `at` may light dry thatch near by. */
+function stray(ctx: SystemContext, c: FightCaster, at: { x: number; y: number }, line: number) {
+  if (c.def.does === 'burn') strayFlame(ctx, at, ctx.content.fight.magic.spark, c.p.id, line);
 }
 
 /** One Gifted's casts once their fight's `line` is written: a flame may light dry thatch near by,
@@ -261,7 +266,7 @@ export function told(
   at: { x: number; y: number },
   line: number,
 ): void {
-  if (c.def.does === 'burn') strayFlame(ctx, at, ctx.content.fight.magic.spark, c.p.id, line);
+  stray(ctx, c, at, line);
   const { p, g, spell } = c;
   const { helps, life, meddled: meddles } = how;
   seenFighting(ctx, { p, g, spell, helps, life, meddles }, beside, line);

@@ -29,6 +29,8 @@ import type { SystemContext } from '../sim/index.ts';
 export interface Harm {
   did: string;
   apply: (line: number) => void;
+  /** The house or field it falls on, by id. */
+  takes?: number;
   /** Nothing near could take harm: the line says only that it broke out. */
   idle?: boolean;
 }
@@ -36,11 +38,20 @@ export interface Harm {
 const far = (p: EntityRow, x: number, y: number): number =>
   Math.max(Math.abs((p['x'] as number) - x), Math.abs((p['y'] as number) - y));
 
-/** The built house `p` stands in, else the nearest within reach. */
-function houseNear(ctx: SystemContext, p: EntityRow, roofed: boolean): EntityRow | undefined {
+/** What a gift let loose falls on here, passing over the houses and fields in `spare`. */
+type Does = (ctx: SystemContext, p: EntityRow, spare: readonly number[]) => Harm | undefined;
+
+/** The built house `p` stands in, else the nearest within reach; never one in `spare`. */
+function houseNear(
+  ctx: SystemContext,
+  p: EntityRow,
+  spare: readonly number[],
+  roofed: boolean,
+): EntityRow | undefined {
   const { world, content } = ctx;
   const here = houseAt(world, p['x'] as number, p['y'] as number);
-  const ok = (h: EntityRow | undefined) => h?.['state'] === 'built' && (!roofed || !!h['roof']);
+  const ok = (h: EntityRow | undefined) =>
+    h?.['state'] === 'built' && !spare.includes(h.id) && (!roofed || !!h['roof']);
   if (here && ok(here)) return here;
   const d = (h: EntityRow) => {
     const r = rectOf(h);
@@ -75,9 +86,9 @@ function storesIn(ctx: SystemContext, h: EntityRow): EntityRow[] {
     .slice(0, content.gift.outburst.stores);
 }
 
-function fire(ctx: SystemContext, p: EntityRow): Harm | undefined {
+function fire(ctx: SystemContext, p: EntityRow, spare: readonly number[]): Harm | undefined {
   const w = ctx.content.gift.words;
-  const h = houseNear(ctx, p, false);
+  const h = houseNear(ctx, p, spare, false);
   if (!h) return undefined;
   const house = houseCalled(ctx, h);
   const thatch = h['roof'] === 'thatch';
@@ -92,6 +103,7 @@ function fire(ctx: SystemContext, p: EntityRow): Harm | undefined {
   ];
   return {
     did: parts.filter((x) => x).join(' and '),
+    takes: h.id,
     apply: (line) => {
       if (thatch) Object.assign(h, { roof: '', roofLine: line });
       for (const it of stores) takeFrom(ctx.world, it, it['count'] as number);
@@ -99,16 +111,16 @@ function fire(ctx: SystemContext, p: EntityRow): Harm | undefined {
   };
 }
 
-function roof(ctx: SystemContext, p: EntityRow): Harm | undefined {
-  const h = houseNear(ctx, p, true);
+function roof(ctx: SystemContext, p: EntityRow, spare: readonly number[]): Harm | undefined {
+  const h = houseNear(ctx, p, spare, true);
   if (!h) return undefined;
   const did = (ctx.content.gift.words['roofOff'] ?? '').replace('{house}', houseCalled(ctx, h));
-  return { did, apply: (line) => Object.assign(h, { roof: '', roofLine: line }) };
+  return { did, takes: h.id, apply: (line) => Object.assign(h, { roof: '', roofLine: line }) };
 }
 
-function wall(ctx: SystemContext, p: EntityRow): Harm | undefined {
+function wall(ctx: SystemContext, p: EntityRow, spare: readonly number[]): Harm | undefined {
   const { content } = ctx;
-  const h = houseNear(ctx, p, false);
+  const h = houseNear(ctx, p, spare, false);
   const walls = h
     ? plansOf(ctx.world).filter(
         (q) =>
@@ -125,34 +137,44 @@ function wall(ctx: SystemContext, p: EntityRow): Harm | undefined {
   )[0];
   if (!h || !near) return undefined;
   const did = (content.gift.words['wallOff'] ?? '').replace('{house}', houseCalled(ctx, h));
-  return { did, apply: (line) => fallPlan(ctx, near, line) };
+  return { did, takes: h.id, apply: (line) => fallPlan(ctx, near, line) };
 }
 
 /** The nearest field with standing rows within reach, and its nearest `rows` rows. */
-function rowsNear(ctx: SystemContext, p: EntityRow, keep: (f: EntityRow) => number[]) {
+function rowsNear(
+  ctx: SystemContext,
+  p: EntityRow,
+  spare: readonly number[],
+  keep: (f: EntityRow) => number[],
+) {
   const { world, content } = ctx;
   const width = world.map.width;
   const d = (i: number) => far(p, i % width, Math.floor(i / width));
   const best = liveFields(world)
+    .filter((f) => !spare.includes(f.id))
     .map((f) => ({ f, tiles: keep(f).sort((a, b) => d(a) - d(b) || a - b) }))
     .filter((x) => x.tiles.length && d(x.tiles[0]!) <= content.gift.outburst.near)
     .sort((a, b) => d(a.tiles[0]!) - d(b.tiles[0]!) || a.f.id - b.f.id)[0];
   return best && { f: best.f, tiles: best.tiles.slice(0, content.gift.outburst.rows) };
 }
 
-function field(ctx: SystemContext, p: EntityRow): Harm | undefined {
-  const near = rowsNear(ctx, p, (f) => (f['crop'] ? standingRows(f) : []));
+function field(ctx: SystemContext, p: EntityRow, spare: readonly number[]): Harm | undefined {
+  const near = rowsNear(ctx, p, spare, (f) => (f['crop'] ? standingRows(f) : []));
   if (!near) return undefined;
   const crop = cropOf(ctx.content, near.f['crop'] as string)?.name ?? '';
   const did = (ctx.content.gift.words['rows'] ?? '')
     .replace('{tiles}', `${near.tiles.length} rows`)
     .replace('{crop}', crop.toLowerCase());
-  return { did, apply: (line) => loseRows(ctx, near.f, near.tiles, 'field.burst', line) };
+  return {
+    did,
+    takes: near.f.id,
+    apply: (line) => loseRows(ctx, near.f, near.tiles, 'field.burst', line),
+  };
 }
 
-function flock(ctx: SystemContext, p: EntityRow): Harm | undefined {
+function flock(ctx: SystemContext, p: EntityRow, spare: readonly number[]): Harm | undefined {
   if (!(ctx.world.entities['flock'] ?? []).length) return undefined;
-  const near = rowsNear(ctx, p, (f) =>
+  const near = rowsNear(ctx, p, spare, (f) =>
     f['state'] === 'sown'
       ? (f['tiles'] as number[]).filter((i) => !((f['eaten'] as number[]) ?? []).includes(i))
       : [],
@@ -164,6 +186,7 @@ function flock(ctx: SystemContext, p: EntityRow): Harm | undefined {
     .replace('{crop}', crop.toLowerCase());
   return {
     did,
+    takes: near.f.id,
     apply: () => (near.f['eaten'] = [...((near.f['eaten'] as number[]) ?? []), ...near.tiles]),
   };
 }
@@ -181,7 +204,7 @@ function dread(ctx: SystemContext, p: EntityRow): Harm | undefined {
   return { did, apply: (line) => near.forEach((q) => addMemory(ctx, q.id, o.dread, line, p.id)) };
 }
 
-const DOES: Record<string, (ctx: SystemContext, p: EntityRow) => Harm | undefined> = {
+const DOES: Record<string, Does> = {
   fire,
   roof,
   wall,
@@ -190,9 +213,15 @@ const DOES: Record<string, (ctx: SystemContext, p: EntityRow) => Harm | undefine
   dread,
 };
 
-/** What `p`'s outburst of `school` does here; a line only when nothing near can take harm. */
-export function harmOf(ctx: SystemContext, p: EntityRow, school: string): Harm {
+/** What `p`'s outburst of `school` does here; a line only when nothing near can take harm. What an
+ * earlier one of the same hour already falls on is in `spare`. */
+export function harmOf(
+  ctx: SystemContext,
+  p: EntityRow,
+  school: string,
+  spare: readonly number[] = [],
+): Harm {
   const does = ctx.content.gift.outburst.schools[school]?.does ?? '';
   const none = { did: ctx.content.gift.words['none'] ?? '', apply: () => undefined, idle: true };
-  return DOES[does]?.(ctx, p) ?? none;
+  return DOES[does]?.(ctx, p, spare) ?? none;
 }

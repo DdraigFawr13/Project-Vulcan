@@ -2,17 +2,19 @@
 // chose to stand and as the Strange ways law allows; each fighting cast is told and seen; reaching
 // past their strength turns raiders, harms the valley's things and tolls; no child casts.
 import { describe, expect, it } from 'vitest';
+import { greenOf } from '../build/index.ts';
 import { house } from '../build/testhouse.ts';
 import { blazeNow, strayFlame } from '../blaze/index.ts';
 import { content as game } from '../../content/index.ts';
 import { addEntity } from '../entity/index.ts';
+import { layItem } from '../goods/index.ts';
 import { memoriesOf, needOf } from '../needs/index.ts';
 import { castsToday, fightSpellOf, reachInFight } from '../gift/index.ts';
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { fightRaid } from './raid.ts';
 import { weigh } from './courage.ts';
 import { contextFor } from '../sim/system.ts';
-import { always, setLaw, stage, type Stage } from './testbout.ts';
+import { always, makeGifted, setLaw, stage, type Stage } from './testbout.ts';
 
 const REST = 9000;
 const rest = (w: WorldState, p: EntityRow) => needOf(w, p.id, 'rest')!['value'] as number;
@@ -71,10 +73,17 @@ describe('the small fighting spells (q1)', () => {
       const got = s.fight();
       expect(got.ended).toBe('broke');
       expect(got.why).toBe(s.content.fight.magic.words['why.gone']);
-      expect(got.ran).toBe(school === 'mind' ? 1 : 0);
+      expect(got.off).toBe(1);
       // All who see a mind turned are uneasy, whatever their people.
       if (school === 'mind') expect(s.folk.slice(1).every((q) => holds(s.w, q, memory))).toBe(true);
     }
+  });
+
+  it('those held fast carry nothing home, even when the field is lost', () => {
+    const s = open('earth', 'earth_grip', { stand: 1, strike: 100, dials: always(100) });
+    const got = s.fight();
+    expect(got.ended).toBe('won');
+    expect(got.off).toBeGreaterThan(0);
   });
 
   it('buffet throws blows wide', () => {
@@ -129,7 +138,7 @@ describe('when they cast (q2)', () => {
     expect(cast(s)).toBe(false);
     expect(s.g['over']).toBe(0);
     expect(fightSpellOf(s.ctx, s.p)).toBeUndefined();
-    expect(reachInFight(s.ctx, s.p)).toBeUndefined();
+    expect(reachInFight(s.ctx, s.p, [])).toBeUndefined();
     const wounded = (s.w.entities['wound'] ?? []).map((x) => x['person']);
     expect(wounded).not.toContain(s.p.id);
     const away = open('fire', 'flame_lash', { strike: 60, raiders: 9 });
@@ -159,17 +168,24 @@ describe('when they cast (q2)', () => {
 describe('reaching too far (q3) and the untaught (q4)', () => {
   /** Two of three fall in time against many who always hit. */
   const losing = { stand: 5, raiders: 12, strike: 80 };
+  /** Untaught gifts break out whenever one falls beside them. */
+  const surely = (s: ReturnType<typeof stage>) => {
+    const { gift } = s.content;
+    const outburst = { ...gift.outburst, chance: 100 };
+    Object.assign(s.ctx, { content: { ...s.content, gift: { ...gift, outburst } } });
+    return s;
+  };
 
   it('once a fight, tired or not, drives off about half, harms things, never people, and tolls', () => {
     const s = open('earth', 'earth_grip', losing);
     needOf(s.w, s.p.id, 'rest')!['value'] = 1600; // too tired for a small spell
     const h = house(s.w, s.content, 0, 0, 'wall-stone');
     Object.assign(s.p, { x: (h['x'] as number) + 1, y: (h['y'] as number) + 1 });
-    const { text, ran, line } = s.fight();
+    const { text, off, line } = s.fight();
     expect(cast(s)).toBe(false);
     expect(text.match(/reached past/g)).toHaveLength(1);
     expect(text).toContain('a wall cracked');
-    expect(ran).toBeGreaterThan(1);
+    expect(off).toBeGreaterThan(1);
     expect(s.g['over']).toBe(1);
     expect(s.g['overLine']).toBe(line);
     expect(holds(s.w, s.p, s.content.gift.cast.toll)).toBe(true);
@@ -217,23 +233,48 @@ describe('reaching too far (q3) and the untaught (q4)', () => {
   });
 
   it('an untaught gift may break out as one falls beside them, even one that broke out before', () => {
-    const s = open('water', '', losing);
+    const s = surely(open('water', '', losing));
     s.g['burst'] = 1;
-    const sure = { ...s.content, gift: { ...s.content.gift } };
-    Object.assign(s.ctx, {
-      content: {
-        ...sure,
-        gift: { ...sure.gift, outburst: { ...sure.gift.outburst, chance: 100 } },
-      },
-    });
-    const { text, line, ran } = s.fight();
+    const { text, line, off } = s.fight();
     expect(text.match(/gift broke out/g)).toHaveLength(1);
-    expect(ran).toBeGreaterThan(0);
+    expect(off).toBeGreaterThan(0);
     expect(s.g['burst']).toBe(line);
     // All who stood there saw it, as they would a spell.
     expect(lines(s.w, 'gift.seen')[0]!.data['spell']).toBe('a flood');
     expect(s.g['fought']).toBe(line);
     expect(s.g['over']).toBe(0);
+  });
+
+  it('two gifts of one school let loose in one fight never fall on the same house', () => {
+    const s = surely(open('fire', 'flame_lash', { ...losing, seen: false }));
+    for (const q of s.folk.slice(1)) makeGifted(s.w, q, 'fire', '');
+    const h = house(s.w, s.content, 0, 0);
+    const inside = { x: (h['x'] as number) + 1, y: (h['y'] as number) + 1 };
+    for (const q of s.folk) Object.assign(q, inside);
+    layItem(s.w, { kind: 'barley', count: 9, ...inside, z: 0, made: s.w.begunEvent });
+    const { text } = s.fight();
+    expect(text).toContain('gift broke out');
+    expect(text).toContain('reached past');
+    expect(text.match(/took the thatch|burnt \d/g)).toHaveLength(2);
+    expect(text).toContain('nothing near took harm');
+    expect(h['roof']).toBe('');
+  });
+
+  it('nor does the flame of one who also reached go astray any less', () => {
+    const { blaze } = game;
+    const things = { ...blaze.things, thatch: { ...blaze.things['thatch']!, dry: 1 } }; // surely
+    const content = { ...game, blaze: { ...blaze, things } };
+    const s = open('fire', 'flame_lash', { ...losing, strike: 30, content, dials: always(0) });
+    house(s.w, s.content, 0, 0);
+    house(s.w, s.content, 5, 0);
+    for (const q of s.folk.slice(1)) q['mother'] = s.p.id; // reached for as soon as one falls
+    Object.assign(s.w.systems['weather']!, { dryRun: 5, wet: 0, gale: 0 });
+    s.w.map.snowLie.fill(0);
+    const { x, y } = greenOf(s.w);
+    for (const q of s.w.entities['person']!) Object.assign(q, { x: x + 4, y: y + 6 });
+    Object.assign(s.at, { x: x + 4, y: y + 6 });
+    expect(s.fight().text).toContain('reached past');
+    expect(blazeNow(s.w)).toBeDefined();
   });
 });
 
@@ -284,7 +325,7 @@ describe('other foes', () => {
       dials: always(100),
     });
     const got = beasts.fight();
-    expect(got.ran).toBeGreaterThan(0);
+    expect(got.off).toBeGreaterThan(0);
     expect(got.text).toContain('fled from');
     const mind = open('mind', 'falter', { foe: { ...kind('host'), words } });
     mind.fight();

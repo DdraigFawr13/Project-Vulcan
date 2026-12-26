@@ -101,10 +101,23 @@ export interface Loosed {
   harm: Harm;
 }
 
-function loosed(ctx: SystemContext, p: EntityRow, g: EntityRow, reached: boolean): Loosed {
+/** `before` broke loose earlier in the fight: its harm waits for the fight's line, so this one
+ * falls on something else. */
+function loosed(
+  ctx: SystemContext,
+  p: EntityRow,
+  g: EntityRow,
+  reached: boolean,
+  before: readonly Loosed[],
+): Loosed {
   const { content } = ctx;
   const school = g['school'] as string;
-  const harm = harmOf(ctx, p, school);
+  const harm = harmOf(
+    ctx,
+    p,
+    school,
+    before.flatMap((l) => l.harm.takes ?? []),
+  );
   const what = harm.idle
     ? (content.gift.words['wild'] ?? '').replace('{them}', pronouns(p).them)
     : (content.gift.outburst.schools[school]?.words ?? '');
@@ -113,19 +126,28 @@ function loosed(ctx: SystemContext, p: EntityRow, g: EntityRow, reached: boolean
 
 /** `p` reaches past their strength (q3), tired or not: an overcast's rest at once, and its harm
  * for the things near by; undefined for one with no taught gift. */
-export function reachInFight(ctx: SystemContext, p: EntityRow): Loosed | undefined {
+export function reachInFight(
+  ctx: SystemContext,
+  p: EntityRow,
+  before: readonly Loosed[],
+): Loosed | undefined {
   const g = giftIn(ctx, p, true);
   if (!g) return undefined;
   tire(ctx, g, p, 'reach', ctx.content.gift.cast.over);
-  return loosed(ctx, p, g, true);
+  return loosed(ctx, p, g, true, before);
 }
 
 /** Someone struck down beside untaught `p` may set off their outburst (q4), whether or not they
  * ever broke out before. */
-export function burstInFight(ctx: SystemContext, rng: RngStream, p: EntityRow): Loosed | undefined {
+export function burstInFight(
+  ctx: SystemContext,
+  rng: RngStream,
+  p: EntityRow,
+  before: readonly Loosed[],
+): Loosed | undefined {
   const g = giftIn(ctx, p, false);
   if (!g || rng.int(100) >= ctx.content.gift.outburst.chance) return undefined;
-  return loosed(ctx, p, g, false);
+  return loosed(ctx, p, g, false, before);
 }
 
 /** The fight's `line` is written: what broke loose does its harm, and one who reached for it

@@ -44,7 +44,7 @@ function fight(ctx: SystemContext, b: EntityRow, at: Spot, folk: readonly Entity
   );
   if (fought.ended === 'none') return fought;
   b['fought'] = fought.line;
-  b['off'] = fought.ran;
+  b['off'] = fought.off;
   // One down is one dead: nobody tends a beast.
   const fallen = beasts.filter((x) => x['state'] !== 'in');
   for (const x of fallen) removeEntity(ctx.world, 'cavebeast', x.id);

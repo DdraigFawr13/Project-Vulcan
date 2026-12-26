@@ -35,10 +35,9 @@ export interface RaidersFought {
   hurt: ReadonlyMap<number, number>;
   down: EntityRow[];
   dead: EntityRow[];
-  /** How many magic drove off, who carry nothing home (P8 Slice 8). */
-  ran: number;
-  /** Whether magic took any of them out on their feet: they broke, but were not all put down. */
-  spared: boolean;
+  /** How many magic drove off or held fast: out of it on their feet, they carry nothing home and
+   * were not put down (P8 Slice 8). */
+  off: number;
 }
 
 export type { FoeKind, RaidSide } from './bout.ts';
@@ -176,10 +175,12 @@ function endOf(ctx: SystemContext, bout: Bout): End | undefined {
   return holding ? undefined : { ended: 'won', why: w['why.none']! };
 }
 
+/** How many of them magic took out of it on their feet. */
+const offOf = ({ magic }: Bout): number => magic.ran.size + magic.held.size;
+
 /** Why half of them are out of it: down, or some of them by magic, on their feet. */
 function halfWhy(ctx: SystemContext, bout: Bout): string {
-  const gone = bout.magic.ran.size + bout.magic.held.size;
-  if (!gone) return bout.foe.words['why.half']!;
+  if (!offOf(bout)) return bout.foe.words['why.half']!;
   const lone = bout.side.raiders.length === 1;
   return ctx.content.fight.magic.words[lone ? 'why.lone' : 'why.gone']!;
 }
@@ -196,9 +197,8 @@ function finish(ctx: SystemContext, bout: Bout, t: Told, end: End): RaidersFough
   const { world, content } = ctx;
   const { side, foe, standers, hits } = bout;
   const w = foe.words;
-  const { ran, held } = bout.magic;
-  const spared = ran.size + held.size > 0;
-  const broke = (spared && content.fight.magic.words[`broke.${foe.kind}`]) || w['broke']!;
+  const off = offOf(bout);
+  const broke = (off > 0 && content.fight.magic.words[`broke.${foe.kind}`]) || w['broke']!;
   const tail = end.ended === 'broke' ? fill(broke, { why: end.why }) : w['won']!;
   const fight = capital([...bout.said, tail].join('; '));
   const line = ctx.emit(foe.event, {
@@ -223,5 +223,5 @@ function finish(ctx: SystemContext, bout: Bout, t: Told, end: End): RaidersFough
     { from: world.tick, ended: end.ended, blood: hits.length + down.length + dead.length },
     line,
   );
-  return { ...end, line, down, dead, hurt: bout.hurt, ran: ran.size, spared };
+  return { ...end, line, down, dead, hurt: bout.hurt, off };
 }

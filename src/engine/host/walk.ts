@@ -106,7 +106,7 @@ function meet(ctx: SystemContext, host: EntityRow, w: EntityRow): void {
   }
   // Those put down are laid for good even where the rest go on; magic that only held or drove some
   // off lays none of them (V-443).
-  const all = fought.ended === 'broke' && !fought.spared;
+  const all = fought.ended === 'broke' && !fought.off;
   const down = all ? party : party.filter((o) => o['state'] !== 'in');
   if (!down.length) return;
   lay(ctx, down, fought.line);
