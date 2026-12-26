@@ -60,7 +60,10 @@
     ],
     "racked": 0.04
   },
-  "kinds": [{ "id": "raid", "weight": 3, "cause": "neighbour", "defences": true }],
+  "kinds": [
+    { "id": "raid", "weight": 3, "cause": "neighbour", "defences": true },
+    { "id": "fire", "weight": 2, "cause": "dry", "defences": false }
+  ],
   "wait": 7,
   "lured": { "times": 2, "years": 2 },
   "turning": { "perYear": 2.4 }

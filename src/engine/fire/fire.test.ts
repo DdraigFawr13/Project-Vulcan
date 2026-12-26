@@ -20,6 +20,7 @@ import {
   stockOf,
   submitCommand,
   SYSTEMS,
+  TEST_TOOLS,
   whyOf,
 } from '../index.ts';
 import { airOf, firesOf } from './index.ts';
@@ -171,7 +172,10 @@ describe('hearth and firewood', () => {
   });
 
   it('keeps tending an indirect lever: a Work sheet row and no command to light or place a fire', () => {
-    const kinds = SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {}));
+    // Test tools aside (the engine refuses them outside test mode; build.test.ts pins the list).
+    const kinds = SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {})).filter(
+      (k) => !TEST_TOOLS.includes(k),
+    );
     expect(kinds.filter((k) => /fire|hearth|tend|light/i.test(k))).toEqual([]);
     const jobs = content.work.priority.jobs;
     expect(jobs.indexOf('tend')).toBe(jobs.indexOf('haul') + 1);

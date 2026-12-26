@@ -41,7 +41,9 @@ export const STORY_SCHEMAS = {
       works: list(obj({ kind: text, cut: share })),
       racked: share,
     }),
-    kinds: list(obj({ id, weight: num({ min: 1 }), cause: oneOf('neighbour'), defences: bool() })),
+    kinds: list(
+      obj({ id, weight: num({ min: 1 }), cause: oneOf('neighbour', 'dry'), defences: bool() }),
+    ),
     wait: num({ min: 1 }),
     // Tribute paid brings that neighbour back `times` as likely for `years` (P8 Slice 5, V-381).
     lured: obj({ times: num({ min: 1 }), years: count }),
@@ -96,7 +98,9 @@ export const STORY_SCHEMAS = {
         plates: list(
           obj({
             id,
-            lever: opt(oneOf('law', 'stock', 'ask', 'grant', 'stand', 'build', 'half', 'secret')),
+            lever: opt(
+              oneOf('law', 'stock', 'ask', 'grant', 'stand', 'build', 'half', 'secret', 'bell'),
+            ),
             law: opt(text),
             good: opt(text),
             to: opt(text),

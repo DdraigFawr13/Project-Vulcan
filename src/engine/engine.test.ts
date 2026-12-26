@@ -38,6 +38,7 @@ const fixtureContent: EngineContent = {
   purpose: content.purpose,
   lives: content.lives,
   raids: content.raids,
+  blaze: content.blaze,
   pastimes: content.pastimes,
   leans: content.leans,
   works: content.works,

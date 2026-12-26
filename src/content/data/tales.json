@@ -30,6 +30,7 @@
     { "id": "woods-dangerous", "about": "place", "text": "the woods around the valley are dangerous" },
     { "id": "lord-greedy", "about": "colony", "text": "the lord takes the bread from our mouths" },
     { "id": "neighbours-raid", "about": "colony", "text": "our neighbours will come for what is ours" },
+    { "id": "fire-takes", "about": "colony", "text": "fire takes what is left unwatched" },
     { "id": "arts-lost", "about": "colony", "text": "the old skills are dying out here" },
     { "id": "valley-finders", "about": "colony", "text": "this valley finds new ways" },
     { "id": "new-ways-risky", "about": "colony", "text": "new ways bring trouble" },
@@ -174,6 +175,16 @@
       "Raiders of {neighbour} were seen off.",
       "We stood, and the raiders of {neighbour} ran.",
       "An army came down from {neighbour}, and we broke it on the green."
+    ] },
+    { "id": "fire-out", "event": "blaze.out", "truth": 1, "belief": "fire-takes", "from": 1, "word": true, "song": ["The Night of the Fire", "Water, Water"], "levels": [
+      "There was a fire at {at}: {burned}.",
+      "The fire at {at} lit the whole valley, and {burned}.",
+      "The fire at {at} walked from roof to roof like a living thing, and nothing it touched was left."
+    ] },
+    { "id": "fire-carried", "event": "blaze.rescued", "truth": 1, "belief": "fire-takes", "from": 2, "levels": [
+      "{name} got out of {house} while it burned.",
+      "{name} was brought out of {house} with the thatch alight over them.",
+      "{name} came out of {house} with the roof falling behind, and not a hair burned."
     ] },
     { "id": "masterwork", "event": "calling.masterwork", "truth": 1, "belief": "valley-masters", "from": 1, "bynames": ["", "", "Goldhand", "Goldhand"], "spares": [[], [], ["Fine-hand", "True-eye"], ["Fine-hand", "True-eye"]], "levels": [
       "{name} made {what} and called it {title}.",

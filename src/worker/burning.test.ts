@@ -63,6 +63,16 @@ describe('burningHouses', () => {
         .sort((a, b) => a - b),
     ).toEqual([0, 10]);
   });
+  it('shows each thing of a spreading fire once, hottest at full', () => {
+    const at = { y: 2, w: 5, h: 4, ref: 1, ended: '' };
+    const rows = [
+      { ...at, x: 0, burn: 'thatch', at: 970 },
+      { ...at, x: 0, burn: 'timber', at: 999 },
+      { ...at, x: 10, burn: 'thatch', at: 970, ended: 'quenched' },
+    ];
+    const world = { tick: 1000, entities: { burning: rows }, log: [] };
+    expect(burningHouses(world as never)).toEqual([{ x: 0, y: 2, w: 5, h: 4, heat: 1 }]);
+  });
   it('is out after its time', () => {
     expect(burningHouses(village(HOUSES[2]!, 80))).toEqual([]);
   });

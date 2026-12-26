@@ -7,6 +7,7 @@ import type { StoryDefs } from './story.ts';
 import type { PurposeDefs } from './purpose.ts';
 import type { LivesDefs } from './lives.ts';
 import type { RaidDefs } from './raid.ts';
+import type { BlazeDefs } from './blaze.ts';
 import type { StrangersDefs } from './strangers.ts';
 import type { LampDefs } from './lamp.ts';
 import type { ClothesDefs } from './clothes.ts';
@@ -47,6 +48,7 @@ export interface EngineContent
     PurposeDefs,
     LivesDefs,
     RaidDefs,
+    BlazeDefs,
     FlockDefs,
     StrangersDefs,
     LampDefs,

@@ -29,7 +29,18 @@ export {
   setBuild as setBuildWant,
   wantOf as buildWantOf,
 } from './houses.ts';
-export { bedSpot, builtHome, homeFor, householdOf, othersHome, sleepsIn } from './beds.ts';
+export {
+  bedSpot,
+  builtHome,
+  homeFor,
+  householdOf,
+  othersHome,
+  refugeBed,
+  sleepsIn,
+} from './beds.ts';
+export { isBurnt } from './burntrows.ts';
+export { burnGoods } from './storms.ts';
+export { gapOf } from './streets.ts';
 export { hallOf, mournInHall, whoseOf } from './homes.ts';
 export { hallDoorstep, hallTiles, newHallOf, overflowOf } from './hall.ts';
 export { putFirst, slackWork } from './slack.ts';

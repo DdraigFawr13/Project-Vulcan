@@ -25,6 +25,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { inSickHouse, toSickHouse } from './apart.ts';
 import { feeding, seekFeeders } from './feed.ts';
 import { predatorRung } from '../herding/index.ts';
+import { fetching, fireRung, inFire } from '../blaze/index.ts';
 import { bellRung } from '../defence/index.ts';
 import { sew } from './surgery.ts';
 import { able, levelOf, people, practise, same, skillOf, spotOf, walkTo } from '../band/index.ts';
@@ -42,6 +43,7 @@ const free = (world: WorldState, q: EntityRow, p: EntityRow): boolean =>
   q.id !== p.id &&
   q['status'] === 'alive' &&
   !isDown(world, q.id) &&
+  !fetching(world, q.id) &&
   !CARE_JOBS.includes(q['job'] as string);
 
 /** Sets `q` to a care job for `p`, dropping what they carried and were working at. */
@@ -82,7 +84,8 @@ function bedFor(
   );
   const from = spotOf(p);
   for (const [b, isRoll] of [...sick.map((b) => [b, 0] as const), [own, 0], [roll, 1]] as const) {
-    if (!b || taken.has(b.id) || !canReach(content, world.map, from, spotOf(b))) continue;
+    if (!b || inFire(world, b) || taken.has(b.id) || !canReach(content, world.map, from, spotOf(b)))
+      continue;
     return { id: b.id, roll: isRoll, at: spotOf(b) };
   }
   return undefined;
@@ -224,8 +227,8 @@ export function danger(ctx: SystemContext, p: EntityRow): boolean {
     return true;
   }
   // P5.4a: a predator in sight comes before everything, even carrying the hurt: stand or flee;
-  // then the bell (P8 Slice 3, V-378): in to shelter, or out with arms.
-  if (predatorRung(ctx, p) || bellRung(ctx, p)) return true;
+  // then a house on fire (P8 Slice 6), then the bell (Slice 3): in to shelter, or out with arms.
+  if (predatorRung(ctx, p) || fireRung(ctx, p) || bellRung(ctx, p)) return true;
   if (p['job'] === 'carry') return carrying(ctx, p);
   if (p['job'] === 'bind') return binding(ctx, p);
   if (p['job'] === 'feed') return feeding(ctx, p);

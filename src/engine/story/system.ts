@@ -41,9 +41,22 @@ function readLines(ctx: SystemContext): void {
   if (fresh.length) ctx.state['seen'] = fresh.at(-1)!.id;
 }
 
+/** A dry spell with thatch standing and no snow lying on it (fire, V-383). */
+function dryNow(world: WorldState, content: EngineContent) {
+  const w = world.systems['weather'];
+  const thatch = tableOf(world, 'house').some(
+    (h) =>
+      h['state'] === 'built' &&
+      h['roof'] === 'thatch' &&
+      !world.map.snowLie[(h['y'] as number) * world.map.width + (h['x'] as number)],
+  );
+  if (!thatch || (w?.['dryRun'] ?? 0) < content.blaze.dry) return [];
+  return [{ neighbour: '', kind: 'dry', line: '', settled: w?.['spell'] ?? 0 }];
+}
+
 /** A kind's cause standing now (V-380 "a kind is chosen only if its cause stands"), else none. */
 function causeOf(world: WorldState, content: EngineContent, cause: string) {
-  if (cause !== 'neighbour') return [];
+  if (cause === 'dry') return dryNow(world, content);
   const settled = (tableOf(world, 'colony')[0]?.['settled'] as number) ?? 0;
   if (!settled) return [];
   // A neighbour broken or forbidden by the lord raids no more for a while (raid `raidBar`, V-381).

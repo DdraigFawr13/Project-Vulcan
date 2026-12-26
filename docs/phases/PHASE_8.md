@@ -12,7 +12,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 3, defence levers and works (UI): mock-up round `questions-p8-s3-1` answered 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); built in 4 parts (bell, posts, racks, the fight's look) V-384 to V-387
 - [x] Slice 4, the storyteller (engine): mock-up V-380 (`docs/STORYTELLER.md`); built 2026-12-22 (V-388)
 - [x] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); fence, gate, traps built (V-389), raids (V-432, V-433)
-- [ ] Slice 6, fire, outbreak and famine (engine): mock-up V-383 (`docs/FIRE_AND_FAMINE.md`)
+- [ ] Slice 6, fire, outbreak and famine (engine): mock-up V-383 (`docs/FIRE_AND_FAMINE.md`); fire built (V-435)
 - [ ] Slice 7, below: beasts, breaches, the restless dead (engine): mock-up V-434 (`docs/BELOW.md`)
 - [ ] Slice 8, magic in the fight (engine): mock-up V-436 (`docs/MAGIC_IN_THE_FIGHT.md`)
 - [ ] Slice 9, dragons (UI)

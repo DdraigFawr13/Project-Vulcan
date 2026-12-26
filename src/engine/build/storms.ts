@@ -26,7 +26,7 @@ import { tendLevels } from './level.ts';
 import { shapeFields } from './terrace.ts';
 import { foulWellsDaily } from './foulwell.ts';
 import { fallPlan, planPart, plansOf } from './plans.ts';
-import { housesOf, rectOf } from './site.ts';
+import { housesOf, rectOf, type Rect } from './site.ts';
 
 export const STORM_SEEN = {
   galeSeen: 0,
@@ -75,13 +75,28 @@ function hailField(ctx: SystemContext, rng: RngStream, line: number): void {
 
 /** Lightning on a thatched roof: the roof burns, and some of what would burn inside. */
 function burnRoof(ctx: SystemContext, rng: RngStream, line: number): void {
-  const { world, content } = ctx;
+  // After the quiet first year a struck roof is a fire that can spread (engine blaze, V-383).
+  if (Math.floor(ctx.world.tick / TICKS_PER_DAY) >= ctx.content.storyteller.quietYear) return;
   const houses = thatchedOf(ctx);
   if (!houses.length) return;
   const h = rng.pick(houses);
   h['roof'] = '';
-  const r = rectOf(h);
-  const burns = content.seasons.river.spoil;
+  const lost = burnGoods(ctx, rectOf(h), rng);
+  ctx.emit('build.roofBurned', {
+    causes: [line],
+    data: { house: named(ctx, h), goods: lost ? ` and ${lost} goods burned with it` : '' },
+  });
+}
+
+/** What lies in `r` on the surface that would burn is lost, a stack at a time at `thunder.burn`;
+ * returns how many goods. `burns` are the item kinds and goods that burn. */
+export function burnGoods(
+  { world, content }: Pick<SystemContext, 'world' | 'content'>,
+  r: Rect,
+  rng: RngStream,
+  burns: readonly string[] = content.seasons.river.spoil,
+  chance = content.seasons.storms.thunder.burn,
+): number {
   let lost = 0;
   for (const it of [...itemsOf(world)]) {
     const [x, y] = [it['x'] as number, it['y'] as number];
@@ -89,13 +104,9 @@ function burnRoof(ctx: SystemContext, rng: RngStream, line: number): void {
       continue;
     const def = itemDef(content, it['kind']);
     if (!def || !(burns.includes(def.id) || burns.includes(def.good))) continue;
-    if (rng.chance(content.seasons.storms.thunder.burn))
-      lost += takeFrom(world, it, it['count'] as number);
+    if (rng.chance(chance)) lost += takeFrom(world, it, it['count'] as number);
   }
-  ctx.emit('build.roofBurned', {
-    causes: [line],
-    data: { house: named(ctx, h), goods: lost ? ` and ${lost} goods burned with it` : '' },
-  });
+  return lost;
 }
 
 /** What the weather did to built things and fields: floods daily (6F Slice 1), wells in a drought,

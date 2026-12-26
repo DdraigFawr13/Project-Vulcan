@@ -10,6 +10,7 @@ import { isNight, predatorsOf, raidersIn, upAndAbout } from '../herding/index.ts
 import { linesAfter } from '../log/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { packOf } from '../wild/index.ts';
+import { forFire } from './bell.ts';
 import { guardOn } from './guard.ts';
 import { safeNamed } from './refuge.ts';
 import { springTraps, tendGate } from './fence.ts';
@@ -33,9 +34,12 @@ function foeInSight(ctx: SystemContext): { x: number; y: number } | undefined {
 /** Why the bell is rung now: the pack in sight and where, else no foe in sight. */
 function whyNow(ctx: SystemContext, foe: { x: number; y: number } | undefined): string {
   const words = ctx.content.fight.defence.words;
-  const pack = packOf(ctx.world);
+  const { world } = ctx;
+  const pack = packOf(world);
   const raider = raidersIn(ctx.world)[0];
   if (foe && raider) return words.raiders.replace('{neighbour}', raider['home'] as string);
+  if (!foe && (world.entities['blaze'] ?? []).some((b) => b['state'] === 'burning'))
+    return words.fire;
   if (!foe || !pack) return words.none;
   const where = whereOf(ctx.world, ctx.content);
   return words.seen.replace('{pack}', pack['name'] as string).replace('{where}', where);
@@ -188,6 +192,11 @@ export const defenceSystem: System = {
     if (!state['ring']) cryRaiders(ctx);
     if (!state['ring']) return guardSees(ctx);
     const foe = foeInSight(ctx);
+    const fire = forFire(world, state['ring']);
+    if (fire && !(world.entities['blaze'] ?? []).some((b) => b['state'] === 'burning'))
+      return standDown(ctx, ctx.content.fight.defence.words.fireOut);
+    // However long it burns, the bell stands until the fire is out.
+    if (fire && !foe) return;
     if (foe) Object.assign(state, { seenAt: world.tick, x: foe.x, y: foe.y });
     const last = Math.max(state['seenAt'] ?? 0, state['rungAt'] ?? 0);
     const words = ctx.content.fight.defence.words;
