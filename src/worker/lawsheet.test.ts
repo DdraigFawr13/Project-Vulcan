@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest';
 import { content } from '../content/index.ts';
 import { alive, createSim, createWorld, step, submitCommand } from '../engine/index.ts';
-import { ruledView } from './lawsheet.ts';
+import { RULED, ruledView } from './lawsheet.ts';
 import { lawView } from './law.ts';
 
 const sim = createSim(content);
@@ -25,4 +25,10 @@ it('leaves out the answers of the dead, the buried, the gone, outlaws and those 
     expect(w.entities['answer']!.some((a) => a['person'] === p.id)).toBe(true);
     expect(counts(), status).toEqual([band - 1, band - 1]);
   }
+});
+
+it('has a page for every law of the game', () => {
+  // Work hours and Strangers have their own; the Lord law joins once he is named (lordview.test.ts).
+  const shown = ['work-hours', 'strangers', content.lord.tithe.law, ...RULED];
+  expect(content.laws.laws.map((l) => l.id).filter((id) => !shown.includes(id))).toEqual([]);
 });

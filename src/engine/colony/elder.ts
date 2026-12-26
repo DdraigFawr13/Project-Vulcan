@@ -65,6 +65,16 @@ function knownAs(world: WorldState, content: EngineContent, p: EntityRow): [numb
   return known;
 }
 
+/** Whether folk of `p`'s old home raided the valley in the last `kin.days` (P8 Slice 5, V-381;
+ * the raids' `raid` table, read as data). */
+const kinRaided = (world: WorldState, content: EngineContent, p: EntityRow): boolean =>
+  (world.entities['raid'] ?? []).some(
+    (r) =>
+      r['line'] &&
+      r['neighbour'] === p['home'] &&
+      world.tick - (r['at'] as number) < content.colony.elder.kin.days * TICKS_PER_DAY,
+  );
+
 /** `p`'s trust and the words for its two biggest parts. */
 
 export function trustOf(
@@ -92,6 +102,7 @@ export function trustOf(
   const keeps = ofPerson(world, 'answer', p.id).filter((a) => a['answer'] === 'obeys').length;
   if (keeps * e.keeps) parts.push([keeps * e.keeps, 'keeps the laws']);
   parts.push(...knownAs(world, content, p));
+  if (kinRaided(world, content, p)) parts.push([e.kin.by, 'kin of the raiders']);
   const trust = parts.reduce((n, [by]) => n + by, 0);
   const why = parts
     .filter(([by]) => by > 0)

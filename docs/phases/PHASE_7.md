@@ -81,7 +81,7 @@ Taste board for how magic looks (VR-56), then a screen mock-up: the gift on the 
 Mock-up: Engine and UI rows. Done when: an enchanted item names its source materials in the inspector (P7.4); a warded door's inspector names its carver and what it wards against (P7.7); every curse names its buyer in the ledger; no curse touches a child (V-343).
 
 - Waits for: Slice 5.
-- Reading list: `docs/MAGIC.md`; `docs/STILL_AND_WARDS.md`; `src/engine/crafts/MODULE.md`; `src/engine/care/MODULE.md`; `docs/DARK_PATHS.md`
+- Reading list: `docs/MAGIC.md`; `docs/STILL_AND_WARDS.md`; `src/engine/crafts/MODULE.md`; `docs/DARK_PATHS.md`
 
 ### Slice 7: the stone circle, artifacts, the hungry stone, the weather-caller
 

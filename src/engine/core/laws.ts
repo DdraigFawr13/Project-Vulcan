@@ -67,6 +67,8 @@ export interface LawSettingDef {
   punish?: string;
   /** P8 Slice 3 (V-378): the Militia law: who keeps arms (engine defence `inMilitia`). */
   militia?: 'willing' | 'able';
+  /** P8 Slice 5 (V-381 q2): the Tribute law: what the elder answers raiders' ask with. */
+  tribute?: 'pay' | 'haggle' | 'refuse';
   /** 6B faith (P6.8): the values it serves (+1) or harms (−1), leaned on by a faith's followers. */
   values?: Readonly<Record<string, number>>;
   /** 6E Slice 4 (Strange ways): the lean by the person's people's attitude to magic. */

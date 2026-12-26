@@ -46,6 +46,8 @@ function causeOf(world: WorldState, content: EngineContent, cause: string) {
   if (cause !== 'neighbour') return [];
   const settled = (tableOf(world, 'colony')[0]?.['settled'] as number) ?? 0;
   if (!settled) return [];
+  // A neighbour broken or forbidden by the lord raids no more for a while (raid `raidBar`, V-381).
+  const bars = tableOf(world, 'raidBar').filter((b) => (b['until'] as number) > world.tick);
   const hostile = hostileOf(world.seed, content).map((h) => ({ ...h, settled }));
   // A village refused in need often enough (the asks' `regard` rows, read as data, V-399).
   const { raid, raided } = content.asks.visit;
@@ -58,7 +60,20 @@ function causeOf(world: WorldState, content: EngineContent, cause: string) {
         .replace('{count}', String(r['refused'] as number));
       return { neighbour, kind: 'refused', line, settled: r['refusal'] as number };
     });
-  return [...hostile, ...refused];
+  return [...hostile, ...refused].filter((h) => !bars.some((b) => b['neighbour'] === h.neighbour));
+}
+
+/** How much likelier a cause is for having been paid tribute in the last `lured.years` (V-381). */
+function lureOf(world: WorldState, content: EngineContent, neighbour: string): number {
+  const l = content.storyteller.lured;
+  const year = content.calendar.daysPerMonth * content.calendar.monthsPerYear * TICKS_PER_DAY;
+  const paid = tableOf(world, 'raid').some(
+    (r) =>
+      r['neighbour'] === neighbour &&
+      r['ended'] === 'paid' &&
+      world.tick - (r['at'] as number) < l.years * year,
+  );
+  return paid ? l.times : 1;
 }
 
 /** Rolls the day's odds; on a hit, one kind by weight among those whose cause stands. */
@@ -67,13 +82,20 @@ function draw(ctx: SystemContext): void {
   const s = content.storyteller;
   const year = content.calendar.daysPerMonth * content.calendar.monthsPerYear;
   const open = s.kinds
-    .map((k) => ({ k, causes: causeOf(world, content, k.cause), w: kindWeight(world, content, k) }))
+    .map((k) => {
+      const causes = causeOf(world, content, k.cause).map(
+        (c) => [c, lureOf(world, content, c.neighbour)] as const,
+      );
+      // A neighbour paid before comes likelier, and lifts the kind's odds by its part of them.
+      const lift = causes.reduce((n, [, by]) => n + by, 0) / Math.max(1, causes.length);
+      return { k, causes, w: kindWeight(world, content, k) * lift };
+    })
     .filter((o) => o.causes.length && o.w > 0);
   const all = s.kinds.reduce((n, k) => n + k.weight, 0);
   const share = open.reduce((n, o) => n + o.w, 0) / all;
   if (!open.length || !ctx.rng().chance((oddsNow(world, content) * share) / year)) return;
   const o = ctx.rng().weighted(open.map((x) => [x, x.w] as const));
-  const c = ctx.rng().pick(o.causes);
+  const c = ctx.rng().weighted(o.causes);
   addEntity(world, 'threat', {
     ...{ kind: o.k.id, neighbour: c.neighbour, reason: c.kind, record: c.line },
     ...{ line: c.settled, at: world.tick, state: 'due' },

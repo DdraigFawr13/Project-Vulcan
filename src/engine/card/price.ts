@@ -17,7 +17,8 @@ import { alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { foodDays, haveOf } from '../goods/index.ts';
 import { cupsHeld } from '../inn/index.ts';
-import { answered, lawDef, weigh, type Answer } from '../law/index.ts';
+import { answered, lawDef, settingOf, weigh, type Answer } from '../law/index.ts';
+import { readingOf, speakerOf, TRIBUTE } from '../raid/index.ts';
 import { keptBooks } from '../teach/index.ts';
 import { fillCard } from './words.ts';
 
@@ -106,6 +107,18 @@ export function whoWould(
     names.length === asked.length && names.length > 1 ? who.all : namesOr(content, names),
   );
   return parts.length ? `${who.start} ${parts.join('; ')}.` : '';
+}
+
+/** What whoever speaks for the valley would answer raiders with the Tribute law at `setting`, else
+ * as it stands (P8 Slice 5): the law's answer, or their own mind where they would refuse it. */
+export function voiceOf(world: WorldState, content: EngineContent, setting?: string): string {
+  const p = speakerOf(world, content);
+  const s = setting
+    ? lawDef(content, TRIBUTE)!.settings.find((x) => x.id === setting)!
+    : settingOf(world, content, TRIBUTE);
+  if (!p) return '';
+  const answer = content.raids.words[`would.${readingOf(world, content, p, s)}`]!;
+  return fillCard(content.cards.words.voice, { elder: p['name'] as string, answer });
 }
 
 /** Each side with anyone on it, in the words of its answer. */

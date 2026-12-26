@@ -120,6 +120,8 @@ export const LAWS_SCHEMAS = {
             // P8 Slice 3 (V-378): the Militia law; `willing`: those who obey keep arms, `able`:
             // those who obey or grumble (engine defence `inMilitia`).
             militia: opt(oneOf('willing', 'able')),
+            // P8 Slice 5 (V-381 q2): the Tribute law; what the elder answers raiders' ask with.
+            tribute: opt(oneOf('pay', 'haggle', 'refuse')),
             // 6B faith (P6.8): the values (kin, honour, war, freedom, order, wealth, learning) it
             // serves (+1) or harms (−1); a faith's follower leans by what it holds sacred or abhors
             // (worship.json `lean`). Feasts: the feast days a year it keeps beyond the harvest home.

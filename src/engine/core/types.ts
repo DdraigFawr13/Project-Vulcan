@@ -52,6 +52,7 @@ export const STREAMS = [
   'cards',
   'notice',
   'calls',
+  'raid',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 
@@ -148,8 +149,7 @@ export interface MapState {
   tileCauses: Int32Array;
   /** One counter per 16 by 16 chunk, row by row; it goes up whenever a tile in the chunk changes. */
   chunkVersions: number[];
-  /** Height above the sea in metres, at `y * width + x`, set once by the generator. Its layers
-   * are typed arrays: plain data to a structured clone, a fifth of the size of number arrays. */
+  /** Metres above the sea at `y * width + x`, set once; layers are typed arrays (cheap clones). */
   elevation: Int16Array;
   /** Index into `EngineContent.biomes.biomes`, at `y * width + x`. */
   biomes: Uint8Array;

@@ -5,7 +5,7 @@
 // come.ts). Refused something small, it passes by with a cold word. Each line cites the ask's.
 import { askSpot } from '../build/index.ts';
 import type { EntityRow, HelpDef } from '../core/index.ts';
-import { come, edgeSpot, nameFrom, roadClear } from '../band/index.ts';
+import { come, edgeSpot, nameFrom, roadClear, roadHeld } from '../band/index.ts';
 import { alive } from '../entity/index.ts';
 import { foodDays, layItem } from '../goods/index.ts';
 import { boutOf } from '../health/index.ts';
@@ -19,6 +19,7 @@ export function visitsDue(ctx: SystemContext): void {
   for (const row of world.entities['regard'] ?? []) {
     if (!row['owes'] || world.tick < (row['comes'] as number) || passShut(world)) continue;
     const n = neighboursOf(world.seed, content).find((x) => x.name === row['place']);
+    if (n && roadHeld(world, n.dir)) continue;
     if (row['how'] === 'done') comesBack(ctx, row, n);
     else if (!row['why']) coldWord(ctx, row);
     // One group at a time, days apart: they wait for the road to be clear.

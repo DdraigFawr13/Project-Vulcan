@@ -17,7 +17,7 @@ import { expose, illDef } from '../health/index.ts';
 import type { Neighbour, Reason } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bringKnown, drawGroup, knownOf } from './band.ts';
-import { edgeSpot, toGreen } from './edge.ts';
+import { edgeSpot, roadHeld, toGreen } from './edge.ts';
 import { drawnBy } from './odds.ts';
 import { comeOnPath } from './onpath.ts';
 import { addPerson, NOTHING } from './row.ts';
@@ -55,7 +55,7 @@ export function come(ctx: SystemContext, rng: RngStream, n: Neighbour, c: Coming
   const s = content.strangers;
   const { reason } = c;
   const spot = edgeSpot(world, content, n.dir);
-  if (!spot) return false;
+  if (!spot || roadHeld(world, n.dir)) return false;
   const settled = (world.entities['colony'] ?? [])[0]?.['settled'] as number | undefined;
   const from = [settled || world.begunEvent];
   const record =

@@ -87,11 +87,13 @@ describe('what a card offers', () => {
       expect(k.plates.at(-1), k.id).toMatchObject({ id: 'none' });
       // No more than two acts on any one card.
       const cases = new Set(acts.flatMap((p) => p.cases ?? []));
-      for (const c of [...cases, ''])
-        expect(
-          acts.filter((p) => !p.cases || p.cases.includes(c)).length,
-          k.id + c,
-        ).toBeLessThanOrEqual(2);
+      for (const c of [...cases, '']) {
+        const shown = acts.filter((p) => !p.cases || p.cases.includes(c));
+        // A card with a plate for every setting of its law never shows the one in force.
+        const settings = content.laws.laws.find((l) => l.id === shown[0]?.law)?.settings ?? [];
+        const all = settings.length && settings.every((s) => shown.some((p) => p.to === s.id));
+        expect(shown.length - (all ? 1 : 0), k.id + c).toBeLessThanOrEqual(2);
+      }
     }
   });
 

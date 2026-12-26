@@ -72,7 +72,7 @@ Mock-up: Engine (ten years on four valleys: ambitions by kind and life stage, me
 Mock-up: Engine (ten years on four valleys: troubles felt, factions they started and what they asked, turning points a year and the mark each left). Done when: a faction from a trouble cites it and the share who feel it; at most two turning points a year, none without a cause in the ledger; 6E's 84-day push no longer fires on its own.
 
 - Waits for: nothing (V-285 q7: town paths join later).
-- Reading list: `docs/DECISIONS.md` V-159 V-250 V-264; `src/engine/colony/MODULE.md`; `src/engine/dark/MODULE.md`; `docs/DARK_PATHS.md`; `docs/EVERY_VALLEY.md`
+- Reading list: `docs/DECISIONS.md` V-159 V-250 V-264; `src/engine/dark/MODULE.md`; `docs/DARK_PATHS.md`; `docs/EVERY_VALLEY.md`
 
 ### Slice 7: big works
 

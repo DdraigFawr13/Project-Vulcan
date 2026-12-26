@@ -13,7 +13,7 @@ import {
   type GoodAskDef,
   type VillageAskDef,
 } from '../core/index.ts';
-import { nameFrom } from '../band/index.ts';
+import { nameFrom, roadHeld } from '../band/index.ts';
 import { hallOf, piecesOf, stationOf } from '../build/index.ts';
 import { personOf } from '../entity/index.ts';
 import { asksOf, fitsAsk, haveOf, itemsOf, liveAsks } from '../goods/index.ts';
@@ -163,7 +163,8 @@ export function villagesCall(ctx: SystemContext): void {
   if (whether >= (calls.yearly * MILLION) / calls.again) return;
   if (!hallOf(world) || passShut(world)) return;
   if (!quiet(ctx, lately(ctx))) return;
-  const open = callsNow(ctx);
+  // Nobody comes by a road raiders camp on (P8 Slice 5).
+  const open = callsNow(ctx).filter((call) => !roadHeld(world, call.n.dir));
   if (open.length) ask(ctx, fallsOn(open, which));
 }
 

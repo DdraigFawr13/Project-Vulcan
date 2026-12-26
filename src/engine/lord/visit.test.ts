@@ -88,6 +88,26 @@ describe("the lord's visit", () => {
   const sim = createSim(withoutAccidents(content));
   const base = named(sim);
 
+  it("waits while raiders camp on the reeve's road, and comes the first clear morning", () => {
+    const held = before(base, 2);
+    const came = lines(held, 'lord.reeveCame').length;
+    harvestHome(held, sim, true);
+    // A camp on the road (P8 Slice 5, V-381), kept too young to ask or come in.
+    const id = addEntity(held, 'raid', {
+      ...{ neighbour: 'x', state: 'camp', dir: lordRow(held)!['dir'] as string },
+      ...{ at: held.tick, asked: 0, due: held.tick + 9 * TICKS_PER_DAY },
+    });
+    const row = held.entities['raid']!.find((r) => r.id === id)!;
+    for (let h = 0; h < 48; h += 1) {
+      row['at'] = held.tick;
+      step(held, sim, TICKS_PER_HOUR);
+    }
+    expect(lines(held, 'lord.reeveCame')).toHaveLength(came);
+    row['state'] = 'gone';
+    step(held, sim, TICKS_PER_DAY);
+    expect(lines(held, 'lord.reeveCame')).toHaveLength(came + 1);
+  });
+
   it('comes himself to the third harvest-home supper, his table moving his favour', () => {
     const w = before(base, 3);
     const home = harvestHome(w, sim, false);

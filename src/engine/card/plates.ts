@@ -28,7 +28,7 @@ import {
   settingName,
   stepTowards,
 } from './fields.ts';
-import { heldOf, whoWould } from './price.ts';
+import { heldOf, voiceOf, whoWould } from './price.ts';
 import { fillCard, type Fields } from './words.ts';
 
 export interface PlateCommand {
@@ -182,6 +182,7 @@ function leverFields(
   return {
     law: lawDef(content, law!)?.law ?? law!,
     setting: settingName(content, law!, setting!),
+    ...(text.includes('{voice}') && { voice: voiceOf(world, content, setting) }),
     ...(text.includes('{who}') && { who: whoWould(world, content, law!, setting!) }),
   };
 }

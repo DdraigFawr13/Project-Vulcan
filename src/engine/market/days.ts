@@ -9,7 +9,7 @@ import { TICKS_PER_DAY, TICKS_PER_HOUR, clockAt, list } from '../core/index.ts';
 import { marketOf } from '../lord/index.ts';
 import { neighboursOf } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { cartComes, nearOf, nextSource, type Source } from './cart.ts';
+import { cartComes, cartHeld, nearOf, nextSource, type Source } from './cart.ts';
 
 /** Whether today, at this hour, is a market day's start. */
 export function marketDayDue(ctx: SystemContext): boolean {
@@ -34,8 +34,10 @@ function sourcesOf(ctx: SystemContext): Source[] {
 /** A market day: its line, the carts, and now and then a traveller who asks to stay. */
 export function holdMarketDay(ctx: SystemContext): void {
   const { world, content, state } = ctx;
-  const srcs = sourcesOf(ctx);
+  // Raiders camped on a road keep its carts away (V-381); with every road held there is no market.
+  const srcs = sourcesOf(ctx).filter((s) => !cartHeld(ctx, s.place));
   const n = srcs.length;
+  if (!n) return;
   const line = ctx.emit('market.day', {
     causes: [marketOf(world)],
     data: {

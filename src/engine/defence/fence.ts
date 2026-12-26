@@ -21,7 +21,7 @@ export const GATE = 'fence-gate';
 export const TRAP = 'pit-trap';
 
 /** The ledger lines that are trouble from outside (`raid.*`: the raids module's). */
-const RAIDS = new Set(['outlaw.raided', 'raid.came', 'raid.took']);
+const RAIDS = new Set(['outlaw.raided', 'raid.came', 'raid.fought', 'raid.took']);
 
 type Point = { x: number; y: number };
 
@@ -49,15 +49,16 @@ export function edgeTowards(
   };
 }
 
-/** Where a raid's trouble came from: the raiders' rows, else the outlaw camp it cites, else the
+/** Where a raid's trouble came from: the raiders' road, else the outlaw camp it cites, else the
  * pack's last sign, else east of the green. */
 function originOf(ctx: SystemContext, causes: readonly number[], type: string): Point {
   const { world, state } = ctx;
   const camps = tableOf(world, 'camp');
   const camp = camps.find((c) => causes.includes(c['line'] as number)) ?? camps[0];
-  const raider = type === 'outlaw.raided' ? undefined : tableOf(world, 'raider')[0];
-  const row = raider ?? camp;
-  if (row) return at(row);
+  // A neighbour's raiders came by their own road: the newest raid's.
+  const raid = type === 'outlaw.raided' ? undefined : tableOf(world, 'raid').at(-1);
+  if (raid) return { x: raid['cx'] as number, y: raid['cy'] as number };
+  if (camp) return at(camp);
   const g = greenOf(world);
   return { x: state['signX'] ?? g.x + 1, y: state['signY'] ?? g.y };
 }

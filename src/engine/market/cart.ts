@@ -6,6 +6,7 @@
 // laying its wares on the green for the haulers, and waits there `pedlar.waits` hours.
 import { list, TICKS_PER_DAY, TICKS_PER_HOUR } from '../core/index.ts';
 import { addEntity, type Schemas } from '../entity/index.ts';
+import { roadHeld } from '../band/index.ts';
 import { greenOf } from '../build/index.ts';
 import { layItem } from '../goods/index.ts';
 import { carryWord, leanTally } from '../lean/index.ts';
@@ -33,6 +34,12 @@ const CARTS_KEPT = 8;
 
 /** The world and its content: all a look ahead reads. */
 type Ground = Pick<SystemContext, 'world' | 'content'>;
+
+/** Whether raiders camp on the road a cart from `place` would take (P8 Slice 5, V-381). */
+export const cartHeld = (ctx: Ground, place: string): boolean =>
+  neighboursOf(ctx.world.seed, ctx.content).some(
+    (n) => n.name === place && roadHeld(ctx.world, n.dir),
+  );
 
 /** The neighbours within `reach` days, nearest first. */
 export const nearOf = (ctx: Ground, reach: number) =>

@@ -135,6 +135,8 @@
     "words": {
       "by": " by {name}",
       "seen": "{pack} at {where}",
+      "raiders": "raiders of {neighbour} coming in",
+      "outlaw": "an outlaw come to steal by night",
       "none": "no foe in sight",
       "quiet": "an hour after the last foe went out of sight",
       "player": "you let it fall quiet",

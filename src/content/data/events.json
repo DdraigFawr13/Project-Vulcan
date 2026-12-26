@@ -796,5 +796,21 @@
 {"id":"aim.backed","importance":2,"template":"The valley takes an aim for the {season}: {aim}. {why}"},
 {"id":"aim.met","importance":3,"template":"The valley met its aim, {aim}. {now}"},
 {"id":"aim.missed","importance":3,"template":"The valley missed its aim, {aim}. {now}"},
-{"id":"aim.dropped","importance":2,"template":"The valley let go of its aim, {aim}. {now}"}
+{"id":"aim.dropped","importance":2,"template":"The valley let go of its aim, {aim}. {now}"},
+{"id":"raid.camped","importance":3,"template":"{count} armed folk of {neighbour} make camp {where}, to ask tribute. The road says why: {record}.{kin}","stop":"attack","notable":{}},
+{"id":"raid.asked","importance":3,"template":"{name} of {neighbour} comes down to the green and asks for {goods} by {date}; else they come in and take it. The valley will answer tomorrow."},
+{"id":"raid.answered","importance":3,"template":"{elder} speaks for the valley to the raiders of {neighbour}, under the Tribute law ({setting}), and {answer}."},
+{"id":"raid.paid","importance":3,"template":"The valley pays the raiders of {neighbour} {goods}.{hid}"},
+{"id":"raid.offered","importance":3,"template":"{elder} offers the raiders of {neighbour} half: {goods}. {outcome}"},
+{"id":"raid.left","importance":2,"template":"The raiders of {neighbour} strike camp and go home, {why}."},
+{"id":"raid.came","importance":3,"template":"In the night {count} hungry folk of {neighbour} slip in for food and beasts. The road says why: {record}.{kin}","stop":"attack","notable":{}},
+{"id":"raid.stormed","importance":3,"template":"The week is out: {count} armed folk of {neighbour} come in from their camp to take {ask}.","stop":"attack","notable":{}},
+{"id":"raid.fought","importance":3,"template":"{told}. {fight}."},
+{"id":"raid.took","importance":3,"template":"The raiders of {neighbour} take {goods} and are gone.{unseen}{ran}"},
+{"id":"raid.found","importance":2,"template":"{name} finds what the raiders took: {goods}, and tracks going toward {neighbour}."},
+{"id":"raid.tended","importance":2,"template":"The raiders of {neighbour} leave their hurt behind: {names}. The valley tends them, to send them home once they can walk."},
+{"id":"raid.home","importance":1,"template":"{name} of {neighbour}, tended since the raid, walks home."},
+{"id":"raid.buried","importance":2,"template":"{name} of {neighbour} died of the wounds of the raid and was buried by the valley."},
+{"id":"raid.drove","importance":2,"template":"The raiders of {neighbour} drive off a beast that grazed by their camp."},
+{"id":"raid.pleaded","importance":3,"template":"{elder} pleads with {reeve} over the raids of {neighbour}, {lord}'s own people: {outcome}."}
 ]

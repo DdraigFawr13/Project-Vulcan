@@ -40,6 +40,8 @@ export interface StorytellerDef {
   defences: { most: number; works: readonly { kind: string; cut: number }[]; racked: number };
   kinds: readonly ThreatKindDef[];
   wait: number;
+  /** A neighbour paid tribute (V-381) is `times` as likely to raid again for `years`. */
+  lured: { times: number; years: number };
   turning: { perYear: number };
 }
 
@@ -78,6 +80,8 @@ export interface CardWordsDef {
   keepOne: string;
   armed: string;
   unarmed: string;
+  /** What whoever speaks for the valley would answer raiders (P8 Slice 5). */
+  voice: string;
   who: Readonly<Record<'start' | 'all' | 'obeys' | 'grumbles' | 'refuses', string>>;
   arms: Readonly<Record<'start' | 'all' | 'obeys' | 'grumbles' | 'refuses', string>>;
 }
@@ -103,6 +107,8 @@ export interface CardsDef {
   rest: number;
   open: number;
   exempt: readonly string[];
+  /** Kinds raised every time, rest limit or not: a second camp asks its own answer. */
+  always: readonly string[];
   first: readonly string[];
   level: number;
   winter: { month: string };

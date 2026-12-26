@@ -18,4 +18,4 @@ export {
   type Reason,
 } from './record.ts';
 export { placeName } from './names.ts';
-export { lordOf, namesOf, type Lord } from './lord.ts';
+export { lordOf, namesOf, placeOf, type Lord } from './lord.ts';

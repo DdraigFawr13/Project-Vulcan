@@ -3,8 +3,9 @@
   "week": 7,
   "rest": 84,
   "open": 1,
-  "exempt": ["attack", "turned", "dream", "village", "ask"],
-  "first": ["winter", "attack"],
+  "exempt": ["attack", "tribute", "turned", "dream", "village", "ask"],
+  "always": ["tribute"],
+  "first": ["winter", "tribute", "attack"],
   "level": 2,
   "winter": { "month": "Leaffall" },
   "feud": { "days": 14, "hour": 20, "dry": "the tavern is dry", "none": "there is no tavern to meet at" },
@@ -29,6 +30,7 @@
     "armed": "arms are kept here by {names}",
     "unarmed": "nobody in the valley keeps arms",
     "who": { "start": "By our guess", "all": "everyone", "obeys": "{names} would go along", "grumbles": "{names} would grumble", "refuses": "{names} would refuse" },
+    "voice": "By our guess {elder}, who speaks for us, {answer}.",
     "arms": { "start": "By our guess", "all": "everyone fit for it", "obeys": "{names} would keep arms", "grumbles": "{names} would keep arms, grumbling", "refuses": "{names} would not" }
   },
   "kinds": [
@@ -90,12 +92,27 @@
       ]
     },
     {
+      "id": "tribute",
+      "name": "raiders ask tribute",
+      "lines": ["raid.asked"],
+      "kicker": "Raiders at the gate",
+      "title": "{neighbour} asks for tribute",
+      "body": "The {count} of them camp in sight and want {goods} by {date}. {Elder} answers for us tomorrow.",
+      "plates": [
+        { "id": "pay", "lever": "law", "law": "tribute", "to": "pay", "name": "Pay them", "cost": "Tribute law to {setting}. It costs {goods}, about a fifth of what we hold of each. They go home, and are likelier to come again. {voice} {who}" },
+        { "id": "haggle", "lever": "law", "law": "tribute", "to": "haggle", "name": "Offer them half", "cost": "Tribute law to {setting}. They take half only if as many of us keep arms as the {count} of them, and {arms}. {voice}" },
+        { "id": "refuse", "lever": "law", "law": "tribute", "to": "refuse", "name": "Refuse them", "cost": "Tribute law to {setting}. We give nothing, and on {date} the {count} of them come in to take it. {Arms}. {voice}" },
+        { "id": "none", "name": "Say nothing", "cost": "The Tribute law stands at {stands}. {voice}" }
+      ]
+    },
+    {
       "id": "attack",
       "name": "an attack",
-      "lines": ["wild.attacked", "outlaw.fought"],
+      "lines": ["wild.attacked", "outlaw.fought", "raid.took"],
       "actor": { "outlaw.fought": 1 },
       "kicker": "An attack",
       "title": "{name} was set upon",
+      "titles": { "raid": "Raiders of {neighbour} took {goods}" },
       "body": "{Arms}.",
       "plates": [
         { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Let the willing keep arms", "cost": "{who} Racks need wood, and spears must be made." },
