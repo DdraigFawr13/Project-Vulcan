@@ -28,6 +28,11 @@ import { misfortune, zealotDay, zealotMoot } from './zealot.ts';
 type World = ReturnType<typeof createWorld>;
 const blightData = { crop: 'oats', x: 1, y: 1, wet: 9, span: 'a week', again: '', early: '' };
 const lines = (w: World, type: string) => allLines(w).filter((e) => e.type === type);
+/** The Strange ways law at `setting`. */
+function rowOfLaw(w: World, setting: string): EntityRow {
+  const id = addEntity(w, 'law', { law: 'strange-ways', setting, line: 1, changed: w.tick });
+  return w.entities['law']!.find((l) => l.id === id)!;
+}
 const living = (w: World) => (w.entities['person'] ?? []).filter((p) => p['status'] === 'alive');
 
 function valley() {
@@ -108,6 +113,35 @@ describe("faith's shadow, part B", () => {
     expect(lines(w, 'dark.scattered')).toHaveLength(1);
     const back = w.entities['faithful']!.filter((f) => f['creed'] === creed.id);
     expect(back).toHaveLength(0);
+  });
+
+  it('a known cult loses its prophet at the next moot under Drive out, and only there (V-430)', () => {
+    const { w, ctx, people, day, walk, rowOf, moot } = valley();
+    const [p, ...rest] = people as [EntityRow, ...EntityRow[]];
+    const row = rowOf(walk(p, 'prophet', 2, day()));
+    const line = day();
+    const held = w.entities['faithful']!.map((f) => f['creed']);
+    const cult = addEntity(w, 'creed', {
+      ...{ faith: 'x', name: 'The Few', title: 'Prophet', kind: '', shrine: 0 },
+      ...{ line, priest: p.id, named: line, cult: row.id },
+    });
+    for (const f of w.entities['faithful']!.slice(0, 3))
+      Object.assign(f, { was: f['creed'], creed: cult });
+    const law = rowOfLaw(w, 'watch');
+    row['known'] = day();
+    prophetMoot(ctx, moot(rest));
+    expect([row['end'], p['status']]).toEqual(['', 'alive']);
+    law['setting'] = 'drive';
+    row['known'] = 0;
+    prophetMoot(ctx, moot(rest));
+    expect(row['end']).toBe('');
+    row['known'] = day();
+    prophetMoot(ctx, moot(rest));
+    expect(row['end']).toBe('cast');
+    expect(lines(w, 'defy.left').at(-1)!.actors[0]).toBe(p.id);
+    prophetDay(ctx);
+    expect(lines(w, 'dark.scattered')).toHaveLength(1);
+    expect(w.entities['faithful']!.map((f) => f['creed'])).toEqual(held);
   });
 
   it('a false prophecy ends the path failed', () => {

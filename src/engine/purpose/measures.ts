@@ -86,14 +86,20 @@ function stock({ world, content, def, taken }: Args): Reading {
   return { n, of, open, met: n >= of, cites: stockLine(world, good) };
 }
 
-/** Days of food left: open under `food` days; met while there is food and it has never run out
+/** Days of food left: open under `food` days, but not with less than a day's, which would run out
+ * at once; met while there is food and it has never run out
  * since the aim was taken. */
 function store({ world, content, def, taken }: Args): Reading {
   const { food, days } = foodDays(world, content, alive(world).length);
   const gone = foodGoneLine(world);
   const broke = !!taken && gone > taken.line;
   return {
-    ...{ n: days, of: def.target, open: days < def.food!, met: !!taken && !broke && food > 0 },
+    ...{
+      n: days,
+      of: def.target,
+      open: days > 0 && days < def.food!,
+      met: !!taken && !broke && food > 0,
+    },
     ...{ broke, cites: [gone].filter((l) => l > (taken?.line ?? 0)) },
   };
 }

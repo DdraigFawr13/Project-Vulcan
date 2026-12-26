@@ -268,6 +268,7 @@ describe('decision cards', () => {
     const [a, b] = act.actors;
     expect(v.w.entities['crime']).toMatchObject([
       { person: a, act: 'brawled', deed: act.id, saw: [b], victim: b },
+      { person: b, act: 'brawled', deed: act.id, saw: [a], victim: a },
     ]);
   });
 

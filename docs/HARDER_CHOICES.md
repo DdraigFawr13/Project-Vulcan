@@ -1,6 +1,6 @@
 # Harder choices on the cards (Phase 8P, after the review)
 
-The design for finding 9 of `docs/PHASE_8P_REVIEW.md`: 10 of 15 kinds of decision card offer one act or "Say nothing", and an ask never says what it costs. V-427 asks that every card gets a second real option or a stated price. **Decided (V-429); a fresh thread builds it.**
+The design for finding 9 of `docs/PHASE_8P_REVIEW.md`: 10 of 15 kinds of decision card offer one act or "Say nothing", and an ask never says what it costs. V-427 asks that every card gets a second real option or a stated price. **Decided (V-429); the engine is built (V-430), the screen is next.**
 
 Round `questions-8p-choices-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/V19vMjm5FtoZLQuuJdrxDU. Runners, data and pictures: project files `vulcan/p8p-choices-mockup/`.
 
@@ -88,3 +88,24 @@ At 390 px the open card covers most of the jump tray, because `fold('tray')` lea
 - The tallies cost one `weigh()` per living grown-up per act, on the card's raise and when it is opened again.
 - The second acts are content (`cards.json` plates by path or trouble); half and used-up dreams are the only new rules. Content changes, so older saves will not open.
 - Test: each card kind has two acts or a price; half leaves the asker at a lower regard than all and above a pass; a backed dream leaves the store lower.
+
+## Build, engine (V-430)
+
+Rules in `src/engine/card/` (`price.ts`, `plates.ts`) and `src/engine/asks/` (`levers.ts` `half`); content in `cards.json`, `asks.json`, `purpose.json`. Saves from before do not open.
+
+| 505 days, one run a cell | Smoke 2 | Tallow 1 | Anvil 1 |
+| --- | --- | --- | --- |
+| Cards with two acts, saying nothing (design) | 11 of 13 (12) | 14 of 18 (14) | 10 of 15 (10) |
+| One act and its price (design) | 2 (2) | 4 (3) | 5 (5) |
+| Say nothing: living / died | 10 / 1 | 6 / 4 | 15 / 0 |
+| First act: living / died | 8 / 0 | 8 / 1 | 11 / 0 |
+| Second act, else silence: living / died | 9 / 0 | 3 / 1 | 15 / 0 |
+
+- **Half:** +3 regard against +10 for all and −5 for letting it pass (from 50). After a year and a half: 60 to 70 giving all, 53 to 56 giving half, 40 to 45 saying nothing. Kept at 3.
+- **Bigger asks** (a third of what is held, a fifth of food) emptied no store: with every ask given, no valley had a day without food.
+- **The aim's 28-day bar:** six valleys' second springs, each played with and without the aim. Three began under 28 days (0, 12 and 19) and three above it (55, 62 and 79); none of those above ran out, so the bar stays. **The design's gain did not show again:** where it was offered, no valley had an empty day either way, and everyone went hungry for it (6, 7 and 12 people against 2, 4 and 12). It was met on 12 and 19 days. On Anvil 1, begun with less than a day of food, the store ran out twice with or without it, so the aim is no longer offered under a day of food.
+- The aim is called "The store never runs empty this spring": it is judged on spring's last day, and the harvest is two months later.
+- **Driving out a cult:** never came up in the nine runs. A test (`dark/shadow.test.ts`) shows the prophet of a known cult cast out at the next moot, and their followers back at their old faith.
+- **A feud's blows were never punished:** nothing charged anyone for a tavern brawl, so "Fine brawlers" did nothing. A feud's blows are now heard at the moot like any other, where the Punishment law punishes them; other tavern brawls still are not.
+- A half given stays half: an ask let pass after it is taken up again for that half.
+- Three fresh reviews found 32 points; the ones that held are fixed. The largest: every ale choice said 0 cups were held.

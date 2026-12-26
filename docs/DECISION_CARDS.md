@@ -18,6 +18,8 @@ Round `questions-p8p-s2-1` on the form inbox https://claude.ai/artifact/3uwwnUzq
 - **q2 Asks and turning points:** the shrine's, the lord's and a master's asks come as cards (Take it up, Say nothing), and so do turning points a law can answer: a hard season offers the law its people ask for, kin coming offers the Strangers law, the lord's hard year offers the Lord law. No new kind of card. Done when: year 1 at default laws gives 6 to 12 cards on smoke/2 and tallow/1 (was 8 to 12).
 - **q3 Festering wound:** no card; it stays a stop as today. Twelve kinds become eleven: nothing the valley does changes a fever's course, and a fresh wound is already dressed with herbs when there are any.
 
+What each card offers was widened by `docs/HARDER_CHOICES.md` (V-430).
+
 ## Defaults (the round's veto list; blank means each stands)
 
 - A hungry winter: first day of Leaffall, once a year, when the store will not last to the harvest at today's eating. Short rations, or close the gate (Strangers law to Closed).

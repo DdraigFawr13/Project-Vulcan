@@ -111,9 +111,11 @@ function act(ctx: SystemContext, t: EntityRow): void {
   if (!a || !b || !grown(world, content, a) || !grown(world, content, b)) return;
   const cause = t['line'] as number;
   if (readyKeg(world)) {
-    // The one struck speaks of it at the moot, where the Punishment law punishes blows (V-430).
+    // Each struck the other, and each speaks of it at the moot where the law punishes blows (V-430).
     const line = blows(ctx, a, b, [cause]);
-    charge(ctx, a, 'brawled', { caught: line, deed: line }, [b], { victim: b.id });
+    const lines = { caught: line, deed: line };
+    charge(ctx, a, 'brawled', lines, [b], { victim: b.id });
+    charge(ctx, b, 'brawled', lines, [a], { victim: a.id });
     return;
   }
   // The dry tavern cites what keeps it dry: the ale's stock level (V-395).

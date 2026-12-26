@@ -91,8 +91,10 @@ describe("the season's aims", () => {
     it('is offered in a spring short of food, and holds two laws till the harvest', () => {
       const bar = content.purpose.aim.kinds.find((k) => k.id === 'store')!.food!;
       expect(spring(bar).offered()).toBeUndefined();
+      expect(spring(0).offered()).toBeUndefined();
+      expect(spring(1).offered()).toBeDefined();
       const { w, order, night, offered } = spring(bar - 1);
-      expect(offered()!.why).toMatch(new RegExp(`^${bar - 1} days of food are left`));
+      expect(offered()!.why).toMatch(new RegExp(`^Days of food left: ${bar - 1},`));
       const was = [law(w, 'rations'), law(w, 'strangers')];
       order('backAim', { aim: 'store' });
       expect([law(w, 'rations'), law(w, 'strangers')]).toEqual(['short', 'closed']);
