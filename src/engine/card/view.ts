@@ -3,7 +3,7 @@
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { tableOf } from '../entity/index.ts';
 import { findEvent } from '../log/index.ts';
-import { cap } from './fields.ts';
+import { cap } from './words.ts';
 import { kindFor } from './raise.ts';
 import { wordsOf, type CardWords } from './plates.ts';
 

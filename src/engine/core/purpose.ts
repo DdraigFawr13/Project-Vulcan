@@ -37,7 +37,8 @@ export interface AimLever {
   unless?: readonly string[];
 }
 
-export type AimMeasure = 'homes' | 'stock' | 'ask' | 'beds' | 'tavern' | 'pupil' | 'iron' | 'arms';
+export type AimMeasure =
+  'homes' | 'stock' | 'store' | 'ask' | 'beds' | 'tavern' | 'pupil' | 'iron' | 'arms';
 
 export interface AimKindDef {
   id: string;
@@ -48,16 +49,16 @@ export interface AimKindDef {
   says: string;
   back: string;
   now: string;
+  /** `now`, once what it asks for has been broken since it was taken. */
+  broke?: string;
   seasons?: readonly string[];
-  keep?: string;
   measure: AimMeasure;
   good?: string;
   /** The ore whose seam it waits for. */
   seam?: string;
   under?: number;
   target: number;
-  /** `target` is for each person living here, counted when offered. */
-  each?: boolean;
+  /** Days of food in store: at least this many (`beds`), or fewer (`store`). */
   food?: number;
   last?: boolean;
   levers: readonly AimLever[];

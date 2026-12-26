@@ -2,8 +2,8 @@
 // it: goods for a house of their own, or by the dream's skill (`dreams.skills`), open
 // `dreams.answer` days. Taken up, the dreamer and their trade-mates set it aside at its priority
 // (crafts askmade.ts `willWork`); once all is set apart the dream is backed (`dreams.backed`) and
-// the goods are laid out again for the dreamer's work; still short `dreams.answer` days after it was
-// taken up, it is late (`dreams.late`). Let pass or unanswered, the dreamer gains
+// the goods are used up in the dreamer's work (V-430); still short `dreams.answer` days after it was
+// taken up, it is late (`dreams.late`) and what there was goes back. Let pass or unanswered, the dreamer gains
 // `dreams.unbacked`. A dream fulfilled first closes its ask with no line.
 import { pronouns, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { alive } from '../entity/index.ts';
@@ -50,14 +50,16 @@ function dreamsAsk(ctx: SystemContext): void {
   }
 }
 
-/** Settles dream ask `a` citing `cause`, with the dreamer's memory; what was set apart is laid
- * out again for the dreamer's work. */
+/** Settles dream ask `a` citing `cause`, with the dreamer's memory. Backed, what was set
+ * apart is used up in the dreamer's work; else it goes back to the store. */
 function settleDream(ctx: SystemContext, a: EntityRow, row: EntityRow, cause: number): void {
   const d = ctx.content.asks.dreams;
   const held = a['held'] as string;
   const { how, line } = settleAsk(ctx, a, [cause], { who: 'The colony' });
-  a['held'] = held;
-  giveBack(ctx, a, line);
+  if (how !== 'done') {
+    a['held'] = held;
+    giveBack(ctx, a, line);
+  }
   const memory = { done: d.backed, late: d.late, passed: d.unbacked }[how];
   addMemory(ctx, row['person'] as number, memory, line);
 }

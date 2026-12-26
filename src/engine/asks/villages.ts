@@ -1,7 +1,8 @@
 // The neighbours' regard and their asks' day (6C Slice 3, V-225; Phase 8P Slice 4, V-399). A
 // village asks by the home road (calls.ts). Within `calls.fetch` days of all it asked for being
-// ready, or on its day, someone comes for it: done, its regard for the colony rises; let pass or
-// late, it falls, each move a line. Done or let pass, a second visit is owed (visits.ts). Regard
+// ready, or on its day, someone comes for it: done, its regard for the colony rises, by less for
+// half (V-430); let pass or late, it falls, each move a line. Done or let pass, a second visit is
+// owed (visits.ts); for half, nothing is, and it is no refusal. Regard
 // is kept per village from `regard.start`; who comes to the valley reads it (band notice.ts).
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { addEntity, type Schemas } from '../entity/index.ts';
@@ -59,9 +60,10 @@ export function moveRegard(
 export const BED = 'bed';
 
 /** Ask `a` of village `place` settled on `line`: done, or let pass, someone comes again in
- * `visit.days`; refused in need, it is counted; a small thing refused, the village is cold. */
+ * `visit.days`; refused in need, it is counted; a small thing refused, the village is cold. Late, or
+ * half given, neither. */
 export function owe(ctx: SystemContext, place: string, a: EntityRow, how: string, line: number) {
-  if (how === 'late') return;
+  if (how === 'late' || how === 'half') return;
   const { world, content } = ctx;
   const v = content.asks.visit;
   const row = regardOf(ctx, place);
@@ -107,8 +109,9 @@ export function villagesDue(ctx: SystemContext): void {
     const comes = r.comes.replace('{place}', place);
     const who = comes.charAt(0).toUpperCase() + comes.slice(1);
     const { how, line } = settleAsk(ctx, a, [a['line'] as number], { who });
-    const text = r.words[how].replace('{what}', a['what'] as string);
-    moveRegard(ctx, place, r[how], line, text);
-    owe(ctx, place, a, how, line);
+    const moves = how === 'done' && a['half'] ? 'half' : how;
+    const text = r.words[moves].replace('{what}', a['what'] as string);
+    moveRegard(ctx, place, r[moves], line, text);
+    owe(ctx, place, a, moves, line);
   }
 }

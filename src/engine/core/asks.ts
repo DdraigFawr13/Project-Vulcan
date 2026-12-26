@@ -1,7 +1,8 @@
 // The asks file's shape as the engine reads it (content asks.json, 6C Slice 3, V-225).
 
 /** What an ask wants: a tool kind the smith makes (at least `quality`) or goods of an item kind
- * or good (several joined by `|`); `count` of them, or `share` in 100 of what the store holds. */
+ * or good (several joined by `|`); `count` of them, or `share` in 100 of what the store holds, or
+ * the share but never under the count, named in `what` as `{count}` (V-430). */
 export interface GoodAskDef {
   what: string;
   tool?: string;
@@ -33,6 +34,8 @@ export interface VillageAskDef extends Partial<GoodAskDef> {
   at?: string;
   /** Its short name in what is told of it afterwards (else `what`). */
   said?: string;
+  /** The words of half of it, when "half of" and `what` would not do. */
+  halved?: string;
 }
 
 /** Help a village sends back in need: what it had `heard`, and the goods. */
@@ -51,16 +54,17 @@ export interface AsksDef {
   /** Days between further tries at an ask's tool once `count` + 1 fell short. */
   retry: number;
   lord: { double: readonly string[]; asks: readonly LordAskDef[] };
-  /** A neighbouring village's regard, from `start`: what done, passed and late asks move it by;
+  /** A neighbouring village's regard, from `start`: what done, half given, passed and late asks move it by;
    * a village's ask is due in `days`; `comes` names who comes for it; `words` say why it moved. */
   regard: {
     start: number;
     done: number;
+    half: number;
     passed: number;
     late: number;
     days: number;
     comes: string;
-    words: { done: string; passed: string; late: string };
+    words: Readonly<Record<'done' | 'half' | 'passed' | 'late', string>>;
   };
   /** When villages ask, and how often (schemas-asks.ts says each number). */
   calls: Readonly<Record<'yearly' | 'gap' | 'again' | 'most' | 'record' | 'fetch', number>>;
@@ -78,7 +82,12 @@ export interface AsksDef {
   /** The gift a village sends back for an ask done, by its kind (`else` for any other). */
   gifts: Readonly<Record<string, { kind: string; count: number }>>;
   /** The shrine's yearly ask by its faith's first sacred tag, and the faithful's memories. */
-  shrine: { done: string; passed: string; asks: Readonly<Record<string, GoodAskDef>> };
+  shrine: {
+    done: string;
+    half: string;
+    passed: string;
+    asks: Readonly<Record<string, GoodAskDef>>;
+  };
   /** A turned-away stranger's ask to stay a season (`feud` its words for one fleeing a feud), open
    * `answer` days; those who spoke against them gain `against`. */
   guests: { what: string; feud: string; answer: number; against: string };

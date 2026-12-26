@@ -1,10 +1,11 @@
 // The asks file's cross-references (6C Slice 3, V-225): each ask names either a tool kind or goods
-// (items or goods, `|` between several), a count or a share, and a furniture quality word; the
+// (items or goods, `|` between several), a count, a share or both, and a furniture quality word; the
 // lord's asks cover every temper, the village asks name troubles strangers carry, the shrine's
 // cover every faith's first sacred tag, and gifts and memories exist.
 type Files = Readonly<Record<string, unknown>>;
 
 interface Want {
+  what?: string;
   tool?: string;
   good?: string;
   count?: number;
@@ -27,7 +28,7 @@ interface Asks {
   village: Village[];
   visit: { days: number[]; food: { kind: string }; sick: { kind: string } };
   gifts: Record<string, { kind: string }>;
-  shrine: { done: string; passed: string; asks: Record<string, Want> };
+  shrine: { done: string; half: string; passed: string; asks: Record<string, Want> };
   guests: { against: string };
   dreams: {
     backed: string;
@@ -73,7 +74,10 @@ function wantErrors(files: Files, at: string, a: Want): string[] {
   if (a.tool && !tools.includes(a.tool)) errors.push(`${at}.tool: "${a.tool}" is no tool kind`);
   for (const g of a.good ? a.good.split('|') : [])
     if (!goods.has(g)) errors.push(`${at}.good: "${g}" is no item or good`);
-  if (!a.count === !a.share) errors.push(`${at}: give a count or a share, not both`);
+  if (!a.count && !a.share) errors.push(`${at}: give a count or a share`);
+  // A count that grows with the store is said in its words, and only such a one.
+  if ((!!a.count && !!a.share) !== !!a.what?.includes('{count}'))
+    errors.push(`${at}.what: name {count} when both a count and a share are given, else not`);
   if (a.quality && !words.includes(a.quality))
     errors.push(`${at}.quality: "${a.quality}" is no quality word`);
   return errors;
@@ -141,7 +145,7 @@ export function checkAsks(files: Files): string[] {
   errors.push(...wantErrors(files, 'asks.dreams.house', asks.dreams.house));
   for (const [skill, a] of Object.entries(asks.dreams.skills))
     errors.push(...wantErrors(files, `asks.dreams.skills.${skill}`, a));
-  const mems = [asks.shrine.done, asks.shrine.passed, asks.guests.against];
+  const mems = [asks.shrine.done, asks.shrine.half, asks.shrine.passed, asks.guests.against];
   for (const m of [...mems, asks.dreams.backed, asks.dreams.unbacked, asks.dreams.late])
     if (!memories.includes(m)) errors.push(`asks: "${m}" is no memory`);
   errors.push(...masterErrors(files, asks));

@@ -2,7 +2,7 @@
 // state calls for wait `days` (`setOffers`), kept as plain numbers in the system's state, so a
 // valley that takes none keeps its history. `backAim` takes one: its levers move at once. It ends
 // when met, at the season's end or when let go (`dropAim`); then each lever goes back, unless moved
-// since (an aim that `keep`s its lever: at that season).
+// since.
 import {
   clockAt,
   TICKS_PER_DAY,
@@ -53,8 +53,8 @@ function crossesPromise(world: WorldState, content: EngineContent, def: AimKindD
 }
 
 /** Whether backing it would change anything: one whose levers all stand there already is not asked. */
-const helps = (world: WorldState, content: EngineContent, def: AimKindDef, of: number) =>
-  wouldMove(world, content, def.levers, def.each ? of : 0);
+const helps = (world: WorldState, content: EngineContent, def: AimKindDef): boolean =>
+  wouldMove(world, content, def.levers);
 
 /** Taken at a season's turn (`until` less a season), it is offered again a year on. */
 const resting = (world: WorldState, content: EngineContent, def: AimKindDef): boolean =>
@@ -76,9 +76,7 @@ export function aimsFor(
     .filter((d) => !d.seasons || d.seasons.includes(season))
     .filter((d) => !resting(world, content, d) && !crossesPromise(world, content, d))
     .map((def) => ({ def, reading: readingOf(world, content, def) }))
-    .filter(
-      ({ def, reading }) => reading.open && !reading.met && helps(world, content, def, reading.of),
-    )
+    .filter(({ def, reading }) => reading.open && !reading.met && helps(world, content, def))
     .sort((a, b) => b.def.weight - a.def.weight);
   const out: typeof fit = [];
   for (const f of fit)
@@ -115,7 +113,7 @@ export function offersOf(world: WorldState, content: EngineContent): Offer[] {
   return SLOTS.flatMap((k) => {
     const def = kinds[(state[`aim${k}`] ?? 0) - 1];
     const of = state[`of${k}`] ?? 0;
-    if (!def || crossesPromise(world, content, def) || !helps(world, content, def, of)) return [];
+    if (!def || crossesPromise(world, content, def) || !helps(world, content, def)) return [];
     // One met by itself while it waited is no longer asked; one judged at the season's end stays.
     if (!def.last && readingOf(world, content, def).met) return [];
     const ask = state[`ask${k}`] ?? 0;
@@ -150,24 +148,16 @@ export function aimWords(
 export function nowWords(world: WorldState, content: EngineContent, row: EntityRow): string {
   const def = aimDef(content, row['kind']);
   const r = readingOf(world, content, def, takenOf(row));
-  return aimWords(world, content, def.now, {
+  return aimWords(world, content, (r.broke && def.broke) || def.now, {
     ...{ n: r.n, of: row['of'] as number, ask: row['ask'] as number, bites: r.bites ?? 0 },
   });
 }
 
-/** Aim `row`'s name ("Sixty firewood before the snow"). */
+/** Aim `row`'s name ("Five warm sets of clothes"). */
 export const aimName = (world: WorldState, content: EngineContent, row: EntityRow): string =>
   aimWords(world, content, aimDef(content, row['kind']).name, {
     ...{ n: row['from'] as number, of: row['of'] as number, ask: row['ask'] as number },
   });
-
-/** The tick season `name` next begins. */
-function nextSeason(world: WorldState, content: EngineContent, name: string): number {
-  const span = seasonDays(content) * TICKS_PER_DAY;
-  let at = (Math.floor(world.tick / span) + 1) * span;
-  while (content.calendar.seasons[clockAt(at, content.calendar).season] !== name) at += span;
-  return at;
-}
 
 /** `backAim {aim}`: takes one on offer, moving its levers now. */
 export function backAim(ctx: SystemContext, command: Command, cause: number): void {
@@ -189,14 +179,13 @@ export function backAim(ctx: SystemContext, command: Command, cause: number): vo
   addEntity(world, 'aim', {
     ...{ kind: def.id, line, at: world.tick, until, from: o.n, of: o.of, ask: o.ask },
     ...{ state: 'taken', back: JSON.stringify(back), ended: 0 },
-    returns: def.keep ? nextSeason(world, content, def.keep) : 0,
   });
 }
 
 /** Puts aim `row`'s levers back, citing `cause`. */
 function letLeversGo(ctx: SystemContext, row: EntityRow, cause: number): void {
   putBack(ctx, JSON.parse(row['back'] as string) as Moved[], cause);
-  Object.assign(row, { back: '[]', returns: 0 });
+  Object.assign(row, { back: '[]' });
 }
 
 /** Ends aim `row`, its line saying where it stood; met, the grown and the young remember it. */
@@ -211,7 +200,7 @@ function endAim(ctx: SystemContext, row: EntityRow, how: 'met' | 'missed' | 'dro
   Object.assign(row, { state: how, ended: line });
   if (how === 'met')
     for (const p of alive(world)) addMemory(ctx, p.id, content.purpose.aim.memory, line);
-  if (!row['returns'] || how === 'dropped') letLeversGo(ctx, row, line);
+  letLeversGo(ctx, row, line);
 }
 
 /** `dropAim {}`: the aim taken is let go. */
@@ -221,7 +210,7 @@ export function dropAim(ctx: SystemContext, _command: Command, cause: number): v
   endAim(ctx, row, 'dropped', cause);
 }
 
-/** The last minute of each day: the aim taken ends once met or over, and kept levers go back in their season. */
+/** The last minute of each day: the aim taken ends once met or over. */
 export function aimDay(ctx: SystemContext): void {
   const { world, content } = ctx;
   const row = aimRow(world);
@@ -232,7 +221,4 @@ export function aimDay(ctx: SystemContext): void {
     if (met && (over || !def.last)) endAim(ctx, row, 'met');
     else if (over) endAim(ctx, row, 'missed');
   }
-  for (const a of tableOf(world, 'aim'))
-    if (a['returns'] && a['state'] !== 'taken' && world.tick + 1 >= (a['returns'] as number))
-      letLeversGo(ctx, a, a['ended'] as number);
 }

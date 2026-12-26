@@ -5,6 +5,7 @@
 // the year, each with its weightiest result. Each sentence cites the choice and that result.
 import {
   clockAt,
+  countWord,
   dayMonth,
   TICKS_PER_DAY,
   type EngineContent,
@@ -17,7 +18,7 @@ import { choicesOf, newestSince, type Choice } from '../card/index.ts';
 import { recordOf, renderEvent, templatesOf, type Templates } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import type { Sentence } from './season.ts';
-import { countWord, fill } from './words.ts';
+import { fill } from './words.ts';
 
 const templates = new WeakMap<EngineContent, Templates>();
 

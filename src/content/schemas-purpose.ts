@@ -63,9 +63,9 @@ export const PURPOSE_SCHEMAS = {
       kinds: list(
         obj({
           ...{ id, group: text, weight: num({ min: 1 }), name: text, why: text, says: text },
-          ...{ back: text, now: text, seasons: opt(texts), keep: opt(text) },
+          ...{ back: text, now: text, broke: opt(text), seasons: opt(texts) },
           measure: oneOf(
-            ...(['homes', 'stock', 'ask', 'beds'] as const),
+            ...(['homes', 'stock', 'store', 'ask', 'beds'] as const),
             ...(['tavern', 'pupil', 'iron', 'arms'] as const),
           ),
           ...{
@@ -74,7 +74,7 @@ export const PURPOSE_SCHEMAS = {
             under: opt(count),
             target: count,
           },
-          ...{ each: opt(bool()), food: opt(count), last: opt(bool()) },
+          ...{ food: opt(count), last: opt(bool()) },
           levers: list(
             obj({
               lever: oneOf('stock', 'build', 'law', 'ask'),

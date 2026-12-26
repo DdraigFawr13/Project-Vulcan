@@ -52,8 +52,9 @@ function start(c = content) {
 /** An ask of kind `id` from `place`, asked now and due within the hour. */
 function asked({ w, ctx, place }: ReturnType<typeof start>, id: string, fields = {}): EntityRow {
   const def = village.find((d) => d.id === id)!;
+  const what = def.what!.replace('{count}', content.annals.counts[def.count!] ?? `${def.count!}`);
   const a = addAsk(ctx, {
-    ...{ source: 'neighbour', asker: place, of: place, kind: id, what: def.what! },
+    ...{ source: 'neighbour', asker: place, of: place, kind: id, what },
     ...{ good: def.good ?? '', count: def.count ?? 1, cite: w.begunEvent, line: w.begunEvent },
     due: w.tick + 1,
   });

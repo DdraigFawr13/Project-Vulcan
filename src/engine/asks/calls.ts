@@ -79,7 +79,7 @@ export function bedCall(ctx: SystemContext, place: string): boolean {
 /** Whether the valley could give `want`: some lies free, its workplace stands, or it is `raw`. */
 function canGive(ctx: SystemContext, def: VillageAskDef, want: GoodAskDef): boolean {
   const { world, content } = ctx;
-  if (def.share) return haveOf(world, content, want.good!) > 0;
+  if (def.share && !def.count) return haveOf(world, content, want.good!) > 0;
   if (def.raw) return true;
   if (def.at && (piecesOf(world, def.at).length || stationOf(world, def.at)?.['state'] === 'built'))
     return true;

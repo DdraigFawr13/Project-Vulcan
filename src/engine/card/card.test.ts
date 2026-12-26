@@ -21,6 +21,7 @@ import { INN_TAVERN } from '../build/index.ts';
 import { darkDefs } from '../dark/index.ts';
 import { open } from '../dark/open.ts';
 import { knowing } from '../dark/watch.ts';
+import { decree } from '../law/index.ts';
 import { chooseCard, feudActs, hearSecret } from './act.ts';
 import { raiseCards } from './raise.ts';
 import { cardOf, heldLine, openCards } from './view.ts';
@@ -86,7 +87,7 @@ describe('decision cards', () => {
           'grant',
           'stand',
           'build',
-          'trouble',
+          'half',
           'secret',
           undefined,
         ]).toContain(p.lever);
@@ -256,6 +257,19 @@ describe('decision cards', () => {
     tavern(v, 20);
     const { line, act } = feudOn(v);
     expect([act.type, act.causes]).toEqual(['tavern.brawled', [line]]);
+    expect(v.w.entities['crime'] ?? []).toHaveLength(0);
+  });
+
+  it("has a feud's blows heard at the moot where the Punishment law punishes them", () => {
+    const v = valley();
+    tavern(v, 20);
+    decree(v.ctx, 'punishment', 'fine', v.w.begunEvent);
+    const { act } = feudOn(v);
+    const [a, b] = act.actors;
+    expect(v.w.entities['crime']).toMatchObject([
+      { person: a, act: 'brawled', deed: act.id, saw: [b], victim: b },
+      { person: b, act: 'brawled', deed: act.id, saw: [a], victim: a },
+    ]);
   });
 
   it('keeps a feud from blows at a dry tavern, citing the ale level, or with no tavern', () => {

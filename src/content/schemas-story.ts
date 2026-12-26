@@ -14,6 +14,9 @@
 import { bool, list, map, num, obj, oneOf, opt, ref, str } from './schema';
 import { count, id, share, text, texts } from './schema-fields';
 
+// How each answer to a law is said: `{names}` who gives it, `all` when that is everyone asked.
+const sides = obj({ start: text, all: text, obeys: text, grumbles: text, refuses: text });
+
 export const STORY_SCHEMAS = {
   storyteller: obj({
     hour: num({ min: 0, max: 23 }),
@@ -48,8 +51,11 @@ export const STORY_SCHEMAS = {
   // `open` days lapses. Each plate's `lever` acts through a law (`law`, `to`), a stock level
   // (`good`, `to`, shown only while the store is under `under`), an ask (`ask`, at priority
   // `level`), a petition (`grant`, `stand`), the Build sheet's great-work row (`build`, `level`), a
-  // trouble's asked law (`trouble`) or the valley hearing a secret (`secret`); one with no lever is
-  // Say nothing. `paths` limits a plate to those dark paths; `for` gives a path its own cost line.
+  // half of an ask's goods (`half`) or the valley hearing a secret (`secret`); one with no lever is
+  // Say nothing. A law plate with `step` goes one step towards `to`. `cases` limits a plate to cards
+  // about one of them (a dark path's id, a trouble's id, who asks: card `casesOf`); `for` gives a
+  // case, or the setting a step lands on, its own cost line. `words`: how prices and who would go
+  // along with a law are said ({price}, {who} in a cost, card `price.ts`, V-430).
   // `winter`: on the first day of `month` at `hour`, the store's outlook; `feud`: a feud's act
   // `days` after its turning point, at `hour`, unless the tavern is `dry` or there is `none`. `came` (Slice 3): what
   // came of a choice is followed `seasons` season ends; `stop` kinds carry nothing on, `echo`
@@ -68,6 +74,11 @@ export const STORY_SCHEMAS = {
       ...{ seasons: num({ min: 1 }), shown: num({ min: 1 }), stop: texts, echo: texts },
       ...{ because: text, caused: text, nothing: text },
     }),
+    words: obj({
+      ...{ held: text, short: text, lack: text, food: text, make: text, bed: text, keep: text },
+      keepOne: text,
+      ...{ armed: text, unarmed: text, who: sides, arms: sides },
+    }),
     kinds: list(
       obj({
         id,
@@ -82,17 +93,15 @@ export const STORY_SCHEMAS = {
         plates: list(
           obj({
             id,
-            lever: opt(
-              oneOf('law', 'stock', 'ask', 'grant', 'stand', 'build', 'trouble', 'secret'),
-            ),
+            lever: opt(oneOf('law', 'stock', 'ask', 'grant', 'stand', 'build', 'half', 'secret')),
             law: opt(text),
             good: opt(text),
             to: opt(text),
             from: opt(texts),
             under: opt(text),
             level: opt(num({ min: 1, max: 4 })),
-            trouble: opt(text),
-            paths: opt(texts),
+            step: opt(bool()),
+            cases: opt(texts),
             name: text,
             cost: text,
             for: opt(map(str())),

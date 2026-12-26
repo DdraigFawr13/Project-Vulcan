@@ -19,6 +19,7 @@ import {
   daysToHarvest,
   fitsAsk,
   foodDays,
+  foodGoneLine,
   haveOf,
   itemsOf,
   madeForOther,
@@ -39,6 +40,8 @@ export interface Reading {
   cites: number[];
   /** The ask it is for. */
   ask?: EntityRow;
+  /** What it asks for was broken since it was taken, so it can no longer be met. */
+  broke?: boolean;
   /** Beasts that came for someone: last season when offered, since when taken. */
   bites?: number;
 }
@@ -74,13 +77,31 @@ function linesAfter(world: WorldState, type: string, since: number): number[] {
 const stockLine = (world: WorldState, good: string): number[] =>
   [(stockOf(world, good)?.['line'] as number | undefined) ?? 0].filter((l) => l > 0);
 
-/** What lies in store of its good, for the count it asks: so much a head for an `each`. */
+/** What lies in store of its good, for the count it asks. */
 function stock({ world, content, def, taken }: Args): Reading {
   const good = def.good!;
-  const of = taken?.of ?? def.target * (def.each ? alive(world).length : 1);
+  const of = taken?.of ?? def.target;
   const n = haveOf(world, content, good);
   const open = def.under === undefined ? n < of : n <= def.under;
   return { n, of, open, met: n >= of, cites: stockLine(world, good) };
+}
+
+/** Days of food left: open under `food` days, but not with less than a day's, which would run out
+ * at once; met while there is food and it has never run out
+ * since the aim was taken. */
+function store({ world, content, def, taken }: Args): Reading {
+  const { food, days } = foodDays(world, content, alive(world).length);
+  const gone = foodGoneLine(world);
+  const broke = !!taken && gone > taken.line;
+  return {
+    ...{
+      n: days,
+      of: def.target,
+      open: days > 0 && days < def.food!,
+      met: !!taken && !broke && food > 0,
+    },
+    ...{ broke, cites: [gone].filter((l) => l > (taken?.line ?? 0)) },
+  };
 }
 
 /** People with no home of their own standing; open while none is being built. */
@@ -204,7 +225,7 @@ function arms({ world, content, def, taken }: Args): Reading {
 }
 
 const MEASURES: Record<AimMeasure, (a: Args) => Reading> = {
-  ...{ stock, homes, ask, beds, tavern, pupil, iron, arms },
+  ...{ stock, store, homes, ask, beds, tavern, pupil, iron, arms },
 };
 
 /** What aim `def` reads now: against its own row once `taken`. */

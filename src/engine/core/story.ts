@@ -44,8 +44,7 @@ export interface StorytellerDef {
 }
 
 /** How a decision card's choice acts (Phase 8P Slice 2, V-392): a lever already in the game. */
-export type CardLever =
-  'law' | 'stock' | 'ask' | 'grant' | 'stand' | 'build' | 'trouble' | 'secret';
+export type CardLever = 'law' | 'stock' | 'ask' | 'half' | 'grant' | 'stand' | 'build' | 'secret';
 
 /** One choice on a card; with no `lever` it is Say nothing. */
 export interface CardPlateDef {
@@ -58,11 +57,29 @@ export interface CardPlateDef {
   from?: readonly string[];
   under?: string;
   level?: number;
-  trouble?: string;
-  paths?: readonly string[];
+  /** A law plate goes one step from where the law stands towards `to`. */
+  step?: boolean;
+  /** Shown only on a card about one of these (a dark path, a trouble, who asks or what for). */
+  cases?: readonly string[];
   name: string;
   cost: string;
   for?: Readonly<Record<string, string>>;
+}
+
+/** The words of prices and of who would go along with a law (card `price.ts`, V-430). */
+export interface CardWordsDef {
+  held: string;
+  short: string;
+  lack: string;
+  food: string;
+  make: string;
+  bed: string;
+  keep: string;
+  keepOne: string;
+  armed: string;
+  unarmed: string;
+  who: Readonly<Record<'start' | 'all' | 'obeys' | 'grumbles' | 'refuses', string>>;
+  arms: Readonly<Record<'start' | 'all' | 'obeys' | 'grumbles' | 'refuses', string>>;
 }
 
 /** A kind of decision card: the lines that raise it and its words and plates. */
@@ -101,6 +118,7 @@ export interface CardsDef {
     caused: string;
     nothing: string;
   };
+  words: CardWordsDef;
   kinds: readonly CardKindDef[];
 }
 

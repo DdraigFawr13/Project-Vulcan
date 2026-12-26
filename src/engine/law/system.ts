@@ -84,7 +84,7 @@ export const lawSystem: System = {
     setCustoms(ctx);
     for (const def of ctx.content.laws.laws) {
       const s = settingOf(ctx.world, ctx.content, def.id);
-      if (!answered(ctx, def.id, s)) continue;
+      if (!answered(ctx.content, def.id, s)) continue;
       if (s.hours) partings(ctx, def.id, s, hour);
       if (s.share) rationsHour(ctx, def.id, s);
       reweigh(ctx, def.id, s);

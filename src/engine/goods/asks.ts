@@ -15,13 +15,14 @@ export const ASK_TABLES: Schemas = {
    * is on the way to carry some, the line that settled it, how many pieces were made for it, and
    * whose it is among its kind (`of`: a village's name, a creed's row id), the pieces made for it
    * (item ids, kept for it alone) and the tick of the last try at one; a village's ask's `kind`
-   * (asks.json `village` id, `bed` for a feud's guest) and the tick it was asked `at`. */
+   * (asks.json `village` id, `bed` for a feud's guest), the tick it was asked `at`, and `half` 1
+   * when half of it is given (`count` is then the half). */
   ask: {
     ...{ source: 'text', asker: 'text', what: 'text', tool: 'text', good: 'text' },
     ...{ quality: 'text', count: 'count', got: 'count', held: 'text', cite: 'event' },
     ...{ line: 'event', due: 'int', state: 'text', level: 'count', answer: 'event' },
     ...{ going: 'ints', settled: 'event', made: 'count', of: 'text', pieces: 'ints', tried: 'int' },
-    ...{ kind: 'text', at: 'int' },
+    ...{ kind: 'text', at: 'int', half: 'count' },
   },
 };
 

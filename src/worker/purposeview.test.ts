@@ -75,11 +75,11 @@ describe('the purpose on the pages', () => {
   it("offers aims at a season's turn, and one backed takes their place", () => {
     const { sim, w, order } = valley();
     expect(purposeView(w)).toEqual({});
-    w.tick = 84 * TICKS_PER_DAY - 1;
+    w.tick = 168 * TICKS_PER_DAY - 1;
     step(w, sim, 1);
     const { offers } = purposeView(w);
     expect(offers!.list.length).toBeGreaterThan(1);
-    expect(offers!.body).toContain('summer');
+    expect(offers!.body).toContain('autumn');
     const first = offers!.list[0]!;
     order('backAim', { aim: first.id });
     const now = purposeView(w);

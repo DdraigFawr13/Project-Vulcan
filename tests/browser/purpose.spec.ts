@@ -16,7 +16,8 @@ const panel = () => page.getByTestId('panel');
 test.beforeAll(async ({ browser }) => {
   page = await (await browser.newContext()).newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  await settle(page, 'smoke', 2, true, 'note', { cards: 'pause' }, true);
+  // A valley whose first summer still calls for several aims (V-430: no herb aim now).
+  await settle(page, 'tallow', 1, true, 'note', { cards: 'pause' }, true);
 });
 test.afterAll(() => page.context().close());
 

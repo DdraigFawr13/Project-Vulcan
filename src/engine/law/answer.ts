@@ -1,7 +1,13 @@
 // The band's answers to a law (P4.8, V-091): worked out for everyone when its setting changes,
 // and again for someone when a memory that weighs on it is added. Obeys keeps the law's hours;
 // grumbles keeps them and remembers it once done; refuses keeps the customary hours.
-import { list, TICKS_PER_DAY, type EntityRow, type LawSettingDef } from '../core/index.ts';
+import {
+  list,
+  TICKS_PER_DAY,
+  type EngineContent,
+  type EntityRow,
+  type LawSettingDef,
+} from '../core/index.ts';
 import { addEntity, removeEntity, type Schemas, alive, ofPerson } from '../entity/index.ts';
 import { foldOf } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -147,8 +153,8 @@ export function grudged(ctx: SystemContext, law: string, person: number): void {
 
 /** Whether everyone weighs `s` while it stands: not the law's start (the custom asks nothing), nor
  * a law answered only when a case splits the band (P6.5). */
-export const answered = (ctx: SystemContext, law: string, s: LawSettingDef): boolean => {
-  const def = lawDef(ctx.content, law);
+export const answered = (content: EngineContent, law: string, s: LawSettingDef): boolean => {
+  const def = lawDef(content, law);
   // A law kept by custom (the land law, 6F Slice 4) is answered at its start too.
   return !!def && (s.id !== def.start || !!def.customs) && !def.split;
 };
@@ -162,7 +168,7 @@ export function answerAll(ctx: SystemContext, law: string, s: LawSettingDef, cau
     kept.set(a['person'] as number, { left: a['left'] as number, flouted: a['flouted'] as number });
     removeEntity(ctx.world, 'answer', a.id);
   }
-  if (!answered(ctx, law, s)) return;
+  if (!answered(ctx.content, law, s)) return;
   const told: Told[] = [];
   for (const p of alive(ctx.world)) {
     const t = record(ctx, law, s, p, weigh(ctx.world, ctx.content, p.id, s), [cause], undefined);
