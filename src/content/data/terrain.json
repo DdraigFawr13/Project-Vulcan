@@ -60,6 +60,7 @@
 {"id":"stairs-down","name":"stairs down","art":"tile.stairs-down","variants":1},
 {"id":"stairs-up","name":"stairs up","art":"tile.stairs-up","variants":1},
 {"id":"stairs","name":"stairs up and down","art":"tile.stairs","variants":1},
-{"id":"shaft","name":"shaft","art":"tile.shaft","variants":1}
+{"id":"shaft","name":"shaft","art":"tile.shaft","variants":1},
+{"id":"cave-wall","name":"cave wall of laid stone","art":"tile.cave-wall","variants":1,"stone":true,"digs":{"item":"stone","count":2}}
 ]
 }

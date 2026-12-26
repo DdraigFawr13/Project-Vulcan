@@ -23,6 +23,7 @@ import { besideReachable, pack, reachFrom, unpack, type Spot } from '../paths/in
 import type { SystemContext } from '../sim/index.ts';
 import { noteFarDig } from '../build/index.ts';
 import { leanTook } from '../lean/index.ts';
+import { walling, wallWork } from './cavewall.ts';
 import { cellarWork, cutWork, dugCellar, dugCut } from './cellar.ts';
 import { fallWork, waits } from './fallwork.ts';
 import { darkVeins, veinShown } from './veinshown.ts';
@@ -110,7 +111,7 @@ function searchFor(
 
 /** What this person would do next, or undefined when nothing is wanted. */
 function workFor(ctx: SystemContext, p: EntityRow): Task | undefined {
-  const t = fallWork(ctx, p) ?? anyWork(ctx, p);
+  const t = fallWork(ctx, p) ?? wallWork(ctx, p) ?? anyWork(ctx, p);
   // Work waits where a flood stands (6F Slice 6), and is none of theirs if they cannot get
   // beside it: someone cut off took up such a task every minute and never set out.
   return t && !waits(ctx, t) && besides(ctx, p, t.target) ? t : undefined;
@@ -157,7 +158,7 @@ function anyWork(ctx: SystemContext, p: EntityRow): Task | undefined {
           have: haveOf(world, content, ingot),
           want: wantOf(world, content, ingot),
         };
-    const word = (kind: Kind): string =>
+    const word = (kind: Exclude<Kind, 'wall'>): string =>
       mine.words[kind].replace('{m}', kind === 'mine' ? itemName(content, def.yields!) : metal);
     const vein = veinFor(ctx, p, metal);
     if (vein !== undefined)
@@ -261,6 +262,10 @@ function carryOn(ctx: SystemContext, p: EntityRow): boolean {
 export function mining(ctx: SystemContext, p: EntityRow): boolean {
   if (p['task'] === 'sink')
     return waits(ctx, { target: -1, plan: p['plan'] as number }) ? stop(ctx, p) : sinking(ctx, p);
+  if (p['task'] === 'wall') {
+    const going = walling(ctx, p);
+    return going === 'done' ? carryOn(ctx, p) : going;
+  }
   const { world, content } = ctx;
   const map = world.map;
   const target = p['target'] as number;

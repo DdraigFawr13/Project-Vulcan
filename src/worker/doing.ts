@@ -20,6 +20,7 @@ import {
   skillWord,
   standingSchool,
   type EntityRow,
+  caveWalls,
   type WorldState,
 } from '../engine/index.ts';
 import { careNow } from './health.ts';
@@ -184,6 +185,10 @@ function farming(world: WorldState, p: EntityRow, say: Say): string {
 function mining(world: WorldState, p: EntityRow, say: Say): string {
   const task = p['task'] as string;
   const what = p['what'] as string;
+  if (task === 'wall') {
+    const row = caveWalls(world).find((r) => r.id === p['plan']);
+    return say(row?.['state'] === 'take' ? 'unwall' : 'wall', {});
+  }
   const plate = content.work.stock.find((s) => s.good === `${what}-ingot`);
   const level = plate && (stockOf(world, plate.good)?.['level'] as string | undefined);
   const vars = { metal: what, part: what, good: plate?.name ?? '', level: level ?? '' };

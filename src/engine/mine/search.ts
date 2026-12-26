@@ -4,6 +4,7 @@
 // shaft's foot, the way that holds most of the rock the ore likes (`vein.rocks`) among the tiles
 // they know. A tunnel ends at its length, at water or the map's edge; the next goes another way.
 // A vein it passes is shown by the digging (map `openAround`), and then mined as any other.
+import { heldGround, lostTiles } from '../below/index.ts';
 import type { EngineContent, EntityRow, LevelState, WorldState } from '../core/index.ts';
 import { compass, diggable, layerEpoch } from '../map/index.ts';
 import { reachFrom, walkAt } from '../paths/index.ts';
@@ -134,8 +135,9 @@ function rockAlong(
   return n;
 }
 
-/** The next tile of the way; 'done' when it is all open or ends at water, 'wait' while someone
- * else digs it. */
+/** The next tile of the way; 'done' when it is all open or ends at water or a cave lost behind
+ * walls (below `lostTiles`), 'wait' while someone else digs it, 'held' while a breach keeps
+ * everyone from the ground there. */
 function nextOn(
   world: WorldState,
   content: EngineContent,
@@ -143,11 +145,17 @@ function nextOn(
   start: number,
   way: number,
   taken: ReadonlySet<number>,
-): { tile: number; from: number } | 'done' | 'wait' {
+): { tile: number; from: number } | 'done' | 'wait' | 'held' {
   const map = world.map;
   const layer = map.levels[z - 1]!;
   let from = start;
+  const lost = lostTiles(world, content, z);
+  const { shut } = heldGround(world, content, z);
+  if (lost.has(start)) return 'done';
+  if (shut.has(start)) return 'held';
   for (const i of wayFrom(map, start, way, content.work.mine.search)) {
+    if (lost.has(i)) return 'done';
+    if (shut.has(i)) return 'held';
     if (layer.known[i] && walkAt(content, map, z, i)) {
       from = i;
       continue;
@@ -157,6 +165,11 @@ function nextOn(
   }
   return 'done';
 }
+
+/** Way `way` from the start `at` names leads nowhere more: it is not chosen again. */
+const noteTried = (state: Record<string, number>, at: string, way: number): void => {
+  state[at] = (state[at] ?? 0) | (1 << way);
+};
 
 /** The search tunnel under way for `metal`, or a new one begun (its line citing `causes`), and
  * its next tile; undefined when no shaft reaches the ore's level or every way has been tried. */
@@ -175,25 +188,22 @@ export function searchDig(
   const state = (world.systems['search'] ??= {});
   for (const shaft of shafts) {
     const key = `${metal}-${shaft.id}`;
+    // Ways a breach holds: passed over now, and left untried for later.
+    const held = new Set<number>();
     for (let tries = 0; tries < 64; tries += 1) {
+      // The tunnel under way, else a new one, chosen here and begun only when someone takes it up
+      // (`beginSearch`).
       const cur = state[key] ?? 0;
-      if (!cur) {
-        // A new tunnel is chosen here and begun only when someone takes it up (`beginSearch`).
-        const fresh = choose(ctx, metal, shaft, z, causes);
-        if (!fresh) break;
-        const [start, way] = [Math.floor(fresh.way / 8), fresh.way % 8];
-        const next = nextOn(world, content, z, start, way, taken);
-        if (next === 'wait') return undefined;
-        if (next !== 'done') return { shaft, z, ...next, fresh };
-        state[`${key}@${start}`] = (state[`${key}@${start}`] ?? 0) | (1 << way);
-        continue;
-      }
-      const [start, way] = [Math.floor((cur - 1) / 8), (cur - 1) % 8];
+      const fresh = cur ? undefined : choose(ctx, metal, shaft, z, causes, held);
+      if (!cur && !fresh) break;
+      const code = fresh?.way ?? cur - 1;
+      const [start, way] = [Math.floor(code / 8), code % 8];
       const next = nextOn(world, content, z, start, way, taken);
       if (next === 'wait') return undefined;
-      if (next !== 'done') return { shaft, z, ...next };
-      state[`${key}@${start}`] = (state[`${key}@${start}`] ?? 0) | (1 << way);
-      state[key] = 0;
+      if (typeof next === 'object') return { shaft, z, ...next, ...(fresh && { fresh }) };
+      if (next === 'held') held.add(code);
+      else noteTried(state, `${key}@${start}`, way);
+      if (cur) state[key] = 0;
     }
   }
   return undefined;
@@ -214,6 +224,7 @@ function choose(
   shaft: EntityRow,
   z: number,
   causes: readonly number[],
+  held: ReadonlySet<number>,
 ): SearchBegin | undefined {
   const { world, content } = ctx;
   const map = world.map;
@@ -231,7 +242,7 @@ function choose(
     let best = -1;
     let score = -1;
     for (let way = 0; way < 8; way += 1) {
-      if (tried & (1 << way)) continue;
+      if (tried & (1 << way) || held.has(start * 8 + way)) continue;
       const id = `${metal}:${start * 8 + way}`;
       let s = dark.rock.get(id);
       if (s === undefined) {

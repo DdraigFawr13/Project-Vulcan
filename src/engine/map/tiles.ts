@@ -1,6 +1,6 @@
 // Tiles on any level: the chunks the worker sends and `setTile`, the only writer of a tile after
 // its level is made. Level `z` is 0 for the surface and 1 to `underground.depth` below it.
-import type { LevelState, MapState } from '../core/index.ts';
+import type { EngineContent, LevelState, MapState } from '../core/index.ts';
 import { recordOf } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -156,6 +156,10 @@ const chunkEpochs = new WeakMap<MapState, number>();
  * `raiseChunk`, the only writers of a version), so a reader of the versions knows at once when
  * none has changed. */
 export const chunkEpoch = (map: MapState): number => chunkEpochs.get(map) ?? 0;
+
+/** The index of terrain kind `id`, as the tiles hold it. */
+export const tileKind = (content: EngineContent, id: string): number =>
+  content.terrain.kinds.findIndex((k) => k.id === id);
 
 const layerEpochs = new WeakMap<MapState | LevelState, number>();
 

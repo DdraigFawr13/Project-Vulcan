@@ -3,12 +3,13 @@
 .speedholder {
   position: relative;
 }
-/* The six speeds drop under the plate, a row each between seams, on a slip of cloth. */
+/* The six speeds drop under the plate, a row each between seams, on a slip of cloth: over a card
+   folded to its line, which covered 1x and 2x (P8 Slice 7). */
 .speedlist {
   position: absolute;
   top: calc(100% + 8px);
   left: -13px;
-  z-index: 3;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   min-width: 72px;

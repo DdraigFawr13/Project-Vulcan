@@ -18,8 +18,8 @@ import { elderOf, factionsOf } from '../colony/index.ts';
 import { grown } from '../family/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
 import { speakerOf, TRIBUTE } from '../raid/index.ts';
-import { armedNow, bedPrice, keepOf, priceOf, voiceOf } from './price.ts';
-import { cap, type Fields } from './words.ts';
+import { armedNow, bedPrice, keepOf, priceOf, voiceOf, wallPrice } from './price.ts';
+import { cap, fillCard, type Fields } from './words.ts';
 
 /** The person a card raised by `e` is about: its kind's `actor` for the line, else the first. */
 export const aboutOf = (def: CardKindDef, e: SimEvent): number =>
@@ -105,6 +105,7 @@ export function casesOf(world: WorldState, content: EngineContent, e: SimEvent):
     return [...(need ? ['need'] : []), a['source'] as string];
   }
   if (e.type.startsWith('raid.')) return ['raid'];
+  if (e.type === 'below.up') return ['up'];
   const t = content.colony.troubles.kinds.find((k) => k.name === e.data['trouble']);
   return t ? [t.id] : [];
 }
@@ -137,6 +138,16 @@ function tributeFields(world: WorldState, content: EngineContent, f: Fields): vo
   f['voice'] = voiceOf(world, content);
 }
 
+/** A card's fields about what lives below (P8 Slice 7): what was found or came, its words with
+ * capitals, and the gaps of the cave with the stone they take. */
+function belowFields(world: WorldState, content: EngineContent, e: SimEvent, f: Fields): void {
+  const told = content.below.words[e.type === 'below.up' ? 'card.up' : 'card.sign']!;
+  f['They'] = cap(f['they']!);
+  f['s'] = f['they'] === 'they' ? '' : 's';
+  f['told'] = fillCard(told, f);
+  Object.assign(f, wallPrice(world, content));
+}
+
 /** The fields a card raised by `e` fills in. */
 export function fieldsOf(
   world: WorldState,
@@ -153,6 +164,7 @@ export function fieldsOf(
   factionFields(world, content, e, f);
   if (e.type === 'turning.point' && e.actors.length > 1)
     f['names'] ??= list(e.actors.map((id) => nameOf(world, id)));
+  if (e.type === 'below.sign' || e.type === 'below.up') belowFields(world, content, e, f);
   if (e.type === 'raid.asked') tributeFields(world, content, f);
   if (/\{arms\}/i.test(def.body + def.plates.map((p) => p.cost).join('')))
     f['arms'] = armedNow(world, content);

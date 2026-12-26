@@ -12,7 +12,7 @@ import {
 } from '../core/index.ts';
 import { people, spotOf } from '../band/index.ts';
 import { fightsOf } from './blows.ts';
-import { raidersIn } from './raidfoes.ts';
+import { foesIn } from './raidfoes.ts';
 import { awayFromDen } from './flee.ts';
 
 /** Those in a fight now: the foes, those who face them and those who run. */
@@ -30,7 +30,7 @@ export function fightScene(world: WorldState, content: EngineContent): FightScen
   const near = content.fight.defence.look.near;
   const up = people(world).filter((p) => p['status'] === 'alive' && p['z'] === 0);
   const facing = up.filter((p) => FACING.has(p['doing'] as string));
-  const foes = [...awayFromDen(world, content), ...raidersIn(world)].filter((a) =>
+  const foes = [...awayFromDen(world, content), ...foesIn(world)].filter((a) =>
     facing.some((p) => cheb(spotOf(p), spotOf(a)) <= near),
   );
   const stand = facing.filter((p) => foes.some((a) => cheb(spotOf(p), spotOf(a)) <= near));

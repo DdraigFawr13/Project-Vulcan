@@ -4,9 +4,10 @@
 // own home). Every minute while it rings, it notes whether a foe is in sight of anyone on the
 // surface, and stands down `defence.quiet` minutes after the last one went out of sight. Each
 // person answers it in their own round (bell.ts).
+import { upWords } from '../below/index.ts';
 import { cheb } from '../core/index.ts';
 import { people, spotOf } from '../band/index.ts';
-import { isNight, predatorsOf, raidersIn, upAndAbout } from '../herding/index.ts';
+import { foesIn, isNight, partyOf, predatorsOf, upAndAbout } from '../herding/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { packOf } from '../wild/index.ts';
@@ -17,8 +18,8 @@ import { springTraps, tendGate } from './fence.ts';
 import { showFight } from './testfight.ts';
 import { planDefences, whereOf } from './works.ts';
 
-/** The foes the bell answers: raiders coming in (Slice 5), then predators away from their den. */
-const foesOf = (ctx: SystemContext) => [...raidersIn(ctx.world), ...predatorsOf(ctx)];
+/** The foes the bell answers: raiders and cave beasts coming in (Slices 5, 7), then predators away from their den. */
+const foesOf = (ctx: SystemContext) => [...foesIn(ctx.world), ...predatorsOf(ctx)];
 
 /** The foe in sight of anyone up and about on the surface nearest one of them, if any. */
 function foeInSight(ctx: SystemContext): { x: number; y: number } | undefined {
@@ -36,8 +37,12 @@ function whyNow(ctx: SystemContext, foe: { x: number; y: number } | undefined): 
   const words = ctx.content.fight.defence.words;
   const { world } = ctx;
   const pack = packOf(world);
-  const raider = raidersIn(ctx.world)[0];
-  if (foe && raider) return words.raiders.replace('{neighbour}', raider['home'] as string);
+  const raider = foesIn(ctx.world)[0];
+  if (foe && raider)
+    return (
+      (raider['breach'] ? upWords(world, ctx.content, 'bell') : undefined) ??
+      words.raiders.replace('{neighbour}', raider['home'] as string)
+    );
   if (!foe && (world.entities['blaze'] ?? []).some((b) => b['state'] === 'burning'))
     return words.fire;
   if (!foe || !pack) return words.none;
@@ -104,21 +109,22 @@ function setSafe(ctx: SystemContext, data: Readonly<Record<string, unknown>>, ca
   ctx.state['safe'] = house;
 }
 
-/** Raiders coming in: whoever first sees them raises the cry (V-381 Warning), citing the raid;
- * once a raid, so a bell the player stands down stays down. */
+/** Raiders or cave beasts coming in: whoever first sees them raises the cry (V-381 Warning),
+ * citing their coming; once a party, so a bell the player stands down stays down. */
 function cryRaiders(ctx: SystemContext): void {
-  const raider = raidersIn(ctx.world)[0];
-  if (!raider || ctx.state['cried'] === raider['raid']) return;
+  const raider = foesIn(ctx.world)[0];
+  if (!raider) return;
+  const party = partyOf(ctx.world, raider);
+  if (ctx.state['cried'] === party.key) return;
   const folk = ctx.content.wild.folk;
   const sight = isNight(ctx) ? folk.sight.night : folk.sight.day;
   const seer = people(ctx.world).find(
     (p) => upAndAbout(ctx, p) && cheb(spotOf(p), spotOf(raider)) <= sight,
   );
   if (!seer) return;
-  const raid = (ctx.world.entities['raid'] ?? []).find((r) => r.id === raider['raid']);
   const at = { x: raider['x'] as number, y: raider['y'] as number };
-  ctx.state['cried'] = raider['raid'] as number;
-  ringBell(ctx, (raid?.['line'] as number) || 0, seer['name'] as string, at);
+  ctx.state['cried'] = party.key;
+  ringBell(ctx, party.line, seer['name'] as string, at);
 }
 
 /** The guard at their post sees a foe within their sight: they ring the bell (V-378 q3). */

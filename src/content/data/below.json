@@ -1,0 +1,58 @@
+{
+  "least": 40,
+  "hungry": 7,
+  "back": 28,
+  "deep": 84,
+  "ladder": 2,
+  "night": { "hour": 1, "stay": 30, "reach": 240 },
+  "meet": 4,
+  "wall": { "item": "stone", "count": 2, "minutes": 90, "kind": "cave-wall" },
+  "post": { "near": 8 },
+  "beasts": [
+    { "id": "giant-spider", "from": 40, "count": [3, 5], "one": "a giant spider", "the": "the giant spider", "many": "giant spiders", "climbs": true, "weapon": "bite", "strike": 40, "counts": 1, "tough": 1, "takes": { "beasts": 1, "food": 6 }, "gives": [], "sign": "webs as thick as rope across the rock, and small bones hung in them" },
+    { "id": "twrch", "from": 150, "count": [1, 1], "one": "a great boar", "the": "the great boar", "many": "great boars", "climbs": false, "weapon": "tusks", "strike": 60, "counts": 4, "tough": 3, "takes": { "beasts": 0, "food": 40 }, "gives": [{ "item": "meat", "count": 40 }, { "item": "hide", "count": 3 }], "sign": "rock scored by tusks as long as an arm, and a wallow still warm" },
+    { "id": "afanc", "from": 40, "flood": true, "count": [1, 1], "one": "an afanc", "the": "the afanc", "many": "afancs", "climbs": true, "weapon": "bite", "strike": 60, "counts": 5, "tough": 3, "takes": { "beasts": 2, "food": 0 }, "gives": [{ "item": "hide", "count": 4 }], "sign": "a wake in the flood water with nothing to make it, and a slide of wet clay down to the edge" }
+  ],
+  "row": {
+    "name": "Caves",
+    "settings": [
+      { "id": "open", "name": "Leave open" },
+      { "id": "wall", "name": "Wall up" }
+    ],
+    "about": "The miners wall up every cave with something living in it, and take the walls down again when this goes back to Leave open. What lies beyond a wall is lost to us until then."
+  },
+  "words": {
+    "unknown": "something",
+    "dug": ", by a way dug through the rock,",
+    "undug": ",",
+    "card.sign": "{name} found {sign}. {They} may come up by night, hungry.",
+    "card.up": "In the night {they} came up on us, making for {goal}.",
+    "fold": "the fold",
+    "store": "the food store",
+    "goods": "nothing",
+    "unseen": " Nobody saw it done.",
+    "bell": "{who} up from the mine",
+    "struck": "{raider} struck {name} ({wound})",
+    "hit": "{name} struck {raider} ({wound})",
+    "wound": "a {severity} wound to the {part}",
+    "brokeOne": "{name} broke and ran ({why})",
+    "ran": "{name} came and would not stand ({why})",
+    "spare": "",
+    "broke": "{the} {were} driven off ({why})",
+    "won": "nobody could hold {them} back",
+    "why.half": "hurt too badly to go on",
+    "why.outnumbered": "too many stood against {them}",
+    "why.none": "nobody was left standing against {them}",
+    "why.held": "neither side gave way",
+    "harm": "was struck by {who}",
+    "gives": " It leaves {goods}.",
+    "order.open": "The miners leave the caves open.",
+    "order.wall": "The miners will wall up every cave with something living in it.",
+    "wall.task": "walling up the cave",
+    "wall.good": "its ways shut",
+    "unwall.task": "taking down a cave's walls",
+    "unwall.good": "its ways open",
+    "post.why": "{who} may come up out of the mine",
+    "post.where": "by the mouth of the mine"
+  }
+}

@@ -1,6 +1,6 @@
 # herding
 
-The people's side of the wild and the flock (P5.4, V-109, V-111): hunting, fishing, tracks, the pack, herding, the watch fire.
+The people's side of the wild, foes and the flock (P5.4): hunting, fishing, the pack, herding, courage.
 
 - **Animals:** herds and pack are `wild`'s, kept herds `flock`'s; hunting, fishing, fleeing and attacks live here through `wild`'s API.
 - **Public API:** `index.ts`: `armourOf`, `attacksMinute`, `bloodOf`, `blowOn`, `fightScene`, `FIGHT_TABLES`, `fightRaid`, `fightRaiders`, `raidersIn` (P8 Slice 5), `fightsOf`, `endHunt`, `fishing`, `herdWatch`, `herding`, `hunting`, `isNight`, `isWatchFire`, `lateUntil`, `predatorRung`, `predatorsOf`, `upAndAbout`, `syncLures`, `takeUpFishing`, `takeUpHerding`, `takeUpHunting`, `tracksMinute`, `watching`.

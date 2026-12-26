@@ -10,7 +10,7 @@ import { spotOf, stepAlong, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
 import { guardOn } from '../defence/index.ts';
-import { isNight, raidersIn, traitsIn, upAndAbout } from '../herding/index.ts';
+import { isNight, foesIn, traitsIn, upAndAbout } from '../herding/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { childrenOut, getOut, insideFire, rescuing, seekRescue } from './rescue.ts';
@@ -108,7 +108,7 @@ export function answerFire(ctx: SystemContext, blaze: EntityRow): void {
   childrenOut(ctx);
   if (!blaze['cry']) cryOut(ctx, blaze);
   // A raid in the town comes first (P8 Slice 5).
-  if (raidersIn(world).length) return;
+  if (foesIn(world).length) return;
   for (const p of alive(world)) {
     if (blaze['bell']) {
       if (p['doing'] === 'sleep' && able(ctx, p)) p['doing'] = '';
@@ -179,7 +179,7 @@ function fireMinute(ctx: SystemContext, p: EntityRow): boolean {
   if (!mine) return false;
   // Called from the line to the hurt, or raiders came: that comes first.
   const care = CARE.includes(p['job'] as string);
-  if (care || raidersIn(ctx.world).length) {
+  if (care || foesIn(ctx.world).length) {
     removeEntity(ctx.world, 'bucket', mine.id);
     if (!care) p['doing'] = '';
     return false;

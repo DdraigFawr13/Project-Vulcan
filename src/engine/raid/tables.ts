@@ -1,6 +1,6 @@
 // Raids' tables and their reads (P8 Slice 5, V-381). A raid is one neighbour's party, from the
 // storyteller's threat (`threat` row) to their going home; each raider is a row the map, the bell
-// and the fight read (herding `raidersIn`).
+// and the fight read (herding `foesIn`).
 import {
   itemName,
   list,

@@ -1,5 +1,6 @@
 // The workings' dangers for miners (6F Slice 6, V-295): a fall is dug through before anything
 // else, and work waits where a flood stands.
+import { shutNodes } from '../below/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { fallsOf, floodedAt } from '../workings/index.ts';
 import { besideReachable, pack, reachFrom, unpack } from '../paths/index.ts';
@@ -34,8 +35,9 @@ export function fallWork(ctx: SystemContext, p: EntityRow): Task | undefined {
   };
 }
 
-/** Whether a task waits for a flood: its tile, or its shaft, is flooded. */
+/** Whether a task waits: its tile, or its shaft, is flooded, or a held cave is by the tile. */
 export function waits(ctx: SystemContext, t: Pick<Task, 'target' | 'plan'>): boolean {
   const at = t.target >= 0 ? unpack(ctx.world.map, t.target) : { x: -999, y: -999, z: 0 };
-  return floodedAt(ctx.world, ctx.content, at, t.plan);
+  if (floodedAt(ctx.world, ctx.content, at, t.plan)) return true;
+  return t.target >= 0 && shutNodes(ctx.world, ctx.content).includes(t.target);
 }

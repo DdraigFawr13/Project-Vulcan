@@ -95,6 +95,40 @@ export async function pause(page: Page) {
   await expect(button).toHaveAttribute('aria-pressed', 'true');
 }
 
+/** Plays at `speed` until an animal (of `kind`, if named) is drawn, then pauses with it still and in
+ * view: its canvas spot is `data-animal-at`. Only one on seen land is drawn (V-213), and until the
+ * pause lands it may walk on, even onto unseen land (CI on PRs #192 and #193 tapped bare marsh), so
+ * it looks until two looks find it on the same spot; if it is gone, it plays on and tries again. */
+export async function stillAnimal(page: Page, speed: number, kind?: string) {
+  const game = page.locator('#game');
+  // A look waits two frames, so the renderer has written its answer (null with none drawn).
+  const look = async () => {
+    await game.evaluate(async (g, detail) => {
+      g.dispatchEvent(new CustomEvent('vulcan:find-animal', { detail }));
+      for (let i = 0; i < 2; i += 1) await new Promise((done) => requestAnimationFrame(done));
+    }, kind);
+    return game.getAttribute('data-animal-map');
+  };
+  let still = false;
+  for (let tries = 0; tries < 5 && !still; tries += 1) {
+    await chooseSpeed(page, speed);
+    await expect.poll(look, { timeout: 40_000 }).not.toBeNull();
+    await pause(page);
+    let last: string | null = null;
+    let state = 'moving';
+    await expect
+      .poll(async () => {
+        const at = await look();
+        state = at === null ? 'gone' : at === last ? 'still' : 'moving';
+        last = at;
+        return state;
+      })
+      .not.toBe('moving');
+    still = state === 'still';
+  }
+  expect(still, 'an animal stays drawn once play is paused').toBe(true);
+}
+
 /** Opens `/?seed=<seed>` at 390 x 844, settles valley `site` and arrives, paused on Day 1. Every
  * stop kind but those in `except` is set to `stops` (Slow unless named: Next event stops at every
  * notable line). */

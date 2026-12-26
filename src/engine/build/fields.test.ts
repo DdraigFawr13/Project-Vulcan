@@ -262,6 +262,8 @@ describe('fields', () => {
       ...['takeAsk', 'passAsk'],
       // The bell (P8 Slice 3, V-384): rung for the whole valley; the safe place names a building, nobody.
       ...['ringBell', 'setSafe'],
+      // The miners' standing order for caves (P8 Slice 7, V-434): every cave, no cave or miner named.
+      'setCaves',
       // Decision cards (8P Slice 2, V-390): an answer kept, and a secret the valley hears; nobody acts.
       ...['chooseCard', 'hearSecret'],
       // The founding promise and a season's aim (8P Slice 5, V-418): the valley's word and its levers; nobody named.

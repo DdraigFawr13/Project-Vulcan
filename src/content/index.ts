@@ -71,6 +71,7 @@ import lives from './data/lives.json';
 import raids from './data/raids.json';
 import blaze from './data/blaze.json';
 import outbreak from './data/outbreak.json';
+import below from './data/below.json';
 import work from './data/work.json';
 import worship from './data/worship.json';
 import type { Infer } from './schema';
@@ -156,6 +157,7 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
   raids,
   blaze,
   outbreak,
+  below,
   famine,
   work,
   worship,

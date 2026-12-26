@@ -5,8 +5,10 @@
 // watch post on the highest ground within `watch.reach` of it, if any is `watch.rise` metres above it.
 // Each is a furniture piece builders make (crafts hearth.ts), its line `build.workWanted` citing
 // the sign or the post. After these, the fence and traps (fence.ts). `nextDefence` says what would come next and why, for the sheet.
+import { breachLine, mouthOf, upWords } from '../below/index.ts';
 import { ofKind, entityOf } from '../entity/index.ts';
 import { cheb, type EngineContent, type EntityRow, type WorldState } from '../core/index.ts';
+import { spotOf } from '../band/index.ts';
 import { furnitureOf, greenOf, openNear, planWork } from '../build/index.ts';
 import { predatorsOf } from '../herding/index.ts';
 import { settingOf } from '../law/index.ts';
@@ -82,9 +84,25 @@ export function whereOf(world: WorldState, content: EngineContent): string {
   return typeof where === 'string' ? where : (content.wild.pack.where['edge'] ?? '');
 }
 
+/** The guard posts within `below.post.near` tiles of the mine's mouth, once something is known to
+ * live below it. */
+export function mouthPosts(world: WorldState, content: EngineContent): EntityRow[] {
+  const mouth = mouthOf(world);
+  const by = (f: EntityRow) => cheb(spotOf(f), mouth!) <= content.below.post.near;
+  return mouth ? postsOf(world, GUARD_POST).filter(by) : [];
+}
+
+/** A guard post by the mine's mouth, once something is known to live below it (P8 Slice 7). */
+function mouthWanted(world: WorldState, content: EngineContent): NextWork | undefined {
+  if (!mouthOf(world) || mouthPosts(world, content).length) return undefined;
+  const why = upWords(world, content, 'post.why')!;
+  return { kind: 'mouth', why, where: content.below.words['post.where']! };
+}
+
 /** What the Defences row would put up next and why (none planned or in hand). */
 export type NextWork =
   | { kind: 'none' | 'calm' | 'done' | 'low' }
+  | { kind: 'mouth'; why: string; where: string }
   | { kind: 'post' | 'watch' | 'rack' | 'fence' | 'trap'; why: string; where: string };
 
 /** What comes next on the Defences row, from the law, the last sign and the posts standing. */
@@ -92,6 +110,8 @@ export function nextDefence(world: WorldState, content: EngineContent): NextWork
   const state = world.systems['defence'] ?? {};
   const d = content.fight.defence;
   if (!settingOf(world, content, MILITIA).militia) return { kind: 'none' };
+  const mouth = mouthWanted(world, content);
+  if (mouth) return mouth;
   const pack = packName(world, (state['signPack'] as number | undefined) ?? 0);
   // A weapon rack (part 3) waits behind a post the colony can put up now.
   const rack = rackWanted(world, content);
@@ -124,7 +144,12 @@ export function planDefences(ctx: SystemContext): void {
   )
     return;
   const next = nextDefence(world, content);
-  if (next.kind === 'post') {
+  if (next.kind === 'mouth') {
+    const mouth = mouthOf(world)!;
+    const at = openNear(ctx, mouth, content.below.post.near - 1, greenOf(world));
+    const words = { ...next, strain: d.post.strain };
+    if (at) planWork(ctx, GUARD_POST, at, words, [breachLine(world)]);
+  } else if (next.kind === 'post') {
     const g = greenOf(world);
     const edge = edgeTowards(world, content, state['signX'] ?? g.x, state['signY'] ?? g.y);
     const at = openNear(ctx, edge, d.post.near, g);

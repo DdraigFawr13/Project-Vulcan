@@ -25,6 +25,7 @@ import {
   type Stub,
   type WorldState,
 } from '../engine/index.ts';
+import { beastPage, beastsView } from './beastview.ts';
 import { flockPlate } from './flock.ts';
 import { keptPage } from './flockpage.ts';
 import type { LedgerLine, TileView } from './protocol.ts';
@@ -46,9 +47,9 @@ const COMPASS = [
   'north-west',
 ];
 
-/** The live animals on the surface, in id order. */
+/** The live animals on the surface, then any beasts up from below. */
 export function animalsView(world: WorldState): AnimalView[] {
-  return animalsOf(world).map((a) => ({
+  const wild = animalsOf(world).map((a): AnimalView => ({
     id: a.id,
     kind: a['kind'] as string,
     x: a['x'] as number,
@@ -56,6 +57,7 @@ export function animalsView(world: WorldState): AnimalView[] {
     facing: a['facing'] === 'w' ? 'w' : 'e',
     moving: (a['path'] as number[]).length > 0 || a['state'] === 'flee',
   }));
+  return [...wild, ...beastsView(world)];
 }
 
 /** Remembers the animals last sent: `next` gives the list only when it differs from that. */
@@ -108,7 +110,7 @@ function toolsLeft(world: WorldState): Pick<LeftoversView, 'tools'> {
 }
 
 /** How far and which way (x, y) lies from the green: "14 tiles north-east of the green". */
-function fromGreen(world: WorldState, x: number, y: number): string {
+export function fromGreen(world: WorldState, x: number, y: number): string {
   const green = greenOf(world);
   const far = Math.max(Math.abs(x - green.x), Math.abs(y - green.y));
   if (far === 0) return 'at the green';
@@ -137,7 +139,7 @@ function lastTwo(world: WorldState, id: unknown, lineOf: LineOf): LedgerLine[] {
 /** The page of the herd or pack animal `id` belongs to; undefined once it is gone. */
 export function animalPage(world: WorldState, id: number, lineOf: LineOf): AnimalPage | undefined {
   const animal = entityOf(world, 'animal', id);
-  if (!animal) return undefined;
+  if (!animal) return beastPage(world, id, lineOf);
   const herd = animal['herd'] ? entityOf(world, 'herd', animal['herd'] as number) : undefined;
   if (herd?.['kept']) return keptPage(world, animal, herd, lineOf);
   return herd ? herdPage(world, id, herd, lineOf) : packPage(world, id, animal, lineOf);

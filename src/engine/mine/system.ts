@@ -133,6 +133,7 @@ export const mineSystem: System = {
         // A sunk shaft with no way on to a vein is spent: said once for each change of the plate.
         if (live['state'] !== 'done') continue;
         const foot = { x: live['x'] as number, y: live['y'] as number, z: live['to'] as number };
+        // A vein lost behind a cave's walls only waits: they may come down again.
         if (nextDig(world, content, foot, metal, new Set())) continue;
         const line = (stockOf(world, `${metal}-ingot`)?.['line'] as number | undefined) ?? 0;
         live['state'] = 'spent';

@@ -12,6 +12,7 @@ import {
   stationOf,
   shaftsOf,
   type EntityRow,
+  caveWalls,
   type WorldState,
 } from '../engine/index.ts';
 import type { GoodsView } from './protocol.ts';
@@ -26,6 +27,12 @@ const seen = new WeakMap<WorldState, Map<number, Seen>>();
 
 const FIELD_JOBS = ['fell', 'quarry', 'forage', 'farm'];
 
+/** The rows a miner's task works at, on the miner's own level: a shaft sunk, a cave walled. */
+const DIGS: Readonly<Record<string, (world: WorldState) => EntityRow[]>> = {
+  sink: (w) => shaftsOf(w),
+  wall: (w) => caveWalls(w),
+};
+
 /** The tile a job's minutes are spent at, or undefined when it cannot be told. */
 function spotFor(world: WorldState, p: EntityRow): { x: number; y: number; z: number } | undefined {
   const { width, height } = world.map;
@@ -34,10 +41,8 @@ function spotFor(world: WorldState, p: EntityRow): { x: number; y: number; z: nu
   if (FIELD_JOBS.includes(job))
     return target >= 0 ? { x: target % width, y: Math.floor(target / width), z: 0 } : undefined;
   if (job === 'mine') {
-    if (p['task'] === 'sink') {
-      const s = shaftsOf(world).find((r) => r.id === p['plan']);
-      return s && { x: s['x'] as number, y: s['y'] as number, z: p['z'] as number };
-    }
+    const row = DIGS[p['task'] as string]?.(world).find((r) => r.id === p['plan']);
+    if (row) return { x: row['x'] as number, y: row['y'] as number, z: p['z'] as number };
     if (target < 0) return undefined;
     const i = target % (width * height);
     return {

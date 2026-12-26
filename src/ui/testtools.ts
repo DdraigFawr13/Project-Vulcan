@@ -19,7 +19,8 @@ export type TestOrder =
   | 'showMagic'
   | 'showFight'
   | 'showRaid'
-  | 'showFire';
+  | 'showFire'
+  | 'showBreach';
 
 /** The parts the row offers to plan, with their buttons' words. */
 const PLANS = [
@@ -68,6 +69,8 @@ export function testTools(
     add('Bring raiders', 'showRaid');
     // P8 Slice 6: the thatched house nearest the green set alight.
     add('Set a fire', 'showFire');
+    // P8 Slice 7: a cave opened if none is, and what lives in it up at once.
+    add('Bring beasts up', 'showBreach');
   }
   if (tile.plan && tile.plan.state !== 'down') add('Take down', 'deconstruct');
   if (!tools.length && !tile.marked) return [];

@@ -1,7 +1,7 @@
 // Named deterministic RNG streams, salvaged from Project-Vulcan PR #1 (commit f054061), which took
 // them from Story-Generator src/engine/core/rng.ts. A stream's starting state is derived from
 // (seed, name), so adding a new stream never reshuffles existing ones. One stream per system,
-// named in types.ts STREAMS.
+// named in streams.ts STREAMS.
 //
 // Generator: sfc32 (Chris Doty-Humphrey's Small Fast Counting generator), 128 bits
 // of state per stream. It passes PractRand and BigCrush, uses only 32-bit integer

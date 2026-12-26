@@ -1,4 +1,5 @@
 // What a miner is doing (P4.1): the task, who else is on which tile, starting and stopping it.
+import { shutNodes } from '../below/index.ts';
 import { moveItem } from '../entity/index.ts';
 import { beginSearch, type SearchBegin } from '../mine/index.ts';
 import type { EntityRow } from '../core/index.ts';
@@ -6,7 +7,7 @@ import { loadOf } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { practise, people, scaled, skillOf, spotOf } from '../band/index.ts';
 
-export type Kind = 'sink' | 'tunnel' | 'mine' | 'clay';
+export type Kind = 'sink' | 'tunnel' | 'mine' | 'clay' | 'wall';
 
 /** What to do next: `plan` the shaft (or the wall plan, for clay), `target` the tile (a packed
  * node), `what` the metal (or the part, for clay). */
@@ -27,13 +28,18 @@ export interface Task {
   search?: SearchBegin;
 }
 
-/** Targets (packed nodes) others are working on the tile-digging tasks. */
-export const takenBy = (ctx: SystemContext, p: EntityRow): Set<number> =>
-  new Set(
-    people(ctx.world)
-      .filter((q) => q.id !== p.id && q['job'] === 'mine' && q['task'] !== 'sink')
-      .map((q) => q['target'] as number),
-  );
+/** The tasks that dig no tile. */
+const NO_TILE = ['sink', 'wall'];
+
+/** Targets (packed nodes) nobody else may take: those others are working on the tile-digging
+ * tasks, and the ground of a cave that is held (below `shutNodes`). */
+export const takenBy = (ctx: SystemContext, p: EntityRow): Set<number> => {
+  const taken = new Set(shutNodes(ctx.world, ctx.content));
+  for (const q of people(ctx.world))
+    if (q.id !== p.id && q['job'] === 'mine' && !NO_TILE.includes(q['task'] as string))
+      taken.add(q['target'] as number);
+  return taken;
+};
 
 /** Sets them on the task (they are not yet on their way): minutes scaled by the mining skill. */
 export function start(ctx: SystemContext, p: EntityRow, t: Task): void {

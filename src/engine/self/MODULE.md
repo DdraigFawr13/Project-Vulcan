@@ -1,6 +1,6 @@
 # self
 
-The self (P6.4, V-146, V-170, V-282): roles each colonist sees themselves in, and ambitions through life; both lean law answers.
+The self (P6.4): roles each colonist sees themselves in, and ambitions; both lean law answers.
 
 - **Public API:** `index.ts`: `selfSystem`, `SELF_TABLES`, `rolesOf(world, person)` (strongest first), `ambitionOf(world, person)` (the open one, else the last), `ambitionsOf`, `openAmbition(row)`, `ambitionText(content, row, their, world)` ("to learn crafting", "to see Ceolwen wed"), `practiceOf(world, content, person)` (the skill an unfinished masterwork or trade practises, and its line), `scoresOf(world, content, p)`.
 - **Content:** `self.json`: `roles` (id, `name`, points from `traits`, `memories`, `skills`, `newcomer`, `refused`, `beliefs`), the dials `at`, `most`, `keep`, `skillStep`, `hour`; `blows` (`events`, `turning` kinds, `kinds`, `stale`, `missing`), `rivals` (`memories`, `why`), `ambition` (`checkDays`, `chance`, `every`, `memory`, `giveUpDays`, `waitDays`, memories `gaveUp`, `lost`, `rival`, `losses`, `larder` days, `tale` holders, `goneDays`), `turns` (words before "wants"), `gone` and `ambitions` (`kind`, `when` a turn of life, `patient`, `missing`, `lost`, `skills`, `from`, `under`, `to`). Leans on laws are in `laws.json` settings `roles` and `ambitions`.

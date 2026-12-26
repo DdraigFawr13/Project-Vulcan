@@ -8,13 +8,14 @@
 // see to it from wherever they are; but with a neighbour's raiders in the valley (P8 Slice 5) those who
 // keep arms get up, and see to it after. What each chose is kept in the people state for the ring
 // (`bell<id>`, `bellTo<id>`, `bellLed<id>`, `bellSafe<id>`), as the fight keeps its own.
+import { mouthOf } from '../below/index.ts';
 import { entityOf } from '../entity/index.ts';
 import { cheb, clockAt, type EntityRow, keyed, type WorldState } from '../core/index.ts';
 import { greenOf, houseAt, mainOf } from '../build/index.ts';
 import { lineOf, people, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
-import { raidersIn, upAndAbout } from '../herding/index.ts';
+import { foesIn, upAndAbout } from '../herding/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -157,7 +158,8 @@ function goIn(ctx: SystemContext, p: EntityRow, ring: number): boolean {
   return !!to && walkTo(ctx, p, to);
 }
 
-/** Answering with arms: to where the trouble was seen, else the green, and waiting there. */
+/** Answering with arms: to where the trouble was seen, else the mouth of a mine something may come
+ * up out of (P8 Slice 7), else the green, and waiting there. */
 function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
   const bell = bellOf(ctx);
   if (ctx.state[BELL(p.id)] !== ring) {
@@ -167,11 +169,13 @@ function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
     p['path'] = [];
   }
   // Raiders are in for hours, not days: bed and board wait for them.
-  if (!raidersIn(ctx.world).length && needy(ctx, p)) return false;
+  if (!foesIn(ctx.world).length && needy(ctx, p)) return false;
   // First the nearest weapon rack holding what they lack (rack.ts), else what they hold.
   if (armUp(ctx, p, ring)) return true;
   const seen = (bell['x'] ?? -1) >= 0;
-  const to = seen ? { x: bell['x']!, y: bell['y']!, z: 0 } : greenOf(ctx.world);
+  const to = seen
+    ? { x: bell['x']!, y: bell['y']!, z: 0 }
+    : (mouthOf(ctx.world) ?? greenOf(ctx.world));
   p['doing'] = 'muster';
   if (cheb(spotOf(p), to) <= ctx.content.fight.defence.muster) {
     p['path'] = [];
@@ -183,7 +187,7 @@ function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
 
 /** With raiders in the valley, one who keeps arms gets out of bed at the bell (P8 Slice 5). */
 function wake(ctx: SystemContext, p: EntityRow): void {
-  if (p['doing'] !== 'sleep' || p['z'] !== 0 || !raidersIn(ctx.world).length) return;
+  if (p['doing'] !== 'sleep' || p['z'] !== 0 || !foesIn(ctx.world).length) return;
   if (isDown(ctx.world, p.id) || !inMilitia(ctx.world, ctx.content, p)) return;
   p['doing'] = '';
 }

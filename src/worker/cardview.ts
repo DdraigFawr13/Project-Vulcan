@@ -5,7 +5,7 @@
 // the player has set Decisions to Note or Quiet: a card they chose not to stop for never asks.
 // On the first morning, with no card open, the founders ask for a promise (8P Slice 5).
 import { content } from '../content/index.ts';
-import { cardOf, openCards, standsAt, type WorldState } from '../engine/index.ts';
+import { cardOf, openCards, standsAt, wallsOrdered, type WorldState } from '../engine/index.ts';
 import type { CardView, StopSettings } from './protocol-time.ts';
 import { promiseAsked, warnOf } from './purposeview.ts';
 
@@ -18,6 +18,7 @@ function standing(
   if (command?.kind === 'setLaw') return standsAt(w, content, 'law', String(law));
   if (command?.kind === 'setStock') return standsAt(w, content, 'stock', String(good));
   if (command?.kind === 'setBuild') return standsAt(w, content, 'build', String(kind));
+  if (command?.kind === 'setCaves') return wallsOrdered(w) ? 'wall' : 'open';
   return undefined;
 }
 

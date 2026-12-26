@@ -4,7 +4,7 @@
   "more": "{n} more",
   "times": ["never", "once", "twice", "{n} times"],
   "counts": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
-  "skip": ["blaze.began", "outbreak.began", "famine.began", "raid.asked", "raid.answered", "raid.offered", "raid.stormed", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
+  "skip": ["below.sign", "below.fed", "blaze.began", "outbreak.began", "famine.began", "raid.asked", "raid.answered", "raid.offered", "raid.stormed", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
   "titles": { "season": "{Season} of year {year}: {title}", "year": "Year {year}: {title}", "quiet": "a quiet season", "quietYear": "a quiet year" },
   "sections": [
     { "id": "came", "max": 3, "lines": [
@@ -49,6 +49,10 @@
       { "event": "defy.left", "weight": 9, "title": "{name} left the valley" },
       { "event": "outlaw.found", "weight": 6, "title": "outlaws were found camping in the {where}" },
       { "event": "outlaw.fought", "weight": 5, "title": "{outlaw} was caught raiding and fought", "many": "{Times} an outlaw was caught raiding and fought: {list}.", "item": "{outlaw}" },
+      { "event": "below.up", "weight": 6, "title": "{who} came up out of the mine by night", "many": "{Times} beasts came up out of the mine by night: {list}.", "item": "{who}" },
+      { "event": "below.fought", "weight": 5, "title": "the valley stood against what came up from below" },
+      { "event": "below.killed", "weight": 7, "title": "the valley killed {the} from below" },
+      { "event": "below.walled", "weight": 5, "title": "the miners walled a cave up with {the} inside" },
       { "event": "raid.camped", "weight": 7, "title": "the folk of {neighbour} camped in sight and asked tribute", "many": "{Times} raiders camped in sight and asked tribute: {list}.", "item": "{neighbour}" },
       { "event": "raid.came", "weight": 6, "title": "hungry folk of {neighbour} raided by night", "many": "{Times} hungry folk raided by night: {list}.", "item": "{neighbour}" },
       { "event": "raid.fought", "weight": 6, "title": "the valley stood against raiders" },

@@ -21,6 +21,8 @@ export interface RaidersFought {
   ended: 'broke' | 'won';
   why: string;
   line: number;
+  /** Deep wounds each foe has now. */
+  hurt: ReadonlyMap<number, number>;
   down: EntityRow[];
   dead: EntityRow[];
 }
@@ -39,17 +41,38 @@ export interface RaidSide {
   strike: number;
   at: { x: number; y: number };
   cause: number;
+  /** What they are when not a neighbour's raiders: beasts from below (P8 Slice 7). */
+  foe?: FoeKind;
 }
+
+/** A foe that is not a raider: its fight's line, words (keys as `raids.words`) and fight row's
+ * kind; each `counts` as so many and falls to `tough` deep wounds; `harm`, a wound's words. */
+export interface FoeKind {
+  event: string;
+  kind: string;
+  words: Readonly<Record<string, string>>;
+  counts: number;
+  tough: number;
+  harm: string;
+  /** Deep wounds it carries from fights before, for a great beast. */
+  hurt?: number;
+}
+
+const RAIDER = { event: 'raid.fought', kind: 'raid', counts: 1, tough: 1 };
+
+const foeOf = (ctx: SystemContext, side: RaidSide): FoeKind =>
+  side.foe ?? { ...RAIDER, words: ctx.content.raids.words, harm: 'was struck by a raider' };
 
 /** Who stands of `seers`; those from the raiders' place are named as sparing them, those who keep
  * arms and would not stand (`ran`) with their reasons. */
 function standersOf(ctx: SystemContext, side: RaidSide, seers: readonly EntityRow[]) {
   const { world, content } = ctx;
-  const w = content.raids.words;
+  const foe = foeOf(ctx, side);
+  const w = foe.words;
   const said: string[] = [];
   const able = seers.filter((q) => {
     if (isDown(world, q.id) || !grown(world, content, q)) return false;
-    if (q['home'] !== side.neighbour) return true;
+    if (side.foe || q['home'] !== side.neighbour) return true;
     said.push(fill(w['spare']!, { name: q['name'] as string, neighbour: side.neighbour }));
     return false;
   });
@@ -61,7 +84,7 @@ function standersOf(ctx: SystemContext, side: RaidSide, seers: readonly EntityRo
     // The courage of a fight counts a few beside you; the rest who are ready face raiders of their own.
     const others = ready.filter((r) => r.id !== q.id).length;
     const spare = Math.max(0, others - content.fight.courage.besideMost);
-    const choice = weigh(ctx, q, ready, [], side.raiders.length - spare);
+    const choice = weigh(ctx, q, ready, [], side.raiders.length * foe.counts - spare);
     if (!choice.stand) {
       if (inMilitia(world, content, q))
         ran.push(fill(w['ran']!, { name: q['name'] as string, why: choice.why.join(', ') }));
@@ -87,6 +110,9 @@ interface Bout {
   said: string[];
   hits: { who: EntityRow; b: Blow }[];
   deep: number;
+  foe: FoeKind;
+  /** Deep wounds taken, by foe still up. */
+  hurt: Map<number, number>;
 }
 
 /**
@@ -104,7 +130,8 @@ export function fightRaiders(
   if (!standers.length) return { ended: 'none', ran: list(ran) };
   const r = content.raids;
   const bout: Bout = {
-    ...{ side, rng, standers, said: [], hits: [] },
+    ...{ side, rng, standers, said: [], hits: [], foe: foeOf(ctx, side) },
+    hurt: new Map(side.raiders.map((x) => [x.id, side.foe?.hurt ?? 0])),
     up: new Set(side.raiders.map((x) => x.id)),
     holding: new Set(standers.map((q) => q.id)),
     deep: content.health.severities.findIndex((s) => s.id === content.fight.break.deep),
@@ -113,11 +140,12 @@ export function fightRaiders(
   for (let round = 0; round < r.fight.rounds && !why; round += 1) {
     for (const q of standers) valleyStrikes(ctx, bout, q);
     for (const id of [...bout.up]) raiderStrikes(ctx, bout, id);
-    why = endOf(ctx, side.raiders.length, bout.up.size, bout.holding.size);
+    why = endOf(ctx, bout);
   }
-  if (!why) why = r.words['why.held']!;
-  const broke = why === r.words['why.half'] || why === r.words['why.outnumbered'];
-  const t = { standers, seers, told, said: bout.said, hits: bout.hits };
+  const w = bout.foe.words;
+  if (!why) why = w['why.held']!;
+  const broke = why === w['why.half'] || why === w['why.outnumbered'];
+  const t = { standers, seers, told, said: bout.said, hits: bout.hits, hurt: bout.hurt };
   return finish(ctx, side, t, { ended: broke ? 'broke' : 'won', why });
 }
 
@@ -132,10 +160,13 @@ function valleyStrikes(ctx: SystemContext, bout: Bout, q: EntityRow): void {
   const b = blowOn(ctx, bout.rng, mine, []);
   if (!b) return;
   const words = { name: q['name'] as string, raider: target['name'] as string };
-  bout.said.push(fill(content.raids.words['hit']!, { ...words, wound: woundOf(ctx, b) }));
+  bout.said.push(fill(bout.foe.words['hit']!, { ...words, wound: woundOf(ctx, b) }));
   if (sevIndex(ctx, b) < bout.deep && !b.mortal) return;
-  target['state'] = b.mortal ? 'dead' : 'down';
   target['hurt'] = b.severity;
+  const taken = (bout.hurt.get(target.id) ?? 0) + 1;
+  bout.hurt.set(target.id, taken);
+  if (!b.mortal && taken < bout.foe.tough) return;
+  target['state'] = b.mortal ? 'dead' : 'down';
   bout.up.delete(target.id);
 }
 
@@ -151,16 +182,21 @@ function raiderStrikes(ctx: SystemContext, bout: Bout, id: number): void {
   bout.hits.push({ who: q, b });
   const raider = bout.side.raiders.find((x) => x.id === id)!['name'] as string;
   const name = q['name'] as string;
-  bout.said.push(fill(content.raids.words['struck']!, { raider, name, wound: woundOf(ctx, b) }));
+  bout.said.push(fill(bout.foe.words['struck']!, { raider, name, wound: woundOf(ctx, b) }));
   if (sevIndex(ctx, b) < bout.deep && !b.mortal) return;
   bout.holding.delete(q.id);
   const why = content.fight.break.words.hurt;
-  bout.said.push(fill(content.raids.words['brokeOne']!, { name, why }));
+  bout.said.push(fill(bout.foe.words['brokeOne']!, { name, why }));
 }
 
 /** Why the fight ends now, '' while it goes on. */
-function endOf(ctx: SystemContext, all: number, up: number, holding: number): string {
-  const w = ctx.content.raids.words;
+function endOf(ctx: SystemContext, bout: Bout): string {
+  const { words: w, counts, tough } = bout.foe;
+  const all = bout.side.raiders.length * counts;
+  // One hurt but still up counts for less.
+  const strength = (id: number) => (counts * (tough - (bout.hurt.get(id) ?? 0))) / tough;
+  const up = [...bout.up].reduce((n, id) => n + strength(id), 0);
+  const holding = bout.holding.size;
   if (up * ctx.content.raids.fight.half <= all) return w['why.half']!;
   if (holding >= 2 * up) return w['why.outnumbered']!;
   return holding ? '' : w['why.none']!;
@@ -180,7 +216,10 @@ interface Told {
   told: string[];
   said: string[];
   hits: { who: EntityRow; b: Blow }[];
+  hurt: Map<number, number>;
 }
+
+const capital = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
 
 /** Writes the fight's line, the wounds, the memories and the fight row. */
 function finish(
@@ -190,25 +229,20 @@ function finish(
   end: { ended: 'broke' | 'won'; why: string },
 ): RaidersFought {
   const { world, content } = ctx;
-  const w = content.raids.words;
+  const foe = foeOf(ctx, side);
+  const w = foe.words;
   const tail = end.ended === 'broke' ? fill(w['broke']!, { why: end.why }) : w['won']!;
-  const fight = [...t.said, tail].join('; ');
-  const line = ctx.emit('raid.fought', {
+  const fight = capital([...t.said, tail].join('; '));
+  const line = ctx.emit(foe.event, {
     causes: [side.cause].filter((c) => c > 0),
     actors: [...new Set(t.seers.map((q) => q.id))],
     data: {
-      ...{ told: list(t.told).replace(/^./, (c) => c.toUpperCase()), fight },
+      ...{ told: capital(list(t.told)), fight },
       ...{ neighbour: side.neighbour, ended: end.ended },
     },
   });
   for (const { who, b } of t.hits)
-    wound(
-      ctx,
-      who,
-      { ...b, what: 'was struck by a raider', where: 'town', place: 'near' },
-      [line],
-      b.mortal,
-    );
+    wound(ctx, who, { ...b, what: foe.harm, where: 'town', place: 'near' }, [line], b.mortal);
   for (const q of t.standers) addMemory(ctx, q.id, content.wild.folk.memories.fought, line, 0);
   for (const q of t.seers)
     if (!t.standers.includes(q)) addMemory(ctx, q.id, content.wild.folk.memories.attack, line, 0);
@@ -216,9 +250,9 @@ function finish(
   const dead = side.raiders.filter((x) => x['state'] === 'dead');
   recordFight(
     ctx,
-    { kind: 'raid', at: side.at, target: 0, foe: 0, sides: t.standers.map((q) => q.id) },
+    { kind: foe.kind, at: side.at, target: 0, foe: 0, sides: t.standers.map((q) => q.id) },
     { from: world.tick, ended: end.ended, blood: t.hits.length + down.length + dead.length },
     line,
   );
-  return { ended: end.ended, why: end.why, line, down, dead };
+  return { ended: end.ended, why: end.why, line, down, dead, hurt: t.hurt };
 }
