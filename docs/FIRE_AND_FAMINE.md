@@ -45,7 +45,7 @@ Fire table (a proposal for the build to tune): thatch roof catches from a fire w
 - **On screen:** 8U's flames, light and smoke draw it; a rick's or woodpile's smoke is as wide as it is. `fire.spec.ts` (test mode's "Set a fire") checks the flames and the card. Found there and fixed: the picture of a choice made was blank on every decision card once a newer snapshot had come.
 - **Old saves** do not open (new content and tables).
 
-## Build, outbreak and famine (V-437)
+## Build, outbreak and famine (V-438)
 
 - **As built:** `src/engine/outbreak/MODULE.md` and `src/engine/famine/MODULE.md`, content `outbreak.json`, `famine.json`. Each has one first line, which stops time and raises its card; each becomes a tale, an annal line and, for a famine or an outbreak with a death, a memory all keep.
 - **Settled in the build, outbreak:** weighs 2 in `storyteller.json`, its cause a house with more sleepers than places or a foul drink in the last 7 days; the warm lake is nobody's fouling and is left out. A due outbreak waits up to 7 days for a first case who can catch it. A slept-in crowded house starts one too (the flux from 14 degrees, else the chill). While it runs its illness is caught 3 times as easily, by water, nursing or a shared room, and twice that in a crowded house: at today's rates (q4) 4 of 6 forced at Anvil stopped at one person and none passed two. The card: a sick-house, or send the sick away; a child is never sent away, in an outbreak or out of one.
