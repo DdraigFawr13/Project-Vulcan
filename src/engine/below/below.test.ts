@@ -29,10 +29,11 @@ import { reachFrom } from '../paths/index.ts';
 import { peopleSystem } from '../people/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { causeOf } from '../story/causes.ts';
-import { comeUp } from './breach.ts';
-import { shutNodes } from './dens.ts';
+import { begin, comeUp } from './breach.ts';
+import { cutOff, shutNodes } from './dens.ts';
 import { belowSystem } from './system.ts';
 import { denCauses, breachNow, cavebeastsOf, densOf, caveWalls } from './tables.ts';
+import { layWall, wallNeed } from './walls.ts';
 
 type World = ReturnType<typeof createWorld>;
 type Sim = ReturnType<typeof createSim>;
@@ -145,11 +146,15 @@ describe('what lives below', () => {
   });
 
   it('breaches for the cave that was opened, and only with a way up and no wall ordered', () => {
-    const { w, sim } = mine(8, 5);
+    const { w, sim, ctx, at } = mine(8, 5);
     run(w, sim, 1);
     const [opened] = told(w, 'map.opened').filter((e) => String(e.data['what']) === 'a cave');
     expect(causeOf(w, content, 'cave').map((c) => c.settled)).toEqual([opened!.id]);
     w.systems['below']!['wall'] = 1;
+    expect(causeOf(w, content, 'cave')).toEqual([]);
+    w.systems['below']!['wall'] = 0;
+    // The tunnel to it falls in: no way up.
+    setTile(ctx, at.x + 2, at.y, kind('limestone'), w.begunEvent, 1);
     expect(causeOf(w, content, 'cave')).toEqual([]);
   });
 });
@@ -302,6 +307,35 @@ describe('the mine about a breach', () => {
 });
 
 describe('the Caves order', () => {
+  it('shuts a cave behind another with that one, and names only what is known', () => {
+    const { w, sim, ctx, at } = mine(8, 5);
+    const layer = w.map.levels[0]!;
+    for (let y = 0; y < 5; y += 1)
+      for (let x = 13; x < 21; x += 1) {
+        const i = (at.y + y) * w.map.width + at.x + x;
+        layer.tiles[i] = kind('cave-floor');
+        layer.features[i] = 0;
+      }
+    setTile(ctx, at.x + 12, at.y, kind('stone-floor'), w.begunEvent, 1);
+    openAround(ctx, at.x + 12, at.y, 1, w.begunEvent);
+    run(w, sim, 1);
+    const [near, far] = densOf(w) as [EntityRow, EntityRow];
+    expect(far['x']).toBeGreaterThan(near['x'] as number);
+    noFolk(w);
+    expect(wallNeed(w, content)).toMatchObject({ gaps: 1, caves: 1 });
+    // The far one stirs, and the near one is walled up.
+    begin(ctx, far, 0);
+    const order = { kind: 'setCaves', data: { order: 'wall' } } as never;
+    belowSystem.commands!['setCaves']!(ctx, order, w.begunEvent);
+    expect(caveWalls(w)).toHaveLength(1);
+    layWall(ctx, alive(w)[0]!, caveWalls(w)[0]!);
+    expect([near['state'], far['state']]).toEqual(['walled', 'quiet']);
+    expect(cutOff(w, content, far)).toBe(true);
+    expect(wallNeed(w, content)).toMatchObject({ gaps: 0, caves: 0 });
+    expect(breachNow(w)).toBeUndefined();
+    expect(told(w, 'below.walled')[0]!.data['the']).toBe('something');
+  });
+
   it('has the miners shut every gap with nobody inside, and open them again', () => {
     const { w, sim, ctx, at, W } = mine(8, 5);
     run(w, sim, 1);

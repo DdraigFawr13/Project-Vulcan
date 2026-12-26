@@ -8,13 +8,13 @@ import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { layerOf, setTile, tileKind } from '../map/index.ts';
 import { pack } from '../paths/index.ts';
 import { refuse, type SystemContext } from '../sim/index.ts';
-import { gapsOf, heldGround } from './dens.ts';
+import { cutOff, gapsOf, heldGround } from './dens.ts';
 import {
-  beastDef,
   beastsOut,
-  beastWords,
   breachNow,
+  denOf,
   densOf,
+  knownWords,
   caveWalls,
   wallsOrdered,
 } from './tables.ts';
@@ -41,18 +41,20 @@ export function setCaves(
   planWalls(ctx);
 }
 
-/** The caves with something in them that no wall shuts yet. */
-export const openDens = (world: WorldState): EntityRow[] =>
-  densOf(world).filter((d) => d['state'] === 'quiet');
+/** The caves with something in them that no wall shuts, their own or another cave's. */
+export const openDens = (world: WorldState, content: EngineContent): EntityRow[] =>
+  densOf(world).filter((d) => d['state'] === 'quiet' && !cutOff(world, content, d));
 
-/** What walling every open cave takes: gaps still open, and the stone for them. */
+/** What walling every open cave takes: gaps still open, in how many caves, and the stone. */
 export function wallNeed(
   world: WorldState,
   content: EngineContent,
-): { gaps: number; stone: number } {
-  let gaps = 0;
-  for (const d of openDens(world)) gaps += openGaps(world, content, d);
-  return { gaps, stone: gaps * content.below.wall.count };
+): { gaps: number; caves: number; stone: number } {
+  const each = openDens(world, content)
+    .map((d) => openGaps(world, content, d))
+    .filter((n) => n > 0);
+  const gaps = each.reduce((n, g) => n + g, 0);
+  return { gaps, caves: each.length, stone: gaps * content.below.wall.count };
 }
 
 /** "one gap", or for several caves "the 7 gaps of 2 caves": the order walls them all. */
@@ -62,7 +64,7 @@ export const gapWords = (gaps: number, caves: number): string =>
 /** The gaps a cave has now, whether or not the order to wall it stands. */
 function openGaps(world: WorldState, content: EngineContent, d: EntityRow): number {
   const planned = wallsAt(world, d).filter((w) => w['state'] === 'plan').length;
-  return planned || gapsOf(world, content, d, true).length;
+  return planned || gapsOf(world, content, d).length;
 }
 
 /** Hourly, and when the order is given: the walls each cave wants, or those to come down. */
@@ -143,15 +145,19 @@ export function layWall(ctx: SystemContext, p: EntityRow, w: EntityRow): void {
   setTile(ctx, w['x'] as number, w['y'] as number, kind, line, w['z'] as number);
   Object.assign(w, { state: 'up', line });
   if (gapsOf(world, content, d).length) return;
+  d['state'] = 'walled';
+  // A breach from this cave is over, and one from a cave whose only way up led through it.
   const breach = breachNow(world);
-  const mine = breach?.['den'] === d.id ? breach : undefined;
+  const stirring = breach && denOf(world, breach);
+  const over =
+    stirring && (stirring.id === d.id || cutOff(world, content, stirring)) ? breach : undefined;
+  const mine = stirring?.id === d.id ? breach : undefined;
   const shut = ctx.emit('below.walled', {
     causes: [line, (mine?.['sign'] as number) || (d['line'] as number)],
     actors: [p.id],
-    data: { ...data, ...beastWords(beastDef(content, d), d['left'] as number) },
+    data: { ...data, ...knownWords(world, content, d) },
   });
-  d['state'] = 'walled';
-  if (mine) Object.assign(mine, { state: 'over', ended: 'walled' });
+  if (over) Object.assign(over, { state: 'over', ended: 'walled' });
   state['shut'] = shut;
 }
 
@@ -172,7 +178,7 @@ export function takeWall(ctx: SystemContext, p: EntityRow, w: EntityRow): number
     d['state'] = 'quiet';
     ctx.emit('below.opened', {
       causes: [line],
-      data: { level: d['z'] as number, ...beastWords(beastDef(content, d), d['left'] as number) },
+      data: { level: d['z'] as number, ...knownWords(world, content, d) },
     });
   }
   return line;
@@ -182,10 +188,10 @@ export function takeWall(ctx: SystemContext, p: EntityRow, w: EntityRow): number
 export function wallShort(ctx: SystemContext, have: number): void {
   const { world, content, state } = belowOf(ctx);
   if (state['short'] === state['order']) return;
-  const { gaps, stone } = wallNeed(world, content);
+  const { gaps, caves, stone } = wallNeed(world, content);
   ctx.emit('below.wallShort', {
     causes: [state['order'] ?? 0].filter((c) => c > 0),
-    data: { stone, have, gaps: gapWords(gaps, openDens(world).length) },
+    data: { stone, have, gaps: gapWords(gaps, caves) },
   });
   state['short'] = state['order'] ?? 0;
 }

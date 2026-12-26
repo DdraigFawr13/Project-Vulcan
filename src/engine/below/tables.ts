@@ -81,6 +81,23 @@ export function beastWords(def: CaveBeastDef, n: number): Record<string, string>
   };
 }
 
+/** The words for what lives in den `d` as far as the valley knows: named once a sign or a coming
+ * told of it (since the flood, if a flood changed it), else `something`. */
+export function knownWords(
+  world: WorldState,
+  content: EngineContent,
+  d: EntityRow,
+): Record<string, string> {
+  const flood = d['flood'] as number;
+  const told = breachesOf(world).some(
+    (b) => b['den'] === d.id && Math.max(b['sign'] as number, b['up'] as number) > flood,
+  );
+  const def = beastDef(content, d);
+  if (told) return beastWords(def, d['left'] as number);
+  const some = content.below.words['unknown']!;
+  return { ...beastWords({ ...def, one: some, the: some }, 1) };
+}
+
 /** The line by which the valley knows of the breach under way: the last coming, else the sign. */
 export const breachLine = (world: WorldState): number => {
   const b = breachNow(world);

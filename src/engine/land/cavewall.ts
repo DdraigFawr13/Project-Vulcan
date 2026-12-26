@@ -51,7 +51,8 @@ export function wallWork(ctx: SystemContext, p: EntityRow): Task | undefined {
   const up = next.row['state'] === 'plan';
   const have = up ? stoneFor(ctx, p) : 0;
   if (up && have < wall.count) {
-    wallShort(ctx, have);
+    // Said only when no other is on a wall with the stone that was here.
+    if (!busy.size) wallShort(ctx, have);
     return undefined;
   }
   const key = up ? 'wall' : 'unwall';

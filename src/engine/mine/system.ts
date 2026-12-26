@@ -2,7 +2,6 @@
 // and no open vein can feed it, as a plan with a reason; the player's one lever is `sendBackShaft`, once a
 // plan, before anyone has begun it. A sunk shaft that opens no way to a vein is spent and a new one
 // is sited. Digging is the people's (src/engine/land/mine.ts).
-import { lostTiles } from '../below/index.ts';
 import type { EntityRow } from '../core/index.ts';
 import { addEntity, entityOf } from '../entity/index.ts';
 import { haveOf, ingotWant, stockOf, wornTools } from '../goods/index.ts';
@@ -134,7 +133,8 @@ export const mineSystem: System = {
         // A sunk shaft with no way on to a vein is spent: said once for each change of the plate.
         if (live['state'] !== 'done') continue;
         const foot = { x: live['x'] as number, y: live['y'] as number, z: live['to'] as number };
-        if (nextDig(world, content, foot, metal, lostTiles(world, content, foot.z))) continue;
+        // A vein lost behind a cave's walls only waits: they may come down again.
+        if (nextDig(world, content, foot, metal, new Set())) continue;
         const line = (stockOf(world, `${metal}-ingot`)?.['line'] as number | undefined) ?? 0;
         live['state'] = 'spent';
         if (state[`novein-${metal}`] !== line)

@@ -22,6 +22,7 @@
     "about": "The miners wall up every cave with something living in it, and take the walls down again when this goes back to Leave open. What lies beyond a wall is lost to us until then."
   },
   "words": {
+    "unknown": "something",
     "dug": ", by a way dug through the rock,",
     "undug": ",",
     "card.sign": "{name} found {sign}. {They} may come up by night, hungry.",

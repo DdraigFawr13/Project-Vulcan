@@ -1,6 +1,6 @@
 // Public surface of what comes up from below (P8 Slice 7, V-434).
 export { belowSystem } from './system.ts';
-export { heldGround, lostTiles, shutNodes } from './dens.ts';
+export { cutOff, heldGround, lostTiles, shutNodes } from './dens.ts';
 export { wayDown } from './breach.ts';
 export {
   beastDef,
@@ -13,6 +13,7 @@ export {
   cavebeastsOf,
   breachesOf,
   denOf,
+  knownWords,
   densOf,
   caveWalls,
   wallsOrdered,

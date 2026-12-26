@@ -62,8 +62,12 @@ export function takeBreach(ctx: SystemContext): void {
   const { world } = ctx;
   if (breachNow(world)) return;
   const t = threatsDue(world, 'breach')[0];
-  const d = t && densOf(world).find((x) => x['line'] === t['line'] && x['state'] === 'quiet');
-  if (t && d && begin(ctx, d, t.id)) t['state'] = 'taken';
+  // One line may have opened two caves: the breach comes from the first with a way up.
+  for (const d of densOf(world))
+    if (t && d['line'] === t['line'] && d['state'] === 'quiet' && begin(ctx, d, t.id)) {
+      t['state'] = 'taken';
+      return;
+    }
 }
 
 /** A breach from den `d`, for threat row `threat`; undefined with no way up from it. */

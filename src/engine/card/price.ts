@@ -11,7 +11,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { gapWords, openDens, wallNeed } from '../below/index.ts';
+import { gapWords, wallNeed } from '../below/index.ts';
 import { halfOf, heldGoods } from '../asks/index.ts';
 import { fitForArms, inMilitia, MILITIA } from '../defence/index.ts';
 import { alive } from '../entity/index.ts';
@@ -46,12 +46,12 @@ export function bedPrice(world: WorldState, content: EngineContent, n: number): 
 
 /** What walling up every open cave costs: its gaps, and the stone of what is held. */
 export function wallPrice(world: WorldState, content: EngineContent) {
-  const { gaps, stone } = wallNeed(world, content);
+  const { gaps, caves, stone } = wallNeed(world, content);
   const have = haveOf(world, content, content.below.wall.item);
   const { held, short, lack } = content.cards.words;
   const words = have >= stone ? held : have ? short : lack;
   return {
-    gaps: gapWords(gaps, openDens(world).length),
+    gaps: gapWords(gaps, caves),
     price: fillCard(words, { count: String(stone), have: String(have) }),
   };
 }

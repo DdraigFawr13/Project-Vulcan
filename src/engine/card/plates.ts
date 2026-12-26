@@ -141,9 +141,9 @@ const bellCommand = ({ world }: LeverArgs): Made =>
   };
 
 /** The Caves order to `to`, unless it stands there or no cave has anything in it. */
-const cavesCommand = ({ world, plate }: LeverArgs): Made =>
+const cavesCommand = ({ world, content, plate }: LeverArgs): Made =>
   wallsOrdered(world) !== (plate.to === 'wall') &&
-  openDens(world).length > 0 && { kind: 'setCaves', data: { order: plate.to! } };
+  openDens(world, content).length > 0 && { kind: 'setCaves', data: { order: plate.to! } };
 
 /** Said on a card that offers the moot (V-406): a first-time player does not know the word. */
 const MOOT = ' The moot is where all the grown-ups meet to talk.';

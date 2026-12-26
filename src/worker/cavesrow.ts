@@ -3,13 +3,12 @@
 // walling the open ones takes. Pure reads of the engine's answers (GAME-02).
 import { content } from '../content/index.ts';
 import {
-  beastDef,
-  beastWords,
-  breachesOf,
   breachLine,
   breachNow,
   densOf,
+  cutOff,
   haveOf,
+  knownWords,
   wallNeed,
   wallsOrdered,
   type EntityRow,
@@ -21,9 +20,7 @@ import { plural } from './words.ts';
 
 /** What the valley knows of the life in cave `d`: its name once a sign or a coming told it. */
 function livesIn(world: WorldState, d: EntityRow): string {
-  const told = breachesOf(world).some((b) => b['den'] === d.id && (b['sign'] || b['up']));
-  if (!told) return 'something lives in it';
-  const { who, live } = beastWords(beastDef(content, d), d['left'] as number);
+  const { who, live } = knownWords(world, content, d);
   return `${who} ${live} in it`;
 }
 
@@ -32,9 +29,12 @@ export function cavesRow(world: WorldState): { caves?: CavesRow } {
   const dens = densOf(world).filter((d) => d['state'] !== 'empty');
   if (!dens.length) return {};
   const wall = wallsOrdered(world);
-  const shut = dens.filter((d) => d['state'] === 'walled').length;
+  // A cave with no way in from the green lies behind another's walls, or a fall in the mine.
+  const state = (d: EntityRow) =>
+    d['state'] === 'walled' ? 'Walled up' : cutOff(world, content, d) ? 'Cut off' : 'Open';
+  const shut = dens.filter((d) => state(d) !== 'Open').length;
   const known = breachLine(world) ? breachNow(world) : undefined;
-  const { gaps, stone } = wallNeed(world, content);
+  const { gaps, caves, stone } = wallNeed(world, content);
   const { item } = content.below.wall;
   const have = haveOf(world, content, item);
   const open = dens.length - shut;
@@ -47,15 +47,14 @@ export function cavesRow(world: WorldState): { caves?: CavesRow } {
       ...(stir && { look: true }),
       dens: dens.map((d) => {
         const at = fromGreen(world, d['x'] as number, d['y'] as number);
-        const state = d['state'] === 'walled' ? 'Walled up' : 'Open';
         return {
           id: d.id,
           text: `Cave of ${plural(d['size'] as number, 'tile')} on level ${d['z'] as number}, ${at}`,
-          state: `${state}; ${livesIn(world, d)}`,
+          state: `${state(d)}; ${livesIn(world, d)}`,
         };
       }),
       ...(gaps && {
-        need: `Walling ${open === 1 ? 'it' : 'them'} up takes ${stone} ${item} for ${plural(gaps, 'gap')}; we hold ${have}.`,
+        need: `Walling ${caves === 1 ? 'it' : 'them'} up takes ${stone} ${item} for ${plural(gaps, 'gap')}; we hold ${have}.`,
       }),
     },
   };

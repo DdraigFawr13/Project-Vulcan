@@ -13,7 +13,8 @@ import {
 import { addEntity, tableOf } from '../entity/index.ts';
 import { linesAfter } from '../log/index.ts';
 import { layerEpoch, tileKind } from '../map/index.ts';
-import { walkAt } from '../paths/index.ts';
+import { greenOf } from '../build/index.ts';
+import { reachFrom, walkAt } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { breachNow, caveWalls, densOf, wallsOrdered } from './tables.ts';
 
@@ -70,6 +71,8 @@ export function noteCaves(ctx: SystemContext): void {
   const W = world.map.width;
   for (const e of fresh) {
     if (e.type !== 'map.opened' || typeof e.data['x'] !== 'number') continue;
+    // Water found beside a cave already known tells nothing new of the cave.
+    if (!String(e.data['what']).includes('cave')) continue;
     const z = e.data['level'] as number;
     let lived = false;
     const caves = cavesAt(world, content, e.data['x'], e.data['y'] as number, z);
@@ -220,12 +223,25 @@ export const lostTiles = (
     ? heldGround(world, content, z).shut
     : NONE.shut;
 
-/** The cave tiles of `d` that open onto ground outside it, each with the outside tile; with
- * `alone`, as they would be were this cave the one held. */
-export function gapsOf(world: WorldState, content: EngineContent, d: EntityRow, alone = false) {
+/** Whether no way leads from the green into cave `d`: it lies behind another's walls, or a fall. */
+export function cutOff(world: WorldState, content: EngineContent, d: EntityRow): boolean {
+  const { map } = world;
+  const reach = reachFrom(content, map, greenOf(world));
+  const at = (i: number) => ({
+    x: i % map.width,
+    y: Math.floor(i / map.width),
+    z: d['z'] as number,
+  });
+  return !(d['tiles'] as number[]).some((i) => reach(at(i)));
+}
+
+/** The cave tiles of `d` that open onto ground outside every cave with something in it, each with
+ * the outside tile: a cave reached only through another has none, for that one's walls shut it. */
+export function gapsOf(world: WorldState, content: EngineContent, d: EntityRow) {
   const map = world.map;
   const z = d['z'] as number;
-  const { outside } = alone ? keptGround(world, content, z, [d]) : heldGround(world, content, z);
+  const lived = densOf(world).filter((x) => x['z'] === z && x['state'] !== 'empty');
+  const { outside } = keptGround(world, content, z, lived);
   const gaps: { tile: number; from: number }[] = [];
   for (const i of d['tiles'] as number[]) {
     if (!walkAt(content, map, z, i)) continue;

@@ -77,12 +77,13 @@ function killed(
   Object.assign(b, { state: 'over', ended: 'killed' });
 }
 
-/** As the first comes near those waiting with arms at the mouth, they meet there; true when the
+/** As the first comes near those waiting with arms where they come out, they meet there; true when the
  * beasts go no farther. */
 export function meet(ctx: SystemContext, b: EntityRow): boolean {
   const near = ctx.content.below.meet;
-  const mouth = { x: b['mx'] as number, y: b['my'] as number, z: 0 };
-  const lead = outOf(ctx, b).find((x) => x['z'] === 0 && cheb(spotOf(x), mouth) <= near);
+  const [mx, my] = b['dug'] ? [b['hx'], b['hy']] : [b['mx'], b['my']];
+  const out = { x: mx as number, y: my as number, z: 0 };
+  const lead = outOf(ctx, b).find((x) => x['z'] === 0 && cheb(spotOf(x), out) <= near);
   if (!lead) return false;
   const waiting = alive(ctx.world).filter(
     (p) => p['doing'] === 'muster' && cheb(spotOf(p), spotOf(lead)) <= near,
