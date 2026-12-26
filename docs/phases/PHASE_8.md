@@ -13,8 +13,8 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 4, the storyteller (engine): mock-up V-380 (`docs/STORYTELLER.md`); built 2026-12-22 (V-388)
 - [x] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); fence, gate, traps built (V-389), raids (V-432, V-433)
 - [ ] Slice 6, fire, outbreak and famine (engine): mock-up V-383 (`docs/FIRE_AND_FAMINE.md`)
-- [ ] Slice 7, below: beasts, breaches, the restless dead (engine): mock-up `questions-p8-s7-1` answered by recommendation (V-434, `docs/BELOW.md`)
-- [ ] Slice 8, magic in the fight (engine)
+- [ ] Slice 7, below: beasts, breaches, the restless dead (engine): mock-up V-434 (`docs/BELOW.md`)
+- [ ] Slice 8, magic in the fight (engine): mock-up V-436 (`docs/MAGIC_IN_THE_FIGHT.md`)
 - [ ] Slice 9, dragons (UI)
 - [ ] Slice 10, threats on screen (UI)
 - [ ] Slice 11, legends: annals, lives, the hall wall (UI)
@@ -88,7 +88,7 @@ Mock-up: Engine. Done when: breaches happen only where mining opened a cave (P8.
 
 Mock-up: Engine. Done when: a Gifted casts in a fight only once they chose to fight, under the Strange ways law; each fighting cast is seen and told; an overcast in a fight can feed the burnt-out.
 
-- Reading list: `docs/THREATS.md`; `docs/MAGIC.md`; `docs/MAGIC_SEEN.md`; `src/engine/gift/MODULE.md`
+- Reading list: `docs/THREATS.md`; `docs/MAGIC_IN_THE_FIGHT.md`; `docs/MAGIC_SEEN.md`; `src/engine/gift/MODULE.md`
 
 ### Slice 9: dragons
 
