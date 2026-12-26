@@ -41,7 +41,8 @@ test('the restless dead ask a card, and are drawn and named', async ({ page }) =
   const box = (await map.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + x!, box.y + y!);
   await expect(panel.locator('h2')).toContainText('The dead ');
-  await expect(panel).toContainText(/Making for|Standing at|Going back/);
+  // On the way or there already, as the pause fell.
+  await expect(panel).toContainText(/Doing now(Making for|Standing (at|on)|Going back)/);
   expect(await phoneRules(page)).toEqual([]);
   await shot(page, 'host-page');
   expect(errors).toEqual([]);
