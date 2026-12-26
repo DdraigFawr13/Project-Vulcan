@@ -16,7 +16,7 @@ export interface Hunger {
 }
 
 /** Whether any food is left in the valley, but the seed kept for the fields. */
-function foodLeft(ctx: SystemContext): boolean {
+export function foodLeft(ctx: SystemContext): boolean {
   const { eat, lastResort } = ctx.content.life;
   return Object.keys(eat).some(
     (k) => !lastResort.includes(k) && ofKind(ctx.world, 'item', k).length > 0,

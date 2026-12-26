@@ -166,14 +166,28 @@ export function armOut(world: WorldState, content: EngineContent, person: number
   );
 }
 
-/** Their lasting marks' effect on `effect` (`walk`, `work`), as a per cent: 100 with none. */
+/** Per cent a grown-up is weakened at `what` by days without food in a famine (the famine's
+ * `hungry` rows, read as data, V-383): 0 for the fed. */
+export function weakBy(
+  world: WorldState,
+  content: EngineContent,
+  person: number,
+  what: 'work' | 'heal' | 'sick',
+): number {
+  const days = (ofPerson(world, 'hungry', person)[0]?.['days'] as number | undefined) ?? 0;
+  const { weak } = content.famine;
+  return what === 'sick' ? weak.sick * days : Math.min(weak.most, weak[what] * days);
+}
+
+/** Their lasting marks' effect on `effect` (`walk`, `work`), as a per cent: 100 with none; weaker
+ * at work after days without food. */
 export function markPercent(
   world: WorldState,
   content: EngineContent,
   person: number,
   effect: string,
 ): number {
-  let pc = 100;
+  let pc = effect === 'work' ? 100 - weakBy(world, content, person, 'work') : 100;
   for (const m of ofPerson(world, 'scar', person)) {
     const def = content.health.marks.find((d) => d.id === m['mark']);
     if (def?.effect === effect) pc = Math.floor((pc * def.by) / 100);

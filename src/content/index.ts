@@ -16,6 +16,7 @@ import diseases from './data/diseases.json';
 import dragons from './data/dragons.json';
 import events from './data/events.json';
 import faiths from './data/faiths.json';
+import famine from './data/famine.json';
 import flock from './data/flock.json';
 import features from './data/features.json';
 import greatWorks from './data/great-works.json';
@@ -69,6 +70,7 @@ import purpose from './data/purpose.json';
 import lives from './data/lives.json';
 import raids from './data/raids.json';
 import blaze from './data/blaze.json';
+import outbreak from './data/outbreak.json';
 import work from './data/work.json';
 import worship from './data/worship.json';
 import type { Infer } from './schema';
@@ -153,6 +155,8 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
   lives,
   raids,
   blaze,
+  outbreak,
+  famine,
   work,
   worship,
 };

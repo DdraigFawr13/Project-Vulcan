@@ -25,6 +25,7 @@ import {
   woundName,
   woundsOf,
   woundWords,
+  weakBy,
 } from './wounds.ts';
 
 /** The chance a day that comes to `total` per cent over `days` days, in millionths: found by
@@ -66,7 +67,8 @@ function rateOf(ctx: SystemContext, p: EntityRow, w: EntityRow): number {
   const herbs = dressed(ctx, w)
     ? wayEffect(ctx.world, ctx.content, w['healer'] as number, 'remedies')
     : 0;
-  return Math.floor((base * care * (100 + herbs)) / 10_000);
+  const fed = 100 - weakBy(ctx.world, ctx.content, p.id, 'heal');
+  return Math.floor((base * care * (100 + herbs) * fed) / 1_000_000);
 }
 
 /** One hour's blood: what the open wounds drain, else some regained. True when they died. */

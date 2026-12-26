@@ -14,6 +14,7 @@ import {
   type EntityRow,
 } from '../index.ts';
 import { bedSpot, greenOf } from '../build/index.ts';
+import { house } from '../build/testhouse.ts';
 import { cardOf, cardSystem, openCards } from '../card/index.ts';
 import { defenceSystem } from '../defence/index.ts';
 import { ensureBody } from '../health/wounds.ts';
@@ -28,28 +29,6 @@ import { answerFire, fireRung } from './water.ts';
 type World = ReturnType<typeof createWorld>;
 const sim = createSim(content);
 const DAY = TICKS_PER_DAY;
-
-/** A house of `wall` under `roof`, its corner (dx, dy) from the green, with walls, door and floor. */
-function house(w: World, dx: number, dy: number, wall = 'wall-stone', owner = 0): EntityRow {
-  const g = greenOf(w);
-  const [x, y, width] = [g.x + dx, g.y + dy, w.map.width];
-  const id = addEntity(w, 'house', {
-    ...{ size: 'cottage', x, y, w: 5, h: 5, roof: 'thatch', state: 'built', wall, owner },
-    ...{ of: 0, sick: 0, inn: '', hall: 0, line: 0, built: w.begunEvent },
-  });
-  const index = (part: string) => content.buildings.parts.findIndex((p) => p.id === part) + 1;
-  for (let j = 0; j < 5; j += 1)
-    for (let i = 0; i < 5; i += 1) {
-      const edge = i === 0 || j === 0 || i === 4 || j === 4;
-      const part = !edge ? 'floor-wood' : i === 2 && j === 4 ? 'door-wood' : wall;
-      w.map.built[(y + j) * width + x + i] = index(part);
-      addEntity(w, 'plan', {
-        ...{ house: id, part, x: x + i, y: y + j, z: 0, state: 'built', have: 0, also: 0 },
-        ...{ work: 0, done: 1, waited: 0, line: 0 },
-      });
-    }
-  return w.entities['house']!.find((h) => h.id === id)!;
-}
 
 /** A dry valley past its first year, everyone awake on the green. */
 function valley(): { w: World; ctx: ReturnType<typeof contextFor> } {
@@ -88,7 +67,7 @@ const sendAway = (w: World) => {
 describe('fires that spread', () => {
   it('leaps to thatch within two tiles, not past it, and leaves stone walls standing', () => {
     const { w, ctx } = valley();
-    const [a, b, c] = [house(w, 0, 0), house(w, 7, 0), house(w, 15, 0)];
+    const [a, b, c] = [house(w, content, 0, 0), house(w, content, 7, 0), house(w, content, 15, 0)];
     sendAway(w);
     light(ctx, a);
     burnFor(w, 400);
@@ -106,7 +85,7 @@ describe('fires that spread', () => {
 
   it('takes timber walls down to a shell, and thatch under snow never catches', () => {
     const { w, ctx } = valley();
-    const [a, b] = [house(w, 0, 0, 'wall-wood'), house(w, 7, 0)];
+    const [a, b] = [house(w, content, 0, 0, 'wall-wood'), house(w, content, 7, 0)];
     sendAway(w);
     light(ctx, a);
     w.map.snowLie.fill(9);
@@ -121,7 +100,7 @@ describe('fires that spread', () => {
   it('needs a real spark: a lit hearth with nobody in, in a dry spell', () => {
     const { w, ctx } = valley();
     const owner = alive(w)[0]!;
-    const h = house(w, 0, 6, 'wall-stone', owner.id);
+    const h = house(w, content, 0, 6, 'wall-stone', owner.id);
     const at = { x: (h['x'] as number) + 2, y: (h['y'] as number) + 2, z: 0 };
     const piece = addEntity(w, 'furniture', { kind: 'hearth', ...at, owner: 0, line: 0 });
     const fire = addEntity(w, 'fire', { piece, lit: 0, line: 0 });
@@ -147,7 +126,7 @@ describe('fires that spread', () => {
 
   it('is fought from the water by grown-ups who heard, never a child, and saves the roof or not', () => {
     const { w, ctx } = valley();
-    const a = house(w, 3, 3);
+    const a = house(w, content, 3, 3);
     const child = alive(w).at(-1)!;
     child['born'] = (child['born'] as number) + 500;
     expect(grown(w, content, child)).toBe(false);
@@ -168,7 +147,7 @@ describe('fires that spread', () => {
 
   it('gets a sick child out at once and burns only a grown-up nobody fetches', () => {
     const { w, ctx } = valley();
-    const a = house(w, 3, 3);
+    const a = house(w, content, 3, 3);
     const [ill, child, ...rest] = alive(w);
     child!['born'] = (child!['born'] as number) + 500;
     for (const p of rest) p['status'] = 'away';
@@ -192,7 +171,7 @@ describe('fires that spread', () => {
 
   it('offers the bell, which brings every able grown-up and shelters nobody', () => {
     const { w, ctx } = valley();
-    light(ctx, house(w, 3, 3));
+    light(ctx, house(w, content, 3, 3));
     // Asleep beyond the smoke and out of sight: only the bell can bring them.
     const from = greenOf(w);
     for (const p of alive(w)) Object.assign(p, { x: from.x - 14, y: from.y - 4, z: 0 });
@@ -225,7 +204,7 @@ describe('fires that spread', () => {
 
   it('sends one rescuer each to two who lie ill, and calls healers out of the line', () => {
     const { w, ctx } = valley();
-    const a = house(w, 3, 3);
+    const a = house(w, content, 3, 3);
     const [ill, sick, ...rest] = alive(w);
     for (const [p, dx] of [
       [ill!, 1],
@@ -256,8 +235,8 @@ describe('fires that spread', () => {
   it('counts only its own losses: an older shell makes nobody homeless again', () => {
     const { w, ctx } = valley();
     const [owner, ...rest] = alive(w);
-    const shell = house(w, 0, 0, 'wall-stone', owner!.id);
-    const other = house(w, 20, 0, 'wall-stone', rest[0]!.id);
+    const shell = house(w, content, 0, 0, 'wall-stone', owner!.id);
+    const other = house(w, content, 20, 0, 'wall-stone', rest[0]!.id);
     sendAway(w);
     light(ctx, shell);
     burnFor(w, 400);

@@ -818,5 +818,9 @@
 {"id":"blaze.cry","importance":2,"template":"{name} sees the fire and raises the cry."},
 {"id":"blaze.bell","importance":2,"template":"The fire bell: {why}. Every grown-up who can comes to carry water."},
 {"id":"blaze.rescued","importance":2,"template":"{name} is out of {house} while it burns.{how}"},
-{"id":"blaze.out","importance":3,"template":"The fire at {at} is out: {burned}{goods}.{fought}{homeless}"}
+{"id":"blaze.out","importance":3,"template":"The fire at {at} is out: {burned}{goods}.{fought}{homeless}"},
+{"id":"outbreak.began","importance":3,"template":"An outbreak of {ill}, {name} the first: {how}.","stop":"danger","notable":{}},
+{"id":"outbreak.over","importance":3,"template":"The outbreak of {ill} is over: {fell}, and {died}."},
+{"id":"famine.began","importance":3,"template":"A famine: for {days} days there has been nothing left to eat in the valley.","stop":"danger","notable":{}},
+{"id":"famine.over","importance":3,"template":"The famine is over after {days} days: {died}{went}."}
 ]

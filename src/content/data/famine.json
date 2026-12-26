@@ -1,0 +1,22 @@
+{
+  "after": 84,
+  "hour": 5,
+  "bare": 2,
+  "hours": 12,
+  "eases": 2,
+  "weak": { "work": 3, "heal": 3, "sick": 10, "most": 50 },
+  "dies": { "from": 21, "percent": 15 },
+  "leaves": { "from": 10, "every": 7, "percent": 50, "most": 2 },
+  "enough": 2,
+  "ends": 7,
+  "careful": ["steady", "devout", "hardy"],
+  "memory": "hungry-year",
+  "words": {
+    "cause": "Hunger took {them}: {days} days with next to nothing to eat.",
+    "left": "there is nothing left to eat here, and {home} is where they came from",
+    "gate": "There is nothing in the valley to feed a stranger with.",
+    "none": "nobody died of it",
+    "died": "{names} died of it",
+    "went": ", and {names} went back where they came from"
+  }
+}

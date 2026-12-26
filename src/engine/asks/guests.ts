@@ -8,7 +8,7 @@
 import { clockAt, TICKS_PER_DAY, type EntityRow, type SimEvent } from '../core/index.ts';
 import { admit, namesOf, sendBack } from '../band/index.ts';
 import { alive, people, entityIf } from '../entity/index.ts';
-import { liveAsks } from '../goods/index.ts';
+import { famineNow, liveAsks } from '../goods/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { addAsk, settleAsk } from './asks.ts';
@@ -52,7 +52,8 @@ const seasonOf = (ctx: SystemContext): number => {
 export function guestsAsk(ctx: SystemContext, last: number): number {
   const { world, content } = ctx;
   const g = content.asks.guests;
-  if (seasonOf(ctx) === last) return last;
+  // Nobody is let stay in a famine, so nobody asks (P8 Slice 6).
+  if (seasonOf(ctx) === last || famineNow(world)) return last;
   for (const p of people(world)) {
     if (p['status'] !== 'stranger' || p['waits'] !== -1 || p['guest']) continue;
     const away = turnedAway(ctx, p);
@@ -177,7 +178,8 @@ export function guestsMinute(ctx: SystemContext): void {
       continue;
     }
     const waiting = group.length > 0 && group.every((q) => q['waits'] === -2);
-    if (a['state'] === 'taken' && waiting) takeIn(ctx, a, group);
+    // In a famine nobody is taken in (P8 Slice 6): the ask runs out on its day.
+    if (a['state'] === 'taken' && waiting && !famineNow(world)) takeIn(ctx, a, group);
     else if (unansweredWitch(ctx, a, group, waiting)) takeIn(ctx, a, group);
     else if (a['state'] === 'passed' || world.tick >= (a['due'] as number) || !waiting)
       turnAway(ctx, a, group);

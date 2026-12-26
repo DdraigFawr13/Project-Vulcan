@@ -8,13 +8,13 @@
 // illness to whoever is in the same room. Once over, it cannot come back for `immune` days.
 import { TICKS_PER_DAY, WATER, clockAt, type EntityRow, type WorldState } from '../core/index.ts';
 import type { EngineContent, IllDef } from '../core/index.ts';
-import { roomAt } from '../build/index.ts';
+import { bedsOf, houseAt, mainOf, roomAt } from '../build/index.ts';
 import { addEntity, wardOn, type Schemas, ofPerson, entityOf } from '../entity/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { die, homeHouse } from './death.ts';
 import { soapCut, soapWeek } from './soap.ts';
-import { bodyOf, ensureBody, pronouns, stopFor } from './wounds.ts';
+import { bodyOf, ensureBody, pronouns, stopFor, weakBy } from './wounds.ts';
 
 export const SICK_TABLES: Schemas = {
   /** One a bout of illness: `ill` a content id; `state` `coming` (caught, not yet showing),
@@ -99,6 +99,20 @@ const lineData = (p: EntityRow, def: IllDef, how: string) => ({
   how,
 });
 
+/** How many times likelier `person` catches illness `ill` now, in every way it is caught (P8 Slice
+ * 6): while an outbreak of it runs (its row, read as data), and when weak from days without food. */
+export function likelier(
+  world: WorldState,
+  content: EngineContent,
+  person: number,
+  ill: string,
+): number {
+  const open = world.entities['outbreak']?.some((o) => !o['over'] && o['ill'] === ill);
+  return (
+    ((open ? content.outbreak.catching : 1) * (100 + weakBy(world, content, person, 'sick'))) / 100
+  );
+}
+
 /** One exposure of `p` to illness `id` (`how`: "drank from the lake in the warm weather"):
  * caught at the illness's chance (always with `sure`), unless they are ill or immune. Shows at
  * once with its line, or after its `shows` days. The new bout, or undefined. */
@@ -117,7 +131,8 @@ export function expose(
   const soaped = soap.ills.includes(id) ? (def.catch * (100 - soapCut(world))) / 100 : def.catch;
   // A ward against sickness over their home's door (P7 Slice 6) keeps it out more often.
   const ward = wardOn(world, homeHouse(world, content, p), 'sickness');
-  const odds = ward ? soaped / content.cunning.ward.sick : soaped;
+  const times = likelier(world, content, p.id, id);
+  const odds = (ward ? soaped / content.cunning.ward.sick : soaped) * times;
   if (!opts.sure && ctx.rng().int(content.health.sick.per) >= odds) return undefined;
   const shows = world.tick + (opts.shows ?? def.shows) * TICKS_PER_DAY;
   const row = addEntity(world, 'ill', {
@@ -220,6 +235,15 @@ function countCold(ctx: SystemContext, p: EntityRow): void {
   expose(ctx, p, 'chill', how, [warmth['line'] as number]);
 }
 
+/** Whether `p` lies in a house with more sleepers than places: in an outbreak it passes on faster
+ * there (P8 Slice 6, V-383). */
+function overBeds(world: WorldState, content: EngineContent, p: EntityRow): boolean {
+  const h = houseAt(world, p['x'] as number, p['y'] as number);
+  if (!h) return false;
+  const { sleepers, room } = bedsOf(world, content, mainOf(world, h));
+  return sleepers > room;
+}
+
 /** Each night at `sick.night`: each sick person gives a catching illness to whoever else is in
  * their room, at its `spread` chance; someone out of doors gives it to nobody. */
 function spreadNight(ctx: SystemContext): void {
@@ -233,11 +257,14 @@ function spreadNight(ctx: SystemContext): void {
     if (!room) continue;
     const tiles = new Set(room.tiles);
     const width = world.map.width;
+    const over =
+      !!world.entities['outbreak']?.some((o) => !o['over']) && overBeds(world, content, p);
+    const spread = def.spread * (over ? content.outbreak.over : 1);
     for (const q of people) {
       if (q.id === p.id || (q['z'] as number) > 0) continue;
       if (!tiles.has((q['y'] as number) * width + (q['x'] as number))) continue;
-      if (ctx.rng().int(content.health.sick.per) >= (def.spread * (100 - soapCut(world))) / 100)
-        continue;
+      const odds = (spread * likelier(world, content, q.id, def.id) * (100 - soapCut(world))) / 100;
+      if (ctx.rng().int(content.health.sick.per) >= odds) continue;
       expose(ctx, q, def.id, `shares ${p['name']}'s room`, [r['line'] as number], {
         sure: true,
         from: p.id,

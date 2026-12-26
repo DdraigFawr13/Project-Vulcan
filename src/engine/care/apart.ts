@@ -18,6 +18,7 @@ import {
   pronouns,
   stopFor,
 } from '../health/index.ts';
+import { grown } from '../family/index.ts';
 import { answerTo, sickRule } from '../law/index.ts';
 import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -72,7 +73,14 @@ function weigh(
       q['status'] === 'alive' &&
       (q.id === p.id || (!!home && homeHouse(world, content, q) === home)),
   );
-  const refusers = kin.filter((q) => answerTo(world, rule.law, q.id)?.['answer'] === 'refuses');
+  // Nobody sends a child away alone (P8 Slice 6): the grown-ups of the house keep them there.
+  const child = rule.s.sick === 'away' && !grown(world, content, p);
+  const those = kin.filter(
+    (q) =>
+      answerTo(world, rule.law, q.id)?.['answer'] === 'refuses' ||
+      (child && grown(world, content, q)),
+  );
+  const refusers = child && !those.length ? [p] : those;
   const ill = illDef(content, bout['ill'] as string)?.name ?? 'a sickness';
   if (refusers.length) {
     // "Brann would not send her away", or of themself "Ada would not leave the valley".
@@ -89,8 +97,8 @@ function weigh(
     bout['kept'] = ctx.emit('people.keptHome', {
       causes: [
         bout['line'] as number,
-        ...refusers.map((q) => answerTo(world, rule.law, q.id)!['line'] as number),
-      ],
+        ...refusers.map((q) => (answerTo(world, rule.law, q.id)?.['line'] as number) ?? 0),
+      ].filter((l) => l > 0),
       actors: [p.id, ...refusers.filter((q) => q.id !== p.id).map((q) => q.id)],
       data: {
         name: p['name'] as string,

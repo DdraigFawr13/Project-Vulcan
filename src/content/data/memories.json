@@ -225,5 +225,7 @@
   {"id":"pulled-from-fire","mood":8,"decayDays":336,"text":"{about} carried me out of the fire","weight":8,"thoughts":["{about} came in for me."]},
   {"id":"fire-blamed","mood":-6,"decayDays":336,"text":"{about}'s fire burned us","weight":6,"thoughts":["{about} left it burning. {about} did that."]},
   {"id":"fire-forgiven","mood":2,"decayDays":28,"text":"Told {about} the fire could have been anyone's","weight":2},
-  {"id":"fire-shame","mood":-10,"decayDays":84,"text":"It was my fire that did it","weight":7,"thoughts":["If I had only banked it."]}
+  {"id":"fire-shame","mood":-10,"decayDays":84,"text":"It was my fire that did it","weight":7,"thoughts":["If I had only banked it."]},
+{"id":"sickness-year","mood":-6,"decayDays":336,"text":"The sickness took some of us","weight":7,"thoughts":["I still listen for the coughing at night."]},
+{"id":"hungry-year","mood":-6,"decayDays":336,"text":"Lived through the hungry year","weight":7,"thoughts":["I count the sacks before I sleep.","Nobody who was here wastes a crust."]}
 ]

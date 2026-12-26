@@ -6,6 +6,7 @@
 // a split. All numbers are content (strangers.json).
 import { clockAt, heldTownPath, type EntityRow, type WorldState } from '../core/index.ts';
 import { entityOf } from '../entity/index.ts';
+import { famineNow } from '../goods/index.ts';
 import { findEvent } from '../log/index.ts';
 import { neighboursOf } from '../region/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
@@ -173,7 +174,8 @@ export const strangersSystem: System = {
   run(ctx) {
     // The pass snowed shut (6F Slice 2): nobody new sets out for the valley this month; those
     // already on the road were through the pass before it shut.
-    const shut = passShut(ctx.world);
+    // In a famine nobody comes to a valley with nothing to eat (P8 Slice 6, V-383).
+    const shut = passShut(ctx.world) || !!famineNow(ctx.world);
     noticeDay(ctx, shut);
     if (!shut) {
       drawRoad(ctx);

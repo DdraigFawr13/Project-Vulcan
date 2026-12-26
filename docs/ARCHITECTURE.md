@@ -28,7 +28,7 @@ Surface 250 by 250 (V-202; 150 until 6W) plus 4 underground levels of the same s
 
 ## RNG
 
-`sfc32`, one stream per `(seed, name)`: `worldgen`, `veins`, `weather`, `wildlife`, `jobs`, `needs`, `health`, `social`, `beliefs`, `magic`, `combat`, `threats`, `storyteller`, `trade`. The levels below draw from sub-states of `veins` (`veins:<level>` for each level's own draws, `veins:bedrock` and `veins:warp` for the bedrock bodies every level shares), each derived afresh from the seed and never saved, so the order levels are reached in cannot change them. No other stream names are added.
+`sfc32`, one stream per `(seed, name)`: `worldgen`, `veins`, `weather`, `jobs`, `needs`, `health`, `social`, `beliefs`, `magic`, `combat`, `threats`, `storyteller`. The levels below draw from sub-states of `veins` (`veins:<level>` for each level's own draws, `veins:bedrock` and `veins:warp` for the bedrock bodies every level shares), each derived afresh from the seed and never saved, so the order levels are reached in cannot change them. No other stream names are added.
 
 ## Event log
 

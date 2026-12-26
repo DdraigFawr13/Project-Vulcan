@@ -36,6 +36,10 @@ export function eatFrom(ctx: SystemContext, item: EntityRow, eater: EntityRow): 
 export const foodGoneLine = (world: WorldState): number =>
   world.systems['goods']?.['foodGone'] ?? 0;
 
+/** The famine that lasts now, if any (engine famine's rows, read as data, V-383). */
+export const famineNow = (world: WorldState): EntityRow | undefined =>
+  world.entities['famine']?.find((f) => !f['over']);
+
 /** Food in the store, and the days it lasts `mouths` at `strangers.draw.eat` a head. */
 export function foodDays(world: WorldState, content: EngineContent, mouths: number) {
   const food = haveOf(world, content, 'food');

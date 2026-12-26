@@ -3,9 +3,9 @@
   "week": 7,
   "rest": 84,
   "open": 1,
-  "exempt": ["fire", "attack", "tribute", "turned", "dream", "village", "ask"],
-  "always": ["fire", "tribute"],
-  "first": ["fire", "winter", "tribute", "attack"],
+  "exempt": ["fire", "outbreak", "famine", "attack", "tribute", "turned", "dream", "village", "ask"],
+  "always": ["fire", "outbreak", "famine", "tribute"],
+  "first": ["fire", "famine", "outbreak", "winter", "tribute", "attack"],
   "level": 2,
   "winter": { "month": "Leaffall" },
   "feud": { "days": 14, "hour": 20, "dry": "the tavern is dry", "none": "there is no tavern to meet at" },
@@ -116,6 +116,32 @@
         { "id": "bell", "lever": "bell", "name": "Ring the bell", "cost": "Every grown-up who can comes to carry water, woken if asleep. All other work stops until it is out, and some may be scorched." },
         { "id": "frugal", "lever": "law", "law": "hearths", "to": "frugal", "name": "Keep fewer fires", "cost": "Hearths law to {setting}. It does nothing for this fire, but fewer hearths burn with nobody in. Rooms are colder. {who}" },
         { "id": "none", "name": "Say nothing", "cost": "Those near fight it by themselves. The bell rings by itself only if it reaches another house." }
+      ]
+    },
+    {
+      "id": "outbreak",
+      "name": "an outbreak",
+      "lines": ["outbreak.began"],
+      "kicker": "Sickness",
+      "title": "An outbreak of {ill}",
+      "body": "{Name} is the first: {how}. It passes at night to those who share a room, faster where the beds are too few, and to whoever nurses the sick.",
+      "plates": [
+        { "id": "apart", "lever": "law", "law": "sickness", "to": "sickhouse", "from": ["home"], "name": "Tend the sick apart", "cost": "Sickness law to {setting}. It passes to fewer, but the house must be built first. {who}" },
+        { "id": "away", "lever": "law", "law": "sickness", "to": "away", "name": "Send the sick away", "cost": "Sickness law to {setting}. It passes to the fewest, and nobody nurses those who go: some may not come back. {who}" },
+        { "id": "none", "name": "Say nothing", "cost": "The sick are nursed as now, and those who nurse them may catch it." }
+      ]
+    },
+    {
+      "id": "famine",
+      "name": "a famine",
+      "lines": ["famine.began"],
+      "kicker": "Hunger",
+      "title": "There is nothing left to eat",
+      "body": "For {days} days there has been no food in the valley. Hunger makes the grown-ups slow and weak, and after some weeks it may kill the weakest. Children eat first. No stranger will stay.",
+      "plates": [
+        { "id": "hours", "lever": "law", "law": "work-hours", "to": "long", "name": "Work longer days", "cost": "Work hours law to {setting}. More of the day goes to the hunt, the river and the woods, and less to sleep and company. {who}" },
+        { "id": "hunger", "lever": "law", "law": "rations", "to": "hunger", "name": "Hunger rations", "cost": "Rations law to {setting}. What comes in lasts twice as long, and those who keep it go hungry for it. {who}" },
+        { "id": "none", "name": "Say nothing", "cost": "Everyone eats what they find, as now." }
       ]
     },
     {
