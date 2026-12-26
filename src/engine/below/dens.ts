@@ -15,7 +15,7 @@ import { linesAfter } from '../log/index.ts';
 import { layerEpoch, tileKind } from '../map/index.ts';
 import { walkAt } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { breachNow, densOf, wallsOrdered } from './tables.ts';
+import { breachNow, caveWalls, densOf, wallsOrdered } from './tables.ts';
 
 /** The tiles beside `i` by an edge, on a map `W` by `H`. */
 export function sidesOf(i: number, W: number, H: number): number[] {
@@ -71,16 +71,19 @@ export function noteCaves(ctx: SystemContext): void {
   for (const e of fresh) {
     if (e.type !== 'map.opened' || typeof e.data['x'] !== 'number') continue;
     const z = e.data['level'] as number;
-    for (const tiles of cavesAt(world, content, e.data['x'], e.data['y'] as number, z)) {
+    let lived = false;
+    const caves = cavesAt(world, content, e.data['x'], e.data['y'] as number, z);
+    for (const tiles of caves) {
       const held = densOf(world).some(
         (d) => d['z'] === z && (d['tiles'] as number[]).some((i) => tiles.includes(i)),
       );
-      if (held) continue;
-      const def = content.below.beasts.filter((b) => !b.flood && tiles.length >= b.from).at(-1);
-      if (!def) {
-        ctx.emit('below.bones', { causes: [e.id], data: { level: z } });
+      if (held) {
+        lived = true;
         continue;
       }
+      const def = content.below.beasts.filter((b) => !b.flood && tiles.length >= b.from).at(-1);
+      if (!def) continue;
+      lived = true;
       addEntity(world, 'den', {
         ...{ x: tiles[0]! % W, y: Math.floor(tiles[0]! / W), z, size: tiles.length, tiles },
         ...{
@@ -89,8 +92,10 @@ export function noteCaves(ctx: SystemContext): void {
           left: ctx.rng().between(def.count[0]!, def.count[1]!),
           state: 'quiet',
         },
+        ...{ flood: 0, hurt: 0 },
       });
     }
+    if (caves.length && !lived) ctx.emit('below.bones', { causes: [e.id], data: { level: z } });
   }
 }
 
@@ -104,7 +109,7 @@ export function floodedCaves(ctx: SystemContext): void {
   const W = world.map.width;
   const { reach } = content.seasons.under.flood;
   for (const d of densOf(world)) {
-    if (d['state'] === 'walled' || d['beast'] === def.id || (d['size'] as number) < def.from)
+    if (d['state'] !== 'quiet' || d['beast'] === def.id || (d['size'] as number) < def.from)
       continue;
     if (breachNow(world)?.['den'] === d.id) continue;
     const near = (f: EntityRow) =>
@@ -114,8 +119,11 @@ export function floodedCaves(ctx: SystemContext): void {
           cheb({ x: f['x'] as number, y: f['y'] as number }, { x: i % W, y: Math.floor(i / W) }) <=
           reach,
       );
-    if (wet.some(near))
+    const by = wet.find(near);
+    if (by)
       Object.assign(d, {
+        flood: by['line'],
+        hurt: 0,
         beast: def.id,
         left: ctx.rng().between(def.count[0]!, def.count[1]!),
         state: 'quiet',
@@ -190,6 +198,12 @@ export function shutNodes(world: WorldState, content: EngineContent): number[] {
     for (const i of heldGround(world, content, k + 1).shut)
       out.push((k + 1) * map.width * map.height + i);
   });
+  // A cave's walls, left standing as they are taken down, are nobody's rock to dig.
+  for (const w of caveWalls(world))
+    if (w['state'] !== 'plan')
+      out.push(
+        ((w['z'] as number) * map.height + (w['y'] as number)) * map.width + (w['x'] as number),
+      );
   return out;
 }
 

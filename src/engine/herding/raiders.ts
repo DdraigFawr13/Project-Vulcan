@@ -21,6 +21,8 @@ export interface RaidersFought {
   ended: 'broke' | 'won';
   why: string;
   line: number;
+  /** Deep wounds each foe has now. */
+  hurt: ReadonlyMap<number, number>;
   down: EntityRow[];
   dead: EntityRow[];
 }
@@ -52,6 +54,8 @@ export interface FoeKind {
   counts: number;
   tough: number;
   harm: string;
+  /** Deep wounds it carries from fights before, for a great beast. */
+  hurt?: number;
 }
 
 const RAIDER = { event: 'raid.fought', kind: 'raid', counts: 1, tough: 1 };
@@ -126,7 +130,8 @@ export function fightRaiders(
   if (!standers.length) return { ended: 'none', ran: list(ran) };
   const r = content.raids;
   const bout: Bout = {
-    ...{ side, rng, standers, said: [], hits: [], foe: foeOf(ctx, side), hurt: new Map() },
+    ...{ side, rng, standers, said: [], hits: [], foe: foeOf(ctx, side) },
+    hurt: new Map(side.raiders.map((x) => [x.id, side.foe?.hurt ?? 0])),
     up: new Set(side.raiders.map((x) => x.id)),
     holding: new Set(standers.map((q) => q.id)),
     deep: content.health.severities.findIndex((s) => s.id === content.fight.break.deep),
@@ -140,7 +145,7 @@ export function fightRaiders(
   const w = bout.foe.words;
   if (!why) why = w['why.held']!;
   const broke = why === w['why.half'] || why === w['why.outnumbered'];
-  const t = { standers, seers, told, said: bout.said, hits: bout.hits };
+  const t = { standers, seers, told, said: bout.said, hits: bout.hits, hurt: bout.hurt };
   return finish(ctx, side, t, { ended: broke ? 'broke' : 'won', why });
 }
 
@@ -211,7 +216,10 @@ interface Told {
   told: string[];
   said: string[];
   hits: { who: EntityRow; b: Blow }[];
+  hurt: Map<number, number>;
 }
+
+const capital = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
 
 /** Writes the fight's line, the wounds, the memories and the fight row. */
 function finish(
@@ -224,12 +232,12 @@ function finish(
   const foe = foeOf(ctx, side);
   const w = foe.words;
   const tail = end.ended === 'broke' ? fill(w['broke']!, { why: end.why }) : w['won']!;
-  const fight = [...t.said, tail].join('; ');
+  const fight = capital([...t.said, tail].join('; '));
   const line = ctx.emit(foe.event, {
     causes: [side.cause].filter((c) => c > 0),
     actors: [...new Set(t.seers.map((q) => q.id))],
     data: {
-      ...{ told: list(t.told).replace(/^./, (c) => c.toUpperCase()), fight },
+      ...{ told: capital(list(t.told)), fight },
       ...{ neighbour: side.neighbour, ended: end.ended },
     },
   });
@@ -246,5 +254,5 @@ function finish(
     { from: world.tick, ended: end.ended, blood: t.hits.length + down.length + dead.length },
     line,
   );
-  return { ended: end.ended, why: end.why, line, down, dead };
+  return { ended: end.ended, why: end.why, line, down, dead, hurt: t.hurt };
 }

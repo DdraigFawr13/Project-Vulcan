@@ -6,10 +6,12 @@ import { tableOf, type Schemas } from '../entity/index.ts';
 export const BELOW_TABLES: Schemas = {
   /** An opened cave with something in it: its first tile, `size` cave-floor tiles joined edge to
    * edge (`tiles`, kept as opened), the `map.opened` line, the beast (content `below.beasts`), how
-   * many are left, and `state`: `quiet`, `walled` or `empty` (killed, or gone to the deep). */
+   * many are left, `state`: `quiet`, `walled` or `empty` (killed, or gone to the deep), the flood
+   * that brought an afanc (its line, else 0), and the deep wounds a great beast carries. */
   den: {
     ...{ x: 'int', y: 'int', z: 'int', size: 'count', tiles: 'ints', line: 'event' },
     ...{ beast: 'text', left: 'count', state: 'text' },
+    ...{ flood: 'event', hurt: 'count' },
   },
   /** A breach (the storyteller's `threat` taken): the den, the tick it began, the tick they next
    * come up from (`due`), `state` (`below`, `out`, `home` on the way back, `over`), the sign's
@@ -53,6 +55,10 @@ export const denOf = (world: WorldState, breach: EntityRow): EntityRow =>
 
 export const beastDef = (content: EngineContent, den: EntityRow): CaveBeastDef =>
   content.below.beasts.find((b) => b.id === den['beast'])!;
+
+/** The lines that say why something lives in den `d`: its opening, and the flood that brought it. */
+export const denCauses = (d: EntityRow): number[] =>
+  [d['line'] as number, d['flood'] as number].filter((c) => c > 0);
 
 /** Whether the Caves order stands at Wall up. */
 export const wallsOrdered = (world: WorldState): boolean => !!world.systems['below']?.['wall'];

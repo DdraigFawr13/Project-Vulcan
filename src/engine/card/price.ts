@@ -11,7 +11,7 @@ import {
   type EntityRow,
   type WorldState,
 } from '../core/index.ts';
-import { wallNeed } from '../below/index.ts';
+import { gapWords, openDens, wallNeed } from '../below/index.ts';
 import { halfOf, heldGoods } from '../asks/index.ts';
 import { fitForArms, inMilitia, MILITIA } from '../defence/index.ts';
 import { alive } from '../entity/index.ts';
@@ -51,7 +51,7 @@ export function wallPrice(world: WorldState, content: EngineContent) {
   const { held, short, lack } = content.cards.words;
   const words = have >= stone ? held : have ? short : lack;
   return {
-    gaps: gaps === 1 ? 'one gap' : `${gaps} gaps`,
+    gaps: gapWords(gaps, openDens(world).length),
     price: fillCard(words, { count: String(stone), have: String(have) }),
   };
 }

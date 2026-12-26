@@ -20,7 +20,7 @@ export const belowSystem: System = {
   emits: [
     ...['below.bones', 'below.sign', 'below.up', 'below.fought', 'below.fed', 'below.killed'],
     ...['below.gone', 'below.order', 'below.wallLaid', 'below.walled', 'below.wallShort'],
-    ...['below.wallTaken', 'below.opened'],
+    ...['below.wallTaken', 'below.opened', 'below.left'],
   ],
   // The Caves order (`wall` 1: Wall up) and its line, the last line read, the order under which
   // stone was said to be short, and the last cave's walled line.

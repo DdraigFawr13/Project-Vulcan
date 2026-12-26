@@ -18,6 +18,7 @@ export {
   wallsOrdered,
 } from './tables.ts';
 export {
+  gapWords,
   layWall,
   openDens,
   orderLine,

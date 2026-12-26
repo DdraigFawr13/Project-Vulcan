@@ -24,13 +24,15 @@ import { foesIn } from '../herding/index.ts';
 import { mining, takeUpMining } from '../land/index.ts';
 import { openAround, setTile, sinkShaftAt } from '../map/index.ts';
 import { reachLevel } from '../map/levels.ts';
+import { searchDig } from '../mine/index.ts';
 import { reachFrom } from '../paths/index.ts';
 import { peopleSystem } from '../people/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { causeOf } from '../story/causes.ts';
 import { comeUp } from './breach.ts';
+import { shutNodes } from './dens.ts';
 import { belowSystem } from './system.ts';
-import { breachNow, cavebeastsOf, densOf, caveWalls } from './tables.ts';
+import { denCauses, breachNow, cavebeastsOf, densOf, caveWalls } from './tables.ts';
 
 type World = ReturnType<typeof createWorld>;
 type Sim = ReturnType<typeof createSim>;
@@ -124,6 +126,24 @@ describe('what lives below', () => {
     }
   });
 
+  it('is an afanc once a flood reaches a cave something lives in, never an empty one', () => {
+    for (const state of ['quiet', 'empty']) {
+      const { w, sim, at } = mine(8, 5);
+      run(w, sim, 1);
+      const [d] = densOf(w);
+      d!['state'] = state;
+      addEntity(w, 'flood', {
+        ...{ x: at.x + 5, y: at.y, z: 1, shaft: 0, how: '', until: w.tick + DAY },
+        ...{ state: 'wet', line: w.begunEvent },
+      });
+      w.tick = 401 * DAY;
+      run(w, sim, 1);
+      expect(d!['beast']).toBe(state === 'quiet' ? 'afanc' : 'giant-spider');
+      expect(d!['state']).toBe(state);
+      if (state === 'quiet') expect(denCauses(d!)).toEqual([d!['line'], w.begunEvent]);
+    }
+  });
+
   it('breaches for the cave that was opened, and only with a way up and no wall ordered', () => {
     const { w, sim } = mine(8, 5);
     run(w, sim, 1);
@@ -195,8 +215,11 @@ describe('a breach', () => {
     }
   });
 
-  it('is fought by those near; no child is struck, and the dead do not come again', () => {
-    const { w, sim } = mine(8, 5, false, -100);
+  it.each([
+    ['a spider', 8, 5],
+    ['a great boar, worn down over its comings', 15, 10],
+  ])('by %s is fought by those near; no child is struck, and the dead stay dead', (_, x, y) => {
+    const { w, sim } = mine(x, y, true, -100);
     run(w, sim, 1);
     const [d] = densOf(w);
     d!['left'] = 1;
@@ -212,16 +235,20 @@ describe('a breach', () => {
     }
     // Night after night, until a blow is deep enough.
     let b = breachNow(w)!;
+    let carried = 0;
     for (let n = 0; n < 40 && breachNow(w); n += 1) {
       b['at'] = w.tick;
       b = night(w, sim);
       w.entities['wound'] = (w.entities['wound'] ?? []).filter((x) => x['person'] === child!.id);
+      w.entities['body'] = []; // everyone is whole again
       for (const p of alive(w))
         Object.assign(p, { x: b['x'], y: b['y'], z: 0, doing: '', path: [] });
       run(w, sim, 900);
+      if (d!['state'] === 'quiet') carried = Math.max(carried, d!['hurt'] as number);
     }
     expect(told(w, 'below.fought').length).toBeGreaterThan(0);
     expect((w.entities['wound'] ?? []).filter((x) => x['person'] === child!.id)).toEqual([]);
+    expect(carried > 0).toBe(d!['beast'] === 'twrch'); // a great one bears its wounds back
     expect(b['ended']).toBe('killed');
     expect(d!['state']).toBe('empty');
     expect(told(w, 'below.killed')).toHaveLength(1);
@@ -240,9 +267,37 @@ describe('a breach', () => {
     const words = wordsOf(w, content, def, sign!);
     expect(words.plates.map((p) => p.id)).toEqual(['wall', 'arms', 'none']);
     expect(words.plates[0]!.command).toEqual({ kind: 'setCaves', data: { order: 'wall' } });
-    expect(words.plates[0]!.cost).toMatch(/^Stone for its one gap: 2,/);
+    expect(words.plates[0]!.cost).toMatch(/^Stone for one gap: 2,/);
     for (const t of [words.title, words.body, ...words.plates.map((p) => p.cost)])
       expect(t).not.toMatch(/[{}]|undefined| {2}/);
+  });
+});
+
+describe('the mine about a breach', () => {
+  it('has the miners search another way, and come back to the held one after', () => {
+    const { w, sim, ctx, at, W } = mine(8, 5);
+    run(w, sim, 1);
+    addEntity(w, 'shaft', {
+      ...{ x: at.x, y: at.y, metal: 'copper', to: 1, state: 'done', depth: 1, sentBack: 0 },
+      ...{ line: w.begunEvent, why: '' },
+    });
+    // Copper looked for on this level, for the test's shaft.
+    const features = content.features.map((f) =>
+      f.id === 'copper' ? { ...f, vein: { ...f.vein!, level: 1 } } : f,
+    );
+    const looking = { ...ctx, content: { ...ctx.content, features } };
+    const look = () => searchDig(looking, 'copper', [], new Set(shutNodes(w, content)));
+    // The cave's edge is the farthest start, so it comes first.
+    const inCave = (i: number) => (densOf(w)[0]!['tiles'] as number[]).includes(i);
+    expect(inCave(look()!.from)).toBe(true);
+    threat(w, densOf(w)[0]!['line'] as number);
+    run(w, sim, 60);
+    expect(breachNow(w)).toBeDefined();
+    const other = look()!;
+    expect(inCave(other.from)).toBe(false);
+    expect(Math.abs((other.from % W) - at.x)).toBeLessThan(4);
+    breachNow(w)!['state'] = 'over';
+    expect(inCave(look()!.from)).toBe(true);
   });
 });
 

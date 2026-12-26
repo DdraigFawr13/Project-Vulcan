@@ -14,7 +14,15 @@ import { storeSpot } from '../raid/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { threatsDue } from '../story/index.ts';
 import { meet, settle } from './feed.ts';
-import { beastDef, beastWords, breachNow, cavebeastsOf, denOf, densOf } from './tables.ts';
+import {
+  beastDef,
+  beastWords,
+  breachNow,
+  cavebeastsOf,
+  denCauses,
+  denOf,
+  densOf,
+} from './tables.ts';
 
 /** The way between the green and a den: the cave tile it comes in by, the mine's mouth (the last
  * tile on the surface), and whether a ladder lies on it. */
@@ -81,7 +89,7 @@ export function findSign(ctx: SystemContext, b: EntityRow): void {
   if (!p) return;
   const def = beastDef(content, d);
   b['sign'] = ctx.emit('below.sign', {
-    causes: [d['line'] as number],
+    causes: denCauses(d),
     actors: [p.id],
     data: {
       ...{ name: p['name'] as string, sign: def.sign, level: d['z'] as number, first: '1' },
@@ -152,7 +160,7 @@ function setOut(ctx: SystemContext, b: EntityRow, d: EntityRow, from: Spot, way:
   const n = d['left'] as number;
   const words = beastWords(def, n);
   b['up'] = ctx.emit('below.up', {
-    causes: [(b['sign'] as number) || (d['line'] as number), b['up'] as number].filter(
+    causes: [...(b['sign'] ? [b['sign'] as number] : denCauses(d)), b['up'] as number].filter(
       (c) => c > 0,
     ),
     data: {
@@ -168,7 +176,15 @@ function setOut(ctx: SystemContext, b: EntityRow, d: EntityRow, from: Spot, way:
   });
   Object.assign(b, {
     ...{ state: 'out', came: world.tick, there: 0, met: 0, fought: 0, goal: to.goal },
-    ...{ hx: from.x, hy: from.y, hz: from.z, x: to.at.x, y: to.at.y, mx: out.x, my: out.y },
+    ...{
+      hx: from.x,
+      hy: from.y,
+      hz: from.z,
+      x: to.at.x,
+      y: to.at.y,
+      mx: way.mouth.x,
+      my: way.mouth.y,
+    },
   });
   for (let i = 0; i < n; i += 1) {
     const id = addEntity(world, 'cavebeast', {
@@ -227,7 +243,11 @@ function goDeep(ctx: SystemContext, b: EntityRow): void {
   Object.assign(b, { state: 'over', ended: 'gone' });
   d['state'] = 'empty';
   const known = (b['up'] as number) || (b['sign'] as number);
-  if (!known) return;
+  if (!known) {
+    // Nobody ever knew what it was: only that the cave has gone quiet.
+    ctx.emit('below.left', { causes: denCauses(d), data: { level: d['z'] as number } });
+    return;
+  }
   ctx.emit('below.gone', {
     causes: [known],
     data: {

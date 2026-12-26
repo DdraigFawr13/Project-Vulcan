@@ -55,6 +55,10 @@ export function wallNeed(
   return { gaps, stone: gaps * content.below.wall.count };
 }
 
+/** "one gap", or for several caves "the 7 gaps of 2 caves": the order walls them all. */
+export const gapWords = (gaps: number, caves: number): string =>
+  caves > 1 ? `the ${gaps} gaps of ${caves} caves` : gaps === 1 ? 'one gap' : `${gaps} gaps`;
+
 /** The gaps a cave has now, whether or not the order to wall it stands. */
 function openGaps(world: WorldState, content: EngineContent, d: EntityRow): number {
   const planned = wallsAt(world, d).filter((w) => w['state'] === 'plan').length;
@@ -181,7 +185,7 @@ export function wallShort(ctx: SystemContext, have: number): void {
   const { gaps, stone } = wallNeed(world, content);
   ctx.emit('below.wallShort', {
     causes: [state['order'] ?? 0].filter((c) => c > 0),
-    data: { stone, have, gaps },
+    data: { stone, have, gaps: gapWords(gaps, openDens(world).length) },
   });
   state['short'] = state['order'] ?? 0;
 }

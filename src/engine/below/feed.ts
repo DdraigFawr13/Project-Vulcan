@@ -12,7 +12,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { beastDef, beastWords, cavebeastsOf, denOf } from './tables.ts';
 
 /** The words of a fight with `n` of a beast, its own names and verbs filled in. */
-function foeKind(ctx: SystemContext, def: CaveBeastDef, n: number): FoeKind {
+function foeKind(ctx: SystemContext, def: CaveBeastDef, n: number, hurt: number): FoeKind {
   const names = beastWords(def, n);
   const fill = (t: string) => t.replace(/\{(\w+)\}/g, (s, k: string) => names[k] ?? s);
   const words = Object.fromEntries(
@@ -20,6 +20,7 @@ function foeKind(ctx: SystemContext, def: CaveBeastDef, n: number): FoeKind {
   );
   return {
     ...{ event: 'below.fought', kind: 'below', words, counts: def.counts, tough: def.tough },
+    hurt,
     harm: words['harm']!.replace(names['who']!, def.one),
   };
 }
@@ -37,7 +38,7 @@ function fight(ctx: SystemContext, b: EntityRow, at: Spot, folk: readonly Entity
     ctx.rng(),
     {
       ...{ neighbour: '', raiders: beasts, weapon: def.weapon, strike: def.strike, at },
-      ...{ cause: b['up'] as number, foe: foeKind(ctx, def, beasts.length) },
+      ...{ cause: b['up'] as number, foe: foeKind(ctx, def, beasts.length, d['hurt'] as number) },
     },
     folk,
   );
@@ -47,6 +48,8 @@ function fight(ctx: SystemContext, b: EntityRow, at: Spot, folk: readonly Entity
   const fallen = beasts.filter((x) => x['state'] !== 'in');
   for (const x of fallen) removeEntity(ctx.world, 'cavebeast', x.id);
   d['left'] = beasts.length - fallen.length;
+  // A great beast goes back with its wounds, and is the weaker when it comes again.
+  if (def.tough > 1) d['hurt'] = Math.max(0, ...beasts.map((x) => fought.hurt.get(x.id) ?? 0));
   if (!d['left']) killed(ctx, b, d, def, at, beasts.length);
   return fought;
 }
