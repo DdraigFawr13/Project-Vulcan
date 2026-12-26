@@ -15,6 +15,7 @@ import {
 import { addEntity, people } from '../entity/index.ts';
 import { greenOf } from '../build/index.ts';
 import { spotOf } from '../band/index.ts';
+import { throwTorch } from '../blaze/index.ts';
 import { fromStore, inStore, itemsOf, storeCounts } from '../goods/index.ts';
 import { fightRaiders, isNight, upAndAbout } from '../herding/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -128,6 +129,9 @@ export function settle(ctx: SystemContext, raid: EntityRow): void {
     raid['ended'] = 'broke';
   } else
     take(ctx, raid, seers.length > 0 || rung(ctx, raid), fought.ended === 'none' ? fought.ran : '');
+  // Refused, those who came for their ask may fire an empty roof as they go (V-383).
+  if (raid['answer'] === 'refuse' && raiders.some((x) => x['state'] === 'in'))
+    throwTorch(ctx, at, raid['neighbour'] as string, (raid['fought'] || raid['line']) as number);
   walkOff(ctx, raid);
   raid['state'] = 'gone';
   leftBehind(ctx, raid);

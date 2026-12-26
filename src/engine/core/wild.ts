@@ -225,7 +225,17 @@ export interface FightDef {
     };
     words: Readonly<
       Record<
-        'by' | 'seen' | 'raiders' | 'outlaw' | 'none' | 'quiet' | 'player' | 'home' | 'calm',
+        | 'by'
+        | 'seen'
+        | 'raiders'
+        | 'outlaw'
+        | 'none'
+        | 'quiet'
+        | 'player'
+        | 'home'
+        | 'calm'
+        | 'fire'
+        | 'fireOut',
         string
       >
     >;

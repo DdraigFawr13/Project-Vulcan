@@ -812,5 +812,11 @@
 {"id":"raid.home","importance":1,"template":"{name} of {neighbour}, tended since the raid, walks home."},
 {"id":"raid.buried","importance":2,"template":"{name} of {neighbour} died of the wounds of the raid and was buried by the valley."},
 {"id":"raid.drove","importance":2,"template":"The raiders of {neighbour} drive off a beast that grazed by their camp."},
-{"id":"raid.pleaded","importance":3,"template":"{elder} pleads with {reeve} over the raids of {neighbour}, {lord}'s own people: {outcome}."}
+{"id":"raid.pleaded","importance":3,"template":"{elder} pleads with {reeve} over the raids of {neighbour}, {lord}'s own people: {outcome}."},
+{"id":"blaze.began","importance":3,"template":"{spark}{whose}: {what} is on fire.{weather}","stop":"danger","notable":{}},
+{"id":"blaze.spread","importance":2,"template":"The fire leaps from {from} to {what}."},
+{"id":"blaze.cry","importance":2,"template":"{name} sees the fire and raises the cry."},
+{"id":"blaze.bell","importance":2,"template":"The fire bell: {why}. Every grown-up who can comes to carry water."},
+{"id":"blaze.rescued","importance":2,"template":"{name} is out of {house} while it burns.{how}"},
+{"id":"blaze.out","importance":3,"template":"The fire at {at} is out: {burned}{goods}.{fought}{homeless}"}
 ]

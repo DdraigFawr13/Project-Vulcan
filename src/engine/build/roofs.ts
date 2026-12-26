@@ -14,6 +14,8 @@ import { houseAt } from './beds.ts';
 import { sizeOf } from './houses.ts';
 import { housesOf, rectOf } from './site.ts';
 import { isRuin } from './ruins.ts';
+import { isBurnt } from './burntrows.ts';
+import { plansFor } from './plans.ts';
 
 /** Ticks in a year of the calendar. */
 const yearOf = (content: EngineContent): number =>
@@ -45,7 +47,9 @@ export const roofsWanted = (world: WorldState, content: EngineContent): EntityRo
       h['stage'] !== 'slate' &&
       // 6D Slice 7: a ruin's roof is mended only once a household takes it.
       !isRuin(world, h['of'] ? (entityOf(world, 'house', h['of'] as number) ?? h) : h) &&
-      (!h['roof'] || wornThatch(world, content, h)),
+      (!h['roof'] || wornThatch(world, content, h)) &&
+      // P8 Slice 6: a burnt shell gets its walls back before its thatch.
+      !(isBurnt(world, h.id) && plansFor(world, h.id).some((p) => p['state'] !== 'built')),
   );
 
 /** Bundles of thatch a house row's roof takes. */

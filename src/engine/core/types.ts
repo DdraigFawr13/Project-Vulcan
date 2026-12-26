@@ -53,6 +53,7 @@ export const STREAMS = [
   'notice',
   'calls',
   'raid',
+  'blaze',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];
 
@@ -142,8 +143,7 @@ export interface WorldState {
 export interface MapState {
   width: number;
   height: number;
-  /** Index into `EngineContent.terrain.kinds`, at `y * width + x` (bytes: content allows at most
-   * 256 kinds). */
+  /** Index into `EngineContent.terrain.kinds` (at most 256), at `y * width + x`. */
   tiles: Uint8Array;
   /** The ledger line that last changed each tile, at `y * width + x` (inspector "last changed"). */
   tileCauses: Int32Array;

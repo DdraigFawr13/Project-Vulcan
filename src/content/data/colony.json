@@ -62,7 +62,7 @@
     "wait": 2,
     "share": 50,
     "keep": 8,
-    "badBlood": ["brawled", "insulted", "humiliated", "wronged", "kin-cursed"],
+    "badBlood": ["brawled", "insulted", "humiliated", "wronged", "kin-cursed", "fire-blamed"],
     "speakers": 3,
     "lean": 3,
     "swayed": "heard it spoken for at the moot",

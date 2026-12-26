@@ -12,7 +12,15 @@ import { lostMinute } from '../workings/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { isDark } from '../lamp/index.ts';
 import { hoursOf, rationed } from '../law/index.ts';
-import { bedOwnedBy, bedSpot, fieldTiles, liveFields } from '../build/index.ts';
+import {
+  bedOwnedBy,
+  bedSpot,
+  fieldTiles,
+  houseAt,
+  isBurnt,
+  liveFields,
+  refugeBed,
+} from '../build/index.ts';
 import { bankFire } from '../fire/index.ts';
 import { reachFrom, type Spot } from '../paths/index.ts';
 import { claimBed } from './claim.ts';
@@ -152,12 +160,15 @@ const underWater = (ctx: SystemContext, bed: EntityRow): boolean =>
   !!ctx.world.map.wet[(bed['y'] as number) * ctx.world.map.width + (bed['x'] as number)];
 
 /** Where they sleep: their own bed (P3.5), else their laid bedroll; one under flood water is
- * left for a dry floor elsewhere (6F Slice 1). */
+ * left for a dry floor elsewhere (6F Slice 1), one in a burnt house for kin's or the hall. */
 function bedFor(ctx: SystemContext, p: EntityRow): Spot | undefined {
   const own =
     bedOwnedBy(ctx.world, p.id) ?? ownItems(ctx.world, p.id).find((i) => i['state'] === 'laid');
   if (!own) return undefined;
-  return underWater(ctx, own) ? bedSpot(ctx.world, ctx.content) : spotOf(own);
+  if (underWater(ctx, own)) return bedSpot(ctx.world, ctx.content);
+  const h = own['z'] === 0 && houseAt(ctx.world, own['x'] as number, own['y'] as number);
+  const burnt = h && isBurnt(ctx.world, h.id);
+  return (burnt && refugeBed(ctx.world, ctx.content, p)) || spotOf(own);
 }
 
 /** Lies down: on their own laid-out bedroll when there is a way to it, else where they stand;

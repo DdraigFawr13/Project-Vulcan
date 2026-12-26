@@ -18,7 +18,8 @@ export type TestOrder =
   | 'holdWay'
   | 'showMagic'
   | 'showFight'
-  | 'showRaid';
+  | 'showRaid'
+  | 'showFire';
 
 /** The parts the row offers to plan, with their buttons' words. */
 const PLANS = [
@@ -65,6 +66,8 @@ export function testTools(
     add('Show a fight', 'showFight');
     // P8 Slice 5: a hostile neighbour's raid begun at once.
     add('Bring raiders', 'showRaid');
+    // P8 Slice 6: the thatched house nearest the green set alight.
+    add('Set a fire', 'showFire');
   }
   if (tile.plan && tile.plan.state !== 'down') add('Take down', 'deconstruct');
   if (!tools.length && !tile.marked) return [];

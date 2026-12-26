@@ -316,6 +316,7 @@ function peopleHandle(l: Layers) {
 function goodsHandle(l: Layers) {
   return {
     setGoods: (view: GoodsView, sky: Sky) => {
+      l.parent.dataset['burning'] = String(view.burning.length);
       l.goods.set(view);
       l.build.setPlans(view.plans, view.lanes, view.ruins);
       l.fields.set(view.fields, view.landworks);

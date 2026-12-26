@@ -41,6 +41,7 @@ export * from './story.ts';
 export * from './purpose.ts';
 export * from './lives.ts';
 export * from './raid.ts';
+export * from './blaze.ts';
 export * from './family.ts';
 export * from './worship.ts';
 export * from './teach.ts';

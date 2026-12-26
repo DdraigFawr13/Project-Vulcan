@@ -40,6 +40,7 @@ import { STORY_SCHEMAS } from './schemas-story';
 import { PURPOSE_SCHEMAS } from './schemas-purpose';
 import { LIVES_SCHEMAS } from './schemas-lives';
 import { RAID_SCHEMAS } from './schemas-raid';
+import { BLAZE_SCHEMAS } from './schemas-blaze';
 import { WORLD_SCHEMAS } from './schemas-world';
 
 export const SCHEMAS = {
@@ -59,6 +60,7 @@ export const SCHEMAS = {
   ...PURPOSE_SCHEMAS,
   ...LIVES_SCHEMAS,
   ...RAID_SCHEMAS,
+  ...BLAZE_SCHEMAS,
   ...FLOCK_SCHEMAS,
   ...STRANGERS_SCHEMAS,
   ...LAMP_SCHEMAS,

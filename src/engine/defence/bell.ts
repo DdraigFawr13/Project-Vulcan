@@ -9,7 +9,7 @@
 // keep arms get up, and see to it after. What each chose is kept in the people state for the ring
 // (`bell<id>`, `bellTo<id>`, `bellLed<id>`, `bellSafe<id>`), as the fight keeps its own.
 import { entityOf } from '../entity/index.ts';
-import { cheb, clockAt, type EntityRow, keyed } from '../core/index.ts';
+import { cheb, clockAt, type EntityRow, keyed, type WorldState } from '../core/index.ts';
 import { greenOf, houseAt, mainOf } from '../build/index.ts';
 import { lineOf, people, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
@@ -45,6 +45,12 @@ function needy(ctx: SystemContext, p: EntityRow): boolean {
       lineOf(ctx, p, n),
   );
 }
+
+/** Whether ring `ring` was answered as a fire bell (engine blaze's rows, read as data) and no foe
+ * has been seen since. */
+export const forFire = (world: WorldState, ring: number): boolean =>
+  !world.systems['defence']?.['seenAt'] &&
+  (world.entities['blaze'] ?? []).some((b) => b['ring'] === ring);
 
 /** Forgets what `p` chose at a bell that has stood down. */
 function forget(ctx: SystemContext, p: EntityRow): void {
@@ -184,7 +190,9 @@ function wake(ctx: SystemContext, p: EntityRow): void {
 
 /** The bell for `p` this minute: true when answering it took the minute. */
 export function bellRung(ctx: SystemContext, p: EntityRow): boolean {
-  const ring = bellOf(ctx)['ring'] ?? 0;
+  const rung = bellOf(ctx)['ring'] ?? 0;
+  // Rung for a fire with no foe about (P8 Slice 6), nobody shelters: they carry water (blaze).
+  const ring = rung && forFire(ctx.world, rung) ? 0 : rung;
   if (!ring) {
     if (ctx.state[BELL(p.id)] !== undefined) {
       forget(ctx, p);

@@ -77,6 +77,10 @@ const DOING_LABELS = new Map<string, Words>([
   // P8 Slice 3 (V-378): answering the bell, in to shelter or out with arms.
   ['shelter', ['Going in at the bell', 'In at the bell']],
   ['muster', ['Answering the bell', 'Watching for the foe']],
+  // P8 Slice 6 (V-383): a house on fire.
+  ['bucket', ['Running to the fire', 'Passing buckets']],
+  ['getOut', 'Getting out of the fire'],
+  ['rescue', 'Going in for someone'],
   // Part 2 (V-385): the night's guard at the post, the weekly drill.
   ['guard', ['Going to stand guard', 'Standing guard']],
   ['drill', ['Going to drill', 'Drilling']],
@@ -123,6 +127,9 @@ const NEED_KEYS = new Map<string, Words>([
   ['muster', ['goMuster', 'muster']],
   ['guard', ['goGuard', 'guard']],
   ['drill', ['goDrill', 'drill']],
+  ['bucket', ['goBucket', 'bucket']],
+  ['getOut', 'getOut'],
+  ['rescue', 'rescue'],
 ]);
 
 const keyed =

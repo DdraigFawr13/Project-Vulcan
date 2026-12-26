@@ -141,7 +141,9 @@
       "quiet": "an hour after the last foe went out of sight",
       "player": "you let it fall quiet",
       "home": "their own homes",
-      "calm": "no foe came in sight within the hour"
+      "calm": "no foe came in sight within the hour",
+      "fire": "a house is on fire",
+      "fireOut": "the fire is out"
     },
     "look": { "near": 8, "blood": 3 }
   }
