@@ -18,7 +18,7 @@ import { elderOf, factionsOf } from '../colony/index.ts';
 import { grown } from '../family/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
 import { speakerOf, TRIBUTE } from '../raid/index.ts';
-import { armedNow, bedPrice, keepOf, priceOf, voiceOf, wallPrice } from './price.ts';
+import { armedNow, bedPrice, gravePrice, keepOf, priceOf, voiceOf, wallPrice } from './price.ts';
 import { cap, fillCard, type Fields } from './words.ts';
 
 /** The person a card raised by `e` is about: its kind's `actor` for the line, else the first. */
@@ -165,6 +165,10 @@ export function fieldsOf(
   if (e.type === 'turning.point' && e.actors.length > 1)
     f['names'] ??= list(e.actors.map((id) => nameOf(world, id)));
   if (e.type === 'below.sign' || e.type === 'below.up') belowFields(world, content, e, f);
+  if (e.type === 'host.rose') {
+    f['pyre'] = gravePrice(world, content, 'burn');
+    f['stones'] = gravePrice(world, content, 'cairn');
+  }
   if (e.type === 'raid.asked') tributeFields(world, content, f);
   if (/\{arms\}/i.test(def.body + def.plates.map((p) => p.cost).join('')))
     f['arms'] = armedNow(world, content);

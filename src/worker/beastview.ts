@@ -17,8 +17,8 @@ import {
 import type { LedgerLine } from './protocol.ts';
 import type { AnimalPage, AnimalView } from './protocol-wild.ts';
 
-/** Which way a beast faces: along its next step. */
-function facingOf(world: WorldState, b: EntityRow): 'e' | 'w' {
+/** Which way a beast, or one of the walking dead, faces: along its next step. */
+export function facingOf(world: WorldState, b: EntityRow): 'e' | 'w' {
   const next = (b['path'] as number[]).find((n) => n % world.map.width !== b['x']);
   return next !== undefined && next % world.map.width < (b['x'] as number) ? 'w' : 'e';
 }

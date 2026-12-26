@@ -15,7 +15,7 @@ import { greenOf, houseAt, mainOf } from '../build/index.ts';
 import { lineOf, people, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
-import { foesIn, upAndAbout } from '../herding/index.ts';
+import { strikersIn, upAndAbout } from '../herding/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -168,8 +168,9 @@ function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
     stopFor(ctx, p, false);
     p['path'] = [];
   }
-  // Raiders are in for hours, not days: bed and board wait for them.
-  if (!foesIn(ctx.world).length && needy(ctx, p)) return false;
+  // Raiders are in for hours, not days: bed and board wait for them, not for the walking dead,
+  // who take nothing.
+  if (!strikersIn(ctx.world).length && needy(ctx, p)) return false;
   // First the nearest weapon rack holding what they lack (rack.ts), else what they hold.
   if (armUp(ctx, p, ring)) return true;
   const seen = (bell['x'] ?? -1) >= 0;
@@ -187,7 +188,7 @@ function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
 
 /** With raiders in the valley, one who keeps arms gets out of bed at the bell (P8 Slice 5). */
 function wake(ctx: SystemContext, p: EntityRow): void {
-  if (p['doing'] !== 'sleep' || p['z'] !== 0 || !foesIn(ctx.world).length) return;
+  if (p['doing'] !== 'sleep' || p['z'] !== 0 || !strikersIn(ctx.world).length) return;
   if (isDown(ctx.world, p.id) || !inMilitia(ctx.world, ctx.content, p)) return;
   p['doing'] = '';
 }

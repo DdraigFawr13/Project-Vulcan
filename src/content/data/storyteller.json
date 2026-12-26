@@ -16,7 +16,7 @@
     "line": " The road says the valley is {words}."
   },
   "breather": { "none": 28, "back": 56 },
-  "quiet": { "days": 14, "lines": ["turning.point", "build.homeFlooded", "health.died"] },
+  "quiet": { "days": 14, "lines": ["turning.point", "host.rose", "build.homeFlooded", "health.died"] },
   "deaths": ["health.died"],
   "wealth": {
     "goods": {

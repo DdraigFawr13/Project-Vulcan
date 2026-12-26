@@ -41,6 +41,7 @@ function whyNow(ctx: SystemContext, foe: { x: number; y: number } | undefined): 
   if (foe && raider)
     return (
       (raider['breach'] ? upWords(world, ctx.content, 'bell') : undefined) ??
+      (raider['host'] ? ctx.content.host.words['bell'] : undefined) ??
       words.raiders.replace('{neighbour}', raider['home'] as string)
     );
   if (!foe && (world.entities['blaze'] ?? []).some((b) => b['state'] === 'burning'))

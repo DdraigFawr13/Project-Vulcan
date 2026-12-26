@@ -7,7 +7,17 @@ import { addEntity, entityOf } from '../entity/index.ts';
 import { haveOf, ingotWant, stockOf, wornTools } from '../goods/index.ts';
 import { TICKS_PER_DAY } from '../core/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
-import { fill, MINE_TABLES, metalsOf, oreShort, shaftFor, shaftsOf } from './shafts.ts';
+import { planDeeper } from './deep.ts';
+import {
+  fill,
+  isDeep,
+  MINE_TABLES,
+  metalsOf,
+  oreShort,
+  plateOf,
+  shaftFor,
+  shaftsOf,
+} from './shafts.ts';
 import { saltCause, saltOf, saltShort, saltWhy } from './salt.ts';
 import { openVein, siteShaft } from './site.ts';
 import { nextDig } from './tunnel.ts';
@@ -77,11 +87,13 @@ function sendBackShaft(
       ? 'it is the stair of a cellar, not a mine'
       : row['state'] === 'sent'
         ? 'it was sent back already'
-        : row['state'] !== 'planned' || row['depth'] || sinking(ctx, row)
+        : row['state'] !== 'planned' || sinking(ctx, row)
           ? 'digging has begun'
-          : row['sentBack']
-            ? 'a plan that replaced one sent back cannot be sent back again'
-            : undefined;
+          : row['depth']
+            ? 'it goes on down from a mine already sunk'
+            : row['sentBack']
+              ? 'a plan that replaced one sent back cannot be sent back again'
+              : undefined;
   if (why || !row) {
     ctx.emit('command.refused', {
       causes: [cause],
@@ -100,7 +112,14 @@ function sendBackShaft(
 export const mineSystem: System = {
   id: 'mine',
   every: 'hour',
-  emits: ['mine.shaftPlanned', 'mine.aditPlanned', 'mine.shaftSentBack', 'mine.noVein'],
+  emits: [
+    'mine.shaftPlanned',
+    'mine.aditPlanned',
+    'mine.shaftSentBack',
+    'mine.noVein',
+    'mine.deepened',
+    'mine.noMine',
+  ],
   // `sig`: a mark of the ingot plates' lines and the seams found, and `day` the day of the last
   // look, so the colony looks again once a day, when a plate changes or a seam is found.
   initialState: { sig: 0, day: -1 },
@@ -115,7 +134,8 @@ export const mineSystem: System = {
     const { world, content, state } = ctx;
     const metals = metalsOf(content);
     const sig = metals.reduce(
-      (n, m) => (n * 31 + ((stockOf(world, `${m}-ingot`)?.['line'] as number) ?? 0)) % 1000000007,
+      (n, m) =>
+        (n * 31 + ((stockOf(world, plateOf(content, m))?.['line'] as number) ?? 0)) % 1000000007,
       // A seam found is looked at at once (V-215).
       7 + world.map.places.filter((p) => p.what && p.line).length,
     );
@@ -135,11 +155,17 @@ export const mineSystem: System = {
         const foot = { x: live['x'] as number, y: live['y'] as number, z: live['to'] as number };
         // A vein lost behind a cave's walls only waits: they may come down again.
         if (nextDig(world, content, foot, metal, new Set())) continue;
-        const line = (stockOf(world, `${metal}-ingot`)?.['line'] as number | undefined) ?? 0;
         live['state'] = 'spent';
+        // Silver and gold are searched for from the foot: a spent shaft says nothing of them.
+        if (isDeep(content, metal)) continue;
+        const line = (stockOf(world, `${metal}-ingot`)?.['line'] as number | undefined) ?? 0;
         if (state[`novein-${metal}`] !== line)
           causes.push(ctx.emit('mine.noVein', { causes: line ? [line] : [], data: { metal } }));
         state[`novein-${metal}`] = line;
+      }
+      if (isDeep(content, metal)) {
+        planDeeper(ctx, metal);
+        continue;
       }
       // A plan that replaces one sent back (still unplaced for want of a seam) cannot be sent back.
       const last = shaftsOf(world)

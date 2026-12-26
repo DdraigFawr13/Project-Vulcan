@@ -90,8 +90,8 @@ interface Truth {
   other: number;
 }
 
-/** Who opened `g`: the robbing line's first actor, if the line is still in the ledger. */
-function robberOf(ctx: SystemContext, g: EntityRow): number {
+/** Who opened grave `g`: the dead know, seen or not (0: nobody, or the line has aged away). */
+export function robberOf(ctx: SystemContext, g: EntityRow): number {
   const line = g['robbed'] as number;
   const e = line ? findEvent(ctx.world.log, line) : undefined;
   return e?.actors[0] ?? 0;

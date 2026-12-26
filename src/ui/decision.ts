@@ -42,6 +42,7 @@ function pictureOf({ command }: Plate): string {
   if (kind === 'setLaw') return data['law'] === 'sickness' ? 'choice-bed' : 'choice-law';
   if (kind === 'letStand') return 'choice-law';
   if (kind === 'setBuild' || kind === 'setCaves') return 'choice-build';
+  if (kind === 'cairnGraves') return 'choice-build';
   return kind === 'hearSecret' || kind === 'ringBell' ? 'bell' : 'choice-ask';
 }
 

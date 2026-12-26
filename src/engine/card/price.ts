@@ -17,6 +17,7 @@ import { fitForArms, inMilitia, MILITIA } from '../defence/index.ts';
 import { alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { foodDays, haveOf } from '../goods/index.ts';
+import { settleNeed } from '../host/index.ts';
 import { cupsHeld } from '../inn/index.ts';
 import { answered, lawDef, settingOf, weigh, type Answer } from '../law/index.ts';
 import { readingOf, speakerOf, TRIBUTE } from '../raid/index.ts';
@@ -54,6 +55,14 @@ export function wallPrice(world: WorldState, content: EngineContent) {
     gaps: gapWords(gaps, caves),
     price: fillCard(words, { count: String(stone), have: String(have) }),
   };
+}
+
+/** What settling every grave the dead rose from takes, of what is held (P8 Slice 7). */
+export function gravePrice(world: WorldState, content: EngineContent, how: 'burn' | 'cairn') {
+  const { need, have } = settleNeed(world, content, how);
+  const { held, short, lack } = content.cards.words;
+  const words = have >= need ? held : have ? short : lack;
+  return fillCard(words, { count: String(need), have: String(have) });
 }
 
 /** What giving ask `a`, or `half` of it, costs. */

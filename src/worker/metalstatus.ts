@@ -5,15 +5,34 @@
 import {
   haveOf,
   ingotWant,
+  metalsOf,
+  openVein,
+  plateOf,
   shaftFor,
   stationOf,
+  shaftsOf,
   stockOf,
+  wantOf,
   type EngineContent,
   type WorldState,
 } from '../engine/index.ts';
 
 const nameOf = (content: EngineContent, kind: string): string =>
   (content.items.find((i) => i.id === kind)?.name ?? kind).toLowerCase();
+
+/** The line under the silver and gold row (V-434 q4): what the miners are at on their way down. */
+export function deepStatus(world: WorldState, content: EngineContent, good: string): string {
+  if (wantOf(world, content, good) <= 0) return 'Nobody wants any';
+  if (haveOf(world, content, good) >= wantOf(world, content, good)) return 'Enough in store';
+  const metals = metalsOf(content).filter((m) => plateOf(content, m) === good);
+  const to = content.features.find((f) => f.id === metals[0])!.vein!.level;
+  const shaft = shaftsOf(world).find((s) => s['to'] === to && s['state'] !== 'sent');
+  if (!shaft) return 'Waiting on a mine to sink deeper';
+  if (shaft['state'] === 'planned') return `The deepest mine is to go down to level ${to}`;
+  if (shaft['state'] === 'sinking') return `Miners are sinking the mine to level ${to}`;
+  const open = metals.some((m) => openVein(world, content, m));
+  return open ? 'Miners are digging it' : `Miners are searching level ${to}`;
+}
 
 /** The line under `metal`'s ingot plate (a recipe id: copper, tin, iron or bronze). */
 export function metalStatus(world: WorldState, content: EngineContent, metal: string): string {

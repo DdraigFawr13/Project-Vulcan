@@ -58,6 +58,8 @@ export const GROUND_SCHEMAS = {
           // The colour word of the vein's seam where it shows in a rock face (V-215): a vein with
           // one can be spotted by a prospector; none, it is never looked for.
           seam: opt(str()),
+          // The Stock plate that wants its ore itself, dug down to and never prospected for.
+          plate: opt(str()),
         }),
       ),
     }),

@@ -38,21 +38,24 @@ const hours = (minutes: number): string => String(Math.round(minutes / 6) / 10);
 
 /** What a shaft or adit plan is, the work it takes and what its digger is doing, in words; an
  * adit is driven in at a face by stairs, with no ladder (V-307). */
-function shaftWords(adit: boolean, to: number, begun: boolean | undefined) {
-  const ladder = adit
-    ? ''
-    : Object.entries(mine.ladder)
-        .map(([kind, n]) => `${n} ${itemName(content, kind)}`)
-        .join(' and ');
+function shaftWords(adit: boolean, from: number, to: number, begun: boolean | undefined) {
+  const ladder =
+    adit || from
+      ? ''
+      : Object.entries(mine.ladder)
+          .map(([kind, n]) => `${n} ${itemName(content, kind)}`)
+          .join(' and ');
   const jobName = content.jobs.find((j) => j.id === mine.job)?.name ?? 'mining';
   const kind = adit ? 'adit' : 'shaft';
   return {
     adit,
-    what: adit
-      ? `an adit driven in at the face, down by stairs to level ${to}`
-      : `a shaft${ladder ? ' with a ladder' : ''}, down to level ${to}`,
+    what: from
+      ? `the ${kind} here sunk on down from level ${from} to level ${to}`
+      : adit
+        ? `an adit driven in at the face, down by stairs to level ${to}`
+        : `a shaft${ladder ? ' with a ladder' : ''}, down to level ${to}`,
     work:
-      `about ${hours(mine.shaft)} hours a level, ${hours(mine.shaft * to)} in all, by whoever ` +
+      `about ${hours(mine.shaft)} hours a level, ${hours(mine.shaft * (to - from))} in all, by whoever ` +
       `takes up ${jobName}${ladder ? `; ${ladder} for the ladder` : ''}`,
     doing: `${begun ? (adit ? 'driving' : 'sinking') : 'starting'} the ${kind}`,
   };
@@ -70,11 +73,14 @@ export function tileShaft(
   );
   if (!s) return {};
   const to = s['to'] as number;
+  // A mine sunk on deeper has the row of the mine it was, at the same place (V-434 q4).
+  const was = shaftsOf(world).find((r) => r.id < s.id && r['x'] === x && r['y'] === y);
+  const from = was && (s['depth'] as number) > 0 ? (was['to'] as number) : 0;
   const who = (world.entities['person'] ?? []).find(
     (p) => p['job'] === mine.job && p['task'] === 'sink' && p['plan'] === s.id,
   );
   const placed = recordOf(world, s['line'] as number);
-  const words = shaftWords(isAdit(world, s.id), to, who && (s['depth'] as number) > 0);
+  const words = shaftWords(isAdit(world, s.id), from, to, who && (s['depth'] as number) > 0);
   return {
     shaft: {
       id: s.id,

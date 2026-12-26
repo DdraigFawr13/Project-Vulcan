@@ -2,4 +2,5 @@
 // the weather-caller's calls.
 export { riteSystem } from './system.ts';
 export { RITE } from './common.ts';
+export { burning, robberOf } from './dead.ts';
 export { riteMinute, takeUpRite } from './job.ts';

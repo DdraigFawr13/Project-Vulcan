@@ -3,4 +3,4 @@
 export { livesSystem } from './system.ts';
 export { lifeStory, momentsOf, weightiest } from './tell.ts';
 export type { Moment } from './tell.ts';
-export { mostToTell, nextAfter } from './next.ts';
+export { killers, mostToTell, nextAfter } from './next.ts';

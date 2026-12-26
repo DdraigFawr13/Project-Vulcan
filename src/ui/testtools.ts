@@ -20,7 +20,8 @@ export type TestOrder =
   | 'showFight'
   | 'showRaid'
   | 'showFire'
-  | 'showBreach';
+  | 'showBreach'
+  | 'wakeDead';
 
 /** The parts the row offers to plan, with their buttons' words. */
 const PLANS = [
@@ -71,6 +72,8 @@ export function testTools(
     add('Set a fire', 'showFire');
     // P8 Slice 7: a cave opened if none is, and what lives in it up at once.
     add('Bring beasts up', 'showBreach');
+    // And the restless dead, up from their graves at once.
+    add('Wake the dead', 'wakeDead');
   }
   if (tile.plan && tile.plan.state !== 'down') add('Take down', 'deconstruct');
   if (!tools.length && !tile.marked) return [];

@@ -20,6 +20,8 @@ export interface CaveBeastDef {
 
 export interface BelowDef {
   least: number;
+  /** A cave this big on the deepest level is the old dark, and wakes the dead (V-434 q4). */
+  old: number;
   hungry: number;
   back: number;
   deep: number;

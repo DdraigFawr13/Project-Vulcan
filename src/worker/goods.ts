@@ -42,7 +42,7 @@ import { pastureFrames } from './flock.ts';
 import { burningHouses } from './burning.ts';
 import { fireGoods, workBars } from './fires.ts';
 import { jobBars } from './jobbars.ts';
-import { metalStatus } from './metalstatus.ts';
+import { deepStatus, metalStatus } from './metalstatus.ts';
 import { shaftPlans, stockNote } from './mine.ts';
 import { burialGoods } from './places.ts';
 import { furnitureGoods, tilePiece } from './furniture.ts';
@@ -161,6 +161,9 @@ export const stockView = (world: WorldState): StockView[] =>
         .replace('{racks}', isRackGood(def.good) ? rackNote(world) : ''),
     }),
     ...(def.good === content.clothes.good && { clothes: clothesPlate(world) }),
+    ...(content.features.some((f) => f.vein?.plate === def.good) && {
+      status: deepStatus(world, content, def.good),
+    }),
     ...(recipeOf(def.good) && { status: metalStatus(world, content, recipeOf(def.good)!) }),
   }));
 

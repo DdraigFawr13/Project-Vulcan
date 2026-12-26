@@ -22,7 +22,7 @@ export interface Next {
   line: number;
 }
 
-interface Tie {
+export interface Tie {
   p: EntityRow;
   why: string;
   line: number;
@@ -52,7 +52,7 @@ function kin(world: WorldState, dead: EntityRow): Tie[] {
 }
 
 /** Whoever killed them, by the line their death came from. */
-function killers(world: WorldState, dead: EntityRow): Tie[] {
+export function killers(world: WorldState, dead: EntityRow): Tie[] {
   const struck = (e: ReturnType<typeof recordOf>) =>
     e && 'actors' in e
       ? e.type === 'dark.killed' && e.actors[1] === dead.id

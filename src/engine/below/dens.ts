@@ -84,6 +84,15 @@ export function noteCaves(ctx: SystemContext): void {
         lived = true;
         continue;
       }
+      // The old dark of the deepest level holds no beast: it wakes the dead (host, V-434 q4).
+      if (z === content.terrain.generator.underground.depth && tiles.length >= content.below.old) {
+        lived = true;
+        // Once: the halls down there are one old dark, awake already.
+        if (state['woke']) continue;
+        state['woke'] = 1;
+        ctx.emit('below.woke', { causes: [e.id], data: { level: z, tiles: tiles.length } });
+        continue;
+      }
       const def = content.below.beasts.filter((b) => !b.flood && tiles.length >= b.from).at(-1);
       if (!def) continue;
       lived = true;

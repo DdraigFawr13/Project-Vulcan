@@ -21,6 +21,7 @@ import {
   standingSchool,
   type EntityRow,
   caveWalls,
+  plateOf,
   type WorldState,
 } from '../engine/index.ts';
 import { careNow } from './health.ts';
@@ -189,7 +190,7 @@ function mining(world: WorldState, p: EntityRow, say: Say): string {
     const row = caveWalls(world).find((r) => r.id === p['plan']);
     return say(row?.['state'] === 'take' ? 'unwall' : 'wall', {});
   }
-  const plate = content.work.stock.find((s) => s.good === `${what}-ingot`);
+  const plate = content.work.stock.find((s) => s.good === plateOf(content, what));
   const level = plate && (stockOf(world, plate.good)?.['level'] as string | undefined);
   const vars = { metal: what, part: what, good: plate?.name ?? '', level: level ?? '' };
   return say(task === 'sink' ? 'shaft' : task, vars);

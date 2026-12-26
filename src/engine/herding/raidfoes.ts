@@ -1,7 +1,7 @@
 // Raiders coming in and beasts up from below are foes (P8 Slices 5 and 7, V-381, V-434): the bell,
 // the guard, the gate and the fight's look see them as they see a wolf away from its den. Both are
 // rows of their modules' tables (raid `raider`, below `cavebeast`), read here by name so the
-// fight's side needs no import of either.
+// fight's side needs no import of any. The restless dead (part 2) are host `walker` rows.
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { tableOf } from '../entity/index.ts';
 
@@ -9,9 +9,16 @@ const coming = (world: WorldState, table: string): EntityRow[] =>
   tableOf(world, table).filter((r) => r['state'] === 'in');
 
 /** The raiders and the beasts from below on the surface now, coming in (state `in`). */
-export const foesIn = (world: WorldState): EntityRow[] => [
+export const strikersIn = (world: WorldState): EntityRow[] => [
   ...coming(world, 'raider'),
   ...coming(world, 'cavebeast').filter((b) => b['z'] === 0),
+];
+
+/** Every foe abroad: those, then the restless dead (engine host `walker`), who strike only those
+ * who stand in their way. */
+export const foesIn = (world: WorldState): EntityRow[] => [
+  ...strikersIn(world),
+  ...coming(world, 'walker'),
 ];
 
 /** The party foe `r` of `foesIn` came with: a number of its own for each coming, the line that
@@ -20,6 +27,10 @@ export function partyOf(world: WorldState, r: EntityRow): { key: number; line: n
   if (r['raid'] !== undefined) {
     const raid = tableOf(world, 'raid').find((x) => x.id === r['raid']);
     return { key: r['raid'] as number, line: (raid?.['line'] as number) || 0 };
+  }
+  if (r['host'] !== undefined) {
+    const night = tableOf(world, 'host').find((x) => x.id === r['host'])?.['night'] as number;
+    return { key: night, line: night };
   }
   const up = (tableOf(world, 'breach').find((x) => x.id === r['breach'])?.['up'] as number) || 0;
   return { key: up, line: up };

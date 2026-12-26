@@ -12,6 +12,7 @@ import {
   metalsOf,
   nextDig,
   oreShort,
+  plateOf,
   saltCause,
   saltShort,
   searchDig,
@@ -86,13 +87,15 @@ function searchFor(
 ): Omit<Task, 'what' | 'good' | 'have' | 'want' | 'word'> | undefined {
   const { world, content } = ctx;
   if (siteShaft(world, content, metal)) return undefined;
-  // One search tunnel at a time.
-  const searching = (q: EntityRow) =>
-    q['task'] === 'tunnel' && !shaftFor(world, q['what'] as string);
-  if (others.some(searching)) return undefined;
   const map = world.map;
   const size = map.width * map.height;
   const z = content.features.find((f) => f.id === metal)?.vein?.level ?? 0;
+  // One search tunnel at a time on a level, whoever is still on their way to it.
+  const searching = (q: EntityRow) =>
+    q['task'] === 'tunnel' &&
+    Math.floor((q['target'] as number) / size) === z &&
+    !shaftFor(world, q['what'] as string);
+  if (others.some(searching)) return undefined;
   const taken = new Set(
     [...takenBy(ctx, p)].filter((n) => Math.floor(n / size) === z).map((n) => n % size),
   );
@@ -140,7 +143,7 @@ function anyWork(ctx: SystemContext, p: EntityRow): Task | undefined {
     const coming = others.filter((q) => q['task'] === 'mine' && q['what'] === metal).length;
     const short = salt ? saltShort(world, content) : oreShort(world, content, metal);
     if (short - coming * def.amount <= 0) continue;
-    const ingot = `${metal}-ingot`;
+    const ingot = plateOf(content, metal);
     const plate = stockOf(world, ingot);
     // Salt is wanted by the curer, not a plate: its causes are the curer's lines (mine/salt.ts).
     const base = salt

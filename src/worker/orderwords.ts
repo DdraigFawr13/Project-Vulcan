@@ -54,6 +54,7 @@ const PLAIN: Readonly<Record<string, string>> = {
   setStock: 'You changed what the store should hold.',
   setBuild: 'You changed what to build first.',
   setPriority: 'You changed what someone puts first.',
+  cairnGraves: 'You asked for cairns over the graves the dead rose from.',
   setCaves: 'You sent the miners word about the caves.',
   ringBell: 'You sent word about the bell.',
   sendBack: 'You sent a plan back.',

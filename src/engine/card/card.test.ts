@@ -91,6 +91,7 @@ describe('decision cards', () => {
           'secret',
           'bell',
           'caves',
+          'cairns',
           undefined,
         ]).toContain(p.lever);
     const v = valley();

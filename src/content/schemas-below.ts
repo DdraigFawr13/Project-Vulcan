@@ -1,5 +1,6 @@
 // What comes up from below (P8 Slice 7, V-434, docs/BELOW.md). `least`: a cave of fewer joined
-// floor tiles holds only old bones. A breach: `hungry` days from the threat to the coming up,
+// floor tiles holds only old bones; one of `old`
+// tiles on the deepest level wakes the dead (host). A breach: `hungry` days from the threat to the coming up,
 // `back` days till they come again, `deep` days till they leave for good; a beast that does not
 // climb takes `ladder` times as long where the only way up is a ladder. `night`: they come at
 // `hour`, stay `stay` minutes and are at most `reach` minutes on the way. `meet`: tiles from the
@@ -16,7 +17,7 @@ const one = num({ min: 1 });
 
 export const BELOW_SCHEMAS = {
   below: obj({
-    least: one,
+    ...{ least: one, old: one },
     ...{ hungry: one, back: one, deep: one, ladder: one },
     night: obj({ hour: num({ min: 0, max: 23 }), stay: count, reach: one }),
     meet: count,

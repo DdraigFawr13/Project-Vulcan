@@ -3,9 +3,9 @@
   "week": 7,
   "rest": 84,
   "open": 1,
-  "exempt": ["breach", "fire", "outbreak", "famine", "attack", "tribute", "turned", "dream", "village", "ask"],
-  "always": ["breach", "fire", "outbreak", "famine", "tribute"],
-  "first": ["breach", "fire", "famine", "outbreak", "winter", "tribute", "attack"],
+  "exempt": ["host", "breach", "fire", "outbreak", "famine", "attack", "tribute", "turned", "dream", "village", "ask"],
+  "always": ["host", "breach", "fire", "outbreak", "famine", "tribute"],
+  "first": ["host", "breach", "fire", "famine", "outbreak", "winter", "tribute", "attack"],
   "level": 2,
   "winter": { "month": "Leaffall" },
   "feud": { "days": 14, "hour": 20, "dry": "the tavern is dry", "none": "there is no tavern to meet at" },
@@ -144,6 +144,19 @@
         { "id": "wall", "lever": "caves", "to": "wall", "name": "Wall the cave up", "cost": "Stone for {gaps}: {price}. Nobody is hurt, but {they} {live} behind the wall, and what lies beyond is lost to us until it comes down." },
         { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Let the willing keep arms", "cost": "{who} Racks need wood, and spears must be made." },
         { "id": "none", "name": "Say nothing", "cost": "The rest of the mine is worked as now. {They} come{s} up by night for food until killed, walled in or gone to the deep." }
+      ]
+    },
+    {
+      "id": "host",
+      "name": "the dead walking",
+      "lines": ["host.rose"],
+      "kicker": "The dead",
+      "title": "{count}",
+      "body": "They are up from the grave at dusk: {why}. {goes}. They pass by any house a child lives in, and strike only a grown-up who stands in their way. {Arms}.",
+      "plates": [
+        { "id": "burn", "lever": "law", "law": "dead", "to": "burn", "name": "Burn them", "cost": "The dead law to {setting}, for these and all who die after. At the day's end their graves are opened, whatever their kin's faith, and the pyres take logs: {pyre}. {who}" },
+        { "id": "cairn", "lever": "cairns", "name": "Raise cairns over the graves", "cost": "At the day's end stones are heaped on them: {stones}. They lie where they are, and it binds nobody after. What they wanted is never settled." },
+        { "id": "none", "name": "Say nothing", "cost": "They walk {nights} nights, from dusk to first light, and then lie still. Whoever stands and wins lays one down for good; whoever stands and loses is hurt, and may be killed." }
       ]
     },
     {
