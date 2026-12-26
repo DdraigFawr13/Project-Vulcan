@@ -184,9 +184,10 @@ test('the Building page and the Laws page are levels and laws, 44 px each', asyn
   // the Hearths law, Steady by custom, the Feasts law (faith.spec.ts opens it) and the
   // Apprentices law (V-189), 6C the New Ways law (discover.spec.ts opens it) and 6D the Town
   // ways law (V-246), 6E the Killing law, Blood price from the start (V-256), and the Strange ways
-  // law's row (V-263), and the dead law's row (V-344), and P8 the Militia law (V-384).
+  // law's row (V-263), and the dead law's row (V-344), and P8 the Militia law (V-384)
+  // and the Tribute law, with the Land law's missing row (V-432).
   await more('laws');
-  await expect(p.locator('.lawfold')).toHaveCount(14);
+  await expect(p.locator('.lawfold')).toHaveCount(16);
   const line = (law: string) => p.locator(`.lawfold[data-law="${law}"]`);
   await expect(line('killing')).toContainText('Blood price');
   await expect(line('dead')).toHaveCount(1);

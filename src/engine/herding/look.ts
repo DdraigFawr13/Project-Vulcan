@@ -1,5 +1,5 @@
 // The fight as the map shows it (P8 Slice 3 part 4, V-378 q1): a pure read for the worker, never a
-// lever. A foe is a predator away from its den (flee.ts) within `look.near` tiles of someone of
+// lever. A foe is a raider coming in (Slice 5) or a predator away from its den (flee.ts) within `look.near` tiles of someone of
 // the valley on the surface who stands, answers a cry, is fallen on or musters at the bell: those
 // are the fight. Those running to shelter from a foe or at the bell (`flee`, `shelter`) show their
 // way. The blood a fight drew lies where it was fought for `look.blood` days.
@@ -12,6 +12,7 @@ import {
 } from '../core/index.ts';
 import { people, spotOf } from '../band/index.ts';
 import { fightsOf } from './blows.ts';
+import { raidersIn } from './raidfoes.ts';
 import { awayFromDen } from './flee.ts';
 
 /** Those in a fight now: the foes, those who face them and those who run. */
@@ -29,7 +30,7 @@ export function fightScene(world: WorldState, content: EngineContent): FightScen
   const near = content.fight.defence.look.near;
   const up = people(world).filter((p) => p['status'] === 'alive' && p['z'] === 0);
   const facing = up.filter((p) => FACING.has(p['doing'] as string));
-  const foes = awayFromDen(world, content).filter((a) =>
+  const foes = [...awayFromDen(world, content), ...raidersIn(world)].filter((a) =>
     facing.some((p) => cheb(spotOf(p), spotOf(a)) <= near),
   );
   const stand = facing.filter((p) => foes.some((a) => cheb(spotOf(p), spotOf(a)) <= near));

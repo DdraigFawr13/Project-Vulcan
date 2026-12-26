@@ -5,7 +5,7 @@
 import { clockAt, TICKS_PER_HOUR } from '../core/index.ts';
 import { buyersOf } from '../lean/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { cartComes, nearOf, type Source } from './cart.ts';
+import { cartComes, cartHeld, nearOf, type Source } from './cart.ts';
 
 /** Whether a buyers' day starts this hour. */
 export function buyersDue(ctx: SystemContext): boolean {
@@ -42,6 +42,8 @@ function buyerFrom(ctx: SystemContext, word: string, buys: readonly string[]): S
 
 /** The day's buyers, one for each lean known. */
 export function buyersCome(ctx: SystemContext): void {
-  for (const { def, word, line } of buyersOf(ctx.world, ctx.content))
-    cartComes(ctx, buyerFrom(ctx, word, def.buys), line, def);
+  for (const { def, word, line } of buyersOf(ctx.world, ctx.content)) {
+    const src = buyerFrom(ctx, word, def.buys);
+    if (!cartHeld(ctx, src.place)) cartComes(ctx, src, line, def);
+  }
 }

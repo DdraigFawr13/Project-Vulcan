@@ -62,5 +62,6 @@
   },
   "kinds": [{ "id": "raid", "weight": 3, "cause": "neighbour", "defences": true }],
   "wait": 7,
+  "lured": { "times": 2, "years": 2 },
   "turning": { "perYear": 2.4 }
 }

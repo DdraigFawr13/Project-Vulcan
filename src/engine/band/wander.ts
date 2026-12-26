@@ -8,7 +8,7 @@ import { people, entityOf } from '../entity/index.ts';
 import { putOn } from '../goods/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { drawStranger, tradeOf, type Home } from './band.ts';
-import { edgeSpot, toGreen } from './edge.ts';
+import { edgeSpot, roadHeld, toGreen } from './edge.ts';
 import { addPerson, type NEWCOMER_FIELDS } from './row.ts';
 import { drawSmithing, SMITHING } from './smithing.ts';
 
@@ -27,7 +27,7 @@ export interface Walker {
 export function walkIn(ctx: SystemContext, rng: RngStream, w: Walker): EntityRow | undefined {
   const { world, content } = ctx;
   const spot = edgeSpot(world, content, w.home.dir);
-  if (!spot) return undefined;
+  if (!spot || roadHeld(world, w.home.dir)) return undefined;
   const p = drawStranger(
     rng,
     content,

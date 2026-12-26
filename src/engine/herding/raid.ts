@@ -20,7 +20,8 @@ export interface RaidFight {
   line: number;
 }
 
-const fill = (t: string, w: Readonly<Record<string, string>>): string =>
+/** Fills `{slot}`s from `w`, an unknown one left as it is. */
+export const fill = (t: string, w: Readonly<Record<string, string>>): string =>
   t.replace(/\{(\w+)\}/g, (_, k: string) => w[k] ?? `{${k}}`);
 
 /** Whether `q` is kin to the outlaw or one they talk with: they never strike them. */

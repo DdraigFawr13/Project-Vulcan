@@ -8,7 +8,7 @@ import { marketOf } from '../lord/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { fence, shuns } from './fence.ts';
 import { passShut } from '../weather/index.ts';
-import { CART_TABLES, cartComes, cartDue, nextSource } from './cart.ts';
+import { CART_TABLES, cartComes, cartHeld, cartDue, nextSource } from './cart.ts';
 import { holdMarketDay, marketDayDue } from './days.ts';
 import { buyersCome, buyersDue } from './buyers.ts';
 
@@ -16,7 +16,7 @@ import { buyersCome, buyersDue } from './buyers.ts';
  * light-fingered sell it what they took (6E Slice 6 part 2). */
 function pedlar(ctx: SystemContext): void {
   const src = nextSource(ctx, ctx.content.town.market.pedlar.reach);
-  if (shuns(ctx, src)) return;
+  if (cartHeld(ctx, src.place) || shuns(ctx, src)) return;
   fence(ctx, src, cartComes(ctx, src));
 }
 

@@ -11,6 +11,7 @@ import { neighboursOf } from '../region/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { passShut } from '../weather/index.ts';
 import { come, strangerAbout, strangersOf } from './come.ts';
+import { roadHeld } from './edge.ts';
 import { noticeDay, NOTICE_TABLES } from './notice.ts';
 import { heardOf, oddsOf } from './odds.ts';
 import { famePercent, quietReason, roadOf } from './road.ts';
@@ -56,9 +57,11 @@ function tradesman(ctx: SystemContext): void {
     .filter((l) => (l['known'] as number) > (state['trade'] ?? 0))
     .sort((a, b) => (a['known'] as number) - (b['known'] as number))[0];
   if (!r || strangerAbout(world)) return;
-  state['trade'] = r['known'] as number;
   const def = content.leans.kinds.find((k) => k.id === r['kind']);
   const n = [...neighboursOf(world.seed, content)].sort((a, b) => a.days - b.days)[0];
+  // Raiders camped on their road: they wait until it is clear (P8 Slice 5).
+  if (n && roadHeld(world, n.dir)) return;
+  state['trade'] = r['known'] as number;
   const by = r['known'] as number;
   if (def?.trade && n)
     come(ctx, ctx.rng(), n, {
@@ -78,8 +81,9 @@ function kinFollow(ctx: SystemContext): void {
   // A tight-fisted town (6E Slice 6, V-321 q5): kin wait until it ends (town path state as data).
   if (heldTownPath(world, content)?.def.stops?.includes('kin')) return;
   if (strangerAbout(world)) return;
-  state['kin'] = line;
   const n = neighboursOf(world.seed, content)[(t?.['kinFrom'] ?? 0) - 1];
+  if (n && roadHeld(world, n.dir)) return;
+  state['kin'] = line;
   if (n) come(ctx, ctx.rng(), n, { reason: { kind: content.strangers.kin, line: '' }, by: line });
 }
 

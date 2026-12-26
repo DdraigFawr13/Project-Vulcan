@@ -7,4 +7,6 @@ export { bloodOf, fightScene, type FightScene } from './look.ts';
 export { herdWatch, herding, takeUpHerding } from './herd.ts';
 export { endHunt, hunting, takeUpHunting, tracksMinute } from './hunt.ts';
 export { fightRaid, type RaidFight } from './raid.ts';
+export { fightRaiders, type RaidersFought, type RaidSide } from './raiders.ts';
+export { raidersIn } from './raidfoes.ts';
 export { isWatchFire, lateUntil, watching } from './watch.ts';

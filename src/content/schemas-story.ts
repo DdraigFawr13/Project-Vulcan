@@ -43,6 +43,8 @@ export const STORY_SCHEMAS = {
     }),
     kinds: list(obj({ id, weight: num({ min: 1 }), cause: oneOf('neighbour'), defences: bool() })),
     wait: num({ min: 1 }),
+    // Tribute paid brings that neighbour back `times` as likely for `years` (P8 Slice 5, V-381).
+    lured: obj({ times: num({ min: 1 }), years: count }),
     turning: obj({ perYear: num({ min: 0 }) }),
   }),
   // The decision cards (Phase 8P Slice 2, V-392, docs/DECISION_CARDS.md): a card is raised from a
@@ -66,6 +68,7 @@ export const STORY_SCHEMAS = {
     rest: count,
     open: num({ min: 1 }),
     exempt: texts,
+    always: texts,
     first: texts,
     level: num({ min: 1, max: 4 }),
     winter: obj({ month: text }),
@@ -77,7 +80,7 @@ export const STORY_SCHEMAS = {
     words: obj({
       ...{ held: text, short: text, lack: text, food: text, make: text, bed: text, keep: text },
       keepOne: text,
-      ...{ armed: text, unarmed: text, who: sides, arms: sides },
+      ...{ armed: text, unarmed: text, voice: text, who: sides, arms: sides },
     }),
     kinds: list(
       obj({

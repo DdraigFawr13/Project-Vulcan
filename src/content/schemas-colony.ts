@@ -43,6 +43,8 @@ export const COLONY_SCHEMAS = {
       // A dark path the valley knows (6E) costs this much trust.
       known: num(),
       slandered: num(),
+      // Folk of their old home raided the valley in the last `days` (P8 Slice 5).
+      kin: obj({ by: num(), days: count }),
       keeps: count,
       traits: map(num(), 'traits'),
       roles: map(num()),

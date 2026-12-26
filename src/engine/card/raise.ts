@@ -35,6 +35,7 @@ function allowed(world: WorldState, content: EngineContent, kind: string): boole
   const raised = tableOf(world, 'card').filter((r) => r['state'] !== 'held');
   const since = (rows: typeof raised) =>
     rows.length ? world.tick - (rows.at(-1)!['at'] as number) : Infinity;
+  if (c.always.includes(kind)) return true;
   if (since(raised.filter((r) => r['kind'] === kind)) < c.rest * TICKS_PER_DAY) return false;
   if (c.exempt.includes(kind)) return true;
   return (

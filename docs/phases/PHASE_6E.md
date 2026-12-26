@@ -78,7 +78,7 @@ Mock-up: UI at 390 px (the path on the person sheet, "secret, nobody knows yet",
 Mock-up: Engine (ten years on the six valleys, one made hard and one made hungry: which town path each valley took, when and why, how it ended; the lord's favour, traders and strangers that answered). Done when: only one town path holds at a time, with a line citing the share of the colony behind it; a child raised in it holds its belief; a trader shuns a cult town with a line. Over 1,200 lines it splits: town paths; then the world's answer and strangers on a path.
 
 - Waits for: 6D Slices 6 and 7 (the pedlar, ruins and the stage the epithet sits beside); 6E Slices 2 to 4.
-- Reading list: `docs/DECISIONS.md` V-159 V-222 V-244 V-245; `src/engine/colony/MODULE.md`; `src/engine/lord/MODULE.md`; `docs/GROWING_TOWN.md`; `docs/DARK_PATHS.md`
+- Reading list: `docs/DECISIONS.md` V-159 V-222 V-244 V-245; `src/engine/colony/MODULE.md`; `docs/GROWING_TOWN.md`; `docs/DARK_PATHS.md`
 
 ### Slice 7: the dead law and marks on the land
 

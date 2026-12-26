@@ -271,7 +271,16 @@ export const FIGHT_SCHEMAS = {
         ...{ why: text, where: obj({ hall: text, safe: text }), made: text, took: text },
       }),
       words: obj({
-        ...{ by: text, seen: text, none: text, quiet: text, player: text, home: text },
+        ...{
+          by: text,
+          seen: text,
+          raiders: text,
+          outlaw: text,
+          none: text,
+          quiet: text,
+          player: text,
+          home: text,
+        },
         calm: text,
       }),
       // Part 4 (V-378 q1): the fight on the map takes in those within `near` tiles of a foe; the

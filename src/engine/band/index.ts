@@ -6,7 +6,7 @@ export { come, roadClear, type Coming } from './come.ts';
 export { dayOf } from './day.ts';
 export type { Day } from './day.ts';
 export { cooked, eat } from './eat.ts';
-export { edgeSpot, toGreen } from './edge.ts';
+export { edgeSpot, roadHeld, toGreen, WAYS } from './edge.ts';
 export { fetchKind, reachableOf, useHeld } from './fetch.ts';
 export { LOOK_AGAIN, deliver, haulMinute, takeUpHauling } from './haul.ts';
 export { askItem, takeUpAskHaul } from './askhaul.ts';

@@ -37,6 +37,8 @@ export const RULED = [
   'town-ways',
   // The Militia law and the bell next (P8 Slice 3, V-378): the threat levers in reach.
   'militia',
+  // What the elder says to raiders who camp and ask (P8 Slice 5, V-381 q2).
+  'tribute',
   'rations',
   'sickness',
   'punishment',
@@ -48,6 +50,8 @@ export const RULED = [
   'hearths',
   'feasts',
   'apprentices',
+  // The land law's row, asked for in 6F Slice 8 and missing until P8 Slice 5 (V-432).
+  'land',
   'new-ways',
 ] as const;
 

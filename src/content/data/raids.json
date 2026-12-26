@@ -1,0 +1,109 @@
+{
+  "party": {
+    "per": 0.67,
+    "least": 3,
+    "most": 12,
+    "fifth": 5
+  },
+  "warlike": [
+    "war",
+    "feud"
+  ],
+  "night": {
+    "hour": 2,
+    "stay": 30,
+    "found": 6,
+    "carry": 8,
+    "beasts": 3
+  },
+  "siege": {
+    "reach": 20,
+    "askAfter": 2,
+    "days": 7,
+    "stay": 60,
+    "leave": 8,
+    "answerAfter": 24,
+    "graze": {
+      "hour": 12,
+      "chance": 0.35,
+      "reach": 14
+    }
+  },
+  "ask": {
+    "share": 5,
+    "most": 4,
+    "hungry": [
+      "food",
+      "flour"
+    ],
+    "warlike": [
+      "tools",
+      "copper-ingot",
+      "tin-ingot",
+      "bronze-ingot",
+      "iron-ingot",
+      "cloth",
+      "leather",
+      "clothes"
+    ],
+    "beasts": 5
+  },
+  "fight": {
+    "strike": 45,
+    "weapon": {
+      "hungry": "fists",
+      "warlike": "spear"
+    },
+    "rounds": 6,
+    "half": 2,
+    "reach": 240
+  },
+  "bar": {
+    "years": 3
+  },
+  "plea": {
+    "favour": 60
+  },
+  "home": {
+    "days": 7
+  },
+  "words": {
+    "camp": "{dir} of the green, on the road to {neighbour}",
+    "beast": "beasts",
+    "nothing": "nothing",
+    "unseen": " Nobody sees them.",
+    "kin": " {names} came from {neighbour}.",
+    "answer.pay": "pays",
+    "answer.haggle": "offers half",
+    "answer.refuse": "refuses",
+    "would.pay": "would pay",
+    "would.haggle": "would offer half",
+    "would.refuse": "would refuse",
+    "wound": "a {severity} wound to the {part}",
+    "nature.pay": "would rather pay than see blood",
+    "nature.refuse": "will not pay",
+    "hid": " {names} kept back {their} share.",
+    "stood": "{told}",
+    "broke": "the raiders broke and ran home with nothing ({why})",
+    "won": "the raiders took what they came for",
+    "why.half": "half of them down",
+    "why.outnumbered": "outnumbered two to one",
+    "struck": "{raider} struck {name} ({wound})",
+    "hit": "{name} struck {raider} ({wound})",
+    "brokeOne": "{name} broke and ran ({why})",
+    "ran": "{name} came and would not stand ({why})",
+    "spare": "{name} would not strike their own kin of {neighbour}",
+    "none": "nobody stood against them",
+    "why.none": "nobody was left standing against them",
+    "why.held": "neither side gave way",
+    "haggle.taken": "They take it: as many of the valley keep arms as they number.",
+    "haggle.whole": "They laugh and ask the whole again; {name} {then}.",
+    "nobody": "nobody",
+    "plea.heard": "the lord forbids them, and they will raid no more for three years",
+    "plea.unheard": "the lord's favour is too low, and nothing comes of it",
+    "plea.why": "the lord forbade them",
+    "left.paid": "paid",
+    "beastOne": "beast",
+    "left.nothing": "for there is nothing here they want"
+  }
+}

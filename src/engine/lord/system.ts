@@ -5,7 +5,7 @@ import { TICKS_PER_DAY, TICKS_PER_HOUR, today } from '../core/index.ts';
 import { passShut } from '../weather/index.ts';
 import type { EngineContent, EntityRow } from '../core/index.ts';
 import { addEntity, people } from '../entity/index.ts';
-import { edgeSpot, nameFrom } from '../band/index.ts';
+import { edgeSpot, nameFrom, roadHeld } from '../band/index.ts';
 import { lordOf, namesOf, type Lord } from '../region/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { hallSpot, reeveMinute, sendReeve, soughtOf } from './reeve.ts';
@@ -61,19 +61,33 @@ function copyLord(ctx: SystemContext, lord: Lord): void {
   });
 }
 
-/** The reeve sets out the morning after a harvest home's supper day, once the hour comes. A morning missed (a
- * reeve still in the valley, a save loaded later) or a valley with no way in from the lord's side
- * loses that visit; the lord is copied only when the reeve can come. */
-function maybeSend(ctx: SystemContext): void {
+/** The harvest home the reeve sets out for this minute: the morning after its supper day, once the
+ * hour comes, or the first clear morning after raiders camped on his road (P8 Slice 5). A morning
+ * missed (a reeve still in the valley, a save loaded later) loses that visit. */
+function harvestToday(ctx: SystemContext): EntityRow | undefined {
   const { world, content, state } = ctx;
   const f = nextHarvest(ctx);
   const due = f ? (f['on'] as number) + 1 : 0;
-  if (!f || today(world) < due) return;
+  if (!f || today(world) < due) return undefined;
   const hour = Math.floor((world.tick % TICKS_PER_DAY) / TICKS_PER_HOUR);
   const { arrive, speakBy } = content.lord.reeve;
-  if (today(world) === due && (hour < arrive || hour >= speakBy)) return;
+  const goes = state['held'] === f.id || today(world) === due;
+  if (goes && (hour < arrive || hour >= speakBy)) return undefined;
+  const from = lordRow(world) ?? lordOf(world.seed, content);
+  if (goes && roadHeld(world, (from?.dir as string) ?? '')) {
+    state['held'] = f.id;
+    return undefined;
+  }
   state['done'] = f.id;
-  if (today(world) > due) return;
+  return goes ? f : undefined;
+}
+
+/** Sends the reeve for the harvest home due. A valley with no way in from the lord's side loses that
+ * visit; the lord is copied only when the reeve can come. */
+function maybeSend(ctx: SystemContext): void {
+  const { world, content, state } = ctx;
+  const f = harvestToday(ctx);
+  if (!f) return;
   const known = lordRow(world);
   const lord = known ? undefined : lordOf(world.seed, content);
   if (!known && !lord) {
@@ -101,7 +115,7 @@ export const lordSystem: System = {
     ...['lord.came', 'lord.supper', 'lord.hothead', 'lord.beaten', 'lord.plea', 'lord.rodeOut'],
     ...['lord.prize', 'tool.taken', 'lord.charter', 'lord.marketTaken'],
   ],
-  initialState: { done: 0, none: 0 },
+  initialState: { done: 0, none: 0, held: 0 },
   tables: LORD_TABLES,
   run(ctx) {
     if (ctx.world.tick % TICKS_PER_HOUR === 0) {
@@ -113,7 +127,9 @@ export const lordSystem: System = {
     else if (ctx.state['none']) return;
     // The pass snowed shut (6F Slice 2): neither lord nor reeve sets out.
     else if (passShut(ctx.world)) return;
+    // With raiders camped on his road the lord stays home; the reeve comes when it clears.
     else if (
+      roadHeld(ctx.world, (lordRow(ctx.world)?.['dir'] as string) ?? '') ||
       !lordComes(
         ctx,
         (c) => sendReeve(ctx, c, true),

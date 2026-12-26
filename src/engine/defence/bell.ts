@@ -5,15 +5,16 @@
 // place and their own home (refuge.ts). A child in danger is the first reason a grown-up near weighs
 // (V-376 q5): a parent first, else the nearest, chooses to take them in, with a `defence.led` line;
 // a child with nobody near goes into the nearest house. At their bedtime, hungry or thirsty, people
-// see to it from wherever they are. What each chose is kept in the people state for the ring
+// see to it from wherever they are; but with a neighbour's raiders in the valley (P8 Slice 5) those who
+// keep arms get up, and see to it after. What each chose is kept in the people state for the ring
 // (`bell<id>`, `bellTo<id>`, `bellLed<id>`, `bellSafe<id>`), as the fight keeps its own.
 import { entityOf } from '../entity/index.ts';
 import { cheb, clockAt, type EntityRow, keyed } from '../core/index.ts';
 import { greenOf, houseAt, mainOf } from '../build/index.ts';
 import { lineOf, people, spotOf, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
-import { stopFor } from '../health/index.ts';
-import { upAndAbout } from '../herding/index.ts';
+import { isDown, stopFor } from '../health/index.ts';
+import { raidersIn, upAndAbout } from '../herding/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -159,7 +160,8 @@ function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
     stopFor(ctx, p, false);
     p['path'] = [];
   }
-  if (needy(ctx, p)) return false;
+  // Raiders are in for hours, not days: bed and board wait for them.
+  if (!raidersIn(ctx.world).length && needy(ctx, p)) return false;
   // First the nearest weapon rack holding what they lack (rack.ts), else what they hold.
   if (armUp(ctx, p, ring)) return true;
   const seen = (bell['x'] ?? -1) >= 0;
@@ -173,6 +175,13 @@ function muster(ctx: SystemContext, p: EntityRow, ring: number): boolean {
   return walkTo(ctx, p, to) || ((p['path'] = []), true);
 }
 
+/** With raiders in the valley, one who keeps arms gets out of bed at the bell (P8 Slice 5). */
+function wake(ctx: SystemContext, p: EntityRow): void {
+  if (p['doing'] !== 'sleep' || p['z'] !== 0 || !raidersIn(ctx.world).length) return;
+  if (isDown(ctx.world, p.id) || !inMilitia(ctx.world, ctx.content, p)) return;
+  p['doing'] = '';
+}
+
 /** The bell for `p` this minute: true when answering it took the minute. */
 export function bellRung(ctx: SystemContext, p: EntityRow): boolean {
   const ring = bellOf(ctx)['ring'] ?? 0;
@@ -183,6 +192,7 @@ export function bellRung(ctx: SystemContext, p: EntityRow): boolean {
     }
     return false;
   }
+  wake(ctx, p);
   // Carrying or tending the hurt goes on (care.ts).
   if (!upAndAbout(ctx, p) || CARE.includes(p['job'] as string)) return false;
   if (inMilitia(ctx.world, ctx.content, p)) return muster(ctx, p, ring);

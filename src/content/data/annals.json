@@ -4,7 +4,7 @@
   "more": "{n} more",
   "times": ["never", "once", "twice", "{n} times"],
   "counts": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
-  "skip": ["world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
+  "skip": ["raid.asked", "raid.answered", "raid.offered", "raid.stormed", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
   "titles": { "season": "{Season} of year {year}: {title}", "year": "Year {year}: {title}", "quiet": "a quiet season", "quietYear": "a quiet year" },
   "sections": [
     { "id": "came", "max": 3, "lines": [
@@ -49,6 +49,12 @@
       { "event": "defy.left", "weight": 9, "title": "{name} left the valley" },
       { "event": "outlaw.found", "weight": 6, "title": "outlaws were found camping in the {where}" },
       { "event": "outlaw.fought", "weight": 5, "title": "{outlaw} was caught raiding and fought", "many": "{Times} an outlaw was caught raiding and fought: {list}.", "item": "{outlaw}" },
+      { "event": "raid.camped", "weight": 7, "title": "the folk of {neighbour} camped in sight and asked tribute", "many": "{Times} raiders camped in sight and asked tribute: {list}.", "item": "{neighbour}" },
+      { "event": "raid.came", "weight": 6, "title": "hungry folk of {neighbour} raided by night", "many": "{Times} hungry folk raided by night: {list}.", "item": "{neighbour}" },
+      { "event": "raid.fought", "weight": 6, "title": "the valley stood against raiders" },
+      { "event": "raid.paid", "weight": 5, "title": "the valley paid {neighbour} tribute", "many": "{Times} the valley paid tribute: {list}.", "item": "{neighbour}" },
+      { "event": "raid.took", "weight": 4, "title": "raiders of {neighbour} carried off {goods}", "many": "{Times} raiders carried goods off: {list}.", "item": "{neighbour}" },
+      { "event": "raid.pleaded", "weight": 5, "title": "the elder pleaded with the lord over the raids of {neighbour}" },
       { "event": "outlaw.pardoned", "weight": 6, "title": "{name} was pardoned and came home from the woods" },
       { "event": "outlaw.home", "weight": 5, "title": "{name} came home from the woods" },
       { "event": "cell.built", "weight": 4, "title": "{name} went to live apart in a cell" },

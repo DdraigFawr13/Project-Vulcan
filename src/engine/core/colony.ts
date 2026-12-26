@@ -43,6 +43,8 @@ export interface ColonyDef {
     known: number;
     /** Trust lost for each other grown-up (up to three) who holds a lie about them (6E). */
     slandered: number;
+    /** Trust lost for `days` after folk of their old home raided the valley (P8 Slice 5). */
+    kin: { by: number; days: number };
     keeps: number;
     traits: Readonly<Record<string, number>>;
     roles: Readonly<Record<string, number>>;

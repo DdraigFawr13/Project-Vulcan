@@ -42,6 +42,7 @@ import { teachSystem } from './teach/index.ts';
 import { callingSystem } from './calling/index.ts';
 import { darkSystem } from './dark/index.ts';
 import { storySystem } from './story/index.ts';
+import { raidSystem } from './raid/index.ts';
 import { turningSystem } from './turning/index.ts';
 import { townPathSystem } from './townpath/index.ts';
 import { giftSystem } from './gift/index.ts';
@@ -96,6 +97,7 @@ export * from './teach/index.ts';
 export * from './calling/index.ts';
 export * from './dark/index.ts';
 export * from './story/index.ts';
+export * from './raid/index.ts';
 export * from './turning/index.ts';
 export * from './townpath/index.ts';
 export * from './gift/index.ts';
@@ -167,6 +169,7 @@ export const SYSTEMS: readonly System[] = [
   callingSystem,
   darkSystem,
   storySystem,
+  raidSystem,
   turningSystem,
   townPathSystem,
   bigworkSystem,

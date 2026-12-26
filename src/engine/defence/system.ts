@@ -6,7 +6,8 @@
 // person answers it in their own round (bell.ts).
 import { cheb } from '../core/index.ts';
 import { people, spotOf } from '../band/index.ts';
-import { isNight, predatorsOf, upAndAbout } from '../herding/index.ts';
+import { isNight, predatorsOf, raidersIn, upAndAbout } from '../herding/index.ts';
+import { linesAfter } from '../log/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { packOf } from '../wild/index.ts';
 import { guardOn } from './guard.ts';
@@ -15,12 +16,15 @@ import { springTraps, tendGate } from './fence.ts';
 import { showFight } from './testfight.ts';
 import { planDefences, whereOf } from './works.ts';
 
+/** The foes the bell answers: raiders coming in (Slice 5), then predators away from their den. */
+const foesOf = (ctx: SystemContext) => [...raidersIn(ctx.world), ...predatorsOf(ctx)];
+
 /** The foe in sight of anyone up and about on the surface nearest one of them, if any. */
 function foeInSight(ctx: SystemContext): { x: number; y: number } | undefined {
   const folk = ctx.content.wild.folk;
   const sight = isNight(ctx) ? folk.sight.night : folk.sight.day;
   const up = people(ctx.world).filter((p) => upAndAbout(ctx, p));
-  for (const a of predatorsOf(ctx))
+  for (const a of foesOf(ctx))
     if (up.some((p) => cheb(spotOf(p), spotOf(a)) <= sight))
       return { x: a['x'] as number, y: a['y'] as number };
   return undefined;
@@ -30,6 +34,8 @@ function foeInSight(ctx: SystemContext): { x: number; y: number } | undefined {
 function whyNow(ctx: SystemContext, foe: { x: number; y: number } | undefined): string {
   const words = ctx.content.fight.defence.words;
   const pack = packOf(ctx.world);
+  const raider = raidersIn(ctx.world)[0];
+  if (foe && raider) return words.raiders.replace('{neighbour}', raider['home'] as string);
   if (!foe || !pack) return words.none;
   const where = whereOf(ctx.world, ctx.content);
   return words.seen.replace('{pack}', pack['name'] as string).replace('{where}', where);
@@ -42,6 +48,7 @@ export function ringBell(
   cause: number,
   by?: string,
   seen?: { x: number; y: number },
+  why?: string,
 ): void {
   const { state, world } = ctx;
   if (state['ring']) return;
@@ -51,7 +58,7 @@ export function ringBell(
   const words = ctx.content.fight.defence.words;
   const line = ctx.emit('defence.rang', {
     causes: [cause, ...(foe && fresh && sighted ? [sighted] : [])].filter((c) => c > 0),
-    data: { by: by ? words.by.replace('{name}', by) : '', why: whyNow(ctx, foe) },
+    data: { by: by ? words.by.replace('{name}', by) : '', why: why ?? whyNow(ctx, foe) },
   });
   Object.assign(state, {
     ring: line,
@@ -93,13 +100,44 @@ function setSafe(ctx: SystemContext, data: Readonly<Record<string, unknown>>, ca
   ctx.state['safe'] = house;
 }
 
+/** Raiders coming in: whoever first sees them raises the cry (V-381 Warning), citing the raid;
+ * once a raid, so a bell the player stands down stays down. */
+function cryRaiders(ctx: SystemContext): void {
+  const raider = raidersIn(ctx.world)[0];
+  if (!raider || ctx.state['cried'] === raider['raid']) return;
+  const folk = ctx.content.wild.folk;
+  const sight = isNight(ctx) ? folk.sight.night : folk.sight.day;
+  const seer = people(ctx.world).find(
+    (p) => upAndAbout(ctx, p) && cheb(spotOf(p), spotOf(raider)) <= sight,
+  );
+  if (!seer) return;
+  const raid = (ctx.world.entities['raid'] ?? []).find((r) => r.id === raider['raid']);
+  const at = { x: raider['x'] as number, y: raider['y'] as number };
+  ctx.state['cried'] = raider['raid'] as number;
+  ringBell(ctx, (raid?.['line'] as number) || 0, seer['name'] as string, at);
+}
+
 /** The guard at their post sees a foe within their sight: they ring the bell (V-378 q3). */
 function guardSees(ctx: SystemContext): void {
   const g = guardOn(ctx);
   if (!g) return;
-  const foe = predatorsOf(ctx).find((a) => cheb(spotOf(g.p), spotOf(a)) <= g.sight);
+  const foe = foesOf(ctx).find((a) => cheb(spotOf(g.p), spotOf(a)) <= g.sight);
   if (foe)
     ringBell(ctx, g.line, g.p['name'] as string, { x: foe['x'] as number, y: foe['y'] as number });
+}
+
+/** An outlaw seen raiding (6E, P8 Slice 2) rings the bell in the seer's name (V-381 Warning). */
+function caughtRaiding(ctx: SystemContext): void {
+  const { state, world } = ctx;
+  const last = world.log.at(-1)?.id ?? 0;
+  if ((state['read'] ?? 0) >= last) return;
+  const fresh = linesAfter(world.log, state['read'] ?? 0);
+  state['read'] = last;
+  const seen = fresh.find((e) => e.type === 'outlaw.raided' && e.data['seen']);
+  if (!seen) return;
+  // The line's second actor is who saw it.
+  const by = people(world).find((p) => p.id === seen.actors[1])?.['name'] as string | undefined;
+  ringBell(ctx, seen.id, by, undefined, ctx.content.fight.defence.words.outlaw);
 }
 
 export const defenceSystem: System = {
@@ -127,6 +165,8 @@ export const defenceSystem: System = {
     safeLine: 0,
     raidLine: 0,
     gateShut: 0,
+    read: 0,
+    cried: 0,
   },
   refs: ['ring', 'safeLine', 'raidLine', 'gateShut'],
   commands: {
@@ -140,10 +180,12 @@ export const defenceSystem: System = {
   },
   run(ctx) {
     const { state, world } = ctx;
+    caughtRaiding(ctx);
     // Hourly, the Defences row's works (Part 2).
     if (world.tick % 60 === 0) planDefences(ctx);
     springTraps(ctx);
     tendGate(ctx);
+    if (!state['ring']) cryRaiders(ctx);
     if (!state['ring']) return guardSees(ctx);
     const foe = foeInSight(ctx);
     if (foe) Object.assign(state, { seenAt: world.tick, x: foe.x, y: foe.y });

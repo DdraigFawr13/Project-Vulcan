@@ -17,7 +17,8 @@ import { alive, tableOf, entityOf } from '../entity/index.ts';
 import { elderOf, factionsOf } from '../colony/index.ts';
 import { grown } from '../family/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
-import { armedNow, bedPrice, keepOf, priceOf } from './price.ts';
+import { speakerOf, TRIBUTE } from '../raid/index.ts';
+import { armedNow, bedPrice, keepOf, priceOf, voiceOf } from './price.ts';
 import { cap, type Fields } from './words.ts';
 
 /** The person a card raised by `e` is about: its kind's `actor` for the line, else the first. */
@@ -103,6 +104,7 @@ export function casesOf(world: WorldState, content: EngineContent, e: SimEvent):
     const need = content.asks.village.find((d) => d.id === a['kind'])?.need;
     return [...(need ? ['need'] : []), a['source'] as string];
   }
+  if (e.type.startsWith('raid.')) return ['raid'];
   const t = content.colony.troubles.kinds.find((k) => k.name === e.data['trouble']);
   return t ? [t.id] : [];
 }
@@ -128,6 +130,13 @@ function askFields(
   f['keep'] = keepOf(world, content, ask);
 }
 
+/** A tribute card's fields (P8 Slice 5): who answers for the valley, and how the law stands. */
+function tributeFields(world: WorldState, content: EngineContent, f: Fields): void {
+  f['elder'] = (speakerOf(world, content)?.['name'] as string | undefined) ?? 'Nobody';
+  f['stands'] = settingOf(world, content, TRIBUTE).name;
+  f['voice'] = voiceOf(world, content);
+}
+
 /** The fields a card raised by `e` fills in. */
 export function fieldsOf(
   world: WorldState,
@@ -144,7 +153,9 @@ export function fieldsOf(
   factionFields(world, content, e, f);
   if (e.type === 'turning.point' && e.actors.length > 1)
     f['names'] ??= list(e.actors.map((id) => nameOf(world, id)));
-  if (/\{arms\}/i.test(def.body)) f['arms'] = armedNow(world, content);
+  if (e.type === 'raid.asked') tributeFields(world, content, f);
+  if (/\{arms\}/i.test(def.body + def.plates.map((p) => p.cost).join('')))
+    f['arms'] = armedNow(world, content);
   f['day'] = String(Math.floor(e.tick / TICKS_PER_DAY));
   return f;
 }

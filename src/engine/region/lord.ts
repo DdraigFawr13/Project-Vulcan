@@ -155,3 +155,19 @@ export function namesOf(
   const all = storyContent(content)['cultures'] as { id: string; names: unknown }[];
   return all.find((c) => c.id === culture)?.names as EngineContent['cultures'][number]['names'];
 }
+
+/** A neighbour site's realm (its name, '' for none or a fallen one) and its people, counted from
+ * the world (raids, P8 Slice 5: whether raiders are the lord's own, and the party's cap). */
+export function placeOf(
+  seed: string,
+  content: EngineContent,
+  name: string,
+): { realm: string; people: number } {
+  const found = siteOf(seed);
+  if (!found) return { realm: '', people: 0 };
+  const world = storyWorld(found.region, content);
+  const site = [...world.sites.values()].find((s) => s.name === name);
+  const civ = civAt(world, name);
+  const people = (site?.pop ?? []).reduce((n, b) => n + b.count, 0);
+  return { realm: live(world, civ) ? civ.name : '', people };
+}

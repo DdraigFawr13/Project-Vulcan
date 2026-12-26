@@ -32,3 +32,32 @@ Round `questions-p8-s5-1` on the form inbox https://claude.ai/artifact/3uwwnUzqD
 - Proposal: no torches until Slice 6; then raiders refused may fire an empty roof, never a house with someone in it.
 - Each raid's first line names the neighbour and quotes its record; the skip-ahead stops on it (the Attacks stop).
 - From Slice 3 (V-386): stake fence, gate and traps (`docs/THREAT_LEVERS.md` defaults).
+
+## Build, engine (V-432, 2026-12-26)
+
+Engine module `raid` (`src/engine/raid/MODULE.md`), content `raids.json`; the fight's side is herding `raiders.ts`. Built as the answers and defaults above, with these points settled in the build:
+
+- **The answer comes a day after the ask,** not at once, so the tribute card (pay, offer half, refuse; the setting in force is what saying nothing does) has a day to change the Tribute law. A law changed while they still camp is answered again. The card comes every time raiders ask, rest limit or not.
+- **The ask:** a fifth of the metal ingots, tools, cloth, leather and clothes in store taken together; where that is less than one thing for each raider, a fifth of the food too. With nothing here they want, they go home.
+- **Tempers:** a village refused in need twice comes hungry, by night. Raiders wait out a snowed-shut pass, and never come to a valley with no grown-up left.
+- **Stops:** only the first line (camped, came by night) and the coming in stop time; the ask, the answer, the fight and the taking do not.
+- **The held road:** strangers, callers, pedlar, market carts, buyers and kin stay away or wait; the reeve sets out the first clear morning; a lord due that day stays home and sends him.
+- **Standing:** the ready beyond the two the fight counts each face a raider of their own, so many together are not "outnumbered". Those who keep arms and come but will not stand are named with their reason. With raiders in the valley the bell gets those who keep arms out of bed, and food waits; raiders the bell answered are seen, even when nobody stands.
+- **Names:** no raider bears the name of anyone living here.
+- **Trust:** folk from the raiders' place are trusted 2 less for 84 days.
+- **Not built:** kin carrying more under Pay; shares walked to the green (they leave the store at once, less what those who refuse the law keep back); raiders making for the barn or pens (they walk to the store; beasts are driven off from any pasture); burial of raiders by the Dead law.
+
+Measured on the build, 672 days (two years), settings left alone, beside main `7aa9b06` on the same valleys (runner and data in the project files `vulcan/p8-s5-build/runs/`):
+
+| Valley | Raids | Living, main then build | Alerts by year, main then build |
+|---|---|---|---|
+| `anvil/1` | 1: Kraghthar, hungry, 8, day 430 | 17, 18 | 12 and 26, 12 and 35 |
+| `smoke/2` | 1: Azgahold, warlike, 8, day 628 | 12, 12 | 14 and 12, 14 and 14 |
+| `tallow/1` | 0 | 9, 9 | 10 and 19, 10 and 19 |
+
+- **How often:** an earlier build of the same day, three years: Anvil 3 (days 430, 732, 986), Smoke 3 (628, 763, 890), Tallow 0. No raid in a first year. Anvil no longer dies out (22 living on day 1,007; the mock-up's 0 was on older main).
+- **Sizes:** 8 where the mock-up estimated 3 (Anvil) and 7 (Smoke), as both valleys have grown since; Anvil's third year 12.
+- **What they take:** Kraghthar 64 grain and 2 beasts; Azgahold 1 wool tunic, 60 cabbages, 4 fare and 3 turnips. Each raid adds one or two alerts.
+- **Fights, with raids drawn often (6 a year):** under Refuse and The willing, all 4 of Smoke's raids ended with the store taken, one of them past the one person who stood. Under Every able, Anvil's 4 who stood broke 7 night raiders: one died and three were tended and walked home a week later.
+- **Misses:** (1) with no guard post nobody sees night raiders, so the loss is found in the morning, and each raid of Anvil's went so. (2) Under Haggle, the start, no valley had as many armed as the raiders, so half was never accepted and the elder paid the whole every time. (3) Every raiding neighbour here is under the valley's own lord, as in the mock-up, and every plea was refused (favour under 60).
+- **Saves** from before do not open (content changed).
