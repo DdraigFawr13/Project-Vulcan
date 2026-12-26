@@ -89,6 +89,18 @@ export function lightning(ctx: SystemContext): void {
     begin(ctx, { kind: 'lightning', thing: ctx.rng().pick(roofs), by: 0, causes: [bolt] });
 }
 
+/** The nearest thatch to (x, y) with nobody inside, of those `ok`. */
+function thatchBy(
+  ctx: SystemContext,
+  at: { x: number; y: number },
+  ok: (t: Thing) => boolean,
+): Thing | undefined {
+  const spot = { ...at, w: 1, h: 1 };
+  return thatchNow(ctx, (t) => ok(t) && !manned(ctx, t.ref)).sort(
+    (a, b) => gapOf(a, spot) - gapOf(b, spot) || a.ref - b.ref,
+  )[0];
+}
+
 /** Raiders refused may fire the nearest thatch to (x, y) with nobody inside (raid `come.ts`). */
 export function throwTorch(
   ctx: SystemContext,
@@ -97,10 +109,22 @@ export function throwTorch(
   cause: number,
 ): void {
   if (!streamFor(ctx.world, 'blaze').chance(ctx.content.blaze.torch)) return;
-  const spot = { ...at, w: 1, h: 1 };
-  const thing: Thing | undefined = thatchNow(
-    ctx,
-    (t) => skyNow(ctx.world, t) !== 'snow' && !manned(ctx, t.ref),
-  ).sort((a, b) => gapOf(a, spot) - gapOf(b, spot) || a.ref - b.ref)[0];
+  const thing = thatchBy(ctx, at, (t) => skyNow(ctx.world, t) !== 'snow');
   if (thing) begin(ctx, { kind: 'torch', thing, by: 0, causes: [cause], neighbour });
+}
+
+/** A flame lash cast in the fight at (x, y) by `by` may light dry thatch within `near` tiles, as
+ * likely as a burning thing beside it would in a minute; never a house with someone in it. */
+export function strayFlame(
+  ctx: SystemContext,
+  at: { x: number; y: number },
+  near: number,
+  by: number,
+  cause: number,
+): void {
+  const spot = { ...at, w: 1, h: 1 };
+  const dry = (t: Thing) => skyNow(ctx.world, t) === 'dry' && gapOf(t, spot) <= near;
+  const thing = thatchBy(ctx, at, dry);
+  if (!thing || streamFor(ctx.world, 'blaze').int(ctx.content.blaze.things['thatch']!.dry)) return;
+  begin(ctx, { kind: 'spell', thing, by, causes: [cause] });
 }

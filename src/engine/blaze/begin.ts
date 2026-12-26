@@ -7,7 +7,7 @@ import { blazeNow, burningNow } from './tables.ts';
 import { called, skyNow, thingsNow, type Thing } from './things.ts';
 
 export interface Spark {
-  kind: 'hearth' | 'forge' | 'oven' | 'lightning' | 'torch';
+  kind: 'hearth' | 'forge' | 'oven' | 'lightning' | 'torch' | 'spell';
   thing: Thing;
   /** Whose fire it was (0: nobody's). */
   by: number;
@@ -53,8 +53,9 @@ export function begin(ctx: SystemContext, s: Spark): EntityRow {
     causes: s.causes.filter((c) => c > 0),
     actors: by ? [s.by] : [],
     data: {
-      spark: words[s.kind]!.replace('{neighbour}', s.neighbour ?? ''),
-      whose: by ? words['whose']!.replace('{name}', by) : '',
+      spark: words[s.kind]!.replace('{neighbour}', s.neighbour ?? '').replace('{name}', by ?? ''),
+      // A spell's spark names its caster already.
+      whose: by && s.kind !== 'spell' ? words['whose']!.replace('{name}', by) : '',
       what: called(world, content, s.thing),
       weather: weatherWords(ctx, s.thing),
     },

@@ -3,7 +3,7 @@
   "week": 7,
   "rest": 84,
   "open": 1,
-  "exempt": ["host", "breach", "fire", "outbreak", "famine", "attack", "tribute", "turned", "dream", "village", "ask"],
+  "exempt": ["host", "breach", "fire", "outbreak", "famine", "attack", "tribute", "magic", "turned", "dream", "village", "ask"],
   "always": ["host", "breach", "fire", "outbreak", "famine", "tribute"],
   "first": ["host", "breach", "fire", "famine", "outbreak", "winter", "tribute", "attack"],
   "level": 2,
@@ -185,6 +185,45 @@
         { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Let the willing keep arms", "cost": "{who} Racks need wood, and spears must be made." },
         { "id": "able", "lever": "law", "law": "militia", "to": "able", "name": "Ask everyone to keep arms", "cost": "{who} All who do drill, so less work gets done." },
         { "id": "none", "name": "Say nothing", "cost": "The valley goes on as it is." }
+      ]
+    },
+    {
+      "id": "magic",
+      "name": "magic in a fight",
+      "lines": ["gift.split"],
+      "kicker": "The gift",
+      "title": "{name} fought with magic",
+      "body": "For it {they} is feared by {fear} of us, and thought well of by {well}. What the Strange ways law says now decides when the Gifted may cast.",
+      "plates": [
+        {
+          "id": "welcome",
+          "lever": "law",
+          "law": "strange-ways",
+          "to": "welcome",
+          "name": "Welcome the gift",
+          "cost": "Strange ways law to {setting}. The Gifted may cast from the first blow of a fight, but whoever fears {them} is slower to stand beside {them}. {who}"
+        },
+        {
+          "id": "watch",
+          "lever": "law",
+          "law": "strange-ways",
+          "to": "watch",
+          "name": "Keep a watch on it",
+          "cost": "Strange ways law to {setting}. The Gifted cast at home, and in a fight only once someone beside them is hurt. {who}"
+        },
+        {
+          "id": "drive",
+          "lever": "law",
+          "law": "strange-ways",
+          "to": "drive",
+          "name": "Drive it out",
+          "cost": "Strange ways law to {setting}. A Gifted half the grown-ups fear is heard at the next moot and cast out, and is not there for the next fight. {who}"
+        },
+        {
+          "id": "none",
+          "name": "Say nothing",
+          "cost": "The law stands as it is, and the talk goes on."
+        }
       ]
     },
     {

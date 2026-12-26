@@ -37,9 +37,12 @@ export interface Target {
   meddles?: boolean;
 }
 
-/** Uses of each spell today, `spell=n|…`. */
-function usesOf(g: EntityRow): Map<string, number> {
+const dayOf = (ctx: SystemContext): number => Math.floor(ctx.world.tick / TICKS_PER_DAY);
+
+/** Uses of each spell on `day`, `spell=n|…`. */
+function usesOf(g: EntityRow, day: number): Map<string, number> {
   const out = new Map<string, number>();
+  if (g['castDay'] !== day) return out;
   for (const part of String(g['uses'] ?? '').split('|')) {
     const [k, n] = part.split('=');
     if (k) out.set(k, Number(n) || 0);
@@ -50,7 +53,7 @@ function usesOf(g: EntityRow): Map<string, number> {
 /** How many casts are left today of `spell` and in all. */
 export function left(ctx: SystemContext, g: EntityRow, spell: string): number {
   const { content } = ctx;
-  const uses = usesOf(g);
+  const uses = usesOf(g, dayOf(ctx));
   const per = content.abilities.find((a) => a.id === spell)?.effect?.usesPerDay ?? 0;
   const tier = content.tiers.find((t) => t.id === g['tier']);
   let all = 0;
@@ -66,7 +69,7 @@ export function castsToday(
 ): { left: number; most: number } {
   const most = content.tiers.find((t) => t.id === g['tier'])?.caps?.maxUsesPerDay ?? 0;
   let all = 0;
-  if (g['castDay'] === day) for (const n of usesOf(g).values()) all += n;
+  for (const n of usesOf(g, day).values()) all += n;
   return { left: Math.max(0, most - all), most };
 }
 
@@ -163,11 +166,20 @@ export function castable(ctx: SystemContext, g: EntityRow, p: EntityRow): string
   return grown(ctx.world, ctx.content, p) ? known : known.slice(0, 1);
 }
 
-/** A dimmed gift's cast that would not come (the burnt-out's `fizzle`): the rest spent, a line,
- * nothing done. Draws only for one on that stage. */
-function fizzled(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: Target) {
+/** Whether a dimmed gift's cast would not come. Draws only for one on that stage. */
+export function fizzles(
+  ctx: SystemContext,
+  p: EntityRow,
+  rng: { int(n: number): number } = ctx.rng(),
+): boolean {
   const odds = darkActs(ctx.world, ctx.content, p.id).fizzle ?? 0;
-  if (!odds || ctx.rng().int(100) >= odds) return false;
+  return odds > 0 && rng.int(100) < odds;
+}
+
+/** A dimmed gift's cast that would not come (the burnt-out's `fizzle`): the rest spent, a line,
+ * nothing done. */
+function fizzled(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, t: Target) {
+  if (!fizzles(ctx, p)) return false;
   tire(ctx, g, p, spell, 1);
   const stage = (pathOf(ctx.world, p.id)?.['line'] as number) ?? 0;
   const name = ctx.content.abilities.find((a) => a.id === spell)?.name ?? spell;
@@ -184,15 +196,16 @@ function fizzled(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, 
 }
 
 /** The rest and a use of the day, spent (a cast, an overcast or a fizzle). */
-function tire(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, times: number) {
+export function tire(ctx: SystemContext, g: EntityRow, p: EntityRow, spell: string, times: number) {
   const rest = needOf(ctx.world, p.id, 'rest');
   // By a stone circle a cast costs `circle.rest` per cent of its rest (V-354 q2).
   const share = byCircle(ctx.world, ctx.content, p) ? ctx.content.works.circle.rest : 100;
   if (rest)
     changeNeed(ctx.content, rest, -Math.floor((ctx.content.gift.cast.rest * times * share) / 100));
-  const uses = usesOf(g);
+  const day = dayOf(ctx);
+  const uses = usesOf(g, day);
   uses.set(spell, (uses.get(spell) ?? 0) + 1);
-  g['uses'] = [...uses].map(([k, n]) => `${k}=${n}`).join('|');
+  Object.assign(g, { castDay: day, uses: [...uses].map(([k, n]) => `${k}=${n}`).join('|') });
 }
 
 /** Spends the rest and counts the cast; returns whether it is the first of this spell (an
@@ -276,12 +289,10 @@ export type Overcast = (
 /** Each hour: every taught Gifted awake at work (or lying down in a frost) casts what helps. */
 export function castHour(ctx: SystemContext, over: Overcast): void {
   const { world, content } = ctx;
-  const day = Math.floor(world.tick / TICKS_PER_DAY);
   for (const g of world.entities['gift'] ?? []) {
     if (!g['taught'] || !isGifted(content, g['tier'] as string)) continue;
     const p = personOf(world, g['person'] as number);
     if (p?.['status'] !== 'alive') continue;
-    if (g['castDay'] !== day) Object.assign(g, { castDay: day, uses: '' });
     castFor(ctx, g, p, over);
   }
 }

@@ -137,7 +137,7 @@ describe('spells at work', () => {
     const kid = night();
     kid.p['born'] = (kid.p['born'] as number) + 40;
     castHour(kid.ctx, overcast);
-    kid.g['uses'] = 'kindle=9';
+    Object.assign(kid.g, { castDay: Math.floor(kid.w.tick / 1440), uses: 'kindle=9' });
     Object.assign(kid.p, { doing: 'work', job: 'cook' });
     Object.assign(kid.fire, { lit: 1, fuel: 100, kind: 'firewood' });
     castHour(kid.ctx, overcast);

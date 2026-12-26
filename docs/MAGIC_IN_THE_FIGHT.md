@@ -4,7 +4,7 @@ Detail for Slice 8 of `docs/phases/PHASE_8.md`; the design is `docs/THREATS.md` 
 
 ## Mock-up (2026-12-26)
 
-Round `questions-p8-s8-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/FiLNGsZmujobwdaLyubakc (a staged fight, the proposed card drawn into the live game at 390 px, the odds, sample lines, a three-valley table). Recommendations taken as answers (Morgan's standing choice for mock-up rounds, 2026-11-28); the round stays open for vetoes. A fresh reviewer read the page: 12 findings, all taken as a change to the design, the page or its stated limits.
+Round `questions-p8-s8-1` on the form inbox https://claude.ai/artifact/3uwwnUzqDvnZWWLa2XxfAv; mock-up page https://claude.ai/artifact/FiLNGsZmujobwdaLyubakc (a staged fight, the proposed card drawn into the live game at 390 px, the odds, sample lines, a three-valley table). Recommendations taken as answers (Morgan's standing choice for mock-up rounds, 2026-11-28); Morgan approved every one on 2026-12-26 ("I approve all as recommended") and the round is closed. A fresh reviewer read the page: 12 findings, all taken as a change to the design, the page or its stated limits.
 
 - **Measured** (main `c5e8656`, settings left alone, 1,008 days each; runner and data in the project files `vulcan/p8-s8-mockup/`):
 

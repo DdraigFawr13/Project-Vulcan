@@ -128,7 +128,13 @@ export function settle(ctx: SystemContext, raid: EntityRow): void {
     bar(ctx, raid, fought.why, fought.line);
     raid['ended'] = 'broke';
   } else
-    take(ctx, raid, seers.length > 0 || rung(ctx, raid), fought.ended === 'none' ? fought.ran : '');
+    take(
+      ctx,
+      raid,
+      seers.length > 0 || rung(ctx, raid),
+      fought.ended === 'none' ? fought.ran : '',
+      fought.ended === 'none' ? 0 : fought.ran,
+    );
   // Refused, those who came for their ask may fire an empty roof as they go (V-383).
   if (raid['answer'] === 'refuse' && raiders.some((x) => x['state'] === 'in'))
     throwTorch(ctx, at, raid['neighbour'] as string, (raid['fought'] || raid['line']) as number);
@@ -154,11 +160,11 @@ export function foodFrom({ world, content }: SystemContext, want: number): [stri
 }
 
 /** What they carry off: food and beasts by night, else the ask; one line, naming those who keep
- * arms and would not stand (`ran`). */
-function take(ctx: SystemContext, raid: EntityRow, seen: boolean, ran: string): void {
+ * arms and would not stand (`ran`). Those magic drove off (`off`) carry nothing. */
+function take(ctx: SystemContext, raid: EntityRow, seen: boolean, ran: string, off: number): void {
   const { world, content } = ctx;
   const r = content.raids;
-  const up = raidersOf(world, raid).filter((x) => x['state'] === 'in').length;
+  const up = raidersOf(world, raid).filter((x) => x['state'] === 'in').length - off;
   let goods: [string, number][];
   let beasts: number;
   if (raid['temper'] === 'hungry') {

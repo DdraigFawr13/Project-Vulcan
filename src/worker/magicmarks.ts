@@ -107,8 +107,12 @@ export const magicMarks = (world: WorldState): DarkMark[] => [
 
 /** A gilt glint over one who cast in the last hour (V-364 defaults), their school's colour. */
 export function castGlint(world: WorldState, p: EntityRow): Pick<WalkerView, 'cast'> {
+  const last = giftOf(world, p.id)?.['castLine'];
+  // A spell cast in a fight is told in the fight's own line (P8 Slice 8).
   const e = since(world, world.tick - 60).findLast(
-    (l) => l.type === 'gift.cast' && l.actors?.[0] === p.id,
+    (l) =>
+      (l.type === 'gift.cast' && l.actors?.[0] === p.id) ||
+      (l.id === last && !l.type.startsWith('gift.')),
   );
   if (!e) return {};
   return { cast: (giftOf(world, p.id)?.['school'] as string) ?? 'gift' };

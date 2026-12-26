@@ -201,6 +201,7 @@
   {"id":"saw-witchcraft","mood":-2,"decayDays":84,"text":"Saw {about} work witchcraft","weight":3,"thoughts":["I saw what they did. That is not natural."]},
   {"id":"saw-mind-turned","mood":-3,"decayDays":84,"text":"Saw {about} turn a mind with magic","weight":3,"thoughts":["They reached into a mind. Whose next?"]},
   {"id":"saw-gift-good","mood":2,"decayDays":84,"text":"Saw {about}'s gift at work","weight":3,"thoughts":["Some here have a gift. The valley is the better for it."]},
+  {"id":"stood-by-gift","mood":2,"decayDays":84,"text":"Fought beside {about}'s magic","weight":2,"thoughts":["Whatever they are, they stood with us."]},
   {"id":"witch-tested","mood":-6,"decayDays":56,"text":"Put to the witch's test by {about}","weight":4,"thoughts":["They watch to see what I will do at the door."]},
   {"id":"ducked","mood":-10,"decayDays":56,"text":"Ducked in the cold river by {about}","weight":5,"thoughts":["I still feel the cold of the water."]},
   {"id":"kin-healed-by-gift","mood":4,"decayDays":84,"text":"{about} healed my kin with the gift","weight":4,"thoughts":["Whatever it is, it saved one of ours."]},

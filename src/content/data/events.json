@@ -542,6 +542,7 @@
 {"id":"gift.cast","importance":1,"template":"{name} cast {spell}: {what}{first}."},
 {"id":"gift.overcast","importance":2,"template":"{name} reached past {their} strength to cast {spell}{half}: {need}, and {why}; {what}."},
 {"id":"gift.seen","importance":1,"template":"{seers} saw {name} cast {spell}{outside}{helped}."},
+{"id":"gift.split","importance":2,"template":"The valley is split over {name}'s magic in the fight: feared by {fear} of us, thought well of by {well}."},
 {"id":"gift.fizzle","importance":1,"template":"{name} reached for {spell}, but {what}."},
 {"id":"gift.spent","importance":2,"template":"{name}'s gift of {school} is gone: {what}."},
 {"id":"gift.outburst","importance":3,"template":"In {why}, {name}'s gift broke out: {what}; {did}.","stop":"danger","notable":{}},

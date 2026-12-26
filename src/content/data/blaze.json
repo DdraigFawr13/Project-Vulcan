@@ -44,6 +44,7 @@
     "forge": "A spark from the forge",
     "oven": "A spark from the oven",
     "lightning": "Lightning",
+    "spell": "{name}'s flame lash, cast in the fight",
     "torch": "A torch thrown by the raiders of {neighbour}",
     "whose": ", {name}'s to mind",
     "dry": " No rain has fallen for {days} days.",

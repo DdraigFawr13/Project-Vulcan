@@ -6,7 +6,7 @@
 // second kills it (wild `woundPredator`); a miss, and the wolf may bite (`bite.chance`), the part
 // and depth drawn by weight into the health system. One line, `wild.attacked`, tells it all and
 // cites the sighting; the pack then draws off to its den. Witnesses within `witness` remember.
-import { streamFor, type EntityRow, list, cheb } from '../core/index.ts';
+import { streamFor, type EntityRow, type RngStream, list, cheb } from '../core/index.ts';
 import { charmHeld, entityOf } from '../entity/index.ts';
 import { people, spotOf } from '../band/index.ts';
 import { isDown, pronouns, wound } from '../health/index.ts';
@@ -28,6 +28,7 @@ import { blowLands, loose } from './strike.ts';
 import { arrowFor, useArrow } from '../goods/index.ts';
 import { armourOf, blowOn, type Blow, recordFight, weaponName } from './blows.ts';
 import { cryMinute, startCry } from './cry.ts';
+import { loneTry, loneWords, toldLone, type LoneTry } from './magic.ts';
 import { grown } from '../family/index.ts';
 
 /** Whether `t` stands on the ground of a home warded against beasts (P7 Slice 6): within
@@ -134,6 +135,46 @@ function whyWords(ctx: SystemContext, t: EntityRow): string {
   return shelter ? words.last.replace('{house}', shelter.house) : words.alone;
 }
 
+/** How a wolf fight went: the bites, the blow that landed, and the one try of a small spell. */
+interface Went {
+  bites: Blow[];
+  hit?: { by: EntityRow; weapon: string };
+  spell?: LoneTry | undefined;
+}
+
+/** The blows by turns, until one lands on the wolf or magic turns it (P8 Slice 8, V-443: one
+ * small spell is one extra try, held back till someone is hurt unless the gift is welcome). */
+function blows(
+  ctx: SystemContext,
+  rng: RngStream,
+  target: EntityRow,
+  standing: readonly EntityRow[],
+  defenders: readonly EntityRow[],
+): Went {
+  const folk = ctx.content.wild.folk;
+  const armour = armourOf(ctx, target.id);
+  const out: Went = { bites: [] };
+  for (let round = 0; round < folk.rounds; round += 1) {
+    out.spell ??= loneTry(ctx, rng, standing, out.bites.length > 0);
+    if (out.spell?.off) {
+      const { p, name, def } = out.spell.c;
+      if (def.does === 'burn') out.hit = { by: p, weapon: name };
+      return out;
+    }
+    for (const d of defenders) {
+      const weapon = loose(ctx, d);
+      if (!weapon || !blowLands(ctx, rng, d, weapon)) continue;
+      out.hit = { by: d, weapon };
+      return out;
+    }
+    if (rng.int(100) >= folk.bite.chance) continue;
+    // Armour worn makes a bite to a part it covers lighter; a shield may turn it (blows.ts).
+    const bite = blowOn(ctx, rng, 'bite', armour);
+    if (bite) out.bites.push(bite);
+  }
+  return out;
+}
+
 /** The fight: blows by turns until a hit, a miss of every blow, or the rounds are out. */
 function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   const { world, content } = ctx;
@@ -142,47 +183,39 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
   // A spear strikes first, from further off, and a bow from further still (V-376 defaults).
   const reach = (q: EntityRow) =>
     content.fight.weapons.find((x) => x.id === armedWith(ctx, q))?.reach ?? 1;
-  const defenders = people(world).filter(
+  const standing = people(world).filter(
     (q) =>
       q.id !== target.id &&
       grown(world, content, q) &&
       upAndAbout(ctx, q) &&
       (q['doing'] === 'stand' || q['doing'] === 'answer') &&
-      !!armedWith(ctx, q) &&
       cheb(spotOf(q), spotOf(target)) <= Math.max(folk.beside, reach(q)),
   );
+  const defenders = standing.filter((q) => !!armedWith(ctx, q));
   defenders.sort((a, b) => reach(b) - reach(a) || a.id - b.id);
-  const armour = armourOf(ctx, target.id);
-  const bites: Blow[] = [];
-  let hit: { by: EntityRow; weapon: string } | undefined;
-  for (let round = 0; round < folk.rounds && !hit; round += 1) {
-    for (const d of defenders) {
-      const weapon = loose(ctx, d);
-      if (weapon && blowLands(ctx, rng, d, weapon)) {
-        hit = { by: d, weapon };
-        break;
-      }
-    }
-    if (hit || rng.int(100) >= folk.bite.chance) continue;
-    // Armour worn makes a bite to a part it covers lighter; a shield may turn it (blows.ts).
-    const bite = blowOn(ctx, rng, 'bite', armour);
-    if (bite) bites.push(bite);
-  }
+  const went = blows(ctx, rng, target, standing, defenders);
+  const { bites, hit, spell } = went;
+  const caster = spell?.c.p;
   const line = ctx.emit('wild.attacked', {
     causes: [attackCause(ctx)].filter((c) => c > 0),
-    actors: [...new Set([target.id, ...(hit ? [hit.by.id] : []), ...defenders.map((d) => d.id)])],
-    data: describe(ctx, wolf, target, bites, hit),
+    actors: [
+      ...new Set([
+        ...[target.id, ...(hit ? [hit.by.id] : []), ...(caster ? [caster.id] : [])],
+        ...defenders.map((d) => d.id),
+      ]),
+    ],
+    data: describe(ctx, wolf, target, went),
   });
   markAttack(ctx, line);
   recordFight(
     ctx,
     {
       ...{ kind: 'wolf', at: spotOf(target), target: target.id, foe: wolf.id },
-      sides: defenders.map((d) => d.id),
+      sides: [...new Set([...defenders, ...(caster ? [caster] : [])])].map((d) => d.id),
     },
     {
       from: (ctx.state['fFrom'] as number | undefined) || world.tick,
-      ended: endedAs(ctx, wolf, !!hit, bites.length),
+      ended: endedAs(ctx, wolf, went),
       blood: bites.length + (hit ? 1 : 0),
     },
     line,
@@ -204,7 +237,9 @@ function fight(ctx: SystemContext, wolf: EntityRow, target: EntityRow): void {
     );
   if (hit) woundPredator(ctx, wolf, hit.by.id, line);
   // 6B balance: the one who struck the wolf stood against the attackers (the guard role, V-175).
-  if (hit) addMemory(ctx, hit.by.id, folk.memories.fought, line);
+  const stood = hit?.by ?? (spell?.off ? caster : undefined);
+  if (stood) addMemory(ctx, stood.id, folk.memories.fought, line);
+  if (spell) toldLone(ctx, spell, standing, spotOf(target), line);
   for (const q of people(world))
     if (q.id !== target.id && upAndAbout(ctx, q) && cheb(spotOf(q), spotOf(target)) <= folk.witness)
       addMemory(ctx, q.id, folk.memories.attack, line, target.id);
@@ -234,9 +269,10 @@ function volley(ctx: SystemContext, wolf: EntityRow): boolean {
 
 /** How a wolf fight ended, for its row: the wolf killed or fled, else the one fallen on bitten or
  * unhurt. */
-function endedAs(ctx: SystemContext, wolf: EntityRow, hit: boolean, bites: number): string {
+function endedAs(ctx: SystemContext, wolf: EntityRow, { hit, spell, bites }: Went): string {
   if (hit) return (wolf['hurt'] as number) + 1 >= ctx.content.wild.folk.hits ? 'killed' : 'fled';
-  return bites ? 'bitten' : 'unhurt';
+  if (spell?.off) return 'fled';
+  return bites.length ? 'bitten' : 'unhurt';
 }
 
 /** 6E (V-253 q2): a grown-up bitten, the nearest grown-up who ran for shelter ahead of them
@@ -254,13 +290,13 @@ function ranFrom(ctx: SystemContext, target: EntityRow, line: number): void {
   if (ran) addMemory(ctx, ran.id, content.wild.folk.memories.ran, line, target.id);
 }
 
-/** The line's words: the species, who it went for and why, the blow struck and the bites. */
+/** The line's words: the species, who it went for and why, the spell cast, the blow struck and the
+ * bites. A flame lash that caught it is told as the blow it was. */
 function describe(
   ctx: SystemContext,
   wolf: EntityRow,
   target: EntityRow,
-  bites: readonly Blow[],
-  hit: { by: EntityRow; weapon: string } | undefined,
+  { bites, hit, spell }: Went,
 ) {
   const { content } = ctx;
   const words = content.wild.folk.words;
@@ -268,7 +304,11 @@ function describe(
   const why = whyWords(ctx, target);
   const tool = (k: string) => weaponName(content, k);
   const killed = hit && (wolf['hurt'] as number) + 1 >= content.wild.folk.hits;
-  const fight = hit
+  const cast =
+    spell && !(spell.off && hit)
+      ? ` ${loneWords(ctx, spell, spell.off ? 'lone.wolf' : 'lone.wolfMiss')}.`
+      : '';
+  const blow = hit
     ? ` ${(killed ? words.slew : words.struck)
         .replace('{name}', hit.by['name'] as string)
         .replace('{their}', pronouns(hit.by).their)
@@ -282,5 +322,5 @@ function describe(
   const bitten = bites.length
     ? ` ${words.bitten.replace('{name}', name).replace('{bites}', list(bites.map(part)))}`
     : ` ${words.unhurt.replace('{name}', name)}`;
-  return { species, name, why, fight, bitten };
+  return { species, name, why, fight: `${cast}${blow}`, bitten };
 }
