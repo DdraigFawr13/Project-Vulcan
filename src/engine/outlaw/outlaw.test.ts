@@ -13,12 +13,14 @@ import {
   defySystem,
   step,
   submitCommand,
+  TICKS_PER_DAY,
   type EntityRow,
 } from '../index.ts';
 import { greenOf } from '../build/index.ts';
 import { castOut } from '../defy/hear.ts';
+import { isWinter } from '../law/index.ts';
 import { contextFor } from '../sim/system.ts';
-import { pardons } from './home.ts';
+import { pardons, winter } from './home.ts';
 import { raid } from './live.ts';
 import { reeveCame } from './men.ts';
 import { followers, lookAtLeavers } from './stay.ts';
@@ -140,6 +142,43 @@ describe('outlaws in the woods', () => {
     expect(p?.causes).toContain(moot);
     expect(a['status']).toBe('alive');
     expect(outlawOf(w, a.id)).toBeUndefined();
+  });
+
+  it('keeps one cast out for a spell in the woods until the Strange ways law is Welcome', () => {
+    const { w, ctx, defy, b, c } = castOutOnAnvil();
+    const set = (law: string, setting: string) => {
+      submitCommand(w, { tick: w.tick + 1, kind: 'setLaw', data: { law, setting } });
+      step(w, sim, 2);
+    };
+    // As a valley starts: small crimes go unpunished while strange folk are watched.
+    set('punishment', 'none');
+    set('strange-ways', 'watch');
+    const deed = defy.emit('calendar.day', { data: { day: 2, month: 'x' } });
+    castOut(defy, b, [undefined, c], deed, content.gift.seen.act);
+    lookAtLeavers(ctx);
+    walkToCamp(w, b);
+    const hear = () => {
+      const moot = mootNow(w, ctx);
+      pardons(ctx, liveCamp(w));
+      return moot;
+    };
+    hear();
+    expect(b['status']).toBe('outlaw');
+    // Winter's begging asks the same law.
+    const camp = liveCamp(w)!;
+    camp['hungry'] = content.defy.outlaw.beg;
+    while (!isWinter(w, content)) w.tick += TICKS_PER_DAY;
+    winter(ctx, camp);
+    expect(lines(w, 'outlaw.begged').find((e) => e.actors[0] === b.id)?.data['outcome']).toMatch(
+      /sent back/,
+    );
+    expect(b['status']).toBe('outlaw');
+    set('strange-ways', 'welcome');
+    const moot = hear();
+    const home = lines(w, 'outlaw.home').find((e) => e.actors[0] === b.id);
+    expect(home?.causes).toContain(moot);
+    expect(home?.data['why']).toMatch(/Strange ways law is Welcome now/);
+    expect(b['status']).toBe('alive');
   });
 
   it('is taken by the lord’s men at the visit after a loyal one told the reeve', () => {

@@ -1,10 +1,12 @@
 // Found out and coming home (6E Slice 3, V-261 q6 A). The camp is secret until someone comes
 // within sight of it (the smoke seen from farther while its fire burns): a line the tales copy.
-// A pardon is heard at the first moot after the Punishment law is set to None, for someone cast
-// out for a theft or a brawl: it passes with half of those at the moot behind it (whoever bears
-// them a grudge for life is not). A foe of the lord comes home once the Lord law turns their way.
-// A killer is never pardoned. In winter a camp with no food sends them down to beg: under None
-// they are taken back, else sent out again; past `snow` days one is found in the snow.
+// A pardon is heard at the first moot after the law that cast them out is set to let them be: the
+// Punishment law to None for a theft or a brawl, the Strange ways law to Welcome for a spell, a
+// cult or a raising (V-437). A law that stood so when they were cast out pardons nobody. It
+// passes with half of those at the moot behind it (whoever bears them a grudge for life is not).
+// A foe of the lord comes home once the Lord law turns their way. A killer is never pardoned. In
+// winter a camp with no food sends them down to beg: where that law lets them be they are taken
+// back, else sent out again; past `snow` days one is found in the snow.
 import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { cameTo, mootsOf } from '../colony/index.ts';
 import { awake, personOf, removeEntity, tableOf } from '../entity/index.ts';
@@ -46,11 +48,22 @@ export function found(ctx: SystemContext, camp: EntityRow): void {
   });
 }
 
-/** The Punishment law (the one for small crimes) and its setting in force. */
-function punishment(ctx: SystemContext) {
-  const k = ctx.content.defy.hear.killing.law;
-  const def = ctx.content.laws.laws.find((d) => d.id !== k && d.settings.some((s) => s.punish));
-  return def ? { def, s: settingOf(ctx.world, ctx.content, def.id) } : undefined;
+/** The law that casts out for `act`, whether its setting now lets them be, and the line that set
+ * it (0 where it never changed): the Punishment law for a small crime (defy.json `hear.did`) or
+ * none (a follower, a foe of the lord), else the Strange ways law. Undefined for a killing, which
+ * nothing forgives. */
+function lawOver(ctx: SystemContext, act: string) {
+  const { world, content } = ctx;
+  const { killing, did } = content.defy.hear;
+  if (killing.acts.includes(act)) return undefined;
+  const { law, watch, drive } = content.gift.seen;
+  const def = content.laws.laws.find((d) =>
+    !act || act in did ? d.id !== killing.law && d.settings.some((s) => s.punish) : d.id === law,
+  );
+  if (!def) return undefined;
+  const s = settingOf(world, content, def.id);
+  const set = (tableOf(world, 'law').find((r) => r['law'] === def.id)?.['line'] as number) ?? 0;
+  return { def, s, set, letsBe: !s.punish && s.id !== watch && s.id !== drive };
 }
 
 const grudged = (ctx: SystemContext, q: number, about: number): boolean =>
@@ -77,35 +90,54 @@ function newMoot(ctx: SystemContext): EntityRow | undefined {
   return m;
 }
 
-/** Each hour: a moot held since the last looked at, under a Punishment law of None, hears a
- * pardon for each cast out for a small crime (once a setting). */
+/** The line a pardon passed is told in: by the Punishment law, or by the Strange ways law. */
+function pardonLine(
+  ctx: SystemContext,
+  o: EntityRow,
+  law: NonNullable<ReturnType<typeof lawOver>>,
+  [causes, backers, came]: [number[], EntityRow[], number],
+): number {
+  const name = nameOf(ctx, o);
+  const who = o['person'] as number;
+  if (law.def.id === ctx.content.gift.seen.law) {
+    const why = `the ${law.def.law} is ${law.s.name} now, and ${backers.length} of the ${came} at the moot would have them back`;
+    return ctx.emit('outlaw.home', { causes, actors: [who], data: { name, why } });
+  }
+  return ctx.emit('outlaw.pardoned', {
+    causes,
+    actors: [who, ...backers.map((q) => q.id)],
+    data: { name, setting: law.s.name, came: String(came), for: String(backers.length) },
+  });
+}
+
+/** Each hour: a moot held since the last looked at hears a pardon for each cast out by a law that
+ * has since been set to let them be (once a setting). */
 export function pardons(ctx: SystemContext, camp: EntityRow | undefined): void {
   const { world, content } = ctx;
   const m = newMoot(ctx);
-  if (!m) return;
-  const law = punishment(ctx);
-  if (!camp || !law || law.s.punish) return;
-  const set = (tableOf(world, 'law').find((r) => r['law'] === law.def.id)?.['line'] as number) ?? 0;
+  if (!m || !camp) return;
   const came = cameTo(m)
     .map((id) => personOf(world, id))
     .filter((q): q is EntityRow => !!q && q['status'] === 'alive' && grown(world, content, q));
   if (!came.length) return;
-  const killings = content.defy.hear.killing.acts;
   for (const o of atCamp(world, camp)) {
-    const heard = !!set && o['heard'] === set;
-    if (o['why'] !== 'cast' || killings.includes(o['act'] as string) || heard) continue;
-    o['heard'] = set;
+    const law = o['why'] === 'cast' ? lawOver(ctx, o['act'] as string) : undefined;
+    if (!law?.letsBe || law.set <= (o['line'] as number) || o['heard'] === law.set) continue;
+    o['heard'] = law.set;
     const backers = came.filter((q) => !grudged(ctx, q.id, o['person'] as number));
-    const pass = backers.length * 100 >= came.length * content.defy.outlaw.pardon.half;
-    const line = ctx.emit(pass ? 'outlaw.pardoned' : 'outlaw.unpardoned', {
-      causes: [m['line'] as number, o['line'] as number, set].filter((c) => c > 0),
+    const causes = [m['line'] as number, o['line'] as number, law.set];
+    if (backers.length * 100 >= came.length * content.defy.outlaw.pardon.half) {
+      home(ctx, camp, o, pardonLine(ctx, o, law, [causes, backers, came.length]));
+      continue;
+    }
+    ctx.emit('outlaw.unpardoned', {
+      causes,
       actors: [o['person'] as number, ...backers.map((q) => q.id)],
       data: {
         ...{ name: nameOf(ctx, o), setting: law.s.name, came: String(came.length) },
         for: String(backers.length),
       },
     });
-    if (pass) home(ctx, camp, o, line);
   }
 }
 
@@ -134,18 +166,16 @@ export function winter(ctx: SystemContext, camp: EntityRow): void {
   const o = content.defy.outlaw;
   const days = camp['hungry'] as number;
   if (!isWinter(world, content) || days < o.beg) return;
-  const law = punishment(ctx);
   const c = content.calendar;
   const season = ((c.daysPerMonth * c.monthsPerYear) / c.seasons.length) * TICKS_PER_DAY;
-  const killings = content.defy.hear.killing.acts;
   for (const r of atCamp(world, camp)) {
     // Gone home already with someone they followed; once a winter.
     if (!outlawsOf(world).includes(r)) continue;
     if (r['begged'] && world.tick - (r['begged'] as number) < season) continue;
     r['begged'] = world.tick;
     const name = nameOf(ctx, r);
-    // A killer is never taken back (q6 A).
-    const back = !law?.s.punish && !killings.includes(r['act'] as string);
+    // A killer is never taken back (q6 A), nor anyone while the law that cast them out holds.
+    const back = !!lawOver(ctx, r['act'] as string)?.letsBe;
     const outcome = back
       ? `The valley takes ${name} back.`
       : `${name} is sent back out to the woods.`;
