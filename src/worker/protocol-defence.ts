@@ -12,7 +12,7 @@ export interface DefenceRow {
   guard?: string;
 }
 
-/** The Caves row (P8 Slice 7, V-440): the miners' order and each cave with something in it. */
+/** The Caves row (P8 Slice 7, V-441): the miners' order and each cave with something in it. */
 export interface CavesRow {
   /** The miners' order in force: a setting's id in content `below.row`. */
   order: string;

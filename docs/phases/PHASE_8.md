@@ -13,10 +13,10 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 4, the storyteller (engine): mock-up V-380 (`docs/STORYTELLER.md`); built 2026-12-22 (V-388)
 - [x] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); fence, gate, traps built (V-389), raids (V-432, V-433)
 - [x] Slice 6, fire, outbreak and famine (engine): mock-up V-383 (`docs/FIRE_AND_FAMINE.md`); built (V-435, V-438)
-- [ ] Slice 7, below: beasts, breaches, the restless dead (engine): mock-up V-434 (`docs/BELOW.md`); beasts V-440
+- [ ] Slice 7, below: beasts, breaches, the restless dead: mock-up V-434 (`docs/BELOW.md`); beasts V-441
 - [ ] Slice 8, magic in the fight (engine): mock-up V-436 (`docs/MAGIC_IN_THE_FIGHT.md`)
 - [ ] Slice 9, dragons (UI): mock-up V-439 (`docs/DRAGONS.md`)
-- [ ] Slice 10, threats on screen (UI)
+- [ ] Slice 10, threats on screen (UI): mock-up V-440
 - [ ] Slice 11, legends: annals, lives, the hall wall (UI)
 - [x] Slice 12, speed pass (moved to 8P, V-425)
 - [ ] Balance and review
@@ -98,9 +98,9 @@ Mock-up: UI. Done when: a dragon's demands follow from its record and the colony
 
 ### Slice 10: threats on screen
 
-Screen mock-up: fights, raiders, beasts and fire on the map; the alarm on the top bar; a fight's summary. Done when: each shows at 390 px and its "why?" walks to its cause; the art list for the PixelLab pass is written.
+Screen mock-up: fights, raiders, beasts and fire on the map; the alarm on the top bar; a fight's summary. Done when: each shows at 390 px and its "why?" walks to its cause; the PixelLab art list is written.
 
-- Reading list: `docs/UI_STYLE.md`; `docs/THREATS.md`; `docs/ART.md`; `src/ui/hud.ts`; `src/ui/personsheet.ts`
+- Reading list: `docs/UI_STYLE.md`; `docs/THREATS_ON_SCREEN.md`; `docs/ART.md`; `src/ui/hud.ts`; `src/ui/personsheet.ts`
 
 ### Slice 11: legends
 
