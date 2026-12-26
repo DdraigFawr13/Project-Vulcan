@@ -8,9 +8,10 @@ import { ITEMS } from './sheets.ts';
 import { cssToken } from './tokens.ts';
 import { stitches } from './tap-math.ts';
 
-/** Tiles (a room is wider than one), an animal by its id, or the lord's reeve. */
-export type Tapped =
-  { x: number; y: number; w?: number; h?: number } | { animal: number } | 'reeve';
+/** Tiles (a room is wider than one), or one who moves. */
+export type Tapped = { x: number; y: number; w?: number; h?: number } | Standing;
+/** One who moves: an animal by its id, a raid's camp or raiders, or the lord's reeve. */
+export type Standing = { animal: number } | { raid: number } | 'reeve';
 /** A corner and a size in map px. */
 export interface Box {
   x: number;
@@ -46,7 +47,7 @@ const colour = (token: string, other: string): number =>
 export class TapMark {
   private readonly scene: Phaser.Scene;
   /** Where an animal or the reeve stands, if drawn. */
-  private readonly standing: (what: { animal: number } | 'reeve') => Box | undefined;
+  private readonly standing: (what: Standing) => Box | undefined;
   private readonly far: () => boolean;
   private lines: Phaser.GameObjects.Graphics | undefined;
   private what: Tapped | undefined;
@@ -54,7 +55,7 @@ export class TapMark {
   constructor(
     game: Phaser.Game,
     scene: Phaser.Scene,
-    standing: (what: { animal: number } | 'reeve') => Box | undefined,
+    standing: (what: Standing) => Box | undefined,
     far: () => boolean,
   ) {
     this.scene = scene;
@@ -74,7 +75,7 @@ export class TapMark {
   }
 
   private boxOf(what: Tapped): Box | undefined {
-    if (what === 'reeve' || 'animal' in what) return this.standing(what);
+    if (what === 'reeve' || 'animal' in what || 'raid' in what) return this.standing(what);
     const { x, y, w = 1, h = 1 } = what;
     return { x: x * TILE, y: y * TILE, w: w * TILE, h: h * TILE };
   }

@@ -17,7 +17,8 @@ export type TestOrder =
   | 'raiseMarks'
   | 'holdWay'
   | 'showMagic'
-  | 'showFight';
+  | 'showFight'
+  | 'showRaid';
 
 /** The parts the row offers to plan, with their buttons' words. */
 const PLANS = [
@@ -62,6 +63,8 @@ export function testTools(
     add('Show the magic', 'showMagic');
     // P8 Slice 3 part 4: a fight on the map, laid at once (real ones wait on a hungry pack).
     add('Show a fight', 'showFight');
+    // P8 Slice 5: a hostile neighbour's raid begun at once.
+    add('Bring raiders', 'showRaid');
   }
   if (tile.plan && tile.plan.state !== 'down') add('Take down', 'deconstruct');
   if (!tools.length && !tile.marked) return [];

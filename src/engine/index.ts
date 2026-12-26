@@ -132,6 +132,7 @@ export const TEST_TOOLS: readonly string[] = [
   'holdWay',
   'showMagic',
   'showFight',
+  'showRaid',
 ];
 
 /** The game's systems in tick order. Later milestones add theirs here. */

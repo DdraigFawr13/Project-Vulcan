@@ -13,6 +13,7 @@ import {
   type FindMark,
   type GoodsView,
   type PersonView,
+  type RaidView,
   type ReeveView,
   type Speed,
   type WalkerView,
@@ -33,6 +34,7 @@ import { DarkMarks } from './darkmarks.ts';
 import { FightMarks } from './fightmarks.ts';
 import { LandMarks } from './landmarks.ts';
 import { PeopleSprites } from './people.ts';
+import { RaidSprites } from './raiders.ts';
 import { ReeveSprite } from './reeve.ts';
 import { WorkBars } from './progress.ts';
 import { Bubbles } from './bubbles.ts';
@@ -44,7 +46,7 @@ import { CanopyLayer } from './canopy.ts';
 import { FlagLayer } from './flags.ts';
 import { TrailClock } from './trail.ts';
 import { thumbnailOf } from './thumbnail.ts';
-import { TapMark, type Box, type Tapped } from './tapped.ts';
+import { TapMark, type Box, type Standing, type Tapped } from './tapped.ts';
 import { TILE, ValleyScene, type Hover } from './scene.ts';
 
 export type { Hover } from './scene.ts';
@@ -93,8 +95,11 @@ export interface Renderer {
   animalAt(x: number, y: number): number | undefined;
   /** Draws the lord's reeve and cart while in the valley; none clears them (6C). */
   setReeve(reeve: ReeveView | undefined): void;
-  /** Whether the reeve or his cart stands on a tile of the level on screen. */
-  reeveAt(x: number, y: number): boolean;
+  /** Draws raiders and their camp while they are in the valley (P8 Slice 5). */
+  setRaid(raid: RaidView | undefined): void;
+  /** Whose page a tap on a tile of the level on screen asks for: raiders or their camp, else the
+   * reeve or his cart. */
+  metAt(x: number, y: number): { type: 'reeve' } | { type: 'raid'; id: number } | undefined;
   /** Flags the found places (6W Slice 6). */
   setFinds(marks: readonly FindMark[]): void;
   /** Moves the people to where the latest snapshot (its tick and speed) stands them (P2.3); they
@@ -168,7 +173,9 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const flood = new FloodLayer(scene);
   const canopy = new CanopyLayer(scene);
   const flags = new FlagLayer(game, scene);
-  const placeOf = (what: { animal: number } | 'reeve'): Box | undefined => {
+  const raid = new RaidSprites(game, scene, clock);
+  const placeOf = (what: Standing): Box | undefined => {
+    if (what !== 'reeve' && 'raid' in what) return raid.standing(what.raid);
     const at = what === 'reeve' ? reeve.standing() : wild.standing(what.animal);
     return at && { w: TILE, h: TILE, ...at };
   };
@@ -180,7 +187,7 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const bubbles = new Bubbles(game, scene, parent, () => people.spots());
   return {
     ...{ game, scene, parent, clock, people, goods, build, fields, shafts, burial, furniture },
-    ...{ green, marks, dark, light, bars, wild, reeve, wear, canopy, flags, finder, bubbles },
+    ...{ green, marks, dark, light, bars, wild, reeve, raid, wear, canopy, flags, finder, bubbles },
     ...{ flood, land, fight, tapped },
   };
 }
@@ -232,6 +239,7 @@ function viewHandle(l: Layers) {
         l.bars,
         wild,
         l.reeve,
+        l.raid,
         wear,
         flood,
         l.canopy,
@@ -291,7 +299,15 @@ function peopleHandle(l: Layers) {
       l.reeve.set(view);
       parent.dataset['reeve'] = view ? '1' : '0';
     },
-    reeveAt: (x: number, y: number) => l.reeve.at(x, y),
+    setRaid: (view: RaidView | undefined) => {
+      l.raid.set(view);
+      parent.dataset['raid'] = `${view?.folk.length ?? 0},${view?.camps.length ?? 0}`;
+    },
+    metAt: (x: number, y: number) => {
+      const raid = l.raid.at(x, y);
+      if (raid !== undefined) return { type: 'raid' as const, id: raid };
+      return l.reeve.at(x, y) ? { type: 'reeve' as const } : undefined;
+    },
     setFight: (view: FightView | undefined) => l.fight.set(view),
   };
 }

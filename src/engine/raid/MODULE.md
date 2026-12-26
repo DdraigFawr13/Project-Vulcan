@@ -14,4 +14,5 @@ Detail: `docs/RAIDS.md`.
 - **Read by others as data:** story (`raidBar`; paid raids lure), colony trust (kin of raiders), band `roadHeld`, defence fence.
 - **State owned:** tables `raid`, `raider`, `raidBar`; state `seen` (last line read).
 - **Invariants:** no captive; no child, nobody down and nobody who did not stand is struck; no lever moves a raider or a colonist (V-041); draws only from `raid`.
+- **Test tool:** `testraid.ts` (`showRaid`, refused outside test mode).
 - **Tests:** `raid.test.ts`.

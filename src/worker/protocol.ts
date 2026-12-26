@@ -22,6 +22,7 @@ export type {
 import type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
 import type { AuraView, FindMark, FindView, TripsView, WeatherView } from './protocol-land.ts';
 import type { RegionDetail, ReevePage, ReeveView } from './protocol-lord.ts';
+import type { RaidView } from './protocol-raid.ts';
 export type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
 import type {
   BuildView,
@@ -84,10 +85,9 @@ export type ToWorker =
   | { type: 'life'; person: number } // a person's life page (8P Slice 6)
   /** The item page (P4.6): one tool or ingot stack and where it came from. */
   | { type: 'item'; id: number }
-  /** The herd or pack page of an animal tapped on the map (Bundle 2). */
-  | { type: 'animal'; id: number }
-  /** The page of the lord's reeve tapped on the map (6C Slice 4). */
-  | { type: 'reeve' }
+  | { type: 'animal'; id: number } // the page of an animal tapped on the map (Bundle 2)
+  | { type: 'raid'; id: number } // of a raider or their camp (P8 Slice 5)
+  | { type: 'reeve' } // of the lord's reeve (6C Slice 4)
   /** The Ledger's Trips tab (6W Slice 6). */
   | { type: 'trips' };
 
@@ -338,8 +338,8 @@ export type FromWorker =
       homes?: HomeView[]; // who sleeps where (homesview.ts), when it changed
       /** The live animals on the surface, only when one has moved since the last snapshot. */
       animals?: AnimalView[];
-      /** The lord's reeve while he is in the valley (6C Slice 4); absent when he is not. */
-      reeve?: ReeveView;
+      reeve?: ReeveView; // the lord's reeve while he is in the valley (6C Slice 4)
+      raid?: RaidView; // raiders in the valley and their camp (P8 Slice 5)
       fight?: import('./protocol-wild.ts').FightView; // the fight on the map and blood (P8 S3 p4)
       /** The flags on found places, when they changed (6W Slice 6). */
       finds?: FindMark[];
@@ -384,8 +384,8 @@ export type FromWorker =
   | { type: 'item'; item: ItemView | undefined }
   /** The animal page for an `animal` request; none when the animal is gone. */
   | { type: 'animalPage'; page: AnimalPage | undefined }
-  /** The reeve's page for a `reeve` request; none once he has gone. */
-  | { type: 'reevePage'; page: ReevePage | undefined }
+  /** The page for a `reeve` or `raid` request; none once they have gone. */
+  | { type: 'reevePage' | 'raidPage'; page: ReevePage | undefined }
   | { type: 'trips'; trips: TripsView }
   | { type: 'lifePage'; person: number; life: LifeView | undefined }
   /** The causes of line `id`, nearest first, each with its depth (1 is a direct cause). */
