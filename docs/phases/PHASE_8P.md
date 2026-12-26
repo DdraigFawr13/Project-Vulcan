@@ -9,7 +9,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Plan and decision card approved 2026-12-21 (V-390)
 - [x] Bell stays on screen beside a long alert (with this spec)
 - [x] Slice 1, quiet the valley (UI): built (V-391, V-393, `docs/QUIET_VALLEY.md`); year-1 alerts 69, 42, 290
-- [x] Slice 2, the moot asks you (UI): built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%; each card fits 390 px; every choice works while paused); the reworded herbs line shipped with Slice 3
+- [x] Slice 2, the moot asks you (UI): built (V-394, `docs/DECISION_CARDS.md` "Build"; year-1 cards 11 and 10, pauses with a choice 73% and 100%); the reworded herbs line shipped with Slice 3
 - [x] Slice 3, what came of it (UI): built (V-396, `docs/WHAT_CAME_OF_IT.md` "Build"; choices with a result reached by "why?" 82% to 89% on four valleys)
 - [x] Gate dropped by Morgan 2026-12-22 (V-399)
 - [x] Slice 4, a world that notices (engine): built (V-403, `docs/WORLD_NOTICES.md` "Build"; arrivals shared 60%, 67%, 50% against the aim of 50%)
@@ -18,7 +18,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Speed pass (V-425); 14 min a year at 30 accepted (V-427)
 - [x] Balance and review (V-426, V-427, `docs/PHASE_8P_REVIEW.md`)
 - [x] Fixes (V-428)
-- [ ] Choices
+- [ ] Choices: `docs/HARDER_CHOICES.md`, decided (V-429), build next
 
 ## The rule all of this keeps (V-015, V-041)
 
