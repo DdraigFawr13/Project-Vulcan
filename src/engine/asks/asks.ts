@@ -3,10 +3,10 @@
 // a person (V-041): it takes an ask up at a priority of 1 to 4, or lets it pass. A taken-up ask is
 // work (crafts askwork.ts); what it wants is set apart in the tithe barn (goods asks.ts). On its day
 // the asker's side settles it: done, late, or passed, each a line; what that costs is theirs.
-import type { EntityRow, GoodAskDef } from '../core/index.ts';
+import type { EngineContent, EntityRow, GoodAskDef, WorldState } from '../core/index.ts';
 import { addEntity, alive } from '../entity/index.ts';
 import { askSpot } from '../build/index.ts';
-import { emptyAsk, foodDays, heldOf, layItem, layTool, restOf } from '../goods/index.ts';
+import { emptyAsk, foodDays, haveOf, heldOf, layItem, layTool, restOf } from '../goods/index.ts';
 import { bookName, keptBooks } from '../teach/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
@@ -31,17 +31,24 @@ export interface NewAsk {
   kind?: string;
 }
 
+/** How much of `good` (item kinds or goods joined by `|`) the valley holds now. */
+export function heldGoods(world: WorldState, content: EngineContent, good: string): number {
+  if (good === 'food') return foodDays(world, content, alive(world).length).food;
+  return good.split('|').reduce((n, g) => n + haveOf(world, content, g), 0);
+}
+
 /** What content ask `def` wants, now: its tool or goods, quality, and how many (a `share` in 100
- * of the food in store, at least one). */
+ * of what is held, never under its `count`, at least one). */
 export function wantsOf(
   ctx: SystemContext,
   def: GoodAskDef,
 ): Pick<NewAsk, 'what' | 'tool' | 'good' | 'quality' | 'count'> {
   const { world, content } = ctx;
-  const store = def.count ? 0 : foodDays(world, content, alive(world).length).food;
+  const held = def.share ? heldGoods(world, content, def.good ?? '') : 0;
+  const count = Math.max(def.count ?? 1, Math.ceil((held * (def.share ?? 0)) / 100));
   return {
-    what: def.what,
-    count: def.count ?? Math.max(1, Math.ceil((store * (def.share ?? 0)) / 100)),
+    what: def.what.replace('{count}', content.annals.counts[count] ?? String(count)),
+    count,
     ...(def.tool && { tool: def.tool }),
     ...(def.good && { good: def.good }),
     ...(def.quality && { quality: def.quality }),
@@ -55,7 +62,7 @@ export function addAsk(ctx: SystemContext, a: NewAsk): EntityRow {
     ...{ quality: a.quality ?? '', count: a.count, got: 0, held: '', cite: a.cite, line: a.line },
     ...{ due: a.due, state: 'open', level: 0, answer: 0, going: [], settled: 0, made: 0 },
     ...{ of: a.of ?? '', pieces: [], tried: 0 },
-    ...{ kind: a.kind ?? '', at: ctx.world.tick },
+    ...{ kind: a.kind ?? '', at: ctx.world.tick, half: 0 },
   });
   return ctx.world.entities['ask']!.find((r) => r.id === id)!;
 }

@@ -24,10 +24,10 @@ export const PURPOSE_TABLES: Schemas = {
   },
   /** An aim taken: its kind, line, when and its last tick; the count it began at (`from`) and the
    * one it is for (`of`), the ask it is for; its state (`taken`, `met`, `missed`, `dropped`); the
-   * levers to put back (`back`, JSON) and when; the line it ended with. */
+   * levers to put back (`back`, JSON); the line it ended with. */
   aim: {
     ...{ kind: 'text', line: 'event', at: 'int', until: 'int', from: 'int', of: 'int' },
-    ...{ ask: 'entity', state: 'text', back: 'text', returns: 'int', ended: 'event' },
+    ...{ ask: 'entity', state: 'text', back: 'text', ended: 'event' },
   },
 };
 

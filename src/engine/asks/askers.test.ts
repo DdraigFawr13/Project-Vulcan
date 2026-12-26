@@ -87,6 +87,19 @@ describe("the shrine's priest", () => {
     );
     expect(sour.map((m) => m['person'])).toEqual([priest!.id]);
     expect(sour[0]!['line']).toBe(passed!.id);
+    // The next year's ask given by half: a little glad (V-430).
+    const next = asks(w).find((x) => x['source'] === 'faith' && x['state'] === 'open')!;
+    const all = next['count'] as number;
+    const data = { ask: next.id, level: 1, half: 1 };
+    submitCommand(w, { tick: w.tick + 1, kind: 'takeAsk', data });
+    step(w, sim, 2);
+    expect(next['count']).toBe(Math.ceil(all / 2));
+    Object.assign(next, { got: next['count'] });
+    home();
+    step(w, sim, TICKS_PER_HOUR);
+    const glad = (w.entities['memory'] ?? []).filter((m) => m['person'] === priest!.id);
+    expect(glad.map((m) => m['memory'])).toContain(content.asks.shrine.half);
+    expect(glad.map((m) => m['memory'])).not.toContain(content.asks.shrine.done);
   });
 });
 
@@ -160,7 +173,7 @@ describe('a dream long unfulfilled', () => {
       (m) => m['memory'] === content.asks.dreams.unbacked,
     );
     expect(sour.map((m) => [m['person'], m['line']])).toEqual([[dreamer!.id, passed!.id]]);
-    // A house dream taken up and all set apart is backed, and the timber laid out again.
+    // A house dream taken up and all set apart is backed, and the timber is used up.
     addEntity(w, 'ambition', {
       ...{ person: mate!.id, ambition: 'house', skill: '', since, done: 0 },
       line: w.begunEvent,
@@ -177,7 +190,9 @@ describe('a dream long unfulfilled', () => {
       (m) => m['memory'] === content.asks.dreams.backed,
     );
     expect(backed?.['person']).toBe(mate!.id);
-    expect(itemsOf(w).some((i) => i['made'] === done.id && i['kind'] === 'logs')).toBe(true);
+    // None of it comes back: the store is lower by all it asked (V-430).
+    expect(itemsOf(w).some((i) => i['made'] === done.id)).toBe(false);
+    expect([house['got'], house['held']]).toEqual([0, '']);
   });
 
   it('taken up but never found is late after as long as it was open, and is remembered', () => {

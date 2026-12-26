@@ -116,20 +116,20 @@ function costsOf(world: WorldState, a: EntityRow): string {
         );
       const row = (world.entities['regard'] ?? []).find((g) => g['place'] === a['of']);
       const now = (row?.['regard'] as number | undefined) ?? r.start;
-      return (
-        `Done: ${name}'s regard for the colony ${signed(r.done)}, from ${now}, and someone ` +
-        `comes back with thanks. Let pass: ${signed(r.passed)}, and ${refusedCost(a)}. Taken up and late: ${signed(r.late)}.`
-      );
+      const done = a['half']
+        ? `${signed(r.half)}, from ${now}, and nothing comes back`
+        : `${signed(r.done)}, from ${now}, and someone comes back with thanks`;
+      return `Done: ${name}'s regard for the colony ${done}. Let pass: ${signed(r.passed)}, and ${refusedCost(a)}. Taken up and late: ${signed(r.late)}.`;
     }
     case 'faith':
-      return 'Done: its faithful are glad. Let pass: they are soured.';
+      return `Done: its faithful are ${a['half'] ? 'a little glad' : 'glad'}. Let pass: they are soured.`;
     case 'guest':
       return (
         'Taken up: they eat from the store and work a little, and those who did not speak for ' +
         'them are sour about it. At the season’s end they tell a tale by the hearth.'
       );
     case 'dream':
-      return `Done: ${name} is glad of it. Let pass: ${name} is soured.`;
+      return `Done: ${name} is glad of it, and it is used up in their work. Let pass: ${name} is soured.`;
     default:
       return 'Taken up: they stay a season, housed and fed from the store.';
   }

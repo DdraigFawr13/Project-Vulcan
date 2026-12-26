@@ -1,7 +1,7 @@
 // The shrine's asks (6C Slice 3, V-225). At each harvest home the priest of every creed with a
 // shrine asks the colony for what its faith's first `sacred` tag wants (`asks.shrine.asks`), by
 // the next harvest home, when it is settled: done, laid at the shrine, the faithful gain
-// `shrine.done`; let pass or late, `shrine.passed`. Only the creed's own faithful work it (crafts
+// `shrine.done` (half given, `shrine.half`); let pass or late, `shrine.passed`. Only the creed's own faithful work it (crafts
 // askmade.ts). Saying no costs goodwill, never a person.
 import type { EntityRow } from '../core/index.ts';
 import { entityOf, entityIf } from '../entity/index.ts';
@@ -27,7 +27,8 @@ function settleShrine(ctx: SystemContext, cause: number): void {
     const priest = entityOf(world, 'person', creed?.['priest'] as number);
     const who = priest ? (priest['name'] as string) : 'the faithful';
     const { how, line } = settleAsk(ctx, a, [cause], { who });
-    const memory = how === 'done' ? content.asks.shrine.done : content.asks.shrine.passed;
+    const { done, half, passed } = content.asks.shrine;
+    const memory = how !== 'done' ? passed : a['half'] ? half : done;
     for (const h of creed ? holdersOf(world, creed.id) : []) addMemory(ctx, h.id, memory, line);
   }
 }

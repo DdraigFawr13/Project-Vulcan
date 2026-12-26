@@ -17,6 +17,19 @@
     "stop": ["command.refused", "tale.told", "mood.changed", "colony.standing", "colony.chair", "colony.chairEmpty", "law.saw", "colony.mootTalk", "song.sung", "card.raised", "law.set", "law.custom"],
     "echo": ["command.refused", "law.set", "law.answered", "law.custom", "ask.taken", "goods.stockSet", "build.wantSet", "card.chosen", "card.raised", "card.heard", "tale.told", "mood.changed", "colony.standing", "colony.mootTalk", "law.saw", "colony.chair", "colony.chairEmpty", "colony.mootStayed", "colony.moot", "colony.mootAway", "work.tookUpBuilding", "work.tookUpCarpentry", "work.tookUpThatching", "skill.rose", "pastime.tookUp", "pastime.metAnimal", "song.sung", "rite.sat", "command.applied"]
   },
+  "words": {
+    "held": "{count} of the {have} we hold",
+    "short": "{count}, where we hold {have}: the rest must be found first",
+    "lack": "{count}, and we hold none: all of it must be found first",
+    "food": "{count} of the {have} food we hold, so {days} days of eating become {left}",
+    "make": "our own metal and the smith's time at the forge",
+    "bed": "about {eats} food a day, so {days} days of eating become {left}",
+    "keep": "We keep all {have}.",
+    "armed": "arms are kept here by {names}",
+    "unarmed": "nobody in the valley keeps arms",
+    "who": { "start": "By our guess", "all": "everyone", "obeys": "{names} would go along", "grumbles": "{names} would grumble", "refuses": "{names} would refuse" },
+    "arms": { "start": "By our guess", "all": "everyone fit to", "obeys": "{names} would keep arms", "grumbles": "{names} would keep them grumbling", "refuses": "{names} would not" }
+  },
   "kinds": [
     {
       "id": "path",
@@ -27,8 +40,12 @@
       "titles": { "quack": "{name} turns to false cures" },
       "body": "{Name} {sign}. {elder}Nobody else knows.",
       "plates": [
-        { "id": "moot", "lever": "secret", "name": "Have it heard at the moot", "cost": "All learn of it. {Name} {may}will not forget it." },
-        { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "plenty", "paths": ["quack"], "name": "Fill the herb store", "cost": "Herbs to 30. A sick one given a draught will not buy {their} cures. Fewer hands for food." },
+        { "id": "moot", "lever": "secret", "name": "Have it heard at the moot", "cost": "The other {others} of us learn of it. {Name} {may}will not forget it." },
+        { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "plenty", "cases": ["quack"], "name": "Fill the herb store", "cost": "Herbs to {level}; we hold {have}. A sick one given a draught will not buy {their} cures. Fewer hands for food." },
+        { "id": "ale", "lever": "stock", "good": "ale", "to": "none", "cases": ["drunkard", "gambler"], "name": "Brew no more ale", "cost": "Ale to None. Once the {have} cups we hold are gone, {name} has none to drink, and nor has anyone else.", "for": { "gambler": "Ale to None. Once the {have} cups we hold are gone, nobody sits down to the dice, and evenings are glummer for all." } },
+        { "id": "fine", "lever": "law", "law": "punishment", "to": "fine", "from": ["none", "work"], "cases": ["light-fingered"], "name": "Fine thieves", "cost": "Punishment law to {setting}. A thief who is caught pays back twice, whoever it is. {who}" },
+        { "id": "burn", "lever": "law", "law": "dead", "to": "burn", "cases": ["necromancer"], "name": "Burn our dead", "cost": "The dead law to {setting}. It leaves {them} nothing to raise, and no grave for anyone. {who}" },
+        { "id": "strange", "lever": "law", "law": "strange-ways", "to": "drive", "step": true, "cases": ["prophet"], "name": "Strange ways: {setting}", "cost": "Strange folk are watched, and a cult meets only by night. {who}", "for": { "drive": "Strange folk are driven out. If {they} gathers a cult and it is found out, {they} is cast out. {who}" } },
         { "id": "none", "name": "Say nothing", "cost": "{stays}{Name} goes on as now, and the valley may come to know of it in time.", "for": { "quack": "{stays}The sick may pay {them} for nothing." } }
       ]
     },
@@ -39,10 +56,10 @@
       "match": { "why": "no prop" },
       "kicker": "In the mine",
       "title": "The tunnel fell in on level {level}",
-      "body": "It fell where it stood unpropped. {wood} wood in store.",
+      "body": "It fell where it stood unpropped.",
       "plates": [
-        { "id": "props", "lever": "stock", "good": "logs", "to": "plenty", "under": "plenty", "name": "Keep wood for props", "cost": "Wood to Plenty (200). Props can be set, and rotted ones renewed. Fewer hands for other work." },
-        { "id": "none", "name": "Say nothing", "cost": "The tunnels stand as they are." }
+        { "id": "props", "lever": "stock", "good": "logs", "to": "plenty", "under": "plenty", "name": "Keep wood for props", "cost": "Wood to {level}; we hold {have}. Props can be set, and rotted ones renewed. Fewer hands for other work." },
+        { "id": "none", "name": "Say nothing", "cost": "The tunnels stand as they are, unpropped." }
       ]
     },
     {
@@ -53,8 +70,8 @@
       "title": "{name}'s sickness turns grave",
       "body": "It may take {them}. Those who sleep near {them} may catch it.",
       "plates": [
-        { "id": "apart", "lever": "law", "law": "sickness", "to": "sickhouse", "from": ["home"], "name": "Tend the sick apart", "cost": "Sickness law to Sick-house. The builders put one up at the edge, and it passes to fewer. Hands to build it." },
-        { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "some", "name": "Fill the herb store", "cost": "Herbs from {herbs} to 30: draughts take one herb a day. Fewer hands for food." },
+        { "id": "apart", "lever": "law", "law": "sickness", "to": "sickhouse", "from": ["home"], "name": "Tend the sick apart", "cost": "Sickness law to {setting}. It passes to fewer, but the house must be built first. {who}" },
+        { "id": "herbs", "lever": "stock", "good": "herbs", "to": "plenty", "under": "some", "name": "Fill the herb store", "cost": "Herbs from {have} to {level}: draughts take one herb a day. Fewer hands for food." },
         { "id": "none", "name": "Say nothing", "cost": "{They} is nursed as now." }
       ]
     },
@@ -66,8 +83,8 @@
       "title": "The store will not last",
       "body": "{food} food feeds the {mouths} of us for about {days} days. The next harvest is {harvest} days off.",
       "plates": [
-        { "id": "short", "lever": "law", "law": "rations", "to": "short", "from": ["full"], "name": "Short rations", "cost": "Each eats less, and the store lasts longer. Hunger and grumbling." },
-        { "id": "gate", "lever": "law", "law": "strangers", "to": "closed", "from": ["open", "need"], "name": "Close the gate", "cost": "Strangers law to Closed. When the valley is split over a stranger, they are turned away." },
+        { "id": "short", "lever": "law", "law": "rations", "to": "short", "from": ["full"], "name": "Short rations", "cost": "Those who keep it eat three quarters, and go hungry for it. {who}" },
+        { "id": "gate", "lever": "law", "law": "strangers", "to": "closed", "from": ["open", "need"], "name": "Close the gate", "cost": "Strangers law to {setting}. The {mouths} of us grow no more: when the valley is split over a stranger, they are turned away." },
         { "id": "none", "name": "Say nothing", "cost": "Full plates. The store may run low before the harvest." }
       ]
     },
@@ -78,10 +95,11 @@
       "actor": { "outlaw.fought": 1 },
       "kicker": "An attack",
       "title": "{name} was set upon",
-      "body": "Nobody in the valley keeps arms.",
+      "body": "{Arms}.",
       "plates": [
-        { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Keep arms", "cost": "Militia law to The willing. Those who choose keep arms and answer the bell. Racks and spears need iron." },
-        { "id": "none", "name": "Say nothing", "cost": "The valley goes on unarmed." }
+        { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Let the willing keep arms", "cost": "{who} Racks and spears need iron." },
+        { "id": "able", "lever": "law", "law": "militia", "to": "able", "name": "Ask everyone to", "cost": "{who} All who do drill, so less work gets done." },
+        { "id": "none", "name": "Say nothing", "cost": "The valley goes on as it is." }
       ]
     },
     {
@@ -92,7 +110,8 @@
       "title": "{names} ask{s} for a bed",
       "body": "They were turned away, and ask the valley for {what}.",
       "plates": [
-        { "id": "take", "lever": "ask", "name": "Give them a bed for a season", "cost": "They eat from the store and work a little. Those who spoke against them will resent it." },
+        { "id": "take", "lever": "ask", "name": "Give them a bed for a season", "cost": "It costs {price}. They work a little. Those who spoke against them will resent it." },
+        { "id": "open", "lever": "law", "law": "strangers", "to": "open", "name": "Open the door", "cost": "Strangers law to {setting}. It does not help the one at the gate: from now on, when the valley is split over a stranger, they are let in." },
         { "id": "none", "name": "Say nothing", "cost": "They go back tomorrow." }
       ]
     },
@@ -104,8 +123,8 @@
       "title": "{name}'s dream",
       "body": "{Name} asks the valley to back {their} dream: {what}.",
       "plates": [
-        { "id": "take", "lever": "ask", "name": "Back {their} dream", "cost": "What it needs is set apart for {them}. {They} will remember it." },
-        { "id": "none", "name": "Say nothing", "cost": "The dream goes unbacked, and {they} will remember that too." }
+        { "id": "take", "lever": "ask", "name": "Back {their} dream", "cost": "It costs {price}. It is used up in {their} own work, and none of it comes back. {They} will remember it." },
+        { "id": "none", "name": "Say nothing", "cost": "{keep} The dream goes unbacked, and {they} will remember that too." }
       ]
     },
     {
@@ -116,8 +135,9 @@
       "title": "{place} asks for help",
       "body": "{name} of {place} asks for {what}.",
       "plates": [
-        { "id": "take", "lever": "ask", "name": "Take it up", "cost": "It is set apart for them. {place} will think better of us, and may send a gift." },
-        { "id": "none", "name": "Say nothing", "cost": "It passes on its day. {place} will think less of us. Refused in real need, its people may come to our gate." }
+        { "id": "take", "lever": "ask", "name": "Give what they ask", "cost": "It costs {price}. {place} will think better of us, and send something back." },
+        { "id": "half", "lever": "half", "name": "Give half", "cost": "It costs {halfPrice}. {place} will think a little better of us, and owe us nothing." },
+        { "id": "none", "name": "Say nothing", "cost": "{keep} {place} will think less of us, and ask nothing for a year.", "for": { "need": "{keep} {place} will think less of us, and its people may come to our gate. Refused twice, it may raid." } }
       ]
     },
     {
@@ -128,8 +148,10 @@
       "title": "{asker} asks for {what}",
       "body": "It is wanted {when}.",
       "plates": [
-        { "id": "take", "lever": "ask", "name": "Take it up", "cost": "It is worked and set apart before it is due. Hands for it." },
-        { "id": "none", "name": "Say nothing", "cost": "It passes on its day, unanswered." }
+        { "id": "take", "lever": "ask", "name": "Take it up", "cost": "It costs {price}, set apart before it is due.", "for": { "lord": "It costs {price}. {Asker} will favour us for it.", "faith": "It costs {price}. Only its faithful work for it, and they will be glad.", "wanderer": "It costs {price}. They stay a season, and teach where they can." } },
+        { "id": "half", "lever": "half", "cases": ["faith"], "name": "Give half", "cost": "It costs {halfPrice}. Its faithful will be a little glad." },
+        { "id": "defy", "lever": "law", "law": "lord", "to": "defiant", "from": ["grudging", "loyal"], "cases": ["lord"], "name": "Defy {asker}", "cost": "Lord law to {setting}. This ask passes too, nothing more goes to the tithe barn, and favour with {asker} falls every year. {who}" },
+        { "id": "none", "name": "Say nothing", "cost": "{keep} It passes on its day, unanswered.", "for": { "lord": "{keep} It passes on its day, and {asker} will favour us less.", "faith": "{keep} It passes at the harvest home, and its faithful will be sour.", "wanderer": "They walk on." } }
       ]
     },
     {
@@ -141,7 +163,8 @@
       "title": "{a}'s and {b}'s houses feud",
       "body": "The blows between the two houses are not forgotten. Within days they may come to blows again at the tavern.",
       "plates": [
-        { "id": "ale", "lever": "stock", "good": "ale", "to": "none", "name": "Brew no more ale", "cost": "Ale to None. The tavern runs dry in time: fewer cups, fewer blows. Evenings are glummer." },
+        { "id": "ale", "lever": "stock", "good": "ale", "to": "none", "name": "Brew no more ale", "cost": "Ale to None. The tavern runs dry once the {have} cups we hold are gone: fewer blows, and glummer evenings for all." },
+        { "id": "fine", "lever": "law", "law": "punishment", "to": "fine", "from": ["none", "work"], "name": "Fine brawlers", "cost": "Punishment law to {setting}. They may still fight, but whoever strikes pays the one they struck. {who}" },
         { "id": "none", "name": "Say nothing", "cost": "The houses may come to blows again." }
       ]
     },
@@ -154,7 +177,16 @@
       "title": "The {season} of {trouble}",
       "body": "Nobody will forget it.",
       "plates": [
-        { "id": "law", "lever": "trouble", "name": "{law} to {setting}", "cost": "What those who felt it ask for. Others may grumble." },
+        { "id": "few", "lever": "law", "law": "feasts", "to": "few", "cases": ["hunger"], "name": "Keep few feasts", "cost": "Only the harvest home is kept: more food in store, less cheer. {who}" },
+        { "id": "gate", "lever": "law", "law": "strangers", "to": "closed", "cases": ["hunger"], "name": "Close the gate", "cost": "Strangers law to {setting}. When the valley is split over a stranger, they are turned away: no more mouths, and no more hands." },
+        { "id": "roaring", "lever": "law", "law": "hearths", "to": "roaring", "cases": ["cold"], "name": "Keep every fire high", "cost": "Hearths law to {setting}: warm rooms, and much more firewood burned. {who}" },
+        { "id": "firewood", "lever": "stock", "good": "firewood", "to": "plenty", "under": "plenty", "cases": ["cold"], "name": "Lay in firewood", "cost": "Firewood to {level}; we hold {have}. Hands go to the woodpile before other work." },
+        { "id": "punish", "lever": "law", "law": "punishment", "to": "away", "step": true, "cases": ["theft"], "name": "Punish harder: {setting}", "cost": "Thieves and brawlers pay more for it, whoever they are. {who}" },
+        { "id": "ale", "lever": "stock", "good": "ale", "to": "none", "cases": ["theft"], "name": "Brew no more ale", "cost": "Ale to None. Once the {have} cups we hold are gone, fewer come to blows. It stops no thief, and evenings are glummer." },
+        { "id": "many", "lever": "law", "law": "feasts", "to": "many", "cases": ["grief"], "name": "Hold more feasts", "cost": "Up to five more feast days a year: more cheer, less work done and less food in store. {who}" },
+        { "id": "rest", "lever": "law", "law": "work-hours", "to": "short", "cases": ["grief"], "name": "Work short days", "cost": "Everyone stops earlier, and has time for each other. Less gets done. {who}" },
+        { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "cases": ["fear"], "name": "Let the willing keep arms", "cost": "{who} Racks and spears need iron." },
+        { "id": "able", "lever": "law", "law": "militia", "to": "able", "cases": ["fear"], "name": "Ask everyone to", "cost": "{who} All who do drill, so less work gets done." },
         { "id": "none", "name": "Say nothing", "cost": "The laws stand as they are." }
       ]
     },
@@ -167,7 +199,8 @@
       "title": "The lord's hard year",
       "body": "{names} will not carry his share as they did.",
       "plates": [
-        { "id": "law", "lever": "trouble", "trouble": "lord", "name": "{law} to {setting}", "cost": "They are heard. The lord's favour may fall." },
+        { "id": "law", "lever": "law", "law": "lord", "to": "defiant", "step": true, "name": "{law}: {setting}", "cost": "They are heard. Only half the tithe is carried, and the lord's favour may fall. {who}", "for": { "defiant": "They are heard. Nothing is carried to the tithe barn, and the lord's favour falls every year. {who}" } },
+        { "id": "defy", "lever": "law", "law": "lord", "to": "defiant", "from": ["loyal"], "name": "{law}: {setting}", "cost": "Nothing is carried to the tithe barn, and the lord's favour falls every year. {who}" },
         { "id": "none", "name": "Say nothing", "cost": "The Lord law stands. They may grumble." }
       ]
     },
@@ -180,7 +213,8 @@
       "title": "Word goes to {place}",
       "body": "{names} have stayed, and their kin may come.",
       "plates": [
-        { "id": "open", "lever": "law", "law": "strangers", "to": "open", "name": "Open the door", "cost": "Strangers law to Open door. Their kin are let in, and more mouths come to the table." },
+        { "id": "open", "lever": "law", "law": "strangers", "to": "open", "name": "Open the door", "cost": "Strangers law to {setting}. If the valley is split over their kin they are let in, and more mouths come to the table." },
+        { "id": "closed", "lever": "law", "law": "strangers", "to": "closed", "name": "Close the gate", "cost": "Strangers law to {setting}. If the valley is split over their kin they are turned away: no more mouths, and no more hands." },
         { "id": "none", "name": "Say nothing", "cost": "The Strangers law stands; the valley weighs them when they come." }
       ]
     },
@@ -192,7 +226,7 @@
       "title": "{faction} ask to change the {law}",
       "body": "{names} ask that the {law} be {asks}, not {setting}.",
       "plates": [
-        { "id": "grant", "lever": "grant", "name": "Grant it", "cost": "{law} to {asks}. They are heard." },
+        { "id": "grant", "lever": "grant", "name": "Grant it", "cost": "{Law} to {asks}. They are heard. {who}" },
         { "id": "stand", "lever": "stand", "name": "Let the law stand", "cost": "The law stays {setting}. They think less of the valley, and may grumble." },
         { "id": "none", "name": "Say nothing", "cost": "After a week it counts as ignored: they think worse of the valley than if you said no." }
       ]

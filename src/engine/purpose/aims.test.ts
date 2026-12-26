@@ -1,7 +1,6 @@
 // Phase 8P Slice 5 (V-417, V-418): at a season's turn the valley is offered at most three aims, each
 // citing the line its state came from; one taken moves its levers, citing it, and puts them back at
-// its end unless the player moved them since; it ends met, missed or let go; firewood's lever stays
-// till spring; an ask taken up stays so; and an aim never moves a law the promise rests on.
+// its end unless the player moved them since; it ends met, missed or let go; an ask taken up stays so; and an aim never moves a law the promise rests on.
 import { describe, expect, it } from 'vitest';
 import { content } from '../../content/index.ts';
 import {
@@ -21,10 +20,10 @@ import {
   stockOf,
   submitCommand,
   TICKS_PER_DAY,
-  wantedOf,
-  wantOf,
+  settingOf,
 } from '../index.ts';
 import { addAsk } from '../asks/index.ts';
+import { eatFrom } from '../goods/index.ts';
 import { pull } from './levers.ts';
 import { readingOf } from './measures.ts';
 import { contextFor } from '../sim/system.ts';
@@ -76,33 +75,60 @@ describe("the season's aims", () => {
     expect(aimOffers(w, content)).toEqual([]);
   });
 
-  it('ask firewood and herbs by the head, and gather to it past what Plenty keeps', () => {
-    const { w, turn, order, night } = valley(2);
-    const five = alive(w).length;
-    const asks = () => aimOffers(w, content).find((o) => o.id === 'wood')!.name;
-    expect(asks()).toBe(`${12 * five} firewood before the snow`);
-    for (let k = 0; k < 5; k++) addEntity(w, 'person', { ...alive(w)[0]! });
-    turn(2);
-    const of = 12 * (five + 5);
-    expect(asks()).toBe(`${of} firewood before the snow`);
-    order('backAim', { aim: 'wood' });
-    expect(wantOf(w, content, 'firewood')).toBe(of);
-    // What is gathered past the plate cites the aim, not the plate.
-    expect(wantedOf(w, content, 'firewood').line).toBe(lines(w, 'aim.backed')[0]!.id);
-    // The player's own level stands, and once the aim is over the plate is all it keeps.
-    order('setStock', { good: 'firewood', level: 'some' });
-    expect(wantOf(w, content, 'firewood')).toBe(20);
-    order('setStock', { good: 'firewood', level: 'plenty' });
-    night(251);
-    expect(wantOf(w, content, 'firewood')).toBe(60);
+  describe('the store never runs empty before the harvest', () => {
+    /** A spring with `days` days of food in store, and nothing else to eat. */
+    const spring = (days: number) => {
+      const v = valley(4);
+      const food = v.w.entities['item']!.filter((i) => content.life.eat[i['kind'] as string]);
+      v.w.entities['item'] = v.w.entities['item']!.filter((i) => !food.includes(i));
+      const pile = v.give('turnips', days * content.strangers.draw.eat * alive(v.w).length);
+      v.turn(4);
+      const offered = () => aimOffers(v.w, content).find((o) => o.id === 'store');
+      return { ...v, pile, offered };
+    };
+    const law = (w: World, id: string) => settingOf(w, content, id).id;
+
+    it('is offered in a spring short of food, and holds two laws till the harvest', () => {
+      const bar = content.purpose.aim.kinds.find((k) => k.id === 'store')!.food!;
+      expect(spring(bar).offered()).toBeUndefined();
+      const { w, order, night, offered } = spring(bar - 1);
+      expect(offered()!.why).toMatch(new RegExp(`^${bar - 1} days of food are left`));
+      const was = [law(w, 'rations'), law(w, 'strangers')];
+      order('backAim', { aim: 'store' });
+      expect([law(w, 'rations'), law(w, 'strangers')]).toEqual(['short', 'closed']);
+      night(5 * 84 - 2);
+      expect(aimNow(w, content)).toBeDefined();
+      night(5 * 84 - 1);
+      expect(lines(w, 'aim.met')).toHaveLength(1);
+      expect([law(w, 'rations'), law(w, 'strangers')]).toEqual(was);
+    });
+
+    it('is missed if the last food was eaten since, though the store has filled again', () => {
+      const { w, ctx, order, night, give, pile } = spring(10);
+      order('backAim', { aim: 'store' });
+      const last = entityOf(w, 'item', pile)!;
+      last['count'] = 1;
+      eatFrom(ctx, last, alive(w)[0]!);
+      const [gone] = lines(w, 'goods.foodGone');
+      give('turnips', 500);
+      expect(aimNow(w, content)!.now).toMatch(/but it ran empty since\.$/);
+      night(5 * 84 - 1);
+      expect(lines(w, 'aim.met')).toEqual([]);
+      expect(lines(w, 'aim.missed')[0]!.causes).toContain(gone!.id);
+    });
+
+    it('is missed with nothing left to eat, though no last meal was seen', () => {
+      const { w, order, night, pile } = spring(10);
+      order('backAim', { aim: 'store' });
+      w.entities['item'] = w.entities['item']!.filter((i) => i.id !== pile);
+      night(5 * 84 - 1);
+      expect(lines(w, 'aim.missed')).toHaveLength(1);
+    });
   });
 
   it('are offered only when backing them can work', () => {
     const { w, turn, give } = valley(1);
-    const ids = () => {
-      turn(1);
-      return aimsFor(w, content).map((a) => a.def.id);
-    };
+    const ids = () => aimsFor(w, content).map((a) => a.def.id);
     const reads = (id: string) =>
       readingOf(
         w,
@@ -123,38 +149,38 @@ describe("the season's aims", () => {
     give('iron-ingot', 2);
     give('charcoal', 2);
     expect(reads('arms')).toBe(true);
-    // Anything whose levers all stand there already: herbs at Plenty that keeps all it asks.
-    expect(ids()).toContain('herbs');
-    stockOf(w, 'herbs')!['level'] = 'plenty';
-    expect(ids()).not.toContain('herbs');
+    // Anything whose levers all stand there already: clothes at Plenty.
+    turn(2);
+    expect(ids()).toContain('clothes');
+    stockOf(w, 'clothes')!['level'] = 'plenty';
+    expect(ids()).not.toContain('clothes');
   });
 
-  it('taken, move their levers and put them back when met, firewood only at spring', () => {
+  it('taken, move their levers and put them back when met', () => {
     const { w, order, night, give } = valley(2);
-    order('backAim', { aim: 'wood' });
+    const was = level(w, 'clothes');
+    expect(was).not.toBe('plenty');
+    order('backAim', { aim: 'clothes' });
     const [backed] = lines(w, 'aim.backed');
-    expect(level(w, 'firewood')).toBe('plenty');
+    expect(level(w, 'clothes')).toBe('plenty');
     expect(lines(w, 'goods.stockSet').at(-1)!.causes).toEqual([backed!.id]);
     expect(aimOffers(w, content)).toEqual([]);
-    // Counted on autumn's last day, so sixty stacked early do not end it.
-    give('firewood', 60);
+    // Counted on autumn's last day, so five sewn early do not end it.
+    give('tunic', 5);
     night(170);
     expect(aimNow(w, content)).toBeDefined();
+    expect(level(w, 'clothes')).toBe('plenty');
     night(251);
     expect(lines(w, 'aim.met')).toHaveLength(1);
     expect((w.entities['memory'] ?? []).some((m) => m['memory'] === 'aim-met')).toBe(true);
     expect(aimNow(w, content)).toBeUndefined();
-    expect(level(w, 'firewood')).toBe('plenty');
-    night(334);
-    expect(level(w, 'firewood')).toBe('plenty');
-    night(335);
-    expect(level(w, 'firewood')).toBe('some');
+    expect(level(w, 'clothes')).toBe(was);
   });
 
   it('counted on the last day: a store that ran down again by then is a miss', () => {
     const { w, order, night, give } = valley(2);
-    order('backAim', { aim: 'wood' });
-    const pile = give('firewood', 60);
+    order('backAim', { aim: 'clothes' });
+    const pile = give('tunic', 5);
     night(170);
     expect(lines(w, 'aim.met')).toEqual([]);
     entityOf(w, 'item', pile)!['count'] = 1;
@@ -164,28 +190,29 @@ describe("the season's aims", () => {
   });
 
   it('missed at the season, or let go, say so; a lever the player moved since stays', () => {
-    const missed = valley(1);
-    missed.order('backAim', { aim: 'herbs' });
-    missed.order('setStock', { good: 'herbs', level: 'none' });
-    missed.night(166);
+    const missed = valley(2);
+    missed.order('backAim', { aim: 'clothes' });
+    missed.order('setStock', { good: 'clothes', level: 'none' });
+    missed.night(250);
     expect(lines(missed.w, 'aim.missed')).toEqual([]);
-    missed.night(167);
+    missed.night(251);
     expect(lines(missed.w, 'aim.missed')).toHaveLength(1);
-    expect(level(missed.w, 'herbs')).toBe('none');
+    expect(level(missed.w, 'clothes')).toBe('none');
     // It rests till the same season a year on.
-    const herbs = (n: number) => {
+    const clothes = (n: number) => {
       missed.turn(n);
-      return aimsFor(missed.w, content).some((a) => a.def.id === 'herbs');
+      return aimsFor(missed.w, content).some((a) => a.def.id === 'clothes');
     };
+    missed.w.entities['aim']![0]!['until'] = 4 * SEASON;
+    expect(clothes(6)).toBe(false);
     missed.w.entities['aim']![0]!['until'] = 3 * SEASON;
-    expect(herbs(5)).toBe(false);
-    missed.w.entities['aim']![0]!['until'] = 2 * SEASON;
-    expect(herbs(5)).toBe(true);
-    const dropped = valley(1);
-    dropped.order('backAim', { aim: 'herbs' });
+    expect(clothes(6)).toBe(true);
+    const dropped = valley(2);
+    const was = level(dropped.w, 'clothes');
+    dropped.order('backAim', { aim: 'clothes' });
     dropped.order('dropAim');
     expect(lines(dropped.w, 'aim.dropped')).toHaveLength(1);
-    expect(level(dropped.w, 'herbs')).toBe('some');
+    expect(level(dropped.w, 'clothes')).toBe(was);
     dropped.order('dropAim');
     expect(lines(dropped.w, 'command.refused')).toHaveLength(1);
   });

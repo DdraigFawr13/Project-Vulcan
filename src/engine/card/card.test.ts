@@ -86,7 +86,7 @@ describe('decision cards', () => {
           'grant',
           'stand',
           'build',
-          'trouble',
+          'half',
           'secret',
           undefined,
         ]).toContain(p.lever);

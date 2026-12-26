@@ -10,11 +10,18 @@ import { settingOf } from '../law/index.ts';
 /** The Militia law's id in content `laws.json`. */
 export const MILITIA = 'militia';
 
+/** Whether `p` could keep arms: grown, and not down, hurt or sick. */
+export const fitForArms = (world: WorldState, content: EngineContent, p: EntityRow): boolean =>
+  p['status'] === 'alive' &&
+  grown(world, content, p) &&
+  !isDown(world, p.id) &&
+  !boutOf(world, p.id) &&
+  !openWounds(world, p.id).length;
+
 /** Whether `p` keeps arms for the valley under the Militia law now. */
 export function inMilitia(world: WorldState, content: EngineContent, p: EntityRow): boolean {
   const s = settingOf(world, content, MILITIA);
-  if (!s.militia || p['status'] !== 'alive' || !grown(world, content, p)) return false;
-  if (isDown(world, p.id) || boutOf(world, p.id) || openWounds(world, p.id).length) return false;
+  if (!s.militia || !fitForArms(world, content, p)) return false;
   const answer = ofPerson(world, 'answer', p.id).find((a) => a['law'] === MILITIA)?.['answer'];
   return answer === 'obeys' || (s.militia === 'able' && answer === 'grumbles');
 }

@@ -3,7 +3,8 @@
 import { bool, list, map, num, obj, oneOf, opt, range, str } from './schema';
 import { text } from './schema-fields';
 
-// What an ask wants: a tool kind or goods (item kinds or goods joined by `|`), a count or a share.
+// What an ask wants: a tool kind or goods (item kinds or goods joined by `|`), a count or a share, or
+// both: the share, never under the count, which `what` names as {count} (V-430).
 const want = {
   ...{ what: text, tool: opt(str()), good: opt(str()) },
   ...{ count: opt(num({ min: 1 })), share: opt(num({ min: 1, max: 100 })), quality: opt(str()) },
@@ -29,12 +30,13 @@ export const ASKS_SCHEMAS = {
       // store), due by his next visit or by midwinter.
       asks: list(obj({ temper: str(), ...want, due: oneOf('visit', 'midwinter') })),
     }),
-    // A village's regard from `start`, moved by an ask done, passed or late; its asks are due in
+    // A village's regard from `start`, moved by an ask done, half given, passed or late; its asks are due in
     // `days`; `comes` is who comes by the home road for one ({place}).
     regard: obj({
-      ...{ start: num({ min: 0, max: 100 }), done: num(), passed: num(), late: num() },
+      ...{ start: num({ min: 0, max: 100 }), done: num(), half: num() },
+      ...{ passed: num(), late: num() },
       ...{ days: num({ min: 1 }), comes: text },
-      words: obj({ done: text, passed: text, late: text }),
+      words: obj({ done: text, half: text, passed: text, late: text }),
     }),
     // When villages ask (Phase 8P Slice 4, V-399): a day's odds are `yearly` over the year, but
     // asks are `gap` days apart, no kind comes twice in `again` days and no village asks more than
@@ -48,12 +50,13 @@ export const ASKS_SCHEMAS = {
     // the season (`months`, first and last), or what the valley is known for (`leans`, a want
     // each); `words` say why after "which" (the record's kind has its own). `need`: a real need.
     // Asked only if the valley holds some, can always gather it (`raw`) or has the workplace `at`.
-    // `said` names it shortly in what is told of the ask afterwards (else `what`).
+    // `said` names it shortly in what is told of the ask afterwards (else `what`); `halved` is half
+    // of it in words (else "half of" `what`).
     village: list(
       obj({
         ...{ id: str(), record: opt(str()), kinds: opt(list(str())), months: opt(range()) },
         ...{ words: opt(text), need: opt(bool()), raw: opt(bool()), at: opt(str()) },
-        said: opt(text),
+        ...{ said: opt(text), halved: opt(text) },
         ...{ ...want, what: opt(text), leans: opt(map(obj(want))) },
       }),
     ),
@@ -68,7 +71,7 @@ export const ASKS_SCHEMAS = {
     // The gift sent back for an ask done, by the village's kind (`else` for the rest).
     gifts: map(obj({ kind: str(), count: num({ min: 1 }) })),
     // The shrine's yearly ask by its faith's first sacred tag; the faithful's memories.
-    shrine: obj({ done: str(), passed: str(), asks: map(obj(want)) }),
+    shrine: obj({ done: str(), half: str(), passed: str(), asks: map(obj(want)) }),
     // A turned-away stranger's ask to stay a season (`feud` for one fleeing a feud), open
     // `answer` days; those who spoke against them gain the `against` memory.
     guests: obj({ what: text, feud: text, answer: num({ min: 1 }), against: str() }),

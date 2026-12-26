@@ -12,7 +12,7 @@ import { grown } from '../family/index.ts';
 import { daysToHarvest, foodDays, stockOf, storeLasts } from '../goods/index.ts';
 import { blows, readyKeg, tavernOf } from '../inn/index.ts';
 import { refuse, type SystemContext } from '../sim/index.ts';
-import type { Fields } from './fields.ts';
+import type { Fields } from './words.ts';
 import { followChoice } from './came.ts';
 import { secretOpen } from './plates.ts';
 import { cardOf } from './view.ts';

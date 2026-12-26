@@ -1,7 +1,8 @@
 // A card's plates (Phase 8P Slice 2, V-392): each choice its kind offers, shown only when its
 // lever would change something now, with the command that makes it. Every command is a lever the
-// game already has (setLaw, setStock, takeAsk, letStand, setBuild) or the valley hearing a secret
-// (hearSecret); none names a person to do a task (V-015, V-041). Say nothing has no command.
+// game already has (setLaw, setStock, takeAsk with all or half, letStand, setBuild) or the valley hearing a secret
+// (hearSecret); none names a person to do a task (V-015, V-041). Say nothing has no command. Each plate states its
+// price from the valley's numbers today (`price.ts`, V-430).
 import type {
   CardKindDef,
   CardLever,
@@ -15,17 +16,20 @@ import type {
 import { tableOf } from '../entity/index.ts';
 import { buildWantOf, WORK_KIND } from '../build/index.ts';
 import { haveOf } from '../goods/index.ts';
-import { settingOf } from '../law/index.ts';
+import { lawDef, settingOf } from '../law/index.ts';
 import { recordOf } from '../log/index.ts';
+import { mayHalve } from '../asks/index.ts';
 import {
   askFor,
+  casesOf,
   factionFor,
   fieldsOf,
-  fillCard,
   pathFor,
-  troubleAsk,
-  type Fields,
+  settingName,
+  stepTowards,
 } from './fields.ts';
+import { whoWould } from './price.ts';
+import { fillCard, type Fields } from './words.ts';
 
 export interface PlateCommand {
   kind: string;
@@ -67,6 +71,22 @@ const lawTo = (a: LeverArgs, id: string, to: string, from?: readonly string[]): 
   if (now === to || (from && !from.includes(now))) return false;
   return { kind: 'setLaw', data: { law: id, setting: to } };
 };
+
+/** A law plate: to its setting, or with `step` one step towards it from where the law stands. */
+function lawCommand(a: LeverArgs): Made {
+  const { law, to, from, step } = a.plate;
+  const next = step ? stepTowards(a.world, a.content, law!, to!) : to!;
+  return next ? lawTo(a, law!, next, from) : false;
+}
+
+/** An open ask taken up, all of it or half. */
+function askCommand({ world, content, plate, e }: LeverArgs): Made {
+  const ask = askFor(world, e.id);
+  const half = plate.lever === 'half';
+  if (ask?.['state'] !== 'open' || (half && !mayHalve(ask))) return false;
+  const data = { ask: ask.id, level: content.cards.level, ...(half && { half: 1 }) };
+  return { kind: 'takeAsk', data };
+}
 
 function stockCommand({ world, content, plate }: LeverArgs): Made {
   const good = plate.good!;
@@ -116,22 +136,13 @@ const MOOT = ' The moot is where all the grown-ups meet to talk.';
 
 /** Each lever's command now, or false when it would change nothing. */
 const LEVER_COMMANDS: Record<CardLever, (a: LeverArgs) => Made> = {
-  law: (a) => lawTo(a, a.plate.law!, a.plate.to!, a.plate.from),
+  law: lawCommand,
   stock: stockCommand,
-  ask: ({ world, content, e }) => {
-    const ask = askFor(world, e.id);
-    if (ask?.['state'] !== 'open') return false;
-    return { kind: 'takeAsk', data: { ask: ask.id, level: content.cards.level } };
-  },
+  ask: askCommand,
+  half: askCommand,
   grant: factionCommand,
   stand: factionCommand,
   build: buildCommand,
-  trouble: (a) => {
-    const t = a.plate.trouble
-      ? troubleAsk(a.world, a.content, { id: a.plate.trouble })
-      : troubleAsk(a.world, a.content, { name: String(a.e.data['trouble'] ?? '') });
-    return t ? lawTo(a, t.law, t.to) : false;
-  },
   secret: secretCommand,
 };
 
@@ -147,9 +158,33 @@ function commandOf(
 
 const hears = (p: Plate): boolean => p.command?.kind === 'hearSecret';
 
-/** The path a card is about, for plates limited to some paths. */
-const pathOf = (world: WorldState, e: SimEvent): string =>
-  (pathFor(world, e.id)?.['path'] as string | undefined) ?? '';
+/** The words `by` keeps for one of `keys`, the first that has any. */
+const wordsFor = (
+  by: Readonly<Record<string, string>> | undefined,
+  keys: readonly string[],
+): string | undefined => keys.map((k) => by?.[k]).find((t) => t !== undefined);
+
+/** What a plate's lever says of itself today: a stock's level and what is held of it; a law's
+ * setting, and (only if `text` asks) who would go along with it. */
+function leverFields(
+  world: WorldState,
+  content: EngineContent,
+  command: PlateCommand | undefined,
+  text: string,
+): Fields {
+  const { law, setting, good, level } = (command?.data ?? {}) as Record<string, string>;
+  if (command?.kind === 'setStock')
+    return {
+      have: String(haveOf(world, content, good!)),
+      level: String(stockCount(content, good!, level!)),
+    };
+  if (command?.kind !== 'setLaw') return {};
+  return {
+    law: lawDef(content, law!)?.law ?? law!,
+    setting: settingName(content, law!, setting!),
+    ...(text.includes('{who}') && { who: whoWould(world, content, law!, setting!) }),
+  };
+}
 
 /** The card kind `def` raised by line `e`: its words and the plates that would change something. */
 export function wordsOf(
@@ -159,24 +194,27 @@ export function wordsOf(
   e: SimEvent,
   fields: Fields = fieldsOf(world, content, e, def),
 ): CardWords {
-  const path = pathOf(world, e);
+  const cases = casesOf(world, content, e);
   const plates: Plate[] = [];
   for (const plate of def.plates) {
-    if (plate.paths && !plate.paths.includes(path)) continue;
+    if (plate.cases && !plate.cases.some((c) => cases.includes(c))) continue;
     const command = commandOf(world, content, plate, e);
     if (command === false) continue;
-    const cost = plate.for?.[path] ?? plate.cost;
+    // Words kept for the setting a step lands on, else for the card's case.
+    const to = command?.kind === 'setLaw' ? [String(command.data['setting'])] : [];
+    const cost = wordsFor(plate.for, [...to, ...cases]) ?? plate.cost;
+    const all = { ...fields, ...leverFields(world, content, command, cost) };
     plates.push({
       id: plate.id,
-      name: fillCard(plate.name, fields),
-      cost: fillCard(cost, fields),
+      name: fillCard(plate.name, all),
+      cost: fillCard(cost, all).trim(),
       ...(command && { command }),
     });
   }
   return {
     kind: def.id,
     kicker: def.kicker,
-    title: fillCard(def.titles?.[path] ?? def.title, fields),
+    title: fillCard(wordsFor(def.titles, cases) ?? def.title, fields),
     body: fillCard(def.body, fields) + (plates.some(hears) ? MOOT : ''),
     plates,
   };
