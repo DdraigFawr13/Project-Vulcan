@@ -18,7 +18,7 @@ It runs between Phase 8 Slice 4 (done) and Slice 5. Slice 5 part 1 (fence, gate 
 - [x] Speed pass (V-425); 14 min a year at 30 accepted (V-427)
 - [x] Balance and review (V-426, V-427, `docs/PHASE_8P_REVIEW.md`)
 - [x] Fixes (V-428)
-- [ ] Choices: `docs/HARDER_CHOICES.md`; engine built (V-430), screen next
+- [x] Choices: `docs/HARDER_CHOICES.md`; built (V-430, V-431)
 
 ## The rule all of this keeps (V-015, V-041)
 

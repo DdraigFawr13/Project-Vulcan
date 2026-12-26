@@ -49,8 +49,6 @@ test('a jump asked for with two cards open waits for the second, then sets out',
   const title = page.getByTestId('card-title');
   await expect(title).toHaveText('What do we promise each other?');
   const at = await tick(page);
-  // Put aside first: the open card covers the jump tray.
-  await page.getByRole('button', { name: 'Put aside: decide later' }).click();
   await page.getByTestId('jump-open').click();
   await page.getByTestId('jump-season').click();
   await expect(title).toHaveText('And the second?');
