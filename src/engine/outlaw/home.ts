@@ -3,9 +3,10 @@
 // A pardon is heard at the first moot after the law that cast them out is set to let them be: the
 // Punishment law to None for a theft or a brawl, the Strange ways law to Welcome for a spell, a
 // cult or a raising (V-437). A law that stood so when they were cast out pardons nobody. It
-// passes with half of those at the moot behind it (whoever bears them a grudge for life is not). A foe of the lord comes home once the Lord law turns their way.
-// A killer is never pardoned. In winter a camp with no food sends them down to beg: under None
-// they are taken back, else sent out again; past `snow` days one is found in the snow.
+// passes with half of those at the moot behind it (whoever bears them a grudge for life is not).
+// A foe of the lord comes home once the Lord law turns their way. A killer is never pardoned. In
+// winter a camp with no food sends them down to beg: where that law lets them be they are taken
+// back, else sent out again; past `snow` days one is found in the snow.
 import { list, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { cameTo, mootsOf } from '../colony/index.ts';
 import { awake, personOf, removeEntity, tableOf } from '../entity/index.ts';
@@ -49,7 +50,8 @@ export function found(ctx: SystemContext, camp: EntityRow): void {
 
 /** The law that casts out for `act`, whether its setting now lets them be, and the line that set
  * it (0 where it never changed): the Punishment law for a small crime (defy.json `hear.did`) or
- * none (a follower, a foe of the lord), else the Strange ways law. Undefined for a killing, which nothing forgives. */
+ * none (a follower, a foe of the lord), else the Strange ways law. Undefined for a killing, which
+ * nothing forgives. */
 function lawOver(ctx: SystemContext, act: string) {
   const { world, content } = ctx;
   const { killing, did } = content.defy.hear;
