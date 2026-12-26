@@ -3,7 +3,7 @@ import type { EntityRow } from '../core/index.ts';
 import { addEntity, entityOf } from '../entity/index.ts';
 import { waterSpots } from '../build/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { blazeNow } from './tables.ts';
+import { blazeNow, burningNow } from './tables.ts';
 import { called, skyNow, thingsNow, type Thing } from './things.ts';
 
 export interface Spark {
@@ -73,7 +73,12 @@ export function begin(ctx: SystemContext, s: Spark): EntityRow {
   return entityOf(world, 'blaze', id)!;
 }
 
-/** The thatched roofs standing now, those with nobody inside if `empty`. */
+/** The thatched roofs standing now and not on fire, those with nobody inside if `empty`. */
 export function thatchNow(ctx: SystemContext, empty?: (t: Thing) => boolean): Thing[] {
-  return thingsNow(ctx.world, ctx.content).filter((t) => t.what === 'roof' && (!empty || empty(t)));
+  const lit = new Set(
+    burningNow(ctx.world).map((t) => `${t['what'] as string}${t['ref'] as number}`),
+  );
+  return thingsNow(ctx.world, ctx.content).filter(
+    (t) => t.what === 'roof' && !lit.has(t.what + t.ref) && (!empty || empty(t)),
+  );
 }

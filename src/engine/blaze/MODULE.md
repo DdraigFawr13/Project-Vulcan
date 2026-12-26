@@ -1,10 +1,10 @@
 # blaze
 
-Fires that spread by material and weather, and the water line that fights them (P8 Slice 6).
+Fires that spread, and the water line (P8 Slice 6).
 
 Detail: `docs/FIRE_AND_FAMINE.md`.
 
-- **Public API:** `index.ts`: `blazeSystem` (every minute, after raid, stream `blaze`), `blazeNow`, `burningNow`, `fireRung` (one person's minute of a fire, called by care `danger`), `throwTorch` (raid).
+- **Public API:** `index.ts`: `blazeSystem` (every minute, after raid, stream `blaze`), `blazeNow`, `burningNow`, `fetching` and `inFire` (care), `fireRung` (one person's minute of a fire, called by care `danger`), `throwTorch` (raid).
 - **Content:** `blaze.json` (`BLAZE_SCHEMAS`, schemas-blaze.ts): the fire table `things`; `cards.json` `fire`; tales `fire-*`; events `blaze.*`; memories `burned-out`, `fought-the-fire`, `pulled-from-fire`, `fire-*`.
 - **Begins (`spark.ts`, `begin.ts`):** a due `fire` threat (story, cause `dry`) waits for a real spark: a lit hearth in a thatched house nobody is in, or a worked `forge` or `oven` beside thatch. Lightning after `quietYear` (before it build `storms.ts` burns one roof). Raiders refused may fire an empty roof.
 - **Spreads (`spread.ts`, `things.ts`):** each minute what stands within `reach` of the fire (thatch, timber and wattle walls, ricks, woodpiles) may catch, once a fire: 1 in the table's minutes, slower for every bucket coming. A roof burned out goes with goods in it; burned walls are plans again; the house is a `burnt` row until both stand (build `isBurnt`: no bed is given in it).

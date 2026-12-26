@@ -195,6 +195,8 @@ export const defenceSystem: System = {
     const fire = forFire(world, state['ring']);
     if (fire && !(world.entities['blaze'] ?? []).some((b) => b['state'] === 'burning'))
       return standDown(ctx, ctx.content.fight.defence.words.fireOut);
+    // However long it burns, the bell stands until the fire is out.
+    if (fire && !foe) return;
     if (foe) Object.assign(state, { seenAt: world.tick, x: foe.x, y: foe.y });
     const last = Math.max(state['seenAt'] ?? 0, state['rungAt'] ?? 0);
     const words = ctx.content.fight.defence.words;

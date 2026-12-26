@@ -62,6 +62,7 @@ function end(ctx: SystemContext, t: EntityRow, how: 'burned' | 'quenched'): void
     const hay = (flock?.['hay'] as number) ?? 0;
     const lost = how === 'burned' ? hay : Math.floor(hay * share);
     if (flock) flock['hay'] = hay - lost;
+    t['goods'] = lost;
   } else t['goods'] = burnGoods(ctx, rectIn(t), ctx.rng(), pileGoods(content), b.pile.burn * share);
 }
 

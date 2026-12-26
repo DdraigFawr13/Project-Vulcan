@@ -1,7 +1,7 @@
 // Where fires come from (V-383 q1): the storyteller's fire day needs a real spark in a dry spell: a lit
 // hearth in a thatched house nobody is in, or a forge or oven worked beside thatch; lightning after
 // the quiet first year; and raiders refused, who may fire an empty roof, never one with someone in.
-import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
+import { streamFor, TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
 import { alive } from '../entity/index.ts';
 import { cheb } from '../core/index.ts';
 import { gapOf, housesOf, inRect, mainOf, piecesOf, rectOf, type Rect } from '../build/index.ts';
@@ -96,10 +96,11 @@ export function throwTorch(
   neighbour: string,
   cause: number,
 ): void {
-  if (!ctx.rng().chance(ctx.content.blaze.torch)) return;
+  if (!streamFor(ctx.world, 'blaze').chance(ctx.content.blaze.torch)) return;
   const spot = { ...at, w: 1, h: 1 };
-  const thing: Thing | undefined = thatchNow(ctx, (t) => !manned(ctx, t.ref)).sort(
-    (a, b) => gapOf(a, spot) - gapOf(b, spot) || a.ref - b.ref,
-  )[0];
+  const thing: Thing | undefined = thatchNow(
+    ctx,
+    (t) => skyNow(ctx.world, t) !== 'snow' && !manned(ctx, t.ref),
+  ).sort((a, b) => gapOf(a, spot) - gapOf(b, spot) || a.ref - b.ref)[0];
   if (thing) begin(ctx, { kind: 'torch', thing, by: 0, causes: [cause], neighbour });
 }

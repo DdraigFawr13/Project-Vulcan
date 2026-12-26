@@ -6,7 +6,7 @@
 // highest (woken if asleep) to bind it, and a hungry one someone to bring food (feed.ts). A carried person (or a body, burial.ts) moves with
 // whoever carries them.
 import { clockAt, type EntityRow, type WorldState } from '../core/index.ts';
-import { bedOwnedBy, houseAt, isBurnt, piecesOf } from '../build/index.ts';
+import { bedOwnedBy, houseAt, piecesOf } from '../build/index.ts';
 import {
   bedWords,
   bodiesOf,
@@ -25,7 +25,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { inSickHouse, toSickHouse } from './apart.ts';
 import { feeding, seekFeeders } from './feed.ts';
 import { predatorRung } from '../herding/index.ts';
-import { fireRung } from '../blaze/index.ts';
+import { fetching, fireRung, inFire } from '../blaze/index.ts';
 import { bellRung } from '../defence/index.ts';
 import { sew } from './surgery.ts';
 import { able, levelOf, people, practise, same, skillOf, spotOf, walkTo } from '../band/index.ts';
@@ -43,6 +43,7 @@ const free = (world: WorldState, q: EntityRow, p: EntityRow): boolean =>
   q.id !== p.id &&
   q['status'] === 'alive' &&
   !isDown(world, q.id) &&
+  !fetching(world, q.id) &&
   !CARE_JOBS.includes(q['job'] as string);
 
 /** Sets `q` to a care job for `p`, dropping what they carried and were working at. */
@@ -82,10 +83,9 @@ function bedFor(
     (i) => i['kind'] === content.life.cart.bedroll && i['state'] === 'laid',
   );
   const from = spotOf(p);
-  const burnt = own && houseAt(world, own['x'] as number, own['y'] as number);
-  const home = burnt && isBurnt(world, burnt.id) ? undefined : own;
-  for (const [b, isRoll] of [...sick.map((b) => [b, 0] as const), [home, 0], [roll, 1]] as const) {
-    if (!b || taken.has(b.id) || !canReach(content, world.map, from, spotOf(b))) continue;
+  for (const [b, isRoll] of [...sick.map((b) => [b, 0] as const), [own, 0], [roll, 1]] as const) {
+    if (!b || inFire(world, b) || taken.has(b.id) || !canReach(content, world.map, from, spotOf(b)))
+      continue;
     return { id: b.id, roll: isRoll, at: spotOf(b) };
   }
   return undefined;

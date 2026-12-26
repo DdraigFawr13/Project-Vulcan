@@ -1,7 +1,7 @@
 // Where people sleep (P3.7, P3.8, P5.14): which house a tile is in, whose home a house is, and the
 // free floor a bedroll is laid on. A home (P5.14) is a house with an `owner`: its owner and their
 // partner sleep there, and nobody else lays a bedroll in it.
-import { ownItems, entityOf, kinOf } from '../entity/index.ts';
+import { alive, ownItems, entityOf, kinOf } from '../entity/index.ts';
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import { itemsOf } from '../goods/index.ts';
 import type { Spot } from '../paths/index.ts';
@@ -160,7 +160,14 @@ export function refugeBed(
   content: EngineContent,
   p: EntityRow,
 ): Spot | undefined {
-  const taken = takenFloor(world);
+  // Where others sleep, or are walking to sleep, is theirs.
+  const abed = alive(world)
+    .filter((q) => q.id !== p.id && q['doing'] === 'sleep')
+    .map((q) => {
+      const at = (q['path'] as number[]).at(-1);
+      return at ?? (q['y'] as number) * world.map.width + (q['x'] as number);
+    });
+  const taken = takenFloor(world, abed);
   const rank = (h: EntityRow): number => {
     const owner = mainOf(world, h)['owner'] as number;
     return owner && kinOf(world, p, owner) ? 0 : owner ? 2 : 1;

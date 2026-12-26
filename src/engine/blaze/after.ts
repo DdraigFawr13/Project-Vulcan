@@ -2,29 +2,27 @@
 // roof; each remembers it, and by nature some blame whoever's fire it was, others forgive them.
 import { list, type EntityRow } from '../core/index.ts';
 import { alive, personOf, removeEntity, tableOf } from '../entity/index.ts';
-import {
-  bedOwnedBy,
-  builtHome,
-  houseAt,
-  houseCalled,
-  housesOf,
-  isBurnt,
-  plansFor,
-} from '../build/index.ts';
+import { bedOwnedBy, builtHome, houseAt, houseCalled, housesOf, plansFor } from '../build/index.ts';
 import { grown } from '../family/index.ts';
 import { traitsIn } from '../herding/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { placeOf } from './things.ts';
 
-/** Whether `p` has their bed or their home in a burnt house. */
-function homeless(ctx: SystemContext, p: EntityRow): boolean {
+/** Whether this fire took the roof or the walls of thing `t`. */
+const taken = (ctx: SystemContext, t: EntityRow): boolean =>
+  t['what'] === 'roof'
+    ? !housesOf(ctx.world).find((h) => h.id === t['ref'])?.['roof']
+    : t['what'] === 'walls' && t['ended'] === 'burned';
+
+/** Whether `p` has their bed or their home in a house of `lost`, those this fire took. */
+function homeless(ctx: SystemContext, p: EntityRow, lost: ReadonlySet<number>): boolean {
   const { world } = ctx;
   const bed = bedOwnedBy(world, p.id);
   const h = bed?.['z'] === 0 && houseAt(world, bed['x'] as number, bed['y'] as number);
-  if (h) return isBurnt(world, h.id);
+  if (h) return lost.has(h.id);
   const home = builtHome(world, p.id);
-  return !!home && isBurnt(world, home.id);
+  return !!home && lost.has(home.id);
 }
 
 /** How a lost or saved house is told: roofs burned, and those burned to the ground. */
@@ -35,7 +33,7 @@ function burnedWords(ctx: SystemContext, rows: readonly EntityRow[]): string {
   const places = (what: string) => [
     ...new Set(lost.filter((t) => t['what'] === what).map((t) => placeOf(world, t))),
   ];
-  const n = rows.filter((t) => t['what'] === 'roof' && isBurnt(world, t['ref'] as number));
+  const n = rows.filter((t) => t['what'] === 'roof' && taken(ctx, t));
   const roofs = new Set(n.map((t) => placeOf(world, t))).size;
   const head = !roofs
     ? words['burnedNone']!
@@ -55,7 +53,7 @@ function burnedWords(ctx: SystemContext, rows: readonly EntityRow[]): string {
 function outWords(
   ctx: SystemContext,
   blaze: EntityRow,
-  goods: number,
+  rows: readonly EntityRow[],
   fought: readonly EntityRow[],
   out: readonly EntityRow[],
 ): Record<'goods' | 'fought' | 'homeless', string> {
@@ -63,8 +61,14 @@ function outWords(
   const names = (rows: readonly EntityRow[]) => list(rows.map((p) => p['name'] as string));
   const buckets = String(Math.round((blaze['buckets'] as number) / 100));
   const say = words[out.length > 1 ? 'homeless' : 'homelessOne']!;
+  const told = (hay: boolean) => {
+    const n = rows
+      .filter((t) => (t['what'] === 'rick') === hay)
+      .reduce((sum, t) => sum + (t['goods'] as number), 0);
+    return n ? words[hay ? 'hay' : 'goods']!.replace('{count}', String(n)) : '';
+  };
   return {
-    goods: goods ? words['goods']!.replace('{count}', String(goods)) : '',
+    goods: told(false) + told(true),
     fought: fought.length
       ? words['fought']!.replace('{names}', names(fought)).replace('{buckets}', buckets)
       : words['alone']!,
@@ -78,8 +82,8 @@ export function putOut(ctx: SystemContext, blaze: EntityRow): void {
   const rows = tableOf(world, 'burning').filter((t) => t['blaze'] === blaze.id);
   const folk = alive(world);
   const fought = folk.filter((p) => (blaze['fought'] as number[]).includes(p.id));
-  const out = folk.filter((p) => homeless(ctx, p));
-  const goods = rows.reduce((n, t) => n + (t['goods'] as number), 0);
+  const lost = new Set(rows.filter((t) => taken(ctx, t)).map((t) => t['ref'] as number));
+  const out = folk.filter((p) => homeless(ctx, p, lost));
   const began = housesOf(world).find((h) => h.id === blaze['house']);
   const causes = [blaze['line'], ...rows.map((t) => t['line']), blaze['bell']] as number[];
   const line = ctx.emit('blaze.out', {
@@ -88,7 +92,7 @@ export function putOut(ctx: SystemContext, blaze: EntityRow): void {
     data: {
       at: began ? houseCalled(ctx, began) : '',
       burned: burnedWords(ctx, rows),
-      ...outWords(ctx, blaze, goods, fought, out),
+      ...outWords(ctx, blaze, rows, fought, out),
     },
   });
   Object.assign(blaze, { state: 'out', out: line });

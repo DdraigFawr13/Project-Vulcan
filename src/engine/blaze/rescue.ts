@@ -14,7 +14,7 @@ import { traitsIn, upAndAbout } from '../herding/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { burningNow } from './tables.ts';
+import { burningNow, fetching } from './tables.ts';
 
 /** The burning house row `p` is inside, if any. */
 export function insideFire(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
@@ -26,13 +26,14 @@ export function insideFire(ctx: SystemContext, p: EntityRow): EntityRow | undefi
   );
 }
 
-/** Open ground clear of the burning thing `t`. */
-function outOf(ctx: SystemContext, t: EntityRow): Spot | undefined {
+/** Open ground clear of the burning thing `t`, else the green: nobody is left inside. */
+function outOf(ctx: SystemContext, t: EntityRow): Spot {
   const r = rectOf(t);
   const by = ctx.content.blaze.out;
   const at = { x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) };
   const clear = { x: r.x - by, y: r.y - by, w: r.w + 2 * by, h: r.h + 2 * by };
-  return openNear(ctx, at, 12, greenOf(ctx.world), (x, y) => !inRect(clear, x, y));
+  const green = greenOf(ctx.world);
+  return openNear(ctx, at, 12, green, (x, y) => !inRect(clear, x, y)) ?? green;
 }
 
 /** Walking out of a burning house. */
@@ -44,14 +45,13 @@ export function getOut(ctx: SystemContext, p: EntityRow): boolean {
   }
   if ((p['path'] as number[]).length) return true;
   const to = outOf(ctx, t);
-  if (to && !walkTo(ctx, p, to)) Object.assign(p, to);
+  if (!walkTo(ctx, p, to)) Object.assign(p, to);
   return true;
 }
 
 /** `p` is out of the house, on the ground; one lying ill waits there to be carried to a bed. */
 function layOut(ctx: SystemContext, p: EntityRow, t: EntityRow, line: number): void {
-  const to = outOf(ctx, t);
-  if (to) Object.assign(p, to, { path: [] });
+  Object.assign(p, outOf(ctx, t), { path: [] });
   const b = bodyOf(ctx.world, p.id);
   if (b?.['down']) Object.assign(b, { bed: 0, roll: 0, carrier: 0, found: line });
 }
@@ -92,8 +92,17 @@ function nearGrown(ctx: SystemContext, p: EntityRow): EntityRow | undefined {
     .sort((a, b) => far(a) - far(b) || a.id - b.id)[0];
 }
 
-/** Those inside this minute: sleepers wake; a child who cannot walk is out at once; for a grown-up
- * who cannot, one bold or their kin, awake and near, goes in. */
+/** A child who cannot walk is out of a burning house at once, whoever has seen the fire. */
+export function childrenOut(ctx: SystemContext): void {
+  for (const p of alive(ctx.world)) {
+    if (!isDown(ctx.world, p.id) || grown(ctx.world, ctx.content, p)) continue;
+    const t = insideFire(ctx, p);
+    if (t) broughtOut(ctx, p, t, nearGrown(ctx, p));
+  }
+}
+
+/** Those inside this minute: sleepers wake; for a grown-up who cannot walk, one bold or their kin,
+ * awake, near and not already going in for another, goes in. */
 export function seekRescue(ctx: SystemContext, blaze: EntityRow): void {
   const { world, content } = ctx;
   for (const p of alive(world)) {
@@ -103,13 +112,10 @@ export function seekRescue(ctx: SystemContext, blaze: EntityRow): void {
       if (p['doing'] === 'sleep') p['doing'] = '';
       continue;
     }
-    if (!grown(world, content, p)) {
-      broughtOut(ctx, p, t, nearGrown(ctx, p));
-      continue;
-    }
     if (tableOf(world, 'bucket').some((b) => b['who'] === p.id)) continue;
     const q = alive(world)
       .filter((r) => r.id !== p.id && upAndAbout(ctx, r) && grown(world, content, r))
+      .filter((r) => !fetching(world, r.id))
       .filter((r) => cheb(spotOf(r), spotOf(p)) <= content.blaze.see.night)
       .filter((r) => kinOf(world, r, p.id) || traitsIn(ctx, r, content.wild.folk.bold).length)
       .sort((a, b) => cheb(spotOf(a), spotOf(p)) - cheb(spotOf(b), spotOf(p)) || a.id - b.id)[0];

@@ -22,7 +22,8 @@ import { contextFor } from '../sim/system.ts';
 import { begin, thatchNow } from './begin.ts';
 import { sparksNow, takeFireDay } from './spark.ts';
 import { blazeSystem } from './system.ts';
-import { blazeNow, burningNow } from './tables.ts';
+import { blazeNow, bucketOf, burningNow } from './tables.ts';
+import { answerFire, fireRung } from './water.ts';
 
 type World = ReturnType<typeof createWorld>;
 const sim = createSim(content);
@@ -159,13 +160,15 @@ describe('fires that spread', () => {
     const [out] = told(w, 'blaze.out');
     expect(out!.actors.length).toBeGreaterThan(0);
     expect(out!.actors).not.toContain(child.id);
-    expect(String(out!.data['fought'])).toMatch(/with \d+ buckets/);
+    expect(String(out!.data['fought'])).toMatch(/with [1-9]\d* buckets/);
+    // Water in time saves the thatch, which would burn for longer than this with nobody there.
+    expect(a['roof']).toBe('thatch');
     expect(w.entities['bucket'] ?? []).toEqual([]);
   });
 
   it('gets a sick child out at once and burns only a grown-up nobody fetches', () => {
     const { w, ctx } = valley();
-    const a = house(w, 0, 0);
+    const a = house(w, 3, 3);
     const [ill, child, ...rest] = alive(w);
     child!['born'] = (child!['born'] as number) + 500;
     for (const p of rest) p['status'] = 'away';
@@ -177,6 +180,10 @@ describe('fires that spread', () => {
       ensureBody(w, content, p)['down'] = 1;
     }
     light(ctx, a);
+    burnFor(w, 1);
+    // Before anyone has seen it.
+    expect(told(w, 'blaze.cry')).toHaveLength(0);
+    expect(told(w, 'blaze.rescued').map((e) => e.actors)).toEqual([[child!.id]]);
     burnFor(w, 200);
     const hurt = told(w, 'health.hurt');
     expect(hurt.map((e) => e.actors[0])).toEqual([ill!.id]);
@@ -186,6 +193,9 @@ describe('fires that spread', () => {
   it('offers the bell, which brings every able grown-up and shelters nobody', () => {
     const { w, ctx } = valley();
     light(ctx, house(w, 3, 3));
+    // Asleep beyond the smoke and out of sight: only the bell can bring them.
+    const from = greenOf(w);
+    for (const p of alive(w)) Object.assign(p, { x: from.x - 14, y: from.y - 4, z: 0 });
     cardSystem.run!(contextFor(w, sim, cardSystem));
     const card = openCards(w).find((c) => c['kind'] === 'fire')!;
     const plates = cardOf(w, content, card)!.plates;
@@ -211,5 +221,53 @@ describe('fires that spread', () => {
     expect(burningNow(w)).toEqual([]);
     defenceSystem.run!(contextFor(w, sim, defenceSystem));
     expect(told(w, 'defence.down').at(-1)!.data['why']).toBe('the fire is out');
+  });
+
+  it('sends one rescuer each to two who lie ill, and calls healers out of the line', () => {
+    const { w, ctx } = valley();
+    const a = house(w, 3, 3);
+    const [ill, sick, ...rest] = alive(w);
+    for (const [p, dx] of [
+      [ill!, 1],
+      [sick!, 3],
+    ] as const) {
+      Object.assign(p, { x: (a['x'] as number) + dx, y: (a['y'] as number) + 1, z: 0 });
+      ensureBody(w, content, p)['down'] = 1;
+    }
+    const by = { x: (a['x'] as number) + 2, y: (a['y'] as number) + 6, z: 0 };
+    for (const p of rest)
+      Object.assign(p, by, { traits: [...content.wild.folk.bold], doing: '', path: [] });
+    const blaze = light(ctx, a);
+    answerFire(ctx, blaze);
+    answerFire(ctx, blaze);
+    const goers = w.entities['bucket']!.filter((b) => b['role'] === 'rescue');
+    expect(goers.map((b) => b['who']).sort()).toEqual([ill!.id, sick!.id].sort());
+    expect(new Set(goers.map((b) => b['person'])).size).toBe(2);
+    // One in the line who is called to bind a wound leaves it.
+    const third = rest.find((p) => !goers.some((b) => b['person'] === p.id))!;
+    addEntity(w, 'bucket', {
+      ...{ blaze: blaze.id, person: third.id, role: 'line', x: by.x, y: by.y, who: 0 },
+    });
+    third['job'] = 'bind';
+    expect(fireRung(ctx, third)).toBe(false);
+    expect(bucketOf(w, third.id)).toBeUndefined();
+  });
+
+  it('counts only its own losses: an older shell makes nobody homeless again', () => {
+    const { w, ctx } = valley();
+    const [owner, ...rest] = alive(w);
+    const shell = house(w, 0, 0, 'wall-stone', owner!.id);
+    const other = house(w, 20, 0, 'wall-stone', rest[0]!.id);
+    sendAway(w);
+    light(ctx, shell);
+    burnFor(w, 400);
+    owner!['status'] = 'alive';
+    Object.assign(owner!, { x: (shell['x'] as number) - 12, y: shell['y'] });
+    light(ctx, other);
+    expect(thatchNow(ctx)).toEqual([]);
+    burnFor(w, 400);
+    const outs = told(w, 'blaze.out');
+    expect(outs).toHaveLength(2);
+    expect(outs[1]!.data['homeless']).toBe('');
   });
 });

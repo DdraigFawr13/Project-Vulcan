@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clickMap, phoneRules, settle } from './helpers';
 
-// P8 Slice 6 (V-434), in its own spec at 390 px. A real fire waits a year or more, so test mode
+// P8 Slice 6 (V-435), in its own spec at 390 px. A real fire waits a year or more, so test mode
 // sets the first thatched house alight ("Set a fire"): its flames are on the map, and its card
 // offers the bell, the Hearths law and nothing, with what each costs. How fire spreads and is
 // fought is blaze.test.ts. Set SHOTS=1 to save pictures to tmp/shots.

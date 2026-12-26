@@ -1,5 +1,6 @@
 // The rows of fires that spread (P8 Slice 6, V-383) and the reads others make of them.
 import type { EntityRow, WorldState } from '../core/index.ts';
+import { houseAt, isBurnt } from '../build/index.ts';
 import { tableOf, type Schemas } from '../entity/index.ts';
 
 export const BLAZE_TABLES: Schemas = {
@@ -39,3 +40,14 @@ export const burningNow = (world: WorldState): EntityRow[] =>
 /** The one answering a fire that `person` is, if they are. */
 export const bucketOf = (world: WorldState, person: number): EntityRow | undefined =>
   (world.entities['bucket'] ?? []).find((b) => b['person'] === person);
+
+/** Whether `person` is on the way into a burning house for someone. */
+export const fetching = (world: WorldState, person: number): boolean =>
+  bucketOf(world, person)?.['role'] === 'rescue';
+
+/** Whether piece `at` stands in a house that burns now or has burned out. */
+export function inFire(world: WorldState, at: EntityRow): boolean {
+  const h = at['z'] === 0 && houseAt(world, at['x'] as number, at['y'] as number);
+  if (!h) return false;
+  return isBurnt(world, h.id) || burningNow(world).some((t) => t['ref'] === h.id);
+}

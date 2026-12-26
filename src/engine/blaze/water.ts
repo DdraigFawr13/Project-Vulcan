@@ -11,8 +11,9 @@ import { grown } from '../family/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
 import { guardOn } from '../defence/index.ts';
 import { isNight, raidersIn, traitsIn, upAndAbout } from '../herding/index.ts';
+import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { getOut, insideFire, rescuing, seekRescue } from './rescue.ts';
+import { childrenOut, getOut, insideFire, rescuing, seekRescue } from './rescue.ts';
 import { blazeNow, bucketOf, burningNow } from './tables.ts';
 
 /** Work that goes on through a fire: the hurt are carried, bound and fed. */
@@ -72,7 +73,8 @@ function join(ctx: SystemContext, blaze: EntityRow, p: EntityRow): void {
   const taken = (x: number, y: number) =>
     tableOf(world, 'bucket').some((b) => b['x'] === x && b['y'] === y);
   const spot = openNear(ctx, at, 4, greenOf(world), (x, y) => !taken(x, y));
-  if (!spot) return;
+  // One cut off from the line by water stays at what they do.
+  if (!spot || !canReach(ctx.content, world.map, spotOf(p), spot)) return;
   addEntity(world, 'bucket', {
     ...{ blaze: blaze.id, person: p.id, role: 'line', x: spot.x, y: spot.y, who: 0 },
   });
@@ -82,24 +84,29 @@ function join(ctx: SystemContext, blaze: EntityRow, p: EntityRow): void {
   if (!fought.includes(p.id)) blaze['fought'] = [...fought, p.id];
 }
 
-/** The cry: the first awake grown-up who sees the fire calls out; then all who see or hear it and
- * are not timid come, and on the bell everyone able. */
-export function answerFire(ctx: SystemContext, blaze: EntityRow): void {
+/** The cry: the first awake grown-up who sees the fire calls out, and those in earshot come. */
+function cryOut(ctx: SystemContext, blaze: EntityRow): void {
   const { world, content } = ctx;
+  const seer = alive(world).find(
+    (p) => upAndAbout(ctx, p) && grown(world, content, p) && sees(ctx, p),
+  );
+  if (!seer) return;
+  blaze['cry'] = ctx.emit('blaze.cry', {
+    causes: [blaze['line'] as number],
+    actors: [seer.id],
+    data: { name: seer['name'] as string },
+  });
+  for (const p of alive(world))
+    if (cheb(spotOf(p), spotOf(seer)) <= content.wild.folk.cry.earshot) come(ctx, blaze, p);
+}
+
+/** Who answers this minute: children are out first, seen or not; then the cry; all who see the
+ * fire and are not timid come, and on the bell, cry or none, everyone able. */
+export function answerFire(ctx: SystemContext, blaze: EntityRow): void {
+  const { world } = ctx;
   smoke(ctx);
-  if (!blaze['cry']) {
-    const seer = alive(world).find(
-      (p) => upAndAbout(ctx, p) && grown(world, content, p) && sees(ctx, p),
-    );
-    if (!seer) return;
-    blaze['cry'] = ctx.emit('blaze.cry', {
-      causes: [blaze['line'] as number],
-      actors: [seer.id],
-      data: { name: seer['name'] as string },
-    });
-    for (const p of alive(world))
-      if (cheb(spotOf(p), spotOf(seer)) <= content.wild.folk.cry.earshot) come(ctx, blaze, p);
-  }
+  childrenOut(ctx);
+  if (!blaze['cry']) cryOut(ctx, blaze);
   // A raid in the town comes first (P8 Slice 5).
   if (raidersIn(world).length) return;
   for (const p of alive(world)) {
@@ -137,7 +144,11 @@ export function flowNow(ctx: SystemContext, blaze: EntityRow): number {
   const { people: per, near } = ctx.content.blaze.line;
   const there = tableOf(ctx.world, 'bucket').filter((b) => {
     const p = b['role'] === 'line' && personOf(ctx.world, b['person'] as number);
-    return p && cheb(spotOf(p), { x: b['x'] as number, y: b['y'] as number, z: 0 }) <= 1;
+    return (
+      p &&
+      p['doing'] === 'bucket' &&
+      cheb(spotOf(p), { x: b['x'] as number, y: b['y'] as number, z: 0 }) <= 1
+    );
   }).length;
   const r = rectOf(burningNow(ctx.world)[0]!);
   const way = gapOf({ x: blaze['wx'] as number, y: blaze['wy'] as number, w: 1, h: 1 }, r);
@@ -166,9 +177,11 @@ function fireMinute(ctx: SystemContext, p: EntityRow): boolean {
   if (mine?.['role'] === 'rescue') return rescuing(ctx, p, mine);
   if (insideFire(ctx, p)) return getOut(ctx, p);
   if (!mine) return false;
-  if (raidersIn(ctx.world).length) {
+  // Called from the line to the hurt, or raiders came: that comes first.
+  const care = CARE.includes(p['job'] as string);
+  if (care || raidersIn(ctx.world).length) {
     removeEntity(ctx.world, 'bucket', mine.id);
-    p['doing'] = '';
+    if (!care) p['doing'] = '';
     return false;
   }
   p['doing'] = 'bucket';
