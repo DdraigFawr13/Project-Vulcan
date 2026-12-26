@@ -86,3 +86,39 @@ Breaches brought on by hand in Anvil (days counted from the start of each run):
 
 - **Misses:** (1) no breach came by itself in these runs, so how often they come rests on the kind's weight and is left to the Phase 8 balance. (2) Nobody stood against any of them: they come at 01:00, few keep arms, and the feeding went unseen even with the bell rung. The tests see them fought and killed; these runs did not. (3) With no levers pulled a breach costs little: a beast or 40 vegetables a month.
 - **Saves** from before do not open (content and tables changed).
+
+## Build, the deepest level and the dead (V-442, 2026-12-26)
+
+The deepest level is mine `deep.ts`; the dead are engine module `host` (`src/engine/host/MODULE.md`), content `host.json`. Built as q4, q5 and the defaults, with these points settled in the build:
+
+- **Silver and gold** is one Stores row (none, some 10, plenty 40 of ore), None at the start. Above None the miners sink their deepest mine that can be reached on down; with no mine yet they say so and wait. A plan that goes on from a mine cannot be sent back: put the row to None. One search tunnel runs on each level at a time, so copper or tin does not hold the search below.
+- **The old dark:** a cave of 150 tiles or more on level 4 holds no beast. It wakes the dead once: every such hall down there is one old dark.
+- **What each seeks:** the robber of its grave if alive and at home, else its killer, else its own kin; if none has a house, or a child lives in it, the green. They walk from 21:00 to 05:00 and lie in their graves by day.
+- **Who meets them:** grown-ups up and about within 4 tiles, and the one sought, woken at the door. Each of the dead is met at most once a night, and those close together fight as one side. Kin are passed by.
+- **Burn and cairns act at the day's end,** on every grave whose dead still walk, 4 logs or 6 stone each as far as the store goes. The doc had them burned only as each is laid down, which would have made the law do nothing where nobody stands.
+- **The card** has three plates: Burn them, Raise cairns over the graves, Say nothing; each says its price.
+- **Not built:** real art (stand-ins until Slice 10).
+- **Burning** follows the law whatever the kin's faith. Those laid to rest never rise again.
+
+Measured on the build, 784 days, Silver and gold set to Some on day 336, nothing else touched (runs beside part 1's in `vulcan/p8-s7-build/`):
+
+| | `anvil/1` | `smoke/2` | `tallow/1` |
+| --- | --- | --- | --- |
+| Level 4 reached | day 398, the copper shaft | day 348, the copper adit | never: no mine was dug |
+| Ore held at the end | 20 silver | 0, after 11 search tunnels | 0 |
+| The old dark woken | day 433 | day 355 | never |
+| Who walked | 1, three nights, at a kinsman's door | 1, three nights, at a kinsman's door | nobody |
+| Hurt by the dead | nobody | nobody | nobody |
+| Breaches | 4 spiders, sign on day 460, up 3 times, a beast each | 0 | 0 |
+| Living at the end (part 1) | 14 (14) | 13 (14) | 10 (11) |
+
+Smoke's miners opened a second great hall on day 359 and the dead walked again; since then the old dark wakes once in a game.
+
+The dead woken by hand in Smoke on day 900, two graves:
+
+| Say nothing | The willing keep arms | Burn them | Raise cairns |
+| --- | --- | --- | --- |
+| walked three nights, one at a door, one on the green; nobody hurt | the same; one came and would not stand | both burned at the first day's end, 8 logs | both under cairns at the first day's end, 12 stone |
+
+- **Misses:** (1) A valley that digs no mine never goes deep, whatever the stores ask. (2) Level 4 paid once in two mines. (3) Kin are passed by and most folk are abed, so the dead mostly frighten: nobody was hurt in Smoke. Three raised by hand in Anvil were laid down the first night with one light wound. How hard they strike is left to the Phase 8 balance.
+- **Saves** from before do not open (content and tables changed).

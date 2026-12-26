@@ -4,7 +4,7 @@
   "more": "{n} more",
   "times": ["never", "once", "twice", "{n} times"],
   "counts": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
-  "skip": ["below.sign", "below.fed", "blaze.began", "outbreak.began", "famine.began", "raid.asked", "raid.answered", "raid.offered", "raid.stormed", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
+  "skip": ["below.sign", "below.woke", "below.fed", "blaze.began", "outbreak.began", "famine.began", "raid.asked", "raid.answered", "raid.offered", "raid.stormed", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
   "titles": { "season": "{Season} of year {year}: {title}", "year": "Year {year}: {title}", "quiet": "a quiet season", "quietYear": "a quiet year" },
   "sections": [
     { "id": "came", "max": 3, "lines": [
@@ -53,6 +53,11 @@
       { "event": "below.fought", "weight": 5, "title": "the valley stood against what came up from below" },
       { "event": "below.killed", "weight": 7, "title": "the valley killed {the} from below" },
       { "event": "below.walled", "weight": 5, "title": "the miners walled a cave up with {the} inside" },
+      { "event": "host.rose", "weight": 8, "title": "the dead rose from their graves: {why}" },
+      { "event": "host.fought", "weight": 5, "title": "the valley stood against its own dead" },
+      { "event": "host.laid", "weight": 5, "title": "{names} walked no more" },
+      { "event": "host.settled", "weight": 5, "title": "{names} {were} {how}, and will not rise" },
+      { "event": "host.over", "weight": 5, "title": "the dead walked no more" },
       { "event": "raid.camped", "weight": 7, "title": "the folk of {neighbour} camped in sight and asked tribute", "many": "{Times} raiders camped in sight and asked tribute: {list}.", "item": "{neighbour}" },
       { "event": "raid.came", "weight": 6, "title": "hungry folk of {neighbour} raided by night", "many": "{Times} hungry folk raided by night: {list}.", "item": "{neighbour}" },
       { "event": "raid.fought", "weight": 6, "title": "the valley stood against raiders" },
@@ -132,6 +137,7 @@
       { "event": "pasture.sited", "weight": 2, "one": "The colony laid out a pasture of {tiles} tiles {dir} of the green, with a fold and a hay meadow." },
       { "event": "mine.aditPlanned", "weight": 2, "many": "The miners planned {count} adits: {list}.", "item": "one for {metal} at the {seam} seam" },
       { "event": "mine.shaftPlanned", "weight": 2, "many": "The miners planned {count} shafts: {list}.", "item": "one for {metal} beside the {seam} seam" },
+      { "event": "mine.deepened", "weight": 4, "title": "the miners set out to sink the {was} mine to level {level}" },
       { "event": "map.levelReached", "weight": 4, "many": "{Count} levels below ground were reached: {list}.", "item": "level {level}" },
       { "event": "food.firstFine", "weight": 3, "title": "{name} cooked a fine meal", "many": "{Count} fine meals were cooked for the first time: {list}.", "item": "{what} by {name}" },
       { "event": "craft.firstFine", "weight": 3, "many": "{Count} pieces were made finer than ever before: {list}.", "item": "{what} by {name}", "title": "{name} made a {word} piece" },

@@ -147,7 +147,7 @@ export const LIFE_SCHEMAS = {
       // taking-up line ({m} is the metal). A seam in a face with `deep` rock behind gets an adit
       // (V-307), `aditWhy` its reason.
       ...{ near: count, avoid: count, walk: num({ min: 1 }), search: count },
-      ...{ why: text, deep: count, aditWhy: text },
+      ...{ why: text, deep: count, aditWhy: text, deepWhy: text },
       words: obj({ sink: text, tunnel: text, search: text, mine: text, clay: text, cellar: text }),
       // A shaft over `pack` tiles out (V-227), or a way over `pack` steps (V-231), takes `days` of food.
       ...{ pack: count, days: count, wait: count },

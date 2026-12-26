@@ -20,11 +20,11 @@ export const belowSystem: System = {
   emits: [
     ...['below.bones', 'below.sign', 'below.up', 'below.fought', 'below.fed', 'below.killed'],
     ...['below.gone', 'below.order', 'below.wallLaid', 'below.walled', 'below.wallShort'],
-    ...['below.wallTaken', 'below.opened', 'below.left'],
+    ...['below.wallTaken', 'below.opened', 'below.left', 'below.woke'],
   ],
   // The Caves order (`wall` 1: Wall up) and its line, the last line read, the order under which
-  // stone was said to be short, and the last cave's walled line.
-  initialState: { wall: 0, order: 0, seen: 0, short: 0, shut: 0 },
+  // stone was said to be short, the last cave's walled line, and 1 once the old dark is woken.
+  initialState: { wall: 0, order: 0, seen: 0, short: 0, shut: 0, woke: 0 },
   refs: ['order', 'shut'],
   commands: {
     setCaves: (ctx, command, cause) => setCaves(ctx, command.data, cause),

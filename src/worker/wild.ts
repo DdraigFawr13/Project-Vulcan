@@ -26,6 +26,7 @@ import {
   type WorldState,
 } from '../engine/index.ts';
 import { beastPage, beastsView } from './beastview.ts';
+import { walkerPage, walkersView } from './hostview.ts';
 import { flockPlate } from './flock.ts';
 import { keptPage } from './flockpage.ts';
 import type { LedgerLine, TileView } from './protocol.ts';
@@ -47,7 +48,8 @@ const COMPASS = [
   'north-west',
 ];
 
-/** The live animals on the surface, then any beasts up from below. */
+/** The live animals on the surface, then any beasts up from below and the
+ * restless dead. */
 export function animalsView(world: WorldState): AnimalView[] {
   const wild = animalsOf(world).map((a): AnimalView => ({
     id: a.id,
@@ -57,7 +59,7 @@ export function animalsView(world: WorldState): AnimalView[] {
     facing: a['facing'] === 'w' ? 'w' : 'e',
     moving: (a['path'] as number[]).length > 0 || a['state'] === 'flee',
   }));
-  return [...wild, ...beastsView(world)];
+  return [...wild, ...beastsView(world), ...walkersView(world)];
 }
 
 /** Remembers the animals last sent: `next` gives the list only when it differs from that. */
@@ -139,7 +141,7 @@ function lastTwo(world: WorldState, id: unknown, lineOf: LineOf): LedgerLine[] {
 /** The page of the herd or pack animal `id` belongs to; undefined once it is gone. */
 export function animalPage(world: WorldState, id: number, lineOf: LineOf): AnimalPage | undefined {
   const animal = entityOf(world, 'animal', id);
-  if (!animal) return beastPage(world, id, lineOf);
+  if (!animal) return beastPage(world, id, lineOf) ?? walkerPage(world, id, lineOf);
   const herd = animal['herd'] ? entityOf(world, 'herd', animal['herd'] as number) : undefined;
   if (herd?.['kept']) return keptPage(world, animal, herd, lineOf);
   return herd ? herdPage(world, id, herd, lineOf) : packPage(world, id, animal, lineOf);

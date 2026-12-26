@@ -126,6 +126,8 @@ export interface WorkDef {
     /** Rock behind a face that takes an adit (V-307), and an adit plan's reason. */
     deep: number;
     aditWhy: string;
+    /** Why the deepest mine is sunk on down to silver and gold (V-434 q4). */
+    deepWhy: string;
     words: Record<'sink' | 'tunnel' | 'search' | 'mine' | 'clay' | 'cellar', string>;
     /** V-227: tiles from the green past which a miner packs food for `days` and a bedroll; days a
      * plan is held with nothing sunk before the next free miner may take it; why a plan not begun

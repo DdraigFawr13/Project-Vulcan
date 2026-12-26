@@ -86,6 +86,13 @@ export const GOODS = {
   'copper-ingot': ingots('needle light'),
   'tin-ingot': ingots(steel),
   'bronze-ingot': ingots(weld),
+  // Two rough lumps, one of each metal, as dug.
+  'silver-gold': [
+    ['M8 78L14 50 34 40 52 52 56 78Z', steel],
+    ['M22 60L32 50 42 60 34 68Z', cream],
+    ['M44 78L48 44 68 28 88 42 94 78Z', weld],
+    ['M62 54L72 42 82 54 72 64Z', cream],
+  ],
   herbs: [
     [block(46, 44, 7, 48), wood],
     ['M50 50C30 52 14 40 10 22C30 20 46 30 50 50Z', oak],

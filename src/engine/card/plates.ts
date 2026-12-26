@@ -17,6 +17,7 @@ import { openDens, wallsOrdered } from '../below/index.ts';
 import { tableOf } from '../entity/index.ts';
 import { buildWantOf, WORK_KIND } from '../build/index.ts';
 import { haveOf } from '../goods/index.ts';
+import { cairnsOrdered, hostNow } from '../host/index.ts';
 import { lawDef, settingOf } from '../law/index.ts';
 import { recordOf } from '../log/index.ts';
 import { mayHalve } from '../asks/index.ts';
@@ -145,6 +146,10 @@ const cavesCommand = ({ world, content, plate }: LeverArgs): Made =>
   wallsOrdered(world) !== (plate.to === 'wall') &&
   openDens(world, content).length > 0 && { kind: 'setCaves', data: { order: plate.to! } };
 
+/** The order to raise cairns over the graves of the dead who walk (P8 Slice 7), once. */
+const cairnsCommand = ({ world }: LeverArgs): Made =>
+  !!hostNow(world) && !cairnsOrdered(world) && { kind: 'cairnGraves', data: {} };
+
 /** Said on a card that offers the moot (V-406): a first-time player does not know the word. */
 const MOOT = ' The moot is where all the grown-ups meet to talk.';
 
@@ -160,6 +165,7 @@ const LEVER_COMMANDS: Record<CardLever, (a: LeverArgs) => Made> = {
   secret: secretCommand,
   bell: bellCommand,
   caves: cavesCommand,
+  cairns: cairnsCommand,
 };
 
 /** The command a plate makes now, or undefined when it would change nothing (or is Say nothing). */

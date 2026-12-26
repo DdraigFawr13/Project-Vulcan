@@ -38,6 +38,7 @@
     {"id": "bite", "wound": "bite", "reach": 1, "severities": [55, 38, 7], "parts": [{"id": "left-leg", "weight": 25}, {"id": "right-leg", "weight": 25}, {"id": "left-arm", "weight": 18}, {"id": "right-arm", "weight": 17}, {"id": "body", "weight": 10}, {"id": "head", "weight": 5}]},
     {"id": "tusks", "wound": "pierced", "reach": 1, "severities": [40, 45, 15]},
     {"id": "fists", "wound": "break", "reach": 1, "severities": [90, 10, 0]},
+    {"id": "dead-hands", "wound": "break", "reach": 1, "severities": [70, 27, 3]},
     {"id": "axe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
     {"id": "sickle", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
     {"id": "hoe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},

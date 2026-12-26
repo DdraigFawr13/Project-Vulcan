@@ -41,6 +41,7 @@ const fixtureContent: EngineContent = {
   blaze: content.blaze,
   outbreak: content.outbreak,
   below: content.below,
+  host: content.host,
   famine: content.famine,
   pastimes: content.pastimes,
   leans: content.leans,

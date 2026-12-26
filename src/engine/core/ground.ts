@@ -22,6 +22,9 @@ export interface FeatureDef {
     /** The colour word of its seam where it shows in a rock face ("rust", V-215); a vein
      * without one is never prospected for. */
     seam?: string;
+    /** The Stock plate that wants its ore itself, unsmelted and dug down to (silver and gold,
+     * V-434 q4); a vein without one is mined for its ingot's plate. */
+    plate?: string;
   };
 }
 

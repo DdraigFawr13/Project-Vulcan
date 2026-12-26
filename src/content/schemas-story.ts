@@ -115,6 +115,7 @@ export const STORY_SCHEMAS = {
                 'secret',
                 'bell',
                 'caves',
+                'cairns',
               ),
             ),
             law: opt(text),

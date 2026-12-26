@@ -229,6 +229,7 @@ describe('carpentry and furniture', () => {
       ...['ringBell', 'setSafe'],
       // The miners' standing order for caves (P8 Slice 7, V-434): every cave, no cave or miner named.
       'setCaves',
+      'cairnGraves', // P8 Slice 7: stones over every grave the dead rose from
       // Decision cards (8P Slice 2, V-390): an answer kept, and a secret the valley hears; nobody acts.
       ...['chooseCard', 'hearSecret'],
       // The founding promise and a season's aim (8P Slice 5, V-418): the valley's word and its levers; nobody named.
@@ -251,6 +252,7 @@ describe('carpentry and furniture', () => {
       'showRaid', // P8 Slice 5: a raid begun at once, test mode only
       'showFire', // P8 Slice 6: a house on fire, test mode only
       'showBreach', // P8 Slice 7: beasts up from below, test mode only
+      'wakeDead', // P8 Slice 7: the restless dead, test mode only
     ];
     const kinds = SYSTEMS.flatMap((s) => Object.keys(s.commands ?? {}));
     expect(kinds.filter((k) => !levers.includes(k) && !tools.includes(k))).toEqual([]);

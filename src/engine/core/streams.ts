@@ -44,5 +44,6 @@ export const STREAMS = [
   'outbreak',
   'famine',
   'below',
+  'host',
 ] as const;
 export type StreamName = (typeof STREAMS)[number];

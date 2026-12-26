@@ -1,7 +1,7 @@
 // The shaft table and what the colony wants of each metal (V-086, V-087).
 import type { EngineContent, EntityRow, WorldState } from '../core/index.ts';
 import type { Schemas } from '../entity/index.ts';
-import { haveOf, ingotWant } from '../goods/index.ts';
+import { haveOf, ingotWant, wantOf } from '../goods/index.ts';
 
 export const MINE_TABLES: Schemas = {
   /** `to`: the level of the vein; `state`: one of `SHAFT_STATES`; `depth`: the deepest level sunk
@@ -42,11 +42,24 @@ export const shaftsOf = (world: WorldState): EntityRow[] => world.entities['shaf
 export const shaftFor = (world: WorldState, metal: string): EntityRow | undefined =>
   shaftsOf(world).find((s) => s['metal'] === metal && !GONE.includes(s['state'] as string));
 
-/** The metals that can be mined and smelted: veins (feature ids) whose ingot has a Stock plate. */
+/** The Stock plate a metal is mined for: its ingot's, or the one its vein names (silver and gold
+ * share a row for their ore, V-434 q4). */
+export const plateOf = (content: EngineContent, metal: string): string =>
+  content.features.find((f) => f.id === metal)?.vein?.plate ?? `${metal}-ingot`;
+
+/** The metals that can be mined: veins (feature ids) with a Stock plate. Silver and gold come first:
+ * their row starts at None, so someone asked for them, and worn tools want copper without end. */
 export const metalsOf = (content: EngineContent): readonly string[] =>
-  content.features
-    .filter((f) => f.kind === 'vein' && content.work.stock.some((s) => s.good === `${f.id}-ingot`))
+  [...content.features]
+    .sort((a, b) => Number(!!b.vein?.plate) - Number(!!a.vein?.plate))
+    .filter(
+      (f) => f.kind === 'vein' && content.work.stock.some((s) => s.good === plateOf(content, f.id)),
+    )
     .map((f) => f.id);
+
+/** Whether a metal lies too deep to show in any rock face: it is dug down to, never prospected. */
+export const isDeep = (content: EngineContent, metal: string): boolean =>
+  !!content.features.find((f) => f.id === metal)?.vein?.plate;
 
 /** The ore item of a metal. */
 export const oreOf = (content: EngineContent, metal: string): string =>
@@ -66,6 +79,11 @@ export function oreShort(
   metal: string,
   kept?: Map<string, number>,
 ): number {
+  // Silver and gold are wanted as ore, on one row together.
+  if (isDeep(content, metal)) {
+    const plate = plateOf(content, metal);
+    return Math.max(0, wantOf(world, content, plate) - haveOf(world, content, plate));
+  }
   const ore = oreOf(content, metal);
   const r = content.metal.recipes.find((x) => x.id === metal);
   const per = r ? (r.inputs.find((i) => i.kind === ore)?.count ?? 0) / r.out : 0;

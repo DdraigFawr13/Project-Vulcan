@@ -11,6 +11,7 @@ import type { BlazeDefs } from './blaze.ts';
 import type { FamineDefs } from './famine.ts';
 import type { OutbreakDefs } from './outbreak.ts';
 import type { BelowDefs } from './below.ts';
+import type { HostDefs } from './host.ts';
 import type { StrangersDefs } from './strangers.ts';
 import type { LampDefs } from './lamp.ts';
 import type { ClothesDefs } from './clothes.ts';
@@ -55,6 +56,7 @@ export interface EngineContent
     FamineDefs,
     OutbreakDefs,
     BelowDefs,
+    HostDefs,
     FlockDefs,
     StrangersDefs,
     LampDefs,

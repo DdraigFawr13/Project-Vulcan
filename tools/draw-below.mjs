@@ -1,7 +1,7 @@
 // Draws the stand-ins for what comes up from below (P8 Slice 7, V-434; docs/ART.md): into
-// art/src/sprites-wild/ `animal.<giant-spider|twrch|afanc>.<e|w>.<0|1>` (side view facing east,
+// art/src/sprites-wild/ `animal.<giant-spider|twrch|afanc|dead>.<e|w>.<0|1>` (side view facing east,
 // `w` its mirror, two walk frames), and into art/src/tiles-world/ `tile.cave-wall.1` (laid stone).
-// Colours only from art/palette.gpl, 1 px ink outline on the beasts, no randomness.
+// `dead` is one of the restless dead (part 2). Colours only from art/palette.gpl, 1 px ink outline on the beasts, no randomness.
 // Usage: node tools/draw-below.mjs, then node tools/pack-sheet.mjs sprites-wild tiles-world
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -66,6 +66,27 @@ function afanc(s, f, p) {
   for (let x = 8; x <= 18; x += 3) s.put(x, 14, p['needle dark']);
 }
 
+/** One of the dead in a grave shroud: bowed head, arms held out before them, trailing hem. */
+function dead(s, f, p) {
+  const [cloth, light, dark] = [p['limestone dark'], p.bone, p['rock light']];
+  s.rect(12, 14, 8, 12, cloth);
+  s.rect(12, 14, 2, 12, dark);
+  s.rect(18, 15, 1, 10, light);
+  for (const [x, dx] of [
+    [12, f ? -1 : 0],
+    [17, f ? 1 : 0],
+  ])
+    s.rect(x + dx, 25, 3, 5, cloth);
+  s.line(11, 25, 9 - f, 29, dark);
+  s.line(12, 24, 10 - f, 29, cloth);
+  s.ell(18, 9, 4, 4.4, cloth, light, dark);
+  s.rect(19, 9, 3, 3, p.darkness);
+  s.put(20, 10, p['sand light']);
+  for (const y of [15, 16]) s.line(17, y, 25, y + f, y === 15 ? light : cloth);
+  s.rect(25, 15 + f, 2, 2, p.bone);
+  for (const y of [18, 21, 24]) s.line(12, y, 19, y - 1, dark);
+}
+
 /** Uneven courses of pale stone, tight to every edge. */
 function wall(p) {
   const s = surface();
@@ -92,7 +113,7 @@ function wall(p) {
 
 export function belowSprites(p = readPalette()) {
   const frames = {};
-  for (const [id, draw] of Object.entries({ 'giant-spider': spider, twrch: boar, afanc }))
+  for (const [id, draw] of Object.entries({ 'giant-spider': spider, twrch: boar, afanc, dead }))
     for (const f of [0, 1]) {
       const s = surface();
       draw(s, f, p);
