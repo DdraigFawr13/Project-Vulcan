@@ -19,7 +19,7 @@ import { strikersIn, upAndAbout } from '../herding/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { needOf } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { inMilitia } from './militia.ts';
+import { inMilitia, isHunter } from './militia.ts';
 import { armUp } from './rack.ts';
 import { nearestHouse, refugeFor, type Shelter } from './refuge.ts';
 
@@ -76,7 +76,8 @@ function leaderOf(ctx: SystemContext, child: EntityRow, ring: number): EntityRow
   const parent = (q: EntityRow) => (q.id === child['mother'] || q.id === child['father'] ? 0 : 1);
   return people(world)
     .filter((q) => q.id !== child.id && upAndAbout(ctx, q) && grown(world, content, q))
-    .filter((q) => !inMilitia(world, content, q) && far(q) <= content.fight.carry.near)
+    .filter((q) => !inMilitia(world, content, q) && !isHunter(content, q))
+    .filter((q) => far(q) <= content.fight.carry.near)
     .filter((q) => !BUSY.includes(q['doing'] as string) && !CARE.includes(q['job'] as string))
     .filter((q) => !(state[`bell${q.id}`] === ring && state[`bellLed${q.id}`]))
     .sort((a, b) => parent(a) - parent(b) || far(a) - far(b) || a.id - b.id)[0];
@@ -208,6 +209,6 @@ export function bellRung(ctx: SystemContext, p: EntityRow): boolean {
   wake(ctx, p);
   // Carrying or tending the hurt goes on (care.ts).
   if (!upAndAbout(ctx, p) || CARE.includes(p['job'] as string)) return false;
-  if (inMilitia(ctx.world, ctx.content, p)) return muster(ctx, p, ring);
+  if (isHunter(ctx.content, p) || inMilitia(ctx.world, ctx.content, p)) return muster(ctx, p, ring);
   return goIn(ctx, p, ring);
 }

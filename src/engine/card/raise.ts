@@ -11,9 +11,11 @@ import {
   TICKS_PER_DAY,
   type CardKindDef,
   type EngineContent,
+  type EntityRow,
   type SimEvent,
   type WorldState,
 } from '../core/index.ts';
+import { dragonAsks, dragonOf } from '../dragon/index.ts';
 import { addEntity, tableOf } from '../entity/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -90,12 +92,15 @@ function noteFeud(world: WorldState, e: SimEvent): void {
   addEntity(world, 'feud', { line: e.id, a: e.actors[0]!, b: e.actors[1]!, at: e.tick, done: 0 });
 }
 
-/** Open cards left `open` days lapse, unanswered (a headless run, or a card nobody saw). */
+/** Open cards left `open` days lapse, unanswered (a headless run, or a card nobody saw); a
+ * dragon's as soon as it is gone. */
 export function lapseCards(world: WorldState, content: EngineContent): void {
+  const old = (r: EntityRow) =>
+    world.tick - (r['at'] as number) >= content.cards.open * TICKS_PER_DAY;
   for (const r of tableOf(world, 'card'))
     if (
       r['state'] === 'open' &&
-      world.tick - (r['at'] as number) >= content.cards.open * TICKS_PER_DAY
+      (old(r) || (r['kind'] === 'dragon' && !dragonAsks(dragonOf(world))))
     )
       r['state'] = 'lapsed';
 }

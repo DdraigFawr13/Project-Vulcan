@@ -45,6 +45,7 @@ import { FAMINE_SCHEMAS } from './schemas-famine';
 import { OUTBREAK_SCHEMAS } from './schemas-outbreak';
 import { BELOW_SCHEMAS } from './schemas-below';
 import { HOST_SCHEMAS } from './schemas-host';
+import { DRAGON_SCHEMAS } from './schemas-dragon';
 import { WORLD_SCHEMAS } from './schemas-world';
 
 export const SCHEMAS = {
@@ -68,6 +69,7 @@ export const SCHEMAS = {
   ...OUTBREAK_SCHEMAS,
   ...BELOW_SCHEMAS,
   ...HOST_SCHEMAS,
+  ...DRAGON_SCHEMAS,
   ...FAMINE_SCHEMAS,
   ...FLOCK_SCHEMAS,
   ...STRANGERS_SCHEMAS,

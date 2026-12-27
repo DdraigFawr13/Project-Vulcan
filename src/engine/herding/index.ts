@@ -9,5 +9,5 @@ export { endHunt, hunting, takeUpHunting, tracksMinute } from './hunt.ts';
 export { fightRaid, type RaidFight } from './raid.ts';
 export { fightRaiders, type FoeKind, type RaidersFought, type RaidSide } from './raiders.ts';
 export { traitsIn } from './courage.ts';
-export { foesIn, partyOf, strikersIn } from './raidfoes.ts';
+export { foesIn, partyOf, robbersIn, strikersIn } from './raidfoes.ts';
 export { isWatchFire, lateUntil, watching } from './watch.ts';

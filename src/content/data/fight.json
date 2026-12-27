@@ -41,6 +41,7 @@
     {"id": "tusks", "wound": "pierced", "reach": 1, "severities": [40, 45, 15]},
     {"id": "fists", "wound": "break", "reach": 1, "severities": [90, 10, 0]},
     {"id": "dead-hands", "wound": "break", "reach": 1, "severities": [70, 27, 3]},
+    {"id": "dragon", "wound": "burn", "reach": 3, "severities": [40, 45, 15]},
     {"id": "flame", "wound": "burn", "reach": 3, "severities": [45, 40, 15]},
     {"id": "axe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
     {"id": "sickle", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
@@ -90,7 +91,8 @@
     "lone": 33,
     "foes": {
       "below": {"fire": "runs"},
-      "host": {"fire": "falls", "not": ["falter"]}
+      "host": {"fire": "falls", "not": ["falter"]},
+      "dragon": {"not": ["flame_lash", "falter"]}
     },
     "reach": {
       "fire": "a storm of fire",

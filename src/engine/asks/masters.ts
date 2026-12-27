@@ -11,6 +11,7 @@
 // from it (discover brought.ts), and the band talks them over; one who stays keeps their way.
 // A master who dies during the stay leaves no line and no hint.
 import {
+  type EngineContent,
   clockAt,
   list,
   type EntityRow,
@@ -18,6 +19,7 @@ import {
   type RngStream,
 } from '../core/index.ts';
 import { famePercent, knownOf, namesOf, walkIn, type Walker } from '../band/index.ts';
+import { isHunter } from '../defence/index.ts';
 import { knowersOf } from '../discover/index.ts';
 import { people, tableOf, ofPerson } from '../entity/index.ts';
 import { pronouns } from '../health/index.ts';
@@ -28,9 +30,11 @@ import { addAsk } from './asks.ts';
 
 const DAY = 1440;
 
-/** A master on the road, at the green, staying the season or being talked over. */
-export const about = (p: EntityRow): boolean =>
+/** A master on the road, at the green, staying the season or being talked over; a hunter come for
+ * a price on a dragon's head (P8 Slice 9) keeps none of them away. */
+export const about = (content: EngineContent, p: EntityRow): boolean =>
   !!p['master'] &&
+  !isHunter(content, p) &&
   (p['status'] === 'stranger' || (p['status'] === 'alive' && (p['guest'] as number) > 0));
 
 /** The kind of master, among those with a way nobody living knows: a trade, or the scholar with
@@ -88,7 +92,7 @@ export function mastersCome(ctx: SystemContext, last: number): number {
   const c = clockAt(world.tick, content.calendar);
   if (c.year < m.from || c.year === last || c.day !== 1 || !m.months.includes(c.month)) return last;
   if (c.hour !== content.strangers.draw.hour || c.minute !== 0) return last;
-  if (people(world).some(about)) return last;
+  if (people(world).some((p) => about(content, p))) return last;
   const rng = ctx.rng();
   const odds = m.odds + Math.floor((famePercent(world, content) * m.fame) / 100);
   if (rng.int(100) >= odds) return last;

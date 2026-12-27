@@ -6,6 +6,7 @@ import {
   type EngineContent,
   type SimEvent,
   type WorldState,
+  yearTicks,
 } from '../core/index.ts';
 import { alive, personName } from '../entity/index.ts';
 import { settingOf } from '../law/index.ts';
@@ -16,9 +17,6 @@ import { askedPromises } from './draw.ts';
 import { stillBroken, tallyWords } from './judge.ts';
 import { brokenHow, mayPromise, yearStart } from './promise.ts';
 import { aimDef, aimRow, fill, promiseDef, promiseRow } from './tables.ts';
-
-const yearTicks = (content: EngineContent): number =>
-  content.calendar.daysPerMonth * content.calendar.monthsPerYear * TICKS_PER_DAY;
 
 export interface PromiseCard {
   kicker: string;

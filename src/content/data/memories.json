@@ -228,5 +228,8 @@
   {"id":"fire-forgiven","mood":2,"decayDays":28,"text":"Told {about} the fire could have been anyone's","weight":2},
   {"id":"fire-shame","mood":-10,"decayDays":84,"text":"It was my fire that did it","weight":7,"thoughts":["If I had only banked it."]},
 {"id":"sickness-year","mood":-6,"decayDays":336,"text":"The sickness took some of us","weight":7,"thoughts":["I still listen for the coughing at night."]},
-{"id":"hungry-year","mood":-6,"decayDays":336,"text":"Lived through the hungry year","weight":7,"thoughts":["I count the sacks before I sleep.","Nobody who was here wastes a crust."]}
+{"id":"hungry-year","mood":-6,"decayDays":336,"text":"Lived through the hungry year","weight":7,"thoughts":["I count the sacks before I sleep.","Nobody who was here wastes a crust."]},
+  {"id":"saw-dragon","mood":-8,"decayDays":28,"text":"Saw the dragon come down","weight":6,"thoughts":["I still look up when a cloud goes over.","It was bigger than the hall."]},
+  {"id":"fed-dragon","mood":-5,"decayDays":28,"text":"They fed the dragon from our store","weight":3,"thoughts":["We work all summer, and for what?"]},
+  {"id":"dragon-slain","mood":15,"decayDays":336,"text":"The dragon died here","weight":8,"thoughts":["I was there when it fell."]}
 ]

@@ -14,6 +14,7 @@ import type {
   WorldState,
 } from '../core/index.ts';
 import { openDens, wallsOrdered } from '../below/index.ts';
+import { canPrice, carriersOf, dragonAsks, dragonOf, hasPrice } from '../dragon/index.ts';
 import { tableOf } from '../entity/index.ts';
 import { buildWantOf, WORK_KIND } from '../build/index.ts';
 import { haveOf } from '../goods/index.ts';
@@ -150,6 +151,18 @@ const cavesCommand = ({ world, content, plate }: LeverArgs): Made =>
 const cairnsCommand = ({ world }: LeverArgs): Made =>
   !!hostNow(world) && !cairnsOrdered(world) && { kind: 'cairnGraves', data: {} };
 
+/** A dragon's price laid out (P8 Slice 9), while it waits for one, there is something to give and
+ * someone willing to carry it. */
+function layCommand({ world, content }: LeverArgs): Made {
+  const d = dragonOf(world);
+  if (!dragonAsks(d) || !hasPrice(d) || !carriersOf(world, content).willing.length) return false;
+  return { kind: 'layPrice', data: {} };
+}
+
+/** A price set on a dragon's head, while none stands and the goods are there. */
+const bountyCommand = ({ world, content }: LeverArgs): Made =>
+  canPrice({ world, content }) && { kind: 'setPrice', data: {} };
+
 /** Said on a card that offers the moot (V-406): a first-time player does not know the word. */
 const MOOT = ' The moot is where all the grown-ups meet to talk.';
 
@@ -166,6 +179,8 @@ const LEVER_COMMANDS: Record<CardLever, (a: LeverArgs) => Made> = {
   bell: bellCommand,
   caves: cavesCommand,
   cairns: cairnsCommand,
+  lay: layCommand,
+  bounty: bountyCommand,
 };
 
 /** The command a plate makes now, or undefined when it would change nothing (or is Say nothing). */

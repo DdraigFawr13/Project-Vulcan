@@ -14,6 +14,8 @@ export interface RaidSide {
   strike: number;
   at: { x: number; y: number };
   cause: number;
+  /** Who stands whatever they weigh: a hunter who came to. */
+  sworn?: number;
   /** What they are when not a neighbour's raiders: beasts from below (P8 Slice 7). */
   foe?: FoeKind;
 }
@@ -29,6 +31,9 @@ export interface FoeKind {
   harm: string;
   /** Deep wounds it carries from fights before, for a great beast. */
   hurt?: number;
+  /** A dragon (P8 Slice 9): of the blows that land, how many in 100 its scales turn, and of the
+   * mortal ones how many in 100 are its death; it loses heart to wounds, never to numbers. */
+  scales?: { hide: number; kills: number };
 }
 
 /** The fight as it goes: raiders still up, those still holding, what was said, blows taken. */
@@ -51,12 +56,12 @@ export interface Bout {
 export const sevIndex = (ctx: SystemContext, b: Blow): number =>
   ctx.content.health.severities.findIndex((s) => s.id === b.severity);
 
-/** "a deep wound to the arm". */
-export function woundOf(ctx: SystemContext, b: Blow): string {
+/** "a deep wound to the arm"; in `words` of its own for a foe without our parts. */
+export function woundOf(ctx: SystemContext, b: Blow, words?: string): string {
   const h = ctx.content.health;
   const part = h.parts.find((x) => x.id === b.part)?.name ?? b.part;
   const severity = h.severities.find((s) => s.id === b.severity)?.name ?? b.severity;
-  return fill(ctx.content.raids.words['wound']!, { severity, part });
+  return fill(words ?? ctx.content.raids.words['wound']!, { severity, part });
 }
 
 /** One of the foes still up, by the fight's stream; undefined when none is. */
@@ -72,7 +77,8 @@ export function strikeFoe(ctx: SystemContext, bout: Bout, target: EntityRow, b: 
   target['hurt'] = b.severity;
   const taken = (bout.hurt.get(target.id) ?? 0) + 1;
   bout.hurt.set(target.id, taken);
-  if (!b.mortal && taken < bout.foe.tough) return;
-  target['state'] = b.mortal ? 'dead' : 'down';
+  const mortal = b.mortal && (!bout.foe.scales || bout.rng.int(100) < bout.foe.scales.kills);
+  if (!mortal && taken < bout.foe.tough) return;
+  target['state'] = mortal ? 'dead' : 'down';
   bout.up.delete(target.id);
 }

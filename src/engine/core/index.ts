@@ -3,6 +3,7 @@ export { RngStream, streamFor, deriveStreamState, hashString, hash128, nextUint3
 export type { RngState } from './rng.ts';
 export {
   clockAt,
+  yearTicks,
   dayMonth,
   today,
   yearNow,
@@ -47,6 +48,7 @@ export * from './famine.ts';
 export * from './outbreak.ts';
 export * from './below.ts';
 export * from './host.ts';
+export * from './dragon.ts';
 export * from './family.ts';
 export * from './worship.ts';
 export * from './teach.ts';

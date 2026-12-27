@@ -140,6 +140,8 @@ export interface WildDef {
 /** The part of a creature entry the pack reads. */
 export interface CreatureDef {
   id: string;
+  /** How far it ranges, in cells of the Story Generator's world. */
+  raidRange: number;
   biomes: readonly string[];
   names: readonly string[];
 }

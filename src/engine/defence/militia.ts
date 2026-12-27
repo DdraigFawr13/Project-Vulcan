@@ -18,6 +18,11 @@ export const fitForArms = (world: WorldState, content: EngineContent, p: EntityR
   !boutOf(world, p.id) &&
   !openWounds(world, p.id).length;
 
+/** A hunter come for a price on a dragon's head (P8 Slice 9): at the bell they go to the trouble,
+ * whatever the Militia law. */
+export const isHunter = (content: EngineContent, p: EntityRow): boolean =>
+  p['master'] === content.dragon.bounty.noun;
+
 /** Whether `p` keeps arms for the valley under the Militia law now. */
 export function inMilitia(world: WorldState, content: EngineContent, p: EntityRow): boolean {
   const s = settingOf(world, content, MILITIA);

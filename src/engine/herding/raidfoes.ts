@@ -8,11 +8,18 @@ import { tableOf } from '../entity/index.ts';
 const coming = (world: WorldState, table: string): EntityRow[] =>
   tableOf(world, table).filter((r) => r['state'] === 'in');
 
-/** The raiders and the beasts from below on the surface now, coming in (state `in`). */
+/** The raiders and the beasts from below on the surface now, coming in (state `in`), and a dragon
+ * down by the green (P8 Slice 9). */
 export const strikersIn = (world: WorldState): EntityRow[] => [
   ...coming(world, 'raider'),
   ...coming(world, 'cavebeast').filter((b) => b['z'] === 0),
+  ...coming(world, 'dragon'),
 ];
+
+/** Strikers who come for the people or the store: a dragon that waits by the green keeps nobody
+ * from a fire. */
+export const robbersIn = (world: WorldState): boolean =>
+  strikersIn(world).some((r) => r['lair'] === undefined);
 
 /** Every foe abroad: those, then the restless dead (engine host `walker`), who strike only those
  * who stand in their way. */
@@ -32,6 +39,7 @@ export function partyOf(world: WorldState, r: EntityRow): { key: number; line: n
     const night = tableOf(world, 'host').find((x) => x.id === r['host'])?.['night'] as number;
     return { key: night, line: night };
   }
+  if (r['lair'] !== undefined) return { key: r['came'] as number, line: r['came'] as number };
   const up = (tableOf(world, 'breach').find((x) => x.id === r['breach'])?.['up'] as number) || 0;
   return { key: up, line: up };
 }

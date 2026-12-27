@@ -17,5 +17,6 @@ export {
   type Neighbour,
   type Reason,
 } from './record.ts';
+export { dragonNear, type NearDragon } from './dragon.ts';
 export { placeName } from './names.ts';
 export { lordOf, namesOf, placeOf, type Lord } from './lord.ts';

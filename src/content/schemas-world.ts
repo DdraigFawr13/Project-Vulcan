@@ -130,7 +130,13 @@ export const WORLD_SCHEMAS = {
   dragons: obj({
     creatureId: ref('creatures'),
     names: texts,
-    tempers: list(any()),
+    tempers: list(
+      obj({
+        ...{ id, epithet: text, word: text, weight: count, raidFactor: count, tribute: bool() },
+        ...{ burnBelow: count, burnChance: share, burnGap: count, courtAccept: share },
+        ...{ sleep: opt(range()), wake: opt(range()) },
+      }),
+    ),
     lairNames: texts,
     court: any(),
     // The other dragon fields are Story Generator history tuning, kept as forked.

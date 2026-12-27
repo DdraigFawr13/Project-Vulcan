@@ -97,35 +97,47 @@ function unique(taken: ReadonlySet<string>, draw: () => string): string {
 }
 
 export function makeRegion(seed: string, content: EngineContent, withRaster = false): Region {
-  const world = storyWorld(seed, content);
-  let made = chosen.get(world);
-  if (!made) {
-    made = bestRegion(seed, world, content);
-    chosen.set(world, made);
-  }
+  const made = madeFor(seed, content);
   // A copy, so a caller adding the raster or changing a field never changes the kept region.
   const region: Region = { ...made.region };
   if (withRaster) region.raster = raster(made.field, region.width, region.height);
   return region;
 }
 
-// The region chosen for each world made (its window search takes about as long as the world).
-const chosen = new WeakMap<WorldState, { region: Region; field: Field }>();
+/** The region chosen for `seed`'s world, made once. */
+function madeFor(seed: string, content: EngineContent): Made {
+  const world = storyWorld(seed, content);
+  let made = chosen.get(world);
+  if (!made) {
+    made = bestRegion(seed, world, content);
+    chosen.set(world, made);
+  }
+  return made;
+}
 
-function bestRegion(
-  seed: string,
-  world: WorldState,
-  content: EngineContent,
-): { region: Region; field: Field } {
+/** The part of the seed's world its region shows. */
+export const windowOf = (seed: string, content: EngineContent): Window =>
+  madeFor(seed, content).win;
+
+// The region chosen for each world made (its window search takes about as long as the world).
+interface Made {
+  region: Region;
+  field: Field;
+  /** The part of the world it shows. */
+  win: Window;
+}
+const chosen = new WeakMap<WorldState, Made>();
+
+function bestRegion(seed: string, world: WorldState, content: EngineContent): Made {
   // The best window with two or more peoples whose valleys get a climate each; failing that, the
   // most peoples-then-climates, best window first.
   const want = content.region.valleys.count;
   const spread = (r: Region): number =>
     (new Set(r.sites.map((s) => s.culture)).size > 1 ? 10 : 0) +
     new Set(r.valleys.map((v) => v.climate)).size;
-  let best: { region: Region; field: Field } | undefined;
+  let best: Made | undefined;
   for (const win of windows(world, content)) {
-    const made = regionIn(seed, world, win, content);
+    const made = { ...regionIn(seed, world, win, content), win };
     if (!best || spread(made.region) > spread(best.region)) best = made;
     if (spread(best.region) === 10 + want) break;
   }

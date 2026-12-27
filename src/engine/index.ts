@@ -45,6 +45,7 @@ import { storySystem } from './story/index.ts';
 import { raidSystem } from './raid/index.ts';
 import { belowSystem } from './below/index.ts';
 import { hostSystem } from './host/index.ts';
+import { dragonSystem } from './dragon/index.ts';
 import { blazeSystem } from './blaze/index.ts';
 import { famineSystem } from './famine/index.ts';
 import { outbreakSystem } from './outbreak/index.ts';
@@ -105,6 +106,7 @@ export * from './story/index.ts';
 export * from './raid/index.ts';
 export * from './below/index.ts';
 export * from './host/index.ts';
+export * from './dragon/index.ts';
 export * from './turning/index.ts';
 export * from './townpath/index.ts';
 export * from './gift/index.ts';
@@ -143,6 +145,7 @@ export const TEST_TOOLS: readonly string[] = [
   'showFire',
   'showBreach',
   'wakeDead',
+  'showDragon',
 ];
 
 /** The game's systems in tick order. Later milestones add theirs here. */
@@ -183,6 +186,7 @@ export const SYSTEMS: readonly System[] = [
   raidSystem,
   belowSystem,
   hostSystem,
+  dragonSystem,
   blazeSystem,
   outbreakSystem,
   famineSystem,

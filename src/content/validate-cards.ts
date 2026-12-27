@@ -20,6 +20,8 @@ interface Level {
 }
 
 const ASKERS = ['need', 'neighbour', 'faith', 'lord', 'wanderer', 'guest', 'dream'];
+/** What a dragon's price is (P8 Slice 9): a share of all, beasts of the herd, or food without one. */
+const DRAGONS = ['greedy', 'herd', 'herdless'];
 
 export function checkCards(files: Files): string[] {
   const { kinds } = files['cards'] as { kinds: { id: string; plates: Plate[] }[] };
@@ -28,7 +30,7 @@ export function checkCards(files: Files): string[] {
   const { callings } = files['callings'] as { callings: { id: string; kind: string }[] };
   const { troubles } = files['colony'] as { troubles: { kinds: Level[] } };
   const paths = callings.filter((c) => c.kind === 'dark').map((c) => c.id);
-  const about = [...paths, ...troubles.kinds.map((t) => t.id), ...ASKERS];
+  const about = [...paths, ...troubles.kinds.map((t) => t.id), ...ASKERS, ...DRAGONS];
   const errors: string[] = [];
   const need = (at: string, among: readonly string[], ids: readonly string[]) => {
     for (const id of ids) if (!among.includes(id)) errors.push(`${at}: no "${id}"`);

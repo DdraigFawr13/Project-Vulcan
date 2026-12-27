@@ -9,7 +9,7 @@ import { firesOf, pieceOfFire } from '../fire/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { threatsDue } from '../story/index.ts';
 import { begin, thatchNow, type Spark } from './begin.ts';
-import { skyNow, type Thing } from './things.ts';
+import { skyNow, thingsNow, type Thing } from './things.ts';
 
 /** Whether anyone stands in the house `ref` is a row of. */
 function manned(ctx: SystemContext, ref: number): boolean {
@@ -111,6 +111,21 @@ export function throwTorch(
   if (!streamFor(ctx.world, 'blaze').chance(ctx.content.blaze.torch)) return;
   const thing = thatchBy(ctx, at, (t) => skyNow(ctx.world, t) !== 'snow');
   if (thing) begin(ctx, { kind: 'torch', thing, by: 0, causes: [cause], neighbour });
+}
+
+/** A dragon (P8 Slice 9) burns the nearest thatch to (x, y) with nobody inside, else a hay rick;
+ * nothing under snow. */
+export function dragonFire(
+  ctx: SystemContext,
+  at: { x: number; y: number },
+  name: string,
+  cause: number,
+): void {
+  const { world, content } = ctx;
+  const bare = (t: Thing) => skyNow(world, t) !== 'snow';
+  const thing =
+    thatchBy(ctx, at, bare) ?? thingsNow(world, content).find((t) => t.what === 'rick' && bare(t));
+  if (thing) begin(ctx, { kind: 'dragon', thing, by: 0, causes: [cause], neighbour: name });
 }
 
 /** A flame lash cast in the fight at (x, y) by `by` may light dry thatch within `near` tiles, as

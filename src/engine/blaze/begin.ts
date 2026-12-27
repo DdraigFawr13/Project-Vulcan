@@ -7,12 +7,12 @@ import { blazeNow, burningNow } from './tables.ts';
 import { called, skyNow, thingsNow, type Thing } from './things.ts';
 
 export interface Spark {
-  kind: 'hearth' | 'forge' | 'oven' | 'lightning' | 'torch' | 'spell';
+  kind: 'hearth' | 'forge' | 'oven' | 'lightning' | 'torch' | 'spell' | 'dragon';
   thing: Thing;
   /** Whose fire it was (0: nobody's). */
   by: number;
   causes: readonly number[];
-  /** The neighbour who threw a torch. */
+  /** The neighbour who threw a torch, or the dragon. */
   neighbour?: string;
 }
 

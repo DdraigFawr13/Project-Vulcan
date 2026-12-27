@@ -15,7 +15,7 @@ import { addEntity, tableOf, type Schemas } from '../entity/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { System, SystemContext } from '../sim/index.ts';
 import { causeOf } from './causes.ts';
-import { kindWeight, oddsNow } from './odds.ts';
+import { kindWeight, oddsNow, storyState } from './odds.ts';
 
 export const STORY_TABLES: Schemas = {
   /** A threat drawn (V-380): its kind, cause (the neighbour, the record's reason kind and line,
@@ -29,6 +29,19 @@ export const STORY_TABLES: Schemas = {
 /** The threats drawn and not yet taken or lapsed, of `kind` if given (for a threat's own system). */
 export const threatsDue = (world: WorldState, kind?: string): EntityRow[] =>
   tableOf(world, 'threat').filter((t) => t['state'] === 'due' && (!kind || t['kind'] === kind));
+
+/** A threat that is booked, not drawn (a dragon's visit, V-439 q3), taken at once: it stands on the
+ * one clock with the rest, so nothing else is drawn in its quiet spell. */
+export function bookThreat(
+  world: WorldState,
+  t: { kind: string; record: string; line: number },
+): void {
+  addEntity(world, 'threat', {
+    ...{ kind: t.kind, neighbour: '', reason: 'booked', record: t.record, line: t.line },
+    ...{ at: world.tick, state: 'taken' },
+  });
+  storyState(world)['threat'] = world.tick + 1;
+}
 
 /** Reads the new lines: deaths and the quiet spell's lines (state `seen`, `death`, `quiet`). */
 function readLines(ctx: SystemContext): void {

@@ -144,15 +144,19 @@ export function settle(ctx: SystemContext, raid: EntityRow): void {
 }
 
 /** Takes up to `want` food from the store, the most plentiful kind first; what was taken. */
-export function foodFrom({ world, content }: SystemContext, want: number): [string, number][] {
-  const counts = [...storeCounts(world, Object.keys(content.life.eat))].sort(
+export function foodFrom(
+  { world, content }: SystemContext,
+  want: number,
+  out = false,
+): [string, number][] {
+  const counts = [...storeCounts(world, Object.keys(content.life.eat), out)].sort(
     (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1),
   );
   const goods: [string, number][] = [];
   let left = want;
   for (const [k] of counts) {
     if (left <= 0) break;
-    const got = fromStore(world, k, left);
+    const got = fromStore(world, k, left, out);
     goods.push([k, got]);
     left -= got;
   }

@@ -9,7 +9,12 @@ import { D8_DX, D8_DY, narrator, raceOf, type SimEvent, type WorldState } from '
 type Point = readonly [number, number];
 
 /** World cell index to region grid coordinates. */
-function gridOf(world: WorldState, win: Window, content: EngineContent, cell: number): Point {
+export function gridOf(
+  world: WorldState,
+  win: Window,
+  content: EngineContent,
+  cell: number,
+): Point {
   const W = world.cells!.width;
   const { grid } = content.region;
   return [

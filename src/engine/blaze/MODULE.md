@@ -13,5 +13,6 @@ Detail: `docs/FIRE_AND_FAMINE.md`.
 - **State owned:** tables `blaze`, `burning`, `bucket`, `burnt`; state `boltSeen`.
 - **Read by others as data:** build `burntrows.ts`, defence (a ring for a fire shelters nobody), card (`bell` lever), worker `burning.ts`.
 - **Invariants:** no child is caught by a fire or carries water; nobody is ordered (V-041); fields and woods never burn; draws only from `blaze`.
+- `dragonFire` (P8 Slice 9): a dragon burns the nearest bare thatch with nobody in it, else a rick. One waiting by the green keeps nobody from the bucket line (herding `robbersIn`).
 - **Test tool:** `testfire.ts` (`showFire`, refused outside test mode).
 - **Tests:** `blaze.test.ts`.

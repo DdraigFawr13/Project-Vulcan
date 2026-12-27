@@ -40,7 +40,7 @@ export function witchesCome(ctx: SystemContext, last: number): number {
   const c = clockAt(world.tick, content.calendar);
   if (c.year < w.from || c.year === last || c.day !== 1 || !w.months.includes(c.month)) return last;
   if (c.hour !== content.strangers.draw.hour || c.minute !== 0) return last;
-  if (people(world).some(about)) return last;
+  if (people(world).some((p) => about(content, p))) return last;
   const why = witchReason(world, content);
   if (!why) return last;
   const rng = ctx.rng();
