@@ -17,7 +17,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 8, magic in the fight: V-436 (`docs/MAGIC_IN_THE_FIGHT.md`); built V-443
 - [x] Slice 9, dragons (UI): mock-up V-439 (`docs/DRAGONS.md`), V-444
 - [ ] Slice 10, threats on screen (UI): mock-up V-440
-- [ ] Slice 11, legends: annals, lives, the hall wall (UI)
+- [ ] Slice 11, legends (UI): mock-up V-446
 - [x] Slice 12, speed pass (moved to 8P, V-425)
 - [ ] Balance and review
 
@@ -106,7 +106,7 @@ Screen mock-up: fights, raiders, beasts and fire on the map; the alarm on the to
 
 Screen mock-up: annals, lives, the hall wall. Done when: every annal line links to its events (P8.8); a drifted tale shows beside the truth.
 
-- Reading list: `docs/UI_STYLE.md`; `docs/THREATS.md`; `src/engine/annals/MODULE.md`; `src/engine/tales/MODULE.md`; `src/engine/marks/MODULE.md`
+- Reading list: `docs/UI_STYLE.md`; `docs/LEGENDS.md`; `src/engine/annals/MODULE.md`; `src/engine/tales/MODULE.md`; `src/engine/marks/MODULE.md`
 
 ### Slice 12: speed pass
 
