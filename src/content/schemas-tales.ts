@@ -54,6 +54,22 @@ export const TALES_SCHEMAS = {
         // 6E balance: tales never carved, being everyone's everyday (a hall supper, a full plate).
         skip: list(str()),
       }),
+      // P8 Slice 11 (V-449): boards on the hall wall. On a season's last day at `hour`, one tale with
+      // a `wall` weight, of the last `within` days, held by over `share` per cent of the grown-ups,
+      // is begun by the best of them at `skill`, over `evenings` free evenings; a new hall takes the
+      // `carry` most told; every `perBeauty` boards make the hall a point more beautiful.
+      wall: obj({
+        hour: num({ min: 0, max: 23 }),
+        within: num({ min: 1 }),
+        share: percent,
+        skill: ref('abilities'),
+        evenings: num({ min: 1 }),
+        carry: num({ min: 0 }),
+        perBeauty: num({ min: 1 }),
+        proud: ref('memories'),
+        stung: ref('memories'),
+        words: obj({ moot: text, feast: text, over: text, more: text, left: text }),
+      }),
       kinds: map(
         obj({
           name: text,
@@ -87,6 +103,8 @@ export const TALES_SCHEMAS = {
         belief: str(),
         from: count,
         word: opt(bool()),
+        // Big enough for the hall wall (P8 Slice 11): its weight, and how the one it shows feels.
+        wall: opt(obj({ weight: num({ min: 1 }), feel: opt(oneOf('proud', 'stung')) })),
         // Made up (6E): only the second actor, who made it up, holds it at first.
         madeUp: opt(bool()),
         // Title templates for a song made of it (a big event); one is chosen by the seed.

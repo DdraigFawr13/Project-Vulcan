@@ -15,8 +15,13 @@ import { deadOf, ended } from './fate.ts';
 
 export const TALES_TABLES: Schemas = {
   /** `tale` a tales.json id, `event` the line it copies, `words` that line's data as JSON,
-   * `about` the person it is about (the line's first actor, 0 for none), `told` its tellings. */
-  story: { tale: 'text', event: 'event', words: 'text', about: 'entity', told: 'count' },
+   * `about` the person it is about (the line's first actor, 0 for none), `told` its tellings;
+   * `first` the line each level was first told by (0: never told so) and `young` 1 when it names
+   * a child, so it is never carved on the wall and has no page (P8 Slice 11, V-449). */
+  story: {
+    ...{ tale: 'text', event: 'event', words: 'text', about: 'entity', told: 'count' },
+    ...{ first: 'events', young: 'count' },
+  },
   /** One person's version: `level` (tales.json levels), `teller` (0: they saw it), `line` the
    * event seen or the telling heard, `heard` the game day they got it, `day` the game day they
    * last told or got it (tales untold for `forgetDays` are forgotten). */
@@ -50,6 +55,13 @@ export const apart = (a: EntityRow, b: EntityRow): number =>
         Math.abs((a['x'] as number) - (b['x'] as number)),
         Math.abs((a['y'] as number) - (b['y'] as number)),
       );
+
+/** Notes that line `line` told `story` at `level`, if nobody had told it so before. */
+export function noteFirst(story: EntityRow, level: number, line: number): void {
+  const first = story['first'] as number[];
+  while (first.length <= level) first.push(0);
+  first[level] ||= line;
+}
 
 export const storiesOf = (world: WorldState): EntityRow[] => tableOf(world, 'story');
 

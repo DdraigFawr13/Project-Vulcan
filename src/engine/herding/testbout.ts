@@ -69,6 +69,7 @@ export function setLaw(w: WorldState, law: string, setting: string): void {
 export const taleOf = (w: WorldState, p: EntityRow): number =>
   addEntity(w, 'story', {
     ...{ tale: 'gift-sign', event: w.begunEvent, words: '{}', about: p.id, told: 1 },
+    ...{ first: [], young: 0 },
   });
 
 /** Stages the fight at noon; `fight` runs it with those `folk` (all who stand if left out). */

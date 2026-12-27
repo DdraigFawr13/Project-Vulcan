@@ -21,6 +21,9 @@ export interface TaleDef {
   song?: readonly string[];
   /** The byname each level gives the one it is about ("" for none). */
   bynames?: readonly string[];
+  /** Big enough for a board on the hall wall (P8 Slice 11): its weight, and how the one it shows
+   * feels when it is told at a gathering, where their byname doesn't say. */
+  wall?: { weight: number; feel?: 'proud' | 'stung' };
   /** For each level, the words a second or third holder gets while the byname is a living
    * person's (one living holder a word, V-207). */
   spares?: readonly (readonly string[])[];
@@ -42,7 +45,26 @@ export interface MarkKindDef {
   lasts: number;
 }
 
+/** The hall wall (P8 Slice 11, V-449): at a season's last day, at `hour`, the weightiest big tale
+ * of the last `within` days held by over `share` per cent of the grown-ups is begun, one a season;
+ * whoever of them has most `skill` carves it over `evenings` free evenings. A new hall takes the
+ * `carry` most told. Each `perBeauty` boards make the hall a point more beautiful. */
+export interface WallDef {
+  hour: number;
+  within: number;
+  share: number;
+  skill: string;
+  evenings: number;
+  carry: number;
+  perBeauty: number;
+  /** The memories of the one a board shows when it is told at a moot or feast. */
+  proud: string;
+  stung: string;
+  words: Readonly<Record<'moot' | 'feast' | 'over' | 'more' | 'left', string>>;
+}
+
 export interface MarksDef {
+  wall: WallDef;
   near: number;
   season: number;
   /** The memory a kin who finds a grave robbed holds for life (about the robber, if seen). */

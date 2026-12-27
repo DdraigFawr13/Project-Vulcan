@@ -68,6 +68,7 @@ describe('dark paths, part B', () => {
     // The lie told to the one it is about: caught out, and a stage back.
     const story = addEntity(w, 'story', {
       ...{ tale: 'slander', event: lie!.id, words: '', about: b.id, told: 0 },
+      ...{ first: [], young: 0 },
     });
     const toB = ctx.emit('tale.told', { actors: [c.id, b.id], data: talk });
     addEntity(w, 'tale', {

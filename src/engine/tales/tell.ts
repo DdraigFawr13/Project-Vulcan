@@ -6,16 +6,28 @@
 // down. Each telling is a `tale.told` line citing the teller's own line for it, so "why?" walks
 // back from any version to the event; the listener holds that version and may believe it.
 import { TICKS_PER_DAY, type EntityRow } from '../core/index.ts';
-import { addEntity, awake, darkActs, pathOf, people, pushers, ofPerson } from '../entity/index.ts';
+import {
+  addEntity,
+  awake,
+  darkActs,
+  ofPerson,
+  pathOf,
+  people,
+  pushers,
+  tableOf,
+} from '../entity/index.ts';
 import { cupsTonight, inTavern, keeperOf } from '../inn/index.ts';
 import { byAFire, winterEvening } from '../people/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { feedBelief } from './belief.ts';
 import { feltAgain } from './bynames.ts';
-import { apart, storiesOf, taleDef, taleText } from './tables.ts';
+import { apart, noteFirst, storiesOf, taleDef, taleText } from './tables.ts';
 import { sungStories } from './songs.ts';
 
 const WORK_REACH = 2;
+
+/** What outlasts the telling: a story one of these rows tells is kept. */
+const KEEPS = ['song', 'byname', 'stone', 'board'];
 
 type Place = 'meal' | 'leisure' | 'work' | 'hearth' | 'tavern';
 
@@ -117,6 +129,7 @@ function tell(
     heard: day,
     day,
   });
+  noteFirst(story, level, line);
   feedBelief(ctx, listener.id, def, level, false, line, teller.id);
   story['told'] = (story['told'] as number) + 1;
   feltAgain(ctx, listener.id, story.id, line);
@@ -142,7 +155,8 @@ export function tellings(ctx: SystemContext): void {
 
 /** A tale heard but neither told nor heard again for `forgetDays` is forgotten (one seen or in a
  * song still sung stays),
- * the tales of the dead go with them (6A review P6), and a story nobody holds goes. */
+ * the tales of the dead go with them (6A review P6), and a story nobody holds goes, unless a song,
+ * a byname, a stone or a board on the hall wall still tells it (P8 Slice 11). */
 export function forget(ctx: SystemContext): void {
   const { world, content } = ctx;
   const day = Math.floor(world.tick / TICKS_PER_DAY);
@@ -165,9 +179,12 @@ export function forget(ctx: SystemContext): void {
         sung.has(t['story'] as number) ||
         day - (t['day'] as number) < keptFor(t)),
   );
-  const held = new Set(world.entities['tale'].map((t) => t['story'] as number));
-  world.entities['story'] = storiesOf(world).filter((s) => held.has(s.id));
-  world.entities['song'] = (world.entities['song'] ?? []).filter((s) =>
-    held.has(s['story'] as number),
+  const held = new Set(
+    ['tale', ...KEEPS].flatMap((k) =>
+      // A song still being made (`made` 0) tells nothing yet.
+      tableOf(world, k).flatMap((t) => (t['made'] === 0 ? [] : [t['story'] as number])),
+    ),
   );
+  world.entities['story'] = storiesOf(world).filter((s) => held.has(s.id));
+  world.entities['song'] = tableOf(world, 'song').filter((s) => held.has(s['story'] as number));
 }

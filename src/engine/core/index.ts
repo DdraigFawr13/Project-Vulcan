@@ -68,6 +68,6 @@ export * from './defy.ts';
 export * from './outlaw.ts';
 export { countWord, list, itemName, isName, lower } from './words.ts';
 export { namesTakeNoThe, pronouns, the } from './words.ts';
-export { articlesAndCounts, counted } from './words.ts';
+export { articlesAndCounts, counted, escape } from './words.ts';
 export { clamp, smooth, cheb, dice, roughDistance } from './maths.ts';
 export { keyed } from './keys.ts';

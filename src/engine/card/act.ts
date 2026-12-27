@@ -67,7 +67,10 @@ export function hearSecret(ctx: SystemContext, command: Command, cause: number):
     data: { name, known: def.known ?? def.name, n: others.length },
   });
   const words = JSON.stringify({ name, seen: def.stages[0]?.seen?.text ?? '' });
-  const story = addEntity(world, 'story', { tale, event: line, words, about: p.id, told: 0 });
+  const story = addEntity(world, 'story', {
+    ...{ tale, event: line, words, about: p.id, told: 0 },
+    ...{ first: [], young: 0 },
+  });
   const level = content.callings.dark.believe;
   for (const q of others)
     addEntity(world, 'tale', { person: q.id, story, level, teller: 0, line, heard: day, day });
