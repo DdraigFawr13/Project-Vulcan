@@ -4,7 +4,7 @@
 // fill glides between snapshots at the sim speed (paused it holds still), easing towards the
 // latest value and only ever going forward, except when the total changes (a new job or a reset).
 import Phaser from 'phaser';
-import { TICKS_PER_SECOND, type GoodsView, type Speed } from '../worker/index.ts';
+import type { GoodsView } from '../worker/index.ts';
 import { advance, reconcile, type Bar } from './progress-math.ts';
 import { tokenColour } from './tokens.ts';
 
@@ -17,7 +17,7 @@ const DEPTH = 9.5;
 
 export class WorkBars {
   private bars = new Map<string, Bar>();
-  private speed: Speed = 0;
+  private rate = 0;
   private z = 0;
   private live = false;
   private graphics: Phaser.GameObjects.Graphics | undefined;
@@ -43,9 +43,9 @@ export class WorkBars {
     );
   }
 
-  /** The snapshot's bars and the speed the sim runs at (a skip counts as the fastest). */
-  set(work: GoodsView['work'], speed: Speed): void {
-    this.speed = speed;
+  /** The snapshot's bars and the game minutes a second the sim runs at. */
+  set(work: GoodsView['work'], rate: number): void {
+    this.rate = rate;
     this.bars = reconcile(this.bars, work);
   }
 
@@ -57,9 +57,8 @@ export class WorkBars {
     const g = this.graphics;
     if (!g || !this.live) return;
     g.clear();
-    const rate = TICKS_PER_SECOND[this.speed];
     for (const bar of this.bars.values()) {
-      advance(bar, dt, rate);
+      advance(bar, dt, this.rate);
       if (bar.z !== this.z) continue;
       this.draw(g, bar);
     }

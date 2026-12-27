@@ -7,16 +7,16 @@ import { cheb, type EntityRow } from '../core/index.ts';
 import { layAround, spotOf } from '../band/index.ts';
 import { alive } from '../entity/index.ts';
 import { inMilitia } from '../defence/index.ts';
-import { fightRaiders } from '../herding/index.ts';
+import { boutOf, fightRaiders } from '../herding/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { goodsWords } from '../raid/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bookNext } from './book.ts';
-import { hunterReady, lose } from './bounty.ts';
+import { hunterOf, hunterReady, lose } from './bounty.ts';
 import { bountyNow, fill } from './tables.ts';
 import { goHome, waitOn } from './visit.ts';
 
-/** They meet; how it went decides the rest of the visit. */
+/** They meet, a round a minute; how it went decides the rest of the visit. */
 export function meet(ctx: SystemContext, d: EntityRow): void {
   const { world, content } = ctx;
   const f = content.dragon.fight;
@@ -29,33 +29,48 @@ export function meet(ctx: SystemContext, d: EntityRow): void {
       cheb(spotOf(p), at) <= f.near &&
       inMilitia(world, content, p),
   );
-  if (!hunter) return stays(ctx, d);
+  // A fight begun goes on for those who stand, though the hunter be out of it.
+  if (!hunter && !boutOf(world, d.id)) return stays(ctx, d);
   const fought = fightRaiders(
     ctx,
     ctx.rng(),
     {
       ...{ neighbour: '', raiders: [d], weapon: f.weapon, strike: f.strike, at },
-      ...{ cause: d['came'] as number, sworn: hunter.id },
+      ...{ cause: d['came'] as number, ...(hunter && { sworn: hunter.id }) },
       foe: {
         ...{ event: 'dragon.fought', kind: 'dragon', words: content.dragon.words },
         ...{ counts: f.counts, tough: f.tough, harm: content.dragon.words['harm']! },
         scales: { hide: f.hide, kills: f.kills },
       },
     },
-    [hunter, ...near],
+    hunter ? [hunter, ...near] : near,
   );
+  if (fought.ended === 'on') return;
   if (fought.ended === 'none') return stays(ctx, d);
   d['last'] = fought.line;
   if (d['state'] === 'dead') return killed(ctx, d, at);
   // Out of the fight on its wounds alone, it can still fly.
   if (d['state'] === 'down') return hurt(ctx, d);
   if (fought.ended === 'won') {
-    const name = hunter['name'] as string;
-    lose(ctx, bountyNow(world)!, fill(content.dragon.words['back.lost']!, { hunter: name }));
+    const b = priceOut(ctx);
+    const name = (hunterOf(ctx, b)?.['name'] as string | undefined) ?? '';
+    if (b) lose(ctx, b, fill(content.dragon.words['back.lost']!, { hunter: name }));
     return stays(ctx, d);
   }
   if (!fought.hurt.get(d.id)) return drivenOff(ctx, d);
   hurt(ctx, d);
+}
+
+/** The price still to be won: none once it went back, its hunter dead before the fight was over. */
+function priceOut(ctx: SystemContext): EntityRow | undefined {
+  const b = bountyNow(ctx.world);
+  return b?.['state'] === 'here' ? b : undefined;
+}
+
+/** The price is the hunter's. */
+function won(ctx: SystemContext): void {
+  const b = priceOut(ctx);
+  if (b) b['state'] = 'won';
 }
 
 /** It holds the field: now the valley may answer it, as if no hunter had come. */
@@ -73,14 +88,15 @@ function hurt(ctx: SystemContext, d: EntityRow): void {
     causes: [d['last'] as number],
     data: { name: d['name'] as string, lair: d['lair'] as string },
   });
-  bountyNow(ctx.world)!['state'] = 'won';
+  won(ctx);
   bookNext(ctx, d, 'hurt');
   goHome(d);
 }
 
 /** Magic turned it without a wound: it leaves with nothing, and nobody has earned the price. */
 function drivenOff(ctx: SystemContext, d: EntityRow): void {
-  lose(ctx, bountyNow(ctx.world)!, ctx.content.dragon.words['back.off']!);
+  const b = priceOut(ctx);
+  if (b) lose(ctx, b, ctx.content.dragon.words['back.off']!);
   bookNext(ctx, d, 'unpaid');
   goHome(d);
 }
@@ -101,6 +117,6 @@ function killed(ctx: SystemContext, d: EntityRow, at: { x: number; y: number; z:
   });
   for (const h of hoard) layAround(ctx, h.item, h.count, at, line);
   for (const p of alive(world)) addMemory(ctx, p.id, memories.slain, line, 0);
-  bountyNow(world)!['state'] = 'won';
+  won(ctx);
   Object.assign(d, { state: 'dead', last: line, ask: 0, act: 0 });
 }

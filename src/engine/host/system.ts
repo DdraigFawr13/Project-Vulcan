@@ -2,10 +2,11 @@
 // wake them; from the next dusk they walk for `host.nights` nights and lie in their graves by day,
 // until the nights are done, or each has been laid, burned or put under a cairn.
 import type { System } from '../sim/index.ts';
+import { boutsOf } from '../herding/index.ts';
 import { cairnGraves, settleGraves } from './settle.ts';
 import { HOST_TABLES, hostNow } from './tables.ts';
 import { wakeDead } from './testhost.ts';
-import { dusk, isHour, listen } from './wake.ts';
+import { dusk, isHour, isLight, listen } from './wake.ts';
 import { dawn, homeMinute, maybeOver, nightMinute } from './walk.ts';
 
 export const hostSystem: System = {
@@ -38,7 +39,7 @@ export const hostSystem: System = {
     if (!host) return;
     if (host['state'] === 'walk') {
       nightMinute(ctx, host);
-      if (isHour(ctx, night.to)) dawn(ctx, host);
+      if (isLight(ctx) && !boutsOf(ctx.world).some((x) => x['kind'] === 'host')) dawn(ctx, host);
     } else {
       if (host['state'] === 'day') homeMinute(ctx, host);
       if (isHour(ctx, ctx.content.work.hours.to)) settleGraves(ctx, host);

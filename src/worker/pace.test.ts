@@ -12,6 +12,7 @@ import {
   skipEnds,
   stopSkip,
   ticksDue,
+  watchBlows,
 } from './pace.ts';
 
 /** Ticks run over `seconds` of real time with a wake every `wake` ms. */
@@ -82,5 +83,35 @@ describe('pace', () => {
     expect(ticksDue(pace, 1000)).toBe(Math.floor((MAX_CATCH_UP_MS * 10) / 1000));
     expect(react(pace, 'pause')).toBe(true);
     expect([pace.speed, ticksDue(pace, 2000)]).toEqual([0, 0]);
+  });
+
+  it('slows while a fight goes on, unless a speed is pressed meanwhile, then runs as set', () => {
+    const perSecond = (pace: ReturnType<typeof createPace>, from: number) => {
+      let ticks = 0;
+      for (let t = from + 10; t <= from + 2000; t += 10) ticks += ticksDue(pace, t);
+      return ticks / 2;
+    };
+    const pace = createPace(0);
+    setSpeed(pace, 3, 0);
+    expect([watchBlows(pace, false), watchBlows(pace, true)]).toEqual([false, true]);
+    expect(perSecond(pace, 0)).toBe(1);
+    // Paused and gone on again, it is still slow; pressed while it runs, it is not.
+    setSpeed(pace, 0, 2000);
+    expect(perSecond(pace, 2000)).toBe(0);
+    setSpeed(pace, 3, 4000);
+    expect(perSecond(pace, 4000)).toBe(1);
+    // So does another speed than the one a pause stopped.
+    const other = { ...pace };
+    setSpeed(other, 0, 6000);
+    setSpeed(other, 2, 6000);
+    expect(perSecond(other, 6000)).toBe(30);
+    setSpeed(pace, 2, 6000);
+    expect(watchBlows(pace, true)).toBe(false);
+    expect(perSecond(pace, 6000)).toBe(30);
+    watchBlows(pace, false);
+    // The next fight slows again.
+    expect(watchBlows(pace, true)).toBe(true);
+    watchBlows(pace, false);
+    expect(perSecond(pace, 8000)).toBe(30);
   });
 });

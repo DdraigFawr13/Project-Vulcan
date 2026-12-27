@@ -300,10 +300,10 @@ export type FromWorker =
       type: 'snapshot';
       tick: number;
       /** The worker's clock (ms) up to which `tick` is run, so a rate can be timed without the
-       * page's lag; not when it was sent, since a request answered before an overdue wake carries
-       * that wake's ticks unrun. */
+       * page's lag; not when it was sent, as an overdue wake's ticks may be unrun. */
       at: number;
       speed: Speed;
+      rate: number; // game minutes a second now: the speed's, fewer while a fight goes on
       /** Jumping ahead (`jump` says where to); ends paused. */
       skipping: boolean;
       jump?: JumpView;

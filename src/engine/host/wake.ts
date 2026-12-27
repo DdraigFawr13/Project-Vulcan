@@ -181,6 +181,10 @@ function nextNight(ctx: SystemContext, host: EntityRow): void {
   }
 }
 
-/** Whether it is the hour they rise, or lie down again. */
+/** Whether it is first light: the dead still walking turn back, once their last fight is done. */
+export const isLight = (ctx: SystemContext): boolean =>
+  clockAt(ctx.world.tick, ctx.content.calendar).hour === ctx.content.host.night.to;
+
+/** Whether it is the hour they rise. */
 export const isHour = (ctx: SystemContext, hour: number): boolean =>
   ctx.world.tick % 60 === 0 && clockAt(ctx.world.tick, ctx.content.calendar).hour === hour;

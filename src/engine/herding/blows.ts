@@ -16,6 +16,12 @@ export const FIGHT_TABLES: Schemas = {
     ...{ kind: 'text', x: 'int', y: 'int', from: 'int', to: 'int', foe: 'entity' },
     ...{ sides: 'ints', target: 'entity', ended: 'text', blood: 'count', line: 'event' },
   },
+  /** A fight of rounds under way (rounds.ts): its foe kind, where, the minute it began, rounds
+   * fought, the foes and those who stood, the line it cites; the rest of it as JSON. */
+  bout: {
+    ...{ kind: 'text', x: 'int', y: 'int', from: 'int', round: 'count', foes: 'ints' },
+    ...{ sides: 'ints', cause: 'event', data: 'text' },
+  },
 };
 
 export const fightsOf = (world: WorldState): EntityRow[] => world.entities['fight'] ?? [];

@@ -15,6 +15,8 @@ export const TICKS_PER_SECOND: Readonly<Record<Speed, number>> = {
   5: 400,
   6: 800,
 };
+/** Game minutes a second while a fight's blows fall, whatever the speed set (P8 Slice 10, V-440). */
+export const BLOWS_PER_SECOND = 1;
 /** The running speeds, slowest first. */
 export const SPEEDS = [1, 2, 3, 4, 5, 6] as const;
 

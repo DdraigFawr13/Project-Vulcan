@@ -17,7 +17,7 @@ import { greenOf } from '../build/index.ts';
 import { spotOf } from '../band/index.ts';
 import { throwTorch } from '../blaze/index.ts';
 import { fromStore, inStore, itemsOf, storeCounts } from '../goods/index.ts';
-import { fightRaiders, isNight, upAndAbout } from '../herding/index.ts';
+import { boutOf, fightRaiders, isNight, upAndAbout } from '../herding/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { driveOff } from './siege.ts';
 import { kinWords } from './take.ts';
@@ -123,6 +123,7 @@ export function settle(ctx: SystemContext, raid: EntityRow): void {
     },
     seers,
   );
+  if (fought.ended === 'on') return;
   if (fought.ended !== 'none') raid['fought'] = fought.line;
   if (fought.ended === 'broke') {
     bar(ctx, raid, fought.why, fought.line);
@@ -244,6 +245,8 @@ function leftBehind(ctx: SystemContext, raid: EntityRow): void {
 export function sendHome(ctx: SystemContext): void {
   for (const x of ctx.world.entities['raider'] ?? []) {
     if (x['state'] !== 'down' || ctx.world.tick < (x['until'] as number)) continue;
+    // Struck down in a fight still going on: nobody has tended them yet.
+    if (boutOf(ctx.world, x.id)) continue;
     const raid = (ctx.world.entities['raid'] ?? []).find((r) => r.id === x['raid']);
     ctx.emit('raid.home', {
       causes: [(raid?.['fought'] as number) || 0].filter((c) => c > 0),

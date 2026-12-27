@@ -9,14 +9,14 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Spec round answered 2026-12-21, every rec (V-374)
 - [x] Slice 1, everyday spells (engine): mock-up V-375, built 2026-12-21 (V-377, `docs/EVERYDAY_SPELLS.md` "Build")
 - [x] Slice 2, the fight (engine): mock-up V-376 (`docs/THE_FIGHT.md`); built 2026-12-21, part 1 V-379, part 2 (trades, bows, breaking, outlaws) V-382
-- [x] Slice 3, defence levers and works (UI): mock-up answered 2026-12-21 (V-378, `docs/THREAT_LEVERS.md`); built in 4 parts (bell, posts, racks, the fight's look) V-384 to V-387
+- [x] Slice 3, defence levers and works (UI): mock-up (V-378, `docs/THREAT_LEVERS.md`); built in 4 parts (bell, posts, racks, the fight's look) V-384 to V-387
 - [x] Slice 4, the storyteller (engine): mock-up V-380 (`docs/STORYTELLER.md`); built 2026-12-22 (V-388)
 - [x] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); fence, gate, traps built (V-389), raids (V-432, V-433)
 - [x] Slice 6, fire, outbreak and famine (engine): mock-up V-383 (`docs/FIRE_AND_FAMINE.md`); built (V-435, V-438)
 - [x] Slice 7, below: beasts and the restless dead: mock-up V-434 (`docs/BELOW.md`); built V-441, V-442
 - [x] Slice 8, magic in the fight: V-436 (`docs/MAGIC_IN_THE_FIGHT.md`); built V-443
 - [x] Slice 9, dragons (UI): mock-up V-439 (`docs/DRAGONS.md`), V-444
-- [ ] Slice 10, threats on screen (UI): mock-up V-440
+- [ ] Slice 10, threats on screen (UI): mock-up V-440; fights V-445
 - [ ] Slice 11, legends (UI): mock-up V-446
 - [x] Slice 12, speed pass (moved to 8P, V-425)
 - [ ] Balance and review

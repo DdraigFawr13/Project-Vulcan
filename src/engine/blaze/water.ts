@@ -10,7 +10,7 @@ import { spotOf, stepAlong, walkTo } from '../band/index.ts';
 import { grown } from '../family/index.ts';
 import { isDown, stopFor } from '../health/index.ts';
 import { guardOn } from '../defence/index.ts';
-import { isNight, robbersIn, traitsIn, upAndAbout } from '../herding/index.ts';
+import { inBout, isNight, robbersIn, traitsIn, upAndAbout } from '../herding/index.ts';
 import { canReach } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { childrenOut, getOut, insideFire, rescuing, seekRescue } from './rescue.ts';
@@ -39,6 +39,7 @@ const able = (ctx: SystemContext, p: EntityRow): boolean =>
   !isDown(ctx.world, p.id) &&
   !CARE.includes(p['job'] as string) &&
   !bucketOf(ctx.world, p.id) &&
+  !inBout(ctx.world, p.id) &&
   guardOn(ctx)?.p.id !== p.id;
 
 /** Smoke wakes those sleeping close by. */
