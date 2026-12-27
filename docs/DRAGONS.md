@@ -61,3 +61,36 @@ Paying costs more goods and buys quiet years; silence costs fewer goods, a roof 
 - PixelLab: USD 0, subscription expired (0 of 2,000, checked 2026-12-26). The page's dragon is `page/dragon.py` in the project files (176 by 136 px, about 5 tiles wide).
 - Guesses to tune: every day count, 40 carvings, the odds of a roof, of a hurt and of a kill. No fight odds were estimated.
 - Test: price from the day's store and record; a dragonless valley has no kind to draw; a slumbering one never comes before its year; no child in the struck list; a visit that falls at night waits for morning.
+
+## Build, engine (V-444, 2026-12-27)
+
+`src/engine/dragon/` holds the visit, the price, the bounty and the meeting; region `dragon.ts` finds the dragon and its record; numbers and words are `dragon.json`. Built as the answers and defaults above, with these points settled in the build:
+
+- **All the food in the valley counts,** the heaps by the fields too, not the store alone: in the second autumn most of a harvest still lies out. A gift, a price and a taking all count it so.
+- **What it stands to lose heart to:** a deep wound, not numbers. The price is earned when it is driven off wounded or killed. Wounded but still holding the green, it earns the hunter nothing.
+- **The hoard is a fixed list** (three gems, two cups, two rings, a crown): the world's record keeps no count of it.
+- **The price is handed over at once** by those willing, half an hour after the order, and the line names them. Nobody is drawn walking out with it.
+- **A dragon waiting on the green stops nobody** fighting a fire or taking in a master, and it is no reason for the card once it has gone.
+- Magic can turn it for a day without a wound; then nobody is paid.
+
+**Odds of a meeting**, 200 staged fights a row, the real engine:
+
+| Standing with the hunter | It goes home hurt | It is killed | It holds the green |
+| --- | --- | --- | --- |
+| nobody | 22 | 1 | 177 |
+| 2 who keep arms | 164 | 5 | 31 |
+| 4 who keep arms | 178 | 15 | 7 |
+
+**Two years left alone but for the card's answer**, from the same day 530 (every visit; people, food on day 760):
+
+| | Say nothing | Pay | A price on its head | The same, with arms kept |
+| --- | --- | --- | --- | --- |
+| `amber-hope/1`, greedy | day 539: 2,377 food; day 716: 61 food. 12, 128 | day 539: 2,382 food and 108 carvings, six would not carry it; next due day 1,204. 14, 180 | day 716: the hunter, alone, is burned and dies of it. 13, 208 | day 729: two stand with the hunter and it still holds. 13, 139 |
+| `clay-nant/1`, wrathful | days 531, 633, 712: 2 beasts each; two fires, one roof. 13, 15 | scorned all three times; three fires, two roofs. 12, 157 | day 633: the hunter breaks; day 711: none left to meet it. 11, 155 | day 633: four stand with the hunter, it goes home hurt; next due day 1,631. 10, 142 |
+
+- `anvil/1`, with none in range, plays 300 days to the same line as on `main`.
+- Nobody but a hunter was hurt by a dragon in any run. The other deaths were hunger, flux and river ice.
+
+**For the balance slice:** a second visit in late winter finds next to no food (13 to 61); the first takes a third of a harvest, and each valley was near starving by spring, as the mock-up's runs without a dragon were. A wrathful one took the gift 0 times in 3 (the odds are 3 in 10). A lone hunter nearly always loses, which only shows once they have. A new hunter can leave or die before the next visit.
+
+Runner and data are in the project files `vulcan/p8-s9-build/`. Saves from before do not open.
