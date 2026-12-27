@@ -52,3 +52,6 @@ export function pronouns(p: EntityRow): { they: string; them: string; their: str
     ? { they: 'he', them: 'him', their: 'his' }
     : { they: 'she', them: 'her', their: 'her' };
 }
+
+/** `s` as a pattern that matches just itself, to look for a name in a text. */
+export const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

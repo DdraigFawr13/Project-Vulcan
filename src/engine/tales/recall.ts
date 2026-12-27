@@ -6,8 +6,16 @@ import { addEntity, ofPerson } from '../entity/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { taleDef } from './tables.ts';
 
-/** `person` recalls `story` at a mark (line `line`); the level they hold it at, or -1. */
-export function recall(ctx: SystemContext, person: number, story: EntityRow, line: number): number {
+/** `person` recalls `story` at a mark (line `line`), or learns it at `told` (a board on the hall
+ * wall teaches its carver's version, V-449; every other mark the truth); the level they hold it
+ * at, or -1. */
+export function recall(
+  ctx: SystemContext,
+  person: number,
+  story: EntityRow,
+  line: number,
+  told?: number,
+): number {
   const { world, content } = ctx;
   const day = Math.floor(world.tick / TICKS_PER_DAY);
   const held = ofPerson(world, 'tale', person).find((t) => t['story'] === story.id);
@@ -17,7 +25,7 @@ export function recall(ctx: SystemContext, person: number, story: EntityRow, lin
   }
   const def = taleDef(content, story['tale'] as string);
   if (!def) return -1;
-  const row = { person, story: story.id, level: def.truth, teller: 0, line, heard: day, day };
-  addEntity(world, 'tale', row);
-  return def.truth;
+  const level = told ?? def.truth;
+  addEntity(world, 'tale', { person, story: story.id, level, teller: 0, line, heard: day, day });
+  return level;
 }

@@ -9,6 +9,7 @@ import { linesAfter } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { sees } from '../needs/index.ts';
 import { feedBelief } from './belief.ts';
+import { newStory } from './young.ts';
 
 /** Who saw line `e`: its living actors and the awake within sight of one, or for word of it one
  * awake person. */
@@ -46,7 +47,7 @@ export function learn(ctx: SystemContext): void {
     if (!saw.length) continue;
     const words = JSON.stringify(e.data);
     const about = e.actors[0] ?? 0;
-    const story = addEntity(world, 'story', { tale: def.id, event: e.id, words, about, told: 0 });
+    const story = newStory(ctx, def, [e.id, def.truth], words, about).id;
     for (const p of saw) {
       addEntity(world, 'tale', {
         person: p.id,

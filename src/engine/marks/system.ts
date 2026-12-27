@@ -1,7 +1,7 @@
 // The marks system (6E Slice 7, V-327): hourly, the awake who pass a mark recall its tale and feel
 // it (pass.ts); daily, the gibbet's season and year (gibbet.ts), the stocks (stocks.ts) and a wooden grave marker's ten
 // years (it falls: the grave row's `marker` goes to 0, with a line); once a year the carved stone
-// (stone.ts). Reads graves, ruins and stories as data; writes its tables, memories and tale rows
+// (stone.ts); each season a board on the hall wall (wall.ts, told.ts, P8 Slice 11). Reads graves, ruins and stories as data; writes its tables, memories and tale rows
 // through tales `recall`.
 import { entityOf } from '../entity/index.ts';
 import { clockAt, TICKS_PER_DAY } from '../core/index.ts';
@@ -15,6 +15,8 @@ import { stocksDay } from './stocks.ts';
 import { raiseMarks } from './testmarks.ts';
 import { showMagic } from './testmagic.ts';
 import { MARKS_TABLES } from './tables.ts';
+import { burnBoards, moveBoards, readBoards, tellBoards } from './told.ts';
+import { beginBoard, beginningHour, carveBoard } from './wall.ts';
 
 /** A wooden marker stands `kinds.grave.lasts` days after the burial, then falls. */
 function markersDay(ctx: SystemContext): void {
@@ -47,6 +49,11 @@ export const marksSystem: System = {
     'mark.gibbetDown',
     'mark.markerFell',
     'mark.carved',
+    'mark.wallCarved',
+    'mark.wallRead',
+    'mark.wallTold',
+    'mark.wallMoved',
+    'mark.wallBurned',
     'mark.foundRobbed',
     'mark.stocks',
     'mark.stocksDown',
@@ -66,5 +73,11 @@ export const marksSystem: System = {
       forgetFelt(ctx);
     }
     if (carvingHour(ctx)) carveStone(ctx);
+    burnBoards(ctx);
+    moveBoards(ctx);
+    if (beginningHour(ctx)) beginBoard(ctx);
+    carveBoard(ctx);
+    readBoards(ctx);
+    tellBoards(ctx);
   },
 };

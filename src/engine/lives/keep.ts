@@ -93,7 +93,7 @@ export function keep(ctx: SystemContext, e: SimEvent): void {
     }
 }
 
-/** Whom line `e` makes the valley tell of: a byname's bearer, whom a song or carved stone is
+/** Whom line `e` makes the valley tell of: a byname's bearer, whom a song, carved stone or board is
  * about, and those a turning point names. */
 function toldOf(world: WorldState, e: SimEvent): readonly number[] {
   if (e.type === 'tale.byname') return e.actors.slice(0, 1);
@@ -103,7 +103,9 @@ function toldOf(world: WorldState, e: SimEvent): readonly number[] {
       ? tableOf(world, 'song').find((s) => s['made'] === e.id)
       : e.type === 'mark.carved'
         ? tableOf(world, 'stone').find((s) => s['line'] === e.id)
-        : undefined;
+        : e.type === 'mark.wallCarved'
+          ? tableOf(world, 'board').find((s) => s['line'] === e.id)
+          : undefined;
   const about = made && entityOf(world, 'story', made['story'] as number)?.['about'];
   return about ? [about as number] : [];
 }

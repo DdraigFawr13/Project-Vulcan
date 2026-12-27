@@ -2,13 +2,17 @@
 // (a teller of their own story says "I", "me", "my"), and a tale comes back in a later recap only
 // when the version told has changed since. When two people hold the same story at different
 // levels, both tellings stand side by side: that gap is where the story is.
-import type { EngineContent, EntityRow, SelfWords, WorldState } from '../core/index.ts';
+import {
+  escape,
+  type EngineContent,
+  type EntityRow,
+  type SelfWords,
+  type WorldState,
+} from '../core/index.ts';
 import { personOf, tableOf } from '../entity/index.ts';
 import { taleDef, taleText } from '../tales/index.ts';
 import type { Sentence } from './season.ts';
 import { cap, fill } from './words.ts';
-
-const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** `text` as `name` tells it of themselves: their name as I (the subject), me or my, with the verb
  * after I agreeing and their own he/she words as mine. Unchanged when it does not name them. */

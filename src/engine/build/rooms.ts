@@ -3,7 +3,7 @@
 // without crossing a wall or a door, closed off on every side and with at least one door in its
 // edge; a ring with no door is not a room. Its role, beauty and
 // impressiveness come from its tiles and what lies in it, by the weights in content `rooms`.
-import { ofKind } from '../entity/index.ts';
+import { entityOf, ofKind } from '../entity/index.ts';
 import type { EngineContent, MapState, WorldState } from '../core/index.ts';
 import { builtEpoch } from '../map/index.ts';
 import { piecesOf, qualityOf } from './furniture.ts';
@@ -99,6 +99,18 @@ export function roomTilesAt(
   return shapeAt(world, content, y * map.width + x)?.tiles;
 }
 
+/** What the carved boards on the wall add to the room on ground `inside` (P8 Slice 11): engine
+ * marks' `board` rows, read as data. */
+function carvings(world: WorldState, content: EngineContent, inside: ReadonlySet<number>): number {
+  const homes = (world.entities['board'] ?? []).flatMap((b) => (b['lost'] ? [] : [b['home']]));
+  if (!homes.length) return 0;
+  const hung = homes.filter((id) => {
+    const h = entityOf(world, 'house', id as number);
+    return h && inside.has(((h['y'] as number) + 1) * world.map.width + (h['x'] as number) + 1);
+  });
+  return Math.floor(hung.length / content.tales.marks.wall.perBeauty);
+}
+
 /** The room surface tile (x, y) lies in, or undefined when it is outdoors, a wall or a door. */
 export function roomAt(
   world: WorldState,
@@ -131,7 +143,11 @@ export function roomAt(
     (sum, f) => sum + qualityOf(content, f['quality'] as number).beauty,
     0,
   );
-  const beauty = Math.round(floors / tiles.length) + (crowded ? def.crowd.beauty : 0) + made;
+  const beauty =
+    Math.round(floors / tiles.length) +
+    (crowded ? def.crowd.beauty : 0) +
+    made +
+    carvings(world, content, shape.inside);
   const impressiveness = Math.min(
     def.top,
     Math.max(0, Math.round(tiles.length / def.perSize) + beauty),

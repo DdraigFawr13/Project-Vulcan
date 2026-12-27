@@ -2,7 +2,7 @@
 // differs and who told it, and beliefs read as one sentence with their strength.
 import { describe, expect, it } from 'vitest';
 import { content } from '../content/index.ts';
-import { addEntity, createSim, createWorld, talesSystem } from '../engine/index.ts';
+import { addEntity, createSim, createWorld, emit, talesSystem } from '../engine/index.ts';
 import { giveByname } from '../engine/tales/bynames.ts';
 import { contextFor } from '../engine/sim/system.ts';
 import { lineOf } from './lines.ts';
@@ -44,6 +44,24 @@ describe('tales on the Memories tab', () => {
     expect(heard.beliefs).toEqual([
       { text: 'Is sure the woods around the valley are dangerous.', why: w.begunEvent },
     ]);
+  });
+
+  it('says a tale was learned from the hall wall, not seen, with the truth beside it', () => {
+    const sim = createSim(content);
+    const w = createWorld(sim, 'anvil');
+    const [bran, cai] = (w.entities['person'] ?? []).filter((p) => p['status'] === 'alive');
+    const words = JSON.stringify({ species: 'wolf', name: bran!['name'] });
+    const story = addEntity(w, 'story', { tale: 'beast', event: w.begunEvent, words });
+    const data = { name: cai!['name'] as string, tale: 'x', more: '' };
+    const line = emit(w, sim.templates, 'mark.wallRead', { actors: [cai!.id], data });
+    addEntity(w, 'tale', {
+      ...{ person: cai!.id, story, level: 3, teller: 0, line, heard: 3, day: 3 },
+    });
+    expect(talesView(w, cai!).tales[0]).toMatchObject({
+      how: 'Read',
+      truth: `A wolf went for ${bran!['name']}.`,
+      from: `Learned it from the hall wall, 4 ${content.calendar.monthNames[0]}`,
+    });
   });
 
   it('shows a byname with its tale and the truth, on the sheet and in later lines', () => {

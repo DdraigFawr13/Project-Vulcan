@@ -60,3 +60,17 @@ Three valleys, 1,008 days, settings left alone. The wall rows apply q2's rule to
 - Seen on the way: a stone's line sits under the recap heading "Who we lost"; `smoke/2`'s first year tells one tale twice in "What people say".
 - Test: a board says its carver's version at the carving; newcomers learn it; a stone still teaches the truth; no child's tale; the new hall takes three; a fire takes timber boards only; every "why?" on the page opens a whole line; 390 px with the longest title.
 - Measure: how many hold the true version with and without the wall, same seeds. Guesses to tune: one a season, over half, three boards, the weights.
+
+## Build, the wall (V-449)
+
+Part 1, the engine. As designed, with these choices where the design was silent:
+
+- **Begun on a season's last day at 17:00**, three free evenings, one board on the go at a time. The version and the words are the carver's on the evening it is hung. A carver who dies, leaves or forgets the tale is followed by the next best hand.
+- **A tale names a child** when a child's name stands in any of its versions or song titles (`story.young`, set as the tale begins): never carved, no page. That also shuts out a famine that took a child.
+- **Not on the list:** floods, a walled cave, a fall in the mine, an elder's death as a turning point (the death itself is), a lost lean, a broken promise, a lost art.
+- **Reading:** once a season an awake person inside the house recalls its boards and learns the ones they never heard as carved. Stones still teach the truth. Their Memory page says they learned it from the hall wall, not that they saw it.
+- **A fire** takes the boards when most of the walls are down.
+- **At the season's first moot or feast in the hall** everyone there goes over them. The one a board shows feels by their byname in that version, else as the tale's `feel` says; both sides of a feud or a brawl feel it.
+- **Beauty:** a point for every three boards.
+- **Story rows** keep the first line of each version (`first`) and stay while a song, byname, stone or board tells them; the lines they cite keep their words.
+- A stone's line moved from "Who we lost" to what was built.

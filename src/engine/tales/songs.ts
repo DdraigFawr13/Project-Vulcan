@@ -16,7 +16,7 @@ import {
   type WorldState,
 } from '../core/index.ts';
 import { practise } from '../band/index.ts';
-import { addEntity, awake, ofPerson } from '../entity/index.ts';
+import { addEntity, awake, entityOf, ofPerson } from '../entity/index.ts';
 import { highestOn, inTavern, tavernOf } from '../inn/index.ts';
 import { hoursOf } from '../law/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -24,7 +24,7 @@ import { byAFire } from '../people/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { feedBelief } from './belief.ts';
 import { bynameFor, feltAgain, giveByname } from './bynames.ts';
-import { apart, storiesOf, taleDef, taleText } from './tables.ts';
+import { apart, noteFirst, storiesOf, taleDef, taleText } from './tables.ts';
 import { songTitle } from './titles.ts';
 
 export const songsOf = (world: WorldState): EntityRow[] => world.entities['song'] ?? [];
@@ -70,6 +70,8 @@ function makeSong(ctx: SystemContext, bard: EntityRow, day: number): boolean {
       actors: [bard.id],
       data: { bard: bard['name'] as string, song: under['name'] as string },
     });
+    const story = entityOf(world, 'story', under['story'] as number);
+    if (story) noteFirst(story, under['level'] as number, under['made'] as number);
     return true;
   }
   if (madeThisSeason(ctx)) return false;

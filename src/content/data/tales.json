@@ -5,7 +5,10 @@
   "beliefFadeDays": 56,
   "forgetDays": 112,
 "marks": {"near": 2, "season": 84, "robbed": "grave-robbed", "robbedBy": "grave-robbed-by",
-  "gibbet": {"hangs": 84, "stands": 336, "slow": 2}, "stocks": {"stands": 336}, "page": {
+  "gibbet": {"hangs": 84, "stands": 336, "slow": 2}, "stocks": {"stands": 336},
+  "wall": {"hour": 17, "within": 336, "share": 50, "skill": "crafting", "evenings": 3, "carry": 3, "perBeauty": 3, "proud": "wall-proud", "stung": "wall-stung",
+    "words": {"moot": "moot", "feast": "feast", "over": " It went up over an older one: {tale}", "more": " And {n} more.", "left": " {n} stayed on the old house."}},
+  "page": {
 "gibbet.hung": ["The gibbet", "{name} hangs on the gibbet by the green, a warning to all, since {since}. They hang until the season turns; the empty gibbet stands a year after.", "Those who pass it feel dread, and are slower to take from the store this season. Once a season, their kin grieve again as they pass."],
 "gibbet": ["The gibbet", "The empty gibbet that held {name} stands by the green, since {since}. It comes down a year after they were cut down.", "Those who pass it feel dread, and are slower to take from the store this season."],
 "stocks": ["The stocks", "The stocks by the green, set up on {since} for {name}, last sat in on {used}. They come down a year after they were last used.", "Only a mark: nobody is put in them but by the Punishment law."],
@@ -65,7 +68,7 @@
     { "id": "word-broken", "about": "colony", "text": "a promise is worth little in this valley" }
   ],
   "tales": [
-    { "id": "beast", "event": "wild.attacked", "truth": 1, "belief": "woods-dangerous", "from": 1, "song": ["The Lay of {name} and the {species}", "When the {Species} Came for {name}", "{name} and the {Species} of {Month}"], "bynames": ["", "", "Lucky", "Wolfbait"], "spares": [[], [], ["Twice-spared", "Wolf-dodger"], ["Wolf-bitten", "Torn-coat"]], "levels": [
+    { "id": "beast", "event": "wild.attacked", "truth": 1, "belief": "woods-dangerous", "from": 1, "song": ["The Lay of {name} and the {species}", "When the {Species} Came for {name}", "{name} and the {Species} of {Month}"], "bynames": ["", "", "Lucky", "Wolfbait"], "spares": [[], [], ["Twice-spared", "Wolf-dodger"], ["Wolf-bitten", "Torn-coat"]], "wall": { "weight": 7, "feel": "proud" }, "levels": [
       "A {species} snapped at {name} and ran off.",
       "A {species} went for {name}.",
       "A {species} went for {name}, who only just got away.",
@@ -96,7 +99,7 @@
       "{name} {did}.",
       "{name} {did}, and laughs at the law."
     ] },
-    { "id": "death", "event": "health.died", "truth": 1, "belief": "valley-deadly", "from": 2, "song": ["The Lament for {name}", "{name}'s Lament", "A Candle for {name}", "The {Month} We Lost {name}"], "levels": [
+    { "id": "death", "event": "health.died", "truth": 1, "belief": "valley-deadly", "from": 2, "song": ["The Lament for {name}", "{name}'s Lament", "A Candle for {name}", "The {Month} We Lost {name}"], "wall": { "weight": 10 }, "levels": [
       "{name} died. It comes to us all.",
       "{name} died {where}.",
       "{name} died {where}, and it need not have happened.",
@@ -122,7 +125,7 @@
       "The store ran out, and folk went to bed hungry.",
       "The store is bare and we will all starve."
     ] },
-    { "id": "hungry-winter", "event": "field.hungryWinter", "truth": 1, "belief": "valley-hungry", "from": 2, "word": true, "song": ["The Hungry Winter", "The Lean Winter of the {Year} Year", "The Winter We Went {days} Days Short"], "levels": [
+    { "id": "hungry-winter", "event": "field.hungryWinter", "truth": 1, "belief": "valley-hungry", "from": 2, "word": true, "song": ["The Hungry Winter", "The Lean Winter of the {Year} Year", "The Winter We Went {days} Days Short"], "wall": { "weight": 6 }, "levels": [
       "Food ran a little short last winter.",
       "Last winter was a hungry one: {days} days short.",
       "Last winter nearly starved us all."
@@ -142,13 +145,13 @@
       "{name} was caught taking from the store.",
       "{name} has been robbing the store all winter."
     ] },
-    { "id": "brawl", "event": "defy.brawled", "truth": 1, "belief": "valley-blows", "from": 1, "song": ["The Ballad of {name} and {other}", "Hard Words Between {name} and {other}", "{name}, {other} and the {Month} Quarrel"], "bynames": ["", "", "Brawler"], "spares": [[], [], ["Hothead", "Black-eye"]], "levels": [
+    { "id": "brawl", "event": "defy.brawled", "truth": 1, "belief": "valley-blows", "from": 1, "song": ["The Ballad of {name} and {other}", "Hard Words Between {name} and {other}", "{name}, {other} and the {Month} Quarrel"], "bynames": ["", "", "Brawler"], "spares": [[], [], ["Hothead", "Black-eye"]], "wall": { "weight": 7, "feel": "stung" }, "levels": [
       "{name} and {other} had words.",
       "{name} came to blows with {other}.",
       "{name} near killed {other} in a brawl."
     ] },
     { "id": "ruin", "event": "build.ruin", "truth": 1, "belief": "valley-leaving", "from": 2, "levels": ["{whose} old home has lost its roof.", "The cold house where {names} lived is a ruin now.", "Nobody goes near the cold house where {names} lived; something keeps it empty."] },
-    { "id": "left", "event": "defy.left", "truth": 1, "belief": "valley-leaving", "from": 1, "word": true, "song": ["{name}'s Leaving", "Farewell, {name}", "The Road Out of the Valley"], "levels": [
+    { "id": "left", "event": "defy.left", "truth": 1, "belief": "valley-leaving", "from": 1, "word": true, "song": ["{name}'s Leaving", "Farewell, {name}", "The Road Out of the Valley"], "wall": { "weight": 9 }, "levels": [
       "{name} has gone off down the road.",
       "{name} left the valley{with}.",
       "{name} fled the valley{with}, and more will follow."
@@ -163,7 +166,7 @@
       "{name} saw {kin} looking back out of the dark on level {level}.",
       "{name} put a hand on the rock on level {level}, and it was breathing."
     ] },
-    { "id": "below-killed", "event": "below.killed", "truth": 1, "belief": "things-below", "from": 2, "song": ["The Night They Came Up", "Out of the Mine"], "levels": [
+    { "id": "below-killed", "event": "below.killed", "truth": 1, "belief": "things-below", "from": 2, "song": ["The Night They Came Up", "Out of the Mine"], "wall": { "weight": 7 }, "levels": [
       "We killed {the} from the mine.",
       "We stood in the dark and killed {the} from under the mine.",
       "{The} came up as big as houses, and we killed the last with our hands."
@@ -173,12 +176,12 @@
       "Put your ear to the wall on level {level} and you will hear {them}.",
       "The wall on level {level} moves a finger's width each year."
     ] },
-    { "id": "raid-paid", "event": "raid.paid", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "levels": [
+    { "id": "raid-paid", "event": "raid.paid", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "wall": { "weight": 5 }, "levels": [
       "We paid the folk of {neighbour} to go home.",
       "{neighbour} came armed, and we gave them {goods}.",
       "{neighbour} came armed and stripped us bare, and nobody lifted a hand."
     ] },
-    { "id": "raid-took", "event": "raid.took", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "levels": [
+    { "id": "raid-took", "event": "raid.took", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "wall": { "weight": 4 }, "levels": [
       "Folk of {neighbour} got into the store.",
       "Raiders of {neighbour} carried off {goods}.",
       "Raiders of {neighbour} took all they could carry, and they will be back for the rest."
@@ -188,32 +191,32 @@
       "{elder} told the reeve to his face whose people had robbed us.",
       "{elder} shamed the lord before all the valley for the raiders of {neighbour}."
     ] },
-    { "id": "raid-broke", "event": "raid.fought", "only": { "ended": "broke" }, "truth": 1, "belief": "neighbours-raid", "from": 2, "song": ["The Day {neighbour} Ran", "They Came Down from {neighbour}"], "levels": [
+    { "id": "raid-broke", "event": "raid.fought", "only": { "ended": "broke" }, "truth": 1, "belief": "neighbours-raid", "from": 2, "song": ["The Day {neighbour} Ran", "They Came Down from {neighbour}"], "wall": { "weight": 6 }, "levels": [
       "Raiders of {neighbour} were seen off.",
       "We stood, and the raiders of {neighbour} ran.",
       "An army came down from {neighbour}, and we broke it on the green."
     ] },
-    { "id": "dragon-came", "event": "dragon.came", "truth": 1, "belief": "dragon-comes", "from": 1, "levels": [
+    { "id": "dragon-came", "event": "dragon.came", "truth": 1, "belief": "dragon-comes", "from": 1, "wall": { "weight": 8 }, "levels": [
       "{name} came down by the green.",
       "{name} came down by the green, and its wings shut out the light.",
       "{name} sat on the green like a hill, and its breath killed the grass."
     ] },
-    { "id": "dragon-paid", "event": "dragon.paid", "truth": 1, "belief": "dragon-comes", "from": 1, "word": true, "levels": [
+    { "id": "dragon-paid", "event": "dragon.paid", "truth": 1, "belief": "dragon-comes", "from": 1, "word": true, "wall": { "weight": 7, "feel": "proud" }, "levels": [
       "We paid {name} and it went.",
       "{names} walked up to {name} with our goods in their arms, and walked back.",
       "{name} would have eaten the whole valley, but for what {names} carried out."
     ] },
-    { "id": "dragon-hurt", "event": "dragon.hurt", "truth": 1, "belief": "dragon-comes", "from": 2, "word": true, "song": ["Blood on the Green", "The Day the Dragon Fled"], "levels": [
+    { "id": "dragon-hurt", "event": "dragon.hurt", "truth": 1, "belief": "dragon-comes", "from": 2, "word": true, "song": ["Blood on the Green", "The Day the Dragon Fled"], "wall": { "weight": 9 }, "levels": [
       "{name} was hurt here, and flew home.",
       "{name} was cut to the bone on our green, and fled.",
       "{name} wept like a child, and its blood burned the grass for a year."
     ] },
-    { "id": "dragon-killed", "event": "dragon.killed", "truth": 1, "belief": "dragon-comes", "from": 2, "word": true, "song": ["The Fall of the Dragon", "No Shadow on the Green"], "levels": [
+    { "id": "dragon-killed", "event": "dragon.killed", "truth": 1, "belief": "dragon-comes", "from": 2, "word": true, "song": ["The Fall of the Dragon", "No Shadow on the Green"], "wall": { "weight": 10 }, "levels": [
       "{name} died on our green.",
       "{name} fell on our green, and the ground shook with it.",
       "The hills themselves bowed when {name} fell, and gold ran out of {lair} like a river."
     ] },
-    { "id": "fire-out", "event": "blaze.out", "truth": 1, "belief": "fire-takes", "from": 1, "word": true, "song": ["The Night of the Fire", "Water, Water"], "levels": [
+    { "id": "fire-out", "event": "blaze.out", "truth": 1, "belief": "fire-takes", "from": 1, "word": true, "song": ["The Night of the Fire", "Water, Water"], "wall": { "weight": 8 }, "levels": [
       "There was a fire at {at}: {burned}.",
       "The fire at {at} lit the whole valley, and {burned}.",
       "The fire at {at} walked from roof to roof like a living thing, and nothing it touched was left."
@@ -223,12 +226,12 @@
       "{name} was brought out of {house} with the thatch alight over them.",
       "{name} came out of {house} with the roof falling behind, and not a hair burned."
     ] },
-    { "id": "outbreak", "event": "outbreak.over", "truth": 1, "belief": "valley-sickly", "from": 1, "word": true, "song": ["The Sickness Song", "Who Lay Down First"], "levels": [
+    { "id": "outbreak", "event": "outbreak.over", "truth": 1, "belief": "valley-sickly", "from": 1, "word": true, "song": ["The Sickness Song", "Who Lay Down First"], "wall": { "weight": 8 }, "levels": [
       "{Ill} went through the valley: {fell}, and {died}.",
       "{Ill} went from bed to bed, and hardly anyone was left to carry water.",
       "{Ill} walked in at every door, and the well was the only thing that spoke."
     ] },
-    { "id": "famine", "event": "famine.over", "truth": 1, "belief": "valley-hungry", "from": 1, "word": true, "song": ["The Hungry Year", "Nothing in the Pot"], "levels": [
+    { "id": "famine", "event": "famine.over", "truth": 1, "belief": "valley-hungry", "from": 1, "word": true, "song": ["The Hungry Year", "Nothing in the Pot"], "wall": { "weight": 9 }, "levels": [
       "For {days} days there was nothing to eat in the valley: {died}{went}.",
       "In the hungry year we boiled our belts, and {died}{went}.",
       "In the hungry year the crows flew over us and wept."
@@ -385,12 +388,12 @@
       "The valley's {lean} is gone, and its work place stands empty.",
       "The {lean} is gone for good, and the valley will follow it."
     ] },
-    { "id": "turning-hard", "event": "turning.point", "only": { "kind": "hard" }, "truth": 1, "belief": "valley-hard", "from": 1, "word": true, "levels": [
+    { "id": "turning-hard", "event": "turning.point", "only": { "kind": "hard" }, "truth": 1, "belief": "valley-hard", "from": 1, "word": true, "wall": { "weight": 8 }, "levels": [
       "It was a hard {season}.",
       "Nobody will forget the {season} of {trouble}.",
       "The {season} of {trouble} all but finished us."
     ] },
-    { "id": "turning-feud", "event": "turning.point", "only": { "kind": "feud" }, "truth": 1, "belief": "valley-blows", "from": 1, "word": true, "levels": [
+    { "id": "turning-feud", "event": "turning.point", "only": { "kind": "feud" }, "truth": 1, "belief": "valley-blows", "from": 1, "word": true, "wall": { "weight": 8, "feel": "stung" }, "levels": [
       "{a}'s house and {b}'s house do not speak.",
       "There is a feud between {a}'s house and {b}'s house.",
       "{a}'s house and {b}'s house will have blood before it is done."
@@ -400,7 +403,7 @@
       "{faith} say the river came for what it was owed.",
       "The river came up the flats to take what {faith} would not give it."
     ] },
-    { "id": "great-work", "event": "bigwork.finished", "truth": 1, "belief": "valley-builds", "from": 1, "word": true, "levels": [
+    { "id": "great-work", "event": "bigwork.finished", "truth": 1, "belief": "valley-builds", "from": 1, "word": true, "wall": { "weight": 8 }, "levels": [
       "The valley raised {name}.",
       "{name} was raised by all of us, stone on stone.",
       "There is nothing like {name} in all the valleys round."
