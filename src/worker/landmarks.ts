@@ -14,9 +14,12 @@ import {
   type SimEvent,
   type Stub,
   type WorldState,
+  hallOf,
+  hangingIn,
 } from '../engine/index.ts';
 import type { LandMark } from './protocol-build.ts';
 import type { LedgerLine, TileView } from './protocol.ts';
+import { pageStory } from './talepage.ts';
 import { dayOf, fillWords, tickOf } from './when.ts';
 
 /** A mark with the row behind it, its page's words and its line. */
@@ -24,6 +27,8 @@ interface Found extends LandMark {
   row: EntityRow;
   vars: Record<string, string | number>;
   why: number;
+  /** The story a stone tells (P8 Slice 11). */
+  story?: number;
 }
 
 const cap = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
@@ -76,7 +81,8 @@ function stones(world: WorldState): Found[] {
     const carved = recordOf(world, r['line'] as number);
     const tale = carved && 'data' in carved ? String(carved.data['tale'] ?? '') : '';
     const vars = { year: r['year'] as number, tale: tale || 'its words are worn' };
-    return { frame: 'mark.carved', ...at(r), row: r, vars, why: r['line'] as number };
+    const story = r['story'] as number;
+    return { frame: 'mark.carved', ...at(r), row: r, vars, why: r['line'] as number, story };
   });
 }
 
@@ -103,9 +109,22 @@ const found = (world: WorldState): (Found & { page?: string })[] => [
   ...places(world),
 ];
 
+/** The carved boards, on the middle of the hall's north wall clear of its door (P8 Slice 11). A tap
+ * there opens the hall's page, so they have none of their own. */
+function wallBoards(world: WorldState): LandMark[] {
+  const hall = hallOf(world);
+  if (!hall || !hangingIn(world, hall.id).length) return [];
+  const { x, y } = at(hall);
+  const mid = x + Math.floor((hall['w'] as number) / 2);
+  const isDoor = hall['door'] === y * world.map.width + mid;
+  return [{ frame: 'mark.board', x: isDoor ? mid - 1 : mid, y }];
+}
+
 /** Every mark on the land, for the map. */
-export const landMarks = (world: WorldState): LandMark[] =>
-  found(world).map(({ frame, x, y }) => ({ frame, x, y }));
+export const landMarks = (world: WorldState): LandMark[] => [
+  ...found(world).map(({ frame, x, y }) => ({ frame, x, y })),
+  ...wallBoards(world),
+];
 
 /** The mark on surface tile (x, y), for its page: title, words, what it does, its line. The camp's
  * page is the dark marks' (darkmarks.ts). */
@@ -120,12 +139,14 @@ export function tileLandMark(
   if (!m || !words) return {};
   const [title = '', text = '', does = ''] = words;
   const e = recordOf(world, m.why);
+  const tale = m.story && pageStory(world, m.story)?.id;
   return {
     landMark: {
       title: cap(fillWords(title, m.vars)),
       text: cap(fillWords(text, m.vars)),
       ...(does && { does }),
       ...(e && { line: lineOf(e) }),
+      ...(tale && { tale }),
     },
   };
 }

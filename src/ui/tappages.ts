@@ -1,12 +1,13 @@
 // The low sheets the worker sends by themselves (8U Slice 6, split from sheets.ts): an item's page,
 // kept fresh while it is open, and a tapped animal's, the reeve's or raiders'. View only (V-015).
 import type { AnimalPage, DangerPage, FromWorker, ItemView, LedgerLine } from '../worker/index.ts';
-import type { ReevePage as MetPage } from '../worker/index.ts';
+import type { ReevePage as MetPage, TalePage } from '../worker/index.ts';
 import { animalRows, goneRows } from './animalsheet.ts';
 import { DangerSheet, type DangerDeps, type DangerMessage } from './dangersheet.ts';
 import { el } from './dom.ts';
 import type { PageParts } from './foot.ts';
 import { itemRows } from './itemsheet.ts';
+import { taleRows } from './legends.ts';
 import type { Panel } from './panel.ts';
 import { reeveGone, reeveRows } from './reevesheet.ts';
 
@@ -36,6 +37,8 @@ export class TapPages {
     if (message.type === 'item') this.showItem(message.item);
     else if (message.type === 'animalPage') this.showAnimal(message.page);
     else if (message.type === 'reevePage' || message.type === 'raidPage') this.showMet(message);
+    else if (message.type === 'legends') this.deps.panel.ledger.showLegends(message.legends);
+    else if (message.type === 'talePage') this.showTale(message.page);
     else return false;
     return true;
   }
@@ -74,6 +77,25 @@ export class TapPages {
     if (!item || this.deps.panel.kind !== 'item' || item.asked) return;
     item.asked = true;
     this.deps.open(item.id);
+  }
+
+  /** The page of one tale (P8 Slice 11). */
+  private showTale(page: TalePage | undefined): void {
+    const { panel } = this.deps;
+    const rows = page ? taleRows(page, this.deps.send) : [el('p', {}, 'Nobody tells it any more.')];
+    const all = el('button', { type: 'button', 'data-testid': 'tale-all' }, 'All the legends');
+    all.addEventListener('click', () => {
+      panel.ledger.show('legends');
+      this.deps.opened();
+    });
+    rows.push(el('div', { class: 'row recapfoot' }, all));
+    panel.showView(
+      'tale',
+      page?.title ?? 'A tale',
+      rows,
+      page && { sub: page.when, same: page.id },
+    );
+    this.deps.opened();
   }
 
   /** The herd or pack page of a tapped animal (Bundle 2). */

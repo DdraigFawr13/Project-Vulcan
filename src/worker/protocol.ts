@@ -91,8 +91,9 @@ export type ToWorker =
   | { type: 'raid'; id: number } // of a raider or their camp (P8 Slice 5)
   | { type: 'danger'; id: number; again?: true } // its page; 0: the list; `again`: a fresh copy
   | { type: 'reeve' } // of the lord's reeve (6C Slice 4)
-  /** The Ledger's Trips tab (6W Slice 6). */
-  | { type: 'trips' };
+  /** The Ledger's Trips tab (6W Slice 6) and its Legends (P8 Slice 11). */
+  | { type: 'trips' | 'legends' }
+  | { type: 'tale'; id: number }; // a tale's page (P8 Slice 11)
 
 /** The clock as the page shows it; the worker computes it from the tick and the content calendar. */
 export interface ClockView {
@@ -254,7 +255,7 @@ export interface TileView {
   /** The player's dark mark here (6E Slice 5 part 2): its words and line. */
   dark?: { text: string; known: boolean; line?: LedgerLine };
   /** A mark on the land here (6E Slice 8): its title, what it is, what it does, its line. */
-  landMark?: { title: string; text: string; does?: string; line?: LedgerLine };
+  landMark?: { title: string; text: string; does?: string; line?: LedgerLine; tale?: number };
 }
 
 /** Yesterday's tally (P2.9): the date, logs felled, items carried into the store, berries
@@ -385,6 +386,7 @@ export type FromWorker =
   | { type: 'reevePage' | 'raidPage'; page: ReevePage | undefined }
   | { type: 'dangerPage'; page: DangerPage; again?: number } // the id a fresh copy was asked of
   | { type: 'trips'; trips: TripsView }
+  | import('./protocol-legends.ts').LegendsAnswer
   | { type: 'lifePage'; person: number; life: LifeView | undefined }
   /** The causes of line `id`, nearest first, each with its depth (1 is a direct cause). */
   | { type: 'causes'; id: number; lines: (LedgerLine & { depth: number })[] }

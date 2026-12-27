@@ -29,7 +29,7 @@ The page entry, panels, inspector, ledger browser and controls. Sends commands a
 - **Roads (P5.10, V-041, V-124):** the Build sheet's Roads row (`waylines.ts`, `setBuild {road}`): the most worn way not yet laid, planned stretches with "Why here", the last two laid; no Send back. Tile rows in `landrows.ts`.
 - **Lord and asks (6C Slice 4, V-237):** `lordrows.ts` (Laws' Lord block, favour bar, causes), `tithe.ts` (Stock), `reevesheet.ts` (and raiders), `regionsheet.ts` (lord, regards): read-only but why?. `askssheet.ts`: Moot, asks, petitions, counts; Take up (at second), stepper, Let pass; `purposerows.ts` (V-418). See `docs/LORD_AND_ASKS.md`.
 - **Strangers and homes (P5.9, P5.14, V-041):** Laws, the stranger's page, Home; see `docs/STRANGERS_AND_HOMES.md`.
-- **Known map (V-213):** the Ledger's Trips tab, `triprows.ts`: `docs/TRIPS.md`.
+- **Ledger tabs:** `triprows.ts`: `docs/TRIPS.md`; `legends.ts`: LEGENDS.
 - **Town (6D):** the valley's page (mood, way, doors), hall and market (`townsheet.ts`, `marketsheet.ts`), Build rows (`feltrows.ts`, `buildlines.ts`): `docs/GROWING_TOWN.md`.
 - **Valley (6U Slice 8):** Known for, Ambitions, Spare time, the great work (`workrow.ts`): `docs/VALLEY_SCREENS.md`.
 - **River (6F Slice 8):** the weather words (`hud.ts`), `riversheet.ts`: WATER_ON_SCREEN.

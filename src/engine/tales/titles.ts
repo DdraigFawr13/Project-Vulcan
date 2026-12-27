@@ -10,7 +10,7 @@ import { recordOf } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 type Ctx = Pick<SystemContext, 'world' | 'content'>;
-import { fillWords } from './tables.ts';
+import { fillWords, taleDef } from './tables.ts';
 
 /** The words a title may use: the story's own, then who, when and the year. */
 function wordsOf(ctx: Ctx, story: EntityRow): Record<string, string> {
@@ -64,4 +64,15 @@ export function songTitle(
   const from = fresh.length ? fresh : all;
   if (!from.length) return fillWords(story, templates[0] ?? '');
   return from[hashString(`${ctx.world.seed}:song:${story.id}`) % from.length]!;
+}
+
+/** What `story` is called: its song's title once one is made, else a title of its own from the same
+ * words (P8 Slice 11). */
+export function taleTitle(ctx: Ctx, story: EntityRow): string {
+  const songs = (ctx.world.entities['song'] ?? []).filter((s) => s['made']);
+  const own = songs.find((s) => s['story'] === story.id);
+  if (own) return own['name'] as string;
+  const def = taleDef(ctx.content, story['tale'] as string);
+  const title = songTitle(ctx, story, def?.song ?? [def?.title ?? ''], new Set());
+  return title.replace(/ The (?=[A-Z])/g, ' the ');
 }

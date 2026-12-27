@@ -21,10 +21,15 @@ describe('recaps on screen', () => {
     expect(recapToShow(year.slice(0, 1), { season: false, year: true })).toBeUndefined();
   });
 
-  it('gives each choice its own line and reasons, and the rest one paragraph', () => {
+  it('gives each choice and each tale its own line and reasons, and the rest one paragraph', () => {
     const sentences = ['a', 'b', 'c'].map((text) => ({ text, lines: [] }));
     const told = (id: string) => paragraphsOf({ id, sentences }).map((p) => p.length);
-    expect([told('decided'), told('coming'), told('came')]).toEqual([[1, 1, 1], [1, 1, 1], [3]]);
+    expect([told('decided'), told('coming'), told('say'), told('came')]).toEqual([
+      [1, 1, 1],
+      [1, 1, 1],
+      [1, 1, 1],
+      [3],
+    ]);
   });
 
   it('carries on at the speed play ran at, and stays paused after a jump', () => {

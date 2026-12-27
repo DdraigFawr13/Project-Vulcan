@@ -32,7 +32,9 @@ export interface SavesDeps {
 
 export class Saves {
   /** The newest ledger lines, oldest first, for the ledger panel. */
-  ledger: LedgerLine[] = [];
+  get ledger(): LedgerLine[] {
+    return this.deps.panel.ledger.lines;
+  }
   /** The tick of the last snapshot. */
   tick = 0;
   /** The tick the world began or was loaded at, from its first snapshot. */
@@ -187,7 +189,7 @@ export class Saves {
   /** The worker adopted a loaded world: its ledger is resent from the start. */
   loaded(): void {
     this.loading = false;
-    this.ledger = [];
+    this.deps.panel.ledger.lines = [];
     this.lastAutoTick = -1;
     this.lastWrittenTick = -1;
     this.lastStandbyTick = -1;

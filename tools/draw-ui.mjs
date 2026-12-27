@@ -2,7 +2,7 @@
 // dark threads laid over any dye, so one image makes every cloth; the stitches that sew a patch
 // down, plain and lit; the woven band along a page's edge; the knot on a bar's thread; the cord a
 // lever's knob slides on, and the knob; the book, bell and map sewn on the map's round buttons;
-// and a picture of each good (ui-goods.mjs). Each is
+// a picture of each good (ui-goods.mjs); and the boards of the hall wall (draw-boards.mjs). Each is
 // its own small PNG because CSS tiles them or cuts them into nine for borders. art/src/ui/ is the
 // source and public/art/ui/ the copy the page loads. Drawn at 2 art px to 1 CSS px, baked here so
 // a phone never weaves cloth while playing. Deterministic.
@@ -13,6 +13,7 @@ import { createImage, encodePng } from './png.mjs';
 import { readPalette } from './draw-tiles-base.mjs';
 import { noise } from './draw-nature.mjs';
 import { GOODS } from './ui-goods.mjs';
+import { drawBoards } from './draw-boards.mjs';
 
 const WHITE = [255, 255, 255];
 const BLACK = [0, 0, 0];
@@ -318,6 +319,7 @@ export function drawUi(p = readPalette()) {
     'ui.knot': knot(p['cloth red'], p['cloth cream']),
     'ui.cord': cord(p['cloth thread'], p['cloth night']),
     'ui.knob': knob(p['cloth ember'], p['cloth cream'], p['cloth night']),
+    'ui.boards': drawBoards(p),
     ...Object.fromEntries(
       Object.entries(GOODS).map(([k, cut]) => [
         `ui.good-${k}`,

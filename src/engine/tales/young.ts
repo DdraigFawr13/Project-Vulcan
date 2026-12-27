@@ -2,7 +2,7 @@
 // whether its words name a child. No child's death, hurt or secret is carved on the hall wall or has
 // a page of its own (V-250 q6, V-390).
 import { escape, type EntityRow, type TaleDef } from '../core/index.ts';
-import { addEntity, entityOf, people } from '../entity/index.ts';
+import { addEntity, entityOf, people, personName } from '../entity/index.ts';
 import { grown, underAge } from '../family/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { fillWords, noteFirst } from './tables.ts';
@@ -31,7 +31,11 @@ export function newStory(
   });
   const story = entityOf(ctx.world, 'story', id)!;
   noteFirst(story, level, event);
-  const said = [...def.levels, ...(def.song ?? [])].map((t) => fillWords(story, t));
+  // A title's `{one}` is whom it is about (titles.ts).
+  const one = personName(ctx.world, about, '');
+  const said = [...def.levels, ...(def.song ?? [])].map((t) =>
+    fillWords(story, t.replaceAll('{one}', one)),
+  );
   if (namesChild(ctx, said.join(' '))) story['young'] = 1;
   return story;
 }

@@ -118,6 +118,7 @@ export * from './bigwork/index.ts';
 export { spareOf } from './pastime/index.ts';
 export { bloodOf, boutsOf, castsShown, fightScene, type FightScene } from './herding/index.ts';
 export * from './cell/index.ts';
+export { boardsOf, hangingIn, stonesOf, wallRoom } from './marks/index.ts';
 export * from './card/index.ts';
 export * from './purpose/index.ts';
 export * from './lives/index.ts';

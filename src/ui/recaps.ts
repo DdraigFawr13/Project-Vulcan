@@ -18,6 +18,7 @@ import type {
 } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { standing } from './folkfigure.ts';
+import { taleLink } from './legends.ts';
 import type { Panel } from './panel.ts';
 import { keepAims, recapAims } from './purposerows.ts';
 import { stopRow } from './stops.ts';
@@ -29,13 +30,14 @@ const ABOUT =
 /** The dyes of the Chronicle's cards, in turn. */
 const DYES = 6;
 const FRIEZE = 5;
-/** The sections whose sentences each stand on their own line: the player's choices. */
-const APART = new Set(['decided', 'coming']);
+/** The sections whose sentences each stand on their own line: the player's choices, and the tales people tell,
+ * each with its page. */
+const APART = new Set(['decided', 'coming', 'say']);
 
 type Section = RecapView['sections'][number];
 
-/** Section `s` as its paragraphs, each with its own "why?": a choice is one of its own, the rest read
- * as one. */
+/** Section `s` as its paragraphs, each with its own "why?": a choice or a tale is one of its own, the
+ * rest read as one. */
 export const paragraphsOf = (s: Section): Section['sentences'][] =>
   APART.has(s.id) ? s.sentences.map((t) => [t]) : [s.sentences];
 
@@ -189,7 +191,7 @@ export class Recaps {
         'Back to the Chronicle',
       );
       back.addEventListener('click', () => {
-        panel.ledger.show(undefined, 'chronicle');
+        panel.ledger.show('chronicle');
         this.deps.opened('ledger');
       });
       foot.append(back);
@@ -207,13 +209,18 @@ export class Recaps {
   /** `told` as one paragraph of section `id`, with the lines it cites under its "why?". */
   private paragraph(id: string, told: Section['sentences']): HTMLElement[] {
     const p = el('p', { 'data-section': id }, told.map((t) => t.text).join(' '));
-    const lines = [...new Map(told.flatMap((t) => t.lines).map((l) => [l.id, l])).values()];
-    if (!lines.length) return [p];
+    const tales = [...new Set(told.map((t) => t.tale))].filter((t) => t !== undefined);
+    const cites = told.filter((t) => t.lines.length);
+    if (!cites.length) return (p.append(...tales.flatMap((t) => [' ', taleLink(t)])), [p]);
     const cited = el('div', { class: 'cited', 'data-testid': 'recap-cited', hidden: '' });
-    cited.append(...lines.map((l) => this.deps.panel.lineRow(l)));
+    // The lines of each sentence stand under it (V-446).
+    for (const t of cites) {
+      if (cites.length > 1) cited.append(el('p', { class: 'citedfor' }, t.text));
+      cited.append(...t.lines.map((l) => this.deps.panel.lineRow(l)));
+    }
     const why = el('button', { type: 'button', class: 'why', 'data-testid': 'recap-why' }, 'why?');
     why.addEventListener('click', () => void (cited.hidden = !cited.hidden));
-    p.append(' ', why);
+    p.append(' ', why, ...tales.flatMap((t) => [' ', taleLink(t)]));
     return [p, cited];
   }
 

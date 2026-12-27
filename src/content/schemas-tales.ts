@@ -97,6 +97,8 @@ export const TALES_SCHEMAS = {
     tales: list(
       obj({
         id,
+        // What the tale is called while no song of it is sung (P8 Slice 11); one with `song` titles needs none.
+        title: opt(text),
         event: str(),
         only: opt(map(str())),
         truth: count,

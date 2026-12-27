@@ -20,8 +20,12 @@ export const ANNALS_TABLES: Schemas = {
     ...{ title: 'text', head: 'text', line: 'event' },
   },
   /** One sentence of a recap: its section (annals.json, `numbers`, `say`, or a season's name in a
-   * year), its words, the lines it tells (for "why?") and its weight. */
-  annalText: { annal: 'entity', section: 'text', text: 'text', lines: 'events', weight: 'count' },
+   * year), its words, the lines it tells (for "why?"), its weight and, for what people say, the story
+   * told (0 for none; P8 Slice 11). */
+  annalText: {
+    ...{ annal: 'entity', section: 'text', text: 'text', lines: 'events', weight: 'count' },
+    story: 'entity',
+  },
 };
 
 /** Every recap, newest first. */

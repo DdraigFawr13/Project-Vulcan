@@ -32,6 +32,7 @@ describe('tales on the Memories tab', () => {
         text: `“A wolf went for ${bran!['name']}.”`,
         from: 'Saw it',
         why: w.begunEvent,
+        story,
       },
     ]);
     const heard = talesView(w, cai!);

@@ -263,6 +263,7 @@ export interface TaleView {
   truth?: string;
   from: string;
   why: number;
+  story?: number; // its page (P8 Slice 11); none for one that names a child
 }
 
 /** A belief held (V-155): "Is sure the woods around the valley are dangerous", and the line

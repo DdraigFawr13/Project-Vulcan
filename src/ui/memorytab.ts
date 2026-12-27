@@ -8,6 +8,7 @@ import type { LedgerLine, PersonView, WalkerView } from '../worker/index.ts';
 import { keepChains } from './chains.ts';
 import { el, whyButton } from './dom.ts';
 import { sewnDays } from './ledgerlines.ts';
+import { taleLink } from './legends.ts';
 import { they } from './person.ts';
 
 const why = (line: number): HTMLElement => (line ? whyButton(line) : el('span'));
@@ -32,11 +33,13 @@ function taleRows(w: WalkerView): HTMLElement[] {
   for (const t of w.tales) {
     const row = el('div', { class: 'memrow', 'data-testid': 'tale', 'data-line': String(t.why) });
     const note = t.truth ? `${t.from}. What happened: ${t.truth}` : `${t.from}.`;
+    const from = el('span', { class: 'r' }, note);
+    if (t.story) from.append(' ', taleLink(t.story));
     row.append(
       el('span', { class: 'band' }, t.how),
       el('span', { class: 't' }, t.text),
       why(t.why),
-      el('span', { class: 'r' }, note),
+      from,
     );
     out.push(row);
   }

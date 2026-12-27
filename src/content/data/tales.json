@@ -74,27 +74,27 @@
       "A {species} went for {name}, who only just got away.",
       "A whole pack set on {name}, who by rights should be dead."
     ] },
-    { "id": "pack", "event": "wild.packAtEdge", "truth": 1, "belief": "woods-dangerous", "from": 2, "word": true, "levels": [
+    { "id": "pack", "title": "Wolves at {where}", "event": "wild.packAtEdge", "truth": 1, "belief": "woods-dangerous", "from": 2, "word": true, "levels": [
       "Wolves were seen near {where}.",
       "{name} came down to {where}.",
       "{name} came down to {where}, hungry for one of us."
     ] },
-    { "id": "lake-flux", "event": "health.sick", "only": { "how": "drank from the lake in the warm weather" }, "truth": 1, "belief": "lake-sickens", "from": 1, "levels": [
+    { "id": "lake-flux", "title": "The Bad Water", "event": "health.sick", "only": { "how": "drank from the lake in the warm weather" }, "truth": 1, "belief": "lake-sickens", "from": 1, "levels": [
       "{name} took {a} after a drink from the lake.",
       "{name} drank from the lake in the warm weather and took {a}.",
       "The lake turns bad in summer: {name} took {a} from it, and it will take more of us."
     ] },
-    { "id": "sick", "event": "health.sick", "truth": 1, "belief": "valley-sickly", "from": 2, "levels": [
+    { "id": "sick", "title": "{name}'s Sickness", "event": "health.sick", "truth": 1, "belief": "valley-sickly", "from": 2, "levels": [
       "{name} is a little poorly.",
       "{name} has taken {a}.",
       "{name} has taken {a}, and it will go through us all."
     ] },
-    { "id": "full-plate", "event": "law.keptCustom", "only": { "did": "took a full plate" }, "truth": 1, "belief": "store-hoarded", "from": 1, "bynames": ["", "", "Greedyguts"], "spares": [[], [], ["Big-belly", "Second-helping"]], "levels": [
+    { "id": "full-plate", "title": "{name}'s Full Plate", "event": "law.keptCustom", "only": { "did": "took a full plate" }, "truth": 1, "belief": "store-hoarded", "from": 1, "bynames": ["", "", "Greedyguts"], "spares": [[], [], ["Big-belly", "Second-helping"]], "levels": [
       "{name} ate a little past their share.",
       "{name} {did}.",
       "{name} {did}, while the rest of us went hungry."
     ] },
-    { "id": "kept-custom", "event": "law.keptCustom", "truth": 1, "belief": "law-flouted", "from": 1, "bynames": ["", "", "Old-hours"], "spares": [[], [], ["Stubborn", "Old-ways"]], "levels": [
+    { "id": "kept-custom", "title": "{name}'s Old Ways", "event": "law.keptCustom", "truth": 1, "belief": "law-flouted", "from": 1, "bynames": ["", "", "Old-hours"], "spares": [[], [], ["Stubborn", "Old-ways"]], "levels": [
       "{name} kept the old hours.",
       "{name} {did}.",
       "{name} {did}, and laughs at the law."
@@ -105,12 +105,12 @@
       "{name} died {where}, and it need not have happened.",
       "{name} died {where}, and someone let it happen."
     ] },
-    { "id": "hurt", "event": "health.hurt", "only": { "serious": "yes" }, "truth": 1, "belief": "work-dangerous", "from": 2, "bynames": ["", "Scar", "Scar"], "spares": [[], ["Stitches", "Patch"], ["Stitches", "Patch"]], "levels": [
+    { "id": "hurt", "title": "{name}'s Wound", "event": "health.hurt", "only": { "serious": "yes" }, "truth": 1, "belief": "work-dangerous", "from": 2, "bynames": ["", "Scar", "Scar"], "spares": [[], ["Stitches", "Patch"], ["Stitches", "Patch"]], "levels": [
       "{name} took a knock.",
       "{name} {what}.",
       "{name} {what}, and will carry it for life."
     ] },
-    { "id": "turned-away", "event": "people.strangerTurnedAway", "truth": 1, "belief": "strangers-hard", "from": 2, "word": true, "levels": [
+    { "id": "turned-away", "title": "Turned Away at the Green", "event": "people.strangerTurnedAway", "truth": 1, "belief": "strangers-hard", "from": 2, "word": true, "levels": [
       "Some strangers were sent on their way.",
       "{names} were turned away at the green.",
       "{names} were driven off with nothing, into the cold."
@@ -120,7 +120,7 @@
       "{count} ate {meal} together {where}.",
       "The feast went on all night, and nobody went home hungry."
     ] },
-    { "id": "store-out", "event": "colony.standing", "only": { "cause": "storeOut" }, "truth": 1, "belief": "valley-hungry", "from": 1, "word": true, "levels": [
+    { "id": "store-out", "title": "The Empty Store", "event": "colony.standing", "only": { "cause": "storeOut" }, "truth": 1, "belief": "valley-hungry", "from": 1, "word": true, "levels": [
       "The store is running low.",
       "The store ran out, and folk went to bed hungry.",
       "The store is bare and we will all starve."
@@ -130,17 +130,17 @@
       "Last winter was a hungry one: {days} days short.",
       "Last winter nearly starved us all."
     ] },
-    { "id": "blight", "event": "field.blight", "truth": 1, "belief": "fields-cursed", "from": 2, "word": true, "levels": [
+    { "id": "blight", "title": "The Blight on the {Crop}", "event": "field.blight", "truth": 1, "belief": "fields-cursed", "from": 2, "word": true, "levels": [
       "Some of the {crop} spoiled.",
       "Blight took the {crop}.",
       "The {crop} rotted where it stood: that ground is cursed."
     ] },
-    { "id": "frost", "event": "field.frostKilled", "truth": 1, "belief": "fields-cursed", "from": 2, "word": true, "levels": [
+    { "id": "frost", "title": "The Frost on the {Crop}", "event": "field.frostKilled", "truth": 1, "belief": "fields-cursed", "from": 2, "word": true, "levels": [
       "A frost nipped the {crop}.",
       "A frost killed the {crop}: {tiles} tiles lost.",
       "The frost took every last {crop}: that ground is cursed."
     ] },
-    { "id": "theft", "event": "defy.caught", "only": { "act": "took" }, "truth": 1, "belief": "thieves", "from": 1, "bynames": ["", "Light-fingers", "Oat-thief"], "spares": [[], ["Quick-hand", "Magpie"], ["Sack-filler", "Magpie"]], "levels": [
+    { "id": "theft", "title": "{name} and the Store", "event": "defy.caught", "only": { "act": "took" }, "truth": 1, "belief": "thieves", "from": 1, "bynames": ["", "Light-fingers", "Oat-thief"], "spares": [[], ["Quick-hand", "Magpie"], ["Sack-filler", "Magpie"]], "levels": [
       "{name} was seen near the store.",
       "{name} was caught taking from the store.",
       "{name} has been robbing the store all winter."
@@ -150,18 +150,18 @@
       "{name} came to blows with {other}.",
       "{name} near killed {other} in a brawl."
     ] },
-    { "id": "ruin", "event": "build.ruin", "truth": 1, "belief": "valley-leaving", "from": 2, "levels": ["{whose} old home has lost its roof.", "The cold house where {names} lived is a ruin now.", "Nobody goes near the cold house where {names} lived; something keeps it empty."] },
+    { "id": "ruin", "title": "The Cold House", "event": "build.ruin", "truth": 1, "belief": "valley-leaving", "from": 2, "levels": ["{whose} old home has lost its roof.", "The cold house where {names} lived is a ruin now.", "Nobody goes near the cold house where {names} lived; something keeps it empty."] },
     { "id": "left", "event": "defy.left", "truth": 1, "belief": "valley-leaving", "from": 1, "word": true, "song": ["{name}'s Leaving", "Farewell, {name}", "The Road Out of the Valley"], "wall": { "weight": 9 }, "levels": [
       "{name} has gone off down the road.",
       "{name} left the valley{with}.",
       "{name} fled the valley{with}, and more will follow."
     ] },
-    { "id": "outlaw-camp", "event": "outlaw.found", "truth": 1, "belief": "woods-dangerous", "from": 1, "levels": [
+    { "id": "outlaw-camp", "title": "The Outlaws' Camp", "event": "outlaw.found", "truth": 1, "belief": "woods-dangerous", "from": 1, "levels": [
       "There is smoke in the {where}, where {names} camp.",
       "{names}, outlaws, camp in the {where}.",
       "Outlaws haunt the {where}: {names}, and who knows how many more."
     ] },
-    { "id": "below-sign", "event": "below.sign", "truth": 1, "belief": "things-below", "from": 1, "word": true, "levels": [
+    { "id": "below-sign", "title": "What {name} Saw Below", "event": "below.sign", "truth": 1, "belief": "things-below", "from": 1, "word": true, "levels": [
       "{name} found {sign} down on level {level}.",
       "{name} saw {kin} looking back out of the dark on level {level}.",
       "{name} put a hand on the rock on level {level}, and it was breathing."
@@ -171,22 +171,22 @@
       "We stood in the dark and killed {the} from under the mine.",
       "{The} came up as big as houses, and we killed the last with our hands."
     ] },
-    { "id": "below-walled", "event": "below.walled", "truth": 1, "belief": "things-below", "from": 1, "levels": [
+    { "id": "below-walled", "title": "The Wall on Level {level}", "event": "below.walled", "truth": 1, "belief": "things-below", "from": 1, "levels": [
       "The miners walled up a cave with {the} inside.",
       "Put your ear to the wall on level {level} and you will hear {them}.",
       "The wall on level {level} moves a finger's width each year."
     ] },
-    { "id": "raid-paid", "event": "raid.paid", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "wall": { "weight": 5 }, "levels": [
+    { "id": "raid-paid", "title": "What We Gave {neighbour}", "event": "raid.paid", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "wall": { "weight": 5 }, "levels": [
       "We paid the folk of {neighbour} to go home.",
       "{neighbour} came armed, and we gave them {goods}.",
       "{neighbour} came armed and stripped us bare, and nobody lifted a hand."
     ] },
-    { "id": "raid-took", "event": "raid.took", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "wall": { "weight": 4 }, "levels": [
+    { "id": "raid-took", "title": "The Raiders of {neighbour}", "event": "raid.took", "truth": 1, "belief": "neighbours-raid", "from": 1, "word": true, "wall": { "weight": 4 }, "levels": [
       "Folk of {neighbour} got into the store.",
       "Raiders of {neighbour} carried off {goods}.",
       "Raiders of {neighbour} took all they could carry, and they will be back for the rest."
     ] },
-    { "id": "raid-pleaded", "event": "raid.pleaded", "truth": 1, "belief": "neighbours-raid", "from": 1, "levels": [
+    { "id": "raid-pleaded", "title": "{elder} before the Reeve", "event": "raid.pleaded", "truth": 1, "belief": "neighbours-raid", "from": 1, "levels": [
       "{elder} spoke to the reeve about the raiders of {neighbour}.",
       "{elder} told the reeve to his face whose people had robbed us.",
       "{elder} shamed the lord before all the valley for the raiders of {neighbour}."
@@ -196,12 +196,12 @@
       "We stood, and the raiders of {neighbour} ran.",
       "An army came down from {neighbour}, and we broke it on the green."
     ] },
-    { "id": "dragon-came", "event": "dragon.came", "truth": 1, "belief": "dragon-comes", "from": 1, "wall": { "weight": 8 }, "levels": [
+    { "id": "dragon-came", "title": "The Day {name} Came Down", "event": "dragon.came", "truth": 1, "belief": "dragon-comes", "from": 1, "wall": { "weight": 8 }, "levels": [
       "{name} came down by the green.",
       "{name} came down by the green, and its wings shut out the light.",
       "{name} sat on the green like a hill, and its breath killed the grass."
     ] },
-    { "id": "dragon-paid", "event": "dragon.paid", "truth": 1, "belief": "dragon-comes", "from": 1, "word": true, "wall": { "weight": 7, "feel": "proud" }, "levels": [
+    { "id": "dragon-paid", "title": "What We Carried to {name}", "event": "dragon.paid", "truth": 1, "belief": "dragon-comes", "from": 1, "word": true, "wall": { "weight": 7, "feel": "proud" }, "levels": [
       "We paid {name} and it went.",
       "{names} walked up to {name} with our goods in their arms, and walked back.",
       "{name} would have eaten the whole valley, but for what {names} carried out."
@@ -221,7 +221,7 @@
       "The fire at {at} lit the whole valley, and {burned}.",
       "The fire at {at} walked from roof to roof like a living thing, and nothing it touched was left."
     ] },
-    { "id": "fire-carried", "event": "blaze.rescued", "truth": 1, "belief": "fire-takes", "from": 2, "levels": [
+    { "id": "fire-carried", "title": "{name} out of the Fire", "event": "blaze.rescued", "truth": 1, "belief": "fire-takes", "from": 2, "levels": [
       "{name} got out of {house} while it burned.",
       "{name} was brought out of {house} with the thatch alight over them.",
       "{name} came out of {house} with the roof falling behind, and not a hair burned."
@@ -236,23 +236,23 @@
       "In the hungry year we boiled our belts, and {died}{went}.",
       "In the hungry year the crows flew over us and wept."
     ] },
-    { "id": "masterwork", "event": "calling.masterwork", "truth": 1, "belief": "valley-masters", "from": 1, "bynames": ["", "", "Goldhand", "Goldhand"], "spares": [[], [], ["Fine-hand", "True-eye"], ["Fine-hand", "True-eye"]], "levels": [
+    { "id": "masterwork", "title": "The Making of {title}", "event": "calling.masterwork", "truth": 1, "belief": "valley-masters", "from": 1, "bynames": ["", "", "Goldhand", "Goldhand"], "spares": [[], [], ["Fine-hand", "True-eye"], ["Fine-hand", "True-eye"]], "levels": [
       "{name} made {what} and called it {title}.",
       "{name} made {title}, as fine a piece as any in the valley.",
       "{name}'s {title} is the finest work this valley has ever seen.",
       "They say {name} put a piece of {their} soul into {title}, and it will outlast us all."
     ] },
-    { "id": "lost-art", "event": "teach.lost", "truth": 1, "belief": "arts-lost", "from": 1, "word": true, "levels": [
+    { "id": "lost-art", "title": "The {Skill} {name} Knew", "event": "teach.lost", "truth": 1, "belief": "arts-lost", "from": 1, "word": true, "levels": [
       "Nobody here knows {skill} the way {name} did.",
       "{name} took the best {skill} with {them}, and nobody learned it.",
       "{name} took {their} {skill} to the grave on purpose, and now it's gone for good."
     ] },
-    { "id": "found-way", "event": "discover.found", "truth": 1, "belief": "valley-finders", "from": 1, "bynames": ["", "Clever", "Clever"], "spares": [[], ["Sharp-wit", "Bright-eye"], ["Sharp-wit", "Bright-eye"]], "levels": [
+    { "id": "found-way", "title": "What {name} Worked Out", "event": "discover.found", "truth": 1, "belief": "valley-finders", "from": 1, "bynames": ["", "Clever", "Clever"], "spares": [[], ["Sharp-wit", "Bright-eye"], ["Sharp-wit", "Bright-eye"]], "levels": [
       "{name} found {method}.",
       "{name} worked out {method} on {their} own.",
       "{name} found {method}, and nobody else in the valley could have."
     ] },
-    { "id": "trying-mishap", "event": "discover.mishap", "truth": 1, "belief": "new-ways-risky", "from": 2, "levels": [
+    { "id": "trying-mishap", "title": "{name}'s New Notion", "event": "discover.mishap", "truth": 1, "belief": "new-ways-risky", "from": 2, "levels": [
       "{name} spoiled some work trying something new.",
       "{name} tried something new at the {where} and {went}.",
       "{name} nearly burned the valley down chasing some new notion."
@@ -262,158 +262,158 @@
       "{name} came to blows with {other} at {tavern}.",
       "{name} smashed a stool over {other}'s head at {tavern}."
     ] },
-    { "id": "found-place", "event": "land.found", "only": { "sort": "place" }, "truth": 1, "belief": "valley-rich", "from": 2, "levels": ["{name} came on {what} out to the {dir}.", "{name} found {what}, {far} tiles {dir} of home.", "{name} found {what} to the {dir}, finer than anything near home."]},
-    { "id": "found-cave", "event": "land.found", "only": { "sort": "cave" }, "truth": 1, "belief": "valley-old", "from": 2, "levels": ["{name} saw a hole in the cliffs to the {dir}.", "{name} found {what} {far} tiles {dir} of home, breathing cold air.", "{name} found {what} to the {dir}, and something down there breathes."]},
-    { "id": "found-den", "event": "land.found", "only": { "sort": "den" }, "truth": 1, "belief": "cliffs-dangerous", "from": 1, "levels": ["{name} saw bones under the cliffs to the {dir}.", "{name} found {what} {far} tiles {dir} of home.", "{name} found {what} to the {dir}, as big as a house and stinking of blood."]},
-    { "id": "curio", "event": "land.curio", "truth": 1, "belief": "valley-old", "from": 2, "levels": ["{name} picked up something odd out to the {dir}.", "{name} found {what}, {far} tiles {dir} of home.", "{name} found {what} to the {dir}, and it was not lying there by chance."]},
-    { "id": "word", "event": "land.word", "truth": 1, "belief": "valley-rich", "from": 2, "levels": ["{name} saw something on the road in.", "{name} spoke of {find} to the {dir}, passed on the road in.", "{name} says there is {find} to the {dir}, more than anyone could use."]},
-    { "id": "lean-tithe", "event": "colony.standing", "only": { "cause": "leanTithe" }, "truth": 1, "belief": "lord-greedy", "from": 1, "levels": ["The reeve took the lord's share.", "The reeve took the lord's share in a lean year, and we went short.", "The lord takes the bread from our children's mouths."] },
-    { "id": "drunkard-seen", "event": "dark.sign", "only": { "path": "drunkard" }, "truth": 1, "belief": "drink-holds", "from": 1, "levels": [
+    { "id": "found-place", "title": "What {name} Found to the {Dir}", "event": "land.found", "only": { "sort": "place" }, "truth": 1, "belief": "valley-rich", "from": 2, "levels": ["{name} came on {what} out to the {dir}.", "{name} found {what}, {far} tiles {dir} of home.", "{name} found {what} to the {dir}, finer than anything near home."]},
+    { "id": "found-cave", "title": "The Cave to the {Dir}", "event": "land.found", "only": { "sort": "cave" }, "truth": 1, "belief": "valley-old", "from": 2, "levels": ["{name} saw a hole in the cliffs to the {dir}.", "{name} found {what} {far} tiles {dir} of home, breathing cold air.", "{name} found {what} to the {dir}, and something down there breathes."]},
+    { "id": "found-den", "title": "The Den to the {Dir}", "event": "land.found", "only": { "sort": "den" }, "truth": 1, "belief": "cliffs-dangerous", "from": 1, "levels": ["{name} saw bones under the cliffs to the {dir}.", "{name} found {what} {far} tiles {dir} of home.", "{name} found {what} to the {dir}, as big as a house and stinking of blood."]},
+    { "id": "curio", "title": "The Odd Thing {name} Found", "event": "land.curio", "truth": 1, "belief": "valley-old", "from": 2, "levels": ["{name} picked up something odd out to the {dir}.", "{name} found {what}, {far} tiles {dir} of home.", "{name} found {what} to the {dir}, and it was not lying there by chance."]},
+    { "id": "word", "title": "{name}'s News from the Road", "event": "land.word", "truth": 1, "belief": "valley-rich", "from": 2, "levels": ["{name} saw something on the road in.", "{name} spoke of {find} to the {dir}, passed on the road in.", "{name} says there is {find} to the {dir}, more than anyone could use."]},
+    { "id": "lean-tithe", "title": "The Tithe in the Lean Year", "event": "colony.standing", "only": { "cause": "leanTithe" }, "truth": 1, "belief": "lord-greedy", "from": 1, "levels": ["The reeve took the lord's share.", "The reeve took the lord's share in a lean year, and we went short.", "The lord takes the bread from our children's mouths."] },
+    { "id": "drunkard-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "drunkard" }, "truth": 1, "belief": "drink-holds", "from": 1, "levels": [
       "{name} was at the tavern late.",
       "{name} was seen {seen}.",
       "{name} is never sober these days."
     ] },
-    { "id": "light-fingered-seen", "event": "dark.sign", "only": { "path": "light-fingered" }, "truth": 1, "belief": "thieves", "from": 1, "levels": [
+    { "id": "light-fingered-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "light-fingered" }, "truth": 1, "belief": "thieves", "from": 1, "levels": [
       "{name} was seen near the store.",
       "{name} was seen {seen}.",
       "{name} has been robbing the store for months."
     ] },
-    { "id": "gift-seen", "event": "gift.seen", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
+    { "id": "gift-seen", "title": "{name}'s Spells", "event": "gift.seen", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
       "{name} has a way with things.",
       "{seers} saw {name} cast {spell}{outside}.",
       "{name} works spells, and worse besides."
     ] },
-    { "id": "gift-sign", "event": "gift.sign", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
+    { "id": "gift-sign", "title": "The Signs around {name}", "event": "gift.sign", "truth": 1, "belief": "witchcraft", "from": 2, "levels": [
       "Odd things happen around {name}.",
       "There is something about {name}: {sign}.",
       "{name} has the old blood: {sign}, and worse besides."
     ] },
-    { "id": "uncanny", "event": "dark.uncanny", "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+    { "id": "uncanny", "title": "What {seer} Says of {name}", "event": "dark.uncanny", "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{seer} out at the cell said something about {name}.",
       "{seer}, the strange one, says {name} {said}.",
       "{seer} sees all: {name} {said}, and worse besides."
     ] },
-    { "id": "slander", "event": "dark.lie", "madeUp": true, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+    { "id": "slander", "title": "What {liar} Says of {name}", "event": "dark.lie", "madeUp": true, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{liar} says {name} {lie}, or near enough.",
       "{liar} says {name} {lie}.",
       "Everyone knows {name} {lie}, and worse besides."
     ] },
-    { "id": "sky-blamed", "event": "rite.blamed", "madeUp": true, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+    { "id": "sky-blamed", "title": "{name} and the Rain", "event": "rite.blamed", "madeUp": true, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has odd ways with the weather, {blamer} says.",
       "{blamer} says {name} called the rain that drowned the low ground.",
       "{name} calls floods down on us: {blamer} saw it coming."
     ] },
-    { "id": "slanderer-seen", "event": "dark.sign", "only": { "path": "slanderer" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+    { "id": "slanderer-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "slanderer" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{name} was heard whispering.",
       "{name} was seen {seen}.",
       "{name} would say anything about anyone."
     ] },
-    { "id": "gambler-seen", "event": "dark.sign", "only": { "path": "gambler" }, "truth": 1, "belief": "drink-holds", "from": 1, "levels": [
+    { "id": "gambler-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "gambler" }, "truth": 1, "belief": "drink-holds", "from": 1, "levels": [
       "{name} was at the dice late.",
       "{name} was seen {seen}.",
       "{name} would stake the roof over their head."
     ] },
-    { "id": "coward-seen", "event": "dark.sign", "only": { "path": "coward" }, "truth": 1, "belief": "woods-dangerous", "from": 1, "levels": [
+    { "id": "coward-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "coward" }, "truth": 1, "belief": "woods-dangerous", "from": 1, "levels": [
       "{name} was not at the fire that night.",
       "{name} was seen {seen}.",
       "{name} would run from a hare."
     ] },
-    { "id": "miser-seen", "event": "dark.sign", "only": { "path": "miser" }, "truth": 1, "belief": "store-hoarded", "from": 1, "levels": [
+    { "id": "miser-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "miser" }, "truth": 1, "belief": "store-hoarded", "from": 1, "levels": [
       "{name} was seen carrying food home.",
       "{name} was seen {seen}.",
       "{name} has a chest of food and would let us starve."
     ] },
-    { "id": "quack-seen", "event": "dark.sign", "only": { "path": "quack" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+    { "id": "quack-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "quack" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{name} was seen at a sickbed.",
       "{name} was seen {seen}.",
       "{name} sells muck as cures and takes our food for it."
     ] },
-    { "id": "prophet-seen", "event": "dark.sign", "only": { "path": "prophet" }, "truth": 1, "belief": "seer-true", "from": 1, "levels": [
+    { "id": "prophet-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "prophet" }, "truth": 1, "belief": "seer-true", "from": 1, "levels": [
       "{name} has been saying odd things.",
       "{name} was seen {seen}.",
       "{name} has visions, true ones, of what is to come."
     ] },
-    { "id": "foretold", "event": "dark.foretold", "truth": 2, "belief": "seer-true", "from": 1, "levels": [
+    { "id": "foretold", "title": "What {name} Foretold", "event": "dark.foretold", "truth": 2, "belief": "seer-true", "from": 1, "levels": [
       "{name} said something like it would happen.",
       "{name} said {what}, near enough.",
       "{name} said {what}, and it came to pass."
     ] },
-    { "id": "witch-hunter-seen", "event": "dark.sign", "only": { "path": "witch-hunter" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+    { "id": "witch-hunter-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "witch-hunter" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has been watching someone.",
       "{name} was seen {seen}.",
       "{name} sees witches behind every hedge."
     ] },
-    { "id": "necromancer-seen", "event": "dark.sign", "only": { "path": "necromancer" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+    { "id": "necromancer-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "necromancer" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} keeps odd hours by the graves.",
       "{name} was seen {seen}.",
       "{name} calls the dead up out of the ground."
     ] },
-    { "id": "fey-touched-seen", "event": "dark.sign", "only": { "path": "fey-touched" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+    { "id": "fey-touched-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "fey-touched" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} keeps odd hours out by the old place.",
       "{name} was seen {seen}.",
       "{name} has struck a bargain with the Fair Folk."
     ] },
-    { "id": "false-gift", "event": "dark.trick", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+    { "id": "false-gift", "title": "{name}'s Knack", "event": "dark.trick", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has a knack for odd things, they say.",
       "{name} {what} for {other}.",
       "{name} has the gift, sure as rain: {what}."
     ] },
-    { "id": "hunt-test", "event": "dark.tested", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+    { "id": "hunt-test", "title": "The Testing of {name}", "event": "dark.tested", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{hunter} has been asking about {name}.",
       "{hunter} {test}.",
       "{name} failed the witch's test, they say."
     ] },
-    { "id": "zealot-seen", "event": "dark.sign", "only": { "path": "zealot" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+    { "id": "zealot-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "zealot" }, "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{name} has been muttering.",
       "{name} was seen {seen}.",
       "{name} sees witches behind every hedge."
     ] },
-    { "id": "blame", "event": "dark.blamed", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
+    { "id": "blame", "title": "What {zealot} Says of {name}", "event": "dark.blamed", "truth": 1, "belief": "witchcraft", "from": 1, "levels": [
       "{zealot} wonders about {name}.",
       "{zealot} says {name} brought {what} on the valley.",
       "Everyone knows {name} has the evil eye."
     ] },
-    { "id": "schemer-seen", "event": "dark.sign", "only": { "path": "schemer" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
+    { "id": "schemer-seen", "title": "What They Say of {name}", "event": "dark.sign", "only": { "path": "schemer" }, "truth": 1, "belief": "two-faced", "from": 1, "levels": [
       "{name} has been generous lately.",
       "{name} was seen {seen}.",
       "{name} buys friends to sit in the elder's seat."
     ] },
-    { "id": "turning-elder", "event": "turning.point", "only": { "kind": "elder" }, "truth": 1, "belief": "elders-wise", "from": 1, "word": true, "levels": [
+    { "id": "turning-elder", "title": "The Valley after {name}", "event": "turning.point", "only": { "kind": "elder" }, "truth": 1, "belief": "elders-wise", "from": 1, "word": true, "levels": [
       "{name}, the elder, is gone.",
       "{name}, the elder, is gone, and nobody is listened to as they were.",
       "Since {name} died, nothing in the valley has gone right."
     ] },
-    { "id": "turning-lean", "event": "turning.point", "only": { "kind": "lean" }, "truth": 1, "belief": "valley-leaving", "from": 2, "word": true, "levels": [
+    { "id": "turning-lean", "title": "The Lost {Lean}", "event": "turning.point", "only": { "kind": "lean" }, "truth": 1, "belief": "valley-leaving", "from": 2, "word": true, "levels": [
       "The valley's {lean} is gone.",
       "The valley's {lean} is gone, and its work place stands empty.",
       "The {lean} is gone for good, and the valley will follow it."
     ] },
-    { "id": "turning-hard", "event": "turning.point", "only": { "kind": "hard" }, "truth": 1, "belief": "valley-hard", "from": 1, "word": true, "wall": { "weight": 8 }, "levels": [
+    { "id": "turning-hard", "title": "The {Season} of {Trouble}", "event": "turning.point", "only": { "kind": "hard" }, "truth": 1, "belief": "valley-hard", "from": 1, "word": true, "wall": { "weight": 8 }, "levels": [
       "It was a hard {season}.",
       "Nobody will forget the {season} of {trouble}.",
       "The {season} of {trouble} all but finished us."
     ] },
-    { "id": "turning-feud", "event": "turning.point", "only": { "kind": "feud" }, "truth": 1, "belief": "valley-blows", "from": 1, "word": true, "wall": { "weight": 8, "feel": "stung" }, "levels": [
+    { "id": "turning-feud", "title": "{a}'s House and {b}'s House", "event": "turning.point", "only": { "kind": "feud" }, "truth": 1, "belief": "valley-blows", "from": 1, "word": true, "wall": { "weight": 8, "feel": "stung" }, "levels": [
       "{a}'s house and {b}'s house do not speak.",
       "There is a feud between {a}'s house and {b}'s house.",
       "{a}'s house and {b}'s house will have blood before it is done."
     ] },
-    { "id": "flood", "event": "faith.riverAngry", "truth": 1, "belief": "river-hungry", "from": 1, "word": true, "levels": [
+    { "id": "flood", "title": "What the River Was Owed", "event": "faith.riverAngry", "truth": 1, "belief": "river-hungry", "from": 1, "word": true, "levels": [
       "The river rose the year {faith} gave it nothing in {month}.",
       "{faith} say the river came for what it was owed.",
       "The river came up the flats to take what {faith} would not give it."
     ] },
-    { "id": "great-work", "event": "bigwork.finished", "truth": 1, "belief": "valley-builds", "from": 1, "word": true, "wall": { "weight": 8 }, "levels": [
+    { "id": "great-work", "title": "The Raising of {name}", "event": "bigwork.finished", "truth": 1, "belief": "valley-builds", "from": 1, "word": true, "wall": { "weight": 8 }, "levels": [
       "The valley raised {name}.",
       "{name} was raised by all of us, stone on stone.",
       "There is nothing like {name} in all the valleys round."
     ] },
-    { "id": "fell-in", "event": "mine.fellIn", "truth": 1, "belief": "knockers", "from": 1, "word": true, "levels": [
+    { "id": "fell-in", "title": "The Day the Hill Came Down", "event": "mine.fellIn", "truth": 1, "belief": "knockers", "from": 1, "word": true, "levels": [
       "The tunnel on level {level} fell in: {why}.",
       "The hill came down on level {level}, and there was knocking in the rock before it fell.",
       "The knockers knocked on level {level} and nobody listened, and the hill came down."
     ] },
-    { "id": "promise-broken", "event": "promise.broken", "truth": 1, "belief": "word-broken", "from": 1, "word": true, "levels": [
+    { "id": "promise-broken", "title": "The Promise to {asker}", "event": "promise.broken", "truth": 1, "belief": "word-broken", "from": 1, "word": true, "levels": [
       "{asker} was promised something here once.",
       "The valley promised {asker} \"{promise},\" and broke it.",
       "They swore \"{promise}\" to {asker}'s face, and broke it the day it suited them."

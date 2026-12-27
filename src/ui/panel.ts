@@ -9,6 +9,7 @@ import type {
   PersonView,
   StockView,
   TileView,
+  ToWorker,
 } from '../worker/index.ts';
 import { chainHost, keepChains } from './chains.ts';
 import { el } from './dom.ts';
@@ -47,7 +48,8 @@ export type PanelKind =
   | 'river'
   | 'stops'
   | 'recap'
-  | 'danger';
+  | 'danger'
+  | 'tale';
 
 /** A tapped thing or place keeps the map in view: a low sheet of at most 40% on a phone. Every
  * other page is tall there (8U Slice 3, FIRELIT_CLOTH q1 and q2). */
@@ -89,8 +91,8 @@ export interface PanelActions {
   setStock(good: string, level: string): void;
   /** The Ledger's Chronicle tab: every season and year recap (V-191). */
   chronicle(): HTMLElement[];
-  /** The Ledger's Trips tab asks the worker for its view (6W Slice 6). */
-  trips(): void;
+  /** Asks the worker for a page: the Ledger's Trips and Legends, a tale's, a danger's. */
+  ask(message: ToWorker): void;
   /** A trip line's Show: the camera goes to a surface tile, clear of the sheet; picks nothing. */
   showAt(x: number, y: number): void;
   /** Follows the tile's stairs or shaft to level `z` and inspects the same spot there. */
@@ -372,7 +374,9 @@ export class Panel {
   private onClick(e: MouseEvent): void {
     const target = e.target as HTMLElement;
     const why = target.dataset['why'];
-    if (why) {
+    const tale = target.closest<HTMLElement>('[data-tale]')?.dataset['tale'];
+    if (tale) this.actions.ask({ type: 'tale', id: Number(tale) });
+    else if (why) {
       const at = chainHost(target);
       const open = at.querySelector(`:scope > .chain[data-for="${why}"]`);
       if (open) open.remove();
