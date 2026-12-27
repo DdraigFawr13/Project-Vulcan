@@ -97,6 +97,7 @@ describe('tales', () => {
     const words = [b, c, d].map((t) => taleText(tuned, story, t['level'] as number));
     expect(new Set(words).size).toBe(3);
     expect(words[2]).toMatch(/pack/);
+    // The story keeps the line each version began with (P8 Slice 11).
     // Dilys's version cites Cai's telling, which cites Bran's seeing.
     const told = allLines(w).filter((e) => e.type === 'tale.told');
     expect(told.map((e) => e.data['bent'])).toEqual([
@@ -104,6 +105,8 @@ describe('tales', () => {
       ' It grew in the telling.',
     ]);
     expect(d['line']).toBe(told[1]!.id);
+    // The story keeps the line each version began with (P8 Slice 11).
+    expect(story).toMatchObject({ first: [0, seen, ...told.map((e) => e.id)], young: 0 });
     expect(whyOf(w, d['line'] as number).map((c) => c.event.id)).toEqual(
       expect.arrayContaining([told[0]!.id, seen]),
     );
@@ -116,6 +119,14 @@ describe('tales', () => {
       expect(beliefsOf(w, p.id).map((x) => [x['belief'], x['strength']])).toEqual([
         ['woods-dangerous', strength],
       ]);
+  });
+
+  it('marks a story that names a child as it begins', () => {
+    const { w, people, attack } = setUp();
+    people[0]!['born'] = w.tick;
+    attack(people[0]!);
+    step(w, talesOnly, 1);
+    expect(storiesOf(w)[0]!['young']).toBe(1);
   });
 
   it('tells no one a tale they hold, and nobody asleep hears one', () => {

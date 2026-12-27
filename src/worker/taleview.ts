@@ -17,6 +17,14 @@ import {
 import { dayWords } from './memoryview.ts';
 import type { TaleView, WalkerView } from './protocol-people.ts';
 
+/** What told a tale nobody passed on, if they did not see it: whoever saw it holds it by the
+ * line of the event itself, whoever learned it from the wall or a mark on the land by that one's. */
+function readFrom(world: WorldState, line: number, event: number): string {
+  if (line === event) return '';
+  const wall = recordOf(world, line)?.type.startsWith('mark.wall');
+  return wall ? 'the hall wall' : 'a mark on the land';
+}
+
 /** `p`'s tales, newest first, and beliefs, strongest first. */
 export function talesView(
   world: WorldState,
@@ -30,9 +38,11 @@ export function talesView(
     const level = t['level'] as number;
     const teller = t['teller'] as number;
     const day = dayWords(t['heard'] as number);
-    const how: TaleView['how'] = teller ? 'Heard' : def.word ? 'Word' : 'Saw';
+    const read = readFrom(world, t['line'] as number, story['event'] as number);
+    const how: TaleView['how'] = teller ? 'Heard' : read ? 'Read' : def.word ? 'Word' : 'Saw';
     const from = {
       Heard: `Heard from ${personName(world, teller, 'someone')}, ${day}`,
+      Read: `Learned it from ${read}, ${day}`,
       Word: `Brought word of it, ${day}`,
       Saw: 'Saw it',
     }[how];

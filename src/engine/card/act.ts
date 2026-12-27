@@ -13,6 +13,7 @@ import { grown } from '../family/index.ts';
 import { daysToHarvest, foodDays, stockOf, storeLasts } from '../goods/index.ts';
 import { blows, readyKeg, tavernOf } from '../inn/index.ts';
 import { refuse, type SystemContext } from '../sim/index.ts';
+import { newStory, taleDef } from '../tales/index.ts';
 import type { Fields } from './words.ts';
 import { followChoice } from './came.ts';
 import { secretOpen } from './plates.ts';
@@ -67,11 +68,10 @@ export function hearSecret(ctx: SystemContext, command: Command, cause: number):
     data: { name, known: def.known ?? def.name, n: others.length },
   });
   const words = JSON.stringify({ name, seen: def.stages[0]?.seen?.text ?? '' });
-  const story = addEntity(world, 'story', {
-    ...{ tale, event: line, words, about: p.id, told: 0 },
-    ...{ first: [], young: 0 },
-  });
   const level = content.callings.dark.believe;
+  // A path with no tale of its own is only known, never told.
+  const told = taleDef(content, tale) ?? { id: tale, levels: [] };
+  const story = newStory(ctx, told, [line, level], words, p.id).id;
   for (const q of others)
     addEntity(world, 'tale', { person: q.id, story, level, teller: 0, line, heard: day, day });
 }

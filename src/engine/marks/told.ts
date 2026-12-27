@@ -4,7 +4,7 @@
 // over them, and whoever a board shows feels proud or stung; a new hall takes the most told, the
 // rest stay on the old house; a fire that brings the walls down takes the boards with them.
 import { clockAt, TICKS_PER_DAY, TICKS_PER_HOUR, type EntityRow } from '../core/index.ts';
-import { hallOf, inRect, partOf, plansFor, rectOf } from '../build/index.ts';
+import { hallOf, hallTiles, inRect, partOf, plansFor, rectOf } from '../build/index.ts';
 import { alive, entityOf, ofPerson, personOf, tableOf } from '../entity/index.ts';
 import { recordOf } from '../log/index.ts';
 import { addMemory } from '../needs/index.ts';
@@ -81,25 +81,29 @@ function gathered(ctx: SystemContext) {
       there: moot['there'] as number[],
       line: moot['line'] as number,
     } as const;
-  // The harvest home and a town's feast are eaten in the hall; a wedding's and a feast day's are not.
+  // The harvest home and a town's feast are eaten in the hall while it is a room (else round the
+  // fire); a wedding's and a feast day's never are.
   const feast = tableOf(world, 'feast')
     .filter((f) => f['eaten'] && !(f['couple'] as number[]).length && (f['holy'] as number) <= 0)
     .at(-1);
   const line = (feast?.['eaten'] as number) ?? 0;
-  if (feast && fresh(recordOf(world, line)?.tick ?? 0))
+  if (feast && hallTiles(world, ctx.content).length && fresh(recordOf(world, line)?.tick ?? 0))
     return { kind: 'feast', there: feast['there'] as number[], line } as const;
   return undefined;
 }
 
-/** The memory board `b` gives person `p` when it is told before them, if it names them: by the
- * byname its version gives, else as its tale says. */
+/** The memory board `b` gives person `p`, of those its event happened to, when it is told before
+ * them, if it names them: by the byname its version gives the one it is about, else as its tale
+ * says. */
 function feelingOf(ctx: SystemContext, b: EntityRow, p: EntityRow): string | undefined {
   const { wall } = ctx.content.tales.marks;
   const story = storyOf(ctx, b);
-  if (story?.['about'] !== p.id || !(b['text'] as string).includes(p['name'] as string))
+  const event = story && recordOf(ctx.world, story['event'] as number);
+  const to = event && 'actors' in event ? event.actors : [story?.['about']];
+  if (!story || !to.includes(p.id) || !(b['text'] as string).includes(p['name'] as string))
     return undefined;
   const def = taleDef(ctx.content, story['tale'] as string);
-  const word = def?.bynames?.[b['level'] as number];
+  const word = story['about'] === p.id && def?.bynames?.[b['level'] as number];
   const proud = word ? ctx.content.tales.byname.proud.includes(word) : def?.wall?.feel === 'proud';
   if (!word && !def?.wall?.feel) return undefined;
   return proud ? wall.proud : wall.stung;
@@ -170,10 +174,11 @@ export function burnBoards(ctx: SystemContext): void {
   for (const r of tableOf(world, 'burnt')) {
     const boards = hangingIn(world, r['house'] as number);
     if (!boards.length) continue;
-    const down = plansFor(world, r['house'] as number).some(
-      (p) => p['state'] !== 'built' && partOf(content, p['part'] as string)?.kind === 'wall',
+    const walls = plansFor(world, r['house'] as number).filter(
+      (p) => partOf(content, p['part'] as string)?.kind === 'wall',
     );
-    if (!down) continue;
+    // A wall patched in timber may lose a tile: the boards go when most of it is down.
+    if (walls.filter((p) => p['state'] !== 'built').length * 2 <= walls.length) continue;
     const line = ctx.emit('mark.wallBurned', {
       causes: [r['line'] as number, ...boards.map((b) => b['line'] as number)],
       data: sayBoards(ctx, boards),

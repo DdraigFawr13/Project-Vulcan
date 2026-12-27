@@ -255,11 +255,10 @@ export interface MemoryView {
   why: number;
 }
 
-/** A tale held (V-155): how they came by it, their version, what happened when it differs,
- * where they got it ("Saw it", "Brought word of it, 6 Thawmonth" or "Heard from Cai, 6 Thawmonth")
- * and the line they got it from, for "why?". */
+/** A tale held (V-155): how they came by it, their version, what happened when it differs, where
+ * they got it ("Saw it", "Learned it from the hall wall, 6 Thawmonth") and its line, for "why?". */
 export interface TaleView {
-  how: 'Saw' | 'Word' | 'Heard';
+  how: 'Saw' | 'Word' | 'Heard' | 'Read';
   text: string;
   truth?: string;
   from: string;

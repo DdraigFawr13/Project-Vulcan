@@ -4,13 +4,12 @@
 // (no one to see it) one awake person, by the tales' dice, brings word. Seeing it feeds the
 // tale's belief.
 import { TICKS_PER_DAY, type EntityRow, type SimEvent, type TaleDef } from '../core/index.ts';
-import { addEntity, alive, entityOf } from '../entity/index.ts';
+import { addEntity, alive } from '../entity/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { sees } from '../needs/index.ts';
 import { feedBelief } from './belief.ts';
-import { noteFirst } from './tables.ts';
-import { namesChild } from './young.ts';
+import { newStory } from './young.ts';
 
 /** Who saw line `e`: its living actors and the awake within sight of one, or for word of it one
  * awake person. */
@@ -48,11 +47,7 @@ export function learn(ctx: SystemContext): void {
     if (!saw.length) continue;
     const words = JSON.stringify(e.data);
     const about = e.actors[0] ?? 0;
-    const story = addEntity(world, 'story', {
-      ...{ tale: def.id, event: e.id, words, about, told: 0 },
-      ...{ first: [], young: namesChild(ctx, words) ? 1 : 0 },
-    });
-    noteFirst(entityOf(world, 'story', story)!, def.truth, e.id);
+    const story = newStory(ctx, def, [e.id, def.truth], words, about).id;
     for (const p of saw) {
       addEntity(world, 'tale', {
         person: p.id,

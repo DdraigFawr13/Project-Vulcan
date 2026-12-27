@@ -13,6 +13,7 @@ import {
   type EntityRow,
 } from '../index.ts';
 import { house } from '../build/testhouse.ts';
+import { mark } from '../lives/keep.ts';
 import { memoriesOf } from '../needs/index.ts';
 import { contextFor } from '../sim/system.ts';
 import { taleDef, talesSystem, taleText } from '../tales/index.ts';
@@ -53,8 +54,8 @@ type Valley = ReturnType<typeof valley>;
 /** A tale `id` told by `folk` at `level`, about the first of them. */
 function tell(v: Valley, id: string, folk: EntityRow[], level: number, told = 5): EntityRow {
   const { w, ctx } = v;
-  const line = ctx.emit('calendar.day', { data: { day: 1, month: 'x' } });
   const [a, b] = v.folk;
+  const line = ctx.emit('calendar.day', { actors: [a!.id], data: { day: 1, month: 'x' } });
   const words = JSON.stringify({ name: a!['name'], other: b!['name'], species: 'wolf', where: '' });
   const row = addEntity(w, 'story', {
     ...{ tale: id, event: line, words, about: a!.id, told, first: [], young: 0 },
@@ -116,6 +117,11 @@ describe('the hall wall', () => {
     expect(board['text']).not.toBe(taleText(content, story, def.truth));
     const [line] = lines(w, 'mark.wallCarved');
     expect(line!.causes).toContain(story['event']);
+    // Whoever it shows is told of for good (engine lives).
+    w.entities['life'] = [];
+    addEntity(w, 'life', { person: folk[0]!.id, came: 0, lines: [], defs: [], known: 0 });
+    mark(w, line!);
+    expect(w.entities['life'][0]!['known']).toBe(line!.id);
     // The board keeps its words when its carver's telling changes.
     heldBy(w, carver, story)!['level'] = 0;
     // Inside the hall, one who never heard it learns it as carved; one who holds it keeps theirs.
@@ -234,6 +240,28 @@ describe('the hall wall', () => {
     expect(lines(w, 'mark.wallTold')).toHaveLength(1);
     held(2 * SEASON + 1);
     expect(lines(w, 'mark.wallTold')).toHaveLength(2);
+  });
+
+  it('is gone over at a feast in the hall, and stings both of a feud', () => {
+    const v = valley();
+    const { w, hall, folk } = v;
+    const [a, b, c] = folk;
+    const board = hung(v, hall, 3);
+    const story = w.entities['story']!.find((s) => s.id === board['story'])!;
+    const actors = [a!.id, b!.id];
+    const event = v.ctx.emit('calendar.day', { actors, data: { day: 1, month: 'x' } });
+    Object.assign(story, { tale: 'turning-feud', event });
+    board['text'] = `${a!['name'] as string}'s house and ${b!['name'] as string}'s do not speak.`;
+    w.tick = (SEASON + 1) * DAY + 18 * 60;
+    addEntity(w, 'feast', {
+      ...{ line: 0, year: 1, state: 'eaten', start: 1, there: [a!.id, b!.id, c!.id], couple: [] },
+      ...{ on: SEASON + 1, holy: 0, lean: 0 },
+      eaten: v.ctx.emit('calendar.day', { data: { day: 1, month: 'x' } }),
+    });
+    runAt(w, SEASON + 1, 18);
+    expect(lines(w, 'mark.wallTold')[0]!.data['gathering']).toBe(W.words.feast);
+    const stung = (p?: EntityRow) => memoriesOf(w, p!.id).some((m) => m['memory'] === W.stung);
+    expect([a, b, c].map(stung)).toEqual([true, true, false]);
   });
 
   it('keeps a story the wall tells when nobody holds it, and the line each version began with', () => {

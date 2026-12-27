@@ -22,7 +22,8 @@ export const TALES_TABLES: Schemas = {
     ...{ tale: 'text', event: 'event', words: 'text', about: 'entity', told: 'count' },
     ...{ first: 'events', young: 'count' },
   },
-  /** One person's version: `level` (tales.json levels), `teller` (0: they saw it), `line` the
+  /** One person's version: `level` (tales.json levels), `teller` (0: they saw it, or a
+   * mark or board told them: its `line` says which), `line` the
    * event seen or the telling heard, `heard` the game day they got it, `day` the game day they
    * last told or got it (tales untold for `forgetDays` are forgotten). */
   tale: {
