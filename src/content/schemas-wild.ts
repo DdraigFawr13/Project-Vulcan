@@ -3,6 +3,7 @@
 // wild system (src/engine/wild) reads is here; chances are shares of 1, distances are tiles.
 import { bool, list, map, num, obj, oneOf, opt, range, ref, str } from './schema';
 import { count, id, share, text, texts } from './schema-fields';
+import { FIGHT_MAGIC } from './schemas-magic';
 
 const leftovers = list(obj({ item: ref('items'), count: num({ min: 1 }) }));
 
@@ -181,11 +182,12 @@ export const FIGHT_SCHEMAS = {
       weights: obj({
         ...{ bold: num(), armed: num(), beside: num(), kin: num(), spirits: num() },
         ...{ timid: num(), low: num(), wounded: num(), outnumbered: num(), militia: num() },
+        feared: num(),
       }),
       words: obj({
         ...{ armed: text, beside: text, kin: text, spirits: text, low: text, wounded: text },
         ...{ outnumbered: text, unarmed: text, alone: text, short: text, child: text },
-        militia: text,
+        ...{ militia: text, feared: text, spell: text },
         ...{ stood: text, ran: text },
       }),
     }),
@@ -220,6 +222,7 @@ export const FIGHT_SCHEMAS = {
       ...{ deep: str(), fresh: num({ min: 1 }), outnumbered: num({ min: 1 }) },
       words: obj({ hurt: text, outnumbered: text }),
     }),
+    magic: FIGHT_MAGIC,
     raid: obj({
       words: obj({
         ...{ spare: text, struck: text, turned: text, hit: text, many: text, broke: text },

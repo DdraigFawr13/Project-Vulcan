@@ -1,7 +1,8 @@
 // Courage (P8 Slice 2, V-376 q1): whether a grown-up stands is their own weighing, never an
 // order (V-041). Each reason that holds adds its content weight (fight.json `courage.weights`):
 // a bold nature, a weapon in hand, others standing beside them, kin or a friend in danger and good
-// spirits for; a timid nature, low spirits, a wound and being outnumbered against. At `stand` or
+// spirits for; a timid nature, low spirits, a wound, being outnumbered and an ally whose magic they
+// fear (P8 Slice 8) against. At `stand` or
 // more they stand, else they run or hide; the line names the `most` biggest reasons for the way
 // they chose. No child weighs anything: a child never stands (V-250 q6, q5).
 import type { CourageReason, EntityRow } from '../core/index.ts';
@@ -13,6 +14,7 @@ import { arrowFor, heldBy, toolOf } from '../goods/index.ts';
 import { weaponName } from './blows.ts';
 import { openWounds, pronouns } from '../health/index.ts';
 import { moodOf } from '../needs/index.ts';
+import { fearsBeside, fightSpellOf } from '../gift/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 
 interface Reason {
@@ -62,7 +64,10 @@ function ownReasons(ctx: SystemContext, p: EntityRow): Reason[] {
   const timid = traitsIn(ctx, p, folk.timid)[0];
   if (timid) add('timid', timid);
   const arm = armedWith(ctx, p);
+  // A fighting spell they could cast counts as one in hand (P8 Slice 8, V-443).
+  const spell = arm ? undefined : fightSpellOf(ctx, p)?.name;
   if (arm) add('armed', words.armed.replace('{weapon}', toolName(ctx, arm)));
+  if (spell) add('armed', words.spell.replace('{spell}', spell));
   const mood = moodOf(world, p.id)?.['value'] as number | undefined;
   if (mood !== undefined && mood >= high) add('spirits', words.spirits);
   if (mood !== undefined && mood < low) add('low', words.low);
@@ -103,7 +108,7 @@ const close = (ctx: SystemContext, p: EntityRow, q: EntityRow): boolean =>
 /** What a runner with nothing against them lacked: a weapon, anyone beside them, or enough. */
 function shortOf(ctx: SystemContext, p: EntityRow, beside: number): string {
   const words = ctx.content.fight.courage.words;
-  if (!armedWith(ctx, p)) return words.unarmed;
+  if (!armedWith(ctx, p) && !fightSpellOf(ctx, p)) return words.unarmed;
   return (beside ? words.short : words.alone).replace('{them}', pronouns(p).them);
 }
 
@@ -134,6 +139,12 @@ export function weigh(
     reasons.push({
       weight: c.weights.kin,
       word: c.words.kin.replace('{name}', kin['name'] as string),
+    });
+  const feared = allies.find((q) => q.id !== p.id && fearsBeside(ctx, p, q));
+  if (feared)
+    reasons.push({
+      weight: c.weights.feared,
+      word: c.words.feared.replace('{name}', feared['name'] as string),
     });
   if (foes > beside.length + 1)
     reasons.push({ weight: c.weights.outnumbered, word: c.words.outnumbered });

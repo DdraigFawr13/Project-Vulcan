@@ -36,7 +36,7 @@ export const GIFT_SCHEMAS = {
     learn: obj({
       hours: num({ min: 1 }),
       reach: count,
-      never: list(text),
+      never: list(ref('abilities')),
       bondHour: num({ min: 0, max: 23 }),
       bookDays: num({ min: 1 }),
     }),

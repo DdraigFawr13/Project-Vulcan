@@ -33,6 +33,9 @@ export const GIFT_TABLES: Schemas = {
     // Slice 4 (V-334): `seers` who saw a spell, each with the season (`who=season|…`, one tale a
     // season each); `outsideLine` the last spell seen outside the household under Watch.
     ...{ seers: 'text', outsideLine: 'event' },
+    // P8 Slice 8 (V-443): `fought` the last fight they were seen using magic in, `foughtAt` its
+    // tick; `split` the line of the valley splitting over it (0 none, once a life).
+    ...{ fought: 'event', foughtAt: 'int', split: 'event' },
   },
   /** A taught Gifted teaching one pupil of their school (Slice 2 q3), under the Apprentices law;
    * `ended` the tick it ended (0 while it holds). */
@@ -48,6 +51,7 @@ export const FRESH = {
   ...{ book: 0, taught: 0, spells: '', lesson: 0, by: 0, last: 0, signs: 0, signLine: 0 },
   ...{ burst: 0, read: 0, readDay: 0, casts: 0, castDay: -1, uses: '', cast: '', castLine: 0 },
   ...{ over: 0, overLine: 0, troubles: '', dimmed: 0, spentLine: 0, seers: '', outsideLine: 0 },
+  ...{ fought: 0, foughtAt: 0, split: 0 },
 };
 
 /** The gift row of person `id`, if the gift system has rolled one. */
@@ -64,14 +68,14 @@ export const isGifted = (content: EngineContent, tier: string): boolean =>
   rankOf(content, tier) >= rankOf(content, content.gift.raised);
 
 /** The spells a gift of `school` at `power` can reach, weakest first (abilities.json, without the
- * effect kinds learn `never` teaches). */
+ * great spells learn `never` teaches). */
 export function spellsWithin(content: EngineContent, school: string, power: number) {
   return content.abilities
     .filter(
       (a) =>
         a.school === school &&
         (a.requirements?.['power'] ?? 0) <= power &&
-        !content.gift.learn.never.includes(a.effect?.kind ?? ''),
+        !content.gift.learn.never.includes(a.id),
     )
     .sort((a, b) => (a.requirements?.['power'] ?? 0) - (b.requirements?.['power'] ?? 0));
 }

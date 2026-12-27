@@ -1,4 +1,5 @@
 // What the wild valley reads from content (wild.json, Phase 5 Bundle 2) and the creatures file.
+import type { FightMagicDef } from './magic.ts';
 
 /** A good left where an animal falls, or by a predator's kill. */
 export interface LeftoverDef {
@@ -243,6 +244,8 @@ export interface FightDef {
      * blood a fight drew lies `blood` days. */
     look: { near: number; blood: number };
   };
+  /** P8 Slice 8 (V-443). */
+  magic: FightMagicDef;
   raid: {
     words: Readonly<
       Record<'spare' | 'struck' | 'turned' | 'hit' | 'many' | 'broke' | 'away', string>
@@ -270,9 +273,11 @@ export type CourageReason =
   | 'low'
   | 'wounded'
   | 'outnumbered'
-  | 'militia';
+  | 'militia'
+  | 'feared';
 type CourageWord =
   | Exclude<CourageReason, 'bold' | 'timid'>
+  | 'spell'
   | 'unarmed'
   | 'alone'
   | 'short'

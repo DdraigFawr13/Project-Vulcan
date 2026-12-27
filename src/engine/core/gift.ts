@@ -25,8 +25,8 @@ export interface GiftDef {
   sites: Readonly<Record<string, string>>;
   words: Readonly<Record<string, string>>;
   /** Learning (Slice 2, V-330): `hours` hours beside a teacher (both awake, within `reach` tiles)
-   * make a season of lessons and the next spell; spells of an effect kind in `never` are not
-   * taught (fighting, Phase 8); a valley teacher takes a pupil daily at `bondHour`. */
+   * make a season of lessons and the next spell; the great spells in `never` are not
+   * taught (P8 Slice 8: reached for only in a losing fight); a valley teacher takes a pupil daily at `bondHour`. */
   learn: { hours: number; reach: number; never: readonly string[]; bondHour: number } & {
     /** Days of reading their school's book that give the next spell (part 2). */
     bookDays: number;

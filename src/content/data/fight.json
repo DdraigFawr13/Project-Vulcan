@@ -7,9 +7,10 @@
     "low": 2000,
     "besideMost": 2,
     "most": 3,
-    "weights": {"bold": 3, "armed": 3, "beside": 2, "kin": 3, "spirits": 1, "timid": -3, "low": -2, "wounded": -3, "outnumbered": -2, "militia": 3},
+    "weights": {"bold": 3, "armed": 3, "beside": 2, "kin": 3, "spirits": 1, "timid": -3, "low": -2, "wounded": -3, "outnumbered": -2, "militia": 3, "feared": -3},
     "words": {
       "armed": "{weapon} in hand",
+      "spell": "can call on {spell}",
       "beside": "{name} beside {them}",
       "kin": "{name} in danger",
       "spirits": "good spirits",
@@ -17,6 +18,7 @@
       "wounded": "a wound",
       "outnumbered": "outnumbered",
       "militia": "keeps arms",
+      "feared": "fears {name}'s magic",
       "unarmed": "nothing to fight with",
       "alone": "nobody beside {them}",
       "short": "too few beside {them}",
@@ -39,6 +41,7 @@
     {"id": "tusks", "wound": "pierced", "reach": 1, "severities": [40, 45, 15]},
     {"id": "fists", "wound": "break", "reach": 1, "severities": [90, 10, 0]},
     {"id": "dead-hands", "wound": "break", "reach": 1, "severities": [70, 27, 3]},
+    {"id": "flame", "wound": "burn", "reach": 3, "severities": [45, 40, 15]},
     {"id": "axe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
     {"id": "sickle", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
     {"id": "hoe", "wound": "cut", "reach": 1, "severities": [55, 38, 7]},
@@ -75,6 +78,62 @@
     ]
   },
   "break": {"deep": "deep", "fresh": 60, "outnumbered": 2, "words": {"hurt": "badly hurt", "outnumbered": "outnumbered two to one"}},
+  "magic": {
+    "spells": {
+      "flame_lash": {"does": "burn", "chance": 55, "weapon": "flame"},
+      "slick_ground": {"does": "slip", "foes": 2},
+      "earth_grip": {"does": "hold", "chance": 33},
+      "buffet": {"does": "gust", "chance": 50},
+      "staunch": {"does": "staunch"},
+      "falter": {"does": "falter", "chance": 33, "meddles": true}
+    },
+    "lone": 33,
+    "foes": {
+      "below": {"fire": "runs"},
+      "host": {"fire": "falls", "not": ["falter"]}
+    },
+    "reach": {
+      "fire": "a storm of fire",
+      "water": "a flood",
+      "earth": "a shaking of the earth",
+      "air": "a gale",
+      "life": "a stampede",
+      "mind": "a dread"
+    },
+    "spark": 4,
+    "beside": "stood-by-gift",
+    "split": {"days": 28, "least": 1},
+    "words": {
+      "burn": "{name}'s flame lash caught {foe} ({wound})",
+      "burn.runs": "{foe} fled from {name}'s fire",
+      "burn.falls": "{foe} went down in {name}'s fire",
+      "burn.miss": "{name}'s flame lash went wide",
+      "slip": "{name} turned the ground slick under {foe}",
+      "hold": "at {name}'s call the earth gripped {foe} fast",
+      "hold.miss": "the earth stirred at {name}'s call, and held nobody",
+      "gust": "{name} called up a wind that threw their blows wide",
+      "staunch": "{name} called on the gift to stay the blood of those beside {them}",
+      "staunch.saved": "{foe} was cut deep, and {name} staunched it, so {foe} stood",
+      "falter": "{name} reached into the mind of {foe}, who turned and ran",
+      "falter.miss": "{name} reached for the mind of {foe}, and it held",
+      "fizzle": "{name} reached for {spell}, but it would not come",
+      "first": ", the first spell {they} ever cast",
+      "reach": "{name} reached past {their} strength, and {what} ({did}); {gone}",
+      "burst": "{name}'s gift broke out of {them}, and {what} ({did}); {gone}",
+      "gone.none": "nobody was turned back by it",
+      "gone.lone": "{foe} was driven off",
+      "gone.one": "one of them was driven off",
+      "gone.many": "{n} of them were driven off",
+      "why.gone": "half of them out of the fight",
+      "why.lone": "magic took the fight out of it",
+      "broke.host": "the dead gave ground ({why})",
+      "lone.wolf": "{name} cast {spell}, and it turned tail",
+      "lone.wolfMiss": "{name} cast {spell}, but it came on",
+      "lone.outlaw": "{name} cast {spell}, and {foe} dropped the {goods} and ran",
+      "lone.burn": "{name}'s flame lash caught {foe} ({wound}), and {foe} dropped the {goods} and ran",
+      "lone.miss": "{name} cast {spell}, but {foe} came on"
+    }
+  },
   "raid": {
     "words": {
       "spare": "{name} would not strike {outlaw}",

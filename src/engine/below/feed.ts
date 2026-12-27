@@ -44,6 +44,7 @@ function fight(ctx: SystemContext, b: EntityRow, at: Spot, folk: readonly Entity
   );
   if (fought.ended === 'none') return fought;
   b['fought'] = fought.line;
+  b['off'] = fought.off;
   // One down is one dead: nobody tends a beast.
   const fallen = beasts.filter((x) => x['state'] !== 'in');
   for (const x of fallen) removeEntity(ctx.world, 'cavebeast', x.id);
@@ -104,14 +105,17 @@ export function settle(ctx: SystemContext, b: EntityRow): void {
   feed(ctx, b, seers.length > 0, fought?.ended === 'none' ? fought.ran : '');
 }
 
-/** What they take: beasts from the fold, or food when there are none or they eat none. */
+/** What they take: beasts from the fold, or food when there are none or they eat none; those
+ * magic drove off (`off`) take nothing. */
 function feed(ctx: SystemContext, b: EntityRow, seen: boolean, ran: string): void {
   const { world, content } = ctx;
   const d = denOf(world, b);
   const def = beastDef(content, d);
   const n = d['left'] as number;
-  const beasts = b['goal'] === 'fold' ? driveOff(ctx, def.takes.beasts) : 0;
-  const goods = beasts ? [] : foodFrom(ctx, def.takes.food * n);
+  const come = Math.max(0, n - (b['off'] as number));
+  const share = Math.ceil((def.takes.beasts * come) / Math.max(1, n));
+  const beasts = b['goal'] === 'fold' ? driveOff(ctx, share) : 0;
+  const goods = beasts ? [] : foodFrom(ctx, def.takes.food * come);
   ctx.emit('below.fed', {
     causes: [(b['fought'] as number) || (b['up'] as number)],
     data: {

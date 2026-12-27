@@ -78,7 +78,7 @@ export function begin(ctx: SystemContext, d: EntityRow, threat: number): EntityR
   const id = addEntity(world, 'breach', {
     ...{ den: d.id, threat, at: world.tick, state: 'below', sign: 0, up: 0 },
     ...{ due: world.tick + content.below.hungry * TICKS_PER_DAY, mx: way.mouth.x, my: way.mouth.y },
-    ...{ hx: 0, hy: 0, hz: 0, x: 0, y: 0, goal: '', came: 0, there: 0, met: 0, dug: 0 },
+    ...{ hx: 0, hy: 0, hz: 0, x: 0, y: 0, goal: '', came: 0, there: 0, met: 0, off: 0, dug: 0 },
     ...{ fought: 0, ended: '' },
   });
   return (world.entities['breach'] ?? []).find((b) => b.id === id);
@@ -179,7 +179,7 @@ function setOut(ctx: SystemContext, b: EntityRow, d: EntityRow, from: Spot, way:
     },
   });
   Object.assign(b, {
-    ...{ state: 'out', came: world.tick, there: 0, met: 0, fought: 0, goal: to.goal },
+    ...{ state: 'out', came: world.tick, there: 0, met: 0, off: 0, fought: 0, goal: to.goal },
     ...{
       hx: from.x,
       hy: from.y,

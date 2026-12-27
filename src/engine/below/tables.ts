@@ -17,12 +17,12 @@ export const BELOW_TABLES: Schemas = {
    * come up from (`due`), `state` (`below`, `out`, `home` on the way back, `over`), the sign's
    * line and the last coming's (0 before), the mine's mouth, where they came out and go back to
    * (hx, hy, hz), the tile they make for, the ticks they came and reached it, whether anyone met
-   * them (`met`), whether they dug their own way, the fight's line, and how it `ended`
+   * them (`met`), how many magic drove off there (`off`, who take nothing), whether they dug their own way, the fight's line, and how it `ended`
    * (`killed`, `walled`, `gone`). */
   breach: {
     ...{ den: 'entity', threat: 'entity', at: 'int', due: 'int', state: 'text' },
     ...{ sign: 'event', up: 'event', mx: 'int', my: 'int', hx: 'int', hy: 'int', hz: 'int' },
-    ...{ x: 'int', y: 'int', goal: 'text', came: 'int', there: 'int', met: 'count' },
+    ...{ x: 'int', y: 'int', goal: 'text', came: 'int', there: 'int', met: 'count', off: 'count' },
     ...{ dug: 'count', fought: 'event', ended: 'text' },
   },
   /** A beast out of its cave: where and its way (band `WALK_FIELDS`), `state` (`in`, `off` going

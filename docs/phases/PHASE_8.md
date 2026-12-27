@@ -14,7 +14,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 5, raids and sieges (UI): mock-up round `questions-p8-s5-1` answered by recommendation 2026-12-21 (V-381, `docs/RAIDS.md`); fence, gate, traps built (V-389), raids (V-432, V-433)
 - [x] Slice 6, fire, outbreak and famine (engine): mock-up V-383 (`docs/FIRE_AND_FAMINE.md`); built (V-435, V-438)
 - [x] Slice 7, below: beasts and the restless dead: mock-up V-434 (`docs/BELOW.md`); built V-441, V-442
-- [ ] Slice 8, magic in the fight (engine): mock-up V-436 (`docs/MAGIC_IN_THE_FIGHT.md`)
+- [x] Slice 8, magic in the fight: V-436 (`docs/MAGIC_IN_THE_FIGHT.md`); built V-443
 - [ ] Slice 9, dragons (UI): mock-up V-439 (`docs/DRAGONS.md`)
 - [ ] Slice 10, threats on screen (UI): mock-up V-440
 - [ ] Slice 11, legends: annals, lives, the hall wall (UI)

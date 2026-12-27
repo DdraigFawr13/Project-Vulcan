@@ -8,10 +8,13 @@ import { greenOf } from '../build/index.ts';
 import { addEntity, removeEntity } from '../entity/index.ts';
 import { HELD, layItem } from '../goods/index.ts';
 import { whyOf } from '../log/index.ts';
+import { giftOf } from '../gift/index.ts';
 import { reachFrom, walkAt, type Spot } from '../paths/index.ts';
 import { createSim, createWorld, step, withoutAccidents, type WorldState } from '../index.ts';
 import { memoriesOf } from '../needs/index.ts';
 import { animalsOf, packOf } from '../wild/index.ts';
+import { fightsOf } from './index.ts';
+import { always, makeGifted, setLaw, taleOf } from './testbout.ts';
 
 // Accidents are left out, and every blow lands, so the test reads the cry, not the dice.
 const base = withoutAccidents(game);
@@ -80,6 +83,26 @@ describe('the cry', () => {
     expect(kept).toContain(content.wild.folk.memories.fought);
     expect(kept).toContain(content.wild.folk.memories.stood);
     expect(bold['doing']).not.toBe('answer');
+  });
+
+  it('a Gifted who comes turns the wolf with one small spell, before any blow (V-443)', () => {
+    const { w, lone, bold } = fallOn(6);
+    makeGifted(w, bold, 'air', 'buffet');
+    setLaw(w, 'strange-ways', 'welcome');
+    taleOf(w, bold);
+    const sure = createSim({
+      ...content,
+      fight: { ...content.fight, magic: always(100)(content.fight.magic) },
+    });
+    step(w, sure, content.wild.folk.cry.minutes + 2);
+    const [line] = lines(w, 'wild.attacked');
+    expect(line!.actors).toEqual([lone.id, bold.id]);
+    expect(line!.data['fight']).toContain(`${bold['name']} cast buffet, and it turned tail`);
+    expect(line!.data['fight']).not.toContain('struck it');
+    expect(giftOf(w, bold.id)!['castLine']).toBe(line!.id);
+    expect(fightsOf(w).at(-1)!['ended']).toBe('fled');
+    const kept = memoriesOf(w, bold.id).map((m) => m['memory']);
+    expect(kept).toContain(content.wild.folk.memories.fought);
   });
 
   it('brings nobody from beyond earshot: the fight is at once, as before', () => {

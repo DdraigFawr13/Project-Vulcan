@@ -9,6 +9,7 @@ import { bondsDay } from './bonds.ts';
 import { bookHour } from './books.ts';
 import { burntHour } from './burnt.ts';
 import { castHour } from './cast.ts';
+import { splitHour } from './fight.ts';
 import { knackHour } from './knack.ts';
 import { learnHour } from './learn.ts';
 import { outburstHour } from './outburst.ts';
@@ -106,7 +107,7 @@ export const giftSystem: System = {
   emits: [
     ...['gift.born', 'gift.came', 'gift.knack', 'gift.awoke', 'gift.sign', 'gift.taught'],
     ...['gift.spell', 'gift.bond', 'gift.outburst', 'field.burst', 'gift.cast', 'gift.overcast'],
-    ...['gift.fizzle', 'gift.spent', 'gift.seen'],
+    ...['gift.fizzle', 'gift.spent', 'gift.seen', 'gift.split'],
   ],
   tables: GIFT_TABLES,
   run(ctx) {
@@ -127,5 +128,7 @@ export const giftSystem: System = {
     // Slice 3 (V-332): the burnt-out's stages, then spells at work.
     burntHour(ctx);
     castHour(ctx, overcast);
+    // P8 Slice 8 (V-443): the valley splits over magic seen in a fight.
+    splitHour(ctx);
   },
 };

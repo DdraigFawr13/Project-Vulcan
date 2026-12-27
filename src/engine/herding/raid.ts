@@ -4,7 +4,7 @@
 // strikes first, and a hit sends the outlaw off wounded, the goods dropped; a miss and the outlaw
 // strikes back, and a stander deeply hurt breaks (q2); else the outlaw gets away. Nobody strikes
 // one who is down, and one who is down does not fight. One `outlaw.fought` line cites the raid; the raid is still charged at the moot.
-import { list, streamFor, type EntityRow } from '../core/index.ts';
+import { list, streamFor, type EntityRow, type RngStream } from '../core/index.ts';
 import { kinOf } from '../entity/index.ts';
 import { talkersOf } from '../colony/index.ts';
 import { isDown, wound, pronouns } from '../health/index.ts';
@@ -13,6 +13,7 @@ import type { SystemContext } from '../sim/index.ts';
 import { readyToStand, weigh } from './courage.ts';
 import { armourOf, blowOn, type Blow, recordFight, weaponName } from './blows.ts';
 import { blowLands, loose } from './strike.ts';
+import { loneTry, loneWords, toldLone, type LoneTry } from './magic.ts';
 
 /** How the fight with a raider ended: `fled` (goods dropped) or `away` (they kept them). */
 export interface RaidFight {
@@ -122,12 +123,38 @@ export function fightRaid(
     { from: world.tick, ended, blood: blows.length },
     line,
   );
+  if (out.spell) toldLone(ctx, out.spell, standers, at, line);
   return { ended, line };
 }
 
 interface Fought {
   ended: RaidFight['ended'];
   said: string[];
+  /** The one try of a small spell, if the stander had one to cast. */
+  spell?: LoneTry | undefined;
+}
+
+/** The one try of a small spell before the blows (P8 Slice 8, V-443). Nobody is beside the
+ * stander to be hurt, so only one whose gift is welcome casts. `off` when the outlaw runs. */
+function magicFirst(
+  ctx: SystemContext,
+  rng: RngStream,
+  d: EntityRow,
+  outlaw: EntityRow,
+  goods: string,
+  blows: { who: EntityRow; b: Blow }[],
+): { spell?: LoneTry | undefined; off: boolean; words: string } {
+  const spell = loneTry(ctx, rng, [d], false);
+  if (!spell) return { off: false, words: '' };
+  const foe = outlaw['name'] as string;
+  const say = (key: string, wound = '') => loneWords(ctx, spell, key, { foe, goods, wound });
+  if (!spell.off) return { spell, off: false, words: say('lone.miss') };
+  const { does, weapon } = spell.c.def;
+  if (does !== 'burn') return { spell, off: true, words: say('lone.outlaw') };
+  const b = blowOn(ctx, rng, weapon ?? '', armourOf(ctx, outlaw.id));
+  if (!b) return { spell, off: false, words: say('lone.miss') };
+  blows.push({ who: outlaw, b });
+  return { spell, off: true, words: say('lone.burn', woundText(ctx, b)) };
 }
 
 /** One stander against the outlaw, by turns up to the folk's `rounds`: each blow that lands or is
@@ -144,6 +171,9 @@ function duel(
   const rng = streamFor(world, 'wild');
   const [name, o] = [d['name'] as string, outlaw['name'] as string];
   const said: string[] = [];
+  const { spell, off, words } = magicFirst(ctx, rng, d, outlaw, goods, blows);
+  if (words) said.push(words);
+  if (off) return { ended: 'fled', said, spell };
   for (let round = 0; round < content.wild.folk.rounds; round += 1) {
     const mine = loose(ctx, d) ?? content.fight.unarmed;
     if (blowLands(ctx, rng, d, mine)) {
@@ -154,7 +184,7 @@ function duel(
           ...{ name, outlaw: o, their: pronouns(d).their, weapon: weaponName(content, mine) },
           ...{ wound: woundText(ctx, b), goods },
         });
-        return { ended: 'fled', said: [...said, struck] };
+        return { ended: 'fled', said: [...said, struck], spell };
       }
     }
     const theirs = loose(ctx, outlaw) ?? content.fight.unarmed;
@@ -174,5 +204,5 @@ function duel(
     said.push(fill(w.broke, { name, why: content.fight.break.words.hurt }));
     break;
   }
-  return { ended: 'away', said: [...said, fill(w.away, { outlaw: o, goods })] };
+  return { ended: 'away', said: [...said, fill(w.away, { outlaw: o, goods })], spell };
 }
