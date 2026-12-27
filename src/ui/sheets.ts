@@ -110,6 +110,11 @@ export class Sheets {
   /** The first person a line is about, whose face it wears. */
   readonly whose = (line: LedgerLine) => line.actors?.map(this.known).find((p) => p);
   private readonly walker = (id: number) => this.walkers.find((w) => w.id === id);
+  private readonly ways = {
+    law: (id: string) => this.openLaw(id),
+    build: () => this.open('build'),
+    open: (id: number) => this.openItem(id),
+  };
   private readonly deps: SheetDeps;
 
   constructor(deps: SheetDeps) {
@@ -164,12 +169,10 @@ export class Sheets {
         sicken: (person: number, ill: string) => command('sicken', { person, ill }),
       }),
     });
-    this.tapped = new TapPages({ ...deps, opened, open: (id) => this.openItem(id) });
+    this.tapped = new TapPages({ ...deps, ...this.ways, opened, command });
     this.dawn = new Dawn(deps.panel, deps.lines, (l) => this.whose(l), deps.opened);
     this.recaps = new Recaps({
-      panel: deps.panel,
-      send: deps.send,
-      speed: deps.speed,
+      ...{ panel: deps.panel, send: deps.send, speed: deps.speed },
       opened: () => this.turned(),
       whose: this.whose,
       suggest: this.following.suggest,
@@ -327,7 +330,7 @@ export class Sheets {
     if (message.build) this.buildView = message.build;
     this.refreshBuild();
     this.refreshLaws();
-    this.town.snapshot(law.colony.mood, message.town, message.river);
+    this.town.snapshot(law.colony.mood, message.town, message.river, message.dangers);
     this.refreshAsks();
     this.tapped.snapshot();
     this.following.snapshot(message, recap);

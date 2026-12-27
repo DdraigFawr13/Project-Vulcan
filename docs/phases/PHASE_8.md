@@ -16,7 +16,7 @@ Hard limits stand (V-250 q6): no harm to children, no sexual violence.
 - [x] Slice 7, below: beasts and the restless dead: mock-up V-434 (`docs/BELOW.md`); built V-441, V-442
 - [x] Slice 8, magic in the fight: V-436 (`docs/MAGIC_IN_THE_FIGHT.md`); built V-443
 - [x] Slice 9, dragons (UI): mock-up V-439 (`docs/DRAGONS.md`), V-444
-- [ ] Slice 10, threats on screen (UI): V-440; V-445, V-447
+- [x] Slice 10, threats on screen (UI): V-440; V-445, V-447, V-448
 - [ ] Slice 11, legends (UI): mock-up V-446
 - [x] Slice 12, speed pass (moved to 8P, V-425)
 - [ ] Balance and review

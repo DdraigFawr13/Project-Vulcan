@@ -89,7 +89,7 @@ export type ToWorker =
   | { type: 'item'; id: number }
   | { type: 'animal'; id: number } // the page of an animal tapped on the map (Bundle 2)
   | { type: 'raid'; id: number } // of a raider or their camp (P8 Slice 5)
-  | { type: 'danger'; id: number } // its page; 0 for the list of them (P8 Slice 10)
+  | { type: 'danger'; id: number; again?: true } // its page; 0: the list; `again`: a fresh copy
   | { type: 'reeve' } // of the lord's reeve (6C Slice 4)
   /** The Ledger's Trips tab (6W Slice 6). */
   | { type: 'trips' };
@@ -383,7 +383,7 @@ export type FromWorker =
   | { type: 'animalPage'; page: AnimalPage | undefined }
   /** The page for a `reeve` or `raid` request; none once they have gone. */
   | { type: 'reevePage' | 'raidPage'; page: ReevePage | undefined }
-  | { type: 'dangerPage'; page: DangerPage }
+  | { type: 'dangerPage'; page: DangerPage; again?: number } // the id a fresh copy was asked of
   | { type: 'trips'; trips: TripsView }
   | { type: 'lifePage'; person: number; life: LifeView | undefined }
   /** The causes of line `id`, nearest first, each with its depth (1 is a direct cause). */

@@ -25,6 +25,8 @@ export interface PageParts {
   sub?: string | undefined;
   /** What a low sheet is about: outlined on the map, its picture before the title. */
   of?: Tapped | { frame: string } | undefined;
+  /** What it is about, for a page whose title changes while it is open. */
+  same?: number;
   foot?: { tabs: readonly FootTab[]; on: string; pick(id: string): unknown };
 }
 

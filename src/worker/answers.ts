@@ -84,7 +84,11 @@ export const ANSWERS: Answers = {
   animal: (world, m, line) => ({ type: 'animalPage', page: animalPage(world, m.id, line) }),
   reeve: (world, _m, line) => ({ type: 'reevePage', page: reevePage(world, line) }),
   raid: (world, m, line) => ({ type: 'raidPage', page: raidPage(world, m.id, line) }),
-  danger: (world, m, line) => ({ type: 'dangerPage', page: dangerPage(world, m.id, line) }),
+  danger: (world, m, line) => ({
+    type: 'dangerPage',
+    page: dangerPage(world, m.id, line),
+    ...(m.again && { again: m.id }),
+  }),
   trips: (world, _m, line) => ({ type: 'trips', trips: tripsView(world, line) }),
   life: (world, m) => ({ type: 'lifePage', person: m.person, life: lifeView(world, m.person) }),
   why: (world, m, line) => ({

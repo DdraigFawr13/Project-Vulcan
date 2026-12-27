@@ -4,7 +4,8 @@
 // moot; also a tap on the hall) and the market (6D Slice 8: the carts, what comes next and the
 // lord's market right; also a tap on a waiting cart or the market cross). View only: a door moves
 // the camera at most, never a person (V-015, V-041). Every word is the worker's (GAME-02).
-import type { LedgerLine, MoodView, RiverView, TileView, TownView } from '../worker/index.ts';
+import type { DangersView, LedgerLine, MoodView, RiverView } from '../worker/index.ts';
+import type { TileView, ToWorker, TownView } from '../worker/index.ts';
 import { el } from './dom.ts';
 import { moodRows } from './moodsheet.ts';
 import { marketRows } from './marketsheet.ts';
@@ -15,6 +16,8 @@ export interface TownDeps {
   panel: Panel;
   /** Centres a surface tile clear of the sheet (the view only). */
   focus(x: number, y: number): void;
+  /** Asks for the list of dangers. */
+  send(message: ToWorker): void;
   /** A page opened: no person ringed; the menu lights its word. */
   opened(): void;
   /** The valley's name until the town has one of its own. */
@@ -76,6 +79,7 @@ export class TownSheet {
   private mood: MoodView | undefined;
   private town: TownView | undefined;
   private river: RiverView | undefined;
+  private dangers = '';
   private key = '';
   /** The cart or cross tapped, for the market page's picture; none when a door opened it. */
   private stall: { x: number; y: number } | undefined;
@@ -88,7 +92,8 @@ export class TownSheet {
   }
 
   /** The snapshot's views; an open page redraws when what it shows has changed. */
-  snapshot(mood: MoodView, town: TownView, river: RiverView): void {
+  snapshot(mood: MoodView, town: TownView, river: RiverView, dangers: DangersView): void {
+    this.dangers = dangers.count;
     this.mood = mood;
     this.town = town;
     this.river = river;
@@ -153,7 +158,7 @@ export class TownSheet {
     if (page === 'river') return [riverShown(this.river)];
     if (page === 'hall') return [this.town?.hall, this.town?.noHall];
     if (page === 'market') return [this.town?.market];
-    return [this.town, this.river?.rows[0]];
+    return [this.town, this.river?.rows[0], this.dangers];
   }
 
   private drawMood(): void {
@@ -206,6 +211,11 @@ export class TownSheet {
       });
       box.append(b);
     }
+    // The dangers' page is asked of the worker, like a tapped thing's (P8 Slice 10).
+    const b = el('button', { type: 'button', class: 'dangersdoor', 'data-testid': 'show-dangers' });
+    b.append(el('b', {}, 'Dangers'), el('small', {}, this.dangers));
+    b.addEventListener('click', () => this.deps.send({ type: 'danger', id: 0 }));
+    box.append(b);
     return box;
   }
 

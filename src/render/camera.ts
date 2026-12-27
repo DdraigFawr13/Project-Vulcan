@@ -2,6 +2,7 @@
 // a step in or out, WASD and arrow keys to pan. Zoomed all the way out, the whole map fits on
 // screen. The view never leaves the map. View state only.
 import Phaser from 'phaser';
+import { edgeTo, type Cover } from './offview.ts';
 
 /** Closest zoom. Below 1× the tiles are smaller than the 32 px rule (VR-37): an overview only. */
 export const MAX_ZOOM = 3;
@@ -122,6 +123,15 @@ export class CameraControls {
   lookAt(x: number, y: number): void {
     this.target = undefined;
     this.centreOn(x, y);
+  }
+
+  /** Where the clear part of the view points to map point (x, y), if it is off it; a sheet covers
+   * `over` px of it. */
+  edge(x: number, y: number, over: Cover): ReturnType<typeof edgeTo> {
+    const { worldView, zoom, width, height } = this.camera;
+    const at = { x: (x - worldView.x) * zoom, y: (y - worldView.y) * zoom };
+    const bottom = height - Math.max(this.bottom, over.bottom);
+    return edgeTo(at, { left: 0, top: this.top, right: width - over.right, bottom });
   }
 
   private centreOn(x: number, y: number, bottom = this.bottom): void {

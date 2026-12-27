@@ -1,11 +1,13 @@
 // The fight on the map (P8 Slice 3 part 4, V-378 q1, taste board B): while a fight lasts, a dashed
-// ring in rubric on bone round its ground, a small rubric mark over each foe and an iron one over
-// each who stands; a dotted bone trail ahead of each who runs to shelter; and the blood a fight
-// drew, fading over the days it lies. The marks follow the drawn sprites, so they glide with
-// them. Where and who come from the snapshot's `fight`; a view only, never a lever (V-041).
+// ring in rubric on bone round its ground, a small rubric mark over each foe, faced or not, an iron
+// one over each who stands, hollow over one who came but will not strike, and the spells cast; a
+// dotted bone trail ahead of each who runs to shelter; and the blood a fight drew, fading over the
+// days it lies. The marks follow the drawn sprites, so they glide with them. Where and who come from
+// the snapshot's `fight`; a view only, never a lever (V-041).
 import Phaser from 'phaser';
 import type { FightView } from '../worker/index.ts';
 import { hashAt } from './frames.ts';
+import { drawSpell } from './spellmarks.ts';
 import { crownOf } from './spot.ts';
 import { tokenColour } from './tokens.ts';
 
@@ -65,17 +67,17 @@ export class FightMarks {
   private since = LINGER_MS;
   private readonly parent: HTMLElement;
   private readonly people: () => Drawn[];
-  private readonly animals: () => Drawn[];
+  private readonly foes: () => Drawn[];
 
   constructor(
     game: Phaser.Game,
     scene: Phaser.Scene,
     parent: HTMLElement,
-    drawn: { people: { spots(): Drawn[] }; animals: { spots(): Drawn[] } },
+    drawn: Record<'people' | 'animals' | 'raid', { spots(): Drawn[] }>,
   ) {
     this.parent = parent;
     this.people = () => drawn.people.spots();
-    this.animals = () => drawn.animals.spots();
+    this.foes = () => [...drawn.animals.spots(), ...drawn.raid.spots()];
     game.events.once(Phaser.Core.Events.READY, () =>
       scene.events.once(Phaser.Scenes.Events.CREATE, () => {
         this.marks = scene.add.graphics().setDepth(DEPTH);
@@ -95,6 +97,8 @@ export class FightMarks {
     this.parent.dataset['fight'] = view
       ? `${view.foes.length},${view.stand.length},${view.run.length}`
       : '0,0,0';
+    this.parent.dataset['about'] = `${view?.about.length ?? 0},${view?.aside.length ?? 0}`;
+    this.parent.dataset['spells'] = (view?.spells ?? []).map((s) => s.does).join(',');
     this.parent.dataset['blood'] = String(view?.blood.length ?? 0);
     this.drawBlood();
   }
@@ -114,19 +118,15 @@ export class FightMarks {
     const v = live || this.since >= LINGER_MS ? this.view : this.held;
     if (!v || this.z !== 0) return;
     g.setAlpha(live || v === this.view ? 1 : 1 - this.since / LINGER_MS);
-    const ink = tokenColour('--map-dark', '#1a110b');
-    const bone = tokenColour('--map-bone', '#efe2c2');
-    const rubric = tokenColour('--map-red', '#8e2f22');
     const people = new Map(this.people().map((d) => [d.id, d]));
-    const animals = new Map(this.animals().map((d) => [d.id, d]));
-    for (const r of v.run) trail(g, r.way, bone, ink);
-    const foes = v.foes.map((f) => placed(f, animals));
+    const abroad = new Map(this.foes().map((d) => [d.id, d]));
+    const foes = v.foes.map((f) => placed(f, abroad));
     const stand = v.stand.map((s) => placed(s, people));
-    if (foes.length) dashedRing(g, ringOf([...foes, ...stand]), bone, rubric);
-    // Over a great beast's back, not in its belly.
-    for (const f of foes) foeMark(g, f.x, f.tall ? crownOf(f) - 8 : f.y - TILE * 0.7, rubric, ink);
-    const iron = tokenColour('--map-iron', '#5c5e5e');
-    for (const s of stand) standMark(g, s.x, crownOf(s) - 2, iron, ink);
+    // Foes abroad are those of now, also while the last fight's marks fade.
+    const about = (this.view?.about ?? []).map((f) => placed(f, abroad));
+    const aside = v.aside.map((p) => placed(p, people));
+    marksOf(g, { foes, stand, about, aside, ways: v.run.map((r) => r.way) });
+    if (live) spellsOf(g, v.spells, foes, stand);
   }
 
   /** The blood, redrawn only when it changes. */
@@ -140,6 +140,44 @@ export class FightMarks {
     g.clear();
     const red = tokenColour('--blood', '#6e1410');
     for (const b of list) splash(g, b, red);
+  }
+}
+
+/** The ring, the runners' trails, and a mark over each foe and each who came. */
+function marksOf(
+  g: Phaser.GameObjects.Graphics,
+  on: Record<'foes' | 'stand' | 'about' | 'aside', Drawn[]> & { ways: [number, number][][] },
+) {
+  const ink = tokenColour('--map-dark', '#1a110b');
+  const bone = tokenColour('--map-bone', '#efe2c2');
+  const rubric = tokenColour('--map-red', '#8e2f22');
+  const iron = tokenColour('--map-iron', '#5c5e5e');
+  for (const way of on.ways) trail(g, way, bone, ink);
+  if (on.foes.length) dashedRing(g, ringOf([...on.foes, ...on.stand]), bone, rubric);
+  // Over a great beast's back, not in its belly.
+  for (const f of [...on.foes, ...on.about])
+    foeMark(g, f.x, f.tall ? crownOf(f) - 8 : f.y - TILE * 0.7, rubric, ink);
+  for (const s of on.stand) standMark(g, s.x, crownOf(s) - 2, iron, ink);
+  for (const s of on.aside) asideMark(g, s.x, crownOf(s) - 2, bone, ink);
+}
+
+/** The spells of the last round, each from its caster to the foe it was cast at. */
+function spellsOf(
+  g: Phaser.GameObjects.Graphics,
+  spells: FightView['spells'],
+  foes: Drawn[],
+  stand: Drawn[],
+) {
+  if (!spells.length) return;
+  const ink = tokenColour('--map-dark', '#1a110b');
+  const bone = tokenColour('--map-bone', '#efe2c2');
+  const red = tokenColour('--map-red', '#8e2f22');
+  const ember = tokenColour('--map-ember', '#c8743a');
+  const hide = tokenColour('--map-hide', '#8a6a45');
+  for (const s of spells) {
+    const by = stand.find((p) => p.id === s.by);
+    const on = foes.find((f) => f.id === s.on) ?? foes[0];
+    if (by && on) drawSpell(g, s.does, by, on, { ink, bone, ember, hide, red });
   }
 }
 
@@ -189,6 +227,18 @@ function standMark(
 ) {
   g.fillStyle(ink, 1).fillRect(x - 5, y - 5, 10, 8);
   g.fillStyle(iron, 1).fillRect(x - 4, y - 4, 8, 6);
+}
+
+/** The same plate, hollow: they came, but will not strike. */
+function asideMark(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  bone: number,
+  ink: number,
+) {
+  g.lineStyle(4, ink, 1).strokeRect(x - 4, y - 4, 8, 6);
+  g.lineStyle(2, bone, 1).strokeRect(x - 4, y - 4, 8, 6);
 }
 
 /** Bone dots along a runner's way: at each tile's middle and halfway between. */

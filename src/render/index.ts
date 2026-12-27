@@ -18,6 +18,7 @@ import {
   type WalkerView,
   type WeatherView,
 } from '../worker/index.ts';
+import type { Cover } from './offview.ts';
 import { BuildSprites } from './build.ts';
 import { onScreen, watchForChecks } from './checks.ts';
 import { pageHex } from './fade.ts';
@@ -69,6 +70,8 @@ export interface Renderer {
   zoomStep(direction: 1 | -1): void;
   /** Centres the view on a tile, below the bar; moves the camera only. */
   lookAt(x: number, y: number): void;
+  /** Where the clear view's edge points to a surface tile off it; undefined while it is in view. */
+  edge(x: number, y: number, over: Cover): { x: number; y: number; turn: number } | undefined;
   /** The page's bar covers the top `px` of the view; fitting and scrolling keep clear of it. */
   setInsets(top: number, bottom: number, shut: number): void;
   /** Shows level `z`: 0 the surface, 1 to 4 below. */
@@ -185,7 +188,7 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   scene.window.layers.push(wear, flood, canopy, wild, ...light.layers);
   scene.spots = () => people.spots();
   const finder = new Finder(game, scene, () => people.spots());
-  const fight = new FightMarks(game, scene, parent, { people, animals: wild });
+  const fight = new FightMarks(game, scene, parent, { people, animals: wild, raid });
   const bubbles = new Bubbles(game, scene, parent, () => people.spots());
   return {
     ...{ game, scene, parent, clock, people, goods, build, fields, shafts, burial, furniture },
@@ -223,6 +226,8 @@ function viewHandle(l: Layers) {
     setAura: (spots: readonly AuraView[]) => scene.setAura(spots),
     zoomStep: (direction: 1 | -1) => scene.zoomStep(direction),
     lookAt: (x: number, y: number) => scene.controls?.lookAt((x + 0.5) * TILE, (y + 0.5) * TILE),
+    edge: (x: number, y: number, over: Cover) =>
+      scene.controls?.edge((x + 0.5) * TILE, (y + 0.5) * TILE, over),
     setInsets: (top: number, bottom: number, shut: number) => {
       scene.setInsets(top, bottom);
       scene.under = { bar: top, shut };
