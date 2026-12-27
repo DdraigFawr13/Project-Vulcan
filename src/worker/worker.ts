@@ -23,7 +23,7 @@ import {
   type Stub,
   type WorldState,
 } from '../engine/index.ts';
-import { createPace, jump, jumpDone, setSpeed, SKIP_MS, ticksDue } from './pace.ts';
+import { createPace, jump, jumpDone, rateOf, setSpeed, SKIP_MS, ticksDue } from './pace.ts';
 import { cutJump, runTicks, type Clock } from './clock.ts';
 import { alertsSim, landing, landingsOf, stopSettings } from './stops.ts';
 import { bandFeed } from './bandview.ts';
@@ -184,6 +184,7 @@ function snapshot(w: WorldState): void {
       tick: w.tick,
       at: clock.pace.last,
       speed: clock.pace.speed,
+      rate: rateOf(clock.pace),
       skipping: clock.pace.skip,
       ...(clock.pace.span && { jump: jumpView(w.tick) }),
       ...(jumpEnd && { jumpEnd }),

@@ -9,7 +9,7 @@ import { personOf, people, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { linesAfter } from '../log/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { harmOf } from './burst.ts';
+import { doHarm, harmOf } from './burst.ts';
 import { isGifted } from './tables.ts';
 
 const parents = (p: EntityRow): unknown[] => [p['mother'], p['father']].filter((id) => id);
@@ -52,7 +52,7 @@ function breakOut(ctx: SystemContext, g: EntityRow, p: EntityRow, e: SimEvent, k
     },
   });
   g['burst'] = line;
-  harm.apply(line);
+  doHarm(ctx, p, harm, line);
 }
 
 /** Each hour: the new lines' strains, and who breaks out under them. */

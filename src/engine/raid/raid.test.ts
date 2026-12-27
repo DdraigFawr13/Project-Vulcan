@@ -275,15 +275,9 @@ describe('raids', () => {
         raiders.push(w.entities['raider']!.find((r) => r.id === id)!);
       }
       const before = (w.entities['wound'] ?? []).length;
-      const fought = fightRaiders(
-        ctx,
-        ctx.rng(),
-        {
-          ...{ neighbour: 'x', raiders, weapon: 'spear', strike: 100 },
-          ...{ at, cause: 0 },
-        },
-        folk,
-      );
+      const side = { neighbour: 'x', raiders, weapon: 'spear', strike: 100, at, cause: 0 };
+      let fought = fightRaiders(ctx, ctx.rng(), side, folk);
+      while (fought.ended === 'on') fought = fightRaiders(ctx, ctx.rng(), side, folk);
       if (fought.ended === 'none') break; // all who stood are down
       const stood = String(allLines(w).find((e) => e.id === fought.line)!.data['told']);
       for (const wd of (w.entities['wound'] ?? []).slice(before)) {

@@ -92,21 +92,34 @@ export function stage(s: Stage) {
   setLaw(w, 'strange-ways', s.ways ?? 'welcome');
   if (s.seen) taleOf(w, p);
   const raiders = Array.from({ length: s.raiders }, (_, i) => {
-    const row = { raid: 0, name: `R${i}`, home: 'x', ...at, z: 0, state: 'in', hurt: '', until: 0 };
+    const row = {
+      raid: 0,
+      name: `R${i}`,
+      home: 'x',
+      ...at,
+      z: 0,
+      state: 'in',
+      hurt: '',
+      until: 0,
+      path: [],
+      stride: 0,
+    };
     const id = addEntity(w, 'raider', row);
     return w.entities['raider']!.find((r) => r.id === id)!;
   });
-  const fight = (seers: readonly EntityRow[] = folk) => {
-    const side = { neighbour: 'x', raiders, weapon: s.weapon ?? 'spear', strike: s.strike, at };
-    const out = fightRaiders(
-      ctx,
-      ctx.rng(),
-      { ...side, cause: 0, ...(s.foe && { foe: s.foe }) },
-      seers,
-    );
+  const side = { neighbour: 'x', raiders, weapon: s.weapon ?? 'spear', strike: s.strike, at };
+  const round = (seers: readonly EntityRow[] = folk) =>
+    fightRaiders(ctx, ctx.rng(), { ...side, cause: 0, ...(s.foe && { foe: s.foe }) }, seers);
+  /** Round after round to the end; `between` runs after each. */
+  const fight = (seers: readonly EntityRow[] = folk, between = () => {}) => {
+    let out = round(seers);
+    while (out.ended === 'on') {
+      between();
+      out = round(seers);
+    }
     if (out.ended === 'none') throw new Error('nobody stood');
     const line = w.log.find((e) => e.id === out.line)!;
     return { ...out, text: String(line.data['fight']) };
   };
-  return { w, sim, ctx, content, folk, p, g, raiders, fight, at };
+  return { w, sim, ctx, content, folk, p, g, raiders, round, fight, at };
 }

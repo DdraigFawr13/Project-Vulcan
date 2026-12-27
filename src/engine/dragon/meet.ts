@@ -16,7 +16,7 @@ import { hunterReady, lose } from './bounty.ts';
 import { bountyNow, fill } from './tables.ts';
 import { goHome, waitOn } from './visit.ts';
 
-/** They meet; how it went decides the rest of the visit. */
+/** They meet, a round a minute; how it went decides the rest of the visit. */
 export function meet(ctx: SystemContext, d: EntityRow): void {
   const { world, content } = ctx;
   const f = content.dragon.fight;
@@ -44,6 +44,7 @@ export function meet(ctx: SystemContext, d: EntityRow): void {
     },
     [hunter, ...near],
   );
+  if (fought.ended === 'on') return;
   if (fought.ended === 'none') return stays(ctx, d);
   d['last'] = fought.line;
   if (d['state'] === 'dead') return killed(ctx, d, at);

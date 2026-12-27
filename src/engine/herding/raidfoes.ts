@@ -5,6 +5,9 @@
 import type { EntityRow, WorldState } from '../core/index.ts';
 import { tableOf } from '../entity/index.ts';
 
+/** Where the foes of a fight of rounds are kept. */
+export const FOE_TABLES = ['raider', 'cavebeast', 'walker', 'dragon'] as const;
+
 const coming = (world: WorldState, table: string): EntityRow[] =>
   tableOf(world, table).filter((r) => r['state'] === 'in');
 

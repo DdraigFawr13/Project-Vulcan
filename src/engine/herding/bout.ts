@@ -49,6 +49,12 @@ export interface Bout {
   foe: FoeKind;
   /** Deep wounds taken, by foe still up. */
   hurt: Map<number, number>;
+  /** Those who saw it, and what each who chose said of it. */
+  seers: EntityRow[];
+  told: string[];
+  /** The minute it began and the rounds fought. */
+  from: number;
+  round: number;
   /** What magic has done in it (P8 Slice 8). */
   magic: BoutMagic;
 }

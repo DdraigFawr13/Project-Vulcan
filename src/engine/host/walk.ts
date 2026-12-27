@@ -6,7 +6,14 @@ import { cheb, countWord, list, pronouns, type EntityRow } from '../core/index.t
 import { spotOf, stepAlong, walkTo } from '../band/index.ts';
 import { alive, entityOf, kinOf, personOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
-import { fightRaiders, sheltered, upAndAbout, type FoeKind } from '../herding/index.ts';
+import {
+  boutOf,
+  boutsOf,
+  fightRaiders,
+  sheltered,
+  upAndAbout,
+  type FoeKind,
+} from '../herding/index.ts';
 import { homeHouse, isDown } from '../health/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -16,9 +23,13 @@ import { arrived, countWords, fillWords, nameInLife, restless, walkersOfHost } f
 export function nightMinute(ctx: SystemContext, host: EntityRow): void {
   const up = walkersOfHost(ctx.world, host).filter((w) => w['state'] === 'in');
   for (const w of up) {
+    // One in a fight goes no farther (P8 Slice 10).
+    if (boutOf(ctx.world, w.id)) continue;
     if ((w['path'] as number[]).length) stepAlong(ctx, w, false);
     else if (!w['stood'] && arrived(w)) stand(ctx, host, w);
   }
+  const fighting = boutsOf(ctx.world).filter((x) => x['kind'] === 'host');
+  for (const x of fighting) goOn(ctx, host, x);
   for (const w of up) if (w['state'] === 'in' && !w['met']) meet(ctx, host, w);
 }
 
@@ -66,6 +77,23 @@ function inTheWay(ctx: SystemContext, w: EntityRow): EntityRow[] {
   );
 }
 
+/** Those of `folk` with no kin in `party`: none of the dead ever strikes, or is struck by, their
+ * own. */
+const notKin = (ctx: SystemContext, party: readonly EntityRow[], folk: readonly EntityRow[]) =>
+  folk.filter((q) => !party.some((o) => kinOf(ctx.world, personOf(ctx.world, o['person'])!, q.id)));
+
+/** Another round of fight `x`, with whoever has come into the way of those still up. */
+function goOn(ctx: SystemContext, host: EntityRow, x: EntityRow): void {
+  const party = walkersOfHost(ctx.world, host).filter((w) =>
+    (x['foes'] as number[]).includes(w.id),
+  );
+  const come = alive(ctx.world).filter((q) =>
+    party.some((w) => w['state'] === 'in' && inTheWay(ctx, w).includes(q)),
+  );
+  for (const q of come) dread(ctx, host, q, host['night'] as number);
+  round(ctx, host, party, spotOf(party[0]!), notKin(ctx, party, come));
+}
+
 /** Whoever is in the way of `w` weighs standing against it and the dead beside it. */
 function meet(ctx: SystemContext, host: EntityRow, w: EntityRow): void {
   const { world, content } = ctx;
@@ -76,24 +104,33 @@ function meet(ctx: SystemContext, host: EntityRow, w: EntityRow): void {
   const party = walkersOfHost(world, host).filter(
     (o) => o['state'] === 'in' && !o['met'] && cheb(spotOf(o), spotOf(w)) <= near,
   );
-  // None of them ever strikes, or is struck by, their own kin.
-  const others = folk.filter((q) => {
-    const kin = party.some((o) => kinOf(world, personOf(world, o['person'])!, q.id));
-    return !kin;
-  });
+  const others = notKin(ctx, party, folk);
   // Kin only: it passes them by, and another it meets tonight may still stand.
   if (!others.length) return;
   for (const o of party) o['met'] = 1;
+  round(ctx, host, party, spotOf(w), others);
+}
+
+/** A round of the fight between `party` of the dead and those of `folk` who stand, a minute each. */
+function round(
+  ctx: SystemContext,
+  host: EntityRow,
+  party: readonly EntityRow[],
+  at: { x: number; y: number },
+  folk: readonly EntityRow[],
+): void {
+  const { world, content } = ctx;
   const fought = fightRaiders(
     ctx,
     ctx.rng(),
     {
       ...{ neighbour: '', raiders: party, weapon: content.host.weapon },
-      ...{ strike: content.host.strike, at: spotOf(w), cause: host['night'] as number },
+      ...{ strike: content.host.strike, at, cause: host['night'] as number },
       foe: foeKind(ctx),
     },
-    others,
+    folk,
   );
+  if (fought.ended === 'on') return;
   if (fought.ended === 'none') {
     if (fought.ran && !host['ran']) {
       host['ran'] = 1;

@@ -15,7 +15,6 @@ import {
   type PersonView,
   type RaidView,
   type ReeveView,
-  type Speed,
   type WalkerView,
   type WeatherView,
 } from '../worker/index.ts';
@@ -54,7 +53,7 @@ export type { Tapped } from './tapped.ts';
 
 /** The snapshot's speed, hour and weather, for what the goods' lights and bars look like. */
 interface Sky {
-  speed: Speed;
+  rate: number;
   skipping: boolean;
   clock: ClockView;
   weather: WeatherView;
@@ -108,7 +107,7 @@ export interface Renderer {
    * walk there a few game minutes behind, at the pace they really walked (trail.ts). */
   movePeople(
     walkers: readonly WalkerView[],
-    at: { tick: number; speed: Speed; skipping: boolean },
+    at: { tick: number; rate: number; skipping: boolean },
   ): void;
   /** Draws the store, the items lying about and test marks (P2.4), the plans (P3.1) and the
    * furniture (P3.4); at night the firelight (P3.6), and the progress bars, which glide at the
@@ -286,9 +285,9 @@ function peopleHandle(l: Layers) {
     },
     movePeople: (
       walkers: readonly WalkerView[],
-      at: { tick: number; speed: Speed; skipping: boolean },
+      at: { tick: number; rate: number; skipping: boolean },
     ) => {
-      clock.seen(at.tick, TICKS_PER_SECOND[at.speed], at.skipping);
+      clock.seen(at.tick, at.rate, at.skipping);
       people.move(walkers);
       bubbles.setThoughts(walkers);
       finder.setNeeds(walkers);
@@ -329,7 +328,7 @@ function goodsHandle(l: Layers) {
       l.burial.set(view);
       l.furniture.set(view.furniture);
       l.light.set(view, sky);
-      l.bars.set(view.work, sky.skipping ? 3 : sky.speed);
+      l.bars.set(view.work, sky.skipping ? TICKS_PER_SECOND[3] : sky.rate);
       l.wild.setMiddens(view.middens);
     },
     setBuild: (view: BuildView) => {

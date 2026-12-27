@@ -5,6 +5,7 @@ export { wakeGift } from './study.ts';
 export { castsToday } from './cast.ts';
 export {
   burstInFight,
+  casterOf,
   castInFight,
   castsNow,
   fearsBeside,

@@ -18,7 +18,7 @@ import {
   weatherSystem,
 } from '../engine/index.ts';
 import { cutJump, runTicks, type Clock } from './clock.ts';
-import { createPace, jump } from './pace.ts';
+import { createPace, jump, rateOf } from './pace.ts';
 import { recapFeed } from './recaps.ts';
 import { lineOf } from './lines.ts';
 import { stopSettings } from './stops.ts';
@@ -85,6 +85,29 @@ describe('the clock at a season turn', () => {
     expect(feed.next(w, (e) => lineOf(w, sim, e))?.map((r) => [r.kind, r.kicker])).toEqual([
       ['season', 'The chronicle · Spring, year 1'],
     ]);
+  });
+
+  it('drops to a game minute a second on the tick a fight begins, and back when it ends', () => {
+    const w = structuredClone(eve);
+    const clock = clockOf();
+    clock.pace.speed = 3;
+    const wake = (ticks: number) => {
+      const from = w.tick;
+      runTicks(
+        w,
+        sim,
+        clock,
+        ticks,
+        () => true,
+        () => {},
+      );
+      return w.tick - from;
+    };
+    expect([wake(5), rateOf(clock.pace)]).toEqual([5, 100]);
+    w.entities['bout'] = [{ id: 1 }];
+    expect([wake(5), rateOf(clock.pace)]).toEqual([1, 1]);
+    w.entities['bout'] = [];
+    expect([wake(1), rateOf(clock.pace)]).toEqual([1, 100]);
   });
 
   it('Next event says which line it stopped on', () => {

@@ -24,7 +24,7 @@ import { canReach, type Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { inSickHouse, toSickHouse } from './apart.ts';
 import { feeding, seekFeeders } from './feed.ts';
-import { predatorRung } from '../herding/index.ts';
+import { inBout, predatorRung } from '../herding/index.ts';
 import { fetching, fireRung, inFire } from '../blaze/index.ts';
 import { bellRung } from '../defence/index.ts';
 import { sew } from './surgery.ts';
@@ -226,9 +226,9 @@ export function danger(ctx: SystemContext, p: EntityRow): boolean {
     Object.assign(p, { doing: 'hurt', path: [], stride: 0 });
     return true;
   }
-  // P5.4a: a predator in sight comes before everything, even carrying the hurt: stand or flee;
-  // then a house on fire (P8 Slice 6), then the bell (Slice 3): in to shelter, or out with arms.
-  if (predatorRung(ctx, p) || fireRung(ctx, p) || bellRung(ctx, p)) return true;
+  // First a fight they stand in, or a predator in sight, then a house on fire, then the bell.
+  if (inBout(world, p.id) || predatorRung(ctx, p)) return true;
+  if (fireRung(ctx, p) || bellRung(ctx, p)) return true;
   if (p['job'] === 'carry') return carrying(ctx, p);
   if (p['job'] === 'bind') return binding(ctx, p);
   if (p['job'] === 'feed') return feeding(ctx, p);

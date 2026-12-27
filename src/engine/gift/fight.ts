@@ -18,7 +18,7 @@ import { alive, personOf, tableOf } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { SystemContext } from '../sim/index.ts';
-import { harmOf, type Harm } from './burst.ts';
+import { doHarm, harmOf, type Harm } from './burst.ts';
 import { castable, fizzles, left, spend, tire, tired, type Target } from './cast.ts';
 import { fearsOf, mayCast, seeCast, viewsOf, waysNow } from './seen.ts';
 import { isGifted, rowOf } from './tables.ts';
@@ -48,8 +48,20 @@ export function fightSpellOf(ctx: SystemContext, p: EntityRow): FightCaster | un
   const spells = content.fight.magic.spells;
   const spell = castable(ctx, g, p).find((id) => spells[id] && left(ctx, g, id) > 0);
   if (!spell || tired(ctx, p)) return undefined;
-  const name = content.abilities.find((a) => a.id === spell)?.name ?? spell;
-  return { p, g, spell, name: name.toLowerCase(), def: spells[spell]! };
+  return casterOf(ctx, p, spell);
+}
+
+/** What `p` casts as spell `id`, taken up again in a fight under way (P8 Slice 10). */
+export function casterOf(ctx: SystemContext, p: EntityRow, id: string): FightCaster {
+  const { abilities, fight } = ctx.content;
+  const name = abilities.find((a) => a.id === id)?.name ?? id;
+  return {
+    p,
+    g: rowOf(ctx, p.id)!,
+    spell: id,
+    name: name.toLowerCase(),
+    def: fight.magic.spells[id]!,
+  };
 }
 
 /** Whether `p`'s magic is no secret and the law welcomes it: they cast from the first blow. */
@@ -153,7 +165,7 @@ export function burstInFight(
 /** The fight's `line` is written: what broke loose does its harm, and one who reached for it
  * takes the toll, always (V-332's one in ten is for overcasts at work). */
 export function settleLoosed(ctx: SystemContext, l: Loosed, line: number): void {
-  l.harm.apply(line);
+  doHarm(ctx, l.p, l.harm, line);
   if (!l.reached) {
     l.g['burst'] = line;
     return;

@@ -9,6 +9,7 @@ import { greenOf, openNear } from '../build/index.ts';
 import { spotOf, stepAlong, walkTo } from '../band/index.ts';
 import { addEntity, alive, removeEntity } from '../entity/index.ts';
 import { flocksOf, keptOf } from '../flock/index.ts';
+import { boutOf } from '../herding/index.ts';
 import { reachFrom, findPath, unpack, type Spot } from '../paths/index.ts';
 import { storeSpot } from '../raid/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -201,24 +202,32 @@ function setOut(ctx: SystemContext, b: EntityRow, d: EntityRow, from: Spot, way:
   }
 }
 
+/** A minute's steps; in a fight they come no farther (P8 Slice 10). */
+function walkOn(ctx: SystemContext, beasts: readonly EntityRow[]): void {
+  if (beasts.some((x) => boutOf(ctx.world, x.id))) return;
+  for (const x of beasts) stepAlong(ctx, x, false);
+}
+
 /** One minute of a breach with its beasts out: coming in, the fight, feeding, going back. */
 export function outMinute(ctx: SystemContext, b: EntityRow): void {
   const { world, content } = ctx;
   const { stay, reach } = content.below.night;
   const beasts = cavebeastsOf(world, b);
-  for (const x of beasts) stepAlong(ctx, x, false);
+  walkOn(ctx, beasts);
   const arrived = beasts.every((x) => !(x['path'] as number[]).length);
   if (b['state'] === 'home') {
     if (arrived || world.tick - (b['there'] as number) >= reach) backBelow(ctx, b, beasts);
     return;
   }
-  if (!b['met'] && meet(ctx, b)) return b['state'] === 'over' ? undefined : goBack(ctx, b);
+  const met = b['met'] ? undefined : meet(ctx, b);
+  if (met === 'on') return;
+  if (met) return b['state'] === 'over' ? undefined : goBack(ctx, b);
   if (!b['there']) {
     if (arrived || world.tick - (b['came'] as number) >= reach) b['there'] = world.tick;
     return;
   }
   if (world.tick - (b['there'] as number) < stay) return;
-  settle(ctx, b);
+  if (settle(ctx, b)) return;
   if (b['state'] !== 'over') goBack(ctx, b);
 }
 

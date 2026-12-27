@@ -81,3 +81,20 @@ At three tries each, 153 generations; facings and steps for beasts, raiders and 
 - Row sentences use the reading face, not the display face.
 - Test: each ending is told once; a jump over an ending leaves "Over"; the line's order; every fact under "might have helped" was true that day; no row names a lever that does not exist; 390 px with the longest place name.
 - Guesses to tune: 1 game minute a second, two weeks, two facts.
+
+## Build, fights by the minute (2026-12-27, V-445)
+
+Every fight of rounds (raiders, beasts from below, the walking dead, a dragon) stands face to face for one game minute and then fights a round a minute (engine herding `rounds.ts`, a `bout` row until it is told). The clock runs at 1 game minute a second while one is on (worker `pace.ts` `watchBlows`); a speed pressed meanwhile overrides it for that fight, a pause does not, and a jump runs through it.
+
+Before is main `7de879b`, after is this build; the same dice, each fight compared word for word:
+
+| Staged | Fights | Differ | Valley won, before and after | Rounds a fight |
+| --- | --- | --- | --- | --- |
+| Fights by themselves: each spell, 3 to 6 who stand, raiders, the dead, a dragon | 240 | 0 | 37 of 240 | |
+| Raids in `smoke/2` and `tallow/1`, days 90 to 170, all made to stand | 60 | 0 | 56 of 60 | 1.68, most 6 |
+| The same raids, everyone's own courage | 60 | 0 | 51 of 60 | 1.78, most 6 |
+
+- Staged: the raid (`showRaid`), Militia Every able, Tribute Refuse, a spear each, nobody the raiders' kin. Anvil's hungry raiders come at 02:00 and were seen by nobody, so they are not in the table.
+- In these raids nobody came up during a fight, so arrivals changed nothing here; they can only add to the valley's side.
+- **Most fights are short:** at 1 game minute a second the blows take about 2 s.
+- Saves from before still open (tried with a day-130 save of main): only a table was added.

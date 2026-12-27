@@ -1,8 +1,8 @@
 // The tick loop's decisions (V-191; 6T fix A): one tick and what it asks of the clock, a run at a
 // speed or a jump, and how a jump ended. No timers and no messages, so a test runs the worker's
 // own loop: `worker.ts` passes in the time limit and what to do with each tick's lines.
-import { step, type Sim, type SimEvent, type WorldState } from '../engine/index.ts';
-import { react, skipEnds, stopSkip, type Pace } from './pace.ts';
+import { boutsOf, step, type Sim, type SimEvent, type WorldState } from '../engine/index.ts';
+import { react, skipEnds, stopSkip, watchBlows, type Pace } from './pace.ts';
 import type { JumpSpan, RecapSettings, StopAct, StopSettings } from './protocol-time.ts';
 import { recapCount, recapPauses } from './recaps.ts';
 import { stopOf } from './stops.ts';
@@ -72,7 +72,7 @@ export function runTicks(
   for (let i = 0; i < ticks && more(); i += 1) {
     const { lines, act } = tickOnce(w, sim, clock);
     each(lines);
-    if (react(pace, act)) break;
+    if (react(pace, act) || watchBlows(pace, boutsOf(w).length > 0)) break;
   }
 }
 

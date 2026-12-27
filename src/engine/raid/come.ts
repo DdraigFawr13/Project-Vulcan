@@ -123,6 +123,7 @@ export function settle(ctx: SystemContext, raid: EntityRow): void {
     },
     seers,
   );
+  if (fought.ended === 'on') return;
   if (fought.ended !== 'none') raid['fought'] = fought.line;
   if (fought.ended === 'broke') {
     bar(ctx, raid, fought.why, fought.line);
