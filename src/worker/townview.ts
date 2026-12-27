@@ -33,6 +33,7 @@ import type { HallView, MootView, StageView, TownView } from './protocol-town.ts
 import { clockView } from './views.ts';
 import { marketView } from './marketview.ts';
 import { tickOf } from './when.ts';
+import { wallView } from './legendsview.ts';
 import { knownView } from './knownview.ts';
 import { townWayView } from './townway.ts';
 
@@ -154,6 +155,7 @@ function hallView(world: WorldState, line: Line): HallView | undefined {
     room: `${plural(places, 'tile')} inside, a place on each`,
     next: `${dayWords(next * TICKS_PER_DAY)}, at ${two(hour)}:00`,
     ...(plan && { plan }),
+    wall: wallView(world, hall),
     ...(last && { last: mootView(world, last, line) }),
   };
 }

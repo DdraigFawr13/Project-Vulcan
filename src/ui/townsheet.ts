@@ -7,6 +7,7 @@
 import type { DangersView, LedgerLine, MoodView, RiverView } from '../worker/index.ts';
 import type { TileView, ToWorker, TownView } from '../worker/index.ts';
 import { el } from './dom.ts';
+import { wallRows } from './legends.ts';
 import { moodRows } from './moodsheet.ts';
 import { marketRows } from './marketsheet.ts';
 import { riverRows } from './riversheet.ts';
@@ -228,6 +229,7 @@ export class TownSheet {
       return row;
     };
     const rows = [
+      ...wallRows(hall.wall),
       fact('Holds', hall.holds),
       fact('Room', hall.room),
       fact('Next moot', hall.next),

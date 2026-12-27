@@ -1,6 +1,6 @@
 // The 6E Slice 8 (V-329) marks on the land, `items` frames (tools/draw-items.mjs): the stocks, the
 // gibbet empty and with a shroud hanging (never a body in detail), a cairn, a carved stone, an
-// outlaws' camp and a hermit's cell. Script-drawn stand-ins under the PixelLab finals.
+// outlaws' camp and a hermit's cell; and the boards on the hall's wall (P8 Slice 11). Script-drawn stand-ins under the PixelLab finals.
 import { surface } from './draw-items-surface.mjs';
 
 export function markItems(p) {
@@ -76,6 +76,16 @@ function stoneMarks(p, icon, shadow) {
     for (const y of [9, 13, 17, 21]) {
       s.rect(14, y, 5, 1, p['limestone joint']);
       s.put(16, y + 1, p['limestone joint']);
+    }
+  });
+  // Three carved boards on the inner face of a north wall, the foot of its tile, ember in their
+  // cuts (P8 Slice 11).
+  icon('mark.board', (s) => {
+    for (const x of [4, 13, 22]) {
+      s.rect(x, 23, 7, 8, p['ui oak']);
+      s.rect(x, 23, 7, 1, p['dirt light']);
+      s.rect(x + 1, 25, 5, 3, p['cloth night']);
+      s.rect(x + 1, 28, 5, 1, p['cloth ember']);
     }
   });
   icon('mark.camp', (s) => {

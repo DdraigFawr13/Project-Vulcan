@@ -16,6 +16,7 @@ import {
 } from '../engine/index.ts';
 import type { LedgerLine } from './protocol.ts';
 import type { RecapSettings, RecapView } from './protocol-time.ts';
+import { pageStory } from './talepage.ts';
 import { turnedIn } from './turnrecap.ts';
 import { wayAt } from './townway.ts';
 
@@ -54,7 +55,8 @@ export function recapView(
       const e = recordOf(world, n);
       return e ? [line(e)] : [];
     });
-    const sentence = { text: t['text'] as string, lines };
+    const tale = t['story'] ? pageStory(world, t['story'] as number)?.id : undefined;
+    const sentence = { text: t['text'] as string, lines, ...(tale && { tale }) };
     const last = sections.at(-1);
     if (last?.id === id) last.sentences.push(sentence);
     else {

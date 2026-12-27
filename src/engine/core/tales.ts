@@ -2,6 +2,8 @@
 
 export interface TaleDef {
   id: string;
+  /** What the tale is called, for one no song is made of (P8 Slice 11). */
+  title?: string;
   /** The ledger event type it copies. */
   event: string;
   /** The event's data must hold these values. */

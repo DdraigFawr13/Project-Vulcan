@@ -47,8 +47,9 @@ export function talesView(
       Saw: 'Saw it',
     }[how];
     const text = `“${taleText(content, story, level)}”`;
+    const page = story['young'] ? {} : { story: story.id };
     const truth = level === def.truth ? undefined : taleText(content, story, def.truth);
-    return [{ how, text, ...(truth ? { truth } : {}), from, why: t['line'] as number }];
+    return [{ how, text, ...(truth ? { truth } : {}), from, why: t['line'] as number, ...page }];
   });
   const words = content.tales.strength;
   const beliefs = beliefsOf(world, p.id).flatMap((b) => {

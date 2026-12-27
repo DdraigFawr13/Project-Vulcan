@@ -26,6 +26,8 @@ export interface Sentence {
   text: string;
   lines: number[];
   weight: number;
+  /** The story it says, in what people say. */
+  story?: number;
 }
 
 export interface Group {
@@ -134,6 +136,7 @@ export function writeAnnal(
       text: s.text,
       lines: s.lines,
       weight: s.weight,
+      story: s.story ?? 0,
     });
   return annal;
 }

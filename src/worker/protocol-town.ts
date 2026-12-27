@@ -1,5 +1,6 @@
 // The wire shapes of the growing town on screen (6D Slice 4, V-244): the stage word by the clock,
 // the town page it opens and the hall's page with its last moot.
+import type { WallView } from './protocol-legends.ts';
 import type { LedgerLine } from './protocol.ts';
 
 /** One stage on the town page's way up. */
@@ -51,6 +52,8 @@ export interface HallView {
   next: string;
   /** "A new hall is planned north of the green (Build sheet).", while one is. */
   plan?: string;
+  /** The boards on its wall (P8 Slice 11). */
+  wall: WallView;
   last?: MootView;
 }
 

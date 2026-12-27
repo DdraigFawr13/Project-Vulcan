@@ -71,7 +71,12 @@ export interface RecapView {
   kind: 'season' | 'year';
   kicker: string;
   title: string;
-  sections: { id: string; head?: string; sentences: { text: string; lines: LedgerLine[] }[] }[];
+  /** `tale` opens the page of the tale a sentence says (P8 Slice 11). */
+  sections: {
+    id: string;
+    head?: string;
+    sentences: { text: string; lines: LedgerLine[]; tale?: number }[];
+  }[];
   /** With nobody followed, whom the player might follow (8P Slice 6). */
   suggest?: NextView[];
 }

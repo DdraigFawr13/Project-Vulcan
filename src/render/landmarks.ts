@@ -1,5 +1,5 @@
 // The marks on the land (6E Slice 8, V-329): the gibbet (a dark shroud while someone hangs there),
-// the stocks, cairns over their graves, carved stones, an outlaws' camp and a hermit's cell, one
+// the stocks, cairns over their graves, carved stones, an outlaws' camp, a hermit's cell and the boards on the hall's wall, one
 // tile each from the `items` sheet, drawn for everyone. Surface only, over the graves (6) and under
 // people; a frame the sheet lacks is skipped. Writes `data-land-marks` (the frames drawn, sorted)
 // on the map for the browser check. Where and what come from the snapshot's `BuildView`.
@@ -9,6 +9,8 @@ import { ITEMS } from './sheets.ts';
 
 const TILE = 32;
 const DEPTH = 6.5;
+/** The boards hang on a wall (7), under people. */
+const ON_WALL = 7.1;
 
 export class LandMarks {
   private marks: LandMark[] = [];
@@ -54,7 +56,7 @@ export class LandMarks {
         this.scene.add
           .image(m.x * TILE, m.y * TILE, ITEMS, m.frame)
           .setOrigin(0)
-          .setDepth(DEPTH),
+          .setDepth(m.frame === 'mark.board' ? ON_WALL : DEPTH),
       );
     this.parent.dataset['landMarks'] = drawn
       .map((m) => m.frame)

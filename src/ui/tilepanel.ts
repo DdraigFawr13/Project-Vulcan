@@ -151,7 +151,8 @@ function waysOf(tile: TileView, actions: PanelActions): HTMLElement[] {
   return [go];
 }
 
-/** Send back, once, for a house, a shaft or the mill here; the life of whoever lies here. */
+/** Send back, once, for a house, a shaft or the mill here; the tale of a stone; the life of whoever
+ * lies here. */
 function backsOf(tile: TileView, actions: PanelActions): HTMLElement[] {
   const rows: HTMLElement[] = [];
   if (tile.house?.back) {
@@ -160,6 +161,11 @@ function backsOf(tile: TileView, actions: PanelActions): HTMLElement[] {
     const row = el('div', { class: 'row' });
     row.append(back);
     rows.push(row);
+  }
+  const tale = tile.landMark?.tale;
+  if (tale) {
+    const attrs = { type: 'button', 'data-tale': String(tale), 'data-testid': 'stone-tale' };
+    rows.push(el('div', { class: 'row' }, el('button', attrs, 'Read the tale')));
   }
   const life = tile.place?.life;
   if (life) {

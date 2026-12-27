@@ -74,3 +74,31 @@ Part 1, the engine. As designed, with these choices where the design was silent:
 - **Beauty:** a point for every three boards.
 - **Story rows** keep the first line of each version (`first`) and stay while a song, byname, stone or board tells them; the lines they cite keep their words.
 - A stone's line moved from "Who we lost" to what was built.
+
+## Build, the screens (V-450)
+
+Part 2: a tale's page, the boards on the hall's page, the Legends tab, the links and the map's mark. As designed, with these choices:
+
+- **Every tale has a name:** its song's title, else the one its content gives (`titles.ts`, `tales.json`).
+- **The page follows the design's order**, and adds a row to the danger the event fell in (Slice 10's record), when there is one. All the legends stands at its foot.
+- **How it grew** quotes a version only where it changes: "as it was", "told the same way", or the words. The version a song or a board brought first is said there.
+- **Links:** the chronicle's "What people say", now a line a tale; every tale on a person's Memory page; a carved stone; a board; a card of the list. A sentence's cited lines stand under it when a "why?" covers several.
+- **A tale nobody carved has no picture.** Twenty kinds of board, one picture a version (`tools/draw-boards.mjs`, `src/ui/boardkinds.ts`), stand-ins cut from the game's own sprites and a few shapes.
+- **On the map** three small boards hang on the hall's north wall, clear of its door. A tap there opens the hall's page.
+- **Once nobody tells it,** the page says so, keeps the version its board or song has, and says only whether that is as it was.
+- **A death's line keeps its words** (`body` is among the tables the seal holds), for "What happened" and "Our dead".
+- **Children** may be named as teller or listener: V-446 bars a child's death, hurt or secret, not a child telling a tale. "Our dead" lists everyone.
+- **Test mode's Raise every mark** gives its stone a real tale, so the browser test can open one.
+
+Measured in three valleys over 1,008 days, the same seeds with and without the wall (project files `vulcan/p8-s11-build/`). One pair a valley, and the two runs drift apart after the first board, so read the direction, not the size:
+
+| | `anvil/1` | `smoke/2` | `tallow/1` |
+| --- | --- | --- | --- |
+| Boards hung in 12 seasons, none lost | 8 | 5 | 5 |
+| Cut bent | 6 | 4 | 3 |
+| Tellings of those tales as carved, as it was | 102, 40 of 135 | 63, 9 of 95 | 54, 26 of 60 |
+| Big tales held as they were, with the wall | 51% | 17% | 43% |
+| Without it | 63% | 29% | 56% |
+| Living at the end, with and without | 17, 20 | 19, 19 | 12, 14 |
+
+The wall makes true tellings rarer in all three, by 12 or 13 points. For the balance slice: no wall came near full, so the count of tellings that covers a board was never used.

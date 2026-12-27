@@ -1,5 +1,5 @@
 // The page's questions that only read the world, between ticks: save, export, inspect, item,
-// animal, reeve, why, trips and life. Each is one row here; none steps the world, writes a line or draws from an RNG
+// animal, reeve, why, trips, life, legends and tale. Each is one row here; none steps the world, writes a line or draws from an RNG
 // stream. With no world (stopped) the worker leaves them unanswered.
 import { content, contentHash } from '../content/index.ts';
 import {
@@ -22,6 +22,8 @@ import { tripsView } from './trips.ts';
 import { reevePage } from './reeveview.ts';
 import { raidPage } from './raidview.ts';
 import { dangerPage } from './dangerpage.ts';
+import { legendsView } from './legendsview.ts';
+import { talePage } from './talepage.ts';
 import { animalPage } from './wild.ts';
 
 type Read = Extract<
@@ -38,7 +40,9 @@ type Read = Extract<
       | 'danger'
       | 'why'
       | 'trips'
-      | 'life';
+      | 'life'
+      | 'legends'
+      | 'tale';
   }
 >;
 type LineOf = (e: SimEvent | Stub) => LedgerLine;
@@ -91,6 +95,8 @@ export const ANSWERS: Answers = {
   }),
   trips: (world, _m, line) => ({ type: 'trips', trips: tripsView(world, line) }),
   life: (world, m) => ({ type: 'lifePage', person: m.person, life: lifeView(world, m.person) }),
+  legends: (world, _m, line) => ({ type: 'legends', legends: legendsView(world, line) }),
+  tale: (world, m, line) => ({ type: 'talePage', page: talePage(world, m.id, line) }),
   why: (world, m, line) => ({
     type: 'causes',
     id: m.id,

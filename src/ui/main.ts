@@ -118,7 +118,7 @@ const panel = new Panel(
     },
     newGame: (next) => roll(next),
     chronicle: () => sheets.chronicle(),
-    trips: () => send({ type: 'trips' }),
+    ask: send,
     showAt: (x, y) => find.focus(x, y),
     person: (id) => sheets.known(id),
     life: (id) => sheets.following.lives.show(id),
@@ -191,7 +191,7 @@ function setLevel(z: number, keep = false): void {
 function openPanel(kind: PanelButton): void {
   hud.fold();
   renderer.mark(undefined);
-  if (kind === 'ledger') panel.ledger.show(saves.ledger);
+  if (kind === 'ledger') panel.ledger.show();
   else if (kind === 'region') send({ type: 'region' });
   else if (kind === 'stock') panel.showStock();
   else if (kind === 'stops') stops.show();

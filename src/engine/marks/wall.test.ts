@@ -19,7 +19,7 @@ import { contextFor } from '../sim/system.ts';
 import { taleDef, talesSystem, taleText } from '../tales/index.ts';
 import { forget } from '../tales/tell.ts';
 import { noteFirst } from '../tales/tables.ts';
-import { namesChild } from '../tales/young.ts';
+import { namesChild, newStory } from '../tales/young.ts';
 import { marksSystem } from './system.ts';
 import { beginBoard } from './wall.ts';
 
@@ -168,6 +168,11 @@ describe('the hall wall', () => {
     child['born'] = 1;
     expect(namesChild(v.ctx, words(child['name'] as string))).toBe(true);
     expect(namesChild(v.ctx, words(`${child['name'] as string}wick`))).toBe(false);
+    // A feast's song may be called after whom it is about: "{one} at the Long Table".
+    const feast = taleDef(content, 'feast')!;
+    const begun = (about: EntityRow) =>
+      newStory(v.ctx, feast, [v.w.begunEvent, 1], '{}', about.id)['young'];
+    expect([begun(child), begun(v.folk[1]!)]).toEqual([1, 0]);
   });
 
   it('a full wall loses its least-told board under the new one', () => {
