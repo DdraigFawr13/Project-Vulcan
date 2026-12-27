@@ -3,9 +3,9 @@
   "week": 7,
   "rest": 84,
   "open": 1,
-  "exempt": ["host", "breach", "fire", "outbreak", "famine", "attack", "tribute", "magic", "turned", "dream", "village", "ask"],
-  "always": ["host", "breach", "fire", "outbreak", "famine", "tribute"],
-  "first": ["host", "breach", "fire", "famine", "outbreak", "winter", "tribute", "attack"],
+  "exempt": ["dragon", "host", "breach", "fire", "outbreak", "famine", "attack", "tribute", "magic", "turned", "dream", "village", "ask"],
+  "always": ["dragon", "host", "breach", "fire", "outbreak", "famine", "tribute"],
+  "first": ["dragon", "host", "breach", "fire", "famine", "outbreak", "winter", "tribute", "attack"],
   "level": 2,
   "winter": { "month": "Leaffall" },
   "feud": { "days": 14, "hour": 20, "dry": "the tavern is dry", "none": "there is no tavern to meet at" },
@@ -144,6 +144,21 @@
         { "id": "wall", "lever": "caves", "to": "wall", "name": "Wall the cave up", "cost": "Stone for {gaps}: {price}. Nobody is hurt, but {they} {live} behind the wall, and what lies beyond is lost to us until it comes down." },
         { "id": "arms", "lever": "law", "law": "militia", "to": "willing", "from": ["none"], "name": "Let the willing keep arms", "cost": "{who} Racks need wood, and spears must be made." },
         { "id": "none", "name": "Say nothing", "cost": "The rest of the mine is worked as now. {They} come{s} up by night for food until killed, walled in or gone to the deep." }
+      ]
+    },
+    {
+      "id": "dragon",
+      "name": "a dragon come",
+      "lines": ["dragon.came", "dragon.stays"],
+      "match": { "ask": "1" },
+      "kicker": "The dragon",
+      "title": "{name} is here",
+      "body": "{now}{told}",
+      "plates": [
+        { "id": "lay", "lever": "lay", "cases": ["greedy"], "name": "Lay out its price", "cost": "A third of what we have: {due}. {who} would carry it out.{not} By our guess it then stays away {paid}." },
+        { "id": "leave", "lever": "lay", "cases": ["herd", "herdless"], "name": "{lay}", "cost": "{due}. {who} would lead them out.{not} By our guess it takes a gift {takes} times in 10, and then stays away {paid}. If it scorns ours it does as when we say nothing, and burns a roof.", "for": { "herdless": "We keep no beasts, so it is food in their place: {due}. {who} would carry it out.{not} By our guess it takes a gift {takes} times in 10, and then stays away {paid}. If it scorns ours it does as when we say nothing, and burns a roof." } },
+        { "id": "bounty", "lever": "bounty", "name": "Put a price on its head", "cost": "{set} set apart, to bring a hunter from {place} before it comes again. Today it gets no price, so it does as it does when we say nothing." },
+        { "id": "none", "name": "Say nothing", "cost": "It takes up to {beasts} of our beasts. {roof} By our guess it is back in {unpaid}.", "for": { "greedy": "It takes a third of the food and leaves the fine things, which it can't find. {roof} By our guess it is back in {unpaid}.", "herdless": "It takes {instead} food, for want of beasts. {roof} By our guess it is back in {unpaid}." } }
       ]
     },
     {

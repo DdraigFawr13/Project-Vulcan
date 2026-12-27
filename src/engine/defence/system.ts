@@ -5,7 +5,7 @@
 // surface, and stands down `defence.quiet` minutes after the last one went out of sight. Each
 // person answers it in their own round (bell.ts).
 import { upWords } from '../below/index.ts';
-import { cheb } from '../core/index.ts';
+import { cheb, type EntityRow } from '../core/index.ts';
 import { people, spotOf } from '../band/index.ts';
 import { foesIn, isNight, partyOf, predatorsOf, upAndAbout } from '../herding/index.ts';
 import { linesAfter } from '../log/index.ts';
@@ -32,6 +32,9 @@ function foeInSight(ctx: SystemContext): { x: number; y: number } | undefined {
   return undefined;
 }
 
+const dragonWords = ({ content }: SystemContext, d: EntityRow): string =>
+  content.dragon.words['bell']!.replace('{name}', d['name'] as string);
+
 /** Why the bell is rung now: the pack in sight and where, else no foe in sight. */
 function whyNow(ctx: SystemContext, foe: { x: number; y: number } | undefined): string {
   const words = ctx.content.fight.defence.words;
@@ -42,6 +45,7 @@ function whyNow(ctx: SystemContext, foe: { x: number; y: number } | undefined): 
     return (
       (raider['breach'] ? upWords(world, ctx.content, 'bell') : undefined) ??
       (raider['host'] ? ctx.content.host.words['bell'] : undefined) ??
+      (raider['lair'] ? dragonWords(ctx, raider) : undefined) ??
       words.raiders.replace('{neighbour}', raider['home'] as string)
     );
   if (!foe && (world.entities['blaze'] ?? []).some((b) => b['state'] === 'burning'))

@@ -46,6 +46,7 @@
     "lightning": "Lightning",
     "spell": "{name}'s flame lash, cast in the fight",
     "torch": "A torch thrown by the raiders of {neighbour}",
+    "dragon": "The breath of {neighbour}",
     "whose": ", {name}'s to mind",
     "dry": " No rain has fallen for {days} days.",
     "rain": " Rain is falling on it.",

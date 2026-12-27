@@ -30,6 +30,7 @@
     { "id": "woods-dangerous", "about": "place", "text": "the woods around the valley are dangerous" },
     { "id": "lord-greedy", "about": "colony", "text": "the lord takes the bread from our mouths" },
     { "id": "things-below", "about": "colony", "text": "something lives under our mine" },
+    { "id": "dragon-comes", "about": "colony", "text": "the dragon will come again" },
     { "id": "neighbours-raid", "about": "colony", "text": "our neighbours will come for what is ours" },
     { "id": "fire-takes", "about": "colony", "text": "fire takes what is left unwatched" },
     { "id": "arts-lost", "about": "colony", "text": "the old skills are dying out here" },
@@ -191,6 +192,26 @@
       "Raiders of {neighbour} were seen off.",
       "We stood, and the raiders of {neighbour} ran.",
       "An army came down from {neighbour}, and we broke it on the green."
+    ] },
+    { "id": "dragon-came", "event": "dragon.came", "truth": 1, "belief": "dragon-comes", "from": 1, "levels": [
+      "{name} came down by the green.",
+      "{name} came down by the green, and its wings shut out the light.",
+      "{name} sat on the green like a hill, and its breath killed the grass."
+    ] },
+    { "id": "dragon-paid", "event": "dragon.paid", "truth": 1, "belief": "dragon-comes", "from": 1, "word": true, "levels": [
+      "We paid {name} and it went.",
+      "{names} walked up to {name} with our goods in their arms, and walked back.",
+      "{name} would have eaten the whole valley, but for what {names} carried out."
+    ] },
+    { "id": "dragon-hurt", "event": "dragon.hurt", "truth": 1, "belief": "dragon-comes", "from": 2, "word": true, "song": ["Blood on the Green", "The Day the Dragon Fled"], "levels": [
+      "{name} was hurt here, and flew home.",
+      "{name} was cut to the bone on our green, and fled.",
+      "{name} wept like a child, and its blood burned the grass for a year."
+    ] },
+    { "id": "dragon-killed", "event": "dragon.killed", "truth": 1, "belief": "dragon-comes", "from": 2, "word": true, "song": ["The Fall of the Dragon", "No Shadow on the Green"], "levels": [
+      "{name} died on our green.",
+      "{name} fell on our green, and the ground shook with it.",
+      "The hills themselves bowed when {name} fell, and gold ran out of {lair} like a river."
     ] },
     { "id": "fire-out", "event": "blaze.out", "truth": 1, "belief": "fire-takes", "from": 1, "word": true, "song": ["The Night of the Fire", "Water, Water"], "levels": [
       "There was a fire at {at}: {burned}.",

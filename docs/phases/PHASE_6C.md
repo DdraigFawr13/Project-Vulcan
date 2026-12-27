@@ -55,7 +55,7 @@ Mock-up: Engine (five years on four seeds: tithe owed and paid, favour and its c
 
 Mock-up: Engine (five years on four seeds: asks by source, taken, done, let pass, who worked them and why). Done when: the fine-blade test; every ask's line cites a source line; letting one pass costs favour or regard with a line.
 
-- Reading list: `docs/DECISIONS.md` V-041 V-146 V-147 V-201 V-210 V-222 V-225; `src/engine/people/MODULE.md`; `src/engine/crafts/MODULE.md`; `src/engine/region/MODULE.md`; `docs/LORD_AND_ASKS.md`
+- Reading list: `docs/DECISIONS.md` V-146 V-147 V-201 V-210 V-222 V-225; `src/engine/people/MODULE.md`; `src/engine/crafts/MODULE.md`; `src/engine/region/MODULE.md`; `docs/LORD_AND_ASKS.md`
 
 ### Slice 4: the lord and asks on screen
 

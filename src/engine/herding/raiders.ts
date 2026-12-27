@@ -66,7 +66,7 @@ function standersOf(ctx: SystemContext, side: RaidSide, seers: readonly EntityRo
     said.push(fill(w['spare']!, { name: q['name'] as string, neighbour: side.neighbour }));
     return false;
   });
-  const ready = able.filter((q) => readyToStand(ctx, q));
+  const ready = able.filter((q) => q.id === side.sworn || readyToStand(ctx, q));
   const standers: EntityRow[] = [];
   const told: string[] = [];
   const ran: string[] = [];
@@ -74,7 +74,8 @@ function standersOf(ctx: SystemContext, side: RaidSide, seers: readonly EntityRo
     // The courage of a fight counts a few beside you; the rest who are ready face raiders of their own.
     const others = ready.filter((r) => r.id !== q.id).length;
     const spare = Math.max(0, others - content.fight.courage.besideMost);
-    const choice = weigh(ctx, q, ready, [], side.raiders.length * foe.counts - spare);
+    const sworn = q.id === side.sworn && { stand: true, why: [w['sworn']!] };
+    const choice = sworn || weigh(ctx, q, ready, [], side.raiders.length * foe.counts - spare);
     if (!choice.stand) {
       if (inMilitia(world, content, q))
         ran.push(fill(w['ran']!, { name: q['name'] as string, why: choice.why.join(', ') }));
@@ -133,7 +134,14 @@ function valleyStrikes(ctx: SystemContext, bout: Bout, q: EntityRow): void {
   const b = blowOn(ctx, bout.rng, mine, []);
   if (!b) return;
   const words = { name: q['name'] as string, raider: target['name'] as string };
-  bout.said.push(fill(bout.foe.words['hit']!, { ...words, wound: woundOf(ctx, b) }));
+  const { scales } = bout.foe;
+  if (scales && bout.rng.int(100) < scales.hide) {
+    bout.said.push(fill(bout.foe.words['turned']!, words));
+    return;
+  }
+  bout.said.push(
+    fill(bout.foe.words['hit']!, { ...words, wound: woundOf(ctx, b, bout.foe.words['wound.foe']) }),
+  );
   strikeFoe(ctx, bout, target, b);
 }
 
@@ -171,7 +179,7 @@ function endOf(ctx: SystemContext, bout: Bout): End | undefined {
   const up = [...bout.up].reduce((n, id) => n + strength(id), 0);
   const holding = bout.holding.size;
   if (up * ctx.content.raids.fight.half <= all) return { ended: 'broke', why: halfWhy(ctx, bout) };
-  if (holding >= 2 * up) return { ended: 'broke', why: w['why.outnumbered']! };
+  if (holding >= 2 * up && !bout.foe.scales) return { ended: 'broke', why: w['why.outnumbered']! };
   return holding ? undefined : { ended: 'won', why: w['why.none']! };
 }
 

@@ -50,6 +50,18 @@ export interface WorldCells {
   /** Index into the biome list, which Vulcan's biomes.json keeps in the same order. */
   biome: Uint8Array;
 }
+/** A beast of the world; the region reads only dragons (P8 Slice 9). */
+export interface Creature {
+  id: number;
+  defId: string;
+  name: string;
+  /** The world cell of its lair. */
+  lair: number;
+  born: number;
+  lifespan: number;
+  died?: number;
+  dragon?: { temper: string; lairName: string; asleepUntil?: number; awakeUntil?: number };
+}
 export interface WorldState {
   seed: string;
   cells: WorldCells | null;
@@ -59,6 +71,7 @@ export interface WorldState {
   faiths: Map<number, { name: string }>;
   people: Map<number, { name: string }>;
   events: SimEvent[];
+  creatures: Map<number, Creature>;
 }
 export interface WorldParams {
   width: number;

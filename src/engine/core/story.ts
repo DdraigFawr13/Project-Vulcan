@@ -57,7 +57,9 @@ export type CardLever =
   | 'secret'
   | 'bell'
   | 'caves'
-  | 'cairns';
+  | 'cairns'
+  | 'lay'
+  | 'bounty';
 
 /** One choice on a card; with no `lever` it is Say nothing. */
 export interface CardPlateDef {

@@ -73,6 +73,7 @@ import blaze from './data/blaze.json';
 import outbreak from './data/outbreak.json';
 import below from './data/below.json';
 import host from './data/host.json';
+import dragon from './data/dragon.json';
 import work from './data/work.json';
 import worship from './data/worship.json';
 import type { Infer } from './schema';
@@ -160,6 +161,7 @@ export const rawContent: Readonly<Record<ContentFile, unknown>> = {
   outbreak,
   below,
   host,
+  dragon,
   famine,
   work,
   worship,
