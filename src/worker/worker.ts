@@ -35,7 +35,7 @@ import { recapFeed } from './recaps.ts';
 import { createTiming, recordTick, timedSystems } from './timing.ts';
 import type { FromWorker, LedgerLine, ToWorker } from './protocol.ts';
 import type { JumpEndView, JumpSpan, JumpView } from './protocol-time.ts';
-import { pickerBuffers, previewOf, regionView } from './region.ts';
+import { pickerBuffers, previewOf, regionAnswer, regionView } from './region.ts';
 import { checkSave, OtherVersion } from './save.ts';
 import { ANSWERS, isRead } from './answers.ts';
 import { lineOf } from './lines.ts';
@@ -48,9 +48,8 @@ import { withLying } from './places.ts';
 import { sunOf } from './lampview.ts';
 import { clockView, greenOf, weatherOf } from './views.ts';
 import { dawnView } from './dawnview.ts';
-import { regionDetail } from './lordview.ts';
 import { titheView } from './reeveview.ts';
-import { comersView, raidedView } from './raidview.ts';
+import { comersView } from './raidview.ts';
 import { animalFeed, fightView, leftoversView } from './wild.ts';
 import { findFeed, knownFeed } from './finds.ts';
 
@@ -288,13 +287,7 @@ const CONTROLS: { [K in Control['type']]: (m: Extract<Control, { type: K }>) => 
     adopt(chosen, 'seed');
   },
   region() {
-    if (!world) return;
-    const at = siteOf(world.seed);
-    post({
-      type: 'region',
-      ...(at && { region: regionView(makeRegion(at.region, content, true)) }),
-      ...{ site: at?.site ?? 0, ...regionDetail(world), raided: raidedView(world) },
-    });
+    if (world) post(regionAnswer(world));
   },
   load(m) {
     // Checked before anything is replaced: a refused save leaves the running world as it was.

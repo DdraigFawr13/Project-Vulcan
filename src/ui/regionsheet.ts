@@ -44,6 +44,16 @@ function placeRow(
   return box;
 }
 
+/** The dragon in range (P8 Slice 9): its name, how far, whether it is awake, its way and its
+ * record. */
+function dragonRow(d: NonNullable<RegionDetail['dragon']>): HTMLElement {
+  const box = el('div', { class: 'place wyrm', 'data-testid': 'region-dragon' });
+  const said = el('p', { class: 'regard', 'data-line': String(d.why) }, `${d.text} `);
+  said.append(whyButton(d.why));
+  box.append(el('b', {}, d.name), el('small', {}, d.far), said);
+  return box;
+}
+
 /** Shows the worker's answer. */
 export function showRegion(
   panel: Panel,
@@ -70,6 +80,7 @@ function regionRows(
   const map = regionMap(region, {
     selected: settled,
     own: charter?.name ?? valley?.name ?? 'Your valley',
+    ...(detail.dragon?.mark && { dragon: detail.dragon.mark }),
     onSite: (s) => {
       said.hidden = false;
       said.textContent = siteWords(s);
@@ -90,6 +101,7 @@ function regionRows(
     ? [el('p', { 'data-testid': 'region-lord', 'data-line': String(lord.why) }, `${lord.text} `)]
     : [];
   held[0]?.append(whyButton(lord!.why));
+  const { dragon } = detail;
   const near = (valley?.near ?? []).map((n) =>
     placeRow(
       n,
@@ -98,5 +110,13 @@ function regionRows(
       detail.raided?.find((r) => r.place === n.name),
     ),
   );
-  return [map, raceLegend(region), said, own, ...held, ...near];
+  return [
+    map,
+    raceLegend(region),
+    said,
+    own,
+    ...held,
+    ...(dragon ? [dragonRow(dragon)] : []),
+    ...near,
+  ];
 }

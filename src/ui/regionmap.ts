@@ -1,7 +1,8 @@
 // The region map (P1.5, sewn since 8U Slice 5), for the picker and the book's Region: the cloth
 // (regioncloth.ts) under an SVG layer of names and valley markers, with tap areas of 44 px on a phone.
 // A picture only; it computes no game rule (GAME-02).
-import type { RegionView } from '../worker/index.ts';
+import type { DragonMark, RegionView } from '../worker/index.ts';
+import { lairMark } from './lairmark.ts';
 import { RACE_DYE, sewRegion } from './regioncloth.ts';
 
 type RegionSite = RegionView['sites'][number];
@@ -12,6 +13,8 @@ export interface RegionMapOptions {
   selected?: number;
   /** The settled valley's name: only it is drawn, a bead with its name for its number. */
   own?: string;
+  /** The dragon in range of the chosen valley: its lair, or an arrow towards it. */
+  dragon?: DragonMark;
   onValley?(id: number): void;
   onSite?(site: RegionSite): void;
 }
@@ -68,10 +71,21 @@ export function regionMap(view: RegionView, options: RegionMapOptions = {}): HTM
     t.textContent = words;
     layer.append(t);
   };
+  // The lair goes first: a range's name steps aside for it.
+  const own = boxes.length;
+  const home = view.valleys.find((v) => v.id === options.selected);
+  if (options.dragon && home) {
+    const way = [at(home.x, home.y), at(options.dragon.x, options.dragon.y)] as const;
+    layer.append(lairMark(svg, options.dragon, way, { w: W, h: H, letter: LETTER, boxes }));
+  }
+  const lair = boxes.slice(own);
   for (const g of view.ranges) {
-    const [x, y] = at(g.x, g.y);
+    const [gx, y] = at(g.x, g.y);
     const w = g.name.length * LETTER;
-    boxes.push([x - w / 2, y - 9, x + w / 2, y + 3]);
+    const over = (cx: number): Box => [cx - w / 2, y - 9, cx + w / 2, y + 3];
+    const aside = [gx, gx - w / 2 - 12, gx + w / 2 + 12, gx - w, gx + w];
+    const x = (lair.length && aside.find((cx) => clear(over(cx), lair, W))) || gx;
+    boxes.push(over(x));
     text(x, y, g.name, 'geo');
   }
   for (const site of view.sites) {

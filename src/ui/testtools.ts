@@ -21,7 +21,8 @@ export type TestOrder =
   | 'showRaid'
   | 'showFire'
   | 'showBreach'
-  | 'wakeDead';
+  | 'wakeDead'
+  | 'showDragon';
 
 /** The parts the row offers to plan, with their buttons' words. */
 const PLANS = [
@@ -74,6 +75,8 @@ export function testTools(
     add('Bring beasts up', 'showBreach');
     // And the restless dead, up from their graves at once.
     add('Wake the dead', 'wakeDead');
+    // P8 Slice 9: a dragon down by the green at once.
+    add('Bring a dragon', 'showDragon');
   }
   if (tile.plan && tile.plan.state !== 'down') add('Take down', 'deconstruct');
   if (!tools.length && !tile.marked) return [];

@@ -13,7 +13,7 @@ export function finding(
   level: (z: number) => void,
 ): Pick<SheetDeps, 'find' | 'follow' | 'focus' | 'showOn'> & {
   /** Whom a decision card is about: found over the card and ringed. With none, or one not on the
-   * map, the ring goes back to `open`, whose page is open, if any. */
+   * map, the ring goes back to `open`, whose page is open, if any. A dragon is found, not ringed. */
   about(id: number | undefined, below: number | undefined, open: number | undefined): void;
 } {
   const find = (id: number, below = panel.below()): void => {
@@ -26,8 +26,13 @@ export function finding(
   return {
     find: (id) => find(id),
     about: (id, below, open) => {
-      if (id !== undefined && renderer.placeOf(id)) find(id, below);
-      else renderer.follow(open);
+      if (id !== undefined && renderer.placeOf(id)) return find(id, below);
+      renderer.follow(open);
+      const beast = id === undefined ? undefined : renderer.animalPlace(id);
+      if (!beast) return;
+      level(0);
+      // It stands by its feet: its middle is a tile and a half up.
+      renderer.focus(beast.x, beast.y - 1.5, below ?? 0);
     },
     showOn: (p: PersonView) => {
       // On a wide screen the map is in view beside the page; the buried and the taken are not on it.

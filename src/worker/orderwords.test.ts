@@ -18,6 +18,8 @@ const PLAYER = [
     'chooseCard',
     'hearSecret',
     'setCaves',
+    'layPrice',
+    'setPrice',
   ],
 ];
 

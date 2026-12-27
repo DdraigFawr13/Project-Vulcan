@@ -114,6 +114,14 @@
     var(--woven),
     var(--dye);
 }
+.cardhead .beastface {
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--map-ember);
+  border-radius: 50%;
+  background: var(--picture) center / cover no-repeat var(--button-page);
+  image-rendering: pixelated;
+}
 .choicewords {
   flex: 1;
   min-width: 0;

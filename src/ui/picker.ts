@@ -2,7 +2,7 @@
 // neighbours and the three valleys on offer, each with the real map its seed makes. Tapping a
 // number or a card chooses; "Settle here" begins that valley. Shows what the worker sends.
 import { content } from '../content/index.ts';
-import type { FromWorker, ValleyPreview } from '../worker/index.ts';
+import type { DragonMark, FromWorker, ValleyPreview } from '../worker/index.ts';
 import { diceButton } from './dice.ts';
 import { el } from './dom.ts';
 import { raceLegend, regionMap } from './regionmap.ts';
@@ -63,6 +63,13 @@ function thumbnail(v: ValleyPreview): HTMLCanvasElement {
   return canvas;
 }
 
+/** "Eurwen the Greedy. A dragon, 4 days north-west, awake." */
+function dragonLine({ name, words }: DragonMark): HTMLElement {
+  const line = el('div', { class: 'wyrm', 'data-testid': 'valley-dragon' });
+  line.append(el('b', {}, name), `. ${words}.`);
+  return line;
+}
+
 export class Picker {
   private readonly root = el('div', { class: 'picker', 'data-testid': 'picker', hidden: '' });
   private readonly actions: PickerActions;
@@ -111,8 +118,10 @@ export class Picker {
       title,
       diceButton((seed) => this.actions.roll(seed)),
     );
+    const dragon = offer.valleys[this.selected - 1]?.dragon;
     const map = regionMap(offer.region, {
       selected: this.selected,
+      ...(dragon && { dragon }),
       onValley: (id) => this.select(id),
       onSite: (site) => (this.note.textContent = siteWords(site)),
     });
@@ -176,6 +185,7 @@ export class Picker {
       el('div', {}, `${p.biomes.join(', ')} · ${p.lakes} lakes, ${p.springs} springs`),
       el('div', { class: 'mut' }, `${v.range ? `Under ${v.range} · ` : ''}${climate}`),
       ...(p.aura.length ? [el('div', { class: 'mut' }, `Aura: ${p.aura.join(', ')}`)] : []),
+      ...(p.dragon ? [dragonLine(p.dragon)] : []),
       near,
     );
     card.append(badge, facts, button);

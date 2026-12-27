@@ -1,7 +1,11 @@
 // The region and the valleys on offer, as the page draws them (P1.5): the engine's region less its
 // cells, and each candidate valley's map in brief with a thumbnail. Reads worlds; never steps one.
-import type { Content } from '../content/index.ts';
-import type { Region, WorldState } from '../engine/index.ts';
+import { content, type Content } from '../content/index.ts';
+import { makeRegion, siteOf, type Region, type WorldState } from '../engine/index.ts';
+import { dragonMark, regionDragon } from './dragonview.ts';
+import { regionDetail } from './lordview.ts';
+import type { FromWorker } from './protocol.ts';
+import { raidedView } from './raidview.ts';
 import type { RegionView, ValleyPreview } from './protocol-region.ts';
 
 export function regionView(region: Region): RegionView {
@@ -20,6 +24,17 @@ export function regionView(region: Region): RegionView {
   };
 }
 
+/** The Region page of the running world; no map for one from a plain seed. */
+export function regionAnswer(world: WorldState): Extract<FromWorker, { type: 'region' }> {
+  const at = siteOf(world.seed);
+  return {
+    type: 'region',
+    ...(at && { region: regionView(makeRegion(at.region, content, true)) }),
+    ...{ site: at?.site ?? 0, ...regionDetail(world), raided: raidedView(world) },
+    ...regionDragon(world),
+  };
+}
+
 /** Valley `id`'s world as made, before its first tick, in brief. */
 export function previewOf(world: WorldState, id: number, content: Content): ValleyPreview {
   const { map } = world;
@@ -34,8 +49,10 @@ export function previewOf(world: WorldState, id: number, content: Content): Vall
     );
   const watered = world.log.find((e) => e.type === 'map.watered')?.data ?? {};
   const school = (id: string): string => content.schools.find((s) => s.id === id)?.name ?? id;
+  const dragon = dragonMark(world.seed);
   return {
     id,
+    ...(dragon && { dragon }),
     temperature: map.temperature,
     rainfall: map.rainfall,
     biomes,

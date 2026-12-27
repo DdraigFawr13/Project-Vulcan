@@ -97,7 +97,7 @@ export interface CardView {
     warn?: string;
   }[];
   line: number;
-  /** The person it is about, for their face on the card. */
+  /** Whom it is about, for their face on the card: a person, or the dragon. */
   about?: number;
   /** Another card is open behind it, asked once this one is answered. */
   more?: true;

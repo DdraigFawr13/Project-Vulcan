@@ -93,6 +93,8 @@ export interface Renderer {
   setFight(view: FightView | undefined): void;
   /** The animal standing on a tile of the surface, if any: its id. */
   animalAt(x: number, y: number): number | undefined;
+  /** The surface tile animal `id` stands on, if it is drawn. */
+  animalPlace(id: number): { x: number; y: number } | undefined;
   /** Draws the lord's reeve and cart while in the valley; none clears them (6C). */
   setReeve(reeve: ReeveView | undefined): void;
   /** Draws raiders and their camp while they are in the valley (P8 Slice 5). */
@@ -176,8 +178,9 @@ function layersOf(game: Phaser.Game, scene: ValleyScene, parent: HTMLElement) {
   const raid = new RaidSprites(game, scene, clock);
   const placeOf = (what: Standing): Box | undefined => {
     if (what !== 'reeve' && 'raid' in what) return raid.standing(what.raid);
-    const at = what === 'reeve' ? reeve.standing() : wild.standing(what.animal);
-    return at && { w: TILE, h: TILE, ...at };
+    if (what !== 'reeve') return wild.standing(what.animal);
+    const at = reeve.standing();
+    return at && { w: TILE, ...at };
   };
   const tapped = new TapMark(game, scene, placeOf, () => scene.window.far);
   scene.window.layers.push(wear, flood, canopy, wild, ...light.layers);
@@ -295,6 +298,7 @@ function peopleHandle(l: Layers) {
       parent.dataset['animals'] = String(list.length);
     },
     animalAt: (x: number, y: number) => wild.at(x, y),
+    animalPlace: (id: number) => wild.tileOf(id),
     setReeve: (view: ReeveView | undefined) => {
       l.reeve.set(view);
       parent.dataset['reeve'] = view ? '1' : '0';
