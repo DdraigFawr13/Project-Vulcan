@@ -10,6 +10,7 @@
 {"id":"sickness","name":"Sickness","hint":"someone falls sick, a sickness spreads","default":"slow"},
 {"id":"quarrel","name":"Quarrels and crime","hint":"defiance, factions, petitions","default":"slow"},
 {"id":"danger","name":"Dangers","hint":"a pack at the edge, blight, frost, a hungry flock, a mine flooded, the last tool of a kind broke","default":"slow"},
+{"id":"ends","name":"Dangers over","hint":"raiders gone, a fire out, an outbreak or a famine past","default":"note"},
 {"id":"mood","name":"Moods and needs","hint":"a need low a whole day or while sick or hurt, a mood fallen to Miserable, cold with no fire, work declined","default":"note"},
 {"id":"works","name":"Building and works","hint":"built, sited, waiting, a new way gone wrong","default":"quiet"},
 {"id":"ways","name":"Finds and new ways","hint":"a new way found, a way lost with its last knower","default":"slow"},

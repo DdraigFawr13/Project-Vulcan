@@ -6,9 +6,11 @@ import { tablesProblem } from '../entity/index.ts';
 import { house } from '../build/testhouse.ts';
 import { danger } from '../care/index.ts';
 import { contextFor } from '../sim/system.ts';
+import { needOf } from '../needs/index.ts';
 import { sendHome } from '../raid/come.ts';
 import { fightRaiders } from './raiders.ts';
-import { boutsOf, inBout } from './rounds.ts';
+import { fightScene } from './look.ts';
+import { boutsOf, castsShown, inBout } from './rounds.ts';
 import { stage, type Stage } from './testbout.ts';
 
 const staged = (more: Partial<Stage> = {}) =>
@@ -101,5 +103,37 @@ describe('a fight of rounds', () => {
     const line = s.w.log.find((e) => e.type === 'raid.fought')!;
     expect(line.data['told']).toContain(late['name']);
     expect(line.actors).toContain(late.id);
+  });
+
+  it('shows the map who came but will not strike, and foes nobody faces', () => {
+    const s = staged({ raiders: 9, stand: 3 });
+    s.round(s.folk.slice(0, 2));
+    // The third saw it and would not strike; one raider is far off, loading a cart.
+    const bout = boutsOf(s.w)[0]!;
+    const kept = JSON.parse(bout['data'] as string) as { seers: number[] };
+    bout['data'] = JSON.stringify({ ...kept, seers: [...kept.seers, s.folk[2]!.id] });
+    for (const p of s.folk) p['doing'] = 'stand';
+    const far = s.raiders[8]!;
+    far['x'] = (far['x'] as number) + 40;
+    const scene = fightScene(s.w, s.content)!;
+    expect(scene.stand.map((p) => p.id)).toEqual(s.folk.slice(0, 2).map((p) => p.id));
+    expect(scene.aside.map((p) => p.id)).toEqual([s.folk[2]!.id]);
+    expect(scene.about.map((r) => r.id)).toEqual([far.id]);
+    expect(scene.foes.map((r) => r.id)).not.toContain(far.id);
+  });
+
+  it('shows the spells of the last round only, each at the foe it was cast at', () => {
+    const s = staged({ school: 'fire', spells: 'flame_lash', seen: true, raiders: 9 });
+    // The first call sets them face to face.
+    expect(s.round().ended).toBe('on');
+    expect(castsShown(s.w)).toEqual([]);
+    expect(s.round().ended).toBe('on');
+    const [c] = castsShown(s.w);
+    expect(c).toMatchObject({ p: s.p.id, spell: 'flame_lash' });
+    expect(s.raiders.map((r) => r.id)).toContain(c!.on);
+    // Out of rest they cast no more: the round after shows none.
+    needOf(s.w, s.p.id, 'rest')!['value'] = 0;
+    if (s.round().ended === 'on') expect(castsShown(s.w)).toEqual([]);
+    else throw new Error('the fight was over before the round after');
   });
 });

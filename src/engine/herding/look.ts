@@ -14,12 +14,17 @@ import { people, spotOf } from '../band/index.ts';
 import { fightsOf } from './blows.ts';
 import { foesIn } from './raidfoes.ts';
 import { awayFromDen } from './flee.ts';
+import { heldBack } from './rounds.ts';
 
 /** Those in a fight now: the foes, those who face them and those who run. */
 export interface FightScene {
   foes: EntityRow[];
   stand: EntityRow[];
   run: EntityRow[];
+  /** Every other raider, beast from below, walker or dragon among us, faced by nobody. */
+  about: EntityRow[];
+  /** Those who came to it but would not strike. */
+  aside: EntityRow[];
 }
 
 const FACING = new Set(['stand', 'answer', 'held', 'muster']);
@@ -30,14 +35,21 @@ export function fightScene(world: WorldState, content: EngineContent): FightScen
   const near = content.fight.defence.look.near;
   const up = people(world).filter((p) => p['status'] === 'alive' && p['z'] === 0);
   const facing = up.filter((p) => FACING.has(p['doing'] as string));
-  const foes = [...awayFromDen(world, content), ...foesIn(world)].filter((a) =>
+  const abroad = foesIn(world);
+  const foes = [...awayFromDen(world, content), ...abroad].filter((a) =>
     facing.some((p) => cheb(spotOf(p), spotOf(a)) <= near),
   );
-  const stand = facing.filter((p) => foes.some((a) => cheb(spotOf(p), spotOf(a)) <= near));
+  const by = facing.filter((p) => foes.some((a) => cheb(spotOf(p), spotOf(a)) <= near));
+  const back = new Set(by.length ? heldBack(world) : []);
   const run = up.filter(
     (p) => RUNNING.has(p['doing'] as string) && ((p['path'] as number[] | undefined)?.length ?? 0),
   );
-  return foes.length || run.length ? { foes, stand, run } : undefined;
+  if (!foes.length && !run.length && !abroad.length) return undefined;
+  return {
+    ...{ foes, run, stand: by.filter((p) => !back.has(p.id)) },
+    about: abroad.filter((a) => !foes.includes(a)),
+    aside: by.filter((p) => back.has(p.id)),
+  };
 }
 
 /** The fights that drew blood within the last `look.blood` days, oldest first. */

@@ -104,3 +104,11 @@ export interface CardView {
   /** Another card is open behind it, asked once this one is answered. */
   more?: true;
 }
+
+/** How long ticks take (ms of worker time): mean and 95th percentile, and the slowest system. */
+export interface TimingView {
+  mean: number;
+  p95: number;
+  slowest: string;
+  slowestMs: number;
+}
