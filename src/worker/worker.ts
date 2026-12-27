@@ -50,6 +50,7 @@ import { clockView, greenOf, weatherOf } from './views.ts';
 import { dawnView } from './dawnview.ts';
 import { titheView } from './reeveview.ts';
 import { comersView } from './raidview.ts';
+import { dangersView } from './dangerview.ts';
 import { animalFeed, fightView, leftoversView } from './wild.ts';
 import { findFeed, knownFeed } from './finds.ts';
 
@@ -208,6 +209,7 @@ function snapshot(w: WorldState): void {
       ...(moved && { animals: moved }),
       ...(finds && { finds }),
       ...comersView(w),
+      dangers: dangersView(w),
       ...(fight && { fight }),
       leftovers: { ...leftoversView(w), ...(tithe && { tithe }) },
       goods: goodsOf(w),

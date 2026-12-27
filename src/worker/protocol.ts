@@ -23,6 +23,7 @@ import type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
 import type { AuraView, FindMark, FindView, TripsView, WeatherView } from './protocol-land.ts';
 import type { RegionDetail, ReevePage, ReeveView } from './protocol-lord.ts';
 import type { RaidView } from './protocol-raid.ts';
+import type { DangerPage, DangersView } from './protocol-danger.ts';
 export type { AnimalPage, AnimalView, LeftoversView } from './protocol-wild.ts';
 import type {
   BuildView,
@@ -44,6 +45,7 @@ import type {
   RecapView,
   Speed,
   StopSettings,
+  TimingView,
 } from './protocol-time.ts';
 
 export type ToWorker =
@@ -87,6 +89,7 @@ export type ToWorker =
   | { type: 'item'; id: number }
   | { type: 'animal'; id: number } // the page of an animal tapped on the map (Bundle 2)
   | { type: 'raid'; id: number } // of a raider or their camp (P8 Slice 5)
+  | { type: 'danger'; id: number } // its page; 0 for the list of them (P8 Slice 10)
   | { type: 'reeve' } // of the lord's reeve (6C Slice 4)
   /** The Ledger's Trips tab (6W Slice 6). */
   | { type: 'trips' };
@@ -155,20 +158,13 @@ export interface LedgerLine {
   /** A notable line (content `events`): an alert, and play reacts as its stop kind is set. */
   notable?: true;
   dire?: true; // an alert of a death or an attack: it heads the news (8P Slice 6)
+  ends?: number[]; // the end of a danger: its own attack lines, which it takes the lead from
   /** A notable line about someone: where they stood when sent, in words ("at the camp"), for Show. */
   where?: { x: number; y: number; z: number; words: string };
   /** A spell line's school (gift.json `sheet.marked`, P7 S5, V-338); none for magic seen. */
   mark?: string;
   /** The choice it is the first result of its kind from (8P S3, V-395): "Because you chose …". */
   chose?: string;
-}
-
-/** How long ticks take (ms of worker time): mean and 95th percentile, and the slowest system. */
-export interface TimingView {
-  mean: number;
-  p95: number;
-  slowest: string;
-  slowestMs: number;
 }
 
 /** One tile as the inspector shows it. */
@@ -340,6 +336,7 @@ export type FromWorker =
       animals?: AnimalView[];
       reeve?: ReeveView; // the lord's reeve while he is in the valley (6C Slice 4)
       raid?: RaidView; // raiders in the valley and their camp (P8 Slice 5)
+      dangers: DangersView;
       fight?: import('./protocol-wild.ts').FightView; // the fight on the map and blood (P8 S3 p4)
       /** The flags on found places, when they changed (6W Slice 6). */
       finds?: FindMark[];
@@ -386,6 +383,7 @@ export type FromWorker =
   | { type: 'animalPage'; page: AnimalPage | undefined }
   /** The page for a `reeve` or `raid` request; none once they have gone. */
   | { type: 'reevePage' | 'raidPage'; page: ReevePage | undefined }
+  | { type: 'dangerPage'; page: DangerPage }
   | { type: 'trips'; trips: TripsView }
   | { type: 'lifePage'; person: number; life: LifeView | undefined }
   /** The causes of line `id`, nearest first, each with its depth (1 is a direct cause). */

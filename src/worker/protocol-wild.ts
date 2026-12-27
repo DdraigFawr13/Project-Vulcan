@@ -49,6 +49,12 @@ export interface LeftoversView {
 export interface FightView {
   foes: { id: number; x: number; y: number }[];
   stand: { id: number; x: number; y: number }[];
+  /** Raiders and beasts among us whom nobody faces, and those who came but will not strike. */
+  about: { id: number; x: number; y: number }[];
+  aside: { id: number; x: number; y: number }[];
+  /** The spells of the round just fought: what each does (fight.json `magic`), who cast it and
+   * the foe it was cast at (0: none). */
+  spells: { does: string; by: number; on: number }[];
   /** Each runner's way ahead, its first steps as tiles. */
   run: { id: number; x: number; y: number; way: [number, number][] }[];
   /** Blood: where, how many wounds the fight drew, and how faded, 0 fresh to 1 gone. */

@@ -53,6 +53,7 @@ import { turningSystem } from './turning/index.ts';
 import { townPathSystem } from './townpath/index.ts';
 import { giftSystem } from './gift/index.ts';
 import { livesSystem } from './lives/index.ts';
+import { dangerSystem } from './danger/index.ts';
 import { bigworkSystem } from './bigwork/index.ts';
 import { outlawSystem } from './outlaw/index.ts';
 import { cellSystem } from './cell/index.ts';
@@ -107,12 +108,15 @@ export * from './raid/index.ts';
 export * from './below/index.ts';
 export * from './host/index.ts';
 export * from './dragon/index.ts';
+export * from './danger/index.ts';
+export { burningNow } from './blaze/index.ts';
+export { liveCamp } from './outlaw/index.ts';
 export * from './turning/index.ts';
 export * from './townpath/index.ts';
 export * from './gift/index.ts';
 export * from './bigwork/index.ts';
 export { spareOf } from './pastime/index.ts';
-export { bloodOf, boutsOf, fightScene, type FightScene } from './herding/index.ts';
+export { bloodOf, boutsOf, castsShown, fightScene, type FightScene } from './herding/index.ts';
 export * from './cell/index.ts';
 export * from './card/index.ts';
 export * from './purpose/index.ts';
@@ -210,6 +214,7 @@ export const SYSTEMS: readonly System[] = [
   cardSystem,
   annalsSystem,
   livesSystem,
+  dangerSystem,
 ];
 
 /** A simulation over `content` with the game's systems, or the given ones (tests add fixtures). */

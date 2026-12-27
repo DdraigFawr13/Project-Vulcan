@@ -4,7 +4,7 @@
   "more": "{n} more",
   "times": ["never", "once", "twice", "{n} times"],
   "counts": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
-  "skip": ["dragon.record", "dragon.near", "dragon.stays", "dragon.hunter", "below.sign", "below.woke", "below.fed", "blaze.began", "outbreak.began", "famine.began", "raid.asked", "raid.answered", "raid.offered", "raid.stormed", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
+  "skip": ["dragon.record", "dragon.near", "dragon.stays", "dragon.hunter", "below.sign", "below.woke", "below.fed", "blaze.began", "outbreak.began", "famine.began", "raid.asked", "raid.answered", "raid.offered", "raid.stormed", "raid.left", "world.begun", "calendar.season", "need.low", "mood.changed", "need.lasting", "mood.miserable", "law.refused", "weather.thawed", "weather.riverThawed", "wild.cry", "defence.rang", "card.raised", "card.winter"],
   "titles": { "season": "{Season} of year {year}: {title}", "year": "Year {year}: {title}", "quiet": "a quiet season", "quietYear": "a quiet year" },
   "sections": [
     { "id": "came", "max": 3, "lines": [

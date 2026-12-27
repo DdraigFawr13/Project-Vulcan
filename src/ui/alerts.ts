@@ -46,8 +46,13 @@ export function topNews(
   const theirs = (l: LedgerLine) => about(l, followed?.id);
   if (followed?.over) return list.find(theirs);
   const news = list.filter((l) => unread.has(l.id) && (l.id === stop || l.tick >= since));
-  const ahead = (l: LedgerLine) => l.id === stop || (l.dire && l.id > stop);
-  return news.find(ahead) ?? news.find((l) => l.dire) ?? news.find(theirs) ?? news[0] ?? list[0];
+  // The end of a danger takes the lead from its own beginning (P8 Slice 10), never from a death.
+  const old = new Set(news.flatMap((l) => l.ends ?? []));
+  const dire = (l: LedgerLine) => l.dire && !old.has(l.id);
+  const ahead = (l: LedgerLine) => l.id === stop || (dire(l) && l.id > stop);
+  const end = (l: LedgerLine) => l.ends?.some((id) => unread.has(id));
+  const led = news.find(ahead) ?? news.find(dire) ?? news.find(end);
+  return led ?? news.find(theirs) ?? news[0] ?? list[0];
 }
 
 export class Alerts {

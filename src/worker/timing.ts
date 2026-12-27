@@ -1,7 +1,7 @@
 // Tick timing (P2.0): how long each tick and each system takes, in the worker's own time. The
 // engine reads no clock, so the worker wraps each system's run before building the simulation.
 import type { System } from '../engine/index.ts';
-import type { TimingView } from './protocol.ts';
+import type { TimingView } from './protocol-time.ts';
 
 /** How many of the latest ticks the figures cover. */
 export const TIMED_TICKS = 1000;

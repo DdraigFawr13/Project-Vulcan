@@ -21,6 +21,7 @@ import { clockView, tileView } from './views.ts';
 import { tripsView } from './trips.ts';
 import { reevePage } from './reeveview.ts';
 import { raidPage } from './raidview.ts';
+import { dangerPage } from './dangerpage.ts';
 import { animalPage } from './wild.ts';
 
 type Read = Extract<
@@ -34,6 +35,7 @@ type Read = Extract<
       | 'animal'
       | 'reeve'
       | 'raid'
+      | 'danger'
       | 'why'
       | 'trips'
       | 'life';
@@ -82,6 +84,7 @@ export const ANSWERS: Answers = {
   animal: (world, m, line) => ({ type: 'animalPage', page: animalPage(world, m.id, line) }),
   reeve: (world, _m, line) => ({ type: 'reevePage', page: reevePage(world, line) }),
   raid: (world, m, line) => ({ type: 'raidPage', page: raidPage(world, m.id, line) }),
+  danger: (world, m, line) => ({ type: 'dangerPage', page: dangerPage(world, m.id, line) }),
   trips: (world, _m, line) => ({ type: 'trips', trips: tripsView(world, line) }),
   life: (world, m) => ({ type: 'lifePage', person: m.person, life: lifeView(world, m.person) }),
   why: (world, m, line) => ({

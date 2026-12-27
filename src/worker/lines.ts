@@ -14,6 +14,7 @@ import {
   type Stub,
   type WorldState,
 } from '../engine/index.ts';
+import { endedBy } from './dangerview.ts';
 import { orderWords } from './orderwords.ts';
 import type { LedgerLine } from './protocol.ts';
 import { isDire, type LineSim } from './stops.ts';
@@ -74,9 +75,16 @@ export function lineOf(
     ...(e.actors.length > 0 && { actors: [...e.actors] }),
     ...(sim.notable(e) && { notable: true as const, ...whereOf(world, e) }),
     ...(sim.notable(e) && isDire(e.type) && { dire: true as const }),
+    ...(sim.notable(e) && endsOf(world, e)),
     ...markOf(world, e),
     ...choseOf(world, e),
   };
+}
+
+/** What the end of a danger takes the lead from in the news. */
+function endsOf(world: WorldState | undefined, e: SimEvent): Pick<LedgerLine, 'ends'> {
+  const ends = world && endedBy(world, e.id, e.type);
+  return ends?.length ? { ends } : {};
 }
 
 const firsts = new WeakMap<WorldState, { rows: unknown; v: number; by: Map<number, Choice> }>();

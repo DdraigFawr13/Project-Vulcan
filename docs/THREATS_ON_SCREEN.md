@@ -98,3 +98,12 @@ Before is main `7de879b`, after is this build; the same dice, each fight compare
 - In these raids nobody came up during a fight, so arrivals changed nothing here; they can only add to the valley's side.
 - **Most fights are short:** at 1 game minute a second the blows take about 2 s.
 - Saves from before still open (tried with a day-130 save of main): only a table was added.
+
+## Build, the history of dangers (2026-12-27, V-447)
+
+- **Engine `danger`** (last system, every minute): a `danger` row per danger and the lines told of it (`dangerTold`), kept whole after their days are sealed, for the last 40. Kinds are data (`kinds.ts`). It writes no line and draws no lot: 77 days of `smoke/2` gave the same ledger with and without it. The day kept is the last its foes came in before a loss. Cost: 1.5 µs a tick.
+- **What the page is built from** (worker `dangerview.ts`, `dangerpage.ts`, `dangerlevers.ts`): the line's words and order, the rows, the levers with their settings now, and after the end at most two facts of that day.
+- **"What might have helped" shows only after a real loss** (a death, goods or a payment, beasts, a roof, a bite), read from the lines told, never from how it ended.
+- **Endings are notable.** The content check wants a stop kind for every notable line, so they have one, "Dangers over", a Note by default: nothing new stops play.
+- Wolves that went for nobody are no danger past.
+- Saves from before do not open: the content changed.

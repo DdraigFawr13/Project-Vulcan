@@ -11,6 +11,22 @@ import type { Bout, RaidSide } from './bout.ts';
 import { noMagic } from './magic.ts';
 import { FOE_TABLES } from './raidfoes.ts';
 
+/** The spells cast in the last round of the fights under way: who cast what, at which foe. */
+export const castsShown = (world: WorldState): { p: number; spell: string; on: number }[] =>
+  boutsOf(world).flatMap((b) =>
+    (JSON.parse(b['data'] as string) as Kept).casts
+      .filter((c) => c.round === (b['round'] as number) - 1)
+      .map(({ p, spell, on }) => ({ p, spell, on })),
+  );
+
+/** Those who saw a fight under way and would not strike in it. */
+export const heldBack = (world: WorldState): number[] =>
+  boutsOf(world).flatMap((b) =>
+    (JSON.parse(b['data'] as string) as Kept).seers.filter(
+      (id) => !(b['sides'] as number[]).includes(id),
+    ),
+  );
+
 const ids = (rows: Iterable<EntityRow>): number[] => [...rows].map((r) => r.id);
 
 /** The fights under way. */
@@ -34,7 +50,7 @@ type Kept = Pick<RaidSide, 'neighbour' | 'weapon' | 'strike' | 'sworn'> &
     hits: { who: number; b: Bout['hits'][number]['b'] }[];
     ran: number[];
     held: number[];
-    casts: { p: number; spell: string; helps: number; life: boolean; meddled: boolean }[];
+    casts: (Omit<Bout['magic']['casts'][number], 'c'> & { p: number; spell: string })[];
     loosed: (Omit<Loosed, 'p' | 'g'> & { p: number })[];
     broken: number;
   };

@@ -8,6 +8,7 @@ import {
   brokenThisSeason,
   dirFrom,
   entityOf,
+  castsShown,
   fightScene,
   greenOf,
   haveOf,
@@ -301,6 +302,11 @@ export function fightView(world: WorldState): FightView | undefined {
   return {
     foes: scene?.foes.map(at) ?? [],
     stand: scene?.stand.map(at) ?? [],
+    about: scene?.about.map(at) ?? [],
+    aside: scene?.aside.map(at) ?? [],
+    spells: castsShown(world).map(({ p, spell, on }) => ({
+      ...{ does: content.fight.magic.spells[spell]!.does, by: p, on },
+    })),
     run: (scene?.run ?? []).map((p) => ({
       ...at(p),
       // A step below the surface (a node past the first level) is not drawn.

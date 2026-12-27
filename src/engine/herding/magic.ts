@@ -33,6 +33,9 @@ interface Cast {
   life: boolean;
   /** It turned a mind (falter), which leaves those who saw it uneasy. */
   meddled: boolean;
+  /** The round it was last cast in, and the foe it was cast at (none: 0), for the map. */
+  round: number;
+  on: number;
 }
 
 /** What magic has done in a fight so far. `slipped`, `gust` and `staunch` last a round. */
@@ -74,8 +77,10 @@ function out(bout: Bout, foe: EntityRow, how: 'ran' | 'held'): void {
 }
 
 /** A flame lash: a burn from a few steps off, and what fire does to this kind of foe. */
-function burn(ctx: SystemContext, bout: Bout, c: FightCaster, say: Say): [string, boolean] {
+function burn(ctx: SystemContext, bout: Bout, cast: Cast, say: Say): [string, boolean] {
+  const { c } = cast;
   const foe = oneUp(bout)!;
+  cast.on = foe.id;
   const words = { foe: nameOf(foe) };
   const b =
     bout.rng.int(100) < (c.def.chance ?? 100)
@@ -97,8 +102,10 @@ function burn(ctx: SystemContext, bout: Bout, c: FightCaster, say: Say): [string
 }
 
 /** One try to take a foe out of the fight: a great beast is that much harder to hold or turn. */
-function turn(bout: Bout, c: FightCaster, say: Say, how: 'ran' | 'held'): [string, boolean] {
+function turn(bout: Bout, cast: Cast, say: Say, how: 'ran' | 'held'): [string, boolean] {
+  const { c } = cast;
   const foe = oneUp(bout)!;
+  cast.on = foe.id;
   const does = c.def.does;
   if (bout.rng.int(100 * bout.foe.tough) >= (c.def.chance ?? 100))
     return [say(`${does}.miss`, { foe: nameOf(foe) }), false];
@@ -107,12 +114,15 @@ function turn(bout: Bout, c: FightCaster, say: Say, how: 'ran' | 'held'): [strin
 }
 
 /** Up to `foes` of them lose their feet and cannot strike this round. */
-function slip(bout: Bout, c: FightCaster, say: Say): [string, boolean] {
+function slip(bout: Bout, cast: Cast, say: Say): [string, boolean] {
+  const { c } = cast;
   const { slipped } = bout.magic;
   const left = [...bout.up].filter((id) => !slipped.has(id));
   for (let n = c.def.foes ?? 1; n > 0 && left.length; n -= 1)
     slipped.add(left.splice(bout.rng.int(left.length), 1)[0]!);
-  const names = bout.side.raiders.filter((x) => slipped.has(x.id)).map(nameOf);
+  const fell = bout.side.raiders.filter((x) => slipped.has(x.id));
+  cast.on = fell[0]?.id ?? 0;
+  const names = fell.map(nameOf);
   return [say('slip', { foe: list(names) }), false];
 }
 
@@ -121,13 +131,13 @@ function effect(ctx: SystemContext, bout: Bout, cast: Cast, say: Say): [string, 
   const { c } = cast;
   switch (c.def.does) {
     case 'burn':
-      return burn(ctx, bout, c, say);
+      return burn(ctx, bout, cast, say);
     case 'slip':
-      return slip(bout, c, say);
+      return slip(bout, cast, say);
     case 'hold':
-      return turn(bout, c, say, 'held');
+      return turn(bout, cast, say, 'held');
     case 'falter':
-      return turn(bout, c, say, 'ran');
+      return turn(bout, cast, say, 'ran');
     case 'gust':
       bout.magic.gust = c.def.chance ?? 100;
       return [say('gust'), false];
@@ -164,7 +174,8 @@ export function castRound(ctx: SystemContext, bout: Bout): void {
       continue;
     }
     const before = m.casts.find((x) => x.c.p.id === p.id);
-    const cast = before ?? { c, helps: 0, life, meddled: false };
+    const cast = before ?? { c, helps: 0, life, meddled: false, round: 0, on: 0 };
+    Object.assign(cast, { round: bout.round, on: 0 });
     if (!before) m.casts.push(cast);
     const [words, tell] = effect(ctx, bout, cast, say);
     if (tell && c.def.meddles) cast.meddled = true;
@@ -281,7 +292,8 @@ export function toldLone(
   line: number,
 ): void {
   if (t.fizzled) return;
-  told(ctx, t.c, { helps: 0, life: t.life, meddled: t.off && !!t.c.def.meddles }, beside, at, line);
+  const how = { helps: 0, life: t.life, meddled: t.off && !!t.c.def.meddles, round: 0, on: 0 };
+  told(ctx, t.c, how, beside, at, line);
 }
 
 /** The one extra try of a small spell to drive off a wolf or a lone outlaw. */
