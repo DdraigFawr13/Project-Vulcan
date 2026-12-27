@@ -10,7 +10,7 @@ import { dragonFire } from '../blaze/index.ts';
 import { greenOf, openNear } from '../build/index.ts';
 import { addMemory } from '../needs/index.ts';
 import { seersOf } from '../raid/index.ts';
-import type { SystemContext } from '../sim/index.ts';
+import { refuse, type SystemContext } from '../sim/index.ts';
 import { bookNext, NOWHERE, onTheClock } from './book.ts';
 import { hunterReady } from './bounty.ts';
 import { carriersOf, handOver, hasPrice, helpItself, priceNow } from './price.ts';
@@ -91,7 +91,8 @@ export function waitOn(ctx: SystemContext, d: EntityRow, line: number): void {
 /** The order to lay out its price (the card's plate): those willing begin to carry it out. */
 export function layPrice(ctx: SystemContext, d: EntityRow | undefined, cause: number): void {
   const { world, content } = ctx;
-  if (!dragonAsks(d) || !hasPrice(d) || !carriersOf(world, content).willing.length) return;
+  if (!dragonAsks(d) || !hasPrice(d) || !carriersOf(world, content).willing.length)
+    return refuse(ctx, 'layPrice', 'it is too late, or there is nothing to lay out', cause);
   d['order'] = cause;
   d['act'] = Math.min(d['act'] as number, world.tick + content.dragon.carry);
 }

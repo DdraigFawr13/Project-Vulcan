@@ -5,6 +5,7 @@ import { alive, ofPerson } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
 import { flocksOf, keptOf } from '../flock/index.ts';
 import { fromStore, storeCounts } from '../goods/index.ts';
+import { isHunter } from '../defence/index.ts';
 import { isDown } from '../health/index.ts';
 import { driveOff, foodFrom, goodsWords } from '../raid/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -13,7 +14,7 @@ import { fineOf, dragonWay } from './tables.ts';
 const sum = (m: Iterable<number>): number => [...m].reduce((n, x) => n + x, 0);
 
 const foodHeld = (world: WorldState, content: EngineContent): number =>
-  sum(storeCounts(world, Object.keys(content.life.eat)).values());
+  sum(storeCounts(world, Object.keys(content.life.eat), true).values());
 
 const herdOf = (world: WorldState): number =>
   sum(flocksOf(world).map((f) => keptOf(world, f).length));
@@ -23,7 +24,7 @@ const herdOf = (world: WorldState): number =>
 export function priceNow(world: WorldState, content: EngineContent, d: EntityRow) {
   const share = (n: number) => Math.floor(n * content.dragons.tributeShare);
   const [food, herd] = [foodHeld(world, content), herdOf(world)];
-  const counts = [...storeCounts(world, content.dragon.fine)];
+  const counts = [...storeCounts(world, content.dragon.fine, true)];
   const ofFine = sum(counts.map(([, n]) => n));
   const of = { ofFood: food, ofBeasts: herd, ofFine };
   if (dragonWay(content, d).takes === 'beasts')
@@ -45,6 +46,7 @@ export function carriersOf(world: WorldState, content: EngineContent) {
   const unwilling: { p: EntityRow; trait: string }[] = [];
   for (const p of alive(world)) {
     if (!grown(world, content, p) || isDown(world, p.id)) continue;
+    if (isHunter(content, p)) continue;
     const trait = ofPerson(world, 'trait', p.id)
       .map((t) => t['trait'] as string)
       .find((t) => content.dragon.unwilling.includes(t));
@@ -68,8 +70,8 @@ export function lootWords(
 
 /** Hands its price over; what was there to give. */
 export function handOver(ctx: SystemContext, d: EntityRow): string {
-  const fine = fineOf(d).map(([k, n]) => [k, fromStore(ctx.world, k, n)] as [string, number]);
-  const food = sum(foodFrom(ctx, d['food'] as number).map(([, n]) => n));
+  const fine = fineOf(d).map(([k, n]) => [k, fromStore(ctx.world, k, n, true)] as [string, number]);
+  const food = sum(foodFrom(ctx, d['food'] as number, true).map(([, n]) => n));
   const beasts = driveOff(ctx, d['beasts'] as number);
   return lootWords(ctx.content, { food, beasts, fine });
 }
@@ -86,6 +88,6 @@ export function helpItself(ctx: SystemContext, d: EntityRow): string {
       : beasts
         ? 0
         : way.beasts * content.dragon.perBeast;
-  const food = sum(foodFrom(ctx, want).map(([, n]) => n));
+  const food = sum(foodFrom(ctx, want, true).map(([, n]) => n));
   return lootWords(content, { food, beasts, fine: [] });
 }

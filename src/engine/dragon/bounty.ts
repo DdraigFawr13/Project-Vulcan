@@ -8,7 +8,7 @@ import { addEntity, entityOf } from '../entity/index.ts';
 import { fromStore, giveArms, layItem, layTool, storeCounts } from '../goods/index.ts';
 import { isDown, pronouns } from '../health/index.ts';
 import { neighboursOf } from '../region/index.ts';
-import type { SystemContext } from '../sim/index.ts';
+import { refuse, type SystemContext } from '../sim/index.ts';
 import { goodsWords } from '../raid/index.ts';
 import { bountyNow, dragonAsks, dragonOf, fill } from './tables.ts';
 
@@ -19,7 +19,9 @@ type Ctx = Pick<SystemContext, 'world' | 'content'>;
 export function canPrice({ world, content }: Ctx): boolean {
   const { item, count } = content.dragon.bounty;
   if (!dragonAsks(dragonOf(world)) || bountyNow(world)) return false;
-  return !!nearest({ world, content }) && (storeCounts(world, [item]).get(item) ?? 0) >= count;
+  return (
+    !!nearest({ world, content }) && (storeCounts(world, [item], true).get(item) ?? 0) >= count
+  );
 }
 
 export const nearest = ({ world, content }: Ctx) => neighboursOf(world.seed, content)[0];
@@ -27,11 +29,12 @@ export const nearest = ({ world, content }: Ctx) => neighboursOf(world.seed, con
 /** The order (the card's plate): the goods are set apart and word goes out. */
 export function setPrice(ctx: SystemContext, cause: number): void {
   const { world, content } = ctx;
-  if (!canPrice(ctx)) return;
+  if (!canPrice(ctx))
+    return refuse(ctx, 'setPrice', 'it is too late, or there is nothing to set', cause);
   const d = dragonOf(world)!;
   const b = content.dragon.bounty;
   const place = nearest(ctx)!;
-  const count = fromStore(world, b.item, b.count);
+  const count = fromStore(world, b.item, b.count, true);
   const line = ctx.emit('dragon.priced', {
     causes: [d['ask'] as number, cause],
     data: {

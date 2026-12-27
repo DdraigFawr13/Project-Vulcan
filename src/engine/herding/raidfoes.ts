@@ -16,6 +16,11 @@ export const strikersIn = (world: WorldState): EntityRow[] => [
   ...coming(world, 'dragon'),
 ];
 
+/** Strikers who come for the people or the store: a dragon that waits by the green keeps nobody
+ * from a fire. */
+export const robbersIn = (world: WorldState): boolean =>
+  strikersIn(world).some((r) => r['lair'] === undefined);
+
 /** Every foe abroad: those, then the restless dead (engine host `walker`), who strike only those
  * who stand in their way. */
 export const foesIn = (world: WorldState): EntityRow[] => [

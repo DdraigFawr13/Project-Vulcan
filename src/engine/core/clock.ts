@@ -57,3 +57,10 @@ export function dayMonth(calendar: CalendarDef, tick: number): string {
   const c = clockAt(tick, calendar);
   return `${c.day} ${calendar.monthNames[c.month] ?? ''}`;
 }
+
+/** Ticks in a year of the content's calendar. */
+export const yearTicks = ({
+  calendar,
+}: {
+  calendar: { daysPerMonth: number; monthsPerYear: number };
+}): number => calendar.daysPerMonth * calendar.monthsPerYear * TICKS_PER_DAY;

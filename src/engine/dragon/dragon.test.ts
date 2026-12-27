@@ -16,8 +16,10 @@ import {
   type EngineContent,
   type EntityRow,
 } from '../index.ts';
+import { removeEntity } from '../entity/index.ts';
 import { house } from '../build/testhouse.ts';
 import { greenOf } from '../build/index.ts';
+import { about } from '../asks/masters.ts';
 import { wordsOf } from '../card/plates.ts';
 import { layItem, storeCounts, storeOf } from '../goods/index.ts';
 import { renderEvent } from '../log/index.ts';
@@ -37,6 +39,19 @@ const fight = (f: Partial<EngineContent['dragon']['fight']>): EngineContent => (
   dragon: { ...game.dragon, fight: { ...game.dragon.fight, ...f } },
 });
 
+/** Every blow that lands is its death. */
+const mortal: EngineContent = {
+  ...fight({ hide: 0, strike: 0, kills: 100 }),
+  health: {
+    ...game.health,
+    severities: game.health.severities.map((s) => (s.mortal ? { ...s, mortal: 100 } : s)),
+  },
+  fight: {
+    ...game.fight,
+    weapons: game.fight.weapons.map((x) => ({ ...x, severities: [0, 0, 100] })),
+  },
+};
+
 /** Valley `seed` at midnight of the day its dragon is booked for, with goods in store. */
 function valley(seed: string, content: EngineContent = game, goods: Record<string, number> = {}) {
   const sim = createSim(content);
@@ -44,6 +59,9 @@ function valley(seed: string, content: EngineContent = game, goods: Record<strin
   const d = dragonOf(w)!;
   const [s] = storeOf(w);
   const at = { x: s!['x'] as number, y: s!['y'] as number, z: 0 };
+  // The camp's own first food is eaten long since.
+  for (const i of [...w.entities['item']!])
+    if (game.life.eat[i['kind'] as string]) removeEntity(w, 'item', i.id);
   for (const [kind, count] of Object.entries({ [FOOD]: 900, carving: 300, ...goods }))
     if (count) layItem(w, { kind, count, ...at, made: w.begunEvent });
   w.tick = d['next'] as number;
@@ -98,7 +116,8 @@ function hunted(content: EngineContent) {
   const g = greenOf(w);
   Object.assign(hunter, { path: [], x: g.x, y: g.y });
   v.run(() => b['state'] === 'here');
-  for (const p of alive(w)) if (p !== hunter) Object.assign(p, { x: 1, y: 1 });
+  // Everyone is by the green, and nobody but the hunter keeps arms.
+  for (const p of alive(w)) Object.assign(p, { x: g.x, y: g.y, z: 0 });
   // Past the quiet spell its last visit began.
   w.tick = Math.max(w.tick, d['next'] as number);
   v.down();
@@ -206,6 +225,16 @@ describe('its price', () => {
     expect(renderEvent(paid!, v.sim.templates, String)).toContain('297 food and 99 carving');
   });
 
+  it('counts the heaps by the fields with the store, as the valley does', () => {
+    const v = valley(GREEDY!, game, { [FOOD]: 0 });
+    const { x, y } = greenOf(v.w);
+    layItem(v.w, { kind: FOOD, count: 900, x: x + 3, y: y + 3, z: 0, made: v.w.begunEvent });
+    v.down();
+    expect([held(v.w, FOOD), v.d['ofFood']]).toEqual([0, 900]);
+    v.home();
+    expect(storeCounts(v.w, [FOOD], true).get(FOOD)).toBe(603);
+  });
+
   it('unpaid, takes food but never a fine thing, and is back in half a year', () => {
     const v = valley(GREEDY!);
     v.down();
@@ -226,9 +255,13 @@ describe('its price', () => {
     const beasts = keep(h.w, 9);
     const roof = house(h.w, game, 12, 0);
     const manned = house(h.w, game, 20, 0);
+    // Down beside the lived-in one, so that is the nearest thatch.
+    const near = () => Object.assign(h.d, { gx: manned['x'], gy: manned['y'] });
     for (const p of alive(h.w))
       Object.assign(p, { x: (manned['x'] as number) + 2, y: (manned['y'] as number) + 2 });
     h.w.map.snowLie.fill(0);
+    h.run(() => h.d['state'] === 'sky');
+    near();
     h.down();
     expect([h.d['beasts'], h.d['food']]).toEqual([2, 0]);
     expect(card(h).plates[0]!.name).toBe('Leave it the beasts');
@@ -268,8 +301,30 @@ describe('a price on its head', () => {
     expect(held(v.w, 'carving')).toBe(260);
   });
 
+  it('meets it alone unless others keep arms, and a wound that is not its death never kills it', () => {
+    const v = hunted(fight({ hide: 0, kills: 0, strike: 0, tough: 1 }));
+    expect(told(v.w, 'dragon.fought')[0]!.actors).toEqual([v.hunter.id]);
+    expect([told(v.w, 'dragon.killed').length, told(v.w, 'dragon.hurt').length]).toEqual([0, 1]);
+  });
+
+  it('keeps no travelling master away while the hunter lives here', () => {
+    const { hunter, w } = hunted(fight({ hide: 100, strike: 0 }));
+    expect([hunter['status'], hunter['master']]).toEqual(['alive', game.dragon.bounty.noun]);
+    expect(w.entities['person']!.some((p) => about(game, p))).toBe(false);
+  });
+
+  it('refuses an answer once it is gone', () => {
+    const v = valley(GREEDY!);
+    v.down();
+    v.home();
+    v.send('layPrice');
+    v.send('setPrice');
+    expect(told(v.w, 'command.refused')).toHaveLength(2);
+    expect(held(v.w, 'carving')).toBe(300);
+  });
+
   it('killed, it is gone for good and some of its hoard is ours', () => {
-    const v = hunted(fight({ hide: 0, strike: 0, tough: 1, counts: 1 }));
+    const v = hunted(mortal);
     expect([v.d['state'], told(v.w, 'dragon.killed').length]).toEqual(['dead', 1]);
     expect(v.w.entities['item']!.some((i) => i['kind'] === 'crown')).toBe(true);
     v.w.tick += 3 * 336 * DAY;

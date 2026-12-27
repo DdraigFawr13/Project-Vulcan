@@ -65,7 +65,7 @@
     "why.none": "nobody was left standing against it",
     "why.held": "neither side gave way",
     "back.dead": "{name} is dead",
-    "back.gone": "{hunter} the hunter did not live to meet it",
+    "back.gone": "{hunter} the hunter is no longer here to meet it",
     "back.died": "{hunter} died of the wounds of it",
     "back.asleep": "{name} sleeps",
     "back.lost": "{hunter} could not turn it",
@@ -75,7 +75,7 @@
     "card.herd": "Leave it the beasts",
     "card.food": "Leave it food",
     "card.not": " {names} would not.",
-    "card.burns": "It burns an empty roof as it goes.",
+    "card.burns": "It burns an empty roof as it goes, if it finds one bare.",
     "card.mayBurn": "It may burn an empty roof."
   }
 }

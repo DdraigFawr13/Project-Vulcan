@@ -63,7 +63,11 @@ export function goodsWords(content: EngineContent, goods: [string, number][], be
   const w = content.raids.words;
   const parts = goods
     .filter(([, n]) => n > 0)
-    .map(([k, n]) => `${n} ${itemName(content, k).toLowerCase()}`);
+    .map(([k, n]) => {
+      // An artifact's name is one of it; every other good's is many.
+      const one = content.items.find((i) => i.id === k)?.kind === 'artifact';
+      return `${n} ${itemName(content, k).toLowerCase()}${one && n > 1 ? 's' : ''}`;
+    });
   if (beasts > 0) parts.push(`${beasts} ${w[beasts === 1 ? 'beastOne' : 'beast']!}`);
   if (!parts.length) return w['nothing']!;
   return list(parts);

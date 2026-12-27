@@ -8,6 +8,7 @@ import {
   type EngineContent,
   type EntityRow,
   type RngStream,
+  yearTicks,
 } from '../core/index.ts';
 import { addEntity, alive } from '../entity/index.ts';
 import { grown } from '../family/index.ts';
@@ -15,9 +16,6 @@ import { dragonNear } from '../region/index.ts';
 import type { SystemContext } from '../sim/index.ts';
 import { bookThreat, breatherOf, calmNow } from '../story/index.ts';
 import { fill, dragonWay } from './tables.ts';
-
-const yearTicks = (content: EngineContent): number =>
-  content.calendar.daysPerMonth * content.calendar.monthsPerYear * TICKS_PER_DAY;
 
 /** The first tick of the valley's year `year` (its first is 1). */
 const yearStart = (content: EngineContent, year: number): number =>

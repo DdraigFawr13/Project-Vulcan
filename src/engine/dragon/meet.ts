@@ -46,7 +46,9 @@ export function meet(ctx: SystemContext, d: EntityRow): void {
   );
   if (fought.ended === 'none') return stays(ctx, d);
   d['last'] = fought.line;
-  if (d['state'] !== 'in') return killed(ctx, d, at);
+  if (d['state'] === 'dead') return killed(ctx, d, at);
+  // Out of the fight on its wounds alone, it can still fly.
+  if (d['state'] === 'down') return hurt(ctx, d);
   if (fought.ended === 'won') {
     const name = hunter['name'] as string;
     lose(ctx, bountyNow(world)!, fill(content.dragon.words['back.lost']!, { hunter: name }));

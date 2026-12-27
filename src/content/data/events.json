@@ -868,7 +868,7 @@
 {"id":"dragon.priceBack","importance":2,"template":"The price on the dragon's head, {goods}, goes back to the store: {why}."},
 {"id":"dragon.hunterHome","importance":2,"template":"{hunter} goes home to {place} with {with} for {their} trouble."},
 {"id":"dragon.fought","importance":3,"template":"{told}. {fight}."},
-{"id":"dragon.stays","importance":3,"template":"Nobody is left in its way. {name} waits beside the green.","stop":"attack","notable":{}},
+{"id":"dragon.stays","importance":3,"template":"{name} holds the green, and waits.","stop":"attack","notable":{}},
 {"id":"dragon.hurt","importance":3,"template":"{name} drags itself into the air and makes for {lair}, trailing blood. It will be years mending."},
 {"id":"dragon.killed","importance":3,"template":"{name} is dead on the green. From {lair} the valley carries home {goods}. No other comes to take its place."}
 ]
