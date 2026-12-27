@@ -171,6 +171,8 @@ describe('building', () => {
       'setCaves',
       // Cairns over the graves (P8 Slice 7, V-442): every grave whose dead walk, no grave or bearer named.
       'cairnGraves',
+      // A dragon near (P8 Slice 9, V-444): what the valley lays out for it, and a price on its head; nobody named.
+      ...['layPrice', 'setPrice'],
       // Decision cards (8P Slice 2, V-390): an answer kept, and a secret the valley hears; nobody acts.
       ...['chooseCard', 'hearSecret'],
       // The founding promise and a season's aim (8P Slice 5, V-418): the valley's word and its levers; nobody named.
