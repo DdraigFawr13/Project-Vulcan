@@ -5,7 +5,14 @@
 // the player has set Decisions to Note or Quiet: a card they chose not to stop for never asks.
 // On the first morning, with no card open, the founders ask for a promise (8P Slice 5).
 import { content } from '../content/index.ts';
-import { cardOf, openCards, standsAt, wallsOrdered, type WorldState } from '../engine/index.ts';
+import {
+  cardOf,
+  dragonOf,
+  openCards,
+  standsAt,
+  wallsOrdered,
+  type WorldState,
+} from '../engine/index.ts';
 import type { CardView, StopSettings } from './protocol-time.ts';
 import { promiseAsked, warnOf } from './purposeview.ts';
 
@@ -26,7 +33,9 @@ export function cardView(w: WorldState, stops: StopSettings): { card?: CardView 
   if (stops['cards'] !== 'pause' && stops['cards'] !== 'slow') return {};
   const [row, next] = openCards(w);
   const card = row && cardOf(w, content, row);
-  const about = row?.['about'] as number | undefined;
+  // A dragon's card is about the dragon: found on the map while it waits.
+  const about = (row?.['kind'] === 'dragon' ? dragonOf(w)?.id : row?.['about']) as
+    number | undefined;
   if (!card) {
     const asked = promiseAsked(w);
     return asked ? { card: asked } : {};

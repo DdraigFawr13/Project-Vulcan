@@ -127,6 +127,14 @@
 .rmap .own {
   fill: var(--ember-text);
 }
+.rmap .lair .mouth {
+  fill: var(--map-ember);
+  stroke: var(--night);
+  stroke-width: 1.5;
+}
+.rmap .lair .dark {
+  fill: var(--night);
+}
 .rmap :is(.site, .valley) {
   cursor: pointer;
   outline: none;

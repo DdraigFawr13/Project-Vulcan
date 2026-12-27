@@ -144,11 +144,11 @@
   text-align: left;
   text-shadow: none;
 }
-.placename b {
+:is(.placename, .place.wyrm) b {
   display: block;
   font: 700 20px/1.2 var(--display);
 }
-.placename small {
+:is(.placename, .place.wyrm) small {
   display: block;
   font: 400 16px/1.25 var(--text);
   color: var(--cream-soft);

@@ -2,3 +2,5 @@
 export const ITEMS = 'items';
 export const BUILDINGS = 'buildings';
 export const WILD = 'sprites-wild';
+/** Beasts far bigger than a tile (P8 Slice 9): the dragon. */
+export const GREAT = 'sprites-great';

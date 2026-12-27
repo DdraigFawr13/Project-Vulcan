@@ -35,7 +35,7 @@ function placed(t: { id: number; x: number; y: number }, drawn: Map<number, Draw
 }
 
 /** The ring's middle and half-widths round the foes and those who stand, a tile clear of each. */
-export function ringOf(points: readonly { x: number; y: number }[]): {
+export function ringOf(points: readonly { x: number; y: number; tall?: number }[]): {
   x: number;
   y: number;
   rx: number;
@@ -43,12 +43,14 @@ export function ringOf(points: readonly { x: number; y: number }[]): {
 } {
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
+  // A beast far bigger than a tile needs a ring round its body.
+  const great = Math.max(0, ...points.map((p) => p.tall ?? 0).filter((t) => t > 2 * TILE));
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   return {
     x: (x0 + x1) / 2,
     y: (y0 + y1) / 2,
-    rx: Math.max(1.5 * TILE, (x1 - x0) / 2 + 1.2 * TILE),
-    ry: Math.max(1.2 * TILE, (y1 - y0) / 2 + TILE),
+    rx: Math.max(1.5 * TILE, (x1 - x0) / 2 + Math.max(1.2 * TILE, great * 1.1)),
+    ry: Math.max(1.2 * TILE, (y1 - y0) / 2 + Math.max(TILE, great * 0.6)),
   };
 }
 
@@ -121,7 +123,8 @@ export class FightMarks {
     const foes = v.foes.map((f) => placed(f, animals));
     const stand = v.stand.map((s) => placed(s, people));
     if (foes.length) dashedRing(g, ringOf([...foes, ...stand]), bone, rubric);
-    for (const f of foes) foeMark(g, f.x, f.y - TILE * 0.7, rubric, ink);
+    // Over a great beast's back, not in its belly.
+    for (const f of foes) foeMark(g, f.x, f.tall ? crownOf(f) - 8 : f.y - TILE * 0.7, rubric, ink);
     const iron = tokenColour('--map-iron', '#5c5e5e');
     for (const s of stand) standMark(g, s.x, crownOf(s) - 2, iron, ink);
   }

@@ -94,3 +94,13 @@ Paying costs more goods and buys quiet years; silence costs fewer goods, a roof 
 **For the balance slice:** a second visit in late winter finds next to no food (13 to 61); the first takes a third of a harvest, and each valley was near starving by spring, as the mock-up's runs without a dragon were. A wrathful one took the gift 0 times in 3 (the odds are 3 in 10). A lone hunter nearly always loses, which only shows once they have. A new hunter can leave or die before the next visit.
 
 Runner and data are in the project files `vulcan/p8-s9-build/`. Saves from before do not open.
+
+## Build, screen (V-444, 2026-12-27)
+
+- **On the map** it is drawn with the wild animals, five tiles wide, standing by its feet. While it flies it is over the trees and is seen over land nobody has walked. A tap on any part of it opens its page; a person or animal under it still wins the tap.
+- **Its card** wears its face and is centred on it. Its page says what it is doing, its way, its price or the gift, what is on its head, and that it never strikes a child.
+- **The Region page and the picker** name it from the first day, with a cave mouth at its lair, or an arrow at the map's edge towards one off the map.
+- **Test mode** has "Bring a dragon" on a tile's page.
+- **The art is a stand-in** drawn by `tools/draw-dragon.mjs`, as the art service had no credit: one red dragon for every temper, in three poses each way.
+
+**The sleeping dragon**, `cinder-ridge/2`, played from day one: nothing for five years, then it wakes on day 1,875, in the sixth, hungry. Say nothing and it takes 2 of 10 beasts, next due day 2,036. Lay out its price and it takes 3 beasts and is next due day 2,520; nine would not carry anything out. Nobody was hurt by it, and 23 or 24 were alive on day 1,960. For the balance slice: to a settled place of 22 with 23,218 food this is a small loss.

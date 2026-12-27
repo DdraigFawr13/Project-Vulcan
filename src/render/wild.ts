@@ -8,6 +8,7 @@ import { content } from '../content/index.ts';
 import type { AnimalView, ChunkView, Spot3 } from '../worker/index.ts';
 import { FADE } from './fade.ts';
 import { frameIndex, TILE } from './frames.ts';
+import { boxOf, greatOf, risen, tapped, type Box } from './great.ts';
 import { WILD } from './sheets.ts';
 import { HeldChunks, WindowTiles, type Area } from './tile-window.ts';
 import { Trails, type TrailClock } from './trail.ts';
@@ -17,6 +18,11 @@ const SNOW = 'tile.snow.1';
 const COMPASS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 /** Milliseconds per walk frame; animals walk their trails as people do (trail.ts). */
 const STRIDE = 160;
+/** Milliseconds a great beast's wings stay up or down. */
+const BEAT = 260;
+const DEPTH = 8;
+/** Over the trees' crowns (canopy.ts), under the shade of night. */
+const AIR_DEPTH = 8.35;
 
 /** The alpha of a print `age` hours old: 1 when fresh, 0.15 at the end of its life. */
 export const printAlpha = (age: number, hours: number): number =>
@@ -26,6 +32,11 @@ interface Shown {
   view: AnimalView;
   image: Phaser.GameObjects.Image;
   walked: number;
+  /** The corner of the tile it is on, in map px. */
+  x: number;
+  y: number;
+  /** One that flies: how far it is off the ground, 0 to 1. */
+  up: number;
 }
 
 export class WildSprites {
@@ -113,48 +124,53 @@ export class WildSprites {
         continue;
       }
       const image = this.scene.add
-        .image(view.x * TILE, view.y * TILE, WILD, frameOf(view, 0))
+        .image(0, 0, greatOf(view.kind)?.sheet ?? WILD, frameOf(view, 0))
         .setOrigin(0)
-        .setDepth(8)
+        .setDepth(DEPTH)
         .setVisible(this.z === 0);
-      this.animals.set(view.id, { view, image, walked: 0 });
+      const s = { view, image, walked: 0, x: 0, y: 0, up: view.moving ? 1 : 0 };
+      stand(s, view.x, view.y);
+      this.animals.set(view.id, s);
     }
   }
 
   /** The animal on a tile of the surface, if the level on screen is the surface. */
   at(x: number, y: number): number | undefined {
     if (this.z !== 0) return undefined;
-    for (const { view, image } of this.animals.values()) {
-      if (!image.visible) continue;
-      const here =
-        Math.floor((image.x + TILE / 2) / TILE) === x &&
-        Math.floor((image.y + TILE / 2) / TILE) === y;
-      if (here || (view.x === x && view.y === y)) return view.id;
-    }
-    return undefined;
+    const drawn = [...this.animals.values()].filter((s) => s.image.visible);
+    return tapped(drawn, x, y)?.view.id;
   }
 
-  /** Where animal `id` is drawn now, in map px: its tile's corner. */
-  standing(id: number): { x: number; y: number } | undefined {
-    const image = this.animals.get(id)?.image;
-    return image?.visible ? { x: image.x, y: image.y } : undefined;
+  /** Where animal `id` is drawn now, in map px: its tile, or all of a great beast. */
+  standing(id: number): Box | undefined {
+    const s = this.animals.get(id);
+    return s?.image.visible ? boxOf(s) : undefined;
+  }
+
+  /** The tile animal `id` was last sent on. */
+  tileOf(id: number): { x: number; y: number } | undefined {
+    const view = this.animals.get(id)?.view;
+    return view && { x: view.x, y: view.y };
   }
 
   /** Every animal drawn now, at the middle of its sprite's tile in map px (the fight's marks). */
-  spots(): { id: number; x: number; y: number }[] {
+  spots(): { id: number; x: number; y: number; tall?: number }[] {
     return [...this.animals.values()]
       .filter((s) => s.image.visible)
-      .map((s) => ({ id: s.view.id, x: s.image.x + TILE / 2, y: s.image.y + TILE / 2 }));
+      .map((s) => {
+        const tall = greatOf(s.view.kind)?.tall;
+        return { id: s.view.id, x: s.x + TILE / 2, y: s.y + TILE / 2, ...(tall && { tall }) };
+      });
   }
 
   /** Where the first animal (of art kind `kind`, if given) stands, in map px: the smoke's way to
    * find one to tap. */
   first(kind?: string): { x: number; y: number } | undefined {
     // Only one drawn: an animal on unseen land is not (V-213).
-    const image = [...this.animals.values()].find(
-      (s) => s.image.visible && (!kind || s.view.kind === kind),
-    )?.image;
-    return image && { x: image.x + TILE / 2, y: image.y + TILE / 2 };
+    const s = [...this.animals.values()].find(
+      (a) => a.image.visible && (!kind || a.view.kind === kind),
+    );
+    return s && { x: s.x + TILE / 2, y: s.y + TILE / 2 };
   }
 
   /** The middens the colony sited (people engine), as `site.midden`. */
@@ -243,18 +259,39 @@ export class WildSprites {
     for (const s of this.animals.values()) {
       const d = this.trails.at(s.view.id, now);
       const [x, y] = d ? [d.x, d.y] : [s.view.x, s.view.y];
-      s.image.setPosition(x * TILE, y * TILE);
+      if (greatOf(s.view.kind)) soar(s, d?.moving === true, delta);
+      stand(s, x, y);
       const seen = this.known[Math.round(y) * this.size.width + Math.round(x)] === 1;
-      s.image.setVisible(this.z === 0 && seen);
-      if (!d?.moving) {
+      // One in the air is seen over land nobody has walked.
+      s.image.setVisible(this.z === 0 && (seen || s.up > 0));
+      const flies = s.up > 0;
+      if (!d?.moving && !flies) {
         if (s.walked) s.image.setFrame(frameOf(s.view, 0));
         s.walked = 0;
         continue;
       }
       s.walked += delta;
-      s.image.setFrame(frameOf(s.view, Math.floor(s.walked / STRIDE) % 2));
+      const beat = flies ? BEAT : STRIDE;
+      s.image.setFrame(frameOf(s.view, Math.floor(s.walked / beat) % 2, flies));
     }
   }
 }
 
-const frameOf = (v: AnimalView, step: number): string => `animal.${v.kind}.${v.facing}.${step}`;
+/** The frame of its walk, `step` 0 or 1; a great beast that flies has two more for its wings. */
+const frameOf = (v: AnimalView, step: number, flies = false): string =>
+  `animal.${v.kind}.${v.facing}.${flies ? step + 1 : step}`;
+
+/** Draws it on tile (`x`, `y`), which may lie between two: a great beast by its feet. */
+function stand(s: Shown, x: number, y: number): void {
+  Object.assign(s, { x: x * TILE, y: y * TILE });
+  const great = greatOf(s.view.kind);
+  if (!great) return void s.image.setPosition(s.x, s.y);
+  const { width, height } = s.image;
+  s.image.setPosition(s.x + (TILE - width) / 2, s.y + TILE - height - s.up * great.high);
+}
+
+/** One that flies rises over the trees as it sets off and sinks as it lands. */
+function soar(s: Shown, gliding: boolean, delta: number): void {
+  s.up = risen(s, gliding, delta);
+  s.image.setDepth(s.up > 0 ? AIR_DEPTH : DEPTH);
+}

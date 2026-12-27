@@ -3,6 +3,7 @@
 // the lord and regards for the Region sheet. Every word is the worker's (GAME-02).
 import type { LedgerLine } from './protocol.ts';
 import type { RaidedView } from './protocol-raid.ts';
+import type { RegionDragonView } from './protocol-region.ts';
 
 /** The Lord law's block on the Laws sheet, once the lord is named. */
 export interface LordView {
@@ -80,4 +81,6 @@ export interface RegionDetail {
    * the line it was granted or chosen on, and by whom ("its charter", "its own folk"). */
   charter?: { name: string; why: number; by: string };
   regard?: RegardView[];
+  /** The dragon in range of the valley, if any (P8 Slice 9). */
+  dragon?: RegionDragonView;
 }

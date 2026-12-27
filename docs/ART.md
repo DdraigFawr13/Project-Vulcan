@@ -24,7 +24,8 @@ Flat-shaded pixel art in the muted palette, readable at 32 px, nothing drawn bef
 | 6F S8 | `tiles-world` | `flood.<water\|silt>.<1\|2>`, `flood.<edge\|line>.<mask>`: `tools/draw-flood.mjs` |
 | 6F S8 p2 | `buildings`, `tiles-world` | works on the land (names: `tools/draw-waterworks.mjs`); terrace, bank by PixelLab |
 | P7 S6 | `buildings`, `items` | `furn.still`, `item.draught-<fever\|sleep>`, `item.aura-stone`: `tools/draw-still.mjs` |
-| Phase 5 onward | later | sickbed, creatures, dragon, fire, caravan |
+| P8 S9 | `sprites-great`, `ui` | `animal.dragon.<e\|w>.<0\|1\|2>` (176 x 136: standing, wings up, wings down) and its face `ui.dragon`: `tools/draw-dragon.mjs` |
+| Phase 5 onward | later | sickbed, creatures, fire, caravan |
 
 Layout: `art/src/<sheet>/<name>.png` packed by `tools/pack-sheet` into `public/art/<sheet>.png` and `<sheet>.json`. Naming: `<category>.<name>[.<variant>][.<facing>][.<frame>]`, for example `tile.grass.2`, `wall.stone.n-e`, `item.ingot.bronze`. Content refers to art only by name. People are not on a sheet: `src/render/folk/` draws them (V-415). The final art (V-034: AI-made images Morgan picks from, cleaned to the palette) replaces files in `art/src` with the same names and sizes; the packer rebuilds and nothing else changes. Final art goes in `art/final/<sheet>/<name>.png` (same names and sizes); the packer uses it over the `art/src` frame, so the draw scripts can keep running and never overwrite it, and a final frame with no `art/src` twin is an error, except tree crowns (`<art>.1.top`: the feature stands two tiles tall, its crown on the tile above, drawn over people; `src/render/canopy.ts`). Every asset's source and licence go in `art/PROVENANCE.md` (SAFE-05).
 

@@ -147,3 +147,15 @@ Columns: 4
 109  69  43	cloth wood
 185 192 138	cloth moss
  84 122 160	cloth thread
+# The dragon (Phase 8 Slice 9, docs/DRAGONS.md): scales, belly, horn and eye.
+ 94  24  20	dragon dark
+150  40  28	dragon
+196  66  38	dragon light
+232 112  58	dragon crest
+222 184 128	dragon belly
+176 128  82	dragon belly dark
+112  30  28	dragon wing
+158  58  40	dragon wing light
+ 74  20  22	dragon wing dark
+226 208 168	dragon horn
+255 214  90	dragon eye

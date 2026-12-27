@@ -43,6 +43,9 @@ function pictureOf({ command }: Plate): string {
   if (kind === 'letStand') return 'choice-law';
   if (kind === 'setBuild' || kind === 'setCaves') return 'choice-build';
   if (kind === 'cairnGraves') return 'choice-build';
+  // To a dragon (P8 Slice 9): food on the grass, or a price on its head.
+  if (kind === 'layPrice') return 'good-food';
+  if (kind === 'setPrice') return 'good-spears';
   return kind === 'hearSecret' || kind === 'ringBell' ? 'bell' : 'choice-ask';
 }
 
@@ -51,6 +54,13 @@ function patchOf(picture: string, dye?: string): HTMLElement {
   patch.style.setProperty('--picture', `url('/art/ui/${picture}.png')`);
   if (dye) patch.style.setProperty('--dye', dye);
   return patch;
+}
+
+/** The dragon's own face, for its card. */
+function beastFace(): HTMLElement {
+  const face = patchOf('dragon');
+  face.classList.add('beastface');
+  return face;
 }
 
 /** The founding promise's card (8P Slice 5): its choice is an order of its own, not a card's answer. */
@@ -215,8 +225,9 @@ export class DecisionCard {
 
   /** By the title: the choice made on its own dye, else the face of whoever the card is about, else
    * the bell that calls the colony. */
-  private badge({ about }: CardView, chosen: Plate | undefined): HTMLElement {
+  private badge({ about, kind }: CardView, chosen: Plate | undefined): HTMLElement {
     if (chosen) return this.picture(chosen, this.dye(chosen));
+    if (kind === 'dragon') return beastFace();
     const face = about && this.actions.face(about);
     return face || patchOf('bell', `var(--dye-${NOTHING})`);
   }

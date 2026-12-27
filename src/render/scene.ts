@@ -9,7 +9,7 @@ import { glowTiles } from './aura-art.ts';
 import { CameraControls } from './camera.ts';
 import { storeChunk, type LevelArrays } from './chunk-store.ts';
 import { frameIndex, groundFrame, TILE, variantOf } from './frames.ts';
-import { BUILDINGS, ITEMS, WILD } from './sheets.ts';
+import { BUILDINGS, GREAT, ITEMS, WILD } from './sheets.ts';
 import type { Spot } from './spot.ts';
 import { cullEachFrame, type Under } from './cull.ts';
 import { Backdrop, FADE } from './fade.ts';
@@ -96,7 +96,7 @@ export class ValleyScene extends Phaser.Scene {
 
   preload(): void {
     this.backdrop = new Backdrop(this);
-    for (const sheet of [...GROUND_SHEETS, NATURE, ITEMS, BUILDINGS, WILD])
+    for (const sheet of [...GROUND_SHEETS, NATURE, ITEMS, BUILDINGS, WILD, GREAT])
       this.load.atlas(sheet, `art/${sheet}.png`, `art/${sheet}.json`);
   }
 

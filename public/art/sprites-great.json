@@ -1,0 +1,146 @@
+{
+  "frames": {
+    "animal.dragon.e.0": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "animal.dragon.e.1": {
+      "frame": {
+        "x": 179,
+        "y": 1,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "animal.dragon.e.2": {
+      "frame": {
+        "x": 357,
+        "y": 1,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "animal.dragon.w.0": {
+      "frame": {
+        "x": 1,
+        "y": 139,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "animal.dragon.w.1": {
+      "frame": {
+        "x": 179,
+        "y": 139,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "animal.dragon.w.2": {
+      "frame": {
+        "x": 357,
+        "y": 139,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    }
+  },
+  "grid": {
+    "tile": 176,
+    "margin": 1,
+    "spacing": 2,
+    "columns": 3,
+    "order": [
+      "animal.dragon.e.0",
+      "animal.dragon.e.1",
+      "animal.dragon.e.2",
+      "animal.dragon.w.0",
+      "animal.dragon.w.1",
+      "animal.dragon.w.2"
+    ]
+  },
+  "meta": {
+    "size": {
+      "w": 534,
+      "h": 276
+    },
+    "scale": "1",
+    "image": "sprites-great.png"
+  }
+}

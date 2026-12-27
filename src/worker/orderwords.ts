@@ -65,6 +65,8 @@ const PLAIN: Readonly<Record<string, string>> = {
   takeAsk: 'You took up an ask.',
   passAsk: 'You let an ask pass.',
   chooseCard: 'You answered the moot.',
+  layPrice: 'You asked for the dragon’s price to be laid out.',
+  setPrice: 'You asked for a price on the dragon’s head.',
   hearSecret: 'You let the moot hear a secret.',
 };
 
