@@ -6,6 +6,8 @@ import { tablesProblem } from '../entity/index.ts';
 import { house } from '../build/testhouse.ts';
 import { danger } from '../care/index.ts';
 import { contextFor } from '../sim/system.ts';
+import { sendHome } from '../raid/come.ts';
+import { fightRaiders } from './raiders.ts';
 import { boutsOf, inBout } from './rounds.ts';
 import { stage, type Stage } from './testbout.ts';
 
@@ -67,6 +69,25 @@ describe('a fight of rounds', () => {
         expect(saved.w.entities[t]).toEqual(whole.w.entities[t]);
     }
     expect(waited).toBeGreaterThan(0);
+  });
+
+  it('leaves one struck down where they lie until it is told, though the hour turns', () => {
+    const s = staged({ raiders: 9, strike: 0 });
+    s.round();
+    s.raiders[0]!['state'] = 'down';
+    sendHome(s.ctx);
+    expect(s.raiders[0]!['state']).toBe('down');
+  });
+
+  it('has nobody stand in two fights at once', () => {
+    const s = staged({ raiders: 9 });
+    s.round();
+    const [first] = boutsOf(s.w)[0]!['sides'] as number[];
+    const others = s.raiders.map((r) => ({ ...r, id: r.id + 1000 }));
+    s.w.entities['raider']!.push(...others);
+    const side = { neighbour: 'x', raiders: others, weapon: 'spear', strike: 0, at: s.at };
+    const seers = s.folk.filter((q) => q.id === first);
+    expect(fightRaiders(s.ctx, s.ctx.rng(), { ...side, cause: 0 }, seers).ended).toBe('none');
   });
 
   it('lets one who comes up after it began stand too, and be told of', () => {

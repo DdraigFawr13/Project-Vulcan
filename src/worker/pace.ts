@@ -30,6 +30,8 @@ export interface Pace {
   /** A fight's blows are falling: `slow` runs at `BLOWS_PER_SECOND`; `asSet` once the player has
    * pressed a speed meanwhile, until the fight is over. */
   blows?: 'slow' | 'asSet';
+  /** The speed a pause stopped, which going on takes up again. */
+  was?: Speed;
 }
 
 export const createPace = (now: number): Pace => ({ speed: 0, owed: 0, last: now, skip: false });
@@ -57,8 +59,9 @@ export function skipEnds(pace: Pace, tick: number, act: StopAct | undefined): bo
  * caller runs first. */
 export function setSpeed(pace: Pace, speed: Speed, now: number): number {
   const due = ticksDue(pace, now);
-  // Pausing and going on again keeps a fight slow; a speed pressed while it runs does not.
-  if (pace.blows && pace.speed !== 0 && speed !== 0) pace.blows = 'asSet';
+  // Pausing and going on again keeps a fight slow; a other speed pressed does not.
+  if (pace.blows && speed !== 0 && (pace.speed !== 0 || speed !== pace.was)) pace.blows = 'asSet';
+  if (pace.speed !== 0) pace.was = pace.speed;
   pace.speed = speed;
   endJump(pace);
   return due;
@@ -82,6 +85,7 @@ export function stopSkip(pace: Pace): void {
  * leaves it there (V-191). True when the ticks still owed this wake must not run. */
 export function react(pace: Pace, act: StopAct | undefined): boolean {
   if (act === 'pause' || (act === 'slow' && pace.speed > 1)) {
+    pace.was = pace.speed;
     pace.speed = act === 'pause' ? 0 : 1;
     pace.owed = 0;
     return true;

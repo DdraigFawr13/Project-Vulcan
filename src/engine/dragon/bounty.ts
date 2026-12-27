@@ -49,7 +49,7 @@ export function setPrice(ctx: SystemContext, cause: number): void {
   });
 }
 
-const hunterOf = (ctx: Ctx, b: EntityRow | undefined): EntityRow | undefined =>
+export const hunterOf = (ctx: Ctx, b: EntityRow | undefined): EntityRow | undefined =>
   b && entityOf(ctx.world, 'person', b['hunter'] as number);
 
 /** The hunter living here for the price, up and able to meet it. */

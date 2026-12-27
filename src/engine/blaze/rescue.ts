@@ -10,7 +10,7 @@ import { spotOf, walkTo } from '../band/index.ts';
 import { cheb, pronouns } from '../core/index.ts';
 import { grown } from '../family/index.ts';
 import { bodyOf, isDown, stopFor, wound } from '../health/index.ts';
-import { traitsIn, upAndAbout } from '../herding/index.ts';
+import { inBout, traitsIn, upAndAbout } from '../herding/index.ts';
 import { addMemory } from '../needs/index.ts';
 import type { Spot } from '../paths/index.ts';
 import type { SystemContext } from '../sim/index.ts';
@@ -115,7 +115,7 @@ export function seekRescue(ctx: SystemContext, blaze: EntityRow): void {
     if (tableOf(world, 'bucket').some((b) => b['who'] === p.id)) continue;
     const q = alive(world)
       .filter((r) => r.id !== p.id && upAndAbout(ctx, r) && grown(world, content, r))
-      .filter((r) => !fetching(world, r.id))
+      .filter((r) => !fetching(world, r.id) && !inBout(world, r.id))
       .filter((r) => cheb(spotOf(r), spotOf(p)) <= content.blaze.see.night)
       .filter((r) => kinOf(world, r, p.id) || traitsIn(ctx, r, content.wild.folk.bold).length)
       .sort((a, b) => cheb(spotOf(a), spotOf(p)) - cheb(spotOf(b), spotOf(p)) || a.id - b.id)[0];

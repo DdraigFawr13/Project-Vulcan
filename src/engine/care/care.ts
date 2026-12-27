@@ -43,7 +43,7 @@ const free = (world: WorldState, q: EntityRow, p: EntityRow): boolean =>
   q.id !== p.id &&
   q['status'] === 'alive' &&
   !isDown(world, q.id) &&
-  !fetching(world, q.id) &&
+  !(fetching(world, q.id) || inBout(world, q.id)) &&
   !CARE_JOBS.includes(q['job'] as string);
 
 /** Sets `q` to a care job for `p`, dropping what they carried and were working at. */

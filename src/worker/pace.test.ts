@@ -100,6 +100,11 @@ describe('pace', () => {
     expect(perSecond(pace, 2000)).toBe(0);
     setSpeed(pace, 3, 4000);
     expect(perSecond(pace, 4000)).toBe(1);
+    // So does another speed than the one a pause stopped.
+    const other = { ...pace };
+    setSpeed(other, 0, 6000);
+    setSpeed(other, 2, 6000);
+    expect(perSecond(other, 6000)).toBe(30);
     setSpeed(pace, 2, 6000);
     expect(watchBlows(pace, true)).toBe(false);
     expect(perSecond(pace, 6000)).toBe(30);

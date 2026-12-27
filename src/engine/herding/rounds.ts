@@ -70,12 +70,13 @@ export function keepBout(ctx: SystemContext, bout: Bout): void {
     });
 }
 
-/** The fight is over: its row goes, and those who stood are free again. */
-export function endBout(ctx: SystemContext, bout: Bout): void {
-  const row = boutOf(ctx.world, bout.side.raiders[0]!.id);
+/** The fight foe `id` is in is over, or broken off: its row goes, and those who stood are free. */
+export function endBout(world: WorldState, id: number): void {
+  const row = boutOf(world, id);
   if (!row) return;
-  removeEntity(ctx.world, 'bout', row.id);
-  for (const q of bout.standers) if (q['doing'] === 'stand') q['doing'] = '';
+  removeEntity(world, 'bout', row.id);
+  for (const q of (row['sides'] as number[]).map((p) => personOf(world, p)))
+    if (q?.['doing'] === 'stand') q['doing'] = '';
 }
 
 const foeRow = (world: WorldState, id: number): EntityRow | undefined => {

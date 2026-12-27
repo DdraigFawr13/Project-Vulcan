@@ -25,7 +25,7 @@ import {
 import { castRound, foeStrike, lastResort, noMagic, settleMagic, staunched } from './magic.ts';
 import { fill } from './raid.ts';
 import { readyToStand, weigh } from './courage.ts';
-import { boutOf, deepOf, endBout, keepBout, takeUpBout } from './rounds.ts';
+import { boutOf, deepOf, endBout, inBout, keepBout, takeUpBout } from './rounds.ts';
 import { blowLands, loose } from './strike.ts';
 
 /** How a raid fight ended: the raiders `broke` (why), or `won` the field; who of them fell. */
@@ -76,7 +76,7 @@ function standersOf(
   const w = foe.words;
   const said: string[] = [];
   const able = seers.filter((q) => {
-    if (isDown(world, q.id) || !grown(world, content, q)) return false;
+    if (isDown(world, q.id) || !grown(world, content, q) || inBout(world, q.id)) return false;
     if (foe.kind !== RAIDER.kind || q['home'] !== side.neighbour) return true;
     said.push(fill(w['spare']!, { name: q['name'] as string, neighbour: side.neighbour }));
     return false;
@@ -138,7 +138,7 @@ export function fightRaiders(
     keepBout(ctx, bout);
     return { ended: 'on' };
   }
-  endBout(ctx, bout);
+  endBout(ctx.world, bout.side.raiders[0]!.id);
   return finish(ctx, bout, end);
 }
 

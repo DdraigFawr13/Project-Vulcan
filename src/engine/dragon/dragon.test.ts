@@ -8,6 +8,7 @@ import {
   addEntity,
   alive,
   allLines,
+  boutsOf,
   clockAt,
   createSim,
   createWorld,
@@ -102,7 +103,7 @@ function keep(w: World, n: number): () => number {
 }
 
 /** Its price is set, the hunter comes and it is down again to meet them. */
-function hunted(content: EngineContent) {
+function hunted(content: EngineContent, during = (_w: World, _hunter: EntityRow) => {}) {
   const v = valley(GREEDY!, content);
   const { w, d } = v;
   v.down();
@@ -122,6 +123,8 @@ function hunted(content: EngineContent) {
   w.tick = Math.max(w.tick, d['next'] as number);
   v.down();
   const line = told(w, 'dragon.came').at(-1)!;
+  v.run(() => boutsOf(w).length > 0);
+  during(w, hunter);
   v.run(() => told(w, 'dragon.fought').length > 0);
   return { ...v, b, hunter, left, line };
 }
@@ -299,6 +302,16 @@ describe('a price on its head', () => {
     v.run(() => v.b['state'] === 'over', DAY);
     expect(String(told(v.w, 'dragon.hunterHome')[0]!.data['with'])).toContain('40');
     expect(held(v.w, 'carving')).toBe(260);
+  });
+
+  it('is over all the same when the hunter dies in the middle of it, and frees who stood', () => {
+    const v = hunted(fight({ hide: 0, kills: 0, strike: 0, tough: 9 }), (w, hunter) => {
+      hunter['status'] = 'dead';
+      bountyNow(w)!['state'] = 'lost';
+    });
+    expect([boutsOf(v.w).length, told(v.w, 'dragon.fought').length]).toEqual([0, 1]);
+    v.home();
+    expect(v.d['state']).toBe('away');
   });
 
   it('meets it alone unless others keep arms, and a wound that is not its death never kills it', () => {
