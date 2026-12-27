@@ -107,3 +107,11 @@ Before is main `7de879b`, after is this build; the same dice, each fight compare
 - **Endings are notable.** The content check wants a stop kind for every notable line, so they have one, "Dangers over", a Note by default: nothing new stops play.
 - Wolves that went for nobody are no danger past.
 - Saves from before do not open: the content changed.
+
+## Build, on screen (2026-12-27, V-448)
+
+- **The line** (ui `dangerline.ts`): words fitted by measuring them, dropping the place, then the days. Which ends were read is kept while the tab is open: after a reload or a load, what was already over is no news.
+- **The pointer** (render `offview.ts`): it stands on the line from the clear view's middle to the place, clear of the bar and of the book, bell and map.
+- **A danger's page** (ui `dangersheet.ts`) follows play while it is open. The list opens from "Dangers" on the Valley page.
+- **On the map** (render `fightmarks.ts`, `spellmarks.ts`): a point over every foe abroad, a hollow plate over who came but will not strike, six spell shapes. All stand-ins, drawn in code; the pay question (q5) is still open.
+- While a line is up, the weather and mood words take their 44 px upward, over the date.

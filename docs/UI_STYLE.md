@@ -59,7 +59,7 @@ Drawn by `tools/draw-ui.mjs` at 2 art pixels to 1 CSS pixel, baked to small imag
 ## Sizes and layout on a phone (390 px)
 
 - **Tap targets are at least 44 px** in both directions, including a sheet's round ✕ and the speed buttons (V-077). The browser smoke checks it at 390 px.
-- The top line lies on the map: name, date, one line of weather and mood; then ❚❚ (lit, it plays on), the speed (a list) and » (Jump ahead), round. The foot has five words: Valley, People, Laws, Stores, Moot. On the map: the book, the bell, the map.
+- The top line lies on the map: name, date, one line of weather and mood, and under it an ember patch while a danger lasts (brown, "Over: ...", until its end is read); then ❚❚ (lit, it plays on), the speed (a list) and » (Jump ahead), round. The foot has five words: Valley, People, Laws, Stores, Moot. On the map: the book, the bell, the map.
 - Under the map: the band (four sewn figures and "N more"; nine from 641 px), then the news, two lines at most. Marks keep their corners: "!", pin or "†" top right, dark path top left, "+" bottom left, gift bottom right; mood is the thread under the name. Under 740 px high the figures show to the waist, so the map keeps 40%.
 - A word's page is tall, top line to menu (sideways, all but the menu). A tapped thing (tile, item, animal, hall, market) is a low sheet, 40% at most: picture, name, a soft line, rows. Title, ✕ pinned.
 - The selected tile gets a pale gold outline with a dark edge, visible on every ground.

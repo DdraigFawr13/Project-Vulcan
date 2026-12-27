@@ -80,6 +80,9 @@ const hud = new Hud(
     jump: (span) => ready && !stopped && !saves.loading && void send({ type: 'jump', span }),
     command: (kind, data) => send({ type: 'command', tick: worldTick + 1, kind, data }),
     why: (id) => send({ type: 'why', id }),
+    danger: (id) => send({ type: 'danger', id }),
+    look: (x, y) => renderer.lookAt(x, y),
+    edge: (x, y) => renderer.edge(x, y, panel.over()),
     zoom: (direction) => renderer.zoomStep(direction),
     level: (direction) => setLevel(level + direction),
     surface: () => setLevel(0),
@@ -92,8 +95,7 @@ const hud = new Hud(
     stay: () => sheets.stay(),
     recapUp: () => panel.kind === 'recap',
     about: (id, below) => find.about(id, below, sheets.selected),
-    face: (id) => sheets.face(id),
-    stand: (id) => sheets.stand(id),
+    ...{ face: (id: number) => sheets.face(id), stand: (id: number) => sheets.stand(id) },
   },
   debug,
 );
@@ -276,10 +278,8 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
         hud.fold();
         hud.showPanel(panel.kind);
       }
-    } else if (message.type === 'item') sheets.tapped.showItem(message.item);
-    else if (message.type === 'animalPage') sheets.tapped.showAnimal(message.page);
-    else if (message.type === 'reevePage' || message.type === 'raidPage')
-      sheets.tapped.showMet(message);
+    } else if (message.type === 'dangerPage') hud.dangers.read(sheets.tapped.danger(message));
+    else if (sheets.tapped.arrived(message)) return;
     else if (message.type === 'lifePage') sheets.following.lives.arrived(message);
     else if (message.type === 'trips') panel.ledger.showTrips(message.trips);
     else if (message.type === 'picker') {

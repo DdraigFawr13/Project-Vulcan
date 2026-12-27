@@ -4,6 +4,7 @@
 // it computes no game rule (GAME-02).
 import type {
   ClockView,
+  DangersView,
   JumpEndView,
   JumpSpan,
   JumpView,
@@ -14,6 +15,7 @@ import type {
   TimingView,
   WeatherView,
 } from '../worker/index.ts';
+import { DangerLine, type DangerActions } from './dangerline.ts';
 import { el } from './dom.ts';
 import { MapTools, type MapActions } from './maptools.ts';
 import { Menu } from './menu.ts';
@@ -40,6 +42,7 @@ export type PanelButton =
 export interface HudActions
   extends
     Pick<TimeActions, 'command' | 'why' | 'about' | 'face' | 'stand' | 'recapUp'>,
+    DangerActions,
     Omit<MapActions, 'book' | 'opened' | 'bell'> {
   setSpeed(speed: Speed): void;
   /** Jump ahead (V-191): to the next Pause or Slow line, or a month, a season or a year. */
@@ -93,6 +96,10 @@ export class Hud {
   readonly map: MapTools;
   /** The five words at the foot (play.ts places them). */
   readonly menu: Menu;
+  /** What threatens now, under the weather, and the patch that points to it (P8 Slice 10). */
+  readonly dangers: DangerLine;
+  /** The level on screen. */
+  private z = 0;
   private readonly readout = el('div', { class: 'hud readout', hidden: '' });
   /** fps and tick, for developers only (`?debug` in the URL); the smoke reads its data fields. */
   private readonly debug = el('div', { class: 'hud debug', 'data-testid': 'debug', hidden: '' });
@@ -135,7 +142,8 @@ export class Hud {
     const under = el('div', { class: 'skyline' });
     under.append(this.depth, this.sky, this.mood);
     const words = el('div', { class: 'topline' });
-    words.append(this.title, under);
+    this.dangers = new DangerLine(actions);
+    words.append(this.title, under, this.dangers.root);
     bar.append(words, this.time.group, this.time.tray, this.time.decision.root);
     this.over.append(this.time.line, this.time.told, this.time.card);
     const { root: buttons, levels, zoom, unreached } = this.map;
@@ -147,7 +155,7 @@ export class Hud {
         actions.dismissed();
       }
     });
-    root.append(unreached, buttons, levels, zoom, bar, this.readout, this.debug);
+    root.append(this.dangers.edge, unreached, buttons, levels, zoom, bar, this.readout, this.debug);
     root.append(this.over, this.screen);
     this.showScreen('Waking the valley', 'Making the world and its 250 years of history.');
   }
@@ -167,6 +175,7 @@ export class Hud {
     name: string;
     /** The river's plate and sheet (6F Slice 8). */
     river?: RiverView;
+    dangers: DangersView;
     card?: NonNullable<Parameters<TimeBar['show']>[0]['card']>;
   }): void {
     const { clock, tick, at, weather, mood } = s;
@@ -183,6 +192,7 @@ export class Hud {
       this.mood.textContent = mood.word;
       this.mood.setAttribute('aria-label', `The colony's mood: ${mood.word}`);
     }
+    this.dangers.show(s.dangers, tick, this.z);
     this.time.show({ ...s, skipping: s.skipping ?? false });
     this.debug.dataset['tick'] = String(tick);
     this.debug.dataset['at'] = String(Math.round(at));
@@ -219,6 +229,7 @@ export class Hud {
 
   /** Level `z` of `depth` is on screen (0 the surface); `reached` says which below have tiles. */
   showLevel(z: number, depth: number, reached: readonly boolean[]): void {
+    this.z = z;
     this.depth.hidden = z === 0;
     this.depth.textContent = `${z} level${z > 1 ? 's' : ''} down`;
     this.map.showLevel(z, depth, reached, this.testMode);
@@ -227,6 +238,7 @@ export class Hud {
   /** A world began or loaded: no stop card or level buttons from the last one. */
   reset(): void {
     this.time.reset();
+    this.dangers.reset();
     this.map.reset();
   }
 

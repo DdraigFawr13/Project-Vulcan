@@ -111,6 +111,13 @@ export class RaidSprites {
     return s && { x: s.pos.x * TILE, y: s.pos.y * TILE, w: TILE, h: TILE };
   }
 
+  /** The raiders drawn, for the marks that glide with them. */
+  spots(): { id: number; x: number; y: number }[] {
+    return [...this.shown.values()]
+      .filter((s) => s.image.visible)
+      .map((s) => ({ id: s.view.id, x: (s.pos.x + 0.5) * TILE, y: (s.pos.y + 0.5) * TILE }));
+  }
+
   /** The middle of the first camp, else raider, in map px, for the browser check to tap. */
   first(): { x: number; y: number } | undefined {
     const raid = this.camps[0]?.view.raid ?? this.view?.folk[0]?.raid;

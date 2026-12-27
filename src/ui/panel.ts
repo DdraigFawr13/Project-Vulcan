@@ -46,7 +46,8 @@ export type PanelKind =
   | 'market'
   | 'river'
   | 'stops'
-  | 'recap';
+  | 'recap'
+  | 'danger';
 
 /** A tapped thing or place keeps the map in view: a low sheet of at most 40% on a phone. Every
  * other page is tall there (8U Slice 3, FIRELIT_CLOTH q1 and q2). */
@@ -178,6 +179,13 @@ export class Panel {
     return this.spans() && !this.covers() ? innerHeight - this.root.getBoundingClientRect().top : 0;
   }
 
+  /** Screen px it covers of the map: from the right beside a wide one, from the bottom on a phone. */
+  over(): { right: number; bottom: number } {
+    const beside = !this.root.hidden && !this.spans();
+    const right = beside ? innerWidth - this.root.getBoundingClientRect().left : 0;
+    return { right, bottom: this.below() };
+  }
+
   /** Which view is open, if any. */
   get kind(): PanelKind | undefined {
     return this.shown;
@@ -234,9 +242,9 @@ export class Panel {
     kind: PanelKind,
     title: string,
     rows: readonly HTMLElement[],
-    { beside = [], sub = '', foot, of }: PageParts = {},
+    { beside = [], sub = '', foot, of, same }: PageParts = {},
   ): void {
-    this.open(kind, title, of);
+    this.open(kind, title, of, same);
     this.beside.replaceChildren(...beside);
     this.sub.textContent = sub;
     if (foot) this.drawFoot(foot);
@@ -287,11 +295,11 @@ export class Panel {
     this.showView('saves', 'Saves', rows, { sub: 'Kept on this device.' });
   }
 
-  private open(kind: PanelKind, title: string, of?: PageParts['of']): void {
+  private open(kind: PanelKind, title: string, of?: PageParts['of'], same?: number): void {
     // A new sheet starts at its top; one redrawn in place keeps its place. A hidden sheet cannot
     // scroll, so it is shown first.
     // Two things can share a name (two beds), so what it is about counts too.
-    const about = JSON.stringify([kind, title, of]);
+    const about = JSON.stringify([kind, same ?? title, of]);
     const top = this.root.hidden || this.about !== about;
     this.about = about;
     this.shown = kind;
